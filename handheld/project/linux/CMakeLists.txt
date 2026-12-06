@@ -45,7 +45,6 @@ if(LOCAL)
 endif()
 
 find_package(Threads REQUIRED)
-find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(SDL2 REQUIRED)
@@ -54,7 +53,6 @@ find_package(OpenGL REQUIRED)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Threads::Threads
-    X11::X11
     PNG::PNG
     GLEW::GLEW
     SDL2::SDL2
