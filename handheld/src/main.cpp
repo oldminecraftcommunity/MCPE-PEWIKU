@@ -26,11 +26,7 @@
 	#include "main_win32.h"
 #endif
 #ifdef ANDROID
-    #ifdef PRE_ANDROID23
-        #include "main_android_java.h"
-    #else
-        #include "main_android.h"
-    #endif
+    #include "main_android.h"
 #endif
 
 #ifdef __linux__
