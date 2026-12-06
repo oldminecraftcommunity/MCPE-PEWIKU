@@ -7,10 +7,6 @@
 
 #define _SECURE_SCL 0
 
-#ifdef WIN32
-	#include "vld.h"
-#endif
-
 #include "platform/log.h"
 
 #ifdef WIN32
