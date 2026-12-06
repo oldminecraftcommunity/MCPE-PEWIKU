@@ -1,0 +1,12 @@
+{
+  "dependencies": [
+    {
+      "name": "glew",
+      "platform": "windows"
+    },
+    {
+      "name": "libpng",
+      "platform": "windows"
+    }
+  ]
+}
