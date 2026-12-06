@@ -16,17 +16,17 @@ configure:
 
 build-client: configure
 	@echo "Jobs: " $(JOBS)
-	$(CMAKE) --build $(BUILD_DIR) --target pewiku_linux -j $(JOBS)
+	$(CMAKE) --build $(BUILD_DIR) --target pewiku -j $(JOBS)
 
 build-server: configure
 	@echo "Jobs:" $(JOBS)
 	$(CMAKE) --build $(BUILD_DIR) --target pewiku_server -j $(JOBS)
 
 run-client: build-client
-	./$(BUILD_DIR)/handheld/project/linux/pewiku_linux
+	./$(BUILD_DIR)/handheld/src/pewiku
 
 run-client-no-build:
-	./$(BUILD_DIR)/handheld/project/linux/pewiku_linux
+	./$(BUILD_DIR)/handheld/src/pewiku
 
 run-server: build-server
 	./$(BUILD_DIR)/handheld/project/dedicated_server/pewiku_server

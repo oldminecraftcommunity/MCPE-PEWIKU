@@ -11,5 +11,5 @@ if(DEBUG)
     add_compile_definitions(DEBUG)
 endif()
 
-add_subdirectory(handheld/project/linux)
+add_subdirectory(handheld/src)
 add_subdirectory(handheld/project/dedicated_server)
