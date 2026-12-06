@@ -4,7 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
-#include <unistd.h>
+#include <chrono>
+#include <thread>
 
 #include "world/level/LevelSettings.h"
 #include "world/level/Level.h"
@@ -66,7 +67,9 @@ int main(int numArguments, char* pszArgs[]) {
 	while(!app->wantToQuit()) {
 		app->update();
 		//pthread_yield();
-		sleep(20);
+		// The unit is part of the type here; POSIX sleep() takes seconds,
+		// so the old sleep(20) stalled the server for 20 s per update.
+		std::this_thread::sleep_for(std::chrono::milliseconds(20));
 	}
 	((MAIN_CLASS*)g_app)->level->saveLevelData();
 	delete app;
