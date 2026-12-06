@@ -16,7 +16,6 @@ set(PEWIKU_EXCLUDED_SOURCES
     "${SRC_DIR}/main_android.cpp"
     "${SRC_DIR}/main_android_java.cpp"
     "${SRC_DIR}/main_dedicated.cpp"
-    "${SRC_DIR}/main_rpi.cpp"
     "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
     "${SRC_DIR}/world/level/tile/SandTile.cpp"
     "${SRC_DIR}/raknet/RakNetSocket2_Windows_Linux_360.cpp"

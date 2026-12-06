@@ -33,10 +33,6 @@
     #endif
 #endif
 
-#ifdef RPI
-    #include "main_rpi.h"
-#endif
-
 #ifdef __linux__
     #include "main_unix.h"
 #endif
