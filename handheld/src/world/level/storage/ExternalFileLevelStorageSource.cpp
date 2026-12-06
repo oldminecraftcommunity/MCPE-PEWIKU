@@ -9,10 +9,6 @@
 #include <cstdio>
 #include <sys/types.h>
 
-#ifdef __APPLE__
-#include "MoveFolder.h"
-#endif
-
 static const char ILLEGAL_FILE_CHARACTERS[] = {
 	'/', '\n', '\r', '\t', '\0', '\f', '`', '?', '*', '\\', '<', '>', '|', '\"', ':'
 };
@@ -135,7 +131,6 @@ static std::string getUniqueLevelName(const LevelSummaryList& levels, const std:
 void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_, const std::string& newLevelName_ )
 {
 #define _renFULLPATH(s) ((basePath + "/" + s).c_str())
-    bool isTempFile = (TempLevelId == oldLevelId_);
     std::string oldFolder = getFullPath(oldLevelId_);
 
 	if (_access(oldFolder.c_str(), 0) != 0) {
@@ -152,16 +147,7 @@ void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_
 	getLevelList(levels);
 	levelId = getUniqueLevelName(levels, levelId);
 
-	bool couldRename = false;
-	if (hasTempDirectory() && isTempFile) {
-#ifdef __APPLE__
-		std::string newFolder = basePath + "/" + levelId;
-		moveFolder(oldFolder, newFolder);
-        couldRename = (_access(newFolder.c_str(), 0) == 0);
-#endif
-	}
-
-    couldRename = couldRename || rename(_renFULLPATH(oldLevelId_), _renFULLPATH(levelId)) == 0;
+	bool couldRename = rename(_renFULLPATH(oldLevelId_), _renFULLPATH(levelId)) == 0;
 	if (!couldRename) // != 0: fail
 		levelId = oldLevelId_; // Try to rewrite the level name anyway
 

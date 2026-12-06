@@ -3216,7 +3216,6 @@
     <ClInclude Include="..\..\src\platform\audio\SoundSystemWin32.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\src\client\sound\SoundEngine.mm" />
     <None Include="..\..\src\client\sound\data\bow.pcm" />
     <None Include="..\..\src\client\sound\data\bowhit1.pcm" />
     <None Include="..\..\src\client\sound\data\bowhit2.pcm" />
