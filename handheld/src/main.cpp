@@ -7,6 +7,10 @@
 
 #define _SECURE_SCL 0
 
+#ifdef PEWIKU_VLD
+	#include <vld.h>
+#endif
+
 #include "platform/log.h"
 
 #ifdef WIN32

@@ -87,6 +87,10 @@ if(WIN32)
     add_custom_command(TARGET pewiku POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_directory "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
     )
+
+    # Optional leak reports, off by default: see cmake/VisualLeakDetector.cmake.
+    include("${CMAKE_SOURCE_DIR}/cmake/VisualLeakDetector.cmake")
+    pewiku_use_vld(pewiku)
 else()
     find_package(Threads REQUIRED)
     find_package(PNG REQUIRED)
