@@ -9,7 +9,7 @@ build-all: build-client build-server
 
 deps:
 	@echo "Debian/Ubuntu dependencies:"
-	@echo "  sudo apt install build-essential cmake libegl1-mesa-dev libgles1-mesa-dev libpng-dev libglew-dev libsdl2-dev libgles-dev libegl-dev pkg-config"
+	@echo "  sudo apt install build-essential cmake pkg-config libsdl2-dev libglew-dev libpng-dev libopenal-dev libgl-dev"
 
 configure:
 	$(CMAKE) -S . -B $(BUILD_DIR) -DDEBUG=$(DEBUG) -DLOCAL=$(LOCAL)
