@@ -50,7 +50,9 @@ public:
 	float brightnessRamp[16];//Level::MAX_BRIGHTNESS + 1];
 	int id;
 protected:
-	static const long fogColor = 0x80daff;//0x406fe5;//0xc0d8ff;
+	// A pale blue of the sky's hue: mixed with the sky colour in GameRenderer::setupClearColor it
+	// gives the light horizon of MCPE 0.11 (CIELAB L* 78, C* 26). It was a cyan, 0x80daff.
+	static const long fogColor = 0xb0d2fc;//0x406fe5;//0xc0d8ff;
 	float sunriseCol[4];
 };
 
