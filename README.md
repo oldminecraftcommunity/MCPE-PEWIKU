@@ -47,14 +47,18 @@ build & run: `make run-server`
 Open the repository folder in Visual Studio 2026 with the C++ workload: it builds from `CMakePresets.json`
 (below) and takes the libraries from vcpkg.  
 ### CMake presets
-`CMakePresets.json` lists the builds: `windows-msvc-debug`, `windows-msvc-release` (x64, libraries from vcpkg)
-and `linux-gcc-debug`, `linux-gcc-release`. Visual Studio, VS Code (CMake Tools) and CLion offer them when you
-open the folder. From a terminal (on Windows, a Developer PowerShell for VS):  
+`CMakePresets.json` lists the builds: `windows-msvc-debug`, `windows-msvc-release` (x64, libraries from vcpkg),
+`linux-gcc-debug`, `linux-gcc-release` and `linux-clang-debug`. Visual Studio, VS Code (CMake Tools) and CLion
+offer them when you open the folder. From a terminal (on Windows, a Developer PowerShell for VS):  
 ```
 cmake --preset windows-msvc-debug
 cmake --build --preset windows-msvc-debug
 ```
 The build goes to `build/<preset>`, along with `compile_commands.json` for clangd and other tools.  
+`windows-msvc-asan` and `linux-clang-asan` are Debug builds with sanitizers. The program stops with a report on
+an out-of-bounds access or a use of freed memory; on Linux it also reports leaks and undefined behaviour. Other
+presets take them as options, `-DPEWIKU_ASAN=ON` and `-DPEWIKU_UBSAN=ON` (GCC and Clang): see
+`cmake/Sanitizers.cmake`.  
 ### Linux (Debian)
 Install all dependencies, see them: **`make deps`**  
 build: `make build-client`  

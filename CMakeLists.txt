@@ -18,5 +18,8 @@ if(DEBUG)
     add_compile_definitions(DEBUG)
 endif()
 
+include(cmake/Warnings.cmake)
+include(cmake/Sanitizers.cmake)
+
 add_subdirectory(third_party/raknet)
 add_subdirectory(handheld/src)

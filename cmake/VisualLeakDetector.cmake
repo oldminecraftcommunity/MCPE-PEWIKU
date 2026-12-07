@@ -14,6 +14,9 @@ function(pewiku_use_vld target)
     if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(FATAL_ERROR "PEWIKU_VLD needs an x64 build with MSVC")
     endif()
+    if(PEWIKU_ASAN)
+        message(FATAL_ERROR "PEWIKU_VLD and PEWIKU_ASAN cannot be on together: both intercept memory allocation")
+    endif()
 
     set(program_files_x86 "ProgramFiles(x86)")
     find_path(VLD_ROOT include/vld.h

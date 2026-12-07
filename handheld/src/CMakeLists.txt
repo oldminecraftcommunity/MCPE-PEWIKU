@@ -68,11 +68,9 @@ add_library(pewiku_common STATIC ${PEWIKU_COMMON_SOURCES})
 target_include_directories(pewiku_common PUBLIC "${SRC_DIR}")
 # Headers of the library include RakNet's (LevelData.h, RegionFile.h) and pthread.h (CThread.h).
 target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads)
+pewiku_set_warnings(pewiku_common)
 if(WIN32)
     target_compile_definitions(pewiku_common PRIVATE _CRT_SECURE_NO_WARNINGS)
-    if(MSVC)
-        target_compile_options(pewiku_common PRIVATE /W3)
-    endif()
 endif()
 
 # Only the dedicated server compiles these.
@@ -108,6 +106,7 @@ message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 add_executable(pewiku WIN32 ${PEWIKU_CLIENT_SOURCES})
 
 target_link_libraries(pewiku PRIVATE pewiku_common raknet)
+pewiku_set_warnings(pewiku)
 
 if(WIN32 OR (UNIX AND NOT APPLE AND NOT ANDROID))
     target_compile_definitions(pewiku PRIVATE PLATFORM_DESKTOP)
@@ -132,7 +131,6 @@ if(WIN32)
     find_package(OpenGL REQUIRED)
 
     if(MSVC)
-        target_compile_options(pewiku PRIVATE /W3)
         # The program starts in main(), not WinMain().
         target_link_options(pewiku PRIVATE /ENTRY:mainCRTStartup)
     endif()
@@ -154,6 +152,7 @@ if(WIN32)
     # Release builds get the Visual C++ runtime DLLs next to the exe: see cmake/MsvcRuntime.cmake.
     include("${CMAKE_SOURCE_DIR}/cmake/MsvcRuntime.cmake")
     pewiku_copy_msvc_runtime(pewiku)
+    pewiku_copy_asan_runtime(pewiku)
 else()
     find_package(PNG REQUIRED)
     find_package(GLEW REQUIRED)
@@ -183,13 +182,17 @@ endif()
 add_executable(pewiku_server ${PEWIKU_SERVER_ONLY_SOURCES} ${PEWIKU_SERVER_VARIANT_SOURCES})
 target_compile_definitions(pewiku_server PRIVATE STANDALONE_SERVER)
 target_link_libraries(pewiku_server PRIVATE pewiku_common raknet Threads::Threads)
+pewiku_set_warnings(pewiku_server)
+if(PEWIKU_UBSAN)
+    # The server's copy of NinecraftApp.cpp calls methods of Screen, a client class that the server does not
+    # link, and UBSan's vptr check needs the type info of that class.
+    target_compile_options(pewiku_server PRIVATE -fno-sanitize=vptr)
+endif()
 
 if(WIN32)
     target_compile_definitions(pewiku_server PRIVATE _CRT_SECURE_NO_WARNINGS)
-    if(MSVC)
-        target_compile_options(pewiku_server PRIVATE /W3)
-    endif()
     pewiku_copy_msvc_runtime(pewiku_server)
+    pewiku_copy_asan_runtime(pewiku_server)
 endif()
 
 if(PEWIKU_PCH)
