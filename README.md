@@ -63,5 +63,4 @@ build & run: `make run-client`
   
 build in debug mode: `make run-client DEBUG=1 LOCAL=1`  
 ### Android
-android - NativeActivity project (outdated, will be rewritten)  
-*guide will appear later*  
+No Android build at the moment; a new one is planned.  
