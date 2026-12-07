@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows MSVC ${{ matrix.config }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [debug, release]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the vcpkg commit
+        id: vcpkg
+        run: echo "commit=$(git -C $env:VCPKG_INSTALLATION_ROOT rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+
+      - name: Cache vcpkg packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcpkg-archives
+          key: vcpkg-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-
+
+      - name: Build
+        env:
+          VCPKG_DEFAULT_BINARY_CACHE: ${{ runner.temp }}/vcpkg-archives
+        run: |
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          Import-Module (Join-Path $vs "Common7\Tools\Microsoft.VisualStudio.DevShell.dll")
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64"
+          $env:VCPKG_ROOT = $env:VCPKG_INSTALLATION_ROOT
+          cmake --preset windows-msvc-${{ matrix.config }}
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build --preset windows-msvc-${{ matrix.config }}
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+  linux-gcc:
+    name: Linux GCC debug without PCH
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsdl2-dev libglew-dev libpng-dev libopenal-dev libgl-dev
+
+      - name: Configure
+        run: cmake --preset linux-gcc-debug -DPEWIKU_PCH=OFF
+
+      - name: Build
+        run: cmake --build --preset linux-gcc-debug
+
+  linux-clang-asan:
+    name: Linux Clang with sanitizers, server run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev \
+            libsdl2-dev libglew-dev libpng-dev libopenal-dev libgl-dev
+
+      - name: Configure
+        run: cmake --preset linux-clang-asan
+
+      - name: Build
+        run: cmake --build --preset linux-clang-asan
+
+      - name: Lower mmap randomness for ASan (actions/runner-images#9491)
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Run the server for 60 seconds
+        run: |
+          cd "$RUNNER_TEMP"
+          code=0
+          timeout --preserve-status -s INT 60 "$GITHUB_WORKSPACE/build/linux-clang-asan/handheld/src/pewiku_server" \
+            > server.log 2>&1 || code=$?
+          cat server.log
+          grep "runtime error: " server.log | sort -u | sed 's/^/::warning::/' || true
+          if [ "$code" -ne 0 ] || ! grep -q "Quit correctly" server.log; then
+            echo "::error::The server exited with code $code or without \"Quit correctly\" in its log"
+            exit 1
+          fi
