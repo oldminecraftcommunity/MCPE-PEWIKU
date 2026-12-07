@@ -1174,12 +1174,14 @@ Vec3 Level::getSkyColor(Entity* source, float a) {
 
 	float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
     if (br < 0.0f) br = 0.0f;
-    if (br > 0.75f) br = 0.75f; //@note; was 1.0f
+    if (br > 1.0f) br = 1.0f;
 
 //    int xx = Mth::floor(source->x);
 //    int zz = Mth::floor(source->z);
 //    float temp = 0.5;//(float) getBiomeSource().getTemperature(xx, zz);
-    int skyColor = 0x3070ff;//getBiomeSource().getBiome(xx, zz).getSkyColor(temp);
+    // The noon sky overhead: a light blue (CIELAB L* 64, C* 38) like the upper sky of MCPE 0.11.
+    // It was 0x3070ff times 0.75, a dark saturated blue (L* 39, C* 65).
+    int skyColor = 0x6a9ee0;//getBiomeSource().getBiome(xx, zz).getSkyColor(temp);
 
     float r = ((skyColor >> 16) & 0xff) / 255.0f;
     float g = ((skyColor >> 8) & 0xff) / 255.0f;
