@@ -1,4 +1,5 @@
 option(LOCAL "Store desktop user data next to the executable" OFF)
+option(PEWIKU_PCH "Use precompiled headers (pch.h); turn off to check that every file includes what it uses" ON)
 
 set(HANDHELD_DIR "${CMAKE_SOURCE_DIR}/handheld")
 set(SRC_DIR "${HANDHELD_DIR}/src")
@@ -290,4 +291,11 @@ if(WIN32)
         target_compile_options(pewiku_server PRIVATE /W3)
     endif()
     pewiku_copy_msvc_runtime(pewiku_server)
+endif()
+
+if(PEWIKU_PCH)
+    # Each target builds its own: a precompiled header is only valid with the same flags and defines.
+    foreach(target raknet pewiku pewiku_server)
+        target_precompile_headers(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${SRC_DIR}/pch.h>")
+    endforeach()
 endif()
