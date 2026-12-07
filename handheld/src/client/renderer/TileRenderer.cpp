@@ -20,11 +20,12 @@
 // How much light a block face gets by the way it faces, as red, green, blue factors. Minecraft used
 // grey: 0.5 for the bottom, 1 for the top, 0.8 for north and south (-Z, +Z), 0.6 for west and east
 // (-X, +X). Here the top keeps a touch of the sun's warmth and the faces lit only by the sky turn a
-// little blue, each about as bright (in luma) as before.
-static const float ShadeBottom[3]     = { 0.47f, 0.50f, 0.60f };
-static const float ShadeTop[3]        = { 1.00f, 0.99f, 0.94f };
-static const float ShadeNorthSouth[3] = { 0.77f, 0.80f, 0.87f };
-static const float ShadeWestEast[3]   = { 0.56f, 0.60f, 0.70f };
+// little blue, each about as bright (in luma) as before. Twice this tint turned the sides of sand
+// and dirt grey.
+static const float ShadeBottom[3]     = { 0.485f, 0.50f, 0.55f };
+static const float ShadeTop[3]        = { 1.00f, 0.995f, 0.97f };
+static const float ShadeNorthSouth[3] = { 0.785f, 0.80f, 0.835f };
+static const float ShadeWestEast[3]   = { 0.58f, 0.60f, 0.65f };
 
 static void colorFace(Tesselator& t, const float* shade, float br) {
 	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
