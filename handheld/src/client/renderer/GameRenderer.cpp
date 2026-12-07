@@ -577,7 +577,9 @@ void GameRenderer::setupFog(int i) {
 									 //        }
 	} else {
 		glFogx(GL_FOG_MODE, GL_LINEAR);
-		glFogf(GL_FOG_START, renderDistance * 0.6f);
+		// From 0.3 of the view distance (it was 0.6): far land fades into a soft haze instead of
+		// staying sharp up to the edge.
+		glFogf(GL_FOG_START, renderDistance * 0.3f);
 		glFogf(GL_FOG_END, renderDistance);
 		if (i < 0) {
 			glFogf(GL_FOG_START, 0);
