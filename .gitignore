@@ -1,21 +1,21 @@
-# CMake presets build into build/<preset>, the root Makefile into build or build_debug.
+# CMake.
+# #presets - build into build/<preset>
+# #root Makefile - into build or build_debug.
 /build/
 /build_debug/
-
-# Personal CMake presets.
 CMakeUserPresets.json
 
-# The dedicated server writes these to the folder it runs in: `make run-server` runs it from here.
+# Pewiku dedicated server.
 /level/
 /_LevelCache/
 /options.txt
 
-# Editors and IDEs: Visual Studio, VS Code, CLion.
+# IDEs: VS, VS Code, CLion.
 .vs/
 .vscode/
 .idea/
 
-# clangd: its index, and compile_commands.json copied or linked from a build directory.
+# clangd: temp files from a build directory.
 /.cache/
 /compile_commands.json
 
@@ -25,8 +25,7 @@ __pycache__/
 # Copies of conflicted files that merge tools leave behind.
 *.orig
 
-# Environment files, which can hold passwords and keys.
+
 *.env
 
-# Local notes, not part of the project.
 /__/
