@@ -1,3 +1,6 @@
+#ifndef __VARIABLE_LIST_DELTA_TRACKER_H
+#define __VARIABLE_LIST_DELTA_TRACKER_H
+
 #include "NativeTypes.h"
 #include "DS_List.h"
 #include "RakMemoryOverride.h"
@@ -129,3 +132,5 @@ protected:
 
 
 }
+
+#endif

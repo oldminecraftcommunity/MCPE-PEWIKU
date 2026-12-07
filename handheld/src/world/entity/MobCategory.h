@@ -1,3 +1,6 @@
+#ifndef NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__
+#define NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__
+
 //package net.minecraft.world.entity;
 
 #include "../../platform/log.h"
@@ -58,3 +61,5 @@ private:
 		_spawnPositionMaterial = material;
 	}
 };
+
+#endif /*NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__*/

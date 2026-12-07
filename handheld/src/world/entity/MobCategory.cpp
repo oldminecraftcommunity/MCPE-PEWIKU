@@ -1,6 +1,3 @@
-#ifndef NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__
-#define NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__
-
 #include "EntityTypes.h"
 #include "MobCategory.h"
 #include "../level/material/Material.h"
@@ -47,4 +44,3 @@ void MobCategory::initMobCategories() {
 
 const int MobCategory::numValues = sizeof(values) / sizeof(values[0]);
 
-#endif /*NET_MINECRAFT_WORLD_ENTITY__MobCategory_H__*/
