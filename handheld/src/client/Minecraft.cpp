@@ -150,6 +150,7 @@ Minecraft::Minecraft()
 	startTimeMs(Common::getRawTimeMs()),
 	gameMode(NULL),
 	mouseGrabbed(true),
+	mouseGrabAllowed(true),
 	missTime(0),
 	pause(false),
 	_running(false),
@@ -1141,7 +1142,7 @@ void Minecraft::setScreen( Screen* screen )
 void Minecraft::grabMouse()
 {
 #ifndef STANDALONE_SERVER
-	if (mouseGrabbed) return;
+	if (mouseGrabbed || !mouseGrabAllowed) return;
 	mouseGrabbed = true;
 	if (!useTouchscreen()) {
 		mouseHandler.grab();

@@ -11,6 +11,7 @@
 class Level;
 class LocalPlayer;
 class ExternalFileLevelStorageSource;
+class CaptureMode;
 
 class NinecraftApp: public Minecraft
 {
@@ -45,6 +46,8 @@ private:
 	bool _verbose;
 	int _frames;
 	int _lastTickMs;
+	// Set when PEWIKU_CAPTURE asks for screenshots (client only)
+	CaptureMode* _capture;
 
 	static bool _hasInitedStatics;
 };

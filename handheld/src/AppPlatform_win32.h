@@ -52,9 +52,8 @@ public:
 		return blob;
 	}
 
-    void saveScreenshot(const std::string& filename, int glWidth, int glHeight) {
-        //@todo
-    }
+	// Saves the frame being drawn (the back buffer) as a PNG file
+	void saveScreenshot(const std::string& filename, int glWidth, int glHeight);
 
     __inline unsigned int rgbToBgr(unsigned int p) {
         return (p & 0xff00ff00) | ((p >> 16) & 0xff) | ((p << 16) & 0xff0000);

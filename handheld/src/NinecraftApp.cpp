@@ -17,6 +17,7 @@
 #include "world/entity/MobCategory.h"
 //#include "world/level/storage/FolderMethods.h"
 #ifndef STANDALONE_SERVER
+#include "client/CaptureMode.h"
 #include "client/gui/screens/StartMenuScreen.h"
 #endif
 #include "client/player/LocalPlayer.h"
@@ -54,7 +55,8 @@ bool NinecraftApp::_hasInitedStatics = false;
 NinecraftApp::NinecraftApp()
 :   _verbose(true),
 	_lastTickMs(0),
-	_frames(0)
+	_frames(0),
+	_capture(NULL)
 {
     #if defined(ANDROID) || defined(__APPLE__) || defined(RPI)
         signal(SIGPIPE, SIG_IGN);
@@ -63,6 +65,9 @@ NinecraftApp::NinecraftApp()
 
 NinecraftApp::~NinecraftApp()
 {
+#ifndef STANDALONE_SERVER
+	delete _capture;
+#endif
 	teardown();
 }
 
@@ -110,6 +115,7 @@ void NinecraftApp::init()
 #ifndef STANDALONE_SERVER
 	LOGI("This: %p\n", this);
 	screenChooser.setScreen(SCREEN_STARTMENU);
+	_capture = CaptureMode::fromEnvironment();
 #else
 	user->name = "Server";
 	hostMultiplayer();
@@ -150,7 +156,13 @@ void NinecraftApp::update()
 	//testJoiningAndDestruction();
 #endif /*ANDROID_PUBLISH*/
 
+#ifndef STANDALONE_SERVER
+	if (_capture) _capture->beforeFrame(*this);
+#endif
 	Minecraft::update();
+#ifndef STANDALONE_SERVER
+	if (_capture) _capture->afterFrame(*this);
+#endif
 
 	swapBuffers();
 	Mouse::reset2();
