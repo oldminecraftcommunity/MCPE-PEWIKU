@@ -36,16 +36,19 @@ static int _shTicks = -1;
 
 // Share of the render distance where the fog begins
 static const float FogStart = 0.3f;
+// Blocks from the camera to the edge of the clouds, where they have faded out, at any render distance
+static const float CloudRadius = 512;
 
 #ifndef OPENGL_ES
-// The fog over the world goes by horizontal distance from the camera, not by depth as GL fog does.
+// The fog over the world, the sky and the clouds goes by horizontal distance from the camera, not by
+// depth as GL fog does.
 // Texture unit 1 holds the density as a radial gradient, texgen maps the camera-relative x and z
 // onto it, and the combiner mixes in the fog colour by that density. GLES 1.x has no texgen and
 // keeps the GL fog.
 static const int RadialFogSize = 256;
 
 static GLuint createRadialFogTexture() {
-	// The middle is the camera, the edges are a render distance away. Density is full one texel
+	// The middle is the camera, the edges are the fog radius away. Density is full one texel
 	// inside the edge, so the clamped edge beyond is full too.
 	const float end = 1 - 2.0f / RadialFogSize;
 	std::vector<unsigned char> density(RadialFogSize * RadialFogSize);
@@ -640,17 +643,23 @@ void GameRenderer::setupFog(int i) {
 
 // Call after setupFog(0), with the camera's matrix as the modelview
 void GameRenderer::beginWorldFog() {
+	if (!beginRadialFog(renderDistance, false))
+		glEnable2(GL_FOG);
+}
+
+void GameRenderer::endWorldFog() {
+	glDisable2(GL_FOG);
+	endRadialFog();
+}
+
+bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
 	radialFogOn = false;
 #ifndef OPENGL_ES
 	radialFogOn = linearFog && GLEW_VERSION_1_3;
-#endif
-	if (!radialFogOn) {
-		glEnable2(GL_FOG);
-		return;
-	}
+	if (!radialFogOn)
+		return false;
 	glDisable2(GL_FOG);
 
-#ifndef OPENGL_ES
 	glActiveTexture(GL_TEXTURE1);
 	if (!radialFogTexture)
 		radialFogTexture = createRadialFogTexture();
@@ -658,8 +667,8 @@ void GameRenderer::beginWorldFog() {
 	glEnable(GL_TEXTURE_2D);
 
 	// GL takes eye planes through the inverse of the current modelview: s and t follow the
-	// camera-relative x and z that chunks, entities and particles are drawn in
-	const GLfloat scale = 0.5f / renderDistance;
+	// camera-relative x and z that chunks, entities, particles, the sky and the clouds are drawn in
+	const GLfloat scale = 0.5f / radius;
 	const GLfloat planeS[4] = { scale, 0, 0, 0.5f };
 	const GLfloat planeT[4] = { 0, 0, scale, 0.5f };
 	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
@@ -669,7 +678,7 @@ void GameRenderer::beginWorldFog() {
 	glEnable(GL_TEXTURE_GEN_S);
 	glEnable(GL_TEXTURE_GEN_T);
 
-	// rgb = fog colour * density + previous * (1 - density); alpha passes through
+	// rgb = fog colour * density + previous * (1 - density)
 	const GLfloat fogColor[4] = { fr, fg, fb, 1 };
 	glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, fogColor);
 	glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
@@ -680,16 +689,25 @@ void GameRenderer::beginWorldFog() {
 	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB, GL_SRC_COLOR);
 	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB, GL_TEXTURE);
 	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND2_RGB, GL_SRC_ALPHA);
-	glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_REPLACE);
-	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
-	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
+	if (fadeAlpha) {
+		// alpha = previous * (1 - density)
+		glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_MODULATE);
+		glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
+		glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
+		glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_ALPHA, GL_TEXTURE);
+		glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	} else {
+		glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_REPLACE);
+		glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
+		glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
+	}
 
 	glActiveTexture(GL_TEXTURE0);
 #endif
+	return radialFogOn;
 }
 
-void GameRenderer::endWorldFog() {
-	glDisable2(GL_FOG);
+void GameRenderer::endRadialFog() {
 #ifndef OPENGL_ES
 	if (radialFogOn) {
 		glActiveTexture(GL_TEXTURE1);
@@ -1044,16 +1062,33 @@ void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a)
 	glPushMatrix2();
 	setupFog(0);
 	glDepthMask(false);
-	glEnable2(GL_FOG);
-	glFogf(GL_FOG_START, renderDistance * 0.2f);
-	glFogf(GL_FOG_END, renderDistance * 0.75f);
-	levelRenderer->renderSky(a);
-	glFogf(GL_FOG_START, renderDistance * 4.2f * 0.6f);
-	glFogf(GL_FOG_END, renderDistance * 4.2f);
-	levelRenderer->renderClouds(a);
-	glFogf(GL_FOG_START, renderDistance * 0.6f);
-	glFogf(GL_FOG_END, renderDistance);
-	glDisable2(GL_FOG);
+
+	if (beginRadialFog(renderDistance * 0.75f, false)) {
+		levelRenderer->renderSky(a);
+		endRadialFog();
+	} else {
+		glEnable2(GL_FOG);
+		glFogf(GL_FOG_START, renderDistance * 0.2f);
+		glFogf(GL_FOG_END, renderDistance * 0.75f);
+		levelRenderer->renderSky(a);
+		glDisable2(GL_FOG);
+	}
+
+	if (beginRadialFog(CloudRadius, true)) {
+		// The alpha test would cut the fading clouds off where their alpha drops to 0.1
+		const bool alphaTest = glIsEnabled(GL_ALPHA_TEST) != 0;
+		glDisable2(GL_ALPHA_TEST);
+		levelRenderer->renderClouds(a, CloudRadius);
+		if (alphaTest)
+			glEnable2(GL_ALPHA_TEST);
+		endRadialFog();
+	} else {
+		glEnable2(GL_FOG);
+		glFogf(GL_FOG_START, renderDistance * 4.2f * 0.6f);
+		glFogf(GL_FOG_END, renderDistance * 4.2f);
+		levelRenderer->renderClouds(a, 256);
+		glDisable2(GL_FOG);
+	}
 	glDepthMask(true);
 	setupFog(1);
 	glPopMatrix2();

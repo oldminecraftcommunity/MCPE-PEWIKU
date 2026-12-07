@@ -43,6 +43,12 @@ private:
 	void setupFog(int i);
 	void beginWorldFog();
 	void endWorldFog();
+	// Fog by horizontal distance from the camera: none up to FogStart of the radius, full from the
+	// radius on. Needs the linear fog of setupFog and the camera's matrix as the modelview; false
+	// where it can't be done, and the GL fog is the fallback. With fadeAlpha, alpha goes to zero
+	// by the density too.
+	bool beginRadialFog(float radius, bool fadeAlpha);
+	void endRadialFog();
 
 	void tickFov();
 	

@@ -1,5 +1,7 @@
 #include "LevelRenderer.h"
 
+#include <cmath>
+
 #include "DirtyChunkSorter.h"
 #include "DistanceChunkSorter.h"
 #include "Chunk.h"
@@ -1020,7 +1022,6 @@ void LevelRenderer::renderSky(float alpha) {
 
     //Tesselator& t = Tesselator::instance;
 
-    glEnable2(GL_FOG);
     glColor4f2(sr, sg, sb, 1.0f);
 
 	drawArrayVT(skyBuffer, skyVertexCount);
@@ -1028,13 +1029,13 @@ void LevelRenderer::renderSky(float alpha) {
 	glEnable2(GL_TEXTURE_2D);
 }
 
-void LevelRenderer::renderClouds( float alpha ) {
+void LevelRenderer::renderClouds( float alpha, float radius ) {
 	//if (!mc->level->dimension->isNaturalDimension()) return;
 	glEnable2(GL_TEXTURE_2D);
 	glDisable(GL_CULL_FACE);
 	float yOffs = (float) (mc->player->yOld + (mc->player->y - mc->player->yOld) * alpha);
 	int s = 32;
-	int d = 256 / s;
+	int d = (int)std::ceil(radius / s);
 	Tesselator& t = Tesselator::instance;
 
 	//glBindTexture(GL_TEXTURE_2D, texturesloadTexture("/environment/clouds.png"));
