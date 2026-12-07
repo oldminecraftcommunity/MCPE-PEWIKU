@@ -13,9 +13,7 @@ if(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
         "${SRC_DIR}/main_android.cpp"
-        "${SRC_DIR}/main_dedicated.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
-        "${SRC_DIR}/server/ArgumentsSettings.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
         "${SRC_DIR}/world/Difficulty.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
@@ -24,19 +22,92 @@ else()
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_win32.cpp"
         "${SRC_DIR}/main_android.cpp"
-        "${SRC_DIR}/main_dedicated.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 endif()
 list(REMOVE_ITEM PEWIKU_SOURCES ${PEWIKU_EXCLUDED_SOURCES})
 
+find_package(Threads REQUIRED)
+
+# Code that the client and the dedicated server share, compiled once. A file belongs here only if neither
+# it nor the headers it includes test STANDALONE_SERVER or the client's defines (PLATFORM_DESKTOP, DEBUG,
+# GLDEBUG, NO_EGL, USE_VBO, LOCAL): this library is compiled without them.
+file(GLOB_RECURSE PEWIKU_COMMON_SOURCES CONFIGURE_DEPENDS
+    "${SRC_DIR}/locale/*.cpp"
+    "${SRC_DIR}/nbt/*.cpp"
+    "${SRC_DIR}/util/*.cpp"
+    "${SRC_DIR}/world/*.cpp"
+)
+list(REMOVE_ITEM PEWIKU_COMMON_SOURCES
+    ${PEWIKU_EXCLUDED_SOURCES}
+    # Client code: it draws with OpenGL.
+    "${SRC_DIR}/util/PerfRenderer.cpp"
+    # Inventory.cpp tests PLATFORM_DESKTOP and DEBUG, ExternalFileLevelStorageSource.cpp STANDALONE_SERVER.
+    "${SRC_DIR}/world/entity/player/Inventory.cpp"
+    "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"
+)
+list(APPEND PEWIKU_COMMON_SOURCES
+    "${SRC_DIR}/Performance.cpp"
+    "${SRC_DIR}/SharedConstants.cpp"
+    "${SRC_DIR}/client/OptionStrings.cpp"
+    "${SRC_DIR}/client/OptionsFile.cpp"
+    "${SRC_DIR}/client/player/RemotePlayer.cpp"
+    "${SRC_DIR}/network/NetEventCallback.cpp"
+    "${SRC_DIR}/network/Packet.cpp"
+    "${SRC_DIR}/network/RakNetInstance.cpp"
+    "${SRC_DIR}/platform/CThread.cpp"
+    "${SRC_DIR}/platform/input/Controller.cpp"
+    "${SRC_DIR}/platform/input/Keyboard.cpp"
+    "${SRC_DIR}/platform/input/Mouse.cpp"
+    "${SRC_DIR}/platform/input/Multitouch.cpp"
+    "${SRC_DIR}/platform/time.cpp"
+    "${SRC_DIR}/server/ServerLevel.cpp"
+)
+add_library(pewiku_common STATIC ${PEWIKU_COMMON_SOURCES})
+target_include_directories(pewiku_common PUBLIC "${SRC_DIR}")
+# Headers of the library include RakNet's (LevelData.h, RegionFile.h) and pthread.h (CThread.h).
+target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads)
+if(WIN32)
+    target_compile_definitions(pewiku_common PRIVATE _CRT_SECURE_NO_WARNINGS)
+    if(MSVC)
+        target_compile_options(pewiku_common PRIVATE /W3)
+    endif()
+endif()
+
+# Only the dedicated server compiles these.
+set(PEWIKU_SERVER_ONLY_SOURCES
+    "${SRC_DIR}/main_dedicated.cpp"
+    "${SRC_DIR}/server/ArgumentsSettings.cpp"
+)
+# Shared sources that STANDALONE_SERVER or the client's defines change: each executable compiles its own copy.
+set(PEWIKU_SERVER_VARIANT_SOURCES
+    "${SRC_DIR}/NinecraftApp.cpp"
+    "${SRC_DIR}/client/IConfigListener.cpp"
+    "${SRC_DIR}/client/Minecraft.cpp"
+    "${SRC_DIR}/client/Options.cpp"
+    "${SRC_DIR}/client/gamemode/CreativeMode.cpp"
+    "${SRC_DIR}/client/gamemode/GameMode.cpp"
+    "${SRC_DIR}/client/gamemode/SurvivalMode.cpp"
+    "${SRC_DIR}/client/player/LocalPlayer.cpp"
+    "${SRC_DIR}/client/player/input/KeyboardInput.cpp"
+    "${SRC_DIR}/network/ClientSideNetworkHandler.cpp"
+    "${SRC_DIR}/network/ServerSideNetworkHandler.cpp"
+    "${SRC_DIR}/network/command/CommandServer.cpp"
+    "${SRC_DIR}/server/ServerPlayer.cpp"
+    "${SRC_DIR}/world/entity/player/Inventory.cpp"
+    "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"
+)
+
+# The client: every source of this platform except the library and the server's own files.
+set(PEWIKU_CLIENT_SOURCES ${PEWIKU_SOURCES})
+list(REMOVE_ITEM PEWIKU_CLIENT_SOURCES ${PEWIKU_COMMON_SOURCES} ${PEWIKU_SERVER_ONLY_SOURCES})
+
 message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 # WIN32 makes a Windows GUI program (no console window); other platforms ignore it.
-add_executable(pewiku WIN32 ${PEWIKU_SOURCES})
+add_executable(pewiku WIN32 ${PEWIKU_CLIENT_SOURCES})
 
-target_include_directories(pewiku PRIVATE "${SRC_DIR}")
-target_link_libraries(pewiku PRIVATE raknet)
+target_link_libraries(pewiku PRIVATE pewiku_common raknet)
 
 if(WIN32 OR (UNIX AND NOT APPLE AND NOT ANDROID))
     target_compile_definitions(pewiku PRIVATE PLATFORM_DESKTOP)
@@ -84,7 +155,6 @@ if(WIN32)
     include("${CMAKE_SOURCE_DIR}/cmake/MsvcRuntime.cmake")
     pewiku_copy_msvc_runtime(pewiku)
 else()
-    find_package(Threads REQUIRED)
     find_package(PNG REQUIRED)
     find_package(GLEW REQUIRED)
     find_package(SDL2 REQUIRED)
@@ -109,159 +179,10 @@ else()
 endif()
 
 # The dedicated server: an executable without graphics and sound. STANDALONE_SERVER cuts the client parts
-# out of the shared sources. Until the shared libraries (roadmap step 10) it keeps its own list of files.
-set(PEWIKU_SERVER_SOURCES
-    ${SRC_DIR}/main_dedicated.cpp
-    ${SRC_DIR}/platform/input/Controller.cpp
-    ${SRC_DIR}/platform/input/Keyboard.cpp
-    ${SRC_DIR}/platform/input/Mouse.cpp
-    ${SRC_DIR}/platform/input/Multitouch.cpp
-    ${SRC_DIR}/platform/time.cpp
-    ${SRC_DIR}/platform/CThread.cpp
-    ${SRC_DIR}/NinecraftApp.cpp
-    ${SRC_DIR}/Performance.cpp
-    ${SRC_DIR}/SharedConstants.cpp
-    ${SRC_DIR}/client/IConfigListener.cpp
-    ${SRC_DIR}/client/Minecraft.cpp
-    ${SRC_DIR}/client/Options.cpp
-    ${SRC_DIR}/client/OptionsFile.cpp
-    ${SRC_DIR}/client/OptionStrings.cpp
-    ${SRC_DIR}/client/gamemode/GameMode.cpp
-    ${SRC_DIR}/client/gamemode/CreativeMode.cpp
-    ${SRC_DIR}/client/gamemode/SurvivalMode.cpp
-    ${SRC_DIR}/client/player/LocalPlayer.cpp
-    ${SRC_DIR}/client/player/RemotePlayer.cpp
-    ${SRC_DIR}/client/player/input/KeyboardInput.cpp
-    ${SRC_DIR}/locale/I18n.cpp
-    ${SRC_DIR}/nbt/Tag.cpp
-    ${SRC_DIR}/network/command/CommandServer.cpp
-    ${SRC_DIR}/network/ClientSideNetworkHandler.cpp
-    ${SRC_DIR}/network/NetEventCallback.cpp
-    ${SRC_DIR}/network/Packet.cpp
-    ${SRC_DIR}/network/RakNetInstance.cpp
-    ${SRC_DIR}/network/ServerSideNetworkHandler.cpp
-    ${SRC_DIR}/server/ArgumentsSettings.cpp
-    ${SRC_DIR}/server/ServerLevel.cpp
-    ${SRC_DIR}/server/ServerPlayer.cpp
-    ${SRC_DIR}/util/DataIO.cpp
-    ${SRC_DIR}/util/Mth.cpp
-    ${SRC_DIR}/util/StringUtils.cpp
-    ${SRC_DIR}/util/PerfTimer.cpp
-    ${SRC_DIR}/util/Common.cpp
-    ${SRC_DIR}/world/Direction.cpp
-    ${SRC_DIR}/world/entity/AgableMob.cpp
-    ${SRC_DIR}/world/entity/Entity.cpp
-    ${SRC_DIR}/world/entity/EntityFactory.cpp
-    ${SRC_DIR}/world/entity/FlyingMob.cpp
-    ${SRC_DIR}/world/entity/HangingEntity.cpp
-    ${SRC_DIR}/world/entity/Mob.cpp
-    ${SRC_DIR}/world/entity/MobCategory.cpp
-    ${SRC_DIR}/world/entity/Motive.cpp
-    ${SRC_DIR}/world/entity/Painting.cpp
-    ${SRC_DIR}/world/entity/PathfinderMob.cpp
-    ${SRC_DIR}/world/entity/SynchedEntityData.cpp
-    ${SRC_DIR}/world/entity/ai/control/MoveControl.cpp
-    ${SRC_DIR}/world/entity/animal/Animal.cpp
-    ${SRC_DIR}/world/entity/animal/Chicken.cpp
-    ${SRC_DIR}/world/entity/animal/Cow.cpp
-    ${SRC_DIR}/world/entity/animal/Pig.cpp
-    ${SRC_DIR}/world/entity/animal/Sheep.cpp
-    ${SRC_DIR}/world/entity/animal/WaterAnimal.cpp
-    ${SRC_DIR}/world/entity/item/FallingTile.cpp
-    ${SRC_DIR}/world/entity/item/ItemEntity.cpp
-    ${SRC_DIR}/world/entity/item/PrimedTnt.cpp
-    ${SRC_DIR}/world/entity/item/TripodCamera.cpp
-    ${SRC_DIR}/world/entity/monster/Creeper.cpp
-    ${SRC_DIR}/world/entity/monster/Monster.cpp
-    ${SRC_DIR}/world/entity/monster/PigZombie.cpp
-    ${SRC_DIR}/world/entity/monster/Skeleton.cpp
-    ${SRC_DIR}/world/entity/monster/Spider.cpp
-    ${SRC_DIR}/world/entity/monster/Zombie.cpp
-    ${SRC_DIR}/world/entity/projectile/Arrow.cpp
-    ${SRC_DIR}/world/entity/projectile/Throwable.cpp
-    ${SRC_DIR}/world/entity/player/Inventory.cpp
-    ${SRC_DIR}/world/entity/player/Player.cpp
-    ${SRC_DIR}/world/food/SimpleFoodData.cpp
-    ${SRC_DIR}/world/inventory/BaseContainerMenu.cpp
-    ${SRC_DIR}/world/inventory/ContainerMenu.cpp
-    ${SRC_DIR}/world/inventory/FillingContainer.cpp
-    ${SRC_DIR}/world/inventory/FurnaceMenu.cpp
-    ${SRC_DIR}/world/item/ArmorItem.cpp
-    ${SRC_DIR}/world/item/BedItem.cpp
-    ${SRC_DIR}/world/item/DyePowderItem.cpp
-    ${SRC_DIR}/world/item/Item.cpp
-    ${SRC_DIR}/world/item/ItemInstance.cpp
-    ${SRC_DIR}/world/item/HangingEntityItem.cpp
-    ${SRC_DIR}/world/item/HatchetItem.cpp
-    ${SRC_DIR}/world/item/HoeItem.cpp
-    ${SRC_DIR}/world/item/PickaxeItem.cpp
-    ${SRC_DIR}/world/item/ShovelItem.cpp
-    ${SRC_DIR}/world/item/crafting/ArmorRecipes.cpp
-    ${SRC_DIR}/world/item/crafting/Recipe.cpp
-    ${SRC_DIR}/world/item/crafting/Recipes.cpp
-    ${SRC_DIR}/world/item/crafting/FurnaceRecipes.cpp
-    ${SRC_DIR}/world/item/crafting/OreRecipes.cpp
-    ${SRC_DIR}/world/item/crafting/StructureRecipes.cpp
-    ${SRC_DIR}/world/item/crafting/ToolRecipes.cpp
-    ${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp
-    ${SRC_DIR}/world/level/Explosion.cpp
-    ${SRC_DIR}/world/level/Level.cpp
-    ${SRC_DIR}/world/level/LightLayer.cpp
-    ${SRC_DIR}/world/level/LightUpdate.cpp
-    ${SRC_DIR}/world/level/MobSpawner.cpp
-    ${SRC_DIR}/world/level/Region.cpp
-    ${SRC_DIR}/world/level/TickNextTickData.cpp
-    ${SRC_DIR}/world/level/biome/Biome.cpp
-    ${SRC_DIR}/world/level/biome/BiomeSource.cpp
-    ${SRC_DIR}/world/level/chunk/LevelChunk.cpp
-    ${SRC_DIR}/world/level/dimension/Dimension.cpp
-    ${SRC_DIR}/world/level/levelgen/CanyonFeature.cpp
-    ${SRC_DIR}/world/level/levelgen/DungeonFeature.cpp
-    ${SRC_DIR}/world/level/levelgen/LargeCaveFeature.cpp
-    ${SRC_DIR}/world/level/levelgen/LargeFeature.cpp
-    ${SRC_DIR}/world/level/levelgen/RandomLevelSource.cpp
-    ${SRC_DIR}/world/level/levelgen/feature/Feature.cpp
-    ${SRC_DIR}/world/level/levelgen/synth/ImprovedNoise.cpp
-    ${SRC_DIR}/world/level/levelgen/synth/PerlinNoise.cpp
-    ${SRC_DIR}/world/level/levelgen/synth/Synth.cpp
-    ${SRC_DIR}/world/level/material/Material.cpp
-    ${SRC_DIR}/world/level/pathfinder/Path.cpp
-    ${SRC_DIR}/world/level/storage/ExternalFileLevelStorage.cpp
-    ${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp
-    ${SRC_DIR}/world/level/storage/FolderMethods.cpp
-    ${SRC_DIR}/world/level/storage/LevelData.cpp
-    ${SRC_DIR}/world/level/storage/LevelStorageSource.cpp
-    ${SRC_DIR}/world/level/storage/RegionFile.cpp
-    ${SRC_DIR}/world/level/tile/BedTile.cpp
-    ${SRC_DIR}/world/level/tile/ChestTile.cpp
-    ${SRC_DIR}/world/level/tile/CropTile.cpp
-    ${SRC_DIR}/world/level/tile/DoorTile.cpp
-    ${SRC_DIR}/world/level/tile/EntityTile.cpp
-    ${SRC_DIR}/world/level/tile/FurnaceTile.cpp
-    ${SRC_DIR}/world/level/tile/GrassTile.cpp
-    ${SRC_DIR}/world/level/tile/HeavyTile.cpp
-    ${SRC_DIR}/world/level/tile/LightGemTile.cpp
-    ${SRC_DIR}/world/level/tile/MelonTile.cpp
-    ${SRC_DIR}/world/level/tile/Mushroom.cpp
-    ${SRC_DIR}/world/level/tile/NetherReactor.cpp
-    ${SRC_DIR}/world/level/tile/NetherReactorPattern.cpp
-    ${SRC_DIR}/world/level/tile/StairTile.cpp
-    ${SRC_DIR}/world/level/tile/StemTile.cpp
-    ${SRC_DIR}/world/level/tile/StoneSlabTile.cpp
-    ${SRC_DIR}/world/level/tile/TallGrass.cpp
-    ${SRC_DIR}/world/level/tile/Tile.cpp
-    ${SRC_DIR}/world/level/tile/TrapDoorTile.cpp
-    ${SRC_DIR}/world/level/tile/entity/ChestTileEntity.cpp
-    ${SRC_DIR}/world/level/tile/entity/NetherReactorTileEntity.cpp
-    ${SRC_DIR}/world/level/tile/entity/SignTileEntity.cpp
-    ${SRC_DIR}/world/level/tile/entity/TileEntity.cpp
-    ${SRC_DIR}/world/level/tile/entity/FurnaceTileEntity.cpp
-    ${SRC_DIR}/world/phys/HitResult.cpp
-)
-add_executable(pewiku_server ${PEWIKU_SERVER_SOURCES})
+# out of its copy of the variant sources.
+add_executable(pewiku_server ${PEWIKU_SERVER_ONLY_SOURCES} ${PEWIKU_SERVER_VARIANT_SOURCES})
 target_compile_definitions(pewiku_server PRIVATE STANDALONE_SERVER)
-find_package(Threads REQUIRED)
-target_link_libraries(pewiku_server PRIVATE raknet Threads::Threads)
+target_link_libraries(pewiku_server PRIVATE pewiku_common raknet Threads::Threads)
 
 if(WIN32)
     target_compile_definitions(pewiku_server PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -273,7 +194,7 @@ endif()
 
 if(PEWIKU_PCH)
     # Each target builds its own: a precompiled header is only valid with the same flags and defines.
-    foreach(target pewiku pewiku_server)
+    foreach(target pewiku_common pewiku pewiku_server)
         target_precompile_headers(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${SRC_DIR}/pch.h>")
     endforeach()
 endif()
@@ -282,7 +203,7 @@ if(PEWIKU_UNITY_BUILD)
     # CMake glues the sources of each target into files of 8 and compiles those. Files in one batch share
     # one translation unit: a static function or a global constant with the same name in two of them, or
     # a `using namespace` in one of them, breaks the batch. The files below do that and stay on their own.
-    set_target_properties(pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
+    set_target_properties(pewiku_common pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
     set_source_files_properties(
         # File-local constants and functions with names that a neighbour also uses.
         "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
