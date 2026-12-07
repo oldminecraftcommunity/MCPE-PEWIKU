@@ -124,7 +124,11 @@ endif()
 # out of the shared sources. Until the shared libraries (roadmap step 10) it keeps its own list of files.
 # The server does not build on Windows yet.
 if(NOT WIN32)
-    add_subdirectory("${HANDHELD_DIR}/project/lib_projects/raknet/jni" "${CMAKE_CURRENT_BINARY_DIR}/raknet")
+    # RakNet: the same files from src/raknet that the client compiles on this platform, as a library.
+    set(PEWIKU_RAKNET_SOURCES ${PEWIKU_SOURCES})
+    list(FILTER PEWIKU_RAKNET_SOURCES INCLUDE REGEX "/handheld/src/raknet/")
+    add_library(raknet STATIC ${PEWIKU_RAKNET_SOURCES})
+    target_include_directories(raknet PUBLIC "${SRC_DIR}/raknet")
 
     set(PEWIKU_SERVER_SOURCES
         ${SRC_DIR}/main_dedicated.cpp
@@ -276,6 +280,5 @@ if(NOT WIN32)
     )
     add_executable(pewiku_server ${PEWIKU_SERVER_SOURCES})
     target_compile_definitions(pewiku_server PRIVATE STANDALONE_SERVER)
-    target_include_directories(pewiku_server PRIVATE "${HANDHELD_DIR}/project/lib_projects/raknet/jni/RaknetSources")
     target_link_libraries(pewiku_server PRIVATE raknet Threads::Threads)
 endif()
