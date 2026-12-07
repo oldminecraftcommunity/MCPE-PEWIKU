@@ -11,6 +11,7 @@
 *.sln.docstates
 *.env
 *.orig
+CMakeUserPresets.json
 # *.clang-format
 
 # User-specific files (MonoDevelop/Xamarin Studio)

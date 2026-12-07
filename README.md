@@ -47,6 +47,15 @@ build & run: `make run-server`
 ### Windows
 Building using Visual Studio 2022 is supported.  
 Open the .sln, build, and run!  
+### CMake presets
+`CMakePresets.json` lists the builds: `windows-msvc-debug`, `windows-msvc-release` (x64, libraries from vcpkg)
+and `linux-gcc-debug`, `linux-gcc-release`. Visual Studio, VS Code (CMake Tools) and CLion offer them when you
+open the folder. From a terminal (on Windows, a Developer PowerShell for VS):  
+```
+cmake --preset windows-msvc-debug
+cmake --build --preset windows-msvc-debug
+```
+The build goes to `build/<preset>`, along with `compile_commands.json` for clangd and other tools.  
 ### Linux (Debian)
 Install all dependencies, see them: **`make deps`**  
 build: `make build-client`  
