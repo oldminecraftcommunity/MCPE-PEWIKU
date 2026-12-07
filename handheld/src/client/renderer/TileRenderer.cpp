@@ -17,6 +17,19 @@
 #include "tileentity/TileEntityRenderer.h"
 #include "EntityTileRenderer.h"
 
+// How much light a block face gets by the way it faces, as red, green, blue factors. Minecraft used
+// grey: 0.5 for the bottom, 1 for the top, 0.8 for north and south (-Z, +Z), 0.6 for west and east
+// (-X, +X). Here the top keeps a touch of the sun's warmth and the faces lit only by the sky turn a
+// little blue, each about as bright (in luma) as before.
+static const float ShadeBottom[3]     = { 0.47f, 0.50f, 0.60f };
+static const float ShadeTop[3]        = { 1.00f, 0.99f, 0.94f };
+static const float ShadeNorthSouth[3] = { 0.77f, 0.80f, 0.87f };
+static const float ShadeWestEast[3]   = { 0.56f, 0.60f, 0.70f };
+
+static void colorFace(Tesselator& t, const float* shade, float br) {
+	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
+}
+
 TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
 :	level(level),
 	fixedTexture(-1),
@@ -51,30 +64,26 @@ bool TileRenderer::tesselateBlockInWorld( Tile* tt, int x, int y, int z, float r
 	Tesselator& t = Tesselator::instance;
 
 	bool changed = false;
-	float c10 = 0.5f;
-	float c11 = 1;
-	float c2 = 0.8f;
-	float c3 = 0.6f;
 
-	float r11 = c11 * r;
-	float g11 = c11 * g;
-	float b11 = c11 * b;
+	float r11 = ShadeTop[0] * r;
+	float g11 = ShadeTop[1] * g;
+	float b11 = ShadeTop[2] * b;
 
 	if (tt == (Tile*)Tile::grass) {
 		r = g = b = 1.0f;
 	}
 
-	float r10 = c10 * r;
-	float r2 = c2 * r;
-	float r3 = c3 * r;
+	float r10 = ShadeBottom[0] * r;
+	float r2 = ShadeNorthSouth[0] * r;
+	float r3 = ShadeWestEast[0] * r;
 
-	float g10 = c10 * g;
-	float g2 = c2 * g;
-	float g3 = c3 * g;
+	float g10 = ShadeBottom[1] * g;
+	float g2 = ShadeNorthSouth[1] * g;
+	float g3 = ShadeWestEast[1] * g;
 
-	float b10 = c10 * b;
-	float b2 = c2 * b;
-	float b3 = c3 * b;
+	float b10 = ShadeBottom[2] * b;
+	float b2 = ShadeNorthSouth[2] * b;
+	float b3 = ShadeWestEast[2] * b;
 
 	float centerBrightness = tt->getBrightness(level, x, y, z);
 
@@ -798,9 +807,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll3 = (ll0y0 + ll0yz + llXy0 + llXyz) / 4.0f;
 			ll2 = (llxy0 + llxyz + ll0y0 + ll0yz) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = ll0y0;
-		c1r = c2r = c3r = c4r = (tint0 ? pBaseRed : 1.0f) * 0.5f;
-		c1g = c2g = c3g = c4g = (tint0 ? pBaseGreen : 1.0f) * 0.5f;
-		c1b = c2b = c3b = c4b = (tint0 ? pBaseBlue : 1.0f) * 0.5f;
+		c1r = c2r = c3r = c4r = (tint0 ? pBaseRed : 1.0f) * ShadeBottom[0];
+		c1g = c2g = c3g = c4g = (tint0 ? pBaseGreen : 1.0f) * ShadeBottom[1];
+		c1b = c2b = c3b = c4b = (tint0 ? pBaseBlue : 1.0f) * ShadeBottom[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -853,9 +862,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll2 = (ll0Y0 + ll0Yz + llXY0 + llXYz) / 4.0f;
 			ll3 = (llxY0 + llxYz + ll0Y0 + ll0Yz) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = ll0Y0;
-		c1r = c2r = c3r = c4r = (tint1 ? pBaseRed : 1.0f);
-		c1g = c2g = c3g = c4g = (tint1 ? pBaseGreen : 1.0f);
-		c1b = c2b = c3b = c4b = (tint1 ? pBaseBlue : 1.0f);
+		c1r = c2r = c3r = c4r = (tint1 ? pBaseRed : 1.0f) * ShadeTop[0];
+		c1g = c2g = c3g = c4g = (tint1 ? pBaseGreen : 1.0f) * ShadeTop[1];
+		c1b = c2b = c3b = c4b = (tint1 ? pBaseBlue : 1.0f) * ShadeTop[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -905,9 +914,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll3 = (ll0yz + ll00z + llXyz + llX0z) / 4.0f;
 			ll4 = (llxyz + llx0z + ll0yz + ll00z) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = ll00z;
-		c1r = c2r = c3r = c4r = (tint2 ? pBaseRed : 1.0f) * 0.8f;
-		c1g = c2g = c3g = c4g = (tint2 ? pBaseGreen : 1.0f) * 0.8f;
-		c1b = c2b = c3b = c4b = (tint2 ? pBaseBlue : 1.0f) * 0.8f;
+		c1r = c2r = c3r = c4r = (tint2 ? pBaseRed : 1.0f) * ShadeNorthSouth[0];
+		c1g = c2g = c3g = c4g = (tint2 ? pBaseGreen : 1.0f) * ShadeNorthSouth[1];
+		c1b = c2b = c3b = c4b = (tint2 ? pBaseBlue : 1.0f) * ShadeNorthSouth[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -958,9 +967,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll3 = (ll0yZ + ll00Z + llXyZ + llX0Z) / 4.0f;
 			ll2 = (llxyZ + llx0Z + ll0yZ + ll00Z) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = ll00Z;
-		c1r = c2r = c3r = c4r = (tint3 ? pBaseRed : 1.0f) * 0.8f;
-		c1g = c2g = c3g = c4g = (tint3 ? pBaseGreen : 1.0f) * 0.8f;
-		c1b = c2b = c3b = c4b = (tint3 ? pBaseBlue : 1.0f) * 0.8f;
+		c1r = c2r = c3r = c4r = (tint3 ? pBaseRed : 1.0f) * ShadeNorthSouth[0];
+		c1g = c2g = c3g = c4g = (tint3 ? pBaseGreen : 1.0f) * ShadeNorthSouth[1];
+		c1b = c2b = c3b = c4b = (tint3 ? pBaseBlue : 1.0f) * ShadeNorthSouth[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -1010,9 +1019,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll2 = (llx0z + llx00 + llxYz + llxY0) / 4.0f;
 			ll3 = (llxyz + llxy0 + llx0z + llx00) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = llx00;
-		c1r = c2r = c3r = c4r = (tint4 ? pBaseRed : 1.0f) * 0.6f;
-		c1g = c2g = c3g = c4g = (tint4 ? pBaseGreen : 1.0f) * 0.6f;
-		c1b = c2b = c3b = c4b = (tint4 ? pBaseBlue : 1.0f) * 0.6f;
+		c1r = c2r = c3r = c4r = (tint4 ? pBaseRed : 1.0f) * ShadeWestEast[0];
+		c1g = c2g = c3g = c4g = (tint4 ? pBaseGreen : 1.0f) * ShadeWestEast[1];
+		c1b = c2b = c3b = c4b = (tint4 ? pBaseBlue : 1.0f) * ShadeWestEast[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -1062,9 +1071,9 @@ bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX,
 			ll3 = (llX0z + llX00 + llXYz + llXY0) / 4.0f;
 			ll2 = (llXyz + llXy0 + llX0z + llX00) / 4.0f;
 		} else ll1 = ll2 = ll3 = ll4 = llX00;
-		c1r = c2r = c3r = c4r = (tint5 ? pBaseRed : 1.0f) * 0.6f;
-		c1g = c2g = c3g = c4g = (tint5 ? pBaseGreen : 1.0f) * 0.6f;
-		c1b = c2b = c3b = c4b = (tint5 ? pBaseBlue : 1.0f) * 0.6f;
+		c1r = c2r = c3r = c4r = (tint5 ? pBaseRed : 1.0f) * ShadeWestEast[0];
+		c1g = c2g = c3g = c4g = (tint5 ? pBaseGreen : 1.0f) * ShadeWestEast[1];
+		c1b = c2b = c3b = c4b = (tint5 ? pBaseBlue : 1.0f) * ShadeWestEast[2];
 		c1r *= ll1;
 		c1g *= ll1;
 		c1b *= ll1;
@@ -1097,25 +1106,21 @@ bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z, float r
     Tesselator& t = Tesselator::instance;
 
     bool changed = false;
-    float c10 = 0.5f;
-    float c11 = 1;
-    float c2 = 0.8f;
-    float c3 = 0.6f;
 
-    float r10 = c10 * r;
-    float r11 = c11 * r;
-    float r2 = c2 * r;
-    float r3 = c3 * r;
+    float r10 = ShadeBottom[0] * r;
+    float r11 = ShadeTop[0] * r;
+    float r2 = ShadeNorthSouth[0] * r;
+    float r3 = ShadeWestEast[0] * r;
 
-    float g10 = c10 * g;
-    float g11 = c11 * g;
-    float g2 = c2 * g;
-    float g3 = c3 * g;
+    float g10 = ShadeBottom[1] * g;
+    float g11 = ShadeTop[1] * g;
+    float g2 = ShadeNorthSouth[1] * g;
+    float g3 = ShadeWestEast[1] * g;
 
-    float b10 = c10 * b;
-    float b11 = c11 * b;
-    float b2 = c2 * b;
-    float b3 = c3 * b;
+    float b10 = ShadeBottom[2] * b;
+    float b11 = ShadeTop[2] * b;
+    float b2 = ShadeNorthSouth[2] * b;
+    float b3 = ShadeWestEast[2] * b;
 
     float s = 1 / 16.0f;
 	const float X = (float)x;
@@ -1450,26 +1455,21 @@ bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
 	int direction = BedTile::getDirection(data);
 	bool isHead = BedTile::isHeadPiece(data);
 
-	float c10 = 0.5f;
-	float c11 = 1;
-	float c2 = 0.8f;
-	float c3 = 0.6f;
+	float r11 = ShadeTop[0];
+	float g11 = ShadeTop[1];
+	float b11 = ShadeTop[2];
 
-	float r11 = c11;
-	float g11 = c11;
-	float b11 = c11;
+	float r10 = ShadeBottom[0];
+	float r2 = ShadeNorthSouth[0];
+	float r3 = ShadeWestEast[0];
 
-	float r10 = c10;
-	float r2 = c2;
-	float r3 = c3;
+	float g10 = ShadeBottom[1];
+	float g2 = ShadeNorthSouth[1];
+	float g3 = ShadeWestEast[1];
 
-	float g10 = c10;
-	float g2 = c2;
-	float g3 = c3;
-
-	float b10 = c10;
-	float b2 = c2;
-	float b3 = c3;
+	float b10 = ShadeBottom[2];
+	float b2 = ShadeNorthSouth[2];
+	float b3 = ShadeWestEast[2];
 
 	float centerBrightness = tt->getBrightness(level, x, y, z);
 	// render wooden underside
@@ -1644,10 +1644,6 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 	DoorTile* dt = (DoorTile*) tt;
 
 	bool changed = false;
-	float c10 = 0.5f;
-	float c11 = 1;
-	float c2 = 0.8f;
-	float c3 = 0.6f;
 
 	float centerBrightness = tt->getBrightness(level, x, y, z);
 
@@ -1655,7 +1651,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x, y - 1, z);
 		if (dt->yy0 > 0) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c10 * br, c10 * br, c10 * br);
+		colorFace(t, ShadeBottom, br);
 		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(level, x, y, z, 0));
 		changed = true;
 	}
@@ -1664,7 +1660,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x, y + 1, z);
 		if (dt->yy1 < 1) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c11 * br, c11 * br, c11 * br);
+		colorFace(t, ShadeTop, br);
 		renderFaceUp(tt, (float)x, (float)y, (float)z, tt->getTexture(level, x, y, z, 1));
 		changed = true;
 	}
@@ -1673,7 +1669,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x, y, z - 1);
 		if (dt->zz0 > 0) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c2 * br, c2 * br, c2 * br);
+		colorFace(t, ShadeNorthSouth, br);
 		int tex = tt->getTexture(level, x, y, z, 2);
 		if (tex < 0) {
 			xFlipTexture = true;
@@ -1688,7 +1684,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x, y, z + 1);
 		if (dt->zz1 < 1) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c2 * br, c2 * br, c2 * br);
+		colorFace(t, ShadeNorthSouth, br);
 		int tex = tt->getTexture(level, x, y, z, 3);
 		if (tex < 0) {
 			xFlipTexture = true;
@@ -1703,7 +1699,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x - 1, y, z);
 		if (dt->xx0 > 0) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c3 * br, c3 * br, c3 * br);
+		colorFace(t, ShadeWestEast, br);
 		int tex = tt->getTexture(level, x, y, z, 4);
 		if (tex < 0) {
 			xFlipTexture = true;
@@ -1718,7 +1714,7 @@ bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 		float br = tt->getBrightness(level, x + 1, y, z);
 		if (dt->xx1 < 1) br = centerBrightness;
 		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		t.color(c3 * br, c3 * br, c3 * br);
+		colorFace(t, ShadeWestEast, br);
 		int tex = tt->getTexture(level, x, y, z, 5);
 		if (tex < 0) {
 			xFlipTexture = true;
