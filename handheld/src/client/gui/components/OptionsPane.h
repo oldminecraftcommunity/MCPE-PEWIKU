@@ -1,5 +1,5 @@
-#ifndef ITEMPANE_H__
-#define ITEMPANE_H__
+#ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__
+#define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__
 
 #include <string>
 #include <vector>
@@ -27,4 +27,4 @@ public:
 	void setupPositions();
 };
 
-#endif /*ITEMPANE_H__*/
+#endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__*/
