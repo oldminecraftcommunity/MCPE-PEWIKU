@@ -41,14 +41,23 @@ else()
 endif()
 list(REMOVE_ITEM PEWIKU_SOURCES ${PEWIKU_EXCLUDED_SOURCES})
 
+# RakNet: the files from src/raknet that this platform compiles, as one library for the client and the server.
+set(PEWIKU_RAKNET_SOURCES ${PEWIKU_SOURCES})
+list(FILTER PEWIKU_RAKNET_SOURCES INCLUDE REGEX "/handheld/src/raknet/")
+list(FILTER PEWIKU_SOURCES EXCLUDE REGEX "/handheld/src/raknet/")
+add_library(raknet STATIC ${PEWIKU_RAKNET_SOURCES})
+target_include_directories(raknet PUBLIC "${SRC_DIR}/raknet")
+if(WIN32)
+    target_compile_definitions(raknet PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(raknet PUBLIC ws2_32)
+endif()
+
 message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 # WIN32 makes a Windows GUI program (no console window); other platforms ignore it.
 add_executable(pewiku WIN32 ${PEWIKU_SOURCES})
 
-target_include_directories(pewiku PRIVATE
-    "${SRC_DIR}"
-    "${SRC_DIR}/raknet"
-)
+target_include_directories(pewiku PRIVATE "${SRC_DIR}")
+target_link_libraries(pewiku PRIVATE raknet)
 
 if(WIN32 OR (UNIX AND NOT APPLE AND NOT ANDROID))
     target_compile_definitions(pewiku PRIVATE PLATFORM_DESKTOP)
@@ -122,13 +131,6 @@ endif()
 
 # The dedicated server: an executable without graphics and sound. STANDALONE_SERVER cuts the client parts
 # out of the shared sources. Until the shared libraries (roadmap step 10) it keeps its own list of files.
-
-# RakNet: the same files from src/raknet that the client compiles on this platform, as a library.
-set(PEWIKU_RAKNET_SOURCES ${PEWIKU_SOURCES})
-list(FILTER PEWIKU_RAKNET_SOURCES INCLUDE REGEX "/handheld/src/raknet/")
-add_library(raknet STATIC ${PEWIKU_RAKNET_SOURCES})
-target_include_directories(raknet PUBLIC "${SRC_DIR}/raknet")
-
 set(PEWIKU_SERVER_SOURCES
     ${SRC_DIR}/main_dedicated.cpp
     ${SRC_DIR}/platform/input/Controller.cpp
@@ -283,8 +285,6 @@ find_package(Threads REQUIRED)
 target_link_libraries(pewiku_server PRIVATE raknet Threads::Threads)
 
 if(WIN32)
-    target_compile_definitions(raknet PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_link_libraries(raknet PUBLIC ws2_32)
     target_compile_definitions(pewiku_server PRIVATE _CRT_SECURE_NO_WARNINGS)
     if(MSVC)
         target_compile_options(pewiku_server PRIVATE /W3)
