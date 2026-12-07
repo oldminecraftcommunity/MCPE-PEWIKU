@@ -91,6 +91,10 @@ if(WIN32)
     # Optional leak reports, off by default: see cmake/VisualLeakDetector.cmake.
     include("${CMAKE_SOURCE_DIR}/cmake/VisualLeakDetector.cmake")
     pewiku_use_vld(pewiku)
+
+    # Release builds get the Visual C++ runtime DLLs next to the exe: see cmake/MsvcRuntime.cmake.
+    include("${CMAKE_SOURCE_DIR}/cmake/MsvcRuntime.cmake")
+    pewiku_copy_msvc_runtime(pewiku)
 else()
     find_package(Threads REQUIRED)
     find_package(PNG REQUIRED)
