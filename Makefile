@@ -29,7 +29,7 @@ run-client-no-build:
 	./$(BUILD_DIR)/handheld/src/pewiku
 
 run-server: build-server
-	./$(BUILD_DIR)/handheld/project/dedicated_server/pewiku_server
+	./$(BUILD_DIR)/handheld/src/pewiku_server
 
 clean:
 	rm -rf $(BUILD_DIR)

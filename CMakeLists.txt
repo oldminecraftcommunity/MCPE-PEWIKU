@@ -12,7 +12,3 @@ if(DEBUG)
 endif()
 
 add_subdirectory(handheld/src)
-# The dedicated server does not build on Windows yet.
-if(NOT WIN32)
-    add_subdirectory(handheld/project/dedicated_server)
-endif()
