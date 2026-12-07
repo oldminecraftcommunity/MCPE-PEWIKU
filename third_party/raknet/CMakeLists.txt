@@ -2,12 +2,7 @@
 file(GLOB RAKNET_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 # Sources that this platform does not compile.
 if(WIN32)
-    list(REMOVE_ITEM RAKNET_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/Rackspace.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/VitaIncludes.cpp"
-    )
-else()
-    list(REMOVE_ITEM RAKNET_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/VitaIncludes.cpp")
+    list(REMOVE_ITEM RAKNET_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/Rackspace.cpp")
 endif()
 
 add_library(raknet STATIC ${RAKNET_SOURCES})
