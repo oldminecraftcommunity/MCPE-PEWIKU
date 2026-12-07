@@ -18,12 +18,12 @@
 #ifndef __PHP_DIRECTORY_SERVER_2
 #define __PHP_DIRECTORY_SERVER_2
 
-#include "../raknet/RakString.h"
-#include "../raknet/HTTPConnection.h"
-#include "../raknet/RakNetTypes.h"
-#include "../raknet/DS_Queue.h"
-#include "../raknet/DS_Table.h"
-#include "../raknet/DS_Map.h"
+#include <raknet/RakString.h>
+#include <raknet/HTTPConnection.h>
+#include <raknet/RakNetTypes.h>
+#include <raknet/DS_Queue.h>
+#include <raknet/DS_Table.h>
+#include <raknet/DS_Map.h>
 
 namespace RakNet {
 

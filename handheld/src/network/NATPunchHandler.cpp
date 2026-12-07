@@ -1,6 +1,6 @@
 #include "NATPunchHandler.h"
-#include "../raknet/TCPInterface.h"
-#include "../raknet/HTTPConnection.h"
+#include <raknet/TCPInterface.h>
+#include <raknet/HTTPConnection.h>
 #include "PHPDirectoryServer2.h"
 
 using namespace RakNet;

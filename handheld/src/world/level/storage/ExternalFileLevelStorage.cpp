@@ -11,7 +11,7 @@
 #include "../../entity/EntityFactory.h"
 #include "../../../nbt/NbtIo.h"
 #include "../../../util/RakDataIO.h"
-#include "../../../raknet/GetTime.h"
+#include <raknet/GetTime.h>
 #include "../tile/entity/TileEntity.h"
 
 static const int ChunkVersion_Light = 1;

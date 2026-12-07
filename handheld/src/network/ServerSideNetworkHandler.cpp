@@ -11,8 +11,8 @@
 #include "../client/Minecraft.h"
 #include "../client/player/LocalPlayer.h"
 #include "../client/gamemode/GameMode.h"
-#include "../raknet/RakPeerInterface.h"
-#include "../raknet/PacketPriority.h"
+#include <raknet/RakPeerInterface.h>
+#include <raknet/PacketPriority.h>
 #ifndef STANDALONE_SERVER
 #include "../client/sound/SoundEngine.h"
 #endif

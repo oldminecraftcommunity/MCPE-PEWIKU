@@ -9,7 +9,7 @@
 #include "../dimension/Dimension.h"
 
 // sorry for RakNet dependency, but I really like using BitStream
-#include "../../../raknet/BitStream.h"
+#include <raknet/BitStream.h>
 #include "../../../platform/time.h"
 #include "../../../nbt/CompoundTag.h"
 

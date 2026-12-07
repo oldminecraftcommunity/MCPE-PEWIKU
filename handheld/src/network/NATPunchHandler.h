@@ -1,7 +1,7 @@
 #ifndef _MINECRAFT_NETWORK_NATPUNCHHANDLER_H_
 #define _MINECRAFT_NETWORK_NATPUNCHHANDLER_H_
-#include "../raknet/TCPInterface.h"
-#include "../raknet/RakString.h"
+#include <raknet/TCPInterface.h>
+#include <raknet/RakString.h>
 class NATPuchHandler {
 public:
 	enum NATPuchHandlerStatus {

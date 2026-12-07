@@ -3,7 +3,7 @@
 
 #include <map>
 #include <string>
-#include "../../../raknet/BitStream.h"
+#include <raknet/BitStream.h>
 
 typedef std::map<int, bool> FreeSectorMap;
 

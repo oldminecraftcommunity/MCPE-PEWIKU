@@ -17,7 +17,7 @@
 #include "../client/player/input/KeyboardInput.h"
 #include "../client/sound/SoundEngine.h"
 #include "../world/entity/MobFactory.h"
-#include "../raknet/RakPeerInterface.h"
+#include <raknet/RakPeerInterface.h>
 #include "../world/level/Explosion.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
 #include "../world/inventory/BaseContainerMenu.h"

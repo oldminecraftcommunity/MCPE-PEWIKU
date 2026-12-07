@@ -1,10 +1,10 @@
 #include "RakNetInstance.h"
 #include "Packet.h"
 #include "NetEventCallback.h"
-#include "../raknet/RakPeerInterface.h"
-#include "../raknet/BitStream.h"
-#include "../raknet/MessageIdentifiers.h"
-#include "../raknet/GetTime.h"
+#include <raknet/RakPeerInterface.h>
+#include <raknet/BitStream.h>
+#include <raknet/MessageIdentifiers.h>
+#include <raknet/GetTime.h>
 #include "../AppConstants.h"
 
 #include "../platform/log.h"

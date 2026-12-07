@@ -28,7 +28,7 @@
 #include "client/renderer/Tesselator.h"
 #endif
 // sorry for raknet dependency, but I'm too lazy to find another getTime method
-#include "raknet/GetTime.h"
+#include <raknet/GetTime.h>
 #include "network/RakNetInstance.h"
 #include "network/ClientSideNetworkHandler.h"
 #include "client/gui/screens/ProgressScreen.h"

@@ -3,8 +3,8 @@
 
 #include <vector>
 #include <string>
-#include "../raknet/RakNetTypes.h"
-#include "../raknet/RakString.h"
+#include <raknet/RakNetTypes.h>
+#include <raknet/RakString.h>
 
 namespace RakNet
 {
