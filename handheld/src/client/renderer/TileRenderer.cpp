@@ -533,10 +533,6 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 	if (!up && !down && !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3]) return false;
 
 	bool changed = false;
-	float c10 = 0.5f;
-	float c11 = 1;
-	float c2 = 0.8f;
-	float c3 = 0.6f;
 
 	const float yo0 = 0;
 	const float yo1 = 1;
@@ -572,7 +568,7 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 		float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
 
 		float br = tt->getBrightness(level, x, y, z);
-		t.color(c11 * br, c11 * br, c11 * br);
+		colorFace(t, ShadeTop, br);
 		t.vertexUV((float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s);
 		t.vertexUV((float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s);
 		t.vertexUV((float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s);
@@ -581,7 +577,7 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 
 	if (noCulling || down) {
 		float br = tt->getBrightness(level, x, y - 1, z);
-		t.color(c10 * br, c10 * br, c10 * br);
+		colorFace(t, ShadeBottom, br);
 		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(0));
 		changed = true;
 	}
@@ -643,11 +639,9 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 			float v1 = (yTex + 1 * 16 - 0.01f) / 256.0f;
 
 			float br = tt->getBrightness(level, xt, yt, zt);
-			if (face < 2) br *= c2;
-			else br *= c3;
 
 			float yf = (float)y;
-			t.color(c11 * br, c11 * br, c11 * br);
+			colorFace(t, face < 2 ? ShadeNorthSouth : ShadeWestEast, br);
 			t.vertexUV(x0, yf + hh0, z0, u0, v01);
 			t.vertexUV(x1, yf + hh1, z1, u1, v02);
 			t.vertexUV(x1, yf + 0, z1, u1, v1);
@@ -692,11 +686,6 @@ float TileRenderer::getWaterHeight( int x, int y, int z, const Material* m )
 }
 
 void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z) {
-    float c10 = 0.5f;
-    float c11 = 1;
-    float c2 = 0.8f;
-    float c3 = 0.6f;
-
     Tesselator& t = Tesselator::instance;
     t.begin();
 
@@ -704,32 +693,32 @@ void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z
     float br = tt->getBrightness(level, x, y - 1, z);
     if (br < center) br = center;
 
-    t.color(c10 * br, c10 * br, c10 * br);
+    colorFace(t, ShadeBottom, br);
     renderFaceDown(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(0));
 
     br = tt->getBrightness(level, x, y + 1, z);
     if (br < center) br = center;
-    t.color(c11 * br, c11 * br, c11 * br);
+    colorFace(t, ShadeTop, br);
     renderFaceUp(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(1));
 
     br = tt->getBrightness(level, x, y, z - 1);
     if (br < center) br = center;
-    t.color(c2 * br, c2 * br, c2 * br);
+    colorFace(t, ShadeNorthSouth, br);
     renderNorth(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(2));
 
     br = tt->getBrightness(level, x, y, z + 1);
     if (br < center) br = center;
-    t.color(c2 * br, c2 * br, c2 * br);
+    colorFace(t, ShadeNorthSouth, br);
     renderSouth(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(3));
 
     br = tt->getBrightness(level, x - 1, y, z);
     if (br < center) br = center;
-    t.color(c3 * br, c3 * br, c3 * br);
+    colorFace(t, ShadeWestEast, br);
     renderWest(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(4));
 
     br = tt->getBrightness(level, x + 1, y, z);
     if (br < center) br = center;
-    t.color(c3 * br, c3 * br, c3 * br);
+    colorFace(t, ShadeWestEast, br);
     renderEast(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(5));
     t.draw();
 }
