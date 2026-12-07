@@ -273,7 +273,7 @@ endif()
 
 if(PEWIKU_PCH)
     # Each target builds its own: a precompiled header is only valid with the same flags and defines.
-    foreach(target raknet pewiku pewiku_server)
+    foreach(target pewiku pewiku_server)
         target_precompile_headers(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${SRC_DIR}/pch.h>")
     endforeach()
 endif()
