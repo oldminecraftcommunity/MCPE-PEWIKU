@@ -1,9 +1,7 @@
 # RakNet 4.036 (see RakNetVersion.h): one static library for the client and the server.
 file(GLOB RAKNET_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
-# Sources that this platform does not compile.
-if(WIN32)
-    list(REMOVE_ITEM RAKNET_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/Rackspace.cpp")
-endif()
+# The game does not use the Rackspace cloud plugin.
+list(REMOVE_ITEM RAKNET_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/Rackspace.cpp")
 
 add_library(raknet STATIC ${RAKNET_SOURCES})
 # Users include its headers as <raknet/BitStream.h>. SYSTEM: compilers do not warn about code in them.
