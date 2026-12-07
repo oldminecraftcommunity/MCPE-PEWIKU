@@ -9,6 +9,7 @@
 #include "gui/screens/ProgressScreen.h"
 #include "player/LocalPlayer.h"
 #include "renderer/GameRenderer.h"
+#include "renderer/Textures.h"
 #include "renderer/gles.h"
 #include "../AppPlatform.h"
 #include "../util/Mth.h"
@@ -34,6 +35,7 @@ CaptureMode::CaptureMode()
 	_seed(0),
 	_viewDistance(1),
 	_survey(false),
+	_untextured(false),
 	_state(Starting),
 	_shot(0),
 	_holdUntil(0),
@@ -87,6 +89,13 @@ bool CaptureMode::load(const std::string& specPath) {
 			ok = (words >> _viewDistance) && _viewDistance >= 0 && _viewDistance <= 3;
 		} else if (key == "survey") {
 			_survey = true;
+		} else if (key == "untextured") {
+			_untextured = true;
+		} else if (key == "fill") {
+			Fill fill;
+			ok = !!(words >> fill.x1 >> fill.y1 >> fill.z1 >> fill.x2 >> fill.y2 >> fill.z2 >> fill.tile);
+			if (ok)
+				_fills.push_back(fill);
 		} else if (key == "shot") {
 			Shot shot;
 			std::string y;
@@ -131,6 +140,9 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 		if (mc.isLevelGenerated() && mc.player && mc.cameraTargetPlayer == mc.player && !mc.screen) {
 			const Pos spawn = mc.level->getSharedSpawnPos();
 			log("world ready, spawn %d %d %d", spawn.x, spawn.y, spawn.z);
+			applyFills(mc);
+			if (_untextured)
+				whitenTerrain(mc);
 			if (_survey)
 				writeSurvey(mc);
 			if (_shots.empty())
@@ -203,6 +215,32 @@ void CaptureMode::startWorld(Minecraft& mc) {
 	log("gl: %s | %s | %s", (const char*)glGetString(GL_VENDOR), (const char*)glGetString(GL_RENDERER),
 		(const char*)glGetString(GL_VERSION));
 	log("generating world, seed %ld, view distance %d", _seed, _viewDistance);
+}
+
+void CaptureMode::applyFills(Minecraft& mc) {
+	if (_fills.empty())
+		return;
+	Level* level = mc.level;
+	for (size_t i = 0; i < _fills.size(); ++i) {
+		const Fill& f = _fills[i];
+		for (int x = Mth::Min(f.x1, f.x2); x <= Mth::Max(f.x1, f.x2); ++x)
+			for (int y = Mth::Min(f.y1, f.y2); y <= Mth::Max(f.y1, f.y2); ++y)
+				for (int z = Mth::Min(f.z1, f.z2); z <= Mth::Max(f.z1, f.z2); ++z)
+					level->setTile(x, y, z, f.tile);
+	}
+	// Ambient occlusion reads the light of the blocks around a face, so it has to settle first
+	while (level->updateLights())
+		;
+	log("%d fills applied", (int)_fills.size());
+}
+
+void CaptureMode::whitenTerrain(Minecraft& mc) {
+	const unsigned char white[4] = { 255, 255, 255, 255 };
+	glBindTexture(GL_TEXTURE_2D, mc.textures->loadTexture("terrain.png"));
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	log("terrain atlas replaced with white");
 }
 
 void CaptureMode::writeSurvey(Minecraft& mc) {

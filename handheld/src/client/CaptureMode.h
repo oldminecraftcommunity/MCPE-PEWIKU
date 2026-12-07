@@ -15,6 +15,10 @@ class Minecraft;
 //   seed 12345                  world seed; the creative world "_capture" is made anew each run
 //   view 1                      render distance option, 0 (far) to 3 (tiny); 1 is the default
 //   survey                      also write survey.csv: x, z, heightmap and top tile of every column
+//   untextured                  replace the terrain atlas with white, so blocks show only their
+//                               vertex colours: tint, face shading, light and ambient occlusion
+//   fill X1 Y1 Z1 X2 Y2 Z2 TILE set every block of the box between the two corners to tile id TILE
+//                               (0 is air) once the world is ready, before the survey and the shots
 //   shot NAME X Y Z YAW PITCH   eye position and view angles in degrees; Y written as +N means
 //                               N blocks above the heightmap at X, Z. YAW 0 looks to +Z and 90
 //                               to -X; PITCH above 0 looks down
@@ -37,6 +41,11 @@ private:
 		float yaw, pitch;
 		bool aboveSurface;
 	};
+	struct Fill {
+		int x1, y1, z1;
+		int x2, y2, z2;
+		int tile;
+	};
 	enum State { Starting, Generating, Holding, Freezing, Finished };
 
 	CaptureMode();
@@ -44,6 +53,8 @@ private:
 	void log(const char* format, ...);
 
 	void startWorld(Minecraft& mc);
+	void applyFills(Minecraft& mc);
+	void whitenTerrain(Minecraft& mc);
 	void writeSurvey(Minecraft& mc);
 	void beginShot(Minecraft& mc);
 	// Returns the eye height it placed the camera at
@@ -56,6 +67,8 @@ private:
 	long _seed;
 	int _viewDistance;
 	bool _survey;
+	bool _untextured;
+	std::vector<Fill> _fills;
 	std::vector<Shot> _shots;
 
 	State _state;
