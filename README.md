@@ -38,7 +38,7 @@ You should take the assets from the original MCPE or use your custom assets.
 
 ### Build all
 useful for dev  
-build both client and server: `make build_all`  
+build both client and server: `make build-all`  
 ### Standalone server
 build: `make build-server`  
 build & run: `make run-server`  
