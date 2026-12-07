@@ -1,5 +1,6 @@
 option(LOCAL "Store desktop user data next to the executable" OFF)
 option(PEWIKU_PCH "Use precompiled headers (pch.h); turn off to check that every file includes what it uses" ON)
+option(PEWIKU_UNITY_BUILD "Compile sources in batches of 8 (unity build): about 3x faster full builds" OFF)
 
 set(HANDHELD_DIR "${CMAKE_SOURCE_DIR}/handheld")
 set(SRC_DIR "${HANDHELD_DIR}/src")
@@ -298,4 +299,29 @@ if(PEWIKU_PCH)
     foreach(target raknet pewiku pewiku_server)
         target_precompile_headers(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${SRC_DIR}/pch.h>")
     endforeach()
+endif()
+
+if(PEWIKU_UNITY_BUILD)
+    # CMake glues the sources of each target into files of 8 and compiles those. Files in one batch share
+    # one translation unit: a static function or a global constant with the same name in two of them, or
+    # a `using namespace` in one of them, breaks the batch. The files below do that and stay on their own.
+    set_target_properties(raknet pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
+    set_source_files_properties(
+        # File-local constants and functions with names that a neighbour also uses.
+        "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
+        "${SRC_DIR}/client/gui/screens/ChestScreen.cpp"
+        "${SRC_DIR}/client/gui/screens/FurnaceScreen.cpp"
+        "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
+        "${SRC_DIR}/client/gui/screens/SelectWorldScreen.cpp"
+        "${SRC_DIR}/client/gui/screens/SimpleChooseLevelScreen.cpp"
+        "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
+        "${SRC_DIR}/raknet/UDPProxyCoordinator.cpp"
+        "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
+        "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
+        # A CategoryButton class of its own, next to the shared one in client/gui/components.
+        "${SRC_DIR}/client/gui/screens/crafting/PaneCraftingScreen.cpp"
+        # `using namespace RakNet`: RakNet::Packet would clash with the game's Packet in the batch.
+        "${SRC_DIR}/network/NATPunchHandler.cpp"
+        "${SRC_DIR}/network/PHPDirectoryServer2.cpp"
+        PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 endif()
