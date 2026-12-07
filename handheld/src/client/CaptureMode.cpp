@@ -20,8 +20,8 @@
 
 namespace {
 	const char* const WorldId = "_capture";
-	// Game ticks spent at each camera position before its shot: the chunks in view get rebuilt and
-	// the fog brightness, which GameRenderer::tick eases toward the light at the camera, settles
+	// Ticks at each camera position before its shot, for the chunks in view to rebuild and the fog
+	// brightness to settle
 	const int HoldTicks = 60;
 	// Frames rendered with the game paused; the last of them is saved
 	const int FreezeFrames = 2;
@@ -194,7 +194,7 @@ void CaptureMode::startWorld(Minecraft& mc) {
 	options.animateTextures = true;
 	options.ambientOcclusion = true;
 	Minecraft::useAmbientOcclusion = true;
-	// The camera is placed by code, and the window may be behind others: leave the cursor alone
+	// Leave the cursor alone: the camera is placed by code
 	mc.mouseGrabAllowed = false;
 
 	mc.getLevelSource()->deleteLevel(WorldId);

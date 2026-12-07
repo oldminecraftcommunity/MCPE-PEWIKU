@@ -192,7 +192,7 @@ public:
 	MouseHandler mouseHandler;
 #endif
 	bool mouseGrabbed;
-	// Off while CaptureMode drives the camera, so that the game leaves the cursor alone
+	// Off while CaptureMode drives the camera
 	bool mouseGrabAllowed;
 
     PixelCalc pixelCalc;

@@ -17,11 +17,9 @@
 #include "tileentity/TileEntityRenderer.h"
 #include "EntityTileRenderer.h"
 
-// How much light a block face gets by the way it faces, as red, green, blue factors. Minecraft used
-// grey: 0.5 for the bottom, 1 for the top, 0.8 for north and south (-Z, +Z), 0.6 for west and east
-// (-X, +X). Here the top keeps a touch of the sun's warmth and the faces lit only by the sky turn a
-// little blue, each about as bright (in luma) as before. Twice this tint turned the sides of sand
-// and dirt grey.
+// Light a block face gets by its direction, as red, green, blue factors: the top a little warm, the
+// rest a little cool. In luma the top is 1.0, north and south (-Z, +Z) 0.8, west and east (-X, +X)
+// 0.6, the bottom 0.5.
 static const float ShadeBottom[3]     = { 0.485f, 0.50f, 0.55f };
 static const float ShadeTop[3]        = { 1.00f, 0.995f, 0.97f };
 static const float ShadeNorthSouth[3] = { 0.785f, 0.80f, 0.835f };

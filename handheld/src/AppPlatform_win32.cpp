@@ -6,7 +6,7 @@
 #include <cstring>
 #include <vector>
 
-// PEWIKU_WINDOW_SIZE=1280x720 sets the size the window opens with, for example for screenshots
+// PEWIKU_WINDOW_SIZE=1280x720 sets the size the window opens with
 static int windowSize(int index, int fallback) {
 	int size[2];
 	const char* value = getenv("PEWIKU_WINDOW_SIZE");
