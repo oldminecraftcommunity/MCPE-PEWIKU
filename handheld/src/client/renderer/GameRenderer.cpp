@@ -1,6 +1,10 @@
 #include "GameRenderer.h"
 #include "gles.h"
 
+#include <cmath>
+#include <vector>
+
+#include "../../util/Mth.h"
 #include "../../util/PerfTimer.h"
 
 #include "LevelRenderer.h"
@@ -30,6 +34,43 @@
 
 static int _shTicks = -1;
 
+// Share of the render distance where the fog begins
+static const float FogStart = 0.3f;
+
+#ifndef OPENGL_ES
+// The fog over the world goes by horizontal distance from the camera, not by depth as GL fog does.
+// Texture unit 1 holds the density as a radial gradient, texgen maps the camera-relative x and z
+// onto it, and the combiner mixes in the fog colour by that density. GLES 1.x has no texgen and
+// keeps the GL fog.
+static const int RadialFogSize = 256;
+
+static GLuint createRadialFogTexture() {
+	// The middle is the camera, the edges are a render distance away. Density is full one texel
+	// inside the edge, so the clamped edge beyond is full too.
+	const float end = 1 - 2.0f / RadialFogSize;
+	std::vector<unsigned char> density(RadialFogSize * RadialFogSize);
+	for (int y = 0; y < RadialFogSize; ++y) {
+		for (int x = 0; x < RadialFogSize; ++x) {
+			const float dx = (x + 0.5f) * 2 / RadialFogSize - 1;
+			const float dy = (y + 0.5f) * 2 / RadialFogSize - 1;
+			const float f = (std::sqrt(dx * dx + dy * dy) - FogStart) / (end - FogStart);
+			density[y * RadialFogSize + x] = (unsigned char)(Mth::clamp(f, 0.0f, 1.0f) * 255 + 0.5f);
+		}
+	}
+
+	GLuint id;
+	glGenTextures(1, &id);
+	glBindTexture(GL_TEXTURE_2D, id);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, RadialFogSize, RadialFogSize, 0, GL_ALPHA, GL_UNSIGNED_BYTE,
+				 &density[0]);
+	return id;
+}
+#endif
+
 GameRenderer::GameRenderer(Minecraft* mc)
 	: mc(mc), renderDistance(0), _tick(0), _lastTickT(0), fovOffset(0), fovOffsetO(0), fov(1), oFov(1),
 	  _setupCameraFov(0), zoom(1), zoom_x(0), zoom_y(0), cameraRoll(0), cameraRollO(0), pickDirection(1, 0, 0),
@@ -38,7 +79,8 @@ GameRenderer::GameRenderer(Minecraft* mc)
 
 	  fogBr(0), fogBrO(0),
 
-	  fr(0), fg(0), fb(0), _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), useScreenScissor(false) {
+	  fr(0), fg(0), fb(0), linearFog(false), radialFogOn(false), radialFogTexture(0),
+	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), useScreenScissor(false) {
 	saveMatrices();
 
 	itemInHandRenderer = new ItemInHandRenderer(mc);
@@ -287,7 +329,7 @@ void GameRenderer::renderLevel(float a) {
 		}
 
 		setupFog(0);
-		glEnable2(GL_FOG);
+		beginWorldFog();
 
 		mc->textures->loadAndBindTexture("terrain.png");
 		glDisable2(GL_ALPHA_TEST);
@@ -356,7 +398,7 @@ void GameRenderer::renderLevel(float a) {
 			}
 		}
 
-		glDisable2(GL_FOG);
+		endWorldFog();
 		//
 		//        setupFog(0);
 		//        glEnable2(GL_FOG);
@@ -542,6 +584,7 @@ void GameRenderer::setupFog(int i) {
 	glFogfv(GL_FOG_COLOR, (GLfloat*)fogBuffer);
 	glColor4f2(1, 1, 1, 1);
 
+	linearFog = false;
 	if (player->isUnderLiquid(Material::water)) {
 		glFogx(GL_FOG_MODE, GL_EXP);
 		glFogf(GL_FOG_DENSITY, 0.1f); // was 0.06
@@ -577,9 +620,7 @@ void GameRenderer::setupFog(int i) {
 									 //        }
 	} else {
 		glFogx(GL_FOG_MODE, GL_LINEAR);
-		// From 0.3 of the view distance (it was 0.6): far land fades into a soft haze instead of
-		// staying sharp up to the edge.
-		glFogf(GL_FOG_START, renderDistance * 0.3f);
+		glFogf(GL_FOG_START, renderDistance * FogStart);
 		glFogf(GL_FOG_END, renderDistance);
 		if (i < 0) {
 			glFogf(GL_FOG_START, 0);
@@ -588,11 +629,77 @@ void GameRenderer::setupFog(int i) {
 
 		if (mc->level->dimension->foggy) {
 			glFogf(GL_FOG_START, 0);
+		} else {
+			linearFog = true;
 		}
 	}
 
 	glEnable2(GL_COLOR_MATERIAL);
 	// glColorMaterial(GL_FRONT, GL_AMBIENT);
+}
+
+// Call after setupFog(0), with the camera's matrix as the modelview
+void GameRenderer::beginWorldFog() {
+	radialFogOn = false;
+#ifndef OPENGL_ES
+	radialFogOn = linearFog && GLEW_VERSION_1_3;
+#endif
+	if (!radialFogOn) {
+		glEnable2(GL_FOG);
+		return;
+	}
+	glDisable2(GL_FOG);
+
+#ifndef OPENGL_ES
+	glActiveTexture(GL_TEXTURE1);
+	if (!radialFogTexture)
+		radialFogTexture = createRadialFogTexture();
+	glBindTexture(GL_TEXTURE_2D, radialFogTexture);
+	glEnable(GL_TEXTURE_2D);
+
+	// GL takes eye planes through the inverse of the current modelview: s and t follow the
+	// camera-relative x and z that chunks, entities and particles are drawn in
+	const GLfloat scale = 0.5f / renderDistance;
+	const GLfloat planeS[4] = { scale, 0, 0, 0.5f };
+	const GLfloat planeT[4] = { 0, 0, scale, 0.5f };
+	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
+	glTexGenfv(GL_S, GL_EYE_PLANE, planeS);
+	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
+	glTexGenfv(GL_T, GL_EYE_PLANE, planeT);
+	glEnable(GL_TEXTURE_GEN_S);
+	glEnable(GL_TEXTURE_GEN_T);
+
+	// rgb = fog colour * density + previous * (1 - density); alpha passes through
+	const GLfloat fogColor[4] = { fr, fg, fb, 1 };
+	glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, fogColor);
+	glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
+	glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_INTERPOLATE);
+	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_CONSTANT);
+	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB, GL_SRC_COLOR);
+	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB, GL_PREVIOUS);
+	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB, GL_SRC_COLOR);
+	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB, GL_TEXTURE);
+	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND2_RGB, GL_SRC_ALPHA);
+	glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_REPLACE);
+	glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
+	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
+
+	glActiveTexture(GL_TEXTURE0);
+#endif
+}
+
+void GameRenderer::endWorldFog() {
+	glDisable2(GL_FOG);
+#ifndef OPENGL_ES
+	if (radialFogOn) {
+		glActiveTexture(GL_TEXTURE1);
+		glDisable(GL_TEXTURE_GEN_S);
+		glDisable(GL_TEXTURE_GEN_T);
+		glDisable(GL_TEXTURE_2D);
+		glActiveTexture(GL_TEXTURE0);
+		radialFogOn = false;
+	}
+#endif
 }
 
 void GameRenderer::updateAllChunks() {
@@ -909,6 +1016,7 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 void GameRenderer::onGraphicsReset() {
 	if (itemInHandRenderer)
 		itemInHandRenderer->onGraphicsReset();
+	radialFogTexture = 0;
 }
 
 void GameRenderer::saveMatrices() {

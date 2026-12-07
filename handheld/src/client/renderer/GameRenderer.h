@@ -41,6 +41,8 @@ public:
 	float getFov(float a, bool applyEffects);
 private:
 	void setupFog(int i);
+	void beginWorldFog();
+	void endWorldFog();
 
 	void tickFov();
 	
@@ -98,6 +100,11 @@ private:
 	float fb;
 
 	float fogBrO, fogBr;
+
+	// Set by setupFog when the fog is linear: not under water or lava, not a foggy dimension
+	bool linearFog;
+	bool radialFogOn;
+	GLuint radialFogTexture;
 
 	float _rotX;
 	float _rotY;
