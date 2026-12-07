@@ -10,8 +10,8 @@ file(GLOB_RECURSE PEWIKU_SOURCES CONFIGURE_DEPENDS
     "${SRC_DIR}/*.cpp"
 )
 
+# Sources that this platform does not compile.
 if(WIN32)
-    # The same files as handheld/project/win32/MinecraftWin32.vcxproj compiles.
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
         "${SRC_DIR}/main_android.cpp"

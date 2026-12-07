@@ -45,8 +45,8 @@ build: `make build-server`
 build & run: `make run-server`  
 
 ### Windows
-Building using Visual Studio 2022 is supported.  
-Open the .sln, build, and run!  
+Open the repository folder in Visual Studio 2026 with the C++ workload: it builds from `CMakePresets.json`
+(below) and takes the libraries from vcpkg.  
 ### CMake presets
 `CMakePresets.json` lists the builds: `windows-msvc-debug`, `windows-msvc-release` (x64, libraries from vcpkg)
 and `linux-gcc-debug`, `linux-gcc-release`. Visual Studio, VS Code (CMake Tools) and CLion offer them when you
