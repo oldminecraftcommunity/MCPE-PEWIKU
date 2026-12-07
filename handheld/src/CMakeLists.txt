@@ -1,6 +1,4 @@
 option(LOCAL "Store desktop user data next to the executable" OFF)
-option(PEWIKU_PCH "Use precompiled headers (pch.h); turn off to check that every file includes what it uses" ON)
-option(PEWIKU_UNITY_BUILD "Compile sources in batches of 8 (unity build): about 3x faster full builds" OFF)
 
 set(HANDHELD_DIR "${CMAKE_SOURCE_DIR}/handheld")
 set(SRC_DIR "${HANDHELD_DIR}/src")
@@ -17,8 +15,6 @@ if(WIN32)
         "${SRC_DIR}/main_android.cpp"
         "${SRC_DIR}/main_dedicated.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
-        "${SRC_DIR}/raknet/Rackspace.cpp"
-        "${SRC_DIR}/raknet/VitaIncludes.cpp"
         "${SRC_DIR}/server/ArgumentsSettings.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
         "${SRC_DIR}/world/Difficulty.cpp"
@@ -31,29 +27,9 @@ else()
         "${SRC_DIR}/main_dedicated.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_Windows_Linux_360.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_360_720.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_PS3_PS4.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_PS4.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_Vita.cpp"
-        "${SRC_DIR}/raknet/RakNetSocket2_WindowsStore8.cpp"
-        "${SRC_DIR}/raknet/VitaIncludes.cpp"
-        "${SRC_DIR}/raknet/PS4Includes.cpp"
     )
 endif()
 list(REMOVE_ITEM PEWIKU_SOURCES ${PEWIKU_EXCLUDED_SOURCES})
-
-# RakNet: the files from src/raknet that this platform compiles, as one library for the client and the server.
-set(PEWIKU_RAKNET_SOURCES ${PEWIKU_SOURCES})
-list(FILTER PEWIKU_RAKNET_SOURCES INCLUDE REGEX "/handheld/src/raknet/")
-list(FILTER PEWIKU_SOURCES EXCLUDE REGEX "/handheld/src/raknet/")
-add_library(raknet STATIC ${PEWIKU_RAKNET_SOURCES})
-# Users include its headers as <raknet/BitStream.h>.
-target_include_directories(raknet PUBLIC "${SRC_DIR}")
-if(WIN32)
-    target_compile_definitions(raknet PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_link_libraries(raknet PUBLIC ws2_32)
-endif()
 
 message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 # WIN32 makes a Windows GUI program (no console window); other platforms ignore it.
@@ -306,7 +282,7 @@ if(PEWIKU_UNITY_BUILD)
     # CMake glues the sources of each target into files of 8 and compiles those. Files in one batch share
     # one translation unit: a static function or a global constant with the same name in two of them, or
     # a `using namespace` in one of them, breaks the batch. The files below do that and stay on their own.
-    set_target_properties(raknet pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
+    set_target_properties(pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
     set_source_files_properties(
         # File-local constants and functions with names that a neighbour also uses.
         "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
@@ -316,7 +292,6 @@ if(PEWIKU_UNITY_BUILD)
         "${SRC_DIR}/client/gui/screens/SelectWorldScreen.cpp"
         "${SRC_DIR}/client/gui/screens/SimpleChooseLevelScreen.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
-        "${SRC_DIR}/raknet/UDPProxyCoordinator.cpp"
         "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
         "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
         # A CategoryButton class of its own, next to the shared one in client/gui/components.

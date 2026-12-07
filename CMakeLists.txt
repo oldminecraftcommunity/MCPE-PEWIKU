@@ -11,8 +11,12 @@ set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(PEWIKU_PCH "Use precompiled headers (pch.h); turn off to check that every file includes what it uses" ON)
+option(PEWIKU_UNITY_BUILD "Compile sources in batches of 8 (unity build): about 3x faster full builds" OFF)
+
 if(DEBUG)
     add_compile_definitions(DEBUG)
 endif()
 
+add_subdirectory(third_party/raknet)
 add_subdirectory(handheld/src)
