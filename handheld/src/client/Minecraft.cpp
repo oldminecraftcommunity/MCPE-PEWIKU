@@ -137,8 +137,8 @@ Minecraft::Minecraft()
 	gameRenderer(NULL),
 #ifndef STANDALONE_SERVER
 	particleEngine(NULL),
-	_perfRenderer(NULL),
 #endif
+	_perfRenderer(NULL),
 	_commandServer(NULL),
 #ifndef STANDALONE_SERVER
 	textures(NULL),
