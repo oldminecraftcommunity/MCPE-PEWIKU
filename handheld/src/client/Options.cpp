@@ -44,7 +44,7 @@ void Options::initDefaultValues() {
 	sound = 1.0f;
 	sensitivity = 0.5f;
 	invertYMouse = false;
-	viewDistance = 2;
+	viewDistance = 1;
 	bobView = true;
 	anaglyph3d = false;
 	limitFramerate = false;

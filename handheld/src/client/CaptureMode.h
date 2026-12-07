@@ -13,7 +13,7 @@ class Minecraft;
 // Spec lines (# starts a comment):
 //
 //   seed 12345                  world seed; the creative world "_capture" is made anew each run
-//   view 2                      render distance option, 0 (far) to 3 (tiny); 2 is the default
+//   view 1                      render distance option, 0 (far) to 3 (tiny); 1 is the default
 //   survey                      also write survey.csv: x, z, heightmap and top tile of every column
 //   shot NAME X Y Z YAW PITCH   eye position and view angles in degrees; Y written as +N means
 //                               N blocks above the heightmap at X, Z. YAW 0 looks to +Z and 90

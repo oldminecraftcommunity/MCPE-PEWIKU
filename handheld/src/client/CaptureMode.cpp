@@ -32,7 +32,7 @@ namespace {
 CaptureMode::CaptureMode()
 :	_log(NULL),
 	_seed(0),
-	_viewDistance(2),
+	_viewDistance(1),
 	_survey(false),
 	_state(Starting),
 	_shot(0),
