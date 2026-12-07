@@ -9,6 +9,7 @@
 #include "gui/screens/ProgressScreen.h"
 #include "player/LocalPlayer.h"
 #include "renderer/GameRenderer.h"
+#include "renderer/gles.h"
 #include "../AppPlatform.h"
 #include "../util/Mth.h"
 #include "../world/Pos.h"
@@ -199,6 +200,8 @@ void CaptureMode::startWorld(Minecraft& mc) {
 	mc.getLevelSource()->deleteLevel(WorldId);
 	mc.selectLevel(WorldId, WorldId, LevelSettings(_seed, GameType::Creative));
 	mc.setScreen(new ProgressScreen());
+	log("gl: %s | %s | %s", (const char*)glGetString(GL_VENDOR), (const char*)glGetString(GL_RENDERER),
+		(const char*)glGetString(GL_VERSION));
 	log("generating world, seed %ld, view distance %d", _seed, _viewDistance);
 }
 
