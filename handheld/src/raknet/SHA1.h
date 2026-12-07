@@ -48,11 +48,11 @@ public:
 	^ block->l[(i+2)&15] ^ block->l[i&15],1))
 
 	// SHA-1 rounds
-#define R0(v,width,x,y,z,i) { z+=((width&(x^y))^y)+SHABLK0(i)+0x5A827999+ROL32(v,5); width=ROL32(width,30); }
-#define R1(v,width,x,y,z,i) { z+=((width&(x^y))^y)+SHABLK(i)+0x5A827999+ROL32(v,5); width=ROL32(width,30); }
-#define R2(v,width,x,y,z,i) { z+=(width^x^y)+SHABLK(i)+0x6ED9EBA1+ROL32(v,5); width=ROL32(width,30); }
-#define R3(v,width,x,y,z,i) { z+=(((width|x)&y)|(width&x))+SHABLK(i)+0x8F1BBCDC+ROL32(v,5); width=ROL32(width,30); }
-#define R4(v,width,x,y,z,i) { z+=(width^x^y)+SHABLK(i)+0xCA62C1D6+ROL32(v,5); width=ROL32(width,30); }
+#define R0(v,w,x,y,z,i) { z+=((w&(x^y))^y)+SHABLK0(i)+0x5A827999+ROL32(v,5); w=ROL32(w,30); }
+#define R1(v,w,x,y,z,i) { z+=((w&(x^y))^y)+SHABLK(i)+0x5A827999+ROL32(v,5); w=ROL32(w,30); }
+#define R2(v,w,x,y,z,i) { z+=(w^x^y)+SHABLK(i)+0x6ED9EBA1+ROL32(v,5); w=ROL32(w,30); }
+#define R3(v,w,x,y,z,i) { z+=(((w|x)&y)|(w&x))+SHABLK(i)+0x8F1BBCDC+ROL32(v,5); w=ROL32(w,30); }
+#define R4(v,w,x,y,z,i) { z+=(w^x^y)+SHABLK(i)+0xCA62C1D6+ROL32(v,5); w=ROL32(w,30); }
 
 	typedef union {
 		unsigned char c[ 64 ];
