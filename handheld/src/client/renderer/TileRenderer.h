@@ -60,7 +60,14 @@ public:
 
     static bool canRender(int renderShape);
 private:
+	struct AoCorner {
+		float x, y, z;
+		float u, v;
+	};
+
     float getWaterHeight(int x, int y, int z, const Material* m);
+	// Puts out a face with ambient occlusion from its four corners in order, coloured c1 to c4
+	void tesselateAoFace(const AoCorner* corners);
 
     LevelSource* level;
 	int fixedTexture;

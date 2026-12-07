@@ -1,4 +1,7 @@
 #include "TileRenderer.h"
+
+#include <cmath>
+
 #include "../Minecraft.h"
 #include "Tesselator.h"
 
@@ -27,6 +30,52 @@ static const float ShadeWestEast[3]   = { 0.58f, 0.60f, 0.65f };
 
 static void colorFace(Tesselator& t, const float* shade, float br) {
 	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
+}
+
+// Two triangles blend the corner colours of a face as the bilinear blend does only if both diagonals
+// add up to the same; the difference, summed over red, green and blue, is the twist. Below this twist
+// a channel is off by under 1.3 of 255 levels at most.
+static const float MaxTwist = 0.02f;
+
+void TileRenderer::tesselateAoFace(const AoCorner* q) {
+	Tesselator& t = Tesselator::instance;
+	const float c[4][3] = {
+		{ c1r, c1g, c1b }, { c2r, c2g, c2b }, { c3r, c3g, c3b }, { c4r, c4g, c4b }
+	};
+	float twist = 0;
+	for (int k = 0; k < 3; ++k)
+		twist += c[0][k] - c[1][k] + c[2][k] - c[3][k];
+
+	if (std::fabs(twist) > MaxTwist) {
+		// Four triangles around the middle, which takes the mean of the corners as the bilinear
+		// blend does. Two would bend the shade along the diagonal they share.
+		AoCorner m = { 0, 0, 0, 0, 0 };
+		float mc[3] = { 0, 0, 0 };
+		for (int i = 0; i < 4; ++i) {
+			m.x += q[i].x / 4; m.y += q[i].y / 4; m.z += q[i].z / 4;
+			m.u += q[i].u / 4; m.v += q[i].v / 4;
+			for (int k = 0; k < 3; ++k)
+				mc[k] += c[i][k] / 4;
+		}
+		// Two quads of the middle and three corners each. The tesselator cuts a quad along its first
+		// and third vertex, so each quad gives two of the triangles around the middle.
+		static const int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
+		for (int h = 0; h < 2; ++h) {
+			t.color(mc[0], mc[1], mc[2]);
+			t.vertexUV(m.x, m.y, m.z, m.u, m.v);
+			for (int j = 0; j < 3; ++j) {
+				const int k = halves[h][j];
+				t.color(c[k][0], c[k][1], c[k][2]);
+				t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+			}
+		}
+		return;
+	}
+
+	for (int k = 0; k < 4; ++k) {
+		t.color(c[k][0], c[k][1], c[k][2]);
+		t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+	}
 }
 
 TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
@@ -1753,14 +1802,10 @@ void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex 
 	float z1 = z + tt->zz1;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x0, y0, z1, u0, v1);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x0, y0, z0, u0, v0);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x1, y0, z0, u1, v0);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x1, y0, z1, u1, v1);
+		const AoCorner corners[4] = {
+			{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x0, y0, z1, u0, v1);
 		t.vertexUV(x0, y0, z0, u0, v0);
@@ -1798,14 +1843,10 @@ void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
 	float z1 = z + tt->zz1;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x1, y1, z1, u1, v1);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x1, y1, z0, u1, v0);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x0, y1, z0, u0, v0);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x0, y1, z1, u0, v1);
+		const AoCorner corners[4] = {
+			{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x1, y1, z1, u1, v1);
 		t.vertexUV(x1, y1, z0, u1, v0);
@@ -1847,14 +1888,10 @@ void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x0, y1, z0, u1, v0);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x1, y1, z0, u0, v0);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x1, y0, z0, u0, v1);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x0, y0, z0, u1, v1);
+		const AoCorner corners[4] = {
+			{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x0, y1, z0, u1, v0);
 		t.vertexUV(x1, y1, z0, u0, v0);
@@ -1897,14 +1934,10 @@ void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
 	float z1 = z + tt->zz1;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x0, y1, z1, u0, v0);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x0, y0, z1, u0, v1);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x1, y0, z1, u1, v1);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x1, y1, z1, u1, v0);
+		const AoCorner corners[4] = {
+			{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x0, y1, z1, u0, v0);
 		t.vertexUV(x0, y0, z1, u0, v1);
@@ -1947,14 +1980,10 @@ void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
 	float z1 = z + tt->zz1;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x0, y1, z1, u1, v0);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x0, y1, z0, u0, v0);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x0, y0, z0, u0, v1);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x0, y0, z1, u1, v1);
+		const AoCorner corners[4] = {
+			{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x0, y1, z1, u1, v0);
 		t.vertexUV(x0, y1, z0, u0, v0);
@@ -1997,14 +2026,10 @@ void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
 	float z1 = z + tt->zz1;
 
 	if (applyAmbienceOcclusion) {
-		t.color(c1r, c1g, c1b);
-		t.vertexUV(x1, y0, z1, u0, v1);
-		t.color(c2r, c2g, c2b);
-		t.vertexUV(x1, y0, z0, u1, v1);
-		t.color(c3r, c3g, c3b);
-		t.vertexUV(x1, y1, z0, u1, v0);
-		t.color(c4r, c4g, c4b);
-		t.vertexUV(x1, y1, z1, u0, v0);
+		const AoCorner corners[4] = {
+			{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
+		};
+		tesselateAoFace(corners);
 	} else {
 		t.vertexUV(x1, y0, z1, u0, v1);
 		t.vertexUV(x1, y0, z0, u1, v1);
