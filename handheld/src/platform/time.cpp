@@ -1,62 +1,34 @@
 #include "time.h"
+#include <chrono>
+#include <cstdio>
 #include <cstring>
+#include <ctime>
 
 #ifdef WIN32
     #include <windows.h>
 #else
-	#include <sys/time.h>
 	#include <unistd.h>
 #endif
 
-// Ugly ass temporary solution;
-// since gettimeofday() returns seconds & microseconds since
-// Epoch(1970) rather than since computer started, getTimeMs()
-// would overflow if just using an int -> subtract the number
-// of seconds that had passed when starting the app before
-// doing any calculations.
-#ifdef WIN32
-	static long long getStartTime() {
-		LARGE_INTEGER ts;
-		QueryPerformanceCounter(&ts);
-		return ts.QuadPart;
-	}
+namespace {
 
-#else
-	static int getStartTime() {
-		timeval now;
-		gettimeofday(&now, 0);
-		return now.tv_sec;
-	}
-#endif
+typedef std::chrono::steady_clock Clock;
 
-// Set on the first call, so it is ready even for static initialisers in other files.
-static long long startTime() {
-	static const long long start = getStartTime();
-	return start;
+// Time since the first call. The start is set on that call, so it is ready even for static
+// initialisers in other files.
+Clock::duration elapsed() {
+	static const Clock::time_point start = Clock::now();
+	return Clock::now() - start;
 }
 
-#include <cstdio>
+} // namespace
 
-float getTimeS() {
-#ifdef WIN32
-	// If the game seems to go with different speeds, this might most
-	// possibly be the cause. QueryPerformanceCounter has indeed high
-	// resolution, but (imho) only guaranteed to be correct for (short)
-	// deltas between consecutive calls
-	LARGE_INTEGER freq, ts;
-	QueryPerformanceFrequency(&freq);
-	QueryPerformanceCounter(&ts);
-	return (ts.QuadPart - startTime()) / (float)freq.QuadPart;
-#else
-    timeval now;
-    gettimeofday(&now, 0);
-    return (float)(now.tv_sec - startTime()) + now.tv_usec / 1000000.0f;
-#endif
+double getTimeS() {
+	return std::chrono::duration<double>(elapsed()).count();
 }
 
-int getTimeMs() {
-	// Wraps around after ~24.8 days instead of overflowing int.
-	return static_cast<int>(static_cast<unsigned int>(static_cast<long long>(getTimeS() * 1000.0f)));
+int64_t getTimeMs() {
+	return std::chrono::duration_cast<std::chrono::milliseconds>(elapsed()).count();
 }
 
 void sleepMs(int ms) {
@@ -67,7 +39,6 @@ void sleepMs(int ms) {
 #endif
 }
 
-#include <ctime>
 int getEpochTimeS() {
 	return (int)std::time (NULL);
 }
@@ -121,7 +92,7 @@ void Stopwatch::start() {
 
 float Stopwatch::stop() {
 	if (_st == -1) return 0;
-	_last = getTimeS() - _st;
+	_last = static_cast<float>(getTimeS() - _st);
 	if (_last > _max) _max = _last;
 	_tt += _last;
 	_st = -1;
@@ -131,8 +102,8 @@ float Stopwatch::stop() {
 
 float Stopwatch::stopContinue() {
 	if (_st == -1) return 0;
-	const float now = getTimeS();
-	_last = now - _st;
+	const double now = getTimeS();
+	_last = static_cast<float>(now - _st);
 	if (_last > _max) _max = _last;
 	_tt += _last;
 	_st = now;

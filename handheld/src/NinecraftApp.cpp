@@ -184,7 +184,7 @@ void NinecraftApp::updateStats()
 		LOGI("--------------------------------------------\n");
 
 	//*
-	int now = getTimeMs();
+	const int64_t now = getTimeMs();
 	//int since = now - _lastTickMs;
 
 	if (now >= lastTime + 1000)

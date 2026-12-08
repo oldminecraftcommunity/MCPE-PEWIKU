@@ -338,7 +338,7 @@ void ArmorScreen::renderPlayer(float xo, float yo) {
 	float oyr = player->yRot;
 	float oxr = player->xRot;
 
-	float t = getTimeS();
+	float t = static_cast<float>(getTimeS());
 
 	float xd = 10 * Mth::sin(t);//(xo + 51) - xm;
 	float yd = 10 * Mth::cos(t * 0.05f);//(yo + 75 - 50) - ym;
@@ -363,7 +363,7 @@ void ArmorScreen::renderPlayer(float xo, float yo) {
 
 	// Set new walking anim
 	player->walkAnimSpeedO = player->walkAnimSpeed = 0.25f;
-	player->walkAnimPos = getTimeS() * player->walkAnimSpeed * SharedConstants::TicksPerSecond;
+	player->walkAnimPos = static_cast<float>(getTimeS() * player->walkAnimSpeed * SharedConstants::TicksPerSecond);
 
 	EntityRenderDispatcher* rd = EntityRenderDispatcher::getInstance();
 	rd->playerRotY = 180;

@@ -102,7 +102,7 @@ static const int By = 6; // Border Frame height
 
 typedef struct FlyingItem {
 	ItemInstance item;
-	float startTime;
+	double startTime;
 	float sx, sy;
 	float dx, dy;
 } FlyingItem ;
@@ -276,7 +276,7 @@ void ChestScreen::render(int xm, int ym, float a) {
 	handleRenderPane(inventoryPane, t, xm, ym, a);
 	handleRenderPane(chestPane, t, xm, ym, a);
 
-	float now = getTimeS();
+	double now = getTimeS();
 	float MaxTime = 0.3f;
 	std::vector<FlyingItem> flyingToSave;
 
@@ -291,7 +291,7 @@ void ChestScreen::render(int xm, int ym, float a) {
 	minecraft->gui.setScissorRect(panesBbox);
 	for (unsigned int i = 0; i < flyingItems.size(); ++i) {
 		FlyingItem& fi = flyingItems[i];
-		float since = (now - fi.startTime);
+		float since = static_cast<float>(now - fi.startTime);
 		if (since > MaxTime) continue;
 		float t = since / MaxTime;
 		t *= t;

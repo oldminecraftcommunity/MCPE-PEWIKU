@@ -9,7 +9,7 @@ bool
 std::vector<std::string>
 	PerfTimer::paths;
 
-std::vector<float>
+std::vector<double>
 	PerfTimer::startTimes;
 
 std::string
@@ -39,13 +39,13 @@ void PerfTimer::push( const std::string& name )
 void PerfTimer::pop()
 {
 	if (!enabled) return;
-	float endTime = getTimeS();
-	float startTime = startTimes.back();
+	double endTime = getTimeS();
+	double startTime = startTimes.back();
 
 	paths.pop_back();
 	startTimes.pop_back();
 
-	float time = endTime - startTime;
+	float time = static_cast<float>(endTime - startTime);
 
 	TimeMap::iterator it = times.find(path);
 	if (it != times.end()) {

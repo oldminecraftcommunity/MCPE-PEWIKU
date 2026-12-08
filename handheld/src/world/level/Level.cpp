@@ -1546,7 +1546,7 @@ void Level::tick(Entity* e, bool actual) {
 	TIMER_POP();
 
 	// Save player info every n:th second
-	const float now = getTimeS();
+	const double now = getTimeS();
 	if (now - _lastSavedPlayerTime >= 30) {
 		saveLevelData();
 		_lastSavedPlayerTime = now;

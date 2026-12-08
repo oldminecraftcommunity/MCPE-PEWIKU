@@ -57,7 +57,7 @@ int main(int numArguments, char* pszArgs[]) {
 
 	g_app->init(appContext);
 	LevelSettings settings(getEpochTimeS(), GameType::Creative);
-	float startTime = getTimeS();
+	const double startTime = getTimeS();
 	((MAIN_CLASS*)g_app)->selectLevel(aSettings.getLevelDir(), aSettings.getLevelName(),  settings);
 	((MAIN_CLASS*)g_app)->hostMultiplayer(aSettings.getPort());
 

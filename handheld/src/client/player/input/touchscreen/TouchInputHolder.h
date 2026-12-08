@@ -152,7 +152,7 @@ public:
 	//
 	TurnDelta getTurnDelta() {
 		float dx = 0, dy = 0;
-		const float now = getTimeS();
+		const double now = getTimeS();
 
 		float cx = 0;
 		float cy = 0;
@@ -223,7 +223,7 @@ public:
 
 				// If a certain time has passed since we pressed button; check if
 				// we've moved enough to prevent removal state to become activated
-				const float since = now - _startTurnTime;
+				const float since = static_cast<float>(now - _startTurnTime);
 				if (state == State_Deciding && (since >= (0.001f*RemovalMilliseconds))) {
 					//LOGI("DECIDED!: %f\n", _totalMoveDelta);
 					bool isInMovement = _lastPlayer? getSpeedSquared(_lastPlayer) > 0.01f/*.25f*/ : false;
@@ -255,11 +255,11 @@ public:
 		return TurnDelta(dx, -dy);
 	}
 
-	void updateFeedbackProgressAlpha(float now) {
+	void updateFeedbackProgressAlpha(double now) {
 		const float MinAlphaValue = -0.05f;
 		if (_canDestroy) {
 			// Hack to test out fading in feedback circle
-			const float since = now - _startTurnTime;
+			const float since = static_cast<float>(now - _startTurnTime);
 			if (state == State_Deciding) {
 				const float wantedAlpha = since / (0.001f*RemovalMilliseconds);
 				_holder->alpha = wantedAlpha * wantedAlpha;
@@ -319,7 +319,7 @@ public:
 
 		// Rewind the queue, in case someone has used it up before
 		Multitouch::rewind();
-		const float now = getTimeS();
+		const double now = getTimeS();
 		allowPicking = false;
 		bool handled = false;
 
@@ -334,7 +334,7 @@ public:
 			//LOGI("down? %d, up? %d (%d, %d)\n", z && (m.data == MouseAction::DATA_DOWN), z && (m.data == MouseAction::DATA_UP), m.x, m.y); 
 
 			if (_totalMoveDelta <= MaxBuildMovement && (m.data == MouseAction::DATA_UP && !handled)) {
-				const float since = now - _lastBuildDownTime;
+				const float since = static_cast<float>(now - _lastBuildDownTime);
 				//LOGI("move: (%d) %.2f - %f\n", state, _totalMoveDelta, since);
 				if (state <= State_Deciding) {
 					if (since >= 0.0f && since < 0.25f) {
@@ -376,7 +376,7 @@ private:
 
 	bool _decidedTurnMode;
 
-	float _startTurnTime;
+	double _startTurnTime;
 	float _totalMoveDelta;
 	float _maxMovement;
 	float _sensitivity;
@@ -384,7 +384,7 @@ private:
 	Player* _lastPlayer;
 
 	// Build
-	float _lastBuildDownTime;
+	double _lastBuildDownTime;
 	float _buildMovement;
 	bool _sentFirstRemove;
 	bool _canDestroy;

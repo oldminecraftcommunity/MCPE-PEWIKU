@@ -1,12 +1,15 @@
 #ifndef TIME_H__
 #define TIME_H__
 
+#include <cstdint>
 #include <string>
 #include <map>
 #include "log.h"
 
-float getTimeS();
-int getTimeMs();
+// Both count from the first call of either.
+double getTimeS();
+int64_t getTimeMs();
+
 int getEpochTimeS();
 
 void sleepMs(int ms);
@@ -34,7 +37,7 @@ public:
 	void printEvery(int n, const std::string& prepend = "");
 	virtual void print(const std::string& prepend = "");
 private:
-    float _st;
+    double _st;
     float _tt;
 	float _last;
 	float _max;

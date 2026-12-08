@@ -105,7 +105,7 @@ private:
 	bool _inventoryNeedsUpdate;
 	
 	int _flashSlotId;
-	float _flashSlotStartTime;
+	double _flashSlotStartTime;
 
 	Font* _slotFont;
 	int _numSlots;

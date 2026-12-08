@@ -59,7 +59,7 @@ private:
 	float yInertia;
 
 	int selectionY;
-	long lastSelectionTime;
+	int64_t lastSelectionTime;
 
 	bool renderSelection;
 	bool doRenderHeader;

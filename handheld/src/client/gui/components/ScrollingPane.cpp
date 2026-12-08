@@ -241,7 +241,7 @@ void ScrollingPane::handleUserInput() {
 	bool isDown = Mouse::isButtonDown(MouseAction::ACTION_LEFT);
 	float x = Mouse::getX() * invScreenScale;
 	float y = Mouse::getY() * invScreenScale;
-	int   t = getTimeMs();
+	const int64_t t = getTimeMs();
 	bool isInside = area.isInside(x, y);
 	//LOGI("inside? %d\n", isInside);
 
@@ -269,7 +269,7 @@ Vec3& ScrollingPane::contentOffset() {
 	return _contentOffset;
 }
 
-void ScrollingPane::beginTracking(float x, float y, int t) { //@param 1: MouseEvent a
+void ScrollingPane::beginTracking(float x, float y, int64_t t) { //@param 1: MouseEvent a
 	if (this->tracking) {
 		return;
 	}
@@ -281,7 +281,7 @@ void ScrollingPane::beginTracking(float x, float y, int t) { //@param 1: MouseEv
 	this->snapContentOffsetToBounds(false);
 	this->startPosition = this->_contentOffset;
 	this->startTouchPosition.set(x, y, 0);
-	this->startTime = (float)t;
+	this->startTime = t;
 	this->startTimePosition = this->contentOffset();
 	this->tracking = true;
 	this->dragging = false;
@@ -292,7 +292,7 @@ void ScrollingPane::beginTracking(float x, float y, int t) { //@param 1: MouseEv
 	//window.addEventListener(PKEndEvent, this, false)
 };
 
-void ScrollingPane::touchesBegan(float x, float y, int t) { //@param 1: MouseEvent a
+void ScrollingPane::touchesBegan(float x, float y, int64_t t) { //@param 1: MouseEvent a
 	if (!this->_scrollEnabled) {
 		return;
 	}
@@ -324,7 +324,7 @@ void ScrollingPane::touchesBegan(float x, float y, int t) { //@param 1: MouseEve
     }
 }
 
-void ScrollingPane::touchesMoved(float x, float y, int t)
+void ScrollingPane::touchesMoved(float x, float y, int64_t t)
 {
 	this->touchesHaveMoved = true;
 	//this->callSuper(d);
@@ -368,7 +368,7 @@ void ScrollingPane::touchesMoved(float x, float y, int t)
 	}
 }
 
-void ScrollingPane::touchesEnded(float x, float y, int t) {
+void ScrollingPane::touchesEnded(float x, float y, int64_t t) {
 	te_ended = 0;
 	highlightStarted = -1;
 	//te_moved = 0;
@@ -410,14 +410,14 @@ void ScrollingPane::touchesEnded(float x, float y, int t) {
 };
 
 
-void ScrollingPane::touchesCancelled(float x, float y, int a) {
+void ScrollingPane::touchesCancelled(float x, float y, int64_t a) {
 	touchesEnded(x, y, a);
 }
 
 void ScrollingPane::startDecelerationAnimation( bool force )
 {
 	Vec3 a(this->_contentOffset.x - this->startTimePosition.x, this->_contentOffset.y - this->startTimePosition.y, 0);
-	float b = (getTimeMs()/*event.timeStamp*/ - this->startTime) / kAcceleration;
+	float b = static_cast<float>(getTimeMs()/*event.timeStamp*/ - this->startTime) / kAcceleration;
 	//LOGI("starting deceleration! %s, %f\n", STR(a), b);
 
 	this->decelerationVelocity = Vec3(a.x / b, a.y / b, 0);
@@ -463,8 +463,8 @@ void ScrollingPane::stepThroughDecelerationAnimation(bool noAnimation) {
 	if (!this->decelerating) {
 		return;
 	}
-	int d = getTimeMs();
-	int k = d - this->lastFrame;
+	const int64_t d = getTimeMs();
+	int k = static_cast<int>(d - this->lastFrame);
 
 	int l = noAnimation ? 0 : (int)(std::floor(0.5f + ((float)k / kDesiredAnimationFrameRate) - 1));
 	//LOGI("k: %d, %d %d : %d\n", d, this->lastFrame, k, l);
@@ -746,7 +746,7 @@ bool ScrollingPane::queryHoldTime(int* gridItem, int* heldMs) {
 		GridItem item = getItemForPos(_lx, _ly, true);
 		if (item.id == highlightItem.id) {
 			*gridItem = highlightItem.id;
-			*heldMs = getTimeMs() - highlightStarted;
+			*heldMs = static_cast<int>(getTimeMs() - highlightStarted);
 			return true;
 		} else {
 			highlightStarted = -1;

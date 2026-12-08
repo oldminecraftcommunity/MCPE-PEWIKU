@@ -28,7 +28,7 @@ private:
 	std::vector<float> frameTimes;
 	std::vector<float> tickTimes;
 	int frameTimePos;
-	float lastTimer;
+	double lastTimer;
 };
 
 #endif /*NET_UTIL__PerfRenderer_H__*/

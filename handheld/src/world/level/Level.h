@@ -336,7 +336,7 @@ private:
 	bool _nightMode;
 	PathFinder* _pathFinder;
 
-	float _lastSavedPlayerTime;
+	double _lastSavedPlayerTime;
 	PendingList _pendingPlayerRemovals;
 };
 

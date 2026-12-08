@@ -660,7 +660,7 @@ void Minecraft::tickInput() {
 	while (Mouse::next()) {
 		//if (Mouse::getButtonState(MouseAction::ACTION_LEFT))
 		//	LOGI("mouse-down-at: %d, %d\n", Mouse::getX(), Mouse::getY());
-        	int passedTime = getTimeMs() - lastTickTime;
+        	const int64_t passedTime = getTimeMs() - lastTickTime;
         	if (passedTime > 200) continue; // @note: As long Mouse::clear CLEARS the whole buffer, it's safe to break here
 		// But since it might be rewritten anyway (and hopefully there aren't a lot of messages, we just continue.
 
@@ -897,7 +897,7 @@ void Minecraft::tickInput() {
 		//if (!isPressed) LOGI("Key released: %d\n", key);
 
 		if (useTouchscreen() && !options.useMouseForDigging) {
-			int passedTime = getTimeMs() - lastTickTime;
+			const int64_t passedTime = getTimeMs() - lastTickTime;
 			if (passedTime > 200) continue;
 
 			// Destroy and attack is on same button

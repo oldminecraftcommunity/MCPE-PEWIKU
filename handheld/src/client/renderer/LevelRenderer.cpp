@@ -1322,7 +1322,7 @@ void LevelRenderer::takePicture( TripodCamera* cam, Entity* entity )
 
 	// Save image
 	static char filename[256];
-	sprintf(filename, "%s/games/com.mojang/img_%.4d.jpg", mc->externalStoragePath.c_str(), getTimeMs());
+	sprintf(filename, "%s/games/com.mojang/img_%.4lld.jpg", mc->externalStoragePath.c_str(), static_cast<long long>(getTimeMs()));
 
 	mc->platform()->saveScreenshot(filename, mc->width, mc->height);
 }

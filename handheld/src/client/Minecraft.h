@@ -167,8 +167,8 @@ public:
 	IRakNetInstance*  raknetInstance;
 	NetEventCallback* netCallback;
 
-	int lastTime;
-	int lastTickTime;
+	int64_t lastTime;
+	int64_t lastTickTime;
 	float ticksSinceLastUpdate;
 
 	User*  user;

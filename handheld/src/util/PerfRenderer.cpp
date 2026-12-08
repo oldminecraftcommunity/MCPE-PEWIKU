@@ -54,9 +54,9 @@ void PerfRenderer::renderFpsMeter( float tickTime )
 	if (lastTimer == -1) {
 		lastTimer = getTimeS();
 	}
-	float now = getTimeS();
+	double now = getTimeS();
 	tickTimes[ frameTimePos ] = tickTime;
-	frameTimes[frameTimePos ] = now - lastTimer;
+	frameTimes[frameTimePos ] = static_cast<float>(now - lastTimer);
 	lastTimer = now;
 
 	if (++frameTimePos >= (int)frameTimes.size())

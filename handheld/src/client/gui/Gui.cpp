@@ -750,7 +750,7 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 
 	// Flash a slot background
 	if (_flashSlotId >= 0) {
-		const float since = getTimeS() - _flashSlotStartTime;
+		const float since = static_cast<float>(getTimeS() - _flashSlotStartTime);
 		if (since > 0.2f) _flashSlotId = -1;
 		else {
 			int x = screenWidth / 2 - getNumSlots() * 10 + _flashSlotId * 20 + 2;

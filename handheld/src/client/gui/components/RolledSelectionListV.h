@@ -83,7 +83,7 @@ protected:
 private:
 	int headerHeight;
 	bool doRenderHeader;
-	long lastSelectionTime;
+	int64_t lastSelectionTime;
 	int lastSelection;
 
 	float _lastyoo;

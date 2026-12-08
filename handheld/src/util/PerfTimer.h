@@ -54,7 +54,7 @@ public:
     static bool enabled;
 private:
     static std::vector<std::string> paths;
-    static std::vector<float> startTimes;
+    static std::vector<double> startTimes;
     static std::string path;
     static TimeMap times;
 };

@@ -15,20 +15,20 @@ public:
 	{
         lastMs = getTimeMs();
         lastMsSysTime = lastMs;
-        lastTime = lastMs / 1000.0f;
+        lastTime = lastMs / 1000.0;
     }
 
     void advanceTime() {
-        long nowMs = getTimeMs();
-        long passedMs = nowMs - lastMs;
-        long msSysTime = nowMs;//System.nanoTime() / 1000000;
+        int64_t nowMs = getTimeMs();
+        int64_t passedMs = nowMs - lastMs;
+        int64_t msSysTime = nowMs;//System.nanoTime() / 1000000;
 
         if (passedMs > 1000) {
-            long passedMsSysTime = msSysTime - lastMsSysTime;
+            int64_t passedMsSysTime = msSysTime - lastMsSysTime;
             if (passedMsSysTime == 0)
                 passedMs = passedMsSysTime = 1;
 
-            float adjustTimeT = passedMs / (float) passedMsSysTime;
+            float adjustTimeT = static_cast<float>(passedMs) / static_cast<float>(passedMsSysTime);
             adjustTime += (adjustTimeT - adjustTime) * 0.2f;
 
             lastMs = nowMs;
@@ -39,8 +39,8 @@ public:
             lastMsSysTime = msSysTime;
         }
 
-		float now = msSysTime / 1000.0f;
-        float passedSeconds = (now - lastTime) * adjustTime;
+		double now = msSysTime / 1000.0;
+        float passedSeconds = static_cast<float>((now - lastTime) * adjustTime);
         lastTime = now;
 
         if (passedSeconds < 0) passedSeconds = 0;
@@ -72,16 +72,16 @@ public:
     }
 
     void skipTime() {
-        long nowMs = getTimeMs();//System.currentTimeMillis();
-        long passedMs = nowMs - lastMs;
-        long msSysTime = nowMs;//System.nanoTime() / 1000000;
+        int64_t nowMs = getTimeMs();//System.currentTimeMillis();
+        int64_t passedMs = nowMs - lastMs;
+        int64_t msSysTime = nowMs;//System.nanoTime() / 1000000;
 
         if (passedMs > 1000) {
-            long passedMsSysTime = msSysTime - lastMsSysTime;
+            int64_t passedMsSysTime = msSysTime - lastMsSysTime;
             if (passedMsSysTime == 0)
                 passedMs = passedMsSysTime = 1;
 
-            float adjustTimeT = passedMs / (float) passedMsSysTime;
+            float adjustTimeT = static_cast<float>(passedMs) / static_cast<float>(passedMsSysTime);
             adjustTime += (adjustTimeT - adjustTime) * 0.2f;
 
             lastMs = nowMs;
@@ -92,8 +92,8 @@ public:
             lastMsSysTime = msSysTime;
         }
 
-		float now = msSysTime / 1000.0f;
-        float passedSeconds = (now - lastTime) * adjustTime;
+		double now = msSysTime / 1000.0;
+        float passedSeconds = static_cast<float>((now - lastTime) * adjustTime);
         lastTime = now;
 
         if (passedSeconds < 0) passedSeconds = 0;
@@ -115,9 +115,9 @@ public:
 private:
 	static const int MAX_TICKS_PER_UPDATE = 10;
 
-	float lastTime;
-	long lastMs;
-	long lastMsSysTime;
+	double lastTime;
+	int64_t lastMs;
+	int64_t lastMsSysTime;
 	float adjustTime;
 };
 

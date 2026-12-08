@@ -114,7 +114,7 @@ protected:
 	Vec3 _contentOffset; //!
 	Vec3 _contentOffsetBeforeDeceleration; //*
 
-	int lastEventTime; //<
+	int64_t lastEventTime; //<
 
 	Vec3 decelerationVelocity; //*
 	Vec3 minDecelerationPoint; //*
@@ -131,11 +131,11 @@ protected:
 	bool wasDeceleratingWhenTouchesBegan; //*
 	bool firstDrag; //<
 
-	float startTime; //<
+	int64_t startTime; //<
 	//float startTime
 
 	IntRectangle size;
-	int lastFrame;
+	int64_t lastFrame;
 
 	bool _scrollEnabled; //!
 	bool touchesHaveMoved; //*
@@ -148,8 +148,8 @@ protected:
 	int te_moved,
 		te_ended,
 		te_highlight;
-	int highlightTimer;
-	int highlightStarted;
+	int64_t highlightTimer;
+	int64_t highlightStarted;
 	GridItem highlightItem;
 
 	bool* selected;
@@ -158,11 +158,11 @@ protected:
 	ScrollBar vScroll, hScroll;
 
 	IntRectangle adjustedContentSize;
-	void touchesBegan(float x, float y, int t);
-	void touchesMoved(float x, float y, int t);
-	void touchesEnded(float x, float y, int t);
-	void touchesCancelled(float x, float y, int t);
-	void beginTracking(float x, float y, int t);
+	void touchesBegan(float x, float y, int64_t t);
+	void touchesMoved(float x, float y, int64_t t);
+	void touchesEnded(float x, float y, int64_t t);
+	void touchesCancelled(float x, float y, int64_t t);
+	void beginTracking(float x, float y, int64_t t);
 	void onHoldItem();
 
 	void _onSelect( int id );

@@ -255,7 +255,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
  //   }
 
 	static float totalTime = 0;
-	const float st = getTimeS();
+	const double st = getTimeS();
 
     //for (int i = 0; i < 8; i++) {
     //    int x = xo + random.nextInt(16) + 8;
@@ -472,8 +472,8 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         }
 	//LOGI("Reading temp: 0 END\n");
 
-	const float et = getTimeS();
-	totalTime += (et-st);
+	const double et = getTimeS();
+	totalTime += static_cast<float>(et-st);
 
 	//printf("Time to place features: %f. Total %f\n", et - st, totalTime);
 

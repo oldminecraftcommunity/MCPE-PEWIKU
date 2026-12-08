@@ -25,15 +25,15 @@ public:
 	virtual TurnDelta getTurnDelta() = 0;
 protected:
 	ITurnInput()
-	:	_lastTime(-1.0f)
+	:	_lastTime(-1.0)
 	{}
 
 	float getDeltaTime(){
-		if (_lastTime == -1.0f) {
+		if (_lastTime == -1.0) {
 			_lastTime = getTimeS();
 		}
-		float now = getTimeS();
-		float dt =  now - _lastTime;
+		double now = getTimeS();
+		float dt = static_cast<float>(now - _lastTime);
 		_lastTime = now;
 		return dt;
 	}
@@ -46,7 +46,7 @@ protected:
 		return ret;
 	}
 private:
-	float _lastTime;
+	double _lastTime;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__ITurnInput_H__*/
