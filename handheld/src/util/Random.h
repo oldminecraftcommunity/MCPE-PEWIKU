@@ -20,12 +20,13 @@
 
 #include "../platform/time.h"
 #include <cmath>
+#include <random>
 
 class Random
 {
 public:
 	Random() {
-		setSeed( getTimeMs() );
+		setSeed( static_cast<int>(std::random_device()()) );
 	}
 	Random( long seed ) {
 		setSeed( seed );

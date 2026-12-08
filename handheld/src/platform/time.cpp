@@ -20,7 +20,6 @@
 		QueryPerformanceCounter(&ts);
 		return ts.QuadPart;
 	}
-	static unsigned long long _t_start = getStartTime();
 
 #else
 	static int getStartTime() {
@@ -28,8 +27,13 @@
 		gettimeofday(&now, 0);
 		return now.tv_sec;
 	}
-	static unsigned int _t_start = getStartTime();
 #endif
+
+// Set on the first call, so it is ready even for static initialisers in other files.
+static long long startTime() {
+	static const long long start = getStartTime();
+	return start;
+}
 
 #include <cstdio>
 
@@ -55,16 +59,17 @@ float getTimeS() {
 	LARGE_INTEGER freq, ts;
 	QueryPerformanceFrequency(&freq);
 	QueryPerformanceCounter(&ts);
-	return (ts.QuadPart - _t_start) / (float)freq.QuadPart;
+	return (ts.QuadPart - startTime()) / (float)freq.QuadPart;
 #else
     timeval now;
     gettimeofday(&now, 0);
-    return (float)(now.tv_sec - _t_start) + now.tv_usec / 1000000.0f;
+    return (float)(now.tv_sec - startTime()) + now.tv_usec / 1000000.0f;
 #endif
 }
 
 int getTimeMs() {
-	return (int)(getTimeS() * 1000.0f);
+	// Wraps around after ~24.8 days instead of overflowing int.
+	return static_cast<int>(static_cast<unsigned int>(static_cast<long long>(getTimeS() * 1000.0f)));
 }
 
 void sleepMs(int ms) {

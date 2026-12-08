@@ -577,7 +577,8 @@ void Gui::renderHearts() {
 	if (minecraft->player->invulnerableTime < 10) blink = false;
 	int h = minecraft->player->health;
 	int oh = minecraft->player->lastHealth;
-	random.setSeed(tickCount * 312871);
+	// Unsigned: the product wraps around, which is undefined for signed types.
+	random.setSeed(static_cast<int>(tickCount * 312871u));
 
 	int xx = 2;//screenWidth / 2 - getNumSlots() * 10;
 
