@@ -38,6 +38,10 @@ public:
 		_bitStream.ReadBits((unsigned char*) data, bytes * 8);
 	}
 
+	virtual int bytesLeft() const {
+		return static_cast<int>(_bitStream.GetNumberOfUnreadBits() / 8);
+	}
+
 	RakNet::BitStream& getBitStream() {
 		return _bitStream;
 	}

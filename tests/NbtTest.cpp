@@ -260,5 +260,38 @@ TEST_CASE("NBT reads cut and broken data without crashing") {
         Owned<CompoundTag> loaded = read(bytes);
         REQUIRE(loaded);
         CHECK(loaded->getByteArray("b").len == 0);
+        CHECK((loaded->get("b")->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+    }
+    SUBCASE("a byte array longer than the data keeps the bytes there are") {
+        // Compound "c" with byte array "b" of length 0x7fffffff, then 2 bytes.
+        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0x7f, 0x05, 0x06};
+        Owned<CompoundTag> loaded = read(bytes);
+        REQUIRE(loaded);
+        const TagMemoryChunk array = loaded->getByteArray("b");
+        REQUIRE(array.len == 2);
+        CHECK(std::memcmp(array.data, "\x05\x06", 2) == 0);
+        CHECK((loaded->get("b")->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+    }
+    SUBCASE("a list longer than the data keeps the tags there are") {
+        // Compound "c" with list "l": type int, 1000 tags. Then 2 ints and 3 bytes, too few for an int.
+        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x09, 0x01, 0x00, 'l', 0x03, 0xe8, 0x03, 0x00, 0x00,
+                             0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        Owned<CompoundTag> loaded = read(bytes);
+        REQUIRE(loaded);
+        ListTag* list = loaded->getList("l");
+        REQUIRE(list->size() == 2);
+        CHECK(static_cast<IntTag*>(list->get(1))->data == 2);
+        CHECK((list->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+    }
+    SUBCASE("a list of TAG_End with tags in it reads as empty") {
+        // Compound "c" with list "l": type end, 2 tags. Then int "i" 7.
+        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x09, 0x01, 0x00, 'l', 0x00, 0x02, 0x00, 0x00, 0x00,
+                             0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00};
+        Owned<CompoundTag> loaded = read(bytes);
+        REQUIRE(loaded);
+        ListTag* list = loaded->getList("l");
+        CHECK(list->size() == 0);
+        CHECK((list->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+        CHECK(loaded->getInt("i") == 7);
     }
 }

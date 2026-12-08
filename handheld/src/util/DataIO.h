@@ -45,6 +45,7 @@ public:
 	virtual long long	readLongLong()	= 0;
 
 	virtual void		readBytes(void* data, int bytes) = 0;
+	virtual int			bytesLeft() const = 0;
 };
 
 /**

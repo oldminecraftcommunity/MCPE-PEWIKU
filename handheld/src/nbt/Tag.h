@@ -56,6 +56,7 @@ public:
 	mutable int errorState;
 	static const int TAGERR_OUT_OF_BOUNDS = 1;
 	static const int TAGERR_BAD_TYPE = 2;
+	static const int TAGERR_BAD_SIZE = 4;
 protected:
     Tag(const std::string& name);
 private:

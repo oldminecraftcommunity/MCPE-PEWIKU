@@ -77,8 +77,11 @@ public:
 
     void load(IDataInput* dis) /*throws IOException*/ {
         int length = dis->readInt();
-        if (length < 0)
-            length = 0;
+        const int left = dis->bytesLeft();
+        if (length < 0 || length > left) {
+            errorState |= TAGERR_BAD_SIZE;
+            length = length < 0 ? 0 : left;
+        }
         assign(NULL, length);
         dis->readBytes(data.data, length);
     }

@@ -50,7 +50,15 @@ public:
                 errorState |= TAGERR_BAD_TYPE;
                 break;
             }
+            // Every element but TAG_End reads at least one byte, so reading none means the data ran out.
+            const int left = dis->bytesLeft();
             tag->load(dis);
+            if (dis->bytesLeft() == left) {
+                tag->deleteChildren();
+                delete tag;
+                errorState |= TAGERR_BAD_SIZE;
+                break;
+            }
             list.insert(list.end(), tag);
         }
     }
