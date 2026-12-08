@@ -1,8 +1,13 @@
 add_executable(pewiku_tests
     main.cpp
     RandomTest.cpp
+    TestWorld.cpp
+    WorldGenTest.cpp
+    # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
+    "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
 )
 target_link_libraries(pewiku_tests PRIVATE pewiku_common doctest)
+target_compile_definitions(pewiku_tests PRIVATE PEWIKU_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
 pewiku_set_warnings(pewiku_tests)
 if(WIN32)
     target_compile_definitions(pewiku_tests PRIVATE _CRT_SECURE_NO_WARNINGS)

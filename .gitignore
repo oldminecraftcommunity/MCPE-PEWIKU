@@ -22,6 +22,9 @@ CMakeUserPresets.json
 # Python bytecode.
 __pycache__/
 
+# Golden test output.
+/tests/data/golden/*.actual.txt
+
 # Copies of conflicted files that merge tools leave behind.
 *.orig
 
