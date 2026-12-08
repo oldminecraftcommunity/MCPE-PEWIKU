@@ -14,7 +14,8 @@ public:
     float data;
 
     FloatTag(const std::string& name)
-	:	super(name)
+	:	super(name),
+		data(0)
 	{
     }
 

@@ -15,7 +15,8 @@ public:
     char data;
 
     ByteTag(const std::string& name)
-	:	super(name)
+	:	super(name),
+		data(0)
 	{}
 
     ByteTag(const std::string& name, char data)

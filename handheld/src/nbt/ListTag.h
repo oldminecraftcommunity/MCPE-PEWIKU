@@ -46,6 +46,10 @@ public:
         deleteChildren();
         for (int i = 0; i < size; i++) {
             Tag* tag = Tag::newTag(type, NullString);
+            if (!tag) {
+                errorState |= TAGERR_BAD_TYPE;
+                break;
+            }
             tag->load(dis);
             list.insert(list.end(), tag);
         }
@@ -87,7 +91,7 @@ public:
     }
 
     T get(int index) const {
-		if (index >= size()) {
+		if (index < 0 || index >= size()) {
 			errorState |= TAGERR_OUT_OF_BOUNDS;
 			return NULL;
 		}

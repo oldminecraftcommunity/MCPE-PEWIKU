@@ -11,7 +11,8 @@ public:
     long long data;
 
     LongTag(const std::string& name)
-    :   super(name)
+    :   super(name),
+		data(0)
 	{
     }
 

@@ -14,7 +14,8 @@ public:
     double data;
 
     DoubleTag(const std::string& name)
-	:	super(name)
+	:	super(name),
+		data(0)
 	{}
 
     DoubleTag(const std::string& name, double data)

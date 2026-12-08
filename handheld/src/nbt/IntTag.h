@@ -13,7 +13,8 @@ public:
     int data;
 
     IntTag(const std::string& name)
-	:	super(name)
+	:	super(name),
+		data(0)
 	{
     }
 

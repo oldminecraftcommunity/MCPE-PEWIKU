@@ -77,6 +77,8 @@ public:
 
     void load(IDataInput* dis) /*throws IOException*/ {
         int length = dis->readInt();
+        if (length < 0)
+            length = 0;
         assign(NULL, length);
         dis->readBytes(data.data, length);
     }

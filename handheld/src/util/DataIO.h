@@ -85,32 +85,32 @@ public:
 	//virtual void readCStr(char* s, int len = -1);
 	virtual std::string readString();
 	virtual float readFloat()	{
-		float o;
+		float o = 0;
 		readBytes(&o, 4);
 		return o;
 	}
 	virtual double readDouble() {
-		double o;
+		double o = 0;
 		readBytes(&o, 8);
 		return o;
 	}
 	virtual char readByte()	{
-		char o;
+		char o = 0;
 		readBytes(&o, 1);
 		return o;
 	}
 	virtual short readShort()	{
-		short o;
+		short o = 0;
 		readBytes(&o, 2);
 		return o;
 	}
 	virtual int readInt()	{
-		int o;
+		int o = 0;
 		readBytes(&o, 4);
 		return o;
 	}
 	virtual long long readLongLong() {
-		long long o;
+		long long o = 0;
 		readBytes(&o, 8);
 		return o;
 	}
