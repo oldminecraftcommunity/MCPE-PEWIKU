@@ -507,22 +507,25 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 	lastSavedEntitiesTick = tickCount;
 	FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "rb");
 	if (fp) {
-		char header[5];
-		int version, numBytes;
-		fread(header, 1, 4, fp);
-		fread(&version, sizeof(int), 1, fp);
-		fread(&numBytes, sizeof(int), 1, fp);
+		char header[5] = {};
+		int version = 0, numBytes = 0;
+		const bool headerRead = fread(header, 1, 4, fp) == 4
+			&& fread(&version, sizeof(int), 1, fp) == 1
+			&& fread(&numBytes, sizeof(int), 1, fp) == 1;
 
 		int left = getRemainingFileSize(fp);
-		if (numBytes <= left && numBytes > 0) {
+		if (headerRead && numBytes <= left && numBytes > 0) {
 			unsigned char* buf = new unsigned char[numBytes];
 
-			fread(buf, 1, numBytes, fp);
+			const bool complete = fread(buf, 1, numBytes, fp) == (size_t)numBytes;
 
 			RakNet::BitStream stream(buf, numBytes, false);
 			RakDataInput dis(stream);
 
-			CompoundTag* tag = NbtIo::read(&dis);
+			CompoundTag* tag = complete ? NbtIo::read(&dis) : NULL;
+			// A broken file loads no entities.
+			if (!tag)
+				tag = new CompoundTag();
 			//
 			// Read Entity:es
 			//
