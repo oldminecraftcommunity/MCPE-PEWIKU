@@ -443,7 +443,7 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 
 	// Loaded level is newer than our level - replace all unavailable block types
 	//if (loadedStorageVersion > SharedConstants::StorageVersion)
-		changed |= LevelConverters::ReplaceUnavailableBlocks(levelChunk);
+	changed |= LevelConverters::ReplaceUnavailableBlocks(levelChunk);
 
 	levelChunk->recalcHeightmap();
 	levelChunk->unsaved = changed;
