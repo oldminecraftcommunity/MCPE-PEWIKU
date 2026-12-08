@@ -1,5 +1,6 @@
 add_executable(pewiku_tests
     main.cpp
+    NbtTest.cpp
     RandomTest.cpp
     TestWorld.cpp
     WorldGenTest.cpp
