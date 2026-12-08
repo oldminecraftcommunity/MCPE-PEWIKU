@@ -21,6 +21,7 @@ class ByteArrayTag: public Tag
 {
 	typedef Tag super;
 public:
+    // The tag owns these bytes.
     TagMemoryChunk data;
 
     ByteArrayTag(const std::string& name)
@@ -28,11 +29,19 @@ public:
 	{
     }
 
-    ByteArrayTag(const std::string& name, TagMemoryChunk data)
-    :   super(name),
-		data(data)
+    // Copies the bytes.
+    ByteArrayTag(const std::string& name, TagMemoryChunk bytes)
+    :   super(name)
 	{
+		assign(bytes.data, bytes.len);
     }
+
+	~ByteArrayTag() {
+		delete[] static_cast<char*>(data.data);
+	}
+
+	ByteArrayTag(const ByteArrayTag&) = delete;
+	ByteArrayTag& operator=(const ByteArrayTag&) = delete;
 
     char getId() const {
         return TAG_Byte_Array;
@@ -51,17 +60,14 @@ public:
 			if (data.len != o.data.len)
 				return false;
 
-			return memcmp(data.data, o.data.data, data.len) == 0;
+			return data.len == 0 || memcmp(data.data, o.data.data, data.len) == 0;
         }
         return false;
     }
 
     //@Override
     Tag* copy() const {
-		TagMemoryChunk chunk;
-        chunk.data = new char[data.len];
-		memcpy(chunk.data, data.data, data.len);
-        return new ByteArrayTag(getName(), chunk);
+        return new ByteArrayTag(getName(), data);
     }
 
     void write(IDataOutput* dos) /*throws IOException*/ {
@@ -71,9 +77,18 @@ public:
 
     void load(IDataInput* dis) /*throws IOException*/ {
         int length = dis->readInt();
-        data.data = new char[length];
+        assign(NULL, length);
         dis->readBytes(data.data, length);
     }
+
+private:
+	void assign(const void* bytes, int len) {
+		delete[] static_cast<char*>(data.data);
+		data.data = new char[len];
+		data.len = len;
+		if (bytes && len > 0)
+			memcpy(data.data, bytes, len);
+	}
 };
 
 #endif /*COM_MOJANG_NBT__ByteArrayTag_H__*/

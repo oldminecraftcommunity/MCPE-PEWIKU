@@ -15,12 +15,14 @@ class ListTag: public Tag
 
 public:
     ListTag()
-	:	super("")
+	:	super(""),
+		type(TAG_End)
 	{
     }
 
     ListTag(const std::string& name)
-	:	super(name)
+	:	super(name),
+		type(TAG_End)
 	{
     }
 
@@ -41,7 +43,7 @@ public:
         type = dis->readByte();
         int size = dis->readInt();
 
-        list.clear();// = List();
+        deleteChildren();
         for (int i = 0; i < size; i++) {
             Tag* tag = Tag::newTag(type, NullString);
             tag->load(dis);
@@ -72,7 +74,14 @@ public:
         out.print(prefix_); out.println("}");
     }
 
+    // All elements have one type: a tag of another type is deleted, not added.
     void add(T tag) {
+        if (!list.empty() && tag->getId() != type) {
+            errorState |= TAGERR_BAD_TYPE;
+            tag->deleteChildren();
+            delete tag;
+            return;
+        }
         type = tag->getId();
         list.insert(list.end(), tag);
     }
@@ -118,7 +127,7 @@ public:
             ListTag& o = (ListTag&) rhs;
             if (type == o.type && list.size() == o.list.size()) {
 				for (List::const_iterator it = list.begin(), jt = o.list.begin(); it != list.end(); ++it, ++jt) {
-					if ((*it)->equals(**jt))
+					if (!(*it)->equals(**jt))
 						return false;
 				}
 				return true;
@@ -134,6 +143,7 @@ public:
 				delete (*it);
 			}
 		}
+		list.clear();
 	}
 
 private:

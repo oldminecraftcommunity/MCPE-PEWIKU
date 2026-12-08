@@ -6,9 +6,10 @@
 
 void BytesDataOutput::writeString( const std::string& v )
 {
-    int length = v.length() & 0x7fff;
-	writeShort(length);
-	writeBytes(v.c_str(), length);
+	// Vanilla MCPE reads the length as a signed short, so a longer string is cut.
+	const size_t length = v.length() < static_cast<size_t>(SHRT_MAX) ? v.length() : SHRT_MAX;
+	writeShort(static_cast<short>(length));
+	writeBytes(v.data(), static_cast<int>(length));
 	//LOGI("Writing: %d bytes as String: %s\n", v.length(), v.c_str());
 }
 
@@ -16,14 +17,10 @@ void BytesDataOutput::writeString( const std::string& v )
 // BytesDataInput
 //
 std::string BytesDataInput::readString() {
-	int len = readShort();
-	if (len > MAX_STRING_LENGTH - 1)
-		len = MAX_STRING_LENGTH - 1;
-	char* buffer = new char[len + 1];
-	readBytes(buffer, len);
-	buffer[len] = 0;
-
-	std::string out(buffer);
-	delete[] buffer;
+	// Unsigned: other writers allow up to 65535 bytes.
+	const int len = static_cast<unsigned short>(readShort());
+	std::string out(len, '\0');
+	if (len > 0)
+		readBytes(&out[0], len);
 	return out;
 }

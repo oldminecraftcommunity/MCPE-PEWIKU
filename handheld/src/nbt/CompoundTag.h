@@ -35,6 +35,16 @@ public:
 	{
     }
 
+	~CompoundTag() {
+		for (size_t i = 0; i < emptyTags.size(); ++i) {
+			emptyTags[i]->deleteChildren();
+			delete emptyTags[i];
+		}
+	}
+
+	CompoundTag(const CompoundTag&) = delete;
+	CompoundTag& operator=(const CompoundTag&) = delete;
+
     void write(IDataOutput* dos) /*throws IOException*/ {
 		for (TagMap::iterator it = tags.begin(); it != tags.end(); ++it) {
             Tag::writeNamedTag(it->second, dos);
@@ -43,11 +53,11 @@ public:
     }
 
     void load(IDataInput* dis) /*throws IOException*/ {
-        tags.clear();
+        deleteChildren();
         Tag* tag = NULL;
 
         while ((tag = Tag::readNamedTag(dis)) && tag->getId() != Tag::TAG_End) {
-			tags.insert(std::make_pair(tag->getName(), tag));
+			set(tag->getName(), tag);
         }
 		// <tag> is now of type TAG_End (that's new'ed). Delete it.
 		delete tag;
@@ -65,43 +75,44 @@ public:
     }
 
     void put(const std::string& name, Tag* tag) {
-        tags.insert(std::make_pair(name, tag->setName(name)));
+        set(name, tag->setName(name));
     }
 
     void putByte(const std::string& name, char value) {
-        tags.insert(std::make_pair(name, new ByteTag(name, value)));
+        set(name, new ByteTag(name, value));
     }
 
     void putShort(const std::string& name, short value) {
-        tags.insert(std::make_pair(name, new ShortTag(name, value)));
+        set(name, new ShortTag(name, value));
     }
 
     void putInt(const std::string& name, int value) {
-        tags.insert(std::make_pair(name, new IntTag(name, value)));
+        set(name, new IntTag(name, value));
     }
 
-    void putLong(const std::string& name, long value) {
-        tags.insert(std::make_pair(name, new LongTag(name, value)));
+    void putLong(const std::string& name, long long value) {
+        set(name, new LongTag(name, value));
     }
 
     void putFloat(const std::string& name, float value) {
-        tags.insert(std::make_pair(name, new FloatTag(name, value)));
+        set(name, new FloatTag(name, value));
     }
 
-    void putDouble(const std::string& name, float value) {
-        tags.insert(std::make_pair(name, new DoubleTag(name, value)));
+    void putDouble(const std::string& name, double value) {
+        set(name, new DoubleTag(name, value));
     }
 
     void putString(const std::string& name, const std::string& value) {
-        tags.insert(std::make_pair(name, new StringTag(name, value)));
+        set(name, new StringTag(name, value));
     }
 
+    // The tag copies the bytes.
     void putByteArray(const std::string& name, TagMemoryChunk mem) {
-        tags.insert(std::make_pair(name, new ByteArrayTag(name, mem)));
+        set(name, new ByteArrayTag(name, mem));
     }
 
     void putCompound(const std::string& name, CompoundTag* value) {
-        tags.insert(std::make_pair(name, value->setName(name)));
+        set(name, value->setName(name));
     }
 
     void putBoolean(const std::string& string, bool val) {
@@ -164,12 +175,12 @@ public:
     }
 
     CompoundTag* getCompound(const std::string& name) const {
-        if (!contains(name, TAG_Compound)) return new CompoundTag(name);
+        if (!contains(name, TAG_Compound)) return addEmptyTag(new CompoundTag(name));
         return (CompoundTag*) get(name);
     }
 
     ListTag* getList(const std::string& name) const {
-        if (!contains(name, TAG_List)) return new ListTag(name);
+        if (!contains(name, TAG_List)) return addEmptyTag(new ListTag(name));
         return (ListTag*) get(name);
     }
 
@@ -234,9 +245,28 @@ public:
 			it->second->deleteChildren();
 			delete it->second;
 		}
+		tags.clear();
 	}
 private:
+	// Replaces a tag with the same name, as Java's put does.
+	void set(const std::string& name, Tag* tag) {
+		Tag*& slot = tags[name];
+		if (slot && slot != tag) {
+			slot->deleteChildren();
+			delete slot;
+		}
+		slot = tag;
+	}
+
+	// Stand-ins for a missing compound or list; this tag deletes them.
+	template <class T>
+	T* addEmptyTag(T* tag) const {
+		emptyTags.push_back(tag);
+		return tag;
+	}
+
      TagMap tags;
+	mutable std::vector<Tag*> emptyTags;
 };
 
 #endif /*COM_MOJANG_NBT__CompoundTag_H__*/

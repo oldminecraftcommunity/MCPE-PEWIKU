@@ -13,13 +13,17 @@ public:
 		Tag *tag = Tag::readNamedTag(dis);
 		if (tag && tag->getId() == Tag::TAG_Compound)
 			return (CompoundTag*) tag;
+		if (tag) {
+			tag->deleteChildren();
+			delete tag;
+		}
 		return NULL;
     }
 
     static bool write(CompoundTag* tag, IDataOutput* dos) {
 		if (!tag) return false;
 		Tag::writeNamedTag(tag, dos);
-		return false;
+		return true;
     }
 };
 

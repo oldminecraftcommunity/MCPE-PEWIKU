@@ -37,7 +37,7 @@ public:
     }
 
     std::string toString() const {
-        return std::string(data, 1);
+        return std::to_string(static_cast<int>(data));
     }
 
     //@Override
