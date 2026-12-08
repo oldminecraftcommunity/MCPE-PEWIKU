@@ -7,7 +7,6 @@
 
 float getTimeS();
 int getTimeMs();
-int getRawTimeS();
 int getEpochTimeS();
 
 void sleepMs(int ms);

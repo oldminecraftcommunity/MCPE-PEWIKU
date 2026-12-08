@@ -37,19 +37,6 @@ static long long startTime() {
 
 #include <cstdio>
 
-/// Returns a platform dependent time in seconds
-/// This is allowed to be here, since getTimeS and getTimeMs both have t(0)
-/// as base (and obviously not good for an initial random seed)
-int getRawTimeS() {
-#ifdef WIN32
-	return (int)(GetTickCount() / 1000);
-#else
-	timeval now;
-	gettimeofday(&now, 0);
-	return (int)now.tv_sec;
-#endif
-}
-
 float getTimeS() {
 #ifdef WIN32
 	// If the game seems to go with different speeds, this might most
