@@ -50,6 +50,9 @@ jobs:
           cmake --build --preset windows-msvc-${{ matrix.config }}
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+      - name: Test
+        run: ctest --preset windows-msvc-${{ matrix.config }}
+
   linux-gcc:
     name: Linux GCC debug without PCH
     runs-on: ubuntu-24.04
@@ -67,6 +70,9 @@ jobs:
 
       - name: Build
         run: cmake --build --preset linux-gcc-debug
+
+      - name: Test
+        run: ctest --preset linux-gcc-debug
 
   linux-clang-asan:
     name: Linux Clang with sanitizers, server run
@@ -89,6 +95,11 @@ jobs:
 
       - name: Lower mmap randomness for ASan (actions/runner-images#9491)
         run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Test
+        run: |
+          ctest --preset linux-clang-asan --verbose 2>&1 | tee "$RUNNER_TEMP/ctest.log"
+          grep "runtime error: " "$RUNNER_TEMP/ctest.log" | sort -u | sed 's/^/::warning::/' || true
 
       - name: Run the server for 60 seconds
         run: |
