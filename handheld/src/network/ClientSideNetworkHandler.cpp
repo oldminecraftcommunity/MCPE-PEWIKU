@@ -201,6 +201,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntit
             FallingTile* ft = (FallingTile*) e;
             ft->tile = data & 0xff;
             ft->data = data >> 16;
+			break;
 		}
 		case EntityTypes::IdArrow: {
 			Entity* owner = level->getEntity(packet->data());
