@@ -585,7 +585,7 @@ void Minecraft::tick(int nTick, int maxTick) {
 			if (isSuperFast())
 			#endif
 			{
-			if (nTick == maxTick) {
+			if (nTick == maxTick && options.animateTextures) {
 				TIMER_POP_PUSH("textures");
 				textures->tick(true);
 			}
