@@ -470,12 +470,12 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
                 }
             }
         }
-	//LOGI("Reading temp: 0 END\n");
+    //LOGI("Reading temp: 0 END\n");
 
-	const double et = getTimeS();
-	totalTime += static_cast<float>(et-st);
+    const double et = getTimeS();
+    totalTime += static_cast<float>(et-st);
 
-	//printf("Time to place features: %f. Total %f\n", et - st, totalTime);
+    //printf("Time to place features: %f. Total %f\n", et - st, totalTime);
 
     HeavyTile::instaFall = false;
 

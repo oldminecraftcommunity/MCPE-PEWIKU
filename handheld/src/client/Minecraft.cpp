@@ -318,8 +318,8 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 
 void Minecraft::leaveGame(bool renameLevel /*=false*/)
 {
-    if (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished)
-        return;
+	if (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished)
+		return;
     
 	isGeneratingLevel = false;
 	bool saveLevel = level && (!level->isClientSide || renameLevel);

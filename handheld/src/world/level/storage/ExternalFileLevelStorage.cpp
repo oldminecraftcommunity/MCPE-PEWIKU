@@ -150,18 +150,18 @@ LevelData* ExternalFileLevelStorage::prepareLevel(Level* _level)
 
 bool ExternalFileLevelStorage::readLevelData(const std::string& directory, LevelData& levelData)
 {
-    // Try to load level.dat
-    std::string datFilename = directory + "/" + fnLevelDat;
+	// Try to load level.dat
+	std::string datFilename = directory + "/" + fnLevelDat;
 	FILE* file = fopen(datFilename.c_str(), "rb");
 
-    // If that fails, try to load level.dat_old
-    if (!file) {
-        datFilename = directory + "/" + fnLevelDatOld;
-        file = fopen(datFilename.c_str(), "rb");
-    }
+	// If that fails, try to load level.dat_old
+	if (!file) {
+		datFilename = directory + "/" + fnLevelDatOld;
+		file = fopen(datFilename.c_str(), "rb");
+	}
 
-    if (!file)
-        return false;
+	if (!file)
+		return false;
 
 	int version = 0;
 	int size = 0;

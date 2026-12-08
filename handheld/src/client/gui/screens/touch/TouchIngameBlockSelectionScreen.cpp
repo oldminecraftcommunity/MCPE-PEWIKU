@@ -253,8 +253,8 @@ void IngameBlockSelectionScreen::buttonClicked(Button* button) {
 	if (button->id == bDone.id)
 		minecraft->setScreen(NULL);
 
-    if (button->id == bMenu.id)
-        minecraft->screenChooser.setScreen(SCREEN_PAUSE);
+	if (button->id == bMenu.id)
+		minecraft->screenChooser.setScreen(SCREEN_PAUSE);
 
 	if (button->id == bCraft.id)
 		minecraft->setScreen(new WorkbenchScreen(Recipe::SIZE_2X2));

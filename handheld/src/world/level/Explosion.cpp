@@ -60,57 +60,57 @@ void Explosion::explode()
 				}
 			}
 
-			r += r;
-			int x0 = Mth::floor(x - r - 1);
-			int x1 = Mth::floor(x + r + 1);
-			int y0 = Mth::floor(y - r - 1);
-			int y1 = Mth::floor(y + r + 1);
-			int z0 = Mth::floor(z - r - 1);
-			int z1 = Mth::floor(z + r + 1);
-			EntityList& entities = level->getEntities(source, AABB((float)x0, (float)y0, (float)z0, (float)x1, (float)y1, (float)z1));
-			Vec3 center(x, y, z);
-			for (unsigned int i = 0; i < entities.size(); i++) {
-				Entity* e = entities[i];
-				float dist = e->distanceTo(x, y, z) / r;
-				if (dist <= 1) {
-					float xa = e->x - x;
-					float ya = e->y - y;
-					float za = e->z - z;
+	r += r;
+	int x0 = Mth::floor(x - r - 1);
+	int x1 = Mth::floor(x + r + 1);
+	int y0 = Mth::floor(y - r - 1);
+	int y1 = Mth::floor(y + r + 1);
+	int z0 = Mth::floor(z - r - 1);
+	int z1 = Mth::floor(z + r + 1);
+	EntityList& entities = level->getEntities(source, AABB((float)x0, (float)y0, (float)z0, (float)x1, (float)y1, (float)z1));
+	Vec3 center(x, y, z);
+	for (unsigned int i = 0; i < entities.size(); i++) {
+		Entity* e = entities[i];
+		float dist = e->distanceTo(x, y, z) / r;
+		if (dist <= 1) {
+			float xa = e->x - x;
+			float ya = e->y - y;
+			float za = e->z - z;
 
-					float ida = Mth::invSqrt(xa * xa + ya * ya + za * za);
+			float ida = Mth::invSqrt(xa * xa + ya * ya + za * za);
 
-					xa *= ida;
-					ya *= ida;
-					za *= ida;
+			xa *= ida;
+			ya *= ida;
+			za *= ida;
 
-					float sp = level->getSeenPercent(center, e->bb);
-					float pow = (1 - dist) * sp;
-					e->hurt(source, (int) ((pow * pow + pow) / 2 * 8 * r + 1));
+			float sp = level->getSeenPercent(center, e->bb);
+			float pow = (1 - dist) * sp;
+			e->hurt(source, (int) ((pow * pow + pow) / 2 * 8 * r + 1));
 
-					float push = pow;
-					e->xd += xa * push;
-					e->yd += ya * push;
-					e->zd += za * push;
-				}
+			float push = pow;
+			e->xd += xa * push;
+			e->yd += ya * push;
+			e->zd += za * push;
+		}
+	}
+	r = org;
+
+	std::vector<TilePos> toBlowArray;
+	toBlowArray.insert(toBlowArray.end(), toBlow.begin(), toBlow.end());
+
+	if (fire) {
+		for (int j = (int)toBlowArray.size() - 1; j >= 0; j--) {
+			const TilePos& tp = toBlowArray[j];
+			int xt = tp.x;
+			int yt = tp.y;
+			int zt = tp.z;
+			int t = level->getTile(xt, yt, zt);
+			int b = level->getTile(xt, yt - 1, zt);
+			if (t == 0 && Tile::solid[b] && random.nextInt(3) == 0) {
+				level->setTileNoUpdate(xt, yt, zt, ((Tile*)Tile::fire)->id);
 			}
-			r = org;
-
-			std::vector<TilePos> toBlowArray;
-			toBlowArray.insert(toBlowArray.end(), toBlow.begin(), toBlow.end());
-
-			if (fire) {
-				for (int j = (int)toBlowArray.size() - 1; j >= 0; j--) {
-					const TilePos& tp = toBlowArray[j];
-					int xt = tp.x;
-					int yt = tp.y;
-					int zt = tp.z;
-					int t = level->getTile(xt, yt, zt);
-					int b = level->getTile(xt, yt - 1, zt);
-					if (t == 0 && Tile::solid[b] && random.nextInt(3) == 0) {
-						level->setTileNoUpdate(xt, yt, zt, ((Tile*)Tile::fire)->id);
-					}
-				}
-			}
+		}
+	}
 }
 
 void Explosion::finalizeExplosion()

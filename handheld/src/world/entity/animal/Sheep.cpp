@@ -147,15 +147,15 @@ void Sheep::setSheared( bool value )
 
 int Sheep::getSheepColor( Random* random )
 {
-    int nextInt = random->nextInt(100);
-    if (nextInt < 5)
-        return 15 - DyePowderItem::BLACK;
-    if (nextInt < 10)
-        return 15 - DyePowderItem::GRAY;
-    if (nextInt < 15)
-        return 15 - DyePowderItem::SILVER;
-    if (nextInt < 18)
-        return 15 - DyePowderItem::BROWN;
+	int nextInt = random->nextInt(100);
+	if (nextInt < 5)
+		return 15 - DyePowderItem::BLACK;
+	if (nextInt < 10)
+		return 15 - DyePowderItem::GRAY;
+	if (nextInt < 15)
+		return 15 - DyePowderItem::SILVER;
+	if (nextInt < 18)
+		return 15 - DyePowderItem::BROWN;
 
 	if (random->nextInt(500) == 0)
 		return 15 - DyePowderItem::PINK;

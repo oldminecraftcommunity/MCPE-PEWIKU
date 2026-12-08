@@ -82,9 +82,9 @@ float StemTile::getGrowthSpeed( Level* level, int x, int y, int z ) {
 			speed += tileSpeed;
 		}
 
-		if (diagonal || (horizontal && vertical)) speed /= 2;
+	if (diagonal || (horizontal && vertical)) speed /= 2;
 
-		return speed;
+	return speed;
 }
 
 int StemTile::getColor( int data ) {

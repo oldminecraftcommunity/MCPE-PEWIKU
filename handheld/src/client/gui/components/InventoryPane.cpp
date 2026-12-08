@@ -101,13 +101,13 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 			} else {
 				t.color(255, 255, 255, (allowed && citem->count <= 0)?0x60:0xff);
 			}          
-			t.noColor();
-			float xx = Gui::floorAlignToScreenPixel(item.xf + BorderPixels + 4);
-			float yy = Gui::floorAlignToScreenPixel(item.yf + BorderPixels + 4);
-			ItemRenderer::renderGuiItem(NULL, mc->textures, citem, xx, yy, 16, 16, false);
+		t.noColor();
+		float xx = Gui::floorAlignToScreenPixel(item.xf + BorderPixels + 4);
+		float yy = Gui::floorAlignToScreenPixel(item.yf + BorderPixels + 4);
+		ItemRenderer::renderGuiItem(NULL, mc->textures, citem, xx, yy, 16, 16, false);
 
-			if (j == markerIndex && markerShare >= 0)
-				marked = &item, mxx = xx, myy = yy;
+		if (j == markerIndex && markerShare >= 0)
+			marked = &item, mxx = xx, myy = yy;
 
 	}
 	t.endOverrideAndDraw();
@@ -183,7 +183,7 @@ bool InventoryPane::onSelect( int gridId, bool selected )
 			lastItemTicks = 7;
 		}
 
-		return false;
+	return false;
 }
 
 void InventoryPane::drawScrollBar( ScrollBar& sb ) {

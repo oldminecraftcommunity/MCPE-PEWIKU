@@ -148,7 +148,7 @@ bool Level::checkAndHandleWater(const AABB& box, const Material* material, Entit
                     }
                 }
             }
-	float len = current.length();
+    float len = current.length();
     if (len > 0) {
         const float pow = 0.004f / len;
         e->xd += current.x * pow;
@@ -2153,7 +2153,7 @@ int Level::getEntitiesOfClass( int type, const AABB& bb, EntityList& list ) {
 				getChunk(xc, zc)->getEntitiesOfClass(type, bb, list);
 			}
 		}
-		return list.size() - count;
+	return list.size() - count;
 }
 
 int Level::countInstanceOfType( int typeId ) {

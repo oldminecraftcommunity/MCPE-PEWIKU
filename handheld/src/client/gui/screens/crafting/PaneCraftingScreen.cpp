@@ -449,8 +449,8 @@ void PaneCraftingScreen::craftSelectedItem()
 {
 	if (!currentItem)
 		return;
-    if (!currentItem->canCraft())
-        return;
+	if (!currentItem->canCraft())
+		return;
 
 	ItemInstance resultItem = currentItem->item;
 
