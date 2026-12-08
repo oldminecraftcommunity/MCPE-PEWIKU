@@ -56,7 +56,7 @@ int main(int numArguments, char* pszArgs[]) {
 	((MAIN_CLASS*)g_app)->externalCacheStoragePath = aSettings.getCachePath();
 
 	g_app->init(appContext);
-	LevelSettings settings(getEpochTimeS(), GameType::Creative);
+	LevelSettings settings(static_cast<int>(getEpochTimeS()), GameType::Creative);
 	const double startTime = getTimeS();
 	((MAIN_CLASS*)g_app)->selectLevel(aSettings.getLevelDir(), aSettings.getLevelName(),  settings);
 	((MAIN_CLASS*)g_app)->hostMultiplayer(aSettings.getPort());

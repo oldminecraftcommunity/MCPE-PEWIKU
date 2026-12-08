@@ -339,7 +339,7 @@ void NinecraftApp::testCreationAndDestruction()
 	}
 	else if (_state == 1) {
 		getLevelSource()->deleteLevel("perf");
-		int seed = getEpochTimeS();
+		int seed = static_cast<int>(getEpochTimeS());
 		LOGI(">seed %d\n", seed);
 		selectLevel("perf", "perf", LevelSettings(seed, GameType::Creative));
 		hostMultiplayer();

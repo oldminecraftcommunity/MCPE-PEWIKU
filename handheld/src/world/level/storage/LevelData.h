@@ -63,7 +63,7 @@ public:
     int			getGeneratorVersion() const;
     void		setGeneratorVersion(int version);
 
-    long		getLastPlayed() const;
+    int64_t		getLastPlayed() const;
 
 	int			getStorageVersion() const;
 	void		setStorageVersion(int version);
@@ -82,7 +82,7 @@ private:
 	int ySpawn;
 	int zSpawn;
 	long time;
-	int lastPlayed;
+	int64_t lastPlayed;
 	long sizeOnDisk;
 	CompoundTag* loadedPlayerTag;
 	int dimension;

@@ -3,6 +3,7 @@
 
 //package net.minecraft.world.level.storage;
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -14,7 +15,7 @@ struct LevelSummary
 {
 	std::string id;
 	std::string name;
-	int lastPlayed;
+	int64_t lastPlayed;
 	int gameType;
 	unsigned int sizeOnDisk;
 

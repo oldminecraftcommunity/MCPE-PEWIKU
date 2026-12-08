@@ -39,8 +39,8 @@ void sleepMs(int ms) {
 #endif
 }
 
-int getEpochTimeS() {
-	return (int)std::time (NULL);
+int64_t getEpochTimeS() {
+	return std::time(NULL);
 }
 
 

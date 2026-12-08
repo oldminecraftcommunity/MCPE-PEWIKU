@@ -108,7 +108,7 @@ void LevelData::v1_write( RakNet::BitStream& bitStream )
 	bitStream.Write(zSpawn);
 	bitStream.Write(time);
 	bitStream.Write(sizeOnDisk);
-	bitStream.Write(getEpochTimeS());
+	bitStream.Write(static_cast<int>(getEpochTimeS()));
 	RakNet::RakString rakName = levelName.c_str();
 	bitStream.Write(rakName);
 	//LOGI("WBS: %d, %d, %d, %d, %d, %d\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
@@ -123,7 +123,9 @@ void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
 	bitStream.Read(zSpawn);
 	bitStream.Read(time);
 	bitStream.Read(sizeOnDisk);
-	bitStream.Read(lastPlayed);
+	int lastPlayed32 = 0; // v1 stores 4 bytes
+	bitStream.Read(lastPlayed32);
+	lastPlayed = lastPlayed32;
 	RakNet::RakString rakName;
 	bitStream.Read(rakName);
 	levelName = rakName.C_String();
@@ -185,7 +187,7 @@ void LevelData::getTagData( const CompoundTag* tag )
 	ySpawn = tag->getInt("SpawnY");
 	zSpawn = tag->getInt("SpawnZ");
 	time = (long)tag->getLong("Time");
-	lastPlayed = (int)tag->getLong("LastPlayed");
+	lastPlayed = tag->getLong("LastPlayed");
 	sizeOnDisk = (int)tag->getLong("SizeOnDisk");
 	levelName = tag->getString("LevelName");
 	storageVersion = tag->getInt("StorageVersion");
@@ -328,7 +330,7 @@ void LevelData::setGeneratorVersion( int version )
 	this->generatorVersion = version;
 }
 
-long LevelData::getLastPlayed() const
+int64_t LevelData::getLastPlayed() const
 {
 	return lastPlayed;
 }

@@ -10,7 +10,7 @@
 int
 	Entity::entityCounter = 0;
 Random
-	Entity::sharedRandom(getEpochTimeS());
+	Entity::sharedRandom(static_cast<int>(getEpochTimeS()));
 
 Entity::Entity( Level* level )
 :	level(level),

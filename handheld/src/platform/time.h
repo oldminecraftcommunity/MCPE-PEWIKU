@@ -10,7 +10,7 @@
 double getTimeS();
 int64_t getTimeMs();
 
-int getEpochTimeS();
+int64_t getEpochTimeS();
 
 void sleepMs(int ms);
 

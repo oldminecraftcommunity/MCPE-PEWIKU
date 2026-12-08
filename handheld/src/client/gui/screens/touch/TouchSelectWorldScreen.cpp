@@ -396,7 +396,7 @@ void SelectWorldScreen::tick()
 		#if defined(RPI)
 			std::string levelId = getUniqueLevelName("perf");
 			//int seed = Util::hashCode("/r/Minecraft");
-			LevelSettings settings(getEpochTimeS(), GameType::Creative);
+			LevelSettings settings(static_cast<int>(getEpochTimeS()), GameType::Creative);
 			minecraft->selectLevel(levelId, levelId, settings);
 			minecraft->hostMultiplayer();
 			minecraft->setScreen(new ProgressScreen());
@@ -424,7 +424,7 @@ void SelectWorldScreen::tick()
 					levelId = getUniqueLevelName(levelId);
 
 					// Read the seed
-					int seed = getEpochTimeS();
+					int seed = static_cast<int>(getEpochTimeS());
 					if (sv.size() >= 2) {
 						std::string seedString = Util::stringTrim(sv[1]);
 						if (seedString.length() > 0) {

@@ -1,6 +1,7 @@
 #ifndef APPPLATFORM_H__
 #define APPPLATFORM_H__
 
+#include <cstdint>
 #include <vector>
 #include <string>
 #include <cstring>
@@ -93,7 +94,7 @@ public:
 	virtual int getUserInputStatus() { return 0; }
 	virtual StringVector getUserInput() { return StringVector(); }
 
-	virtual std::string getDateString(int s) { return ""; }
+	virtual std::string getDateString(int64_t s) { return ""; }
 	//virtual void createUserInputScreen(const char* types) {}
 
     virtual int checkLicense() { return 0; }

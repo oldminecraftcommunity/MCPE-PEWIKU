@@ -101,7 +101,7 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
 	levelId = getUniqueLevelName(levelId);
 
 	// Parse seed: integer if possible, else hash non-empty string.
-	int seed = getEpochTimeS();
+	int seed = static_cast<int>(getEpochTimeS());
 	std::string seedString = Util::stringTrim(seedText);
 	if (!seedString.empty()) {
 		int tmpSeed = 0;

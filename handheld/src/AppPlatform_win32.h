@@ -143,7 +143,7 @@ public:
 		}
     }
 
-    std::string getDateString(int s) {
+    std::string getDateString(int64_t s) {
         std::stringstream ss;
 		ss << s << " s (UTC)";
 		return ss.str();
