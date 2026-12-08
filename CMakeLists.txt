@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(PEWIKU_PCH "Use precompiled headers (pch.h); turn off to check that every file includes what it uses" ON)
 option(PEWIKU_UNITY_BUILD "Compile sources in batches of 8 (unity build): about 3x faster full builds" OFF)
+option(PEWIKU_TESTS "Build the tests (pewiku_tests, run them with ctest)" ON)
 
 if(DEBUG)
     add_compile_definitions(DEBUG)
@@ -23,3 +24,9 @@ include(cmake/Sanitizers.cmake)
 
 add_subdirectory(third_party/raknet)
 add_subdirectory(handheld/src)
+
+if(PEWIKU_TESTS)
+    enable_testing()
+    add_subdirectory(third_party/doctest)
+    add_subdirectory(tests)
+endif()

@@ -180,5 +180,66 @@
       "inherits": "linux",
       "configurePreset": "linux-clang-asan"
     }
+  ],
+  "testPresets": [
+    {
+      "name": "windows",
+      "hidden": true,
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": true,
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "windows-msvc-debug",
+      "inherits": "windows",
+      "configurePreset": "windows-msvc-debug"
+    },
+    {
+      "name": "windows-msvc-release",
+      "inherits": "windows",
+      "configurePreset": "windows-msvc-release"
+    },
+    {
+      "name": "windows-msvc-asan",
+      "inherits": "windows",
+      "configurePreset": "windows-msvc-asan"
+    },
+    {
+      "name": "linux-gcc-debug",
+      "inherits": "linux",
+      "configurePreset": "linux-gcc-debug"
+    },
+    {
+      "name": "linux-gcc-release",
+      "inherits": "linux",
+      "configurePreset": "linux-gcc-release"
+    },
+    {
+      "name": "linux-clang-debug",
+      "inherits": "linux",
+      "configurePreset": "linux-clang-debug"
+    },
+    {
+      "name": "linux-clang-asan",
+      "inherits": "linux",
+      "configurePreset": "linux-clang-asan"
+    }
   ]
 }
