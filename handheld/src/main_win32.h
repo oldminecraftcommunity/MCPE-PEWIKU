@@ -17,6 +17,8 @@
 static App* g_app = 0;
 static volatile bool g_running = true;
 static HWND g_hwnd = NULL;
+static HDC g_hdc = NULL;
+static int g_modalLoops = 0;
 static bool g_mouseGrabbed = false;
 static int g_centerX = 0;
 static int g_centerY = 0;
@@ -31,6 +33,7 @@ static DWORD g_windowedStyle = 0;
 static DWORD g_windowedExStyle = 0;
 
 void platform_setMouseGrabbed(bool grab);
+static void runFrame(bool modalLoop);
 
 static const char* getWindowTitle() {
 #ifdef DEBUG
@@ -253,9 +256,54 @@ void toggleResolutions(HWND hwnd, int direction) {
 	resizeWindow(hwnd, k * size[0], k * size[1]);
 }
 
+static const UINT_PTR MODAL_FRAME_TIMER = 1;
+
+// Moving, resizing, window menus and title bar buttons run their own message loops; a timer draws frames meanwhile
+static void beginModalLoop(HWND hWnd) {
+	if (g_modalLoops++ == 0)
+		SetTimer(hWnd, MODAL_FRAME_TIMER, USER_TIMER_MINIMUM, NULL);
+}
+
+static void endModalLoop(HWND hWnd) {
+	if (g_modalLoops > 0 && --g_modalLoops == 0)
+		KillTimer(hWnd, MODAL_FRAME_TIMER);
+}
+
 LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	switch (uMsg)
 	{
+	case WM_NCLBUTTONDOWN: {
+		// Without a mouse move, dragging the title bar starts only after ~500 ms
+		if (wParam == HTCAPTION) {
+			POINT pt;
+			GetCursorPos(&pt);
+			ScreenToClient(hWnd, &pt);
+			PostMessage(hWnd, WM_MOUSEMOVE, 0, MAKELPARAM(pt.x, pt.y));
+		}
+		beginModalLoop(hWnd);
+		LRESULT result = DefWindowProc(hWnd, uMsg, wParam, lParam);
+		endModalLoop(hWnd);
+		return result;
+	}
+
+	case WM_ENTERSIZEMOVE:
+	case WM_ENTERMENULOOP:
+		beginModalLoop(hWnd);
+		return 0;
+
+	case WM_EXITSIZEMOVE:
+	case WM_EXITMENULOOP:
+		endModalLoop(hWnd);
+		return 0;
+
+	case WM_TIMER:
+		if (wParam == MODAL_FRAME_TIMER) {
+			if (g_running && g_app && !g_app->wantToQuit())
+				runFrame(true);
+			return 0;
+		}
+		break;
+
 	case WM_SYSCOMMAND:
 		// no menu mode
 		if ((wParam & 0xFFF0) == SC_KEYMENU) {
@@ -507,6 +555,15 @@ void processMouseInput() {
 	}
 }
 
+static void runFrame(bool modalLoop) {
+	// Moving or resizing the window needs the cursor, so a grabbed mouse is not recentred then
+	if (!modalLoop)
+		processMouseInput();
+	Multitouch::commit();
+	g_app->update();
+	SwapBuffers(g_hdc);
+}
+
 int main(void) {
 	SetProcessDPIAware();
 	AppContext appContext;
@@ -536,6 +593,7 @@ int main(void) {
 	}
 
 	HDC hdc = GetDC(hwnd);
+	g_hdc = hdc;
 	PIXELFORMATDESCRIPTOR pfd = {
 		sizeof(PIXELFORMATDESCRIPTOR), 1,
 		PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
@@ -575,10 +633,7 @@ int main(void) {
 			DispatchMessage(&sMessage);
 		}
 
-		processMouseInput();
-		Multitouch::commit();
-		app->update();
-		SwapBuffers(hdc);
+		runFrame(false);
 	}
 
 	delete app;
