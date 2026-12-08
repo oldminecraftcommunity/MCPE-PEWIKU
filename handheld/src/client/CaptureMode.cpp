@@ -160,6 +160,8 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 		mc.gameRenderer->updateAllChunks();
 		if (mc.level->getTime() >= _holdUntil) {
 			mc.pause = true;
+			// The number of held ticks varies, and the fog fades a little with each
+			mc.gameRenderer->settleFog();
 			_framesLeft = FreezeFrames;
 			_state = Freezing;
 		}

@@ -724,6 +724,18 @@ void GameRenderer::updateAllChunks() {
 	mc->levelRenderer->updateDirtyChunks(mc->cameraTargetPlayer, true);
 }
 
+void GameRenderer::settleFog() {
+	fogBr = fogBrO = fogBrightnessTarget();
+}
+
+float GameRenderer::fogBrightnessTarget() {
+	float brr = mc->level->getBrightness(Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
+										 Mth::floor(mc->cameraTargetPlayer->z));
+
+	float whiteness = (3 - mc->options.viewDistance) / 3.0f;
+	return brr * (1 - whiteness) + whiteness;
+}
+
 bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
 
 	if (!mc->inputHolder->allowPicking()) {
@@ -907,12 +919,7 @@ void GameRenderer::tick(int nTick, int maxTick) {
 
 	tickFov();
 
-	float brr = mc->level->getBrightness(Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
-										 Mth::floor(mc->cameraTargetPlayer->z));
-
-	float whiteness = (3 - mc->options.viewDistance) / 3.0f;
-	float fogBrT = brr * (1 - whiteness) + whiteness;
-	fogBr += (fogBrT - fogBr) * 0.1f;
+	fogBr += (fogBrightnessTarget() - fogBr) * 0.1f;
 
 	_tick++;
 

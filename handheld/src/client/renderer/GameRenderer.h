@@ -22,6 +22,8 @@ public:
 	void pick(float a);
 
 	void updateAllChunks();
+	// Ends the fade of the fog brightness, as if the camera had long stood where it is
+	void settleFog();
 
 	void zoomRegion(float zoom, float xa, float ya);
 	void unZoomRegion();
@@ -51,6 +53,7 @@ private:
 	void endRadialFog();
 
 	void tickFov();
+	float fogBrightnessTarget();
 	
 
 	void bobHurt(float a);
