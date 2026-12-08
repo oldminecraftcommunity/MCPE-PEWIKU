@@ -186,10 +186,16 @@ void Screen::renderMenuBackground()
 	glClear(GL_DEPTH_BUFFER_BIT);
 	glEnable2(GL_TEXTURE_2D);
 	
+	// Stretches the panorama horizontally by 1.05x to 1.45x
+	float aspect = minecraft->height > 0 ? (float)minecraft->width / (float)minecraft->height : 1.0f;
+	float stretch = (aspect - 1.0f) * 0.4f;
+	if (stretch < 0.05f) stretch = 0.05f;
+	if (stretch > 0.45f) stretch = 0.45f;
+
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix2();
 	glLoadIdentity2();
-	gluPerspective(120.0f, 1.0f, 0.05f, 10.0f);
+	gluPerspective(120.0f, aspect / (1.0f + stretch), 0.05f, 10.0f);
 	
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix2();
