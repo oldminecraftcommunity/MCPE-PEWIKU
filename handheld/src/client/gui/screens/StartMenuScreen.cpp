@@ -12,6 +12,7 @@
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"
 #include "../../../AppPlatform.h"
+#include "../Font.h"
 #include "../components/ImageButton.h"
 #include "../components/NinePatch.h"
 #include "../../../util/Mth.h"
@@ -229,8 +230,19 @@ void StartMenuScreen::setupPositions() {
 	settingsButton.x = width - settingsButton.width - 2;
 	settingsButton.y = height - settingsButton.height - 2;
 
-	copyrightPosX = 2;
-	versionPosX = 2;
+	const TextureData* td = minecraft->textures->getTemporaryTextureData(minecraft->textures->loadTexture("gui/title.png"));
+	if (td) {
+		float halfWidth = (float)width * 0.5f;
+		if (halfWidth > (float)td->w * 0.5f)
+			halfWidth = (float)td->w * 0.5f;
+		title.x = (int)((float)(width / 2) - halfWidth);
+		title.y = 12;
+		title.w = (int)(halfWidth * 2);
+		title.h = (int)(halfWidth * 2 / (float)td->w * (float)td->h);
+	}
+
+	copyrightPosX = 1;
+	versionPosX = 1;
 }
 
 void StartMenuScreen::tick() {
@@ -245,47 +257,24 @@ void StartMenuScreen::render(int xm, int ym, float a) {
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	
-	const TextureData* td = minecraft->textures->getTemporaryTextureData(minecraft->textures->loadTexture("gui/title.png"));
-	if (td) {
-		minecraft->textures->bind(minecraft->textures->loadTexture("gui/title.png"));
-		
-		float texWidth = (float)td->w;
-		float halfScreenWidth = (float)width * 0.5f;
-		float halfRenderWidth = texWidth * 0.5f;
-		
-		if (halfScreenWidth <= halfRenderWidth) {
-			halfRenderWidth = halfScreenWidth;
-		}
-		
-		float scale = (halfRenderWidth + halfRenderWidth) / texWidth;
-		float renderHeight = (float)td->h * scale;
-		
-		glColor4f2(1.0f, 1.0f, 1.0f, 1.0f);
-		Tesselator& t = Tesselator::instance;
-		t.begin();
-		float xLeft = halfScreenWidth - halfRenderWidth;
-		float xRight = halfScreenWidth + halfRenderWidth;
-		float yTop = 4.0f;
-		float yBottom = renderHeight + 4.0f;
-		
-		t.vertexUV(xLeft, yBottom, blitOffset, 0.0f, 1.0f);
-		t.vertexUV(xRight, yBottom, blitOffset, 1.0f, 1.0f);
-		t.vertexUV(xRight, yTop, blitOffset, 1.0f, 0.0f);
-		t.vertexUV(xLeft, yTop, blitOffset, 0.0f, 0.0f);
-		t.draw();
+	minecraft->textures->loadAndBindTexture("gui/title.png");
+	glColor4f2(1.0f, 1.0f, 1.0f, 1.0f);
+	float left = (float)title.x;
+	float right = (float)(title.x + title.w);
+	float top = (float)title.y;
+	float bottom = (float)(title.y + title.h);
+	Tesselator& t = Tesselator::instance;
+	t.begin();
+	t.vertexUV(left, bottom, blitOffset, 0.0f, 1.0f);
+	t.vertexUV(right, bottom, blitOffset, 1.0f, 1.0f);
+	t.vertexUV(right, top, blitOffset, 1.0f, 0.0f);
+	t.vertexUV(left, top, blitOffset, 0.0f, 0.0f);
+	t.draw();
 
-		// Render Splash
-		glPushMatrix2();
-		glTranslatef2(xRight - 10, yBottom - 10, 0.0f);
-		glRotatef2(-20.0f, 0.0f, 0.0f, 1.0f);
-		
-		float splashScale = (float)(std::pow(std::sin(splashTimer * 5.0), 4.0) * 0.1 + 1.2);
-		
-		glScalef2(splashScale, splashScale, splashScale);
-		drawCenteredString(minecraft->font, splash, 0, -8, 0xffffff00);
-		glPopMatrix2();
-	}
-	
+	float pulse = (float)std::sin(splashTimer * 7.222);
+	float splashScale = pulse * pulse * pulse * pulse * 0.06f + 1.3f;
+	minecraft->font->drawTransformed(splash, right * 0.71f, bottom - 15.0f, 0xffffff00, -20.0f, splashScale, true, (float)width * 0.3125f);
+
 	glEnable2(GL_TEXTURE_2D);
 	drawString(minecraft->font, gameVersion, versionPosX, height - 20, 0xffffffff);
 	drawString(minecraft->font, copyrightString, copyrightPosX, height - 10, 0xffffffff);

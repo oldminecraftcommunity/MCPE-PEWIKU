@@ -48,6 +48,8 @@ private:
 	SettingsButton settingsButton;
 	Button buyButton;
 
+	IntRectangle title;
+
 	std::string copyrightString;
 	int copyrightPosX;
 

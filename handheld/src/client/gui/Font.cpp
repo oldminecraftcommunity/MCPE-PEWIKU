@@ -140,6 +140,22 @@ void Font::drawShadow( const char* str, float x, float y, int color )
 	draw(str, x, y, color);
 }
 
+void Font::drawTransformed( const std::string& str, float x, float y, int color, float angle, float scale, bool centered, float maxWidth )
+{
+	float lineWidth = (float)width(str);
+	if (lineWidth > maxWidth)
+		scale *= maxWidth / lineWidth;
+
+	glPushMatrix2();
+	glTranslatef2(x, y, 0);
+	glScalef2(scale, scale, 1);
+	glRotatef2(angle, 0, 0, 1);
+	if (centered)
+		glTranslatef2(-lineWidth / 2, 0, 0);
+	drawShadow(str, 0, 0, color);
+	glPopMatrix2();
+}
+
 void Font::draw( const std::string& str, float x, float y, int color )
 {
 	draw(str, x, y, color, false);

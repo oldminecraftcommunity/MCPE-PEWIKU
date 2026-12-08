@@ -26,6 +26,8 @@ public:
     void draw(const std::string& str, float x, float y, int color, bool darken);
 	void drawShadow(const std::string& str, float x, float y, int color);
 	void drawShadow(const char* str, float x, float y, int color);
+	// Text wider than maxWidth is scaled down to fit
+	void drawTransformed(const std::string& str, float x, float y, int color, float angle, float scale, bool centered, float maxWidth);
 	void drawWordWrap(const std::string& str, float x, float y, float w, int col);
 
 	int width(const std::string& str);
