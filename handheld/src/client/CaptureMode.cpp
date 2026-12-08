@@ -36,6 +36,7 @@ CaptureMode::CaptureMode()
 	_viewDistance(1),
 	_survey(false),
 	_untextured(false),
+	_still(false),
 	_state(Starting),
 	_shot(0),
 	_holdUntil(0),
@@ -91,6 +92,8 @@ bool CaptureMode::load(const std::string& specPath) {
 			_survey = true;
 		} else if (key == "untextured") {
 			_untextured = true;
+		} else if (key == "still") {
+			_still = true;
 		} else if (key == "fill") {
 			Fill fill;
 			ok = !!(words >> fill.x1 >> fill.y1 >> fill.z1 >> fill.x2 >> fill.y2 >> fill.z2 >> fill.tile);
@@ -203,7 +206,7 @@ void CaptureMode::startWorld(Minecraft& mc) {
 	options.fov = 70;
 	options.fancyGraphics = true;
 	options.fancySkies = true;
-	options.animateTextures = true;
+	options.animateTextures = !_still;
 	options.ambientOcclusion = true;
 	Minecraft::useAmbientOcclusion = true;
 	// Leave the cursor alone: the camera is placed by code

@@ -17,6 +17,8 @@ class Minecraft;
 //   survey                      also write survey.csv: x, z, heightmap and top tile of every column
 //   untextured                  replace the terrain atlas with white, so blocks show only their
 //                               vertex colours: tint, face shading, light and ambient occlusion
+//   still                       turn the animated textures option off: water keeps its atlas
+//                               picture and the clouds don't move
 //   fill X1 Y1 Z1 X2 Y2 Z2 TILE set every block of the box between the two corners to tile id TILE
 //                               (0 is air) once the world is ready, before the survey and the shots
 //   shot NAME X Y Z YAW PITCH   eye position and view angles in degrees; Y written as +N means
@@ -68,6 +70,7 @@ private:
 	int _viewDistance;
 	bool _survey;
 	bool _untextured;
+	bool _still;
 	std::vector<Fill> _fills;
 	std::vector<Shot> _shots;
 
