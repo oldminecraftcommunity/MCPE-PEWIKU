@@ -62,6 +62,7 @@ LevelRenderer::LevelRenderer( Minecraft* mc)
 	xOld(-9999), yOld(-9999), zOld(-9999),
 
 	ticks(0),
+	cloudTicks(0),
 	skyList(0), starList(0), darkList(0),
 	tileRenderer(NULL),
 	destroyProgress(0)
@@ -601,6 +602,8 @@ void LevelRenderer::renderSameAsLast( int layer, float alpha )
 void LevelRenderer::tick()
 {
 	ticks++;
+	if (mc->options.animateTextures)
+		cloudTicks++;
 }
 
 bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
@@ -1051,7 +1054,7 @@ void LevelRenderer::renderClouds( float alpha, float radius ) {
 
 	float scale = 1 / 2048.0f;
 
-	float time = (ticks + alpha);
+	const float time = mc->options.animateTextures ? cloudTicks + alpha : (float)cloudTicks;
 	float xo = mc->player->xo + (mc->player->x - mc->player->xo) * alpha + time * 0.03f;
 	float zo = mc->player->zo + (mc->player->z - mc->player->zo) * alpha;
 	int xOffs = Mth::floor(xo / 2048);

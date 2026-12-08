@@ -116,6 +116,8 @@ private:
 	int lastViewDistance;
 
 	int ticks;
+	// Moves the clouds; stands still while textures don't animate
+	int cloudTicks;
     int starList, skyList, darkList;
 
 	int numListsOrBuffers;
