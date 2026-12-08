@@ -228,9 +228,10 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     //    Biome* biome = Biome::forest;
 
     random.setSeed(level->getSeed());
-    int xScale = random.nextInt() / 2 * 2 + 1;
-    int zScale = random.nextInt() / 2 * 2 + 1;
-    random.setSeed(((xt * xScale) + (zt * zScale)) ^ level->getSeed());
+    // Unsigned: the products wrap around, which is undefined for signed types.
+    const unsigned int xScale = random.nextInt() / 2 * 2 + 1;
+    const unsigned int zScale = random.nextInt() / 2 * 2 + 1;
+    random.setSeed(static_cast<int>(xt * xScale + zt * zScale) ^ level->getSeed());
 
 	// //@todo: hide those chunks if they are aren't visible
 //    if (random.nextInt(4) == 0) {
@@ -493,7 +494,8 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 	if (it != chunkMap.end())
 		return it->second;
 
-    random.setSeed((long)(xOffs * 341872712l + zOffs * 132899541l)); //@fix
+    // Unsigned: the products wrap around, which is undefined for signed types.
+    random.setSeed(static_cast<int>(xOffs * 341872712u + zOffs * 132899541u)); //@fix
 
     unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
     LevelChunk* levelChunk = new LevelChunk(level, blocks, xOffs, zOffs);
