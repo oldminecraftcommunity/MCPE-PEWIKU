@@ -1,5 +1,6 @@
 #include "Mth.h"
 #include "Random.h"
+#include <climits>
 #include <cmath>
 #include <vector>
 
@@ -51,10 +52,22 @@ namespace Mth
 		return v < i ? i - 1 : i;
 	}
 
+	// Converts like Java's (int): NaN gives 0, values outside int saturate. A plain cast of them is
+	// undefined behaviour.
+	static int toIntSaturating(float x) {
+		if (std::isnan(x))
+			return 0;
+		if (x >= 2147483648.0f)
+			return INT_MAX;
+		if (x < -2147483648.0f)
+			return INT_MIN;
+		return static_cast<int>(x);
+	}
+
 	float cos(float x) {
 		//Performance::watches.get("cos").start();
 		//float ret = ::cos(x);
-		float ret = _sin[(int) (x * _sinScale + 65536 / 4) & 65535];
+		float ret = _sin[toIntSaturating(x * _sinScale + 65536 / 4) & 65535];
 		//Performance::watches.get("cos").stop();
 		return ret;
 	}
@@ -62,7 +75,7 @@ namespace Mth
 	float sin(float x) {
 		//Performance::watches.get("sin").start();
 		//float ret = ::sin(x);
-		float ret = _sin[(int) (x * _sinScale) & 65535];
+		float ret = _sin[toIntSaturating(x * _sinScale) & 65535];
 		//Performance::watches.get("sin").stop();
 		return ret;
 	}
