@@ -172,7 +172,7 @@ void Screen::renderMenuBackground()
 	double dt = minecraft->deltaTime;
 	if (dt > 0.1) dt = 0.1;
 	panoramaTimer += dt * 30.0;
-	float pitch = (float)std::sin(panoramaTimer / 400.0) + 20.0f;
+	float pitch = (float)(std::sin(panoramaTimer / 400.0) * 25.0) + 20.0f;
 	float yaw = (float)std::fmod(-panoramaTimer * 0.1, 360.0);
 	for(int i = 0; i < 6; ++i) {
 		minecraft->textures->loadTexture(panorama_images[i]);
