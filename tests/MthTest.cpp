@@ -35,3 +35,25 @@ TEST_CASE("Mth::sin and Mth::cos convert arguments outside int like Java") {
         CHECK(Mth::cos(x) == last);
     }
 }
+
+TEST_CASE("Mth::floor rounds down and saturates outside int") {
+    CHECK(Mth::floor(2.5f) == 2);
+    CHECK(Mth::floor(-2.5f) == -3);
+    CHECK(Mth::floor(-3.0f) == -3);
+    CHECK(Mth::floor(-0.5f) == -1);
+    CHECK(Mth::floor(0.0f) == 0);
+
+    const int intMin = std::numeric_limits<int>::min();
+    const int intMax = std::numeric_limits<int>::max();
+    const float inf = std::numeric_limits<float>::infinity();
+    CHECK(Mth::floor(std::numeric_limits<float>::quiet_NaN()) == 0);
+    CHECK(Mth::floor(-2147483648.0f) == intMin);
+    for (float x : {-inf, -1e30f, -3e9f}) {
+        CAPTURE(x);
+        CHECK(Mth::floor(x) == intMin);
+    }
+    for (float x : {inf, 1e30f, 3e9f}) {
+        CAPTURE(x);
+        CHECK(Mth::floor(x) == intMax);
+    }
+}

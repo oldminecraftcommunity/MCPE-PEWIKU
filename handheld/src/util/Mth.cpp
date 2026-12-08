@@ -47,11 +47,6 @@ namespace Mth
 		return ret;
 	}
 
-	int floor(float v) {
-		int i = (int) v;
-		return v < i ? i - 1 : i;
-	}
-
 	// Converts like Java's (int): NaN gives 0, values outside int saturate. A plain cast of them is
 	// undefined behaviour.
 	static int toIntSaturating(float x) {
@@ -62,6 +57,11 @@ namespace Mth
 		if (x < -2147483648.0f)
 			return INT_MIN;
 		return static_cast<int>(x);
+	}
+
+	int floor(float v) {
+		const int i = toIntSaturating(v);
+		return (v < i && i != INT_MIN) ? i - 1 : i;
 	}
 
 	float cos(float x) {
