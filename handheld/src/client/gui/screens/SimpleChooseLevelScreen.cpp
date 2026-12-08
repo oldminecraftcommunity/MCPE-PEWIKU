@@ -85,9 +85,10 @@ void SimpleChooseLevelScreen::buttonClicked( Button* button )
 
 	if (button == bCreative)
 		gameType = GameType::Creative;
-
-	if (button == bSurvival)
+	else if (button == bSurvival)
 		gameType = GameType::Survival;
+	else
+		return;
 
 	// Read and sanitize name for id. Display name can keep spacing.
 	std::string displayName = Util::stringTrim(levelName);

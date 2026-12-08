@@ -79,7 +79,7 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 	t.endOverrideAndDraw();
 
 	GridItem* marked = NULL;
-	float mxx, myy;
+	float mxx = 0, myy = 0;
 
 	t.beginOverride();
 	for (unsigned int i = 0; i < items.size(); ++i) {
