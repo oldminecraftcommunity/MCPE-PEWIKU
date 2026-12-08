@@ -11,18 +11,15 @@ class StringTag: public Tag
 	typedef Tag super;
 public:
     std::string data;
-	int len;
 
     StringTag(const std::string& name)
-	:	super(name),
-		len(name.length())
+	:	super(name)
 	{
     }
 
     StringTag(const std::string& name, const std::string& data)
 	:	super(name),
-		data(data),
-		len(name.length())
+		data(data)
 	{
     }
 
