@@ -234,7 +234,7 @@ bool StartMenuScreen::isInGameScreen() { return false; }
 
 void StartMenuScreen::render( int xm, int ym, float a )
 {
-	renderBackground(); // renderMenuBackground(a);
+	renderBackground(); // renderMenuBackground();
     
     glEnable2(GL_BLEND);
 

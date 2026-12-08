@@ -40,7 +40,6 @@
 #include "../util/PerfTimer.h"
 #include "../util/PerfRenderer.h"
 #include "player/input/MouseBuildInput.h"
-#include "../util/Common.h"
 
 #include "../world/Facing.h"
 
@@ -146,8 +145,8 @@ Minecraft::Minecraft()
 	lastTickTime(-1),
 	lastTime(0),
 	ticksSinceLastUpdate(0),
-	guiTime(0),
-	startTimeMs(Common::getRawTimeMs()),
+	deltaTime(0),
+	lastUpdateTime(getTimeS()),
 	gameMode(NULL),
 	mouseGrabbed(true),
 	mouseGrabAllowed(true),
@@ -437,7 +436,9 @@ void Minecraft::prepareLevel(const std::string& title) {
 }
 
 void Minecraft::update() {
-	guiTime = (float)(Common::getRawTimeMs() - startTimeMs) * 0.001f;
+	double now = getTimeS();
+	deltaTime = now - lastUpdateTime;
+	lastUpdateTime = now;
 	//LOGI("Enter Update\n");
 
 	if (Options::debugGl)

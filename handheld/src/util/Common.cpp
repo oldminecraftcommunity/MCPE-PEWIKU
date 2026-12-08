@@ -2,9 +2,7 @@
 #include "../SharedConstants.h"
 #include <sstream>
 #include <ctime>
-#ifdef WIN32
-#include <windows.h>
-#elif defined(__linux__)
+#ifdef __linux__
 #include <sys/time.h>
 #endif
 
@@ -29,18 +27,6 @@ namespace Common {
 		struct timeval _time;
 		gettimeofday(&_time, 0);
 		return _time.tv_sec;
-#endif
-	}
-
-	long long getRawTimeMs() {
-#ifdef WIN32
-		// `time()` only updates once per second on Windows, which makes
-		// guiTime jump in large steps and visibly stutter menu animations.
-		return (long long)GetTickCount64();
-#else
-		struct timeval _time;
-		gettimeofday(&_time, 0);
-		return (long long)_time.tv_sec * 1000 + _time.tv_usec / 1000;
 #endif
 	}
 }

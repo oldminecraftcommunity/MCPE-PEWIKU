@@ -7,7 +7,6 @@ namespace Common {
 	std::string getGameVersionString();
 	std::string getGameVersionStringNet();
 	int getRawTimeS();
-	long long getRawTimeMs();
 }
 
 #endif /*NET_MINECRAFT_UTIL__Common_H__*/

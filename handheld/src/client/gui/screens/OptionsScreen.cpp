@@ -134,7 +134,7 @@ void OptionsScreen::setupPositions() {
 
 void OptionsScreen::render(int xm, int ym, float a) {
 	if (minecraft->isLevelGenerated()) {
-		renderMenuBackground(a);
+		renderMenuBackground();
 	} else {
 		renderBackground(0);
 	}

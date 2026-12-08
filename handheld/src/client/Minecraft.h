@@ -182,8 +182,9 @@ public:
 #endif
 	CThread* generateLevelThread;
 	Screen* screen;
-	float guiTime;
-	long long startTimeMs;
+	// Seconds between the last two update() calls
+	double deltaTime;
+	double lastUpdateTime;
 	static int customDebugId;
 
 	static const int CDI_NONE = 0;

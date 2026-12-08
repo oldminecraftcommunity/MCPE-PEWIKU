@@ -10,7 +10,7 @@
 #include "../renderer/gles.h"
 #include "../renderer/states/DisableState.h"
 #include "../renderer/states/EnableState.h"
-#include "../../util/Mth.h"
+#include <cmath>
 
 static const char* panorama_images[] = {
 	"gui/background/panorama_0.png",
@@ -20,7 +20,7 @@ static const char* panorama_images[] = {
 	"gui/background/panorama_4.png",
 	"gui/background/panorama_5.png"
 };
-static float panoramaTimer = 0.0f;
+static double panoramaTimer = 0.0;
 
 Screen::Screen()
 :   passEvents(false),
@@ -167,9 +167,13 @@ void Screen::renderDirtBackground( int vo )
 	t.draw();
 }
 
-void Screen::renderMenuBackground(float a)
+void Screen::renderMenuBackground()
 {
-	float time = (minecraft->guiTime * 30.0f) + a;
+	double dt = minecraft->deltaTime;
+	if (dt > 0.1) dt = 0.1;
+	panoramaTimer += dt * 30.0;
+	float pitch = (float)std::sin(panoramaTimer / 400.0) + 20.0f;
+	float yaw = (float)std::fmod(-panoramaTimer * 0.1, 360.0);
 	for(int i = 0; i < 6; ++i) {
 		minecraft->textures->loadTexture(panorama_images[i]);
 	}
@@ -193,8 +197,8 @@ void Screen::renderMenuBackground(float a)
 	glColor4f2(1.0f, 1.0f, 1.0f, 1.0f);
 	
 	glRotatef2(180.0f, 1.0f, 0.0f, 0.0f);
-	glRotatef2(Mth::sin(time / 400.0f) + 20.0f, 1.0f, 0.0f, 0.0f);
-	glRotatef2(-time * 0.1f, 0.0f, 1.0f, 0.0f);
+	glRotatef2(pitch, 1.0f, 0.0f, 0.0f);
+	glRotatef2(yaw, 0.0f, 1.0f, 0.0f);
 	
 	for (int i = 0; i < 6; ++i) {
 		glPushMatrix2();

@@ -155,7 +155,8 @@ StartMenuScreen::StartMenuScreen()
 	, playButton(2, 0, 0, 100, 30, "")
 	, playMultiplayer(3, 0, 0, 100, 30, "")
 	, settingsButton(4, "")
-	, buyButton(5, 0, 0, 210, 24, "") {
+	, buyButton(5, 0, 0, 210, 24, "")
+	, splashTimer(0) {
 	copyrightString = "";
 	gameVersion = "";
 	
@@ -238,7 +239,8 @@ void StartMenuScreen::tick() {
 
 void StartMenuScreen::render(int xm, int ym, float a) {
 	_updateLicense();
-	renderMenuBackground(a);
+	renderMenuBackground();
+	splashTimer += minecraft->deltaTime;
 	
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -277,7 +279,7 @@ void StartMenuScreen::render(int xm, int ym, float a) {
 		glTranslatef2(xRight - 10, yBottom - 10, 0.0f);
 		glRotatef2(-20.0f, 0.0f, 0.0f, 1.0f);
 		
-		float splashScale = std::pow(std::sin(minecraft->guiTime * 5.0f), 4.0f) * 0.1f + 1.2f;
+		float splashScale = (float)(std::pow(std::sin(splashTimer * 5.0), 4.0) * 0.1 + 1.2);
 		
 		glScalef2(splashScale, splashScale, splashScale);
 		drawCenteredString(minecraft->font, splash, 0, -8, 0xffffff00);

@@ -55,6 +55,7 @@ private:
 	int versionPosX;
 
 	std::string splash;
+	double splashTimer;
 	static int currentSplash;
 };
 
