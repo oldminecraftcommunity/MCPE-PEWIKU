@@ -2138,7 +2138,7 @@ int Level::getEntitiesOfType( int entityType, const AABB& bb, EntityList& list )
 				getChunk(xc, zc)->getEntitiesOfType(entityType, bb, list);
 			}
 		}
-	return list.size() - count;
+	return static_cast<int>(list.size()) + count;
 }
 
 int Level::getEntitiesOfClass( int type, const AABB& bb, EntityList& list ) {
@@ -2153,7 +2153,7 @@ int Level::getEntitiesOfClass( int type, const AABB& bb, EntityList& list ) {
 				getChunk(xc, zc)->getEntitiesOfClass(type, bb, list);
 			}
 		}
-	return list.size() - count;
+	return static_cast<int>(list.size()) + count;
 }
 
 int Level::countInstanceOfType( int typeId ) {
