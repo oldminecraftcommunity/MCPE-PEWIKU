@@ -28,7 +28,7 @@ int GrassTile::getColor( LevelSource* level, int x, int y, int z ) {
 	//float temp = level.getBiomeSource().temperatures[0];
 	//float rain = level.getBiomeSource().downfalls[0];
 
-	return 0x339933;//GrassColor.get(temp, rain);
+	return 0x87CD49; // MCPE 0.8.1 grass color.
 }
 
 void GrassTile::tick( Level* level, int x, int y, int z, Random* random ) {

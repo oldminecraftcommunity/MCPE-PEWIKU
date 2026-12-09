@@ -23,10 +23,10 @@
 // Light a block face gets by its direction, as red, green, blue factors: the top a little warm, the
 // rest a little cool. In luma the top is 1.0, north and south (-Z, +Z) 0.8, west and east (-X, +X)
 // 0.6, the bottom 0.5.
-static const float ShadeBottom[3]     = { 0.485f, 0.50f, 0.55f };
-static const float ShadeTop[3]        = { 1.00f, 0.995f, 0.97f };
-static const float ShadeNorthSouth[3] = { 0.785f, 0.80f, 0.835f };
-static const float ShadeWestEast[3]   = { 0.58f, 0.60f, 0.65f };
+static const float ShadeBottom[3]     = { 0.50f, 0.50f, 0.50f };
+static const float ShadeTop[3]        = { 1.00f, 1.00f, 1.00f };
+static const float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
+static const float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
 
 static void colorFace(Tesselator& t, const float* shade, float br) {
 	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
