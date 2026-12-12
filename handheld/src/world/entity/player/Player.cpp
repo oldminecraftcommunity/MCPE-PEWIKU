@@ -694,15 +694,20 @@ bool Player::hurt(Entity* source, int dmg) {
 }
 
 void Player::interact(Entity* entity) {
-    if (entity->interact(this)) return;
 	ItemInstance* item = inventory->getSelected();
-	if (item != NULL && entity->isMob()) {
-        item->interactEnemy((Mob*)entity, this);
-        if (item->count <= 0) {
-            //item.snap(this);
-            inventory->clearSlot(inventory->selected);
-        }
-    }
+	const int count = item ? item->count : 0;
+	const int aux = item ? item->getAuxValue() : 0;
+
+	if (!entity->interact(this) && item && entity->isMob())
+		item->interactEnemy((Mob*)entity, this);
+
+	if (!item) return;
+	if (abilities.instabuild) {
+		item->count = count;
+		item->setAuxValue(aux);
+	} else if (item->count <= 0) {
+		inventory->clearSlot(inventory->selected);
+	}
 }
 
 //void Player::swing() {
