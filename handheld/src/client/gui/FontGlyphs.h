@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -22,6 +23,11 @@ public:
 		float advance;
 	};
 
+	// default8.png has 16 cells in a row. The upper 256 are the 0.11 ones, the
+	// lower 256 are U+0400..U+04FF in order; a texture may lack the lower half.
+	static const int CELLS = 512;
+
+	// An empty cell is 1 wide
 	void setWidth(int cell, int width) { widths[cell] = width; }
 
 	void loadUnicode(const unsigned char* sizes) { unicode.assign(sizes, sizes + 65536); }
@@ -52,20 +58,17 @@ public:
 		if (unicode.empty()) return false;
 		for (size_t pos = 0; pos < text.size();) {
 			int code = next(text, pos);
-			if (code > 127 && !default8().count(code)) return true;
+			if (atlasCell(code) < 0) return true;
 		}
 		return false;
 	}
 
 	Glyph glyph(int code, bool useUnicode) const {
 		if (code < 0 || code > 65535) code = 0xfffd;
-		if (code == ' ' || code == 0xa0) return {-1, ' ', 0, 4};
+		if (isSpace(code)) return {-1, ' ', 0, 4};
 		if (!useUnicode || unicode.empty()) {
-			int cell = code;
-			if (code > 127) {
-				auto it = default8().find(code);
-				cell = it != default8().end() ? it->second : '?';
-			}
+			int cell = atlasCell(code);
+			if (cell < 0) cell = '?';
 			return {-1, cell, 0, float(widths[cell])};
 		}
 		unsigned char packed = unicode[code];
@@ -108,9 +111,9 @@ public:
 				// atlas remapping used exclusively for drawing (0x19276e).
 				int advance;
 				if (code == 0xa7) continue;
-				if (code == ' ') advance = 4;
+				if (isSpace(code)) advance = 4;
 				else if (!unicode.empty() && !useUnicode && code <= 255) advance = widths[code];
-				else advance = int(glyph(code, useUnicode || code > 255).advance);
+				else advance = int(glyph(code, useUnicode || (code > 255 && !isCyrillic(code))).advance);
 				if (advance > 0) x += advance + int(style.bold);
 			}
 		}
@@ -121,7 +124,60 @@ public:
 		return layout(text, false, [](Glyph, Style, int, int) {});
 	}
 
+	// The lines of a text, none wider than maxWidth. Only a word that does not
+	// fit into a line is broken, so this also works without spaces.
+	std::vector<std::string> wrap(const std::string& text, int maxWidth) const {
+		std::vector<std::string> lines;
+		std::istringstream input(text);
+		for (std::string word; input >> word;) {
+			if (!lines.empty() && width(lines.back() + ' ' + word) <= maxWidth) {
+				lines.back() += ' ' + word;
+				continue;
+			}
+			while (width(word) > maxWidth) {
+				size_t length = fittingLength(word, maxWidth);
+				if (!length) next(word, length);
+				lines.push_back(word.substr(0, length));
+				word.erase(0, length);
+			}
+			if (!word.empty()) lines.push_back(word);
+		}
+		return lines;
+	}
+
+	// The text with dots in place of the end that does not fit
+	std::string cut(const std::string& text, int maxWidth) const {
+		if (width(text) <= maxWidth) return text;
+		const std::string dots = "...";
+		return text.substr(0, fittingLength(text, maxWidth - width(dots))) + dots;
+	}
+
 private:
+	static bool isSpace(int code) { return code == ' ' || code == 0xa0; }
+	static bool isCyrillic(int code) { return code >= 0x400 && code <= 0x4ff; }
+
+	// -1 when default8.png lacks the character
+	int atlasCell(int code) const {
+		if (isSpace(code)) return ' ';
+		if (code < 128) return code;
+		if (isCyrillic(code)) {
+			const int cell = 256 + code - 0x400;
+			return widths[cell] > 1 ? cell : -1;
+		}
+		const auto it = default8().find(code);
+		return it != default8().end() ? it->second : -1;
+	}
+
+	// In bytes, always whole characters
+	size_t fittingLength(const std::string& text, int maxWidth) const {
+		size_t length = 0;
+		for (size_t end = 0; end < text.size(); length = end) {
+			next(text, end);
+			if (width(text.substr(0, end)) > maxWidth) break;
+		}
+		return length;
+	}
+
 	// Codepoint -> cell of default8.png.
 	static const std::unordered_map<int, int>& default8() {
 		static const std::unordered_map<int, int> cells = [] {
@@ -167,6 +223,6 @@ private:
 		return cells;
 	}
 
-	std::array<int, 256> widths{};
+	std::array<int, CELLS> widths{};
 	std::vector<unsigned char> unicode;
 };

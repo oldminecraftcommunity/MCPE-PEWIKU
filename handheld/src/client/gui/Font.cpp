@@ -6,7 +6,6 @@
 #include <cmath>
 #include <cstdio>
 #include <memory>
-#include <sstream>
 
 namespace {
 int formatColor(int index) {
@@ -17,16 +16,17 @@ int formatColor(int index) {
 	return (red << 16) | (green << 8) | blue;
 }
 
-void emitGlyph(Tesselator& t, FontGlyphs::Glyph g, float x, float y, bool italic) {
+void emitGlyph(Tesselator& t, FontGlyphs::Glyph g, int rows, float x, float y, bool italic) {
 	// GlyphQuad::append floors the local origin before applying the text transform.
 	const float left = std::floor(x - g.bearing);
 	const float skew = italic ? 1.f : 0.f;
 	const float u = (g.cell & 15) / 16.f;
-	const float v = (g.cell >> 4) / 16.f;
-	const float span = 15.96f / 256.f;
-	t.vertexUV(left - skew, y + 8, 0, u, v + span);
-	t.vertexUV(left + 8 - skew, y + 8, 0, u + span, v + span);
-	t.vertexUV(left + 8 + skew, y, 0, u + span, v);
+	const float v = (g.cell >> 4) / float(rows);
+	const float spanU = 0.9975f / 16.f;
+	const float spanV = 0.9975f / rows;
+	t.vertexUV(left - skew, y + 8, 0, u, v + spanV);
+	t.vertexUV(left + 8 - skew, y + 8, 0, u + spanU, v + spanV);
+	t.vertexUV(left + 8 + skew, y, 0, u + spanU, v);
 	t.vertexUV(left + skew, y, 0, u, v);
 }
 }
@@ -51,7 +51,8 @@ void Font::init(Options* currentOptions) {
 	const TextureData* tex = _textures->getTemporaryTextureData(fontTexture);
 	if (!tex || !tex->data || tex->w < 128 || tex->h < 128) return;
 
-	for (int i = 0; i < 256; ++i) {
+	atlasRows = tex->h / 8;
+	for (int i = 0; i < FontGlyphs::CELLS && i / 16 < atlasRows; ++i) {
 		int right = -1;
 		for (int y = 0; y < 8; ++y) {
 			int row = (i / 16 * 8 + y) * tex->w + i % 16 * 8;
@@ -118,9 +119,10 @@ void Font::draw(const std::string& str, float x, float y, int color, bool darken
 		int rgb = style.color < 0 ? color : formatColor(style.color);
 		if (darken) rgb = (rgb & 0xfcfcfc) >> 2;
 		t.color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha);
-		emitGlyph(t, g, float(pen), float(line * lineHeight), style.italic);
+		const int rows = page < 0 ? atlasRows : 16;
+		emitGlyph(t, g, rows, float(pen), float(line * lineHeight), style.italic);
 		if (style.bold)
-			emitGlyph(t, g, pen + (page < 0 ? 1.f : 0.5f), float(line * lineHeight), style.italic);
+			emitGlyph(t, g, rows, pen + (page < 0 ? 1.f : 0.5f), float(line * lineHeight), style.italic);
 	});
 	if (drawing) t.draw();
 	t.addOffset(-x, -y, 0);
@@ -155,16 +157,11 @@ std::string Font::sanitize(const std::string& str) {
 }
 
 std::vector<std::string> Font::wrapWords(const std::string& str, float w) {
-	std::vector<std::string> lines;
-	std::istringstream input(str);
-	std::string word;
-	while (input >> word) {
-		if (lines.empty() || width(lines.back() + ' ' + word) >= w)
-			lines.push_back(word);
-		else
-			lines.back() += ' ' + word;
-	}
-	return lines;
+	return glyphs.wrap(str, int(w));
+}
+
+std::string Font::cutToWidth(const std::string& str, float w) {
+	return glyphs.cut(str, int(w));
 }
 
 void Font::drawWordWrap(const std::string& str, float x, float y, float w, int col) {

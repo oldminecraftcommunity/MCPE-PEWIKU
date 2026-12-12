@@ -21,8 +21,10 @@ public:
 	void drawShadow(const std::string& str, float x, float y, int color);
 	void drawShadow(const char* str, float x, float y, int color);
 	void drawTransformed(const std::string& str, float x, float y, int color, float angle, float scale, bool centered, float maxWidth);
-	// The lines of a text that is not wider than w
+	// The lines of a text, none wider than w
 	std::vector<std::string> wrapWords(const std::string& str, float w);
+	// The text with dots in place of the end that is wider than w
+	std::string cutToWidth(const std::string& str, float w);
 	void drawWordWrap(const std::string& str, float x, float y, float w, int col);
 
 	int width(const std::string& str);
@@ -38,4 +40,5 @@ private:
 	Textures* _textures;
 	Options* options;
 	FontGlyphs glyphs;
+	int atlasRows = 16;
 };

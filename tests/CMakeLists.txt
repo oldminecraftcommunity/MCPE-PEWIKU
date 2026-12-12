@@ -25,5 +25,9 @@ pewiku_set_warnings(pewiku_tests)
 if(WIN32)
     target_compile_definitions(pewiku_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
+if(MSVC)
+    # Some tests have Russian text in their sources
+    target_compile_options(pewiku_tests PRIVATE /utf-8)
+endif()
 
 add_test(NAME pewiku_tests COMMAND pewiku_tests)

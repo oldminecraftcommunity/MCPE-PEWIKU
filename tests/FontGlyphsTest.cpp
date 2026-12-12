@@ -43,3 +43,52 @@ TEST_CASE("0.11.1 switches the whole string to Unicode and keeps distinct pen ro
 	CHECK(positions[1] == 4);
 	CHECK(positions[2] == 8);
 }
+
+namespace {
+// Every letter of default8.png is 6 wide, only U+041B is 8; an empty cell is 1 wide
+FontGlyphs makeFont(bool hasCyrillic) {
+	FontGlyphs font;
+	std::vector<unsigned char> sizes(65536, 0x07);
+	font.loadUnicode(sizes.data());
+	for (int i = 0; i < FontGlyphs::CELLS; ++i)
+		font.setWidth(i, i < 256 || hasCyrillic ? 6 : 1);
+	if (hasCyrillic) font.setWidth(256 + 0x1b, 8);
+	return font;
+}
+}
+
+TEST_CASE("Cyrillic comes from default8.png when the texture has it") {
+	const std::string text = "A\xd0\x9b"; // U+041B
+	const FontGlyphs font = makeFont(true);
+	CHECK_FALSE(font.wide(text));
+	CHECK(font.width(text) == 6 + 8);
+	std::vector<int> cells;
+	const int drawn = font.layout(text, true, [&](FontGlyphs::Glyph g, FontGlyphs::Style, int, int) {
+		CHECK(g.page == -1);
+		cells.push_back(g.cell);
+	});
+	CHECK(drawn == font.width(text));
+	CHECK(cells == std::vector<int>{'A', 256 + 0x1b});
+
+	CHECK(makeFont(false).wide(text));
+	CHECK_FALSE(font.wide("a\xc2\xa0" "b")); // a no-break space
+	CHECK(font.width("a\xc2\xa0" "b") == 16);
+}
+
+TEST_CASE("Text wraps between words and breaks only words wider than a line") {
+	const FontGlyphs font = makeFont(true);
+	using Lines = std::vector<std::string>;
+	CHECK(font.wrap("", 100).empty());
+	CHECK(font.wrap("Мир  на двоих", 6 * 5 + 4) == Lines{"Мир на", "двоих"});
+	CHECK(font.wrap("Мир на двоих", 6 * 5 + 3) == Lines{"Мир", "на", "двоих"});
+	CHECK(font.wrap("Я строю мегаструктуру", 6 * 6) == Lines{"Я", "строю", "мегаст", "руктур", "у"});
+	CHECK(font.wrap("新しい世界", 5 * 2) == Lines{"新し", "い世", "界"});
+	CHECK(font.wrap("Мы", 1) == Lines{"М", "ы"});
+}
+
+TEST_CASE("Text wider than the place is cut by whole characters") {
+	const FontGlyphs font = makeFont(true);
+	CHECK(font.cut("Булыжник", 48) == "Булыжник");
+	CHECK(font.cut("Булыжник", 47) == "Булы...");
+	CHECK(font.cut("Булыжник", 5) == "...");
+}
