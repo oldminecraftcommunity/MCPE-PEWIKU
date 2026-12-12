@@ -23,8 +23,16 @@ bool CategoryButton::isSecondImage(bool hovered)
     return false;
 }
 
+void CategoryButton::renderImage(Minecraft* minecraft, int xm, int ym)
+{
+    const bool held = active && hovered(minecraft, xm, ym);
+    const ControlState state = getControlState(active, isChosen() && held, !isChosen() && selected);
+    drawInState(state, [&] { drawImage(minecraft, held); });
+}
+
 void CategoryButton::renderLabel(Minecraft* minecraft, bool hovered)
 {
     const bool down = active && (isChosen() || hovered);
-    drawLabel(minecraft, down, ButtonBackground::getTextColor(getControlState(active, isChosen(), selected)));
+    const ControlState state = getControlState(active, isChosen(), selected);
+    drawLabel(minecraft, down, ButtonBackground::getTextColor(state, isChosen() && hovered));
 }

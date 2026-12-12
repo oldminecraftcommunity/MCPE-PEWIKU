@@ -14,8 +14,8 @@ void ServerItem::join(Minecraft* mc, const PingedCompatibleServer& server) {
 void ServerItem::renderStatus(Minecraft* mc, const PingedCompatibleServer& server) {
 	const int iconSpace = 17;
 	if (server.players >= 0)
-		drawRight(mc, std::to_string(server.players) + '/' + std::to_string(server.maxPlayers), iconSpace, 6, TEXT_COLOR);
-	drawRight(mc, PlayListText::withNumber("playscreen.latency", server.latency), iconSpace, 18, TEXT_COLOR);
+		drawRight(mc, std::to_string(server.players) + '/' + std::to_string(server.maxPlayers), iconSpace, 6, getTextColor());
+	drawRight(mc, PlayListText::withNumber("playscreen.latency", server.latency), iconSpace, 18, getTextColor());
 }
 
 LanServerItem::LanServerItem(const PingedCompatibleServer& server)
@@ -29,7 +29,7 @@ void LanServerItem::tick(Minecraft*) {
 
 void LanServerItem::renderContent(Minecraft* mc) {
 	drawString(mc->font, server.name.C_String(), x + 5, y + 6, main.selected ? SELECTED_COLOR : 0xffbbbbff);
-	drawString(mc->font, I18n::get("playscreen.remoteWorld") + ' ' + server.address.ToString(false), x + 5, y + 18, TEXT_COLOR);
+	drawString(mc->font, I18n::get("playscreen.remoteWorld") + ' ' + server.address.ToString(false), x + 5, y + 18, getTextColor());
 	renderStatus(mc, server);
 
 	mc->textures->loadAndBindTexture("gui/spritesheet.png");
@@ -59,7 +59,7 @@ void SavedServerItem::renderContent(Minecraft* mc) {
 
 	drawString(mc->font, answer ? answer->name.C_String() : searching[ticks / 2 % 4], x + 5, y + 6,
 		main.selected ? SELECTED_COLOR : answer ? TITLE_COLOR : TEXT_COLOR);
-	drawString(mc->font, server.name + ": " + server.address + ':' + std::to_string(server.port), x + 5, y + 18, TEXT_COLOR);
+	drawString(mc->font, server.name + ": " + server.address + ':' + std::to_string(server.port), x + 5, y + 18, getTextColor());
 	if (answer) renderStatus(mc, *answer);
 
 	mc->textures->loadAndBindTexture("gui/gui.png");

@@ -19,9 +19,9 @@ LocalWorldItem::LocalWorldItem(Minecraft* mc, const LevelSummary& world)
 
 void LocalWorldItem::renderContent(Minecraft* mc) {
 	drawString(mc->font, world.name, x + 5, y + 5, main.selected ? SELECTED_COLOR : TITLE_COLOR);
-	drawString(mc->font, gameMode, x + 5, y + 16, TEXT_COLOR);
-	drawString(mc->font, lastPlayed, x + 15 + mc->font->width(gameMode), y + 16, TEXT_COLOR);
-	drawRight(mc, size, 5, 5, TEXT_COLOR);
+	drawString(mc->font, gameMode, x + 5, y + 16, getTextColor());
+	drawString(mc->font, lastPlayed, x + 15 + mc->font->width(gameMode), y + 16, getTextColor());
+	drawRight(mc, size, 5, 5, getTextColor());
 }
 
 void LocalWorldItem::buttonClicked(Minecraft* mc, Button* button) {

@@ -33,6 +33,10 @@ void PlayListItem::render(Minecraft* mc, int xm, int ym) {
 	renderContent(mc);
 }
 
+int PlayListItem::getTextColor() const {
+	return tintColor(TEXT_COLOR, main.selected ? ControlState::Hovered : ControlState::Normal);
+}
+
 void PlayListItem::drawRight(Minecraft* mc, const std::string& text, int edge, int top, int color) {
 	drawString(mc->font, text, main.x + main.width - edge - mc->font->width(text), y + top, color);
 }

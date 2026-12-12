@@ -13,6 +13,7 @@ public:
     void init(Minecraft*, const IntRectangle& normal, const IntRectangle& pressed);
     void renderBg(Minecraft* minecraft, int xm, int ym) override;
     bool isSecondImage(bool hovered) override;
+    void renderImage(Minecraft* minecraft, int xm, int ym) override;
     void renderLabel(Minecraft* minecraft, bool hovered) override;
 
 private:

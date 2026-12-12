@@ -22,6 +22,9 @@ protected:
 	// The edge is the distance from the right side of the wide button
 	void drawRight(Minecraft*, const std::string& text, int edge, int top, int color);
 
+	// The texts under the title get lighter together with the button
+	int getTextColor() const;
+
 	static const int TITLE_COLOR = 0xffffffff;
 	static const int SELECTED_COLOR = 0xffffffa0;
 	static const int TEXT_COLOR = 0xffbbbbbb;

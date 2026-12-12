@@ -10,7 +10,8 @@ struct IntRectangle;
 class ButtonBackground {
 public:
 	// A disabled button must not look like an empty text box
-	static int getTextColor(ControlState state);
+	// A chosen button looks pressed all the time, so the next press only makes its text darker
+	static int getTextColor(ControlState state, bool pressedAgain = false);
 
 	void init(Minecraft*, const IntRectangle& normal, const IntRectangle& pressed);
 	void draw(ControlState state, int x, int y, int width, int height);

@@ -32,11 +32,12 @@ TButton::TButton(int id, int x, int y, int w, int h, const std::string& msg)
 }
 
 void TButton::renderFace(Minecraft* mc, int mx, int my) {
-	const bool down = active && (toggled || hovered(mc, mx, my));
-	const bool hover = selected || hovered(mc, mx, my) || (outlined && toggled);
-	const auto state = getControlState(active, toggled && !outlined, hover);
-	const int color = textColor && state == ControlState::Normal ? textColor : ButtonBackground::getTextColor(state);
-	drawLabel(mc, down, color);
+	const bool held = hovered(mc, mx, my);
+	const bool chosen = toggled && !outlined;
+	const auto state = getControlState(active, chosen, selected || held || (outlined && toggled));
+	const int color = textColor && state == ControlState::Normal ? textColor
+		: ButtonBackground::getTextColor(state, chosen && held);
+	drawLabel(mc, active && (toggled || held), color);
 }
 
 void TButton::renderBg(Minecraft* minecraft, int xm, int ym) {

@@ -7,7 +7,8 @@ void ButtonBackground::init(Minecraft* mc, const IntRectangle& up, const IntRect
 	pressed.reset(atlas.createSymmetrical(down, 2, 2));
 }
 
-int ButtonBackground::getTextColor(ControlState state) {
+int ButtonBackground::getTextColor(ControlState state, bool pressedAgain) {
+	if (pressedAgain) return tintColor(getTextColor(state), ControlState::Pressed);
 	switch (state) {
 	case ControlState::Disabled: return 0xff8c817d;
 	case ControlState::Hovered: return 0xffffffa0;
