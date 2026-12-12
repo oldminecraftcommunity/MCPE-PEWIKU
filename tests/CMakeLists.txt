@@ -1,5 +1,7 @@
 add_executable(pewiku_tests
     main.cpp
+    CraftingOrderTest.cpp
+    CreativeItemsTest.cpp
     DifficultyTest.cpp
     FillingContainerTest.cpp
     FontGlyphsTest.cpp

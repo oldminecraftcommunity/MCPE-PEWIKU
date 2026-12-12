@@ -47,6 +47,8 @@ public:
 	bool			canDestroy(Tile* tile);
 private:
 	void			setupDefault();
+	void			addCreativeItems();
+	void			addTestItems();
 public:
 	//ItemList armor;
 
