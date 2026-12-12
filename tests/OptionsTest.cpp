@@ -26,7 +26,7 @@ void fill(Options& options, bool flag) {
     options.sound = flag ? 0.75f : 0.125f;
     options.username = flag ? "Alex: 1" : "Steve";
     options.serverVisible = flag;
-    options.difficulty = flag ? 0 : 2;
+    options.difficulty = flag ? 3 : 2;
     options.language = flag ? "ru_RU" : "en_US";
     options.thirdPersonView = flag;
     options.viewDistance = flag ? 3 : 1;
@@ -83,12 +83,12 @@ TEST_CASE("Broken options keep or limit the value") {
     Options options;
     fill(options, false);
     options.read({"gfx_fov", "500", "gfx_guiscale", "-4", "gfx_gamma", "nan", "audio_music", "loud",
-                  "game_difficulty", "3", "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"});
+                  "game_difficulty", "7", "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"});
     CHECK(options.fov == 110);
     CHECK(options.guiScale == 0);
     CHECK(options.brightness == 0.f);
     CHECK(options.music == 0.5f);
-    CHECK(options.difficulty == 2);
+    CHECK(options.difficulty == 3);
     CHECK(options.username == "Steve");
     CHECK(options.viewDistance == 3);
 }

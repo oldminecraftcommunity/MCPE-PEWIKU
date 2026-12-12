@@ -133,7 +133,7 @@ void Options::initDefaultValues() {
 }
 
 std::vector<int> Options::DIFFICULTY_LEVELS = 
-	{ Difficulty::PEACEFUL, Difficulty::NORMAL };
+	{ Difficulty::PEACEFUL, Difficulty::EASY, Difficulty::NORMAL, Difficulty::HARD };
 std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
 std::vector<int> Options::GUI_SCALE_LEVELS = {0, 1, 2, 3};
 
@@ -389,6 +389,8 @@ std::string Options::getMessage( const Option* item )
 	const std::string caption = I18n::get(item->getCaptionId());
 	if (item == &Option::FOV)
 		return caption + ": " + std::to_string(fov);
+	if (item == &Option::DIFFICULTY)
+		return caption + ": " + I18n::get(DIFFICULTY_NAMES[difficulty]);
 	if (item == &Option::GUI_SCALE)
 		return caption + ": " + I18n::get(GUI_SCALE[guiScale]);
 	return caption;

@@ -113,8 +113,6 @@ void Options::read(const StringVector& keysAndValues) {
 	}
 
 	if (username.empty()) username = "Steve";
-	// Only two difficulties can be chosen in the game
-	if (difficulty != Difficulty::PEACEFUL) difficulty = Difficulty::NORMAL;
 }
 
 StringVector Options::write() {
