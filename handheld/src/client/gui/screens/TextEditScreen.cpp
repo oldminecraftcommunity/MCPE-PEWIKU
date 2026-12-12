@@ -118,7 +118,7 @@ void TextEditScreen::keyPressed( int eventKey ) {
 	LOGW("Key pressed! [%d]", eventKey);
 	if(eventKey == Keyboard::KEY_BACKSPACE) {
 		if(sign->messages[line].length() > 0) {
-			sign->messages[line].erase(sign->messages[line].size() - 1, 1);
+			Util::utf8RemoveLast(sign->messages[line]);
 		} else {
             line--;
             if(line < 0) {
@@ -134,7 +134,7 @@ void TextEditScreen::keyPressed( int eventKey ) {
 
 void TextEditScreen::keyboardNewChar( char inputChar ) {
 	std::string fullstring = sign->messages[line] + inputChar;
-	if(fullstring.length() < 16) {
+	if(Util::utf8Length(fullstring) < 16) {
 		sign->messages[line] = fullstring;
 		//LOGW("Line text updated: %s\n", fullstring.c_str());
 	}

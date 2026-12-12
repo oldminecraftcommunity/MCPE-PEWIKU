@@ -1,6 +1,7 @@
 #include "SignTileEntity.h"
 #include "../../../../network/packet/SignUpdatePacket.h"
 #include "../../Level.h"
+#include "../../../../util/StringUtils.h"
 SignTileEntity::SignTileEntity()
 :   super(TileEntityType::Sign),
 	selectedLine(-1),
@@ -30,8 +31,12 @@ void SignTileEntity::load( CompoundTag* tag ) {
 	messages[3] = tag->getString("Text4");
 
 	for (int i = 0; i < NUM_LINES; i++)
-		if (messages[i].length() > MAX_LINE_LENGTH)
-			messages[i].resize(MAX_LINE_LENGTH);
+		limitLine(messages[i]);
+}
+
+void SignTileEntity::limitLine( std::string& line ) {
+	while (Util::utf8Length(line) > MAX_LINE_LENGTH)
+		Util::utf8RemoveLast(line);
 }
 
 bool SignTileEntity::shouldSave() {

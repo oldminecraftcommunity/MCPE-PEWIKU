@@ -19,6 +19,15 @@ std::string stringTrim(const std::string& S, const std::string& chars, bool left
 
 void removeAll(std::string& s, const char** rep, int repCount);
 
+/// @return The string with lowercase Latin letters
+std::string toLower(std::string s);
+
+/// @return The number of characters in UTF-8 text
+int utf8Length(const std::string& s);
+
+/// Removes the last character of UTF-8 text
+void utf8RemoveLast(std::string& s);
+
 /// @return The "Java" implementation for string hash codes
 int hashCode(const std::string& s);
 

@@ -3,7 +3,8 @@
 
 //package net.minecraft.locale;
 
-#include <map>
+#include "Localization.h"
+#include <vector>
 #include <string>
 
 class AppPlatform;
@@ -11,9 +12,11 @@ class ItemInstance;
 
 class I18n
 {
-	typedef std::map<std::string, std::string> Map;
 public:
 	static void loadLanguage(AppPlatform* platform, const std::string& languageCode);
+	static const std::vector<Localization>& getLanguages();
+	static const Localization& getCurrentLanguage();
+	static bool chooseLanguage(const std::string& code);
 
 	static bool get(const std::string& id, std::string& out);
     static std::string get(const std::string& id);
@@ -23,9 +26,6 @@ public:
     //}
 	static std::string getDescriptionString( const ItemInstance& item );
 
-private:
-	static void fillTranslations(AppPlatform* platform, const std::string& filename, bool overwrite);
-	static Map _strings;
 };
 
 #endif /*NET_MINECRAFT_LOCALE__I18n_H__*/

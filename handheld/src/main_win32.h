@@ -281,7 +281,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 			PostMessage(hWnd, WM_MOUSEMOVE, 0, MAKELPARAM(pt.x, pt.y));
 		}
 		beginModalLoop(hWnd);
-		LRESULT result = DefWindowProc(hWnd, uMsg, wParam, lParam);
+		LRESULT result = DefWindowProcW(hWnd, uMsg, wParam, lParam);
 		endModalLoop(hWnd);
 		return result;
 	}
@@ -347,8 +347,13 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		return 0;
 	}
 	case WM_CHAR: {
-		if (wParam >= 32)
-			Keyboard::feedText(wParam);
+		if (wParam >= 32) {
+			const wchar_t character = (wchar_t)wParam;
+			char utf8[4];
+			const int size = WideCharToMultiByte(CP_UTF8, 0, &character, 1, utf8, sizeof(utf8), NULL, NULL);
+			for (int i = 0; i < size; ++i)
+				Keyboard::feedText(utf8[i]);
+		}
 		return 0;
 	}
 	case WM_LBUTTONDOWN: {
@@ -453,11 +458,11 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	default:
 		break;
 	}
-	return DefWindowProc(hWnd, uMsg, wParam, lParam);
+	return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 }
 
 void platform(HWND* result, int width, int height) {
-	WNDCLASS wc;
+	WNDCLASSW wc;
 	RECT wRect;
 	HWND hwnd;
 	HINSTANCE hInstance;
@@ -482,13 +487,15 @@ void platform(HWND* result, int width, int height) {
 	wc.hCursor = LoadCursor(NULL, IDC_ARROW);
 	wc.hbrBackground = NULL;
 	wc.lpszMenuName = NULL;
-	wc.lpszClassName = "OGLES";
+	wc.lpszClassName = L"OGLES";
 
-	RegisterClass(&wc);
+	RegisterClassW(&wc);
 
 	AdjustWindowRectEx(&wRect, WS_OVERLAPPEDWINDOW, FALSE, WS_EX_APPWINDOW | WS_EX_WINDOWEDGE);
 
-	hwnd = CreateWindowEx(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, "OGLES", title, WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0, 0, wRect.right - wRect.left, wRect.bottom - wRect.top, NULL, NULL, hInstance, NULL);
+	hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, L"OGLES", L"", WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0, 0, wRect.right - wRect.left, wRect.bottom - wRect.top, NULL, NULL, hInstance, NULL);
+	if (hwnd)
+		SetWindowTextA(hwnd, title);
 	if (hwnd && g_windowIcon) {
 		SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)g_windowIcon);
 		SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)g_windowIcon);
@@ -624,13 +631,13 @@ int main(void) {
 
 	while (g_running && !app->wantToQuit())
 	{
-		while (PeekMessage(&sMessage, NULL, 0, 0, PM_REMOVE) > 0) {
+		while (PeekMessageW(&sMessage, NULL, 0, 0, PM_REMOVE) > 0) {
 			if (sMessage.message == WM_QUIT) {
 				g_running = false;
 				break;
 			}
 			TranslateMessage(&sMessage);
-			DispatchMessage(&sMessage);
+			DispatchMessageW(&sMessage);
 		}
 
 		runFrame(false);

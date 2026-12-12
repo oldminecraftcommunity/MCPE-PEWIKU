@@ -54,6 +54,28 @@ std::string stringTrim(const std::string& s, const std::string& chars, bool left
 	return s.substr(i, j - i + 1);
 }
 
+static bool isUtf8Continuation(char c) {
+	return (c & 0xc0) == 0x80;
+}
+
+std::string toLower(std::string s) {
+	for (char& c : s)
+		if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+	return s;
+}
+
+int utf8Length(const std::string& s) {
+	return (int)std::count_if(s.begin(), s.end(), [](char c) { return !isUtf8Continuation(c); });
+}
+
+void utf8RemoveLast(std::string& s) {
+	while (!s.empty()) {
+		const char last = s.back();
+		s.pop_back();
+		if (!isUtf8Continuation(last)) break;
+	}
+}
+
 /// @return The "Java" implementation for string hash codes
 int hashCode(const std::string& s) {
 	const int len = s.length();

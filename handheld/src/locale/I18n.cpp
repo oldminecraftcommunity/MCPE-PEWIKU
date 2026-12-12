@@ -1,65 +1,86 @@
 #include "I18n.h"
 #include <sstream>
+#include <memory>
+#include <utility>
 #include "../AppPlatform.h"
 #include "../util/StringUtils.h"
 #include "../world/level/tile/Tile.h"
 #include "../world/item/ItemInstance.h"
 #include <ctype.h>
 
-I18n::Map I18n::_strings;
+namespace {
+struct LanguageCatalog {
+	std::vector<Localization> languages{Localization("en_US")};
+	size_t selected = 0;
+};
 
-void I18n::loadLanguage( AppPlatform* platform, const std::string& languageCode )
-{
-	_strings.clear();
-	fillTranslations(platform, "lang/en_US.lang", true);
-
-	if (languageCode != "en_US")
-		fillTranslations(platform, "lang/" + languageCode + ".lang", true);
+LanguageCatalog& catalog() {
+	static LanguageCatalog instance;
+	return instance;
 }
 
-bool I18n::get( const std::string& id, std::string& out ) {
-	Map::const_iterator cit = _strings.find(id);
-	if (cit != _strings.end()) {
-		out = cit->second;
-		return true;
+std::string readText(AppPlatform* platform, const std::string& path) {
+	const BinaryBlob blob = platform->readAssetFile(path);
+	std::unique_ptr<unsigned char[]> owner(blob.data);
+	if (!blob.data || blob.size <= 0) return {};
+	return std::string(reinterpret_cast<const char*>(blob.data), blob.size);
+}
+
+void loadBundle(AppPlatform* platform, Localization& language) {
+	// Pewiku's own keys, then the PC strings, then the pocket ones; the last one wins
+	language.appendTranslations(readText(platform, "lang/" + language.code + ".lang"));
+	language.appendTranslations(readText(platform, "lang/pc-base/" + language.code + ".lang"));
+	language.appendTranslations(readText(platform, "lang/" + language.code + "-pocket.lang"));
+}
+}
+
+void I18n::loadLanguage(AppPlatform* platform, const std::string& languageCode) {
+	LanguageCatalog next;
+	loadBundle(platform, next.languages.front());
+
+	// A flat JSON array: every second piece between quotes is a code.
+	std::istringstream manifest(readText(platform, "lang/languages.json"));
+	for (std::string skipped, code; std::getline(manifest, skipped, '"') && std::getline(manifest, code, '"'); ) {
+		if (code == "en_US") continue;
+		Localization language(code);
+		loadBundle(platform, language);
+		if (!language.name.empty() && !language.region.empty())
+			next.languages.push_back(std::move(language));
+	}
+
+	for (size_t i = 0; i < next.languages.size(); ++i)
+		if (next.languages[i].code == languageCode) next.selected = i;
+	catalog() = std::move(next);
+}
+
+const std::vector<Localization>& I18n::getLanguages() {
+	return catalog().languages;
+}
+
+const Localization& I18n::getCurrentLanguage() {
+	return catalog().languages[catalog().selected];
+}
+
+bool I18n::chooseLanguage(const std::string& code) {
+	auto& data = catalog();
+	for (size_t i = 0; i < data.languages.size(); ++i) {
+		if (data.languages[i].code == code) {
+			data.selected = i;
+			return true;
+		}
 	}
 	return false;
 }
 
-std::string I18n::get( const std::string& id )
-{
-	Map::const_iterator cit = _strings.find(id);
-	if (cit != _strings.end())
-		return cit->second;
-
-	return id + '<';//lang.getElement(id);
+bool I18n::get(const std::string& id, std::string& out) {
+	if (getCurrentLanguage().get(id, out)) return true;
+	return catalog().selected != 0 && catalog().languages.front().get(id, out);
 }
 
-void I18n::fillTranslations( AppPlatform* platform, const std::string& filename, bool overwrite )
-{
-	BinaryBlob blob = platform->readAssetFile(filename);
-	if (!blob.data || blob.size <= 0)
-		return;
-
-	std::string data((const char*)blob.data, blob.size);
-	std::stringstream fin(data, std::ios_base::in);
-
-	std::string line;
-	while( std::getline(fin, line) ) {
-		int spos = line.find('=');
-		if (spos == std::string::npos)
-			continue;
-
-		std::string key   = Util::stringTrim(line.substr(0, spos));
-		Map::const_iterator cit = _strings.find(key);
-		if (!overwrite && cit != _strings.end())
-			continue;
-
-		std::string value = Util::stringTrim(line.substr(spos + 1));
-		_strings.insert( std::make_pair(key, value ) );
-	}
-
-	delete[] blob.data;
+std::string I18n::get(const std::string& id) {
+	std::string value;
+	if (get(id, value)) return value;
+	return getCurrentLanguage().get(id);
 }
 
 std::string I18n::getDescriptionString( const ItemInstance& item )

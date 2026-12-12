@@ -1200,7 +1200,7 @@ void Minecraft::init()
 	particleEngine = new ParticleEngine(level, textures);
 
 	// Platform specific initialization here
-	font = new Font(&options, "font/default8.png", textures);
+	font = new Font(&options, "font/default8.png", textures, platform());
 
 	_perfRenderer = new PerfRenderer(this, font);
 

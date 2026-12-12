@@ -35,8 +35,7 @@ public:
         RakDataInput dis(*bitStream);
         for (int i = 0; i < 4; ++i) {
             lines[i] = dis.readString();
-            if (lines[i].length() > SignTileEntity::MAX_LINE_LENGTH)
-                lines[i].resize(SignTileEntity::MAX_LINE_LENGTH);
+            SignTileEntity::limitLine(lines[i]);
         }
     }
 
