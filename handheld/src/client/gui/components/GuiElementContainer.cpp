@@ -6,6 +6,10 @@ GuiElementContainer::GuiElementContainer( bool active/*=false*/, bool visible/*=
 }
 
 GuiElementContainer::~GuiElementContainer() {
+	clearAll();
+}
+
+void GuiElementContainer::clearAll() {
 	while(!children.empty()) {
 		GuiElement* element = children.back();
 		children.pop_back();

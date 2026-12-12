@@ -1,30 +1,26 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__
 
-#include <string>
-#include <vector>
-#include "GuiElementContainer.h"
-#include "../../../world/item/ItemInstance.h"
-#include "../../../client/Options.h"
-class Font; 
-class Textures;
-class NinePatchLayer;
-class ItemPane;
-class OptionButton;
-class Button;
+#include "PackedScrollContainer.h"
+
 class OptionsGroup;
 class Slider;
-class Minecraft;
-class OptionsPane: public GuiElementContainer
-{
-	typedef GuiElementContainer super;
+
+// The scrolling list of one category of options
+class OptionsPane : public PackedScrollContainer {
 public:
-	OptionsPane();
-	OptionsGroup& createOptionsGroup( std::string label );
-	void createToggle( unsigned int group, std::string label, const Options::Option* option );
-	void createProgressSlider(Minecraft* minecraft, unsigned int group, std::string label, const Options::Option* option, float progressMin=1.0f, float progressMax=1.0f );
-	void createStepSlider(Minecraft* minecraft, unsigned int group, std::string label, const Options::Option* option, const std::vector<int>& stepVec );
-	void setupPositions();
+	OptionsGroup& createOptionsGroup(const std::string& labelId);
+
+	void setupPositions() override;
+	void mouseClicked(Minecraft*, int x, int y, int button) override;
+	void mouseReleased(Minecraft*, int x, int y, int button) override;
+
+private:
+	GuiElement* controlAt(int x, int y);
+
+	GuiElement* pressed = nullptr;
+	Slider* dragged = nullptr;
+	int pressY = 0;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsPane_H__*/

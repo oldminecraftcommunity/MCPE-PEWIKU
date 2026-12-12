@@ -21,10 +21,7 @@ public:
 	}
 
 	void init() {
-		if (minecraft->useMobileUI())
-			_back = new Touch::TButton(1, "Ok");
-		else
-			_back = new Button(1, "Ok");
+		_back = new Touch::TButton(1, "Ok");
 
 		buttons.push_back(_back);
 		tabButtons.push_back(_back);

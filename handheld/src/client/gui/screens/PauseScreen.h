@@ -5,39 +5,35 @@
 
 #include "../Screen.h"
 #include "../components/ImageButton.h"
+#include "../components/PackedScrollContainer.h"
+#include "../components/touch/TButton.h"
+#include "../../../world/level/LevelListener.h"
 
-class Button;
-
-class PauseScreen: public Screen
+class PauseScreen: public Screen, private LevelListener
 {
 	typedef Screen super;
 public:
-	PauseScreen(bool wasBackPaused);
-	~PauseScreen();
+	PauseScreen();
+	~PauseScreen() override;
 
-	void init();
-	void setupPositions();
+	void init() override;
+	void setupPositions() override;
 
-	void tick();
-	void render(int xm, int ym, float a);
+	void tick() override;
+	void render(int xm, int ym, float a) override;
 protected:
-    void buttonClicked(Button* button);
+	void buttonClicked(Button* button) override;
+	void mouseScrolled(int x, int y, int scrollDelta) override;
 private:
-	void updateServerVisibilityText();
+	void entityAdded(Entity* entity) override;
+	void entityRemoved(Entity* entity) override;
+	void rebuildPlayerList();
 
-	int saveStep;
-	int visibleTime;
-	bool wasBackPaused;
-
-	Button* bContinue;
-	Button* bQuit;
-	Button* bQuitAndSaveLocally;
-	Button* bServerVisibility;
-//	Button* bThirdPerson;
-
-	OptionButton bSound;
-	OptionButton bThirdPerson;
-    OptionButton bHideGui;
+	Touch::TButton back, options, quit;
+	Touch::TButton quitAndCopy; // for guests
+	OptionButton thirdPerson;
+	PackedScrollContainer playerList;
+	bool playersChanged;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__PauseScreen_H__*/

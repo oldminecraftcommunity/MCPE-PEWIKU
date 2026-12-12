@@ -2,19 +2,22 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__CategoryButton_H__
 
 #include "ImageButton.h"
-#include "NinePatch.h"
+#include "ButtonBackground.h"
 
+// One of several choices. The chosen one looks pressed.
 class CategoryButton : public ImageButton {
     typedef ImageButton super;
 public:
-    Button** selectedButtonPtr;
-    NinePatchLayer *bg, *selectedBg;
+    CategoryButton(int id, Button** selectedButtonPtr);
 
-    CategoryButton(int id, NinePatchLayer* fbg, NinePatchLayer* fselectedBg, Button** fselectedButtonPtr);
-    CategoryButton(const std::string& msg, int id, NinePatchLayer* fbg, NinePatchLayer* fselectedBg, Button** fselectedButtonPtr);
-    virtual ~CategoryButton();
-    virtual void renderBg(Minecraft* minecraft, int xm, int ym);
-    virtual bool isSecondImage(bool hovered);
+    void init(Minecraft*, const IntRectangle& normal, const IntRectangle& pressed);
+    void renderBg(Minecraft* minecraft, int xm, int ym) override;
+    bool isSecondImage(bool hovered) override;
+    void renderLabel(Minecraft* minecraft, bool hovered) override;
+
+private:
+    Button** selectedButtonPtr;
+    ButtonBackground skin;
 };
 
 #endif /* NET_MINECRAFT_CLIENT_GUI_COMPONENTS__CategoryButton_H__ */

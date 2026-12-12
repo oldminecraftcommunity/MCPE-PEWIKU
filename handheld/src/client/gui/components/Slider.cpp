@@ -1,135 +1,79 @@
 #include "Slider.h"
+#include "SliderLayout.h"
+#include "../Screen.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Textures.h"
-#include "../Screen.h"
-#include "../../../util/Mth.h"
+#include "../../renderer/gles.h"
+#include "../../../platform/input/Mouse.h"
 #include <algorithm>
-#include <assert.h>
-Slider::Slider(Minecraft* minecraft, const Options::Option* option,  float progressMin, float progressMax)
-: sliderType(SliderProgress), mouseDownOnElement(false), option(option), numSteps(0), progressMin(progressMin), progressMax(progressMax) {
-	if(option != NULL) {
-		percentage = (minecraft->options.getProgressValue(option) - progressMin) / (progressMax - progressMin);
-	}
+
+Slider::Slider(Minecraft* mc, const Options::Option* option, float minimum, float maximum)
+:	GuiElement(true, true, 0, 0, 100, 20),
+	option(option),
+	minimum(minimum),
+	maximum(maximum)
+{
+	percentage = SliderLayout::clamp((mc->options.getProgressValue(option) - minimum) / (maximum - minimum));
 }
 
-Slider::Slider(Minecraft* minecraft, const Options::Option* option, const std::vector<int>& stepVec )
-: sliderType(SliderStep),
-  curStepValue(0),
-  curStep(0),
-  sliderSteps(stepVec),
-  mouseDownOnElement(false),
-  option(option),
-  percentage(0),
-  progressMin(0.0f),
-  progressMax(1.0) {
-	assert(stepVec.size() > 1);
-	numSteps = sliderSteps.size();
-	curStepValue = sliderSteps[0];
-	curStep = 0;
+Slider::Slider(Minecraft* mc, const Options::Option* option, const std::vector<int>& steps)
+:	GuiElement(true, true, 0, 0, 100, 20),
+	option(option),
+	steps(steps)
+{
+	const auto current = std::find(steps.begin(), steps.end(), mc->options.getIntValue(option));
+	if (current != steps.end())
+		percentage = float(current - steps.begin()) / (steps.size() - 1);
+}
 
-	if (option != NULL) {
-		curStepValue = minecraft->options.getIntValue(option);
-		std::vector<int>::const_iterator currentItem = std::find(sliderSteps.begin(), sliderSteps.end(), curStepValue);
-		if (currentItem != sliderSteps.end()) {
-			curStep = (int)(currentItem - sliderSteps.begin());
-		} else {
-			curStepValue = sliderSteps[0];
-			curStep = 0;
+void Slider::render(Minecraft* mc, int, int) {
+	fill(x + 5, y + 7, x + width - 5, y + 10, 0xff707070);
+	if (!steps.empty()) {
+		const int spacing = (width - 10) / int(steps.size() - 1);
+		for (int i = 0; i < int(steps.size()); ++i) {
+			const int left = x + 4 + i * spacing;
+			fill(left, y + 5, left + 4, y + 12, 0xff909090);
 		}
 	}
-
-	percentage = float(curStep) / float(numSteps - 1);
+	mc->textures->loadAndBindTexture("gui/touchgui.png");
+	const float tint = active ? 1.f : 0.5f;
+	glColor4f2(tint, tint, tint, 1.f);
+	blit(x + SliderLayout::thumb(width, percentage), y, 225, 125, 11, 17);
+	glColor4f2(1.f, 1.f, 1.f, 1.f);
 }
 
-void Slider::render( Minecraft* minecraft, int xm, int ym ) {
-	int xSliderStart = x + 5;
-	int xSliderEnd = x + width - 5;
-	int ySliderStart = y + 6;
-	int ySliderEnd = y + 9;
-	int handleSizeX = 9;
-	int handleSizeY = 15;
-	int barWidth = xSliderEnd - xSliderStart;
-	//fill(x, y + 8, x + (int)(width * percentage), y + height, 0xffff00ff);
-	fill(xSliderStart, ySliderStart, xSliderEnd, ySliderEnd, 0xff606060);
-	if(sliderType == SliderStep) {
-		int stepDistance = barWidth / (numSteps -1);
-		for(int a = 0; a <= numSteps - 1; ++a) {
-			int renderSliderStepPosX = xSliderStart + a * stepDistance + 1;
-			fill(renderSliderStepPosX - 1, ySliderStart - 2, renderSliderStepPosX + 1, ySliderEnd + 2, 0xff606060);
-		}
-	}
-	minecraft->textures->loadAndBindTexture("gui/touchgui.png");
-	blit(xSliderStart + (int)(percentage * barWidth) - handleSizeX / 2, y, 226, 126, handleSizeX, handleSizeY, handleSizeX, handleSizeY);
+void Slider::mouseClicked(Minecraft* mc, int mx, int my, int button) {
+	if (!active || button != MouseAction::ACTION_LEFT || !pointInside(mx, my)) return;
+	dragging = true;
+	moveTo(mc, mx);
 }
 
-void Slider::mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum ) {
-	if (buttonNum != MouseAction::ACTION_LEFT)
-		return;
-
-	if (!pointInside(x, y))
-		return;
-
-	mouseDownOnElement = true;
-	updateFromMouse(minecraft, x);
-	setOption(minecraft);
+void Slider::mouseReleased(Minecraft* mc, int mx, int, int button) {
+	if (!dragging || button != MouseAction::ACTION_LEFT) return;
+	dragging = false;
+	moveTo(mc, mx);
+	snapToStep(mc);
 }
 
-void Slider::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum ) {
-	if (buttonNum != MouseAction::ACTION_LEFT)
-		return;
-
-	mouseDownOnElement = false;
-	if(sliderType == SliderStep) {
-		curStep = Mth::floor((percentage * (numSteps-1) + 0.5f));
-		curStepValue = sliderSteps[Mth::Min(curStep, numSteps-1)];
-		percentage = float(curStep) / (numSteps - 1);
-		setOption(minecraft);
-	}
+void Slider::tick(Minecraft* mc) {
+	if (!dragging || !mc->screen) return;
+	int mx = Mouse::getX(), my = Mouse::getY();
+	mc->screen->toGUICoordinate(mx, my);
+	moveTo(mc, mx);
 }
 
-void Slider::tick(Minecraft* minecraft) {
-	if(minecraft->screen != NULL) {
-		int xm = Mouse::getX();
-		int ym = Mouse::getY();
-		minecraft->screen->toGUICoordinate(xm, ym);
-		if (!Mouse::isButtonDown(MouseAction::ACTION_LEFT))
-			mouseDownOnElement = false;
-
-		if (!mouseDownOnElement)
-			return;
-
-		updateFromMouse(minecraft, xm);
-		setOption(minecraft);
-	}
+void Slider::moveTo(Minecraft* mc, int pointer) {
+	percentage = SliderLayout::percentage(x, width, pointer);
+	if (!steps.empty()) return;
+	const float value = minimum + percentage * (maximum - minimum);
+	if (mc->options.getProgressValue(option) != value)
+		mc->options.set(option, value);
 }
 
-void Slider::updateFromMouse(Minecraft* minecraft, int mouseX) {
-	(void)minecraft;
-	const int xSliderStart = x + 5;
-	const int xSliderEnd = x + width - 5;
-	const int sliderWidth = Mth::Max(1, xSliderEnd - xSliderStart);
-
-	percentage = float(mouseX - xSliderStart) / float(sliderWidth);
-	percentage = Mth::clamp(percentage, 0.0f, 1.0f);
-
-	if (sliderType == SliderStep) {
-		curStep = Mth::floor((percentage * (numSteps - 1)) + 0.5f);
-		curStep = Mth::clamp(curStep, 0, numSteps - 1);
-		curStepValue = sliderSteps[curStep];
-		percentage = float(curStep) / float(numSteps - 1);
-	}
-}
-
-void Slider::setOption( Minecraft* minecraft ) {
-	if(option != NULL) {
-		if(sliderType == SliderStep) {
-			if(minecraft->options.getIntValue(option) != curStepValue) {
-				minecraft->options.set(option, curStepValue);
-			}
-		} else {
-			if(minecraft->options.getProgressValue(option) != percentage * (progressMax - progressMin) + progressMin) {
-				minecraft->options.set(option, percentage *  (progressMax - progressMin) + progressMin);
-			}
-		}
-	}
+void Slider::snapToStep(Minecraft* mc) {
+	if (steps.empty()) return;
+	const int step = SliderLayout::nearestStep(percentage, int(steps.size()));
+	percentage = float(step) / (steps.size() - 1);
+	if (mc->options.getIntValue(option) != steps[step])
+		mc->options.set(option, steps[step]);
 }

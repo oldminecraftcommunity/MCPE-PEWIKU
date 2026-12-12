@@ -1,41 +1,36 @@
 #include "OptionsItem.h"
+#include "ImageButton.h"
+#include "../Font.h"
 #include "../../Minecraft.h"
-#include "../../../util/Mth.h"
-#include "Slider.h"
-#include <sstream>
-OptionsItem::OptionsItem( std::string label, GuiElement* element )
-: GuiElementContainer(false, true, 0, 0, 24, 12),
-  label(label) {
-	  addChild(element);
+
+OptionsItem::OptionsItem(const Options::Option* option, GuiElement* control)
+:	GuiElementContainer(true, true),
+	option(option)
+{
+	addChild(control);
 }
 
 void OptionsItem::setupPositions() {
-	int currentHeight = 0;
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->x = x + width - (*it)->width - 15;
-		(*it)->y = y + currentHeight;
-		currentHeight += (*it)->height;
-	}
-	height = currentHeight;
+	GuiElement* control = children.front();
+	control->x = x + width - control->width - 15;
+	control->y = y;
+	height = control->height;
 }
 
-void OptionsItem::render( Minecraft* minecraft, int xm, int ym ) {
-	int yOffset = (height - 8) / 2;
-	std::string displayLabel = label;
-	if (!children.empty()) {
-		Slider* slider = dynamic_cast<Slider*>(children[0]);
-		if (slider && slider->getOption() == &Options::Option::FOV) {
-			std::stringstream ss;
-			ss << label << ": " << minecraft->options.fov;
-			displayLabel = ss.str();
-		} else if (slider && slider->getOption() == &Options::Option::GUI_SCALE) {
-			std::stringstream ss;
-			ss << label << ": ";
-			if (minecraft->options.guiScale <= 0) ss << "Auto";
-			else ss << minecraft->options.guiScale << "x";
-			displayLabel = ss.str();
-		}
-	}
-	minecraft->font->draw(displayLabel, (float)x, (float)y + yOffset, 0xffffffff);
-	super::render(minecraft, xm, ym);
+GuiElement* OptionsItem::controlAt(int mx, int my) {
+	GuiElement* control = children.front();
+	return control->active && control->pointInside(mx, my) ? control : nullptr;
+}
+
+void OptionsItem::tick(Minecraft* mc) {
+	GuiElement* control = children.front();
+	control->active = mc->options.canModify(option);
+	if (auto* toggle = dynamic_cast<OptionButton*>(control))
+		toggle->updateImage(&mc->options);
+	GuiElementContainer::tick(mc);
+}
+
+void OptionsItem::render(Minecraft* mc, int mx, int my) {
+	mc->font->drawShadow(mc->options.getMessage(option), (float)x, float(y + (height - 8) / 2), 0xffbbbbbb);
+	GuiElementContainer::render(mc, mx, my);
 }

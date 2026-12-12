@@ -36,8 +36,6 @@ void ImageButton::setImageDef(const ImageDef& imageDef, bool setButtonSize) {
 void ImageButton::render(Minecraft* minecraft, int xm, int ym) {
 	if (!visible) return;
 
-	Font* font = minecraft->font;
-
 	//minecraft->textures->loadAndBindTexture("gui/gui.png");
 	glColor4f2(1, 1, 1, 1);
 
@@ -96,7 +94,11 @@ void ImageButton::render(Minecraft* minecraft, int xm, int ym) {
 	//blit(0, 0, 0, 0, 64, 64, 256, 256);
 
 	//LOGI("%d %d\n", x+d.x, x+d.x+d.w);
+	renderLabel(minecraft, hovered);
+}
 
+void ImageButton::renderLabel(Minecraft* minecraft, bool hovered) {
+	Font* font = minecraft->font;
 	if (!active) {
 		drawCenteredString(font, msg, x + width / 2, y + 16/*(h - 16)*/, 0xffa0a0a0);
 	} else {
@@ -120,6 +122,14 @@ OptionButton::OptionButton(const Options::Option* option)
 {
 }
 
+OptionButton::OptionButton(bool on)
+:	_option(NULL),
+	_secondImage(on),
+	_isFloat(false),
+	super(ButtonId, "")
+{
+}
+
 OptionButton::OptionButton(const Options::Option* option, float onValue, float offValue)
 :	_option(option),
 	_secondImage(false),
@@ -136,6 +146,10 @@ bool OptionButton::isSecondImage(bool hovered) {
 }
 
 void OptionButton::toggle(Options* options) {
+	if (!_option) {
+		_secondImage = !_secondImage;
+		return;
+	}
 	if (_isFloat) {
 		options->set(_option, (Mth::abs(_current - _onValue) < 0.01f) ? _offValue : _onValue);
 	} else {

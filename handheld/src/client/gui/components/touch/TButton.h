@@ -4,6 +4,7 @@
 #define IN_TOUCH_COMPONENT
 #include "../Button.h"
 #undef IN_TOUCH_COMPONENT
+#include "../ButtonBackground.h"
 
 namespace Touch {
 
@@ -13,8 +14,14 @@ public:
 	TButton(int id, const std::string& msg);
 	TButton(int id, int x, int y, const std::string& msg);
 	TButton(int id, int x, int y, int w, int h, const std::string& msg);
+	bool toggled = false;
+	bool outlined = false;
+	int textColor = 0; // replaces the usual colour of an active button
 protected:
-	virtual void renderBg(Minecraft* minecraft, int xm, int ym);
+	void renderFace(Minecraft*, int, int) override;
+	void renderBg(Minecraft* minecraft, int xm, int ym) override;
+private:
+	ButtonBackground skin;
 };
 
 

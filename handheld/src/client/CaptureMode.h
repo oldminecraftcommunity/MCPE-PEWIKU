@@ -1,17 +1,26 @@
 #ifndef NET_MINECRAFT_CLIENT__CaptureMode_H__
 #define NET_MINECRAFT_CLIENT__CaptureMode_H__
 
+#include <cstdint>
 #include <cstdio>
+#include <iosfwd>
 #include <string>
 #include <vector>
 
 class Minecraft;
+class Options;
 
 // Renders fixed camera shots of a newly generated world to PNG files and quits, so that renderer
 // changes can be compared on identical frames. It is off unless the environment variable
 // PEWIKU_CAPTURE names a spec file; the PNG files and capture.log go to the folder of that file.
 // Spec lines (# starts a comment):
 //
+//   ui NAME [ACTION]...         do the actions in the main menu and save NAME.png
+//   uiworld NAME [ACTION]...    the same in the world "_capture", starting without a screen
+// Actions, 150 ms each; coordinates are window pixels:
+//   click X Y   rclick X Y   move X Y   drag X1 Y1 X2 Y2   scroll N   key CODE   type TEXT
+//   wait MS     shot NAME   (saves one more picture)
+// They change options and worlds as a player would, so run them in a copy of the game.
 //   seed 12345                  world seed; the creative world "_capture" is made anew each run
 //   view 1                      render distance option, 0 (far) to 3 (tiny); 1 is the default
 //   survey                      also write survey.csv: x, z, heightmap and top tile of every column
@@ -48,13 +57,14 @@ private:
 		int x2, y2, z2;
 		int tile;
 	};
-	enum State { Starting, Generating, Holding, Freezing, Finished };
+	enum State { Starting, Ui, Generating, Holding, Freezing, Finished };
 
 	CaptureMode();
 	bool load(const std::string& specPath);
 	void log(const char* format, ...);
 
 	void startWorld(Minecraft& mc);
+	void setShotOptions(Options& options);
 	void applyFills(Minecraft& mc);
 	void whitenTerrain(Minecraft& mc);
 	void writeSurvey(Minecraft& mc);
@@ -74,6 +84,19 @@ private:
 	std::vector<Fill> _fills;
 	std::vector<Shot> _shots;
 
+	struct Action {
+		std::string kind, text;
+		int args[4];
+	};
+	bool loadActions(std::istream& words);
+	void doAction(Minecraft& mc, const Action& action);
+	void saveScreen(Minecraft& mc, const std::string& name);
+
+	std::vector<Action> _actions;
+	size_t _action;
+	int64_t _nextActionTime;
+	std::string _uiName; // empty when the spec has camera shots
+	bool _uiInWorld;
 	State _state;
 	size_t _shot;
 	long _holdUntil;

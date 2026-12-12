@@ -1,38 +1,30 @@
 #include "CategoryButton.h"
-#include "../../renderer/Tesselator.h"
+#include "../../Minecraft.h"
 
-CategoryButton::CategoryButton(int id, NinePatchLayer* fbg, NinePatchLayer* fselectedBg, Button** fselectedButtonPtr)
-    : CategoryButton("", id, fbg, fselectedBg, fselectedButtonPtr)
+CategoryButton::CategoryButton(int id, Button** selectedButtonPtr)
+:   ImageButton(id, ""),
+    selectedButtonPtr(selectedButtonPtr)
 {
 }
 
-CategoryButton::CategoryButton(const std::string& msg, int id, NinePatchLayer* fbg, NinePatchLayer* fselectedBg, Button** fselectedButtonPtr)
-    : ImageButton(id, msg)
+void CategoryButton::init(Minecraft* minecraft, const IntRectangle& normal, const IntRectangle& pressed)
 {
-    bg = fbg;
-    selectedBg = fselectedBg;
-    selectedButtonPtr = fselectedButtonPtr;
-}
-
-CategoryButton::~CategoryButton()
-{
+    skin.init(minecraft, normal, pressed);
 }
 
 void CategoryButton::renderBg(Minecraft* minecraft, int xm, int ym)
 {
-    NinePatchLayer* layer;
-    if ((active && _currentlyDown && hovered(minecraft, xm, ym)) || (selectedButtonPtr && *selectedButtonPtr == this)) {
-        layer = selectedBg;
-    } else {
-        layer = bg;
-    }
-
-    if (layer) {
-        layer->draw(Tesselator::instance, (float)x, (float)y);
-    }
+    const bool down = hovered(minecraft, xm, ym) || *selectedButtonPtr == this;
+    skin.draw(ButtonBackground::getState(active, down, selected), x, y, width, height);
 }
 
 bool CategoryButton::isSecondImage(bool hovered)
 {
     return false;
+}
+
+void CategoryButton::renderLabel(Minecraft* minecraft, bool hovered)
+{
+    const int color = ButtonBackground::getTextColor(ButtonBackground::getState(active, *selectedButtonPtr == this, selected));
+    drawCenteredString(minecraft->font, msg, x + width / 2, y + (height - 8) / 2, color);
 }

@@ -1,5 +1,6 @@
 #include "ConfirmScreen.h"
 #include "../components/Button.h"
+#include "../Font.h"
 #include "../../Minecraft.h"
 
 ConfirmScreen::ConfirmScreen(Screen* parent_, const std::string& title1_, const std::string& title2_, int id_)
@@ -31,13 +32,8 @@ ConfirmScreen::~ConfirmScreen() {
 
 void ConfirmScreen::init()
 {
-	if (minecraft->useMobileUI()) {
-		yesButton = new Touch::TButton(0, 0, 0, yesButtonText),
-		noButton  = new Touch::TButton(1, 0, 0, noButtonText);
-	} else {
-		yesButton = new Button(0, 0, 0, yesButtonText),
-		noButton  = new Button(1, 0, 0, noButtonText);
-	}
+	yesButton = new Touch::TButton(0, 0, 0, yesButtonText);
+	noButton  = new Touch::TButton(1, 0, 0, noButtonText);
 
 	buttons.push_back(yesButton);
 	buttons.push_back(noButton);
@@ -68,7 +64,11 @@ void ConfirmScreen::render( int xm, int ym, float a )
 	renderBackground();
 
 	drawCenteredString(font, title1, width / 2, 50, 0xffffff);
-	drawCenteredString(font, title2, width / 2, 70, 0xffffff);
+	int y = 70;
+	for (const std::string& line : font->wrapWords(title2, width * 0.9f)) {
+		drawCenteredString(font, line, width / 2, y, 0xffffff);
+		y += font->lineHeight;
+	}
 
 	super::render(xm, ym, a);
 }

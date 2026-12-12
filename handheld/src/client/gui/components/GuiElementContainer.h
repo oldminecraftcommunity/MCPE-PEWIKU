@@ -13,6 +13,8 @@ public:
 	virtual void setupPositions();
 	virtual void addChild(GuiElement* element);
 	virtual void removeChild(GuiElement* element);
+	// Deletes the children
+	void clearAll();
 
 	virtual void tick( Minecraft* minecraft );
 

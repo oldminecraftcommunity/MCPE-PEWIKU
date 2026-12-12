@@ -23,13 +23,8 @@ DeathScreen::~DeathScreen()
 
 void DeathScreen::init()
 {
-	if (minecraft->useMobileUI()) {
-		bRespawn = new Touch::TButton(1, "Respawn!");
-		bTitle = new Touch::TButton(2, "Main menu");
-	} else {
-		bRespawn = new Button(1, "Respawn!");
-		bTitle = new Button(2, "Main menu");
-	}
+	bRespawn = new Touch::TButton(1, "Respawn!");
+	bTitle = new Touch::TButton(2, "Main menu");
 	buttons.push_back(bRespawn);
 	buttons.push_back(bTitle);
 

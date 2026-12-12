@@ -64,6 +64,7 @@ public:
 protected:
 	virtual void setupDefault();
 	virtual bool isSecondImage(bool hovered) { return hovered; }
+	virtual void renderLabel(Minecraft* minecraft, bool hovered);
 
 	ImageDef _imageDef;
 public:
@@ -78,10 +79,14 @@ class OptionButton: public ImageButton
 	typedef ImageButton super;
 public:
 	OptionButton(const Options::Option* option);
+	// A toggle without an option
+	explicit OptionButton(bool on);
 	OptionButton(const Options::Option* option, float onValue, float offValue);
 
 	void toggle(Options* options);
 	void updateImage(Options* options);
+	bool isSet() const { return _secondImage; }
+	void setValue(bool on) { _secondImage = on; }
 
 	static const int ButtonId = 9999999;
 protected:

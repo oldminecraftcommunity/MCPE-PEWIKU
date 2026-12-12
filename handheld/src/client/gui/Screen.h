@@ -31,6 +31,12 @@ public:
 	virtual void keyboardTextEvent();
 	virtual bool handleBackEvent(bool isDown);
 
+	// The focused text box gets the keyboard
+	void focusTextBox(TextBox* box);
+	// Ends the text input; false when there was none
+	bool blurTextBox();
+	void renderTextInput(int xm, int ym);
+
     virtual void tick() {}
 
     virtual void removed() {}
@@ -58,6 +64,9 @@ protected:
 	virtual void mouseClicked(int x, int y, int buttonNum);
 	virtual void mouseReleased(int x, int y, int buttonNum);
 	virtual void mouseScrolled(int x, int y, int scrollDelta) {}
+	virtual void mouseMoved(int x, int y) {}
+	// The text input of the box has ended
+	virtual void textBoxUpdated(TextBox* box) {}
 
 	virtual void keyPressed(int eventKey);
 	virtual void keyboardNewChar(char inputChar) {}
@@ -69,14 +78,18 @@ public:
 protected:
 	Minecraft* minecraft;
 	std::vector<Button*> buttons;
-	std::vector<TextBox*> textBoxes;
+	std::vector<TextBox*> textBoxes; // focused by clicks
 
 	std::vector<Button*> tabButtons;
 	int tabButtonIndex;
 
 	Font* font;
 private:
+	Button* releasePressedButton(int x, int y);
+	TextBox* textBoxAt(int x, int y);
 	Button* clickedButton;
+	TextBox* clickedTextBox;
+	TextBox* focusedTextBox;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__Screen_H__*/

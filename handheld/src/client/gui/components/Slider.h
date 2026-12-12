@@ -2,41 +2,28 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__
 
 #include "GuiElement.h"
-#include "../../../client/Options.h"
-enum SliderType {
-	SliderProgress, // Sets slider between {0..1}
-	SliderStep // Uses the closest step
-};
+#include "../../Options.h"
+#include <vector>
+
 class Slider : public GuiElement {
-	typedef GuiElement super;
 public:
-	// Creates a progress slider with no steps
-	Slider(Minecraft* minecraft, const Options::Option* option, float progressMin, float progressMax);
-	Slider(Minecraft* minecraft, const Options::Option* option, const std::vector<int>& stepVec);
-	const Options::Option* getOption() const { return option; }
-	virtual void render( Minecraft* minecraft, int xm, int ym );
+	Slider(Minecraft*, const Options::Option*, float minimum, float maximum);
+	Slider(Minecraft*, const Options::Option*, const std::vector<int>& steps);
 
-	virtual void mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum );
-
-	virtual void mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum );
-
-	virtual void tick(Minecraft* minecraft);
-	
-private:
-	void updateFromMouse(Minecraft* minecraft, int mouseX);
-	virtual void setOption(Minecraft* minecraft);
+	void render(Minecraft*, int, int) override;
+	void mouseClicked(Minecraft*, int x, int y, int button) override;
+	void mouseReleased(Minecraft*, int x, int y, int button) override;
+	void tick(Minecraft*) override;
 
 private:
-	SliderType sliderType;
-	std::vector<int> sliderSteps;
-	bool mouseDownOnElement;
-	float percentage;
-	int curStepValue;
-	int curStep;
-	int numSteps;
-	float progressMin;
-	float progressMax;
+	void moveTo(Minecraft*, int pointer);
+	void snapToStep(Minecraft*);
+
 	const Options::Option* option;
+	std::vector<int> steps; // empty for a continuous option
+	float minimum = 0, maximum = 1;
+	float percentage = 0;
+	bool dragging = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__*/

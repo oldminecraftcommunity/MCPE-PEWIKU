@@ -2,49 +2,46 @@
 #define NET_MINECRAFT_CLIENT_GUI_SCREENS__OptionsScreen_H__
 
 #include "../Screen.h"
-#include "../components/Button.h"
-#include "../components/touch/TButton.h"
+#include "../components/touch/HeaderButton.h"
 #include "../components/touch/THeader.h"
-#include <vector>
+#include <memory>
 
-class ImageButton;
-class OptionsPane;
 class CategoryButton;
-class NinePatchLayer;
+class OptionsPane;
 
-class OptionsScreen: public Screen
-{
-	typedef Screen super;
-	void init();
-
-	void generateOptionScreens();
-	void createCategoryButtons();
-
+class OptionsScreen : public Screen {
 public:
-	OptionsScreen(int initialCategory = 0);
-	~OptionsScreen();
-	void setupPositions();
-	void buttonClicked( Button* button );
-	void render(int xm, int ym, float a);
-	void removed();
+	explicit OptionsScreen(bool fromPause = false);
+	~OptionsScreen() override;
+
+	void init() override;
+	void setupPositions() override;
+	void render(int xm, int ym, float a) override;
+	void tick() override;
+	bool handleBackEvent(bool isDown) override;
+	bool isInGameScreen() override { return fromPause; }
 	void selectCategory(int index);
 
-	virtual void mouseClicked( int x, int y, int buttonNum );
-	virtual void mouseReleased( int x, int y, int buttonNum );
-	virtual void tick();
-private:
-	Touch::THeader* bHeader;
-	ImageButton* btnClose;
-	
-	std::vector<CategoryButton*> categoryButtons;
-	std::vector<OptionsPane*> optionPanes;
-	OptionsPane* currentOptionPane;
-	int selectedCategory;
-	int initialCategory;
+protected:
+	void buttonClicked(Button* button) override;
+	void mouseClicked(int x, int y, int button) override;
+	void mouseReleased(int x, int y, int button) override;
+	void mouseScrolled(int x, int y, int delta) override;
+	void keyPressed(int key) override;
 
-	NinePatchLayer* normalBg;
-	NinePatchLayer* selectedBg;
-	Button* selectedCategoryButton;
+private:
+	void createCategoryButtons();
+	void generateOptionScreens();
+	void closeScreen();
+	OptionsPane& currentPane() { return *panes[selectedIndex]; }
+
+	bool fromPause;
+	int selectedIndex = 0;
+	Touch::THeader header;
+	Touch::HeaderButton back;
+	Button* selectedButton = nullptr;
+	std::vector<std::unique_ptr<CategoryButton>> categories;
+	std::vector<std::unique_ptr<OptionsPane>> panes; // one per category
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__OptionsScreen_H__*/

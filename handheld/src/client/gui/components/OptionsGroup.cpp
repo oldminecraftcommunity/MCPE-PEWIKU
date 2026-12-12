@@ -1,93 +1,82 @@
 #include "OptionsGroup.h"
-#include "../../Minecraft.h"
 #include "ImageButton.h"
 #include "OptionsItem.h"
 #include "Slider.h"
 #include "TextBox.h"
+#include "../Font.h"
+#include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
-#include "../../../world/Difficulty.h"
-OptionsGroup::OptionsGroup( std::string labelID )  {
-	label = I18n::get(labelID);
+
+OptionsGroup::OptionsGroup(const std::string& labelId)
+:	GuiElementContainer(true, true),
+	label(I18n::get(labelId))
+{
 }
 
-void OptionsGroup::setupPositions() {
-	// First we write the header and then we add the items
-	int curY = y + 10;
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->width = width - 5;
-		
-		(*it)->y = curY;
-		(*it)->x = x + 10;
-		(*it)->setupPositions();
-		curY += (*it)->height + 3;
-	}
-	height = curY;
-}
+OptionsGroup& OptionsGroup::addOptionItem(const Options::Option* option, Minecraft* mc) {
+	if (mc->options.hideOption(option)) return *this;
 
-void OptionsGroup::render( Minecraft* minecraft, int xm, int ym ) {
-	minecraft->font->draw(label, (float)x + 2, (float)y, 0xffffffff);
-	super::render(minecraft, xm, ym);
-}
+	GuiElement* control = nullptr;
+	if (option == &Options::Option::NAME)
+		control = createTextBox(option, mc);
+	else if (option->isBoolean())
+		control = createToggle(option, mc);
+	else if (option->isProgress())
+		control = createProgressSlider(option, mc);
+	else
+		control = createStepSlider(option, mc);
 
-OptionsGroup& OptionsGroup::addOptionItem( const Options::Option* option, Minecraft* minecraft ) {
-	if (!minecraft->options.hideOption(option)) {
-		if(option->isBoolean())
-			createToggle(option, minecraft);
-		else if(option->isProgress())
-			createProgressSlider(option, minecraft);
-		else if(option->isInt())
-			createStepSlider(option, minecraft);
-	}
+	control->active = mc->options.canModify(option);
+	addChild(new OptionsItem(option, control));
 	return *this;
 }
 
-void OptionsGroup::createToggle( const Options::Option* option, Minecraft* minecraft ) {
-	ImageDef def;
-	def.setSrc(IntRectangle(160, 206, 38, 20));
-	def.name = "gui/touchgui.png";
-	def.width = 38;
-	def.height = 20;
-	OptionButton* element = new OptionButton(option);
-	element->setImageDef(def, true);
-	element->updateImage(&minecraft->options);
-	std::string itemLabel = I18n::get(option->getCaptionId());
-	OptionsItem* item = new OptionsItem(itemLabel, element);
-	addChild(item);
-	setupPositions();
+GuiElement* OptionsGroup::createToggle(const Options::Option* option, Minecraft* mc) {
+	ImageDef image;
+	image.name = "gui/touchgui.png";
+	image.setSrc(IntRectangle(160, 206, 38, 20));
+	image.width = 38;
+	image.height = 20;
+	auto* toggle = new OptionButton(option);
+	toggle->setImageDef(image, true);
+	toggle->updateImage(&mc->options);
+	return toggle;
 }
 
-void OptionsGroup::createProgressSlider( const Options::Option* option, Minecraft* minecraft ) {
-	Slider* element = new Slider(minecraft,
-									option,
-									minecraft->options.getProgrssMin(option),
-									minecraft->options.getProgrssMax(option));
-	element->width = 100;
-	element->height = 20;
-	std::string itemLabel = I18n::get(option->getCaptionId());
-	OptionsItem* item = new OptionsItem(itemLabel, element);
-	addChild(item);
-	setupPositions();
+GuiElement* OptionsGroup::createProgressSlider(const Options::Option* option, Minecraft* mc) {
+	return new Slider(mc, option, mc->options.getProgrssMin(option), mc->options.getProgrssMax(option));
 }
 
-void OptionsGroup::createStepSlider( const Options::Option* option, Minecraft* minecraft ) {
-	std::vector<int> steps = minecraft->options.getValues(option);
-	if (steps.empty()) return;
-
-	Slider* element = new Slider(minecraft, option, steps);
-	element->width = 100;
-	element->height = 20;
-	std::string itemLabel = I18n::get(option->getCaptionId());
-	OptionsItem* item = new OptionsItem(itemLabel, element);
-	addChild(item);
-	setupPositions();
+GuiElement* OptionsGroup::createStepSlider(const Options::Option* option, Minecraft* mc) {
+	return new Slider(mc, option, mc->options.getValues(option));
 }
 
-void OptionsGroup::createTextBox( const Options::Option* option, Minecraft* minecraft ) {
-	TextBox* element = new TextBox(minecraft, option, I18n::get(option->getCaptionId()));
-	element->width = 100;
-	element->height = 20;
-	std::string itemLabel = I18n::get(option->getCaptionId());
-	OptionsItem* item = new OptionsItem(itemLabel, element);
-	addChild(item);
-	setupPositions();
+GuiElement* OptionsGroup::createTextBox(const Options::Option* option, Minecraft* mc) {
+	auto* box = new TextBox(mc, option);
+	box->setValidChars(TextBox::extendedASCII);
+	box->name = I18n::get(option->getCaptionId());
+	return box;
+}
+
+void OptionsGroup::setupPositions() {
+	height = 10;
+	for (auto* child : children) {
+		child->x = x + 10;
+		child->y = y + height;
+		child->width = width - 5;
+		child->setupPositions();
+		height += child->height + 3;
+	}
+}
+
+void OptionsGroup::render(Minecraft* mc, int mx, int my) {
+	mc->font->drawShadow(label, x + 2.f, (float)y, 0xffffffff);
+	GuiElementContainer::render(mc, mx, my);
+}
+
+GuiElement* OptionsGroup::controlAt(int mx, int my) {
+	for (auto* child : children)
+		if (child->pointInside(mx, my))
+			return static_cast<OptionsItem*>(child)->controlAt(mx, my);
+	return nullptr;
 }

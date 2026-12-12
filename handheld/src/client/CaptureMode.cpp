@@ -6,9 +6,14 @@
 #include <sstream>
 
 #include "Minecraft.h"
+#include "../platform/time.h"
+#include "../platform/input/Keyboard.h"
+#include "../platform/input/Mouse.h"
+#include "../platform/input/Multitouch.h"
 #include "gui/screens/ProgressScreen.h"
 #include "player/LocalPlayer.h"
 #include "renderer/GameRenderer.h"
+#include "renderer/LightGamma.h"
 #include "renderer/Textures.h"
 #include "renderer/gles.h"
 #include "../AppPlatform.h"
@@ -28,6 +33,8 @@ namespace {
 	const int FreezeFrames = 2;
 	// GameRenderer::moveCameraToPlayer puts the eye this far above the y given to Entity::moveTo
 	const float EyeHeight = 1.62f;
+	// Three ticks: a screen reacts to the click, then replaces itself
+	const int ActionMs = 150;
 }
 
 CaptureMode::CaptureMode()
@@ -37,6 +44,9 @@ CaptureMode::CaptureMode()
 	_survey(false),
 	_untextured(false),
 	_still(false),
+	_action(0),
+	_nextActionTime(0),
+	_uiInWorld(false),
 	_state(Starting),
 	_shot(0),
 	_holdUntil(0),
@@ -84,7 +94,11 @@ bool CaptureMode::load(const std::string& specPath) {
 			continue;
 
 		bool ok = true;
-		if (key == "seed") {
+		if (key == "ui" || key == "uiworld") {
+			_uiInWorld = key == "uiworld";
+			_state = _uiInWorld ? Starting : Ui;
+			ok = (words >> _uiName) && loadActions(words);
+		} else if (key == "seed") {
 			ok = !!(words >> _seed);
 		} else if (key == "view") {
 			ok = (words >> _viewDistance) && _viewDistance >= 0 && _viewDistance <= 3;
@@ -120,6 +134,60 @@ bool CaptureMode::load(const std::string& specPath) {
 	return true;
 }
 
+bool CaptureMode::loadActions(std::istream& words) {
+	for (Action action; words >> action.kind; _actions.push_back(action)) {
+		const std::string& kind = action.kind;
+		const int count = (kind == "click" || kind == "rclick" || kind == "move") ? 2
+			: kind == "drag" ? 4
+			: (kind == "scroll" || kind == "key" || kind == "wait") ? 1 : 0;
+		for (int i = 0; i < count; ++i)
+			if (!(words >> action.args[i])) return false;
+		if (count == 0 && ((kind != "type" && kind != "shot") || !(words >> action.text)))
+			return false;
+	}
+	return true;
+}
+
+void CaptureMode::doAction(Minecraft& mc, const Action& action) {
+	const int* args = action.args;
+	auto press = [&](char button, char state, int x, int y) {
+		Mouse::feed(button, state, (short)x, (short)y);
+		if (button != MouseAction::ACTION_RIGHT)
+			Multitouch::feed(button, state, (short)x, (short)y, 0);
+		Multitouch::commit();
+		mc.tickInput();
+	};
+
+	if (action.kind == "click" || action.kind == "rclick") {
+		const char button = action.kind == "click" ? MouseAction::ACTION_LEFT : MouseAction::ACTION_RIGHT;
+		press(button, MouseAction::DATA_DOWN, args[0], args[1]);
+		press(button, MouseAction::DATA_UP, args[0], args[1]);
+	} else if (action.kind == "move") {
+		press(MouseAction::ACTION_MOVE, 0, args[0], args[1]);
+	} else if (action.kind == "drag") {
+		press(MouseAction::ACTION_LEFT, MouseAction::DATA_DOWN, args[0], args[1]);
+		press(MouseAction::ACTION_MOVE, 0, args[2], args[3]);
+		press(MouseAction::ACTION_LEFT, MouseAction::DATA_UP, args[2], args[3]);
+	} else if (action.kind == "scroll") {
+		Mouse::feed(MouseAction::ACTION_WHEEL, 0, Mouse::getX(), Mouse::getY(), 0, (short)args[0]);
+		mc.tickInput();
+	} else if (action.kind == "key") {
+		Keyboard::feed((unsigned char)args[0], KeyboardAction::KEYDOWN);
+		Keyboard::feed((unsigned char)args[0], KeyboardAction::KEYUP);
+		mc.tickInput();
+	} else if (action.kind == "type") {
+		for (char c : action.text)
+			Keyboard::feedText(c);
+		mc.tickInput();
+	}
+}
+
+void CaptureMode::saveScreen(Minecraft& mc, const std::string& name) {
+	const std::string path = _dir + "/" + name + ".png";
+	mc.platform()->saveScreenshot(path, mc.width, mc.height);
+	log("%s: %dx%d", path.c_str(), mc.width, mc.height);
+}
+
 void CaptureMode::log(const char* format, ...) {
 	if (!_log)
 		return;
@@ -133,6 +201,16 @@ void CaptureMode::log(const char* format, ...) {
 
 void CaptureMode::beforeFrame(Minecraft& mc) {
 	switch (_state) {
+	case Ui:
+		if (_nextActionTime == 0)
+			_nextActionTime = getTimeMs() + 1000;
+		if (getTimeMs() >= _nextActionTime && _action < _actions.size() && _actions[_action].kind != "shot") {
+			const Action& action = _actions[_action++];
+			doAction(mc, action);
+			_nextActionTime = getTimeMs() + (action.kind == "wait" ? action.args[0] : ActionMs);
+		}
+		break;
+
 	case Starting:
 		startWorld(mc);
 		_state = Generating;
@@ -141,6 +219,10 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 	case Generating:
 		// ProgressScreen closes itself when the level is ready; the player comes with the next tick
 		if (mc.isLevelGenerated() && mc.player && mc.cameraTargetPlayer == mc.player && !mc.screen) {
+			if (_uiInWorld) {
+				_state = Ui;
+				break;
+			}
 			const Pos spawn = mc.level->getSharedSpawnPos();
 			log("world ready, spawn %d %d %d", spawn.x, spawn.y, spawn.z);
 			applyFills(mc);
@@ -179,6 +261,17 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 }
 
 void CaptureMode::afterFrame(Minecraft& mc) {
+	if (_state == Ui) {
+		if (getTimeMs() < _nextActionTime)
+			return;
+		if (_action == _actions.size()) {
+			saveScreen(mc, _uiName);
+			_state = Finished;
+		} else if (_actions[_action].kind == "shot") {
+			saveScreen(mc, _actions[_action++].text);
+		}
+		return;
+	}
 	if (_state != Freezing || --_framesLeft > 0)
 		return;
 
@@ -197,7 +290,20 @@ void CaptureMode::afterFrame(Minecraft& mc) {
 }
 
 void CaptureMode::startWorld(Minecraft& mc) {
-	Options& options = mc.options;
+	// Leave the cursor alone: the camera is placed by code
+	mc.mouseGrabAllowed = false;
+	if (!_uiInWorld)
+		setShotOptions(mc.options);
+
+	mc.getLevelSource()->deleteLevel(WorldId);
+	mc.selectLevel(WorldId, WorldId, LevelSettings(_seed, GameType::Creative));
+	mc.setScreen(new ProgressScreen());
+	log("gl: %s | %s | %s", (const char*)glGetString(GL_VENDOR), (const char*)glGetString(GL_RENDERER),
+		(const char*)glGetString(GL_VERSION));
+	log("generating world, seed %ld, view distance %d", _seed, _viewDistance);
+}
+
+void CaptureMode::setShotOptions(Options& options) {
 	options.viewDistance = _viewDistance;
 	options.hideGui = true;			// hides the hand as well
 	options.thirdPersonView = false;
@@ -211,15 +317,8 @@ void CaptureMode::startWorld(Minecraft& mc) {
 	options.animateTextures = !_still;
 	options.ambientOcclusion = true;
 	Minecraft::useAmbientOcclusion = true;
-	// Leave the cursor alone: the camera is placed by code
-	mc.mouseGrabAllowed = false;
-
-	mc.getLevelSource()->deleteLevel(WorldId);
-	mc.selectLevel(WorldId, WorldId, LevelSettings(_seed, GameType::Creative));
-	mc.setScreen(new ProgressScreen());
-	log("gl: %s | %s | %s", (const char*)glGetString(GL_VENDOR), (const char*)glGetString(GL_RENDERER),
-		(const char*)glGetString(GL_VERSION));
-	log("generating world, seed %ld, view distance %d", _seed, _viewDistance);
+	options.brightness = 0;
+	LightGamma::set(0);
 }
 
 void CaptureMode::applyFills(Minecraft& mc) {

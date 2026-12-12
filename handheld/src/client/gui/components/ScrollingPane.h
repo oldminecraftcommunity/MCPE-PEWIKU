@@ -55,6 +55,9 @@ public:
 
 	void setSelected(int id, bool selected);
 	void scrollBy(float dx, float dy);
+	const Vec3& getContentOffset() const { return _contentOffset; }
+	const ScrollBar& getVerticalScrollBar() const { return vScroll; }
+	void fadeScrollIndicators() { hideScrollIndicators(); }
 
 	// This function is called with all visible GridItems. The base
 	// implementation just dispatches each item to renderItem in y,x order

@@ -23,19 +23,9 @@
 
 namespace Touch {
 
-#if defined(__APPLE__)
-    static const std::string demoVersionString("Not available in the Lite version");
-#else
-    static const std::string demoVersionString("Not available in the demo version");
-#endif
-
 #ifdef __APPLE__
     static const float BorderPixels = 4;
-    #ifdef DEMO_MODE
-        static const float BlockPixels = 22;
-    #else
-        static const float BlockPixels = 22;
-    #endif
+    static const float BlockPixels = 22;
 #else
     static const float BorderPixels = 4;
     static const float BlockPixels = 24;
@@ -229,17 +219,6 @@ void IngameBlockSelectionScreen::render( int xm, int ym, float a )
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void IngameBlockSelectionScreen::renderDemoOverlay() {
-#ifdef DEMO_MODE
-	fill(	getSlotPosX(0) - 3, getSlotPosY(1) - 3,
-			getSlotPosX(9) - 3, getSlotPosY(-1) - 3, 0xa0 << 24);
-
-	const int centerX = (getSlotPosX(4) + getSlotPosX(5)) / 2;
-	const int centerY = (getSlotPosY(0) + getSlotPosY(1)) / 2 + 5;
-	drawCenteredString(minecraft->font, demoVersionString, centerX, centerY, 0xffffffff);
-#endif /*DEMO_MODE*/
-}
-
 void IngameBlockSelectionScreen::keyPressed( int eventKey )
 {
 	if (eventKey == Keyboard::KEY_ESCAPE || eventKey == Keyboard::KEY_E) {
@@ -268,9 +247,6 @@ bool IngameBlockSelectionScreen::isAllowed( int slot )
 	if (slot < 0 || slot >= minecraft->player->inventory->getContainerSize())
 		return false;
 
-#ifdef DEMO_MODE
-	if (slot >= (minecraft->isCreativeMode()? 28 : 27)) return false;
-#endif
 	return true;
 }
 

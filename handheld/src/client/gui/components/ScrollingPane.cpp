@@ -282,6 +282,7 @@ void ScrollingPane::beginTracking(float x, float y, int64_t t) { //@param 1: Mou
 	this->startPosition = this->_contentOffset;
 	this->startTouchPosition.set(x, y, 0);
 	this->startTime = t;
+	this->lastEventTime = t;
 	this->startTimePosition = this->contentOffset();
 	this->tracking = true;
 	this->dragging = false;
@@ -418,6 +419,7 @@ void ScrollingPane::startDecelerationAnimation( bool force )
 {
 	Vec3 a(this->_contentOffset.x - this->startTimePosition.x, this->_contentOffset.y - this->startTimePosition.y, 0);
 	float b = static_cast<float>(getTimeMs()/*event.timeStamp*/ - this->startTime) / kAcceleration;
+	if (b <= 0.0f) b = 1.0f;
 	//LOGI("starting deceleration! %s, %f\n", STR(a), b);
 
 	this->decelerationVelocity = Vec3(a.x / b, a.y / b, 0);

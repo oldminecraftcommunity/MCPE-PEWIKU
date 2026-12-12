@@ -1,33 +1,52 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__TextBox_H__
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__TextBox_H__
 
-//package net.minecraft.client.gui;
-
-#include <string>
 #include "GuiElement.h"
+#include "touch/TButton.h"
 #include "../../Options.h"
 
-class Font;
-class Minecraft;
-
-class TextBox: public GuiElement
-{
+// One line of UTF-8 text. It is edited in place or, when the system keyboard covers a part of the
+// screen, on a black page with the text at the top. Screen::focusTextBox starts the input.
+class TextBox : public GuiElement {
 public:
-	TextBox(int id, const std::string& msg);
-    TextBox(int id, int x, int y, const std::string& msg);
-    TextBox(int id, int x, int y, int w, int h, const std::string& msg);
-	TextBox(Minecraft* mc, const Options::Option* option, const std::string& msg);
+	explicit TextBox(const std::string& text = "", int maxLength = 16);
+	// Edits a text option and stores it when the focus is lost
+	TextBox(Minecraft*, const Options::Option*);
 
-	virtual void setFocus(Minecraft* minecraft);
-	virtual bool loseFocus(Minecraft* minecraft);
+	// All characters are allowed when the list is empty
+	void setValidChars(const std::string& chars) { validChars = chars; }
+	// The text can be read but not edited: a flat box of the panel colour with a padlock
+	void setReadOnly(bool readOnly) { this->readOnly = readOnly; }
+	bool canFocus() const { return active && !readOnly; }
+	void setFocus(Minecraft*);
+	bool loseFocus(Minecraft*);
 
-    virtual void render(Minecraft* minecraft, int xm, int ym);
-	
-public:
+	void render(Minecraft*, int, int) override;
+	void topRender(Minecraft*, int xm, int ym) override;
+	bool suppressOtherGUI() override { return focused && fullScreen; }
+	void focusuedMouseClicked(Minecraft*, int x, int y, int button) override;
+	void focusuedMouseReleased(Minecraft*, int x, int y, int button) override;
+	void keyPressed(Minecraft*, int key) override;
+	void keyboardNewChar(Minecraft*, std::string value, bool) override;
+	void setTextboxText(const std::string&) override;
+
+	static const char* const extendedASCII;
+
 	std::string text;
-	int id;
-	bool focused;
-	const Options::Option* option;
+	std::string name; // shown while the text is empty and above the full-screen input
+	bool focused = false;
+
+private:
+	void drawPadlock(int x, int y, int color);
+
+	const Options::Option* option = nullptr;
+	bool readOnly = false;
+	bool fullScreen = false;
+	Touch::TButton done;
+	bool donePressed = false;
+	int maxLength;
+	std::string validChars;
+	std::string pending; // bytes of an unfinished character
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__TextBox_H__*/

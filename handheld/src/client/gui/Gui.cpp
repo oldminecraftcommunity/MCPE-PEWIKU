@@ -71,7 +71,8 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 	const int screenWidth = (int)(minecraft->width * InvGuiScale);
 	const int screenHeight = (int)(minecraft->height * InvGuiScale);
 	blitOffset = -90;
-	renderProgressIndicator(isTouchInterface, screenWidth, screenHeight, a);
+	if (!minecraft->screen)
+		renderProgressIndicator(isTouchInterface, screenWidth, screenHeight, a);
 
 	glColor4f2(1, 1, 1, 1);
 
@@ -116,7 +117,8 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
     bool isChatting = false;
 	renderChatMessages(screenHeight, max, isChatting, font);
 #if !defined(RPI)
-	renderOnSelectItemNameText(screenWidth, font, ySlot);
+	if (!minecraft->screen)
+		renderOnSelectItemNameText(screenWidth, font, ySlot);
 #endif
 #if defined(DEBUG)
 	renderDebugInfo();
@@ -305,7 +307,12 @@ void Gui::renderSlot(int slot, int x, int y, float a) {
 	}
 
 	const bool fancy = true;
-	ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, (float)x, (float)y, fancy);
+	// The icon of a block is smaller than the icon of an item
+	const bool isBlock = item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape());
+	if (isBlock)
+		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, x + 1.0f, y + 0.75f, 14.5f, 14.5f, fancy);
+	else
+		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, (float)x, (float)y, fancy);
 }
 
 void Gui::renderSlotText( const ItemInstance* item, float x, float y, bool hasFinite, bool shadow )
@@ -745,8 +752,8 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 		}
 		fill(x, ySlot+16-yy, x+16, ySlot+16, color);
 	}
-	blit(xBase-1 + 20*inventory->selected, yBase - 1, 0, 22, 24, 22);
 	glColor4f2(1, 1, 1, 1);
+	blit(xBase-1 + 20*inventory->selected, yBase - 1, 0, 22, 24, 22);
 
 	// Flash a slot background
 	if (_flashSlotId >= 0) {
@@ -820,7 +827,7 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 		for (int i = 0; i < slots; i++) {
 			ItemInstance* item = minecraft->player->inventory->getItem(i);
 			if (item && item->count >= 0)
-				renderSlotText(item, k*xItem, k*ySlot + 1, true, true);
+				renderSlotText(item, k*(xItem + 1), k*ySlot + 1, true, true);
 			xItem += 20;
 		}
 	}

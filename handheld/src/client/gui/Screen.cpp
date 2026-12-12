@@ -10,6 +10,7 @@
 #include "../renderer/gles.h"
 #include "../renderer/states/DisableState.h"
 #include "../renderer/states/EnableState.h"
+#include <algorithm>
 #include <cmath>
 
 static const char* panorama_images[] = {
@@ -25,6 +26,8 @@ static double panoramaTimer = 0.0;
 Screen::Screen()
 :   passEvents(false),
 	clickedButton(NULL),
+	clickedTextBox(NULL),
+	focusedTextBox(NULL),
 	tabButtonIndex(0),
 	width(1),
 	height(1),
@@ -90,6 +93,16 @@ void Screen::mouseEvent()
 	int xm = e.x * width / minecraft->width;
 	int ym = e.y * height / minecraft->height - 1;
 
+	if (focusedTextBox && focusedTextBox->suppressOtherGUI()) {
+		if (e.action == MouseAction::ACTION_LEFT) {
+			if (Mouse::getEventButtonState())
+				focusedTextBox->focusuedMouseClicked(minecraft, xm, ym, e.action);
+			else
+				focusedTextBox->focusuedMouseReleased(minecraft, xm, ym, e.action);
+		}
+		return;
+	}
+
 	// update buttons when hovered
 	if (e.action == MouseAction::ACTION_MOVE) {
 		// for (unsigned int i = 0; i < tabButtons.size(); ++i) {
@@ -107,6 +120,12 @@ void Screen::mouseEvent()
 			// if hovered
 			button->selected = button->clicked(minecraft, xm, ym);
 		}
+		mouseMoved(xm, ym);
+		return;
+	}
+
+	if (e.action == MouseAction::ACTION_WHEEL) {
+		mouseScrolled(xm, ym, e.dy);
 		return;
 	}
 
@@ -115,6 +134,8 @@ void Screen::mouseEvent()
 	
 	// handle clicking
 	if (Mouse::getEventButtonState()) {
+		if (focusedTextBox && !focusedTextBox->pointInside(xm, ym))
+			blurTextBox();
 		mouseClicked(xm, ym, Mouse::getEventButton());
 	} else {
 		mouseReleased(xm, ym, Mouse::getEventButton());
@@ -128,13 +149,47 @@ void Screen::keyboardEvent()
 		//    minecraft->toggleFullScreen();
 		//    return;
 		//}
-		keyPressed(Keyboard::getEventKey());
+		const int key = Keyboard::getEventKey();
+		if (!focusedTextBox)
+			keyPressed(key);
+		else if (key == Keyboard::KEY_RETURN || key == Keyboard::KEY_ESCAPE)
+			blurTextBox();
+		else
+			focusedTextBox->keyPressed(minecraft, key);
 	}
 }
 void Screen::keyboardTextEvent()
 {
-	keyboardNewChar(Keyboard::getChar());
+	if (focusedTextBox)
+		focusedTextBox->keyboardNewChar(minecraft, std::string(1, Keyboard::getChar()), false);
+	else
+		keyboardNewChar(Keyboard::getChar());
 }
+
+void Screen::focusTextBox(TextBox* box)
+{
+	if (box == focusedTextBox || !box->canFocus()) return;
+	blurTextBox();
+	focusedTextBox = box;
+	box->setFocus(minecraft);
+}
+
+bool Screen::blurTextBox()
+{
+	if (!focusedTextBox) return false;
+	TextBox* box = focusedTextBox;
+	focusedTextBox = NULL;
+	box->loseFocus(minecraft);
+	textBoxUpdated(box);
+	return true;
+}
+
+void Screen::renderTextInput(int xm, int ym)
+{
+	if (focusedTextBox)
+		focusedTextBox->topRender(minecraft, xm, ym);
+}
+
 void Screen::renderBackground()
 {
 	renderBackground(0);
@@ -313,45 +368,43 @@ void Screen::updateTabButtonSelection()
 
 void Screen::mouseClicked( int x, int y, int buttonNum )
 {
-	if (buttonNum == MouseAction::ACTION_LEFT) {
-		for (unsigned int i = 0; i < buttons.size(); ++i) {
-			Button* button = buttons[i];
-            //LOGI("Hit-testing button: %p\n", button);
-			if (button->clicked(minecraft, x, y)) {
-                button->setPressed();
-
-                //LOGI("Hit-test successful: %p\n", button);
-				clickedButton = button;
-/*
-#if !defined(ANDROID) && !defined(__APPLE__) //if (!minecraft->isTouchscreen()) {
-					minecraft->soundEngine->playUI("random.click", 1, 1);
-					buttonClicked(button);
-#endif }
-*/
-			}
-		}
+	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	releasePressedButton(x, y);
+	// Only the topmost button under the pointer owns the press.
+	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it) {
+		if (!(*it)->clicked(minecraft, x, y)) continue;
+		clickedButton = *it;
+		clickedButton->setPressed();
+		break;
 	}
+	clickedTextBox = textBoxAt(x, y);
+}
+
+TextBox* Screen::textBoxAt(int x, int y) {
+	for (TextBox* box : textBoxes)
+		if (box->visible && box->pointInside(x, y)) return box;
+	return nullptr;
+}
+
+Button* Screen::releasePressedButton(int x, int y) {
+	Button* button = clickedButton;
+	clickedButton = nullptr;
+	if (!button || std::find(buttons.begin(), buttons.end(), button) == buttons.end())
+		return nullptr;
+	button->released(x, y);
+	return button;
 }
 
 void Screen::mouseReleased( int x, int y, int buttonNum )
 {
-	//LOGI("b_id: %d, (%p), text: %s\n", buttonNum, clickedButton, clickedButton?clickedButton->msg.c_str():"<null>");
-	if (!clickedButton || buttonNum != MouseAction::ACTION_LEFT) return;
-
-#if 1
-//#if defined(ANDROID) || defined(__APPLE__) //if (minecraft->isTouchscreen()) {
-		for (unsigned int i = 0; i < buttons.size(); ++i) {
-			Button* button = buttons[i];
-			if (clickedButton == button && button->clicked(minecraft, x, y)) {
-				buttonClicked(button);
-				minecraft->soundEngine->playUI("random.click", 1, 1);
-				clickedButton->released(x, y);
-			}
-		}
-# else //	} else {
-		clickedButton->released(x, y);
-#endif // }
-	clickedButton = NULL;
+	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	if (clickedTextBox && clickedTextBox == textBoxAt(x, y))
+		focusTextBox(clickedTextBox);
+	Button* button = releasePressedButton(x, y);
+	if (!button || !button->clicked(minecraft, x, y)) return;
+	minecraft->soundEngine->playUI("random.click", 1, 1);
+	// The callback can replace the screen and destroy its buttons.
+	buttonClicked(button);
 }
 
 
@@ -361,10 +414,8 @@ bool Screen::hasClippingArea( IntRectangle& out )
 }
 
 void Screen::lostFocus() {
-	for(std::vector<TextBox*>::iterator it = textBoxes.begin(); it != textBoxes.end(); ++it) {
-		TextBox* tb = *it;
-		tb->loseFocus(minecraft);
-	}
+	releasePressedButton(-1, -1);
+	blurTextBox();
 }
 
 void Screen::toGUICoordinate( int& x, int& y ) {

@@ -1,64 +1,62 @@
 #include "OptionsPane.h"
 #include "OptionsGroup.h"
-#include "OptionsItem.h"
-#include "ImageButton.h"
 #include "Slider.h"
+#include "TextBox.h"
+#include "../Screen.h"
 #include "../../Minecraft.h"
+#include "../../../platform/input/Mouse.h"
+#include <cstdlib>
 
-OptionsPane::OptionsPane() {
-
+OptionsGroup& OptionsPane::createOptionsGroup(const std::string& labelId) {
+	auto* group = new OptionsGroup(labelId);
+	addChild(group);
+	return *group;
 }
 
 void OptionsPane::setupPositions() {
-	int currentHeight = y + 1;
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it ) {
-		(*it)->width = width;
-		(*it)->y = currentHeight;
-		(*it)->x = x;
-		currentHeight += (*it)->height + 1;
+	// The list needs the heights of the groups
+	for (auto* group : children) {
+		group->width = width;
+		group->setupPositions();
 	}
-	height = currentHeight;
-	super::setupPositions();
+	PackedScrollContainer::setupPositions();
 }
 
-OptionsGroup& OptionsPane::createOptionsGroup( std::string label ) {
-	OptionsGroup* newGroup = new OptionsGroup(label);
-	children.push_back(newGroup);
-	// create and return a new group index
-	return *newGroup;
+GuiElement* OptionsPane::controlAt(int mx, int my) {
+	GuiElement* group = childAt(mx, my);
+	return group ? static_cast<OptionsGroup*>(group)->controlAt(mx, my) : nullptr;
 }
 
-void OptionsPane::createToggle( unsigned int group, std::string label, const Options::Option* option ) {
-// 	if(group > children.size()) return;
-// 	ImageDef def;
-// 	def.setSrc(IntRectangle(160, 206, 39, 20));
-// 	def.name = "gui/touchgui.png";
-// 	def.width = 39 * 0.7f;
-// 	def.height = 20 * 0.7f;
-// 	OptionButton* element = new OptionButton(option);
-// 	element->setImageDef(def, true);
-// 	OptionsItem* item = new OptionsItem(label, element);
-// 	((OptionsGroup*)children[group])->addChild(item);
-// 	setupPositions();
+void OptionsPane::mouseClicked(Minecraft* mc, int mx, int my, int button) {
+	if (button != MouseAction::ACTION_LEFT) return;
+	pressY = my;
+	pressed = controlAt(mx, my);
+
+	dragged = dynamic_cast<Slider*>(pressed);
+	if (dragged) {
+		scrollInputEnabled = false;
+		dragged->mouseClicked(mc, mx, my, button);
+	}
 }
 
-void OptionsPane::createProgressSlider( Minecraft* minecraft, unsigned int group, std::string label, const Options::Option* option, float progressMin/*=1.0f*/, float progressMax/*=1.0f */ ) {
-// 	if(group > children.size()) return;
-// 	Slider* element = new Slider(minecraft, option, progressMin, progressMax);
-// 	element->width = 100;
-// 	element->height = 20;
-// 	OptionsItem* item = new OptionsItem(label, element);
-// 	((OptionsGroup*)children[group])->addChild(item);
-// 	setupPositions();
-}
+void OptionsPane::mouseReleased(Minecraft* mc, int mx, int my, int button) {
+	if (button != MouseAction::ACTION_LEFT || !pressed) return;
+	GuiElement* control = pressed;
+	pressed = nullptr;
 
-void OptionsPane::createStepSlider( Minecraft* minecraft, unsigned int group, std::string label, const Options::Option* option, const std::vector<int>& stepVec ) {
-// 	if(group > children.size()) return;
-// 	Slider* element = new Slider(minecraft, option, stepVec);
-// 	element->width = 100;
-// 	element->height = 20;
-// 	sliders.push_back(element);
-// 	OptionsItem* item = new OptionsItem(label, element);
-// 	((OptionsGroup*)children[group])->addChild(item);
-// 	setupPositions();
+	if (dragged) {
+		dragged = nullptr;
+		scrollInputEnabled = true;
+		control->mouseReleased(mc, mx, my, button);
+		return;
+	}
+
+	// A press that moved was scrolling the list
+	if (std::abs(my - pressY) > 2 || control != controlAt(mx, my)) return;
+	if (auto* box = dynamic_cast<TextBox*>(control)) {
+		mc->screen->focusTextBox(box);
+	} else {
+		control->mouseClicked(mc, mx, my, button);
+		control->mouseReleased(mc, mx, my, button);
+	}
 }

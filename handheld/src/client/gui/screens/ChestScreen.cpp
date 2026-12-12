@@ -1,5 +1,4 @@
 #include "ChestScreen.h"
-#include "touch/TouchStartMenuScreen.h"
 #include "../Screen.h"
 #include "../components/NinePatch.h"
 #include "../../Minecraft.h"
@@ -86,11 +85,7 @@ const int rgbInactiveShadow = 0xc0aaaaaa;
 
 #ifdef __APPLE__
 	static const float BorderPixels = 3;
-	#ifdef DEMO_MODE
-		static const float BlockPixels = 22;
-	#else
-		static const float BlockPixels = 22;
-	#endif
+	static const float BlockPixels = 22;
 #else
 	static const float BorderPixels = 4;
 	static const float BlockPixels = 24;

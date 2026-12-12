@@ -1,18 +1,30 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__RenameMPLevelScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__RenameMPLevelScreen_H__
+#pragma once
 
 #include "../Screen.h"
+#include "../components/TextBox.h"
+#include "../components/touch/HeaderButton.h"
+#include "../components/touch/THeader.h"
 
-class RenameMPLevelScreen: public Screen
-{
+// Asks for the name of the copy of the host's world
+class RenameMPLevelScreen : public Screen {
 public:
-    RenameMPLevelScreen(const std::string& levelId);
+	explicit RenameMPLevelScreen(const std::string& levelId);
 
-    virtual void init();
-	virtual void render(int xm, int ym, float a);
+	void init() override;
+	void setupPositions() override;
+	void render(int xm, int ym, float a) override;
+	bool handleBackEvent(bool isDown) override;
+	bool isInGameScreen() override { return false; }
+
+protected:
+	void buttonClicked(Button* button) override;
+	void keyPressed(int key) override;
 
 private:
-    std::string _levelId;
+	const std::string levelId;
+	Touch::THeader header;
+	Touch::HeaderButton back;
+	Touch::TButton save;
+	GuiElement panel;
+	TextBox nameBox;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__RenameMPLevelScreen_H__*/

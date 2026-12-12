@@ -249,6 +249,9 @@ void GameRenderer::render(float a) {
 			glDisable2(GL_SCISSOR_TEST);
 
 		mc->screen->render(xMouse, yMouse, a);
+		// A finished ProgressScreen closes itself while it is drawn
+		if (mc->screen != NULL)
+			mc->screen->renderTextInput(xMouse, yMouse);
 #ifdef PLATFORM_DESKTOP
 		// renderCursor(xMouse, yMouse, mc);
 #endif

@@ -1078,7 +1078,7 @@ bool Minecraft::isOnline()
 void Minecraft::pauseGame(bool isBackPaused) {
 #ifndef STANDALONE_SERVER
 	if (screen != NULL) return;
-	screenChooser.setScreen(isBackPaused? SCREEN_PAUSEPREV : SCREEN_PAUSE);
+	screenChooser.setScreen(SCREEN_PAUSE);
 #endif
 }
 void Minecraft::gameLostFocus() {
@@ -1109,6 +1109,7 @@ void Minecraft::setScreen( Screen* screen )
 		screen = screenChooser.createScreen(SCREEN_STARTMENU);
 
 	if (this->screen != NULL) {
+		this->screen->blurTextBox();
 		this->screen->removed();
 		delete this->screen;
 	}

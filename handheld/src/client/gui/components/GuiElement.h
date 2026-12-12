@@ -1,27 +1,30 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI__GuiElement_H__
 #define NET_MINECRAFT_CLIENT_GUI__GuiElement_H__
 #include "../GuiComponent.h"
+#include <memory>
 #include <string>
 
 class Tesselator;
 class Minecraft;
-class IntRectangle;
+struct IntRectangle;
 class NinePatchLayer;
 
 class GuiElement : public GuiComponent {
 public:
 	GuiElement(bool active=false, bool visible=true, int x = 0, int y = 0, int width=24, int height=24);
-    virtual ~GuiElement() {}
+    virtual ~GuiElement();
 
 	void clearBackground();
 	void setActiveAndVisibility(bool b);
 	void setActiveAndVisibility(bool act, bool vis);
-	void setBackground(Minecraft* minecraft, const std::string&, const IntRectangle&, int, int);
+	// A nine-patch from the rectangle of a texture, cut at the given distances from its edges
+	void setBackground(Minecraft* minecraft, const std::string& texture, const IntRectangle& src, int xCut, int yCut);
 	void setBackground(unsigned int color);
 	void setVisible(bool visible);
 
     virtual void tick(Minecraft* minecraft) {}
-    virtual void render(Minecraft* minecraft, int xm, int ym) { }
+	// Draws the background
+    virtual void render(Minecraft* minecraft, int xm, int ym);
 	virtual void topRender(Minecraft* minecraft, int xm, int ym) {}
 	virtual void setupPositions() {}
 	virtual void mouseClicked(Minecraft* minecraft, int x, int y, int buttonNum) {}
@@ -42,7 +45,8 @@ public:
 	int width;
 	int height;
 	unsigned int color;
-	NinePatchLayer* backgroundNinePatch;
+private:
+	std::unique_ptr<NinePatchLayer> backgroundNinePatch;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__GuiElement_H__*/
