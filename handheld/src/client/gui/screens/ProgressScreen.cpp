@@ -6,6 +6,15 @@
 #include "../../renderer/Tesselator.h"
 #include "../../../SharedConstants.h"
 #include "../../renderer/Textures.h"
+#include "../../../locale/I18n.h"
+
+// By Minecraft::getProgressStatusId
+static const char* const STATUS_KEYS[] = {
+	"progressScreen.message.locating",
+	"progressScreen.message.building",
+	"progressScreen.message.preparing",
+	"progressScreen.message.saving",
+};
 
 ProgressScreen::ProgressScreen()
 :	ticks(0)
@@ -62,10 +71,10 @@ void ProgressScreen::render( int xm, int ym, float a )
 
     glEnable2(GL_BLEND);
 
-	const char* title = "Generating world";
+	const std::string title = I18n::get("progressScreen.generating");
 	minecraft->font->drawShadow(title, (float)((width - minecraft->font->width(title)) / 2), (float)(height / 2 - 4 - 16), 0xffffff);
 
-	const char* status = minecraft->getProgressMessage();
+	const std::string status = I18n::get(STATUS_KEYS[minecraft->getProgressStatusId()]);
 	const int progressWidth = minecraft->font->width(status);
 	const int progressLeft  = (width - progressWidth) / 2;
 	const int progressY = height / 2 - 4 + 8;
@@ -89,6 +98,6 @@ bool ProgressScreen::isInGameScreen() { return false; }
 void ProgressScreen::tick() {
 	// After 10 seconds of not connecting -> write an error message and go back
 	if (++ticks == 10 * SharedConstants::TicksPerSecond && minecraft->getProgressStatusId() == 0) {
-		minecraft->setScreen( new DisconnectionScreen("Could not connect to server. Try again.") );
+		minecraft->setScreen( new DisconnectionScreen(I18n::get("progressScreen.cantConnect")) );
 	}
 }

@@ -10,6 +10,7 @@
 #include "RakNetInstance.h"
 #include "../client/Minecraft.h"
 #include "../client/player/LocalPlayer.h"
+#include "../locale/I18n.h"
 #include "../client/gamemode/GameMode.h"
 #include <raknet/RakPeerInterface.h>
 #include <raknet/PacketPriority.h>
@@ -151,9 +152,12 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 
 		if (player->owner == guid)
 		{
-			std::string message = player->name;
-			message += " disconnected from the game";
-			displayGameMessage(message);
+#ifdef STANDALONE_SERVER
+			// The dedicated server has no language files
+			displayGameMessage(player->name + " left the game");
+#else
+			displayGameMessage(I18n::format("multiplayer.player.left", {player->name}));
+#endif
 
 			//RemoveEntityPacket packet(player->entityId);
 			//raknetInstance->send(packet);
@@ -276,7 +280,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 	level->addEntity(newPlayer);
 	announce();
 #ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage(newPlayer->name + " joined the game");
+	minecraft->gui.addMessage(I18n::format("multiplayer.player.joined", {newPlayer->name}));
 #else
 	LOGW("%s joined the game\n", newPlayer->name.c_str());
 #endif

@@ -12,7 +12,7 @@ RenameMPLevelScreen::RenameMPLevelScreen(const std::string& levelId)
 	header(0, ""),
 	back(1),
 	save(2, ""),
-	nameBox("My World", 16)
+	nameBox(I18n::get("selectWorld.newWorld"), 16)
 {
 }
 

@@ -5,6 +5,7 @@
 #include "../Font.h"
 #include "../components/Button.h"
 #include "../../Minecraft.h"
+#include "../../../locale/I18n.h"
 #include <string>
 
 class DisconnectionScreen: public Screen
@@ -21,7 +22,7 @@ public:
 	}
 
 	void init() {
-		_back = new Touch::TButton(1, "Ok");
+		_back = new Touch::TButton(1, I18n::get("gui.ok"));
 
 		buttons.push_back(_back);
 		tabButtons.push_back(_back);
@@ -35,8 +36,11 @@ public:
 		renderBackground();
 		super::render(xm, ym, a);
 
-		int center = (width - minecraft->font->width(_msg)) / 2;
-		minecraft->font->drawShadow(_msg, (float)center, (float)(height / 2 - 32), 0xffffffff);
+		int y = height / 2 - 32;
+		for (const std::string& line : font->wrapWords(_msg, width * 0.9f)) {
+			drawCenteredString(font, line, width / 2, y, 0xffffffff);
+			y += font->lineHeight;
+		}
 	}
 
 	void buttonClicked(Button* button) {

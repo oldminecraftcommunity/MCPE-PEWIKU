@@ -13,6 +13,7 @@
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
 #include "../../AppConstants.h"
+#include "../../locale/I18n.h"
 #include "../../world/entity/player/Inventory.h"
 #include "../../world/level/material/Material.h"
 #include "../../world/item/Item.h"
@@ -258,15 +259,13 @@ void Gui::addMessage(const std::string& _string) {
 }
 
 void Gui::setNowPlaying(const std::string& string) {
-	overlayMessageString = "Now playing: " + string;
+	overlayMessageString = I18n::format("record.nowPlaying", {string});
 	overlayMessageTime = 20 * 3;
 	animateOverlayMessageColor = true;
 }
 
 void Gui::displayClientMessage(const std::string& messageId) {
-	//Language language = Language.getInstance();
-	//std::string languageString = language.getElement(messageId);
-	addMessage(std::string("Client message: ") + messageId);
+	addMessage(I18n::get(messageId));
 }
 
 void Gui::renderVignette(float br, int w, int h) {
@@ -488,9 +487,7 @@ void Gui::postError( int errCode )
 
 	posted.insert(errCode);
 
-	std::stringstream s;
-	s << "Something went wrong! (errcode " << errCode << ")\n";
-	addMessage(s.str());
+	addMessage(I18n::format("gui.error", {std::to_string(errCode)}));
 }
 
 void Gui::setScissorRect( const IntRectangle& bbox )

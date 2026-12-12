@@ -13,6 +13,7 @@
 #include "../client/gui/screens/DisconnectionScreen.h"
 #endif
 #include "../client/player/LocalPlayer.h"
+#include "../locale/I18n.h"
 #include "../client/multiplayer/MultiPlayerLevel.h"
 #include "../client/player/input/KeyboardInput.h"
 #include "../client/sound/SoundEngine.h"
@@ -109,7 +110,7 @@ void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 		}
 	}
 #ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage("Disconnected from server");
+	minecraft->gui.addMessage(I18n::get("disconnectionScreen.disconnected"));
 #endif
 }
 
@@ -122,13 +123,13 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginSta
 	if (packet->status == LoginStatus::Failed_ClientOld) {
 		LOGI("Disconnect! Client is outdated!\n");
 #ifndef STANDALONE_SERVER
-		minecraft->setScreen(new DisconnectionScreen("Could not connect: Outdated client!"));
+		minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedClient")));
 #endif
 	}
 	if (packet->status == LoginStatus::Failed_ServerOld) {
 		LOGI("Disconnect! Server is outdated!\n");
 #ifndef STANDALONE_SERVER
-		minecraft->setScreen(new DisconnectionScreen("Could not connect: Outdated server!"));
+		minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedServer")));
 #endif
 	}
 }
@@ -286,10 +287,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
     player->inventory->moveToSelectedSlot(slot, true);
 	//player->resetPos();
 
-	std::string message = packet->name.C_String();
-	message += " joined the game";
 #ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage(message);
+	minecraft->gui.addMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
 #endif
 }
 

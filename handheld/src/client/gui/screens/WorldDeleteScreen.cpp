@@ -4,7 +4,7 @@
 
 WorldDeleteScreen::WorldDeleteScreen(const LevelSummary& world)
 :	ConfirmScreen(nullptr, I18n::get("selectWorld.deleteQuestion"),
-		"'" + world.name + "' " + I18n::get("selectWorld.deleteWarning"),
+		I18n::format("selectWorld.deleteWarning", {world.name}),
 		I18n::get("createWorldScreen.delete"), I18n::get("gui.cancel"), 0),
 	worldId(world.id)
 {
