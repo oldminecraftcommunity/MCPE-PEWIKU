@@ -134,6 +134,7 @@ protected:
 	virtual void setRot(float yRot, float xRot);
 	virtual void setSize(float w, float h);
 	virtual void setPos(EntityPos* pos);
+	// Lifts the entity out of blocks and stops it; clearMore (a respawn) also levels its look
 	virtual void resetPos(bool clearMore);
 	virtual void outOfWorld();
 

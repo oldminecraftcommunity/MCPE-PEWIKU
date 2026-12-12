@@ -99,7 +99,7 @@ void Entity::resetPos(bool clearMore) {
     }
 
     xd = yd = zd = 0;
-    xRot = 0;
+    if (clearMore) xRot = 0;
 }
 
 bool Entity::isInWater() {

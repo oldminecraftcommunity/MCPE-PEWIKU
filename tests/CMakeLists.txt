@@ -6,6 +6,7 @@ add_executable(pewiku_tests
     MthTest.cpp
     LocalizationTest.cpp
     OptionsTest.cpp
+    PlayerLookTest.cpp
     LanguageScreenTest.cpp
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
