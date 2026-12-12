@@ -91,10 +91,8 @@ void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
 		bool allowed = true;
 
 		t.enableColor();
-		//#ifdef DEMO_MODE //@huge @attn
 		if (!screen->isAllowed(j)) { allowed = false; t.color( 64,  64,  64); }
 		else
-			//#endif
 			if (lastItemTicks > 0 && lastItemIndex == j) {
 				int gv = 255 - lastItemTicks * 15;
 				t.color(gv, gv, gv, (allowed && citem->count <= 0)?0x60:0xff);

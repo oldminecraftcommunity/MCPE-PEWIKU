@@ -59,7 +59,6 @@ public:
 	void setSize(int width, int height);
 	void reloadOptions();
 
-	bool useMobileUI();
 	bool useTouchscreen();
 	bool supportNonTouchScreen();
 	void grabMouse();
@@ -111,7 +110,6 @@ public:
 	void onGraphicsReset();
 
 	bool isLevelGenerated();
-	int getLicenseId();
 
     void audioEngineOn();
     void audioEngineOff();
@@ -228,7 +226,6 @@ private:
 	bool hasScheduledScreen;
 	Screen* scheduledScreen;
 
-	int _licenseId;
 	bool _supportsNonTouchscreen;
 
 	bool _isCreativeMode;

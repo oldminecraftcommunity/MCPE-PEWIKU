@@ -1,9 +1,5 @@
 #include "Minecraft.h"
 
-#if defined(APPLE_DEMO_PROMOTION)
-    #define NO_NETWORK
-#endif
-
 #if defined(RPI)
 	#define CREATORMODE
 #endif
@@ -36,7 +32,6 @@
 #include "../platform/input/Mouse.h"
 #include "../AppPlatform.h"
 #include "../Performance.h"
-#include "../LicenseCodes.h"
 #include "../util/PerfTimer.h"
 #include "../util/PerfRenderer.h"
 #include "player/input/MouseBuildInput.h"
@@ -176,7 +171,6 @@ Minecraft::Minecraft()
 	progressStagePercentage(0),
 	progressStageStatusId(0),
 	isLookingForMultiplayer(false),
-	_licenseId(LicenseCodes::WAIT_PLATFORM_NOT_READY),
 	inputHolder(0),
 	_supportsNonTouchscreen(false),
 #ifndef STANDALONE_SERVER
@@ -194,11 +188,7 @@ Minecraft::Minecraft()
 {
 //#ifdef ANDROID
 
-#if defined(NO_NETWORK)
-    raknetInstance = new IRakNetInstance();
-#else
 	raknetInstance = new RakNetInstance();
-#endif
 #ifndef STANDALONE_SERVER
 	soundEngine = new SoundEngine((float)SoundEngine::SOUND_DISTANCE);
 	soundEngine->init(this, &options);
@@ -1160,12 +1150,6 @@ void Minecraft::releaseMouse()
 #endif
 }
 
-bool Minecraft::useMobileUI() {
-#if defined(PLATFORM_DESKTOP)
-	return false; // @todo: false after testing
-#endif
-	return true;
-}
 bool Minecraft::useTouchscreen() {
 	return !_supportsNonTouchscreen || options.useTouchScreen;
 }
@@ -1345,14 +1329,12 @@ void Minecraft::hostMultiplayer(int port) {
     delete netCallback;
     netCallback = NULL;
 
-#if !defined(NO_NETWORK)
 	netCallback = new ServerSideNetworkHandler(this, raknetInstance);
     #ifdef STANDALONE_SERVER
         raknetInstance->host(user->name, port, 16);
     #else
         raknetInstance->host(user->name, port);
     #endif
-#endif
 }
 
 //
@@ -1501,12 +1483,6 @@ bool Minecraft::isLevelGenerated()
 LevelStorageSource* Minecraft::getLevelSource()
 {
 	return storageSource;
-}
-
-int Minecraft::getLicenseId() {
-	if (!LicenseCodes::isReady(_licenseId))
-		_licenseId = platform()->checkLicense();
-	return _licenseId;
 }
 
 void Minecraft::audioEngineOn() {

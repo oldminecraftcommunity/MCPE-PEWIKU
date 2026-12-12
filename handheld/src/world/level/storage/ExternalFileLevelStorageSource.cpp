@@ -1,5 +1,3 @@
-#if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION)
-
 #include "LevelData.h"
 #include "ExternalFileLevelStorageSource.h"
 #include "ExternalFileLevelStorage.h"
@@ -178,6 +176,3 @@ void ExternalFileLevelStorageSource::loadFromCache(LevelData* data, const std::s
 
 void ExternalFileLevelStorageSource::clearCache() {
 }
-
-
-#endif /*DEMO_MODE*/

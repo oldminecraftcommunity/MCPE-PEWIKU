@@ -25,8 +25,7 @@ public:
 
 	bool isInside(int xm, int ym);
 protected:
-	virtual int getYImage(bool hovered);
-	virtual void renderBg(Minecraft* minecraft, int xm, int ym);
+	virtual void renderBg(Minecraft* minecraft, int xm, int ym) {}
 
 	virtual void renderFace(Minecraft* minecraft, int xm, int ym);
 	bool hovered(Minecraft* minecraft, int xm, int ym);	

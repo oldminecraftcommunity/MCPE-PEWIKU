@@ -97,8 +97,6 @@ public:
 	virtual std::string getDateString(int64_t s) { return ""; }
 	//virtual void createUserInputScreen(const char* types) {}
 
-    virtual int checkLicense() { return 0; }
-	virtual bool hasBuyButtonWhenInvalidLicense() { return false; }
 
 	virtual void uploadPlatformDependentData(int id, void* data) {}
 	virtual BinaryBlob readAssetFile(const std::string& filename) { return BinaryBlob(); }
@@ -118,7 +116,6 @@ public:
     virtual bool isSuperFast() = 0;
 #endif
 
-	virtual void buyGame() {}
 
 	virtual void finish() {}
 	

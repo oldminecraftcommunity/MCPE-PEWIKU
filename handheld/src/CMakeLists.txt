@@ -215,8 +215,6 @@ if(PEWIKU_UNITY_BUILD)
         "${SRC_DIR}/client/gui/screens/ChestScreen.cpp"
         "${SRC_DIR}/client/gui/screens/FurnaceScreen.cpp"
         "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
-        "${SRC_DIR}/client/gui/screens/SelectWorldScreen.cpp"
-        "${SRC_DIR}/client/gui/screens/SimpleChooseLevelScreen.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
         "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
         "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"

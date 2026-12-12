@@ -149,14 +149,6 @@ public:
 		return ss.str();
 	}
 
-	virtual int checkLicense() {
-		static int _z = 0;//20;
-		_z--;
-		if (_z < 0) return 0;
-		//if (_z < 0) return 107;
-		return -2;
-	}
-
 	virtual int getScreenWidth();
 	virtual int getScreenHeight();
 
@@ -165,7 +157,6 @@ public:
 	virtual bool supportsTouchscreen();
 	virtual bool supportsVibration();
 	virtual void vibrate(int milliSeconds);
-	virtual bool hasBuyButtonWhenInvalidLicense();
 
 private:
 	std::string dataRoot;

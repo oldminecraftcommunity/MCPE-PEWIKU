@@ -1,5 +1,3 @@
-#if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION)
-
 #ifndef NET_MINECRAFT_WORLD_LEVEL_STORAGE__ExternalFileLevelStorage_H__
 #define NET_MINECRAFT_WORLD_LEVEL_STORAGE__ExternalFileLevelStorage_H__
 
@@ -84,5 +82,3 @@ private:
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_STORAGE__ExternalFileLevelStorage_H__*/
-
-#endif /*DEMO_MODE*/

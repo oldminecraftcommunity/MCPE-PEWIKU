@@ -44,82 +44,6 @@ void Inventory::setupDefault() {
 	clearInventory();
 	int Sel[MAX_SELECTION_SIZE] = {0};
 
-#ifdef DEMO_MODE
-	if (_isCreative) {
-		Sel[0] = addItem(new ItemInstance(Item::shovel_stone));
-		addItem(new ItemInstance(Item::pickAxe_stone));
-		addItem(new ItemInstance(Item::hatchet_stone));
-		addItem(new ItemInstance((Item*)Item::shears));
-		addItem(new ItemInstance(Tile::ladder));
-		Sel[3] = addItem(new ItemInstance(Tile::torch));
-		addItem(new ItemInstance(Item::door_wood));
-
-		Sel[4] = addItem(new ItemInstance(Tile::stoneBrick));
-		Sel[5] = addItem(new ItemInstance(Tile::wood));
-		Sel[2] = addItem(new ItemInstance(Tile::redBrick));
-		Sel[1] = addItem(new ItemInstance(Tile::dirt));
-		addItem(new ItemInstance(Tile::sandStone));
-		addItem(new ItemInstance(Tile::gravel));
-		addItem(new ItemInstance(Tile::rock));
-		addItem(new ItemInstance(Tile::sand));
-		//addItem(new ItemInstance(Tile::clay));
-
-		addItem(new ItemInstance(Tile::cloth, 1, 15));
-		addItem(new ItemInstance(Tile::cloth, 1, 14));
-		addItem(new ItemInstance(Tile::cloth, 1, 13));
-		Sel[7] = addItem(new ItemInstance(Tile::cloth, 1, 12));
-		addItem(new ItemInstance(Tile::cloth, 1, 11));
-		addItem(new ItemInstance(Tile::cloth, 1, 10));
-		Sel[8] = addItem(new ItemInstance(Tile::cloth, 1, 9));
-		addItem(new ItemInstance(Tile::cloth, 1, 8));
-		Sel[6] = addItem(new ItemInstance(Tile::glass));
-		addItem(new ItemInstance(Tile::thinGlass));
-		addItem(new ItemInstance(Tile::stairs_stone));
-        addItem(new ItemInstance(Tile::bookshelf));
-        addItem(new ItemInstance(Tile::workBench));
-		addItem(new ItemInstance(Tile::chest));
-		addItem(new ItemInstance(Tile::furnace));
-
-		addItem(new ItemInstance(((Tile*)Tile::flower)));
-		addItem(new ItemInstance(Tile::cactus));
-
-		//
-		// Those below are inactive due to demo
-		//
-		addItem(new ItemInstance(Item::sword_stone));
-		addItem(new ItemInstance(Tile::treeTrunk, 1, 0));
-		addItem(new ItemInstance(Tile::treeTrunk, 1, 1));
-		addItem(new ItemInstance(Tile::treeTrunk, 1, 2));
-		addItem(new ItemInstance(Tile::fence));
-		addItem(new ItemInstance(Tile::fenceGate));
-		addItem(new ItemInstance(Item::reeds));
-		addItem(new ItemInstance(((Tile*)Tile::rose)));
-		addItem(new ItemInstance(((Tile*)Tile::mushroom2)));
-		addItem(new ItemInstance(((Tile*)Tile::mushroom1)));
-		addItem(new ItemInstance(Tile::cloth, 1, 7));
-		addItem(new ItemInstance(Tile::cloth, 1, 6));
-		addItem(new ItemInstance(Tile::cloth, 1, 5));
-		addItem(new ItemInstance(Tile::cloth, 1, 4));
-		addItem(new ItemInstance(Tile::cloth, 1, 3));
-		addItem(new ItemInstance(Tile::stairs_wood));
-		addItem(new ItemInstance(Tile::goldBlock));
-		addItem(new ItemInstance(Tile::ironBlock));
-		addItem(new ItemInstance(Tile::emeraldBlock));
-		addItem(new ItemInstance(Tile::lapisBlock));
-		addItem(new ItemInstance(Tile::obsidian));
-		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 0));
-		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 1));
-		addItem(new ItemInstance((Tile*)Tile::leaves, 1, 2));
-		addItem(new ItemInstance(Tile::stoneSlabHalf));
-	} else {
-#if defined(PLATFORM_DESKTOP)
-		// Survival
-		addItem(new ItemInstance((Item*)Item::shears));
-		addItem(new ItemInstance(Tile::redBrick));
-		addItem(new ItemInstance(Tile::glass));
-#endif
-	}
-#else
 	if (_isCreative) {
 		// Blocks
 		Sel[1] = addItem(new ItemInstance(Tile::stoneBrick));
@@ -270,7 +194,6 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Item::dye_powder, 23, DyePowderItem::PURPLE));
 #endif
 	}
-#endif
 
 	for (unsigned int i = 0; i < items.size(); ++i) {
 		ItemInstance* item = items[i];

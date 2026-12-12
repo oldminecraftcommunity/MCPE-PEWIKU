@@ -36,7 +36,7 @@
 
 //#include "world/entity/player/Inventory2.h"
 
-#if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION) && !defined(NO_STORAGE)
+#if !defined(NO_STORAGE)
 	#include "world/level/storage/ExternalFileLevelStorageSource.h"
 #else
 	#include "world/level/storage/MemoryLevelStorageSource.h"
@@ -77,10 +77,6 @@ void NinecraftApp::init()
 	// Global initialization goes here
 	Mth::initMth();
 
-	//#ifdef DEMO_MODE
-	//writeDemoFile();
-	//#endif
-
 	// If we're running Android, only initialize
 	// the first time class is instanced
 	#ifdef ANDROID
@@ -110,7 +106,7 @@ void NinecraftApp::init()
 	options.language = I18n::getCurrentLanguage().code;
 #endif
 
-#if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION) && !defined(NO_STORAGE)
+#if !defined(NO_STORAGE)
 	storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);
 #else
 	storageSource = new MemoryLevelStorageSource();
@@ -410,27 +406,3 @@ void NinecraftApp::testJoiningAndDestruction()
 }
 
 #endif /*ANDROID_PUBLISH*/
-
-/*
-void NinecraftApp::writeDemoFile() {
-	std::string path = externalStoragePath + "/games";
-
-	if (createFolderIfNotExists(path.c_str())) {
-	path += "/com.mojang";
-	if (createFolderIfNotExists(path.c_str())) {
-	path += "/minecraftpe";
-	if (createFolderIfNotExists(path.c_str())) {
-		path += "/played_demo";
-		FILE* fp = fopen(path.c_str(), "w");
-		if (fp) fclose(fp);
-	}}}
-}
-
-bool NinecraftApp::hasPlayedDemo() {
-	std::string filename = externalStoragePath + "/games/com.mojang/minecraftpe/played_demo";
-	FILE* fp = fopen(filename.c_str(), "r");
-	if (!fp) return false;
-	fclose(fp);
-	return true;
-}
-*/

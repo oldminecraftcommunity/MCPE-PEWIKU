@@ -1,5 +1,3 @@
-#if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION)
-
 #include "LevelData.h"
 #include "RegionFile.h"
 #include "ExternalFileLevelStorage.h"
@@ -619,5 +617,3 @@ void ExternalFileLevelStorage::saveAll( Level* level, std::vector<LevelChunk*>& 
 	int numChunks = savePendingUnsavedChunks(-1);
     LOGI("Saving %d additional chunks.\n", numChunks);
 }
-
-#endif /*DEMO_MODE*/

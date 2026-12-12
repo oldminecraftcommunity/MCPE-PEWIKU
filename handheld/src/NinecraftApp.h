@@ -35,9 +35,6 @@ private:
 
 	void updateStats();
 
-	//void writeDemoFile();
-	//bool hasPlayedDemo();
-
 #ifndef ANDROID_PUBLISH
 	void testCreationAndDestruction();
 	void testJoiningAndDestruction();
