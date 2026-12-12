@@ -4,6 +4,7 @@
 //package net.minecraft.world.item;
 
 #include <string>
+#include <vector>
 
 #include "Item.h"
 #include "ItemInstance.h"
@@ -19,6 +20,7 @@ class TileItem: public Item
 	typedef Item super;
 
 	int tileId;
+	std::vector<std::string> variantNames;
 public:
     TileItem(int id_)
 	:	super(id_)
@@ -29,6 +31,12 @@ public:
 
     int getTileId() {
         return tileId;
+    }
+
+    /// Names the kinds of the tile, in the order of their aux values
+    TileItem* setVariantNames(const std::vector<std::string>& names) {
+        variantNames = names;
+        return this;
     }
 
     bool useOn(ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
@@ -75,7 +83,9 @@ public:
     }
 
     std::string getDescriptionId(const ItemInstance* instance) const {
-        return Tile::tiles[tileId]->getDescriptionId();
+        if (variantNames.empty()) return getDescriptionId();
+        const size_t variant = instance->getAuxValue();
+        return getDescriptionId() + "." + variantNames[variant < variantNames.size() ? variant : 0];
     }
 
     std::string getDescriptionId() const {
