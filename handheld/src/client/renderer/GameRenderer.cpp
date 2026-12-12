@@ -178,8 +178,7 @@ void GameRenderer::render(float a) {
 		if (mc->options.invertYMouse)
 			yAxis = 1;
 
-		bool screenCovering = mc->screen && !mc->screen->passEvents;
-		if (!screenCovering) {
+		if (!mc->isScreenCovering()) {
 			mc->player->turn(deltaT * _rotXlast, deltaT * _rotYlast * yAxis);
 		}
 	}
@@ -787,6 +786,10 @@ void GameRenderer::pick(float a) {
 		return;
 	if (!mc->cameraTargetPlayer->isAlive())
 		return;
+	if (mc->isScreenCovering()) {
+		mc->hitResult.type = NO_HIT;
+		return;
+	}
 
 	float range = mc->gameMode->getPickRange();
 	bool isPicking = true;

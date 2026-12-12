@@ -173,8 +173,7 @@ void LocalPlayer::aiStep() {
 
 	bool wasJumping = input->jumping;
 #ifndef STANDALONE_SERVER
-    bool screenCovering = minecraft->screen && !minecraft->screen->passEvents;
-	if (!screenCovering)
+	if (!minecraft->isScreenCovering())
 		input->tick(this);
 
     if (input->sneaking) {

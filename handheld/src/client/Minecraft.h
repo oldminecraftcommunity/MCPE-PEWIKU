@@ -63,6 +63,8 @@ public:
 	bool supportNonTouchScreen();
 	void grabMouse();
 	void releaseMouse();
+	// An open screen takes the input, the world behind it gets none
+	bool isScreenCovering();
 
 	void handleBuildAction(BuildActionIntention*);
 

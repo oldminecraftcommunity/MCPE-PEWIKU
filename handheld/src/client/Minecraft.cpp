@@ -620,7 +620,7 @@ void Minecraft::tickInput() {
 #ifndef STANDALONE_SERVER
 	InputRAII raiiInput;
 
-	if (screen && !screen->passEvents) {
+	if (isScreenCovering()) {
 		screenMutex = true;
 		screen->updateEvents();
 		//screen->updateSetScreen();
@@ -1147,6 +1147,14 @@ void Minecraft::releaseMouse()
 	}
 	mouseGrabbed = false;
 	mouseHandler.release();
+#endif
+}
+
+bool Minecraft::isScreenCovering() {
+#ifndef STANDALONE_SERVER
+	return screen && !screen->passEvents;
+#else
+	return false;
 #endif
 }
 
