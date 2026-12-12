@@ -204,14 +204,13 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
 	minecraft->gameMode->initAbilities(newPlayer->abilities);
 	newPlayer->owner = source;
 	newPlayer->name = packet->clientName.C_String();
-	_pendingPlayers.push_back(newPlayer);
 
-	// Reset the player so he doesn't spawn inside blocks
-	while (newPlayer->y > 0) {
-		newPlayer->setPos(newPlayer->x, newPlayer->y, newPlayer->z);
-		if (level->getCubes(newPlayer, newPlayer->bb).size() == 0) break;
-		newPlayer->y += 1;
-	}
+	// Not inside blocks or other players, the ones that are still joining included
+	PlayerList others = level->players;
+	others.insert(others.end(), _pendingPlayers.begin(), _pendingPlayers.end());
+	newPlayer->resetPos(false);
+	newPlayer->stepAsideFrom(others);
+	_pendingPlayers.push_back(newPlayer);
 	newPlayer->moveTo(newPlayer->x, newPlayer->y - newPlayer->heightOffset, newPlayer->z, newPlayer->yRot, newPlayer->xRot);
 
 	// send world seed

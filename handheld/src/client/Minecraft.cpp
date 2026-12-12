@@ -1418,6 +1418,7 @@ void Minecraft::resetPlayer(Player* player) {
 	}
 	player->setPos((float)p.x + 0.5f, (float)p.y + 1.0f, (float)p.z + 0.5f);
 	player->resetPos(true);
+	player->stepAsideFrom(level->players);
 
 	if (isCreativeMode())
 		player->inventory->clearInventoryWithDefault();

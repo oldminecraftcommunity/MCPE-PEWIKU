@@ -65,6 +65,8 @@ public:
     void remove();
     void respawn();
     void resetPos(bool clearMore);
+	// Moves to the nearest free place around if another player is here or right below. Stays if there is none.
+	void stepAsideFrom(const std::vector<Player*>& others);
     Pos getRespawnPosition();
     void setRespawnPosition(const Pos& respawnPosition);
     

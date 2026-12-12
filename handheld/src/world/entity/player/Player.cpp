@@ -400,6 +400,53 @@ void Player::resetPos(bool clearMore) {
 	}
 }
 
+static const int MaxStepAside = 3;
+static const int MaxStepDown = 3;
+// Feet a rounding error below the floor would fall through it
+static const float FloorGap = 0.1f;
+
+static bool isTaken(const AABB& box, const Player* self, const std::vector<Player*>& players) {
+	for (unsigned int i = 0; i < players.size(); ++i)
+		if (players[i] != self && players[i]->bb.intersects(box)) return true;
+	return false;
+}
+
+// Lowers the box until there is a floor less than a block below it
+static bool lowerToFloor(Level* level, const Player* player, AABB& box) {
+	for (int i = 0; i <= MaxStepDown; ++i) {
+		if (!level->getCubes(player, box).empty() || level->containsAnyLiquid(box)) return false;
+
+		const AABB below = box.cloneMove(0, -1, 0);
+		if (!level->getCubes(player, below).empty()) return true;
+		box = below;
+	}
+	return false;
+}
+
+// Puts the box on the floor, which may be a block higher
+static bool putOnFloor(Level* level, const Player* player, AABB& box) {
+	const AABB higher = box.cloneMove(0, 1, 0);
+	if (lowerToFloor(level, player, box)) return true;
+	box = higher;
+	return lowerToFloor(level, player, box);
+}
+
+void Player::stepAsideFrom(const std::vector<Player*>& others) {
+	if (!isTaken(bb.expand(0, -(float)MaxStepDown, 0), this, others)) return;
+
+	for (int distance = 1; distance <= MaxStepAside; ++distance)
+		for (int xs = -distance; xs <= distance; ++xs)
+			for (int zs = -distance; zs <= distance; ++zs) {
+				if (Mth::Max(Mth::abs(xs), Mth::abs(zs)) != distance) continue;
+
+				AABB box = bb.cloneMove((float)xs, FloorGap, (float)zs);
+				if (putOnFloor(level, this, box) && !isTaken(box, this, others)) {
+					setPos(x + xs, y + box.y0 - bb.y0, z + zs);
+					return;
+				}
+			}
+}
+
 /*protected*/
 void Player::updateAi() {
 	updateAttackAnim();
