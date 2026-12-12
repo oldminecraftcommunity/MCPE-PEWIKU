@@ -64,7 +64,8 @@ protected:
 	virtual void mouseClicked(int x, int y, int buttonNum);
 	virtual void mouseReleased(int x, int y, int buttonNum);
 	virtual void mouseScrolled(int x, int y, int scrollDelta) {}
-	virtual void mouseMoved(int x, int y) {}
+	// The button that the pointer highlights at this point
+	virtual Button* hoveredButtonAt(int x, int y);
 	// The text input of the box has ended
 	virtual void textBoxUpdated(TextBox* box) {}
 
@@ -80,17 +81,22 @@ protected:
 	std::vector<Button*> buttons;
 	std::vector<TextBox*> textBoxes; // focused by clicks
 
-	std::vector<Button*> tabButtons;
+	std::vector<Button*> tabButtons; // the arrow keys walk over them
 	int tabButtonIndex;
 
 	Font* font;
 private:
+	void selectOnly(Button* button);
+	void hover(Button* button);
+	Button* buttonAt(int x, int y);
 	Button* releasePressedButton(int x, int y);
 	TextBox* releaseTextBox();
 	TextBox* textBoxAt(int x, int y);
 	Button* clickedButton;
 	TextBox* clickedTextBox;
 	TextBox* focusedTextBox;
+	int pointerX, pointerY; // in window pixels
+	bool isSelectedByPointer;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__Screen_H__*/

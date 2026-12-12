@@ -635,6 +635,11 @@ int main(void) {
 	SetFocus(hwnd);
 
 	ShowCursor(TRUE);
+	// The menu must not take the first report of the cursor for a movement
+	POINT cursor;
+	GetCursorPos(&cursor);
+	ScreenToClient(hwnd, &cursor);
+	Mouse::feed(MouseAction::ACTION_MOVE, 0, (short)cursor.x, (short)cursor.y);
 
 	RAWINPUTDEVICE rid;
 	rid.usUsagePage = 0x01;

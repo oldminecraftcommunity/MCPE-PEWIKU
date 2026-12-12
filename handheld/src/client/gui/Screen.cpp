@@ -28,6 +28,9 @@ Screen::Screen()
 	clickedButton(NULL),
 	clickedTextBox(NULL),
 	focusedTextBox(NULL),
+	pointerX(0),
+	pointerY(0),
+	isSelectedByPointer(false),
 	tabButtonIndex(0),
 	width(1),
 	height(1),
@@ -51,9 +54,12 @@ void Screen::init( Minecraft* minecraft, int width, int height )
 	this->font = minecraft->font;
 	this->width = width;
 	this->height = height;
+	pointerX = Mouse::getX();
+	pointerY = Mouse::getY();
 	init();
 	setupPositions();
-	updateTabButtonSelection();
+	if (!minecraft->useTouchscreen())
+		updateTabButtonSelection();
 }
 
 void Screen::init()
@@ -103,24 +109,12 @@ void Screen::mouseEvent()
 		return;
 	}
 
-	// update buttons when hovered
 	if (e.action == MouseAction::ACTION_MOVE) {
-		// for (unsigned int i = 0; i < tabButtons.size(); ++i) {
-		// 	Button* button = tabButtons[i];
-			
-		// 	if (button->clicked(minecraft, xm, ym)) {
-		// 		tabButtonIndex = i;
-		// 		updateTabButtonSelection();
-		// 		break;
-		// 	}
-		// }
-
-		for (unsigned int i = 0; i < buttons.size(); ++i) {
-			Button* button = buttons[i];
-			// if hovered
-			button->selected = button->clicked(minecraft, xm, ym);
-		}
-		mouseMoved(xm, ym);
+		// The system also reports a pointer that stands still
+		if (e.x == pointerX && e.y == pointerY) return;
+		pointerX = e.x;
+		pointerY = e.y;
+		hover(hoveredButtonAt(xm, ym));
 		return;
 	}
 
@@ -333,37 +327,64 @@ void Screen::keyPressed( int eventKey )
 		minecraft->setScreen(NULL);
 		//minecraft->grabMouse();
 	}
-	if (minecraft->useTouchscreen())
-		return;
 
 	// "Tabbing" the buttons (walking with keys)
 	const int tabButtonCount = tabButtons.size();
 	if (!tabButtonCount)
 		return;
+	if (tabButtonIndex >= tabButtonCount)
+		tabButtonIndex = 0;
 
 	Options& o = minecraft->options;
-	if (eventKey == o.keyMenuNext.key) {
-		if (++tabButtonIndex == tabButtonCount) tabButtonIndex = 0;
+	const bool isNext = eventKey == o.keyMenuNext.key || eventKey == o.keyMenuRight.key;
+	const bool isPrevious = eventKey == o.keyMenuPrevious.key || eventKey == o.keyMenuLeft.key;
+	const bool isOk = eventKey == o.keyMenuOk.key;
+	Button* button = tabButtons[tabButtonIndex];
+	if ((isNext || isPrevious || isOk) && !button->selected) {
+		// The first key only shows where the selection is
 		updateTabButtonSelection();
-	} else if (eventKey == o.keyMenuPrevious.key) {
-		if (--tabButtonIndex == -1) tabButtonIndex = tabButtonCount-1;
+	} else if (isNext || isPrevious) {
+		tabButtonIndex = (tabButtonIndex + (isNext ? 1 : tabButtonCount - 1)) % tabButtonCount;
 		updateTabButtonSelection();
-	} else if (eventKey == o.keyMenuOk.key) {
-		Button* button = tabButtons[tabButtonIndex];
-		if (button->active) {
-			minecraft->soundEngine->playUI("random.click", 1, 1);
-			buttonClicked(button);
-		}
+	} else if (isOk && button->active) {
+		minecraft->soundEngine->playUI("random.click", 1, 1);
+		buttonClicked(button);
 	}
 }
 
 void Screen::updateTabButtonSelection()
 {
-	if (minecraft->useTouchscreen())
-		return;
+	selectOnly(tabButtons.empty() ? nullptr : tabButtons[tabButtonIndex]);
+	isSelectedByPointer = false;
+}
 
-	for (unsigned int i = 0; i < tabButtons.size(); ++i)
-		tabButtons[i]->selected = (i == tabButtonIndex);
+void Screen::selectOnly(Button* selected)
+{
+	for (Button* button : buttons) button->selected = button == selected;
+	for (Button* button : tabButtons) button->selected = button == selected;
+}
+
+void Screen::hover(Button* button)
+{
+	// Outside the buttons the pointer takes back only its own selection
+	if (!button && !isSelectedByPointer) return;
+	selectOnly(button);
+	isSelectedByPointer = button != nullptr;
+	const auto it = std::find(tabButtons.begin(), tabButtons.end(), button);
+	if (it != tabButtons.end()) tabButtonIndex = (int)(it - tabButtons.begin());
+}
+
+Button* Screen::hoveredButtonAt(int x, int y)
+{
+	return buttonAt(x, y);
+}
+
+Button* Screen::buttonAt(int x, int y)
+{
+	// The last one is on top
+	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
+		if ((*it)->clicked(minecraft, x, y)) return *it;
+	return nullptr;
 }
 
 void Screen::mouseClicked( int x, int y, int buttonNum )
@@ -371,13 +392,8 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
 	releasePressedButton(x, y);
 	releaseTextBox();
-	// Only the topmost button under the pointer owns the press.
-	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it) {
-		if (!(*it)->clicked(minecraft, x, y)) continue;
-		clickedButton = *it;
-		clickedButton->setPressed();
-		break;
-	}
+	clickedButton = buttonAt(x, y);
+	if (clickedButton) clickedButton->setPressed();
 	clickedTextBox = textBoxAt(x, y);
 	if (clickedTextBox) clickedTextBox->held = true;
 }

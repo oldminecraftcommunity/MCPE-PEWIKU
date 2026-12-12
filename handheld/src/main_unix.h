@@ -297,6 +297,11 @@ int main(int argc, char** argv) {
 #ifdef PLATFORM_DESKTOP
 	SDL_ShowCursor(SDL_ENABLE);
 #endif
+	// The menu must not take the first report of the cursor for a movement
+	int cursorX, cursorY, clientX, clientY;
+	SDL_GetGlobalMouseState(&cursorX, &cursorY);
+	SDL_GetWindowPosition(g_win, &clientX, &clientY);
+	Mouse::feed(0, 0, (short)(cursorX - clientX), (short)(cursorY - clientY));
 
 	glInit();
 

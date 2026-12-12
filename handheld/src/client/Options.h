@@ -143,10 +143,12 @@ public:
 
 	KeyMapping keyMenuNext;
 	KeyMapping keyMenuPrevious;
+	KeyMapping keyMenuLeft;
+	KeyMapping keyMenuRight;
 	KeyMapping keyMenuOk;
 	KeyMapping keyMenuCancel;
 
-	KeyMapping* keyMappings[16];
+	KeyMapping* keyMappings[18];
 
 	/*protected*/ Minecraft* minecraft;
 	///*private*/ File optionsFile;

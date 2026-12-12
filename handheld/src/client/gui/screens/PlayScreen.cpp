@@ -157,11 +157,9 @@ void PlayScreen::mouseReleased(int x, int y, int button) {
 	Screen::mouseReleased(x, y, button);
 }
 
-void PlayScreen::mouseMoved(int x, int y) {
-	const Button* hovered = rowButtonAt(x, y);
-	for (PlayListItem* row : rows)
-		for (Button* button : row->getButtons())
-			button->selected = button == hovered;
+Button* PlayScreen::hoveredButtonAt(int x, int y) {
+	Button* button = rowButtonAt(x, y);
+	return button ? button : Screen::hoveredButtonAt(x, y);
 }
 
 void PlayScreen::mouseScrolled(int x, int y, int delta) {

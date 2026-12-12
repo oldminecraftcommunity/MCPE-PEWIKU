@@ -130,7 +130,7 @@ bool OptionButton::isSecondImage(bool hovered) {
 
 void OptionButton::renderImage(Minecraft* minecraft, int xm, int ym) {
 	const bool down = active && hovered(minecraft, xm, ym);
-	drawInState(getControlState(active, down, isInside(xm, ym)), [&] { drawImage(minecraft, down); });
+	drawInState(getControlState(active, down, selected || isInside(xm, ym)), [&] { drawImage(minecraft, down); });
 }
 
 void OptionButton::toggle(Options* options) {

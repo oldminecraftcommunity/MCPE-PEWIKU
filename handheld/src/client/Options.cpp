@@ -86,6 +86,8 @@ void Options::initDefaultValues() {
 	//const int Unused = 99999;
 	keyMenuNext     = KeyMapping("key.menu.next",     40);
 	keyMenuPrevious = KeyMapping("key.menu.previous", 38);
+	keyMenuLeft     = KeyMapping("key.menu.left",     37);
+	keyMenuRight    = KeyMapping("key.menu.right",    39);
 	keyMenuOk       = KeyMapping("key.menu.ok",       13);
 	keyMenuCancel   = KeyMapping("key.menu.cancel",   8);
 
@@ -105,6 +107,8 @@ void Options::initDefaultValues() {
 
 	keyMappings[k++] = &keyMenuNext;
 	keyMappings[k++] = &keyMenuPrevious;
+	keyMappings[k++] = &keyMenuLeft;
+	keyMappings[k++] = &keyMenuRight;
 	keyMappings[k++] = &keyMenuOk;
 	keyMappings[k++] = &keyMenuCancel;
 
@@ -125,6 +129,8 @@ void Options::initDefaultValues() {
 
 	keyMenuNext.key		= 20;
 	keyMenuPrevious.key	= 19;
+	keyMenuLeft.key		= 21;
+	keyMenuRight.key	= 22;
 	keyMenuOk.key		= 23;
 	keyMenuCancel.key	= 4;
 #endif
