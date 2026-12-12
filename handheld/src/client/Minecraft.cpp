@@ -144,7 +144,7 @@ Minecraft::Minecraft()
 	deltaTime(0),
 	lastUpdateTime(getTimeS()),
 	gameMode(NULL),
-	mouseGrabbed(true),
+	mouseGrabbed(false),
 	mouseGrabAllowed(true),
 	missTime(0),
 	pause(false),

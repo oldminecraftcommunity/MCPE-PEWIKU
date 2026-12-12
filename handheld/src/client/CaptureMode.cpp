@@ -202,8 +202,10 @@ void CaptureMode::log(const char* format, ...) {
 void CaptureMode::beforeFrame(Minecraft& mc) {
 	switch (_state) {
 	case Ui:
-		if (_nextActionTime == 0)
+		if (_nextActionTime == 0) {
+			mc.mouseGrabAllowed = false;
 			_nextActionTime = getTimeMs() + 1000;
+		}
 		if (getTimeMs() >= _nextActionTime && _action < _actions.size() && _actions[_action].kind != "shot") {
 			const Action& action = _actions[_action++];
 			doAction(mc, action);

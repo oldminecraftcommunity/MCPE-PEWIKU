@@ -6,17 +6,26 @@
 #include <cstring>
 #include <vector>
 
-// PEWIKU_WINDOW_SIZE=1280x720 sets the size the window opens with
-static int windowSize(int index, int fallback) {
-	int size[2];
+// PEWIKU_WINDOW_SIZE=1280x720 opens a window of this size instead of the full screen
+static bool readWindowSize(int size[2]) {
 	const char* value = getenv("PEWIKU_WINDOW_SIZE");
-	if (value && sscanf(value, "%dx%d", &size[0], &size[1]) == 2 && size[0] > 0 && size[1] > 0)
-		return size[index];
-	return fallback;
+	return value && sscanf(value, "%dx%d", &size[0], &size[1]) == 2 && size[0] > 0 && size[1] > 0;
 }
 
-int AppPlatform_win32::getScreenWidth()  { return windowSize(0, 854); }
-int AppPlatform_win32::getScreenHeight() { return windowSize(1, 480); }
+int AppPlatform_win32::getScreenWidth() {
+	int size[2];
+	return readWindowSize(size) ? size[0] : 854;
+}
+
+int AppPlatform_win32::getScreenHeight() {
+	int size[2];
+	return readWindowSize(size) ? size[1] : 480;
+}
+
+bool AppPlatform_win32::startsFullscreen() const {
+	int size[2];
+	return !readWindowSize(size);
+}
 
 void AppPlatform_win32::saveScreenshot(const std::string& filename, int glWidth, int glHeight) {
 	if (glWidth <= 0 || glHeight <= 0)

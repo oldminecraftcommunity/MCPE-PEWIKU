@@ -151,6 +151,7 @@ public:
 
 	virtual int getScreenWidth();
 	virtual int getScreenHeight();
+	bool startsFullscreen() const;
 
 	virtual float getPixelsPerMillimeter();
 	

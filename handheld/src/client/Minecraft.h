@@ -192,8 +192,8 @@ public:
 #ifndef STANDALONE_SERVER
 	MouseHandler mouseHandler;
 #endif
-	bool mouseGrabbed;
-	// Off while CaptureMode drives the camera
+	bool mouseGrabbed; // the player controls the world; with touch controls the cursor stays free
+	// Off while CaptureMode drives the game
 	bool mouseGrabAllowed;
 
     PixelCalc pixelCalc;

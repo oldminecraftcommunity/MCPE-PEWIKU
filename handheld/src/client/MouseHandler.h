@@ -14,6 +14,7 @@ public:
 
 	void setTurnInput(ITurnInput* turnInput);
 
+    // Locks the cursor to the window and hides it. A release without a grab leaves the cursor alone.
     void grab();
     void release();
 
@@ -21,8 +22,8 @@ public:
 
     float xd, yd;
 private:
-	int toSkip;
 	ITurnInput* _turnInput;
+	bool _grabbed = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__MouseHandler_H__*/

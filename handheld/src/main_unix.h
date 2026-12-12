@@ -243,9 +243,6 @@ int main(int argc, char** argv) {
 	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-	g_winWidth = 848;
-	g_winHeight = 480;
-
 #ifdef DEBUG
 	const char* title = "Minecraft PE: Pewiku, v0.6.1-dev";
 #else
@@ -253,12 +250,14 @@ int main(int argc, char** argv) {
 #endif
 
 	g_win = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-							 g_winWidth, g_winHeight, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_SHOWN);
+							 g_winWidth, g_winHeight,
+							 SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN_DESKTOP);
 
 	if (!g_win) {
 		fprintf(stderr, "Failed to create SDL window: %s\n", SDL_GetError());
 		return 1;
 	}
+	SDL_GetWindowSize(g_win, &g_winWidth, &g_winHeight);
 
 	g_glContext = SDL_GL_CreateContext(g_win);
 	if (!g_glContext) {

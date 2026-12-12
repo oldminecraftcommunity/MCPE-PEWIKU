@@ -20,6 +20,7 @@ static HWND g_hwnd = NULL;
 static HDC g_hdc = NULL;
 static int g_modalLoops = 0;
 static bool g_mouseGrabbed = false;
+static bool g_windowActive = false;
 static int g_centerX = 0;
 static int g_centerY = 0;
 static volatile LONG g_rawDeltaX = 0;
@@ -32,7 +33,7 @@ static WINDOWPLACEMENT g_windowPlacement = { sizeof(g_windowPlacement) };
 static DWORD g_windowedStyle = 0;
 static DWORD g_windowedExStyle = 0;
 
-void platform_setMouseGrabbed(bool grab);
+static void lockCursor();
 static void runFrame(bool modalLoop);
 
 static const char* getWindowTitle() {
@@ -375,12 +376,11 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		return 0;
 	}
 	case WM_ACTIVATE:
-		if (LOWORD(wParam) != WA_INACTIVE && g_mouseGrabbed) {
-			platform_setMouseGrabbed(true);
-		}
-		else if (LOWORD(wParam) == WA_INACTIVE) {
+		g_windowActive = LOWORD(wParam) != WA_INACTIVE;
+		if (!g_windowActive)
 			ClipCursor(NULL);
-		}
+		else if (g_mouseGrabbed)
+			lockCursor();
 		return 0;
 
 	case WM_MOUSEMOVE: {
@@ -414,7 +414,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 
 	case WM_INPUT: {
-		if (g_mouseGrabbed) {
+		if (g_mouseGrabbed && g_windowActive) {
 			RAWINPUT raw;
 			UINT size = sizeof(raw);
 			if (GetRawInputData((HRAWINPUT)lParam, RID_INPUT, &raw, &size, sizeof(RAWINPUTHEADER)) != (UINT)-1) {
@@ -436,18 +436,8 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 			g_app->setSize(width, height);
 
-			if (g_mouseGrabbed) {
-				RECT rect;
-				GetClientRect(hWnd, &rect);
-				g_centerX = (rect.right - rect.left) / 2;
-				g_centerY = (rect.bottom - rect.top) / 2;
-
-				POINT pt = { g_centerX, g_centerY };
-				ClientToScreen(hWnd, &pt);
-				Mouse::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0, 0);
-				Multitouch::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0);
-				SetCursorPos(pt.x, pt.y);
-			}
+			if (g_mouseGrabbed && g_windowActive)
+				lockCursor();
 		}
 		return 0;
 
@@ -493,7 +483,7 @@ void platform(HWND* result, int width, int height) {
 
 	AdjustWindowRectEx(&wRect, WS_OVERLAPPEDWINDOW, FALSE, WS_EX_APPWINDOW | WS_EX_WINDOWEDGE);
 
-	hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, L"OGLES", L"", WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0, 0, wRect.right - wRect.left, wRect.bottom - wRect.top, NULL, NULL, hInstance, NULL);
+	hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, L"OGLES", L"", WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, wRect.right - wRect.left, wRect.bottom - wRect.top, NULL, NULL, hInstance, NULL);
 	if (hwnd)
 		SetWindowTextA(hwnd, title);
 	if (hwnd && g_windowIcon) {
@@ -503,51 +493,60 @@ void platform(HWND* result, int width, int height) {
 	*result = hwnd;
 }
 
+// Keeps the cursor in the middle of the window
+static void lockCursor() {
+	RECT rect;
+	GetClientRect(g_hwnd, &rect);
+	g_centerX = (rect.right - rect.left) / 2;
+	g_centerY = (rect.bottom - rect.top) / 2;
+
+	MapWindowPoints(g_hwnd, NULL, (LPPOINT)&rect, 2);
+	ClipCursor(&rect);
+
+	POINT pt = { g_centerX, g_centerY };
+	ClientToScreen(g_hwnd, &pt);
+	Mouse::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0, 0);
+	Multitouch::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0);
+	SetCursorPos(pt.x, pt.y);
+
+	InterlockedExchange(&g_rawDeltaX, 0);
+	InterlockedExchange(&g_rawDeltaY, 0);
+}
+
 void platform_setMouseGrabbed(bool grab) {
+	if (grab == g_mouseGrabbed) return;
 	g_mouseGrabbed = grab;
 	if (!g_hwnd) return;
 
 	if (grab) {
-		RECT rect;
-		GetClientRect(g_hwnd, &rect);
-
 		POINT saved;
 		GetCursorPos(&saved);
 		g_savedMouseX = saved.x;
 		g_savedMouseY = saved.y;
 
-		g_centerX = (rect.right - rect.left) / 2;
-		g_centerY = (rect.bottom - rect.top) / 2;
-
-		MapWindowPoints(g_hwnd, NULL, (LPPOINT)&rect, 2);
-		ClipCursor(&rect);
-
-		POINT pt = { g_centerX, g_centerY };
-		ClientToScreen(g_hwnd, &pt);
-		Mouse::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0, 0);
-		Multitouch::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0);
-		SetCursorPos(pt.x, pt.y);
-
-		InterlockedExchange(&g_rawDeltaX, 0);
-		InterlockedExchange(&g_rawDeltaY, 0);
+		if (g_windowActive)
+			lockCursor();
 		while (ShowCursor(FALSE) >= 0);
 	}
 	else {
-		ClipCursor(NULL);
+		// In another window the cursor is not ours to move
+		if (g_windowActive) {
+			ClipCursor(NULL);
 
-		POINT pt;
-		pt.x = g_savedMouseX;
-		pt.y = g_savedMouseY;
-		ScreenToClient(g_hwnd, &pt);
-		Mouse::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0, 0);
-		Multitouch::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0);
-		SetCursorPos(g_savedMouseX, g_savedMouseY);
+			POINT pt;
+			pt.x = g_savedMouseX;
+			pt.y = g_savedMouseY;
+			ScreenToClient(g_hwnd, &pt);
+			Mouse::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0, 0);
+			Multitouch::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0);
+			SetCursorPos(g_savedMouseX, g_savedMouseY);
+		}
 		while (ShowCursor(TRUE) < 0);
 	}
 }
 
 void processMouseInput() {
-	if (g_mouseGrabbed && g_hwnd) {
+	if (g_mouseGrabbed && g_windowActive) {
 		LONG dx = InterlockedExchange(&g_rawDeltaX, 0);
 		LONG dy = InterlockedExchange(&g_rawDeltaY, 0);
 
@@ -581,9 +580,12 @@ int main(void) {
 	HWND hwnd;
 	g_running = true;
 
-	appContext.platform = new AppPlatform_win32();
+	AppPlatform_win32* platformWin32 = new AppPlatform_win32();
+	appContext.platform = platformWin32;
 	platform(&hwnd, appContext.platform->getScreenWidth(), appContext.platform->getScreenHeight());
 	g_hwnd = hwnd;
+	if (platformWin32->startsFullscreen())
+		toggleFullscreen(hwnd);
 	ShowWindow(hwnd, SW_SHOW);
 	SetForegroundWindow(hwnd);
 	SetFocus(hwnd);
@@ -627,7 +629,10 @@ int main(void) {
 	((MAIN_CLASS*)g_app)->externalStoragePath = executableDirectory;
 	((MAIN_CLASS*)g_app)->externalCacheStoragePath = executableDirectory;
 	g_app->init(appContext);
-	g_app->setSize(appContext.platform->getScreenWidth(), appContext.platform->getScreenHeight());
+	RECT client = { 0, 0, appContext.platform->getScreenWidth(), appContext.platform->getScreenHeight() };
+	if (!IsIconic(hwnd))
+		GetClientRect(hwnd, &client);
+	g_app->setSize(client.right, client.bottom);
 
 	while (g_running && !app->wantToQuit())
 	{

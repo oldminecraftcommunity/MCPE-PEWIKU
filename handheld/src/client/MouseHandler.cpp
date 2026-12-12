@@ -19,12 +19,16 @@ void MouseHandler::setTurnInput( ITurnInput* turnInput ) {
 }
 
 void MouseHandler::grab() {
+	if (_grabbed) return;
+	_grabbed = true;
 	xd = 0;
 	yd = 0;
 	platform_setMouseGrabbed(true);
 }
 
 void MouseHandler::release() {
+	if (!_grabbed) return;
+	_grabbed = false;
 	platform_setMouseGrabbed(false);
 }
 
