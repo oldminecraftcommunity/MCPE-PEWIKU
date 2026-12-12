@@ -17,16 +17,15 @@ public:
 			*bai = BuildActionIntention(BuildActionIntention::BAI_REMOVE | BuildActionIntention::BAI_ATTACK);
 			return true;
 		}
-		if (Mouse::getButtonState(MouseAction::ACTION_RIGHT) != 0) {
-			if (buildHoldTicks >= buildDelayTicks) buildHoldTicks = 0;
-			if (++buildHoldTicks == 1) {
-				*bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_INTERACT);
-				return true;
-			}
-		} else {
+		// The click itself is an event (Minecraft::tickInput), a held button repeats it here
+		if (Mouse::getButtonState(MouseAction::ACTION_RIGHT) == 0) {
 			buildHoldTicks = 0;
+			return false;
 		}
-		return false;
+		if (buildHoldTicks++ < buildDelayTicks) return false;
+		buildHoldTicks = 1;
+		*bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_INTERACT);
+		return true;
 	}
 private:
 	int buildHoldTicks;

@@ -3,6 +3,7 @@ add_executable(pewiku_tests
     DifficultyTest.cpp
     FillingContainerTest.cpp
     FontGlyphsTest.cpp
+    MouseBuildInputTest.cpp
     MthTest.cpp
     LocalizationTest.cpp
     OptionsTest.cpp
