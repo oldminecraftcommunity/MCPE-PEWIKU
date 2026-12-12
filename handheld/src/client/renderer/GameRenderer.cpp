@@ -185,8 +185,8 @@ void GameRenderer::render(float a) {
 
 	int xMouse = (int)(Mouse::getX() * Gui::InvGuiScale);
 	int yMouse = (int)(Mouse::getY() * Gui::InvGuiScale);
-	if (mc->useTouchscreen()) {
-		const int pid = Multitouch::getFirstActivePointerIdExThisUpdate();
+	if (!mc->supportNonTouchScreen()) {
+		const int pid = Multitouch::getFirstActivePointerIdEx();
 		if (pid >= 0) {
 			xMouse = (int)(Multitouch::getX(pid) * Gui::InvGuiScale);
 			yMouse = (int)(Multitouch::getY(pid) * Gui::InvGuiScale);

@@ -15,23 +15,12 @@ public:
 		return g(pointerId).isButtonDown(1);
 	}
 
-	// Returns the first activeExtended (down OR released) pointer id
+	// The first finger that is down or was lifted since the last tick
 	static int getFirstActivePointerIdEx() {
 		for (int i = 0; i < MAX_POINTERS; ++i)
 			if (_pointers[i].isButtonDown(1)) return i;
 		for (int i = 0; i < MAX_POINTERS; ++i)
 			if (_wasReleased[i]) return i;
-		return -1;
-	}
-
-	// Returns the first activeExtended (down OR released) pointer id
-	// Compared to getFirstActivePointerIdEx, this method keeps the state the
-	// tick/render loop, while the former keeps it for a tick.
-	static int getFirstActivePointerIdExThisUpdate() {
-		for (int i = 0; i < MAX_POINTERS; ++i)
-			if (_pointers[i].isButtonDown(1)) return i;
-		for (int i = 0; i < MAX_POINTERS; ++i)
-			if (_wasReleasedThisUpdate[i]) return i;
 		return -1;
 	}
 
