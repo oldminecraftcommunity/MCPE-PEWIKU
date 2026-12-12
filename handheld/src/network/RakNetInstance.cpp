@@ -51,7 +51,7 @@ bool RakNetInstance::host(const std::string& localName, int port, int maxConnect
 	return (result == RakNet::RAKNET_STARTED);
 }
 
-void RakNetInstance::announceServer(const std::string& localName)
+void RakNetInstance::announceServer(const std::string& localName, int players, int maxPlayers)
 {
 	if (_isServer && rakPeer->IsActive())
 	{
@@ -66,6 +66,9 @@ void RakNetInstance::announceServer(const std::string& localName)
 
 		RakNet::BitStream bitStream;
 		bitStream.Write(connectionData);
+		// Older clients read only the name
+		bitStream.Write((unsigned short)players);
+		bitStream.Write((unsigned short)maxPlayers);
 		rakPeer->SetOfflinePingResponse((const char*)bitStream.GetData(), bitStream.GetNumberOfBytesUsed());
 	}
 }
@@ -123,6 +126,13 @@ void RakNetInstance::pingForHosts(int basePort)
 
 	for (int i = 0; i < 4; ++i)
 		rakPeer->Ping("255.255.255.255", basePort + i, true);
+}
+
+void RakNetInstance::pingHost(const RakNet::SystemAddress& address)
+{
+	// A full server answers too
+	if (rakPeer->IsActive())
+		rakPeer->Ping(address.ToString(false), address.GetPort(), false);
 }
 
 void RakNetInstance::stopPingForHosts()
@@ -213,6 +223,15 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 							// Check if it's an official Mojang MineCon server
 							index = handleUnconnectedPong(data, currentEvent, APP_IDENTIFIER_MINECON, true);
 							if (index >= 0) availableServers[index].isSpecial = true;
+						}
+						if (index >= 0) {
+							PingedCompatibleServer& server = availableServers[index];
+							server.latency = (int)(RakNet::GetTimeMS() - time);
+							unsigned short players, maxPlayers;
+							if (activeBitStream.Read(players) && activeBitStream.Read(maxPlayers)) {
+								server.players = players;
+								server.maxPlayers = maxPlayers;
+							}
 						}
 					}
 					break;

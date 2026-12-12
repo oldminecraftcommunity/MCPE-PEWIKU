@@ -10,6 +10,7 @@
 #ifndef STANDALONE_SERVER
 #include "gui/Gui.h"
 #include "gui/screens/ScreenChooser.h"
+#include "../network/ExternalServerFile.h"
 #endif
 //#include "../network/RakNetInstance.h"
 #include "../world/phys/HitResult.h"
@@ -162,6 +163,7 @@ public:
 #ifndef STANDALONE_SERVER
 	Textures* textures;
 	ScreenChooser screenChooser;
+	ExternalServerFile externalServers;
 	Font* font;
 #endif
 	IRakNetInstance*  raknetInstance;

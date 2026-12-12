@@ -66,6 +66,8 @@ private:
 
 	void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
 	void displayGameMessage(const std::string& message);
+	// Updates the answer to the pings of the server lists
+	void announce();
 
 	Player* getPlayer(const RakNet::RakNetGUID& source);
 private:

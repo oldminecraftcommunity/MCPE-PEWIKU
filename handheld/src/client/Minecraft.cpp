@@ -1186,6 +1186,7 @@ void Minecraft::init()
 	_supportsNonTouchscreen = !platform()->supportsTouchscreen();
 	options.init(this, externalStoragePath);
 #ifndef STANDALONE_SERVER
+	externalServers.load(externalStoragePath + "/external_servers.txt");
 	checkGlError("Init enter");
 
 	LOGI("IS TOUCHSCREEN? %d\n", options.useTouchScreen);
@@ -1409,9 +1410,6 @@ void Minecraft::_levelGenerated()
 	}
 
 	this->cameraTargetPlayer = player;
-
-	if (raknetInstance->isServer())
-		raknetInstance->announceServer(user->name);
 
 	if (netCallback) {
 		netCallback->levelGenerated(level);

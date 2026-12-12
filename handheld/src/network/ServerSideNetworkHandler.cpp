@@ -26,8 +26,8 @@ ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNet
 	raknetInstance(raknetInstance),
 	level(NULL)
 {
-	allowIncomingConnections(false);
 	rakPeer = raknetInstance->getPeer();
+	allowIncomingConnections(false);
 }
 
 ServerSideNetworkHandler::~ServerSideNetworkHandler()
@@ -159,6 +159,7 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 			//raknetInstance->send(packet);
 			player->reallyRemoveIfPlayer = true;
 			level->removeEntity(player);
+			announce();
 			//level->removePlayer(player);
 			
 			LOGI("&e@disc: %p", player);
@@ -273,6 +274,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 	}
 
 	level->addEntity(newPlayer);
+	announce();
 #ifndef STANDALONE_SERVER
 	minecraft->gui.addMessage(newPlayer->name + " joined the game");
 #else
@@ -661,12 +663,16 @@ void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SignUpd
 
 void ServerSideNetworkHandler::allowIncomingConnections( bool doAllow )
 {
-	if (doAllow) {
-		raknetInstance->announceServer(minecraft->options.username);
-	} else {
-		raknetInstance->announceServer("");
-	}
 	_allowIncoming = doAllow;
+	announce();
+}
+
+void ServerSideNetworkHandler::announce()
+{
+	const int localPlayers = minecraft->player ? 1 : 0;
+	raknetInstance->announceServer(_allowIncoming ? minecraft->user->name : "",
+		level ? (int)level->players.size() : localPlayers,
+		rakPeer->GetMaximumIncomingConnections() + localPlayers);
 }
 
 Player* ServerSideNetworkHandler::popPendingPlayer( const RakNet::RakNetGUID& source )

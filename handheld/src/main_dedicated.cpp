@@ -1,6 +1,7 @@
 #include <iostream>
 #include "NinecraftApp.h"
 #include "AppPlatform.h"
+#include "client/User.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -56,6 +57,8 @@ int main(int numArguments, char* pszArgs[]) {
 	((MAIN_CLASS*)g_app)->externalCacheStoragePath = aSettings.getCachePath();
 
 	g_app->init(appContext);
+	// The server lists show this name
+	((MAIN_CLASS*)g_app)->user->name = aSettings.getLevelName();
 	LevelSettings settings(static_cast<int>(getEpochTimeS()), GameType::Creative);
 	const double startTime = getTimeS();
 	((MAIN_CLASS*)g_app)->selectLevel(aSettings.getLevelDir(), aSettings.getLevelName(),  settings);

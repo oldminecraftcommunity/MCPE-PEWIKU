@@ -20,6 +20,10 @@ typedef struct PingedCompatibleServer
 	RakNet::SystemAddress address;
 	RakNet::TimeMS pingTime;
 	bool isSpecial;
+	int latency = 0; // ms
+	// -1 when the server does not tell them
+	int players = -1;
+	int maxPlayers = -1;
 } PingedCompatibleServer;
 typedef std::vector<PingedCompatibleServer> ServerList;
 
@@ -34,12 +38,13 @@ public:
 
 	virtual void pingForHosts(int port) {}
 	virtual void stopPingForHosts() {}
+	virtual void pingHost(const RakNet::SystemAddress& address) {}
 	virtual const ServerList& getServerList() { static ServerList l; return l; }
 	virtual void clearServerList() {}
     
 	virtual void disconnect() {}
     
-	virtual void announceServer(const std::string& localName) {}
+	virtual void announceServer(const std::string& localName, int players, int maxPlayers) {}
     
 	virtual RakNet::RakPeerInterface* getPeer() { return NULL; }
 	virtual bool isMyLocalGuid(const RakNet::RakNetGUID& guid) { return true; }
@@ -71,12 +76,13 @@ public:
 
 	void pingForHosts(int basePort);
 	void stopPingForHosts();
+	void pingHost(const RakNet::SystemAddress& address);
 	const ServerList& getServerList();
 	void clearServerList();
 
 	void disconnect();
 
-	void announceServer(const std::string& localName);
+	void announceServer(const std::string& localName, int players, int maxPlayers);
 
 	RakNet::RakPeerInterface* getPeer();
 	bool isMyLocalGuid(const RakNet::RakNetGUID& guid);
