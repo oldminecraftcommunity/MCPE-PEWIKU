@@ -1,6 +1,7 @@
 #include "ItemInHandRenderer.h"
 
 #include "gles.h"
+#include "LightGamma.h"
 #include "Tesselator.h"
 #include "entity/EntityRenderDispatcher.h"
 #include "entity/EntityRenderer.h"
@@ -243,7 +244,7 @@ void ItemInHandRenderer::render( float a )
 	glRotatef2(player->yRotO + (player->yRot - player->yRotO) * a, 0, 1, 0);
 	glPopMatrix2();
 
-	float br = mc->level->getBrightness(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
+	float br = LightGamma::apply(mc->level->getBrightness(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z)));
 
 	ItemInstance* item;// = selectedItem;
 	//if (player.fishing != NULL) {
@@ -450,7 +451,7 @@ void ItemInHandRenderer::renderWater( float a )
 {
 	Tesselator& t = Tesselator::instance;
 
-	float br = mc->player->getBrightness(a);
+	float br = LightGamma::apply(mc->player->getBrightness(a));
 	glColor4f2(br, br, br, 0.5f);
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

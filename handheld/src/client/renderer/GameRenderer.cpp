@@ -324,7 +324,7 @@ void GameRenderer::renderLevel(float a) {
 		mc->levelRenderer->cull(&frustum, a);
 		mc->levelRenderer->updateDirtyChunks(cameraEntity, false);
 
-		if (mc->options.fancyGraphics) {
+		if (mc->options.fancySkies) {
 			prepareAndRenderClouds(levelRenderer, a);
 		}
 
@@ -387,13 +387,10 @@ void GameRenderer::renderLevel(float a) {
 			if (mc->hitResult.isHit() && !cameraEntity->isUnderLiquid(Material::water)) {
 				TIMER_POP_PUSH("select");
 				Player* player = (Player*)cameraEntity;
-				// show block outline
-				if (mc->useMobileUI()) {
-					levelRenderer->renderHitSelect(player, mc->hitResult, 0, NULL,
-												   a); // player.inventory->getSelected(), a);
-				} else {
+				if (mc->options.outlineSelection)
 					levelRenderer->renderHitOutlineBold(player, mc->hitResult, 0, NULL, a);
-				}
+				else
+					levelRenderer->renderHitSelect(player, mc->hitResult, 0, NULL, a);
 				levelRenderer->renderHit(player, mc->hitResult, 0, NULL, a); // player->inventory.getSelected(), a);
 			}
 		}

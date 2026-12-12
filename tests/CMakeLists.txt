@@ -4,6 +4,7 @@ add_executable(pewiku_tests
     FontGlyphsTest.cpp
     MthTest.cpp
     LocalizationTest.cpp
+    OptionsTest.cpp
     StringUtilsTest.cpp
     NbtTest.cpp
     RandomTest.cpp

@@ -52,6 +52,9 @@ public:
 		static const Option PIXELS_PER_MILLIMETER;
 		static const Option FOV;
 		static const Option NAME;
+		static const Option GAMMA;
+		static const Option DPAD_SCALE;
+		static const Option OUTLINE_SELECTION;
 
 		/*
 		static Option* getItem(int id) {
@@ -93,20 +96,13 @@ public:
 	};
 
 private:
-	static const float SOUND_MIN_VALUE;
-	static const float SOUND_MAX_VALUE;
-	static const float MUSIC_MIN_VALUE;
-	static const float MUSIC_MAX_VALUE;
-	static const float SENSITIVITY_MIN_VALUE;
-	static const float SENSITIVITY_MAX_VALUE;
-	static const float PIXELS_PER_MILLIMETER_MIN_VALUE;
-	static const float PIXELS_PER_MILLIMETER_MAX_VALUE;
-	static const float FOV_MIN_VALUE;
-	static const float FOV_MAX_VALUE;
+	static constexpr float PIXELS_PER_MILLIMETER_MIN_VALUE = 3.0f;
+	static constexpr float PIXELS_PER_MILLIMETER_MAX_VALUE = 12.0f;
+	static constexpr int FOV_MIN_VALUE = 30;
+	static constexpr int FOV_MAX_VALUE = 110;
 	static const char* RENDER_DISTANCE_NAMES[];
 	static const char* DIFFICULTY_NAMES[];
 	static const char* GUI_SCALE[];
-	static const int DIFFICULY_LEVELS[];
 
 public:
 	static bool debugGl;
@@ -118,6 +114,7 @@ public:
 	bool invertYMouse;
 	int viewDistance;
 	bool bobView;
+	bool outlineSelection; // an outline around the block in reach instead of a highlight
 	bool isSplitControls;	
 	bool anaglyph3d;
 	bool limitFramerate;
@@ -157,7 +154,7 @@ public:
 	int difficulty;
 	bool hideGui;
 	bool thirdPersonView;
-	float brightness;
+	float brightness; // 0: as the light is, 1: dark places are the brightest
 	bool renderDebug;
 
 	bool isFlying;
@@ -166,11 +163,13 @@ public:
 	float cameraSpeed;
 	int guiScale;
 	std::string username;
+	std::string language;
 
 	bool serverVisible;
 	bool isJoyTouchArea;
 	bool useTouchScreen;
 	float pixelsPerMillimeter;
+	float dpadScale;
 
 	bool fancySkies;
 	bool animateTextures;
@@ -184,16 +183,9 @@ public:
 
 	static std::vector<int> DIFFICULTY_LEVELS;
 	static std::vector<int> RENDER_DISTANCE_LEVELS;
+	static std::vector<int> GUI_SCALE_LEVELS;
 
 	void init(Minecraft* minecraft, const std::string& workingDirectory);
-	Options(Minecraft* minecraft, const std::string& workingDirectory)
-		: minecraft(minecraft) {
-		// optionsFile = /*new*/ File(workingDirectory, "options.txt");
-		initDefaultValues();
-
-		load();
-	}
-
 	Options()
 		: minecraft(NULL) {
 	}
@@ -228,20 +220,19 @@ public:
 	std::string getMessage(const Option* item);
 
 	void update();
-	void load();
 	void save();
-	void addOptionToSaveOutput(StringVector& stringVector, std::string name, bool boolValue);
-	void addOptionToSaveOutput(StringVector& stringVector, std::string name, float floatValue);
-	void addOptionToSaveOutput(StringVector& stringVector, std::string name, int intValue);
-	void addOptionToSaveOutput(StringVector& stringVector, std::string name, const std::string& stringValue);
+
+	// The options.txt format: read() takes alternating keys and values, write() returns "key:value" lines
+	void read(const StringVector& keysAndValues);
+	StringVector write();
+
 	void notifyOptionUpdate(const Option* option, bool value);
 	void notifyOptionUpdate(const Option* option, float value);
 	void notifyOptionUpdate(const Option* option, int value);
 
 private:
-	static bool readFloat(const std::string& string, float& value);
-	static bool readInt(const std::string& string, int& value);
-	static bool readBool(const std::string& string, bool& value);
+	template<class Visitor>
+	void visitSaved(Visitor& visit);
 
 private:
 	OptionsFile optionsFile;

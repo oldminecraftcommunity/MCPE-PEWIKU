@@ -1,6 +1,7 @@
 #include "PaintingRenderer.h"
 #include "../../../world/entity/Painting.h"
 #include "../../../world/Direction.h"
+#include "../LightGamma.h"
 #include "../Tesselator.h"
 #include "../Textures.h"
 #include "../gles.h"
@@ -60,7 +61,7 @@ void PaintingRenderer::renderPainting( Painting* painting, int w, int h, int uo,
 			float fv1 = (vo + h - (ys + 1) * 16) / 256.0f;
 
 			Tesselator& t = Tesselator::instance;
-			float br = painting->getBrightness(a);
+			float br = LightGamma::apply(painting->getBrightness(a));
 			t.color(br, br, br);
 
 			t.begin();

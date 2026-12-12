@@ -1,5 +1,6 @@
 #include "TileEntityRenderDispatcher.h"
 #include "ChestRenderer.h"
+#include "../LightGamma.h"
 #include "../Textures.h"
 #include "../../gui/Font.h"
 #include "../../../SharedConstants.h"
@@ -60,7 +61,7 @@ void TileEntityRenderDispatcher::prepare( Level* level, Textures* textures, Font
 void TileEntityRenderDispatcher::render( TileEntity* e, float a )
 {
 	if (e->distanceToSqr(xPlayer, yPlayer, zPlayer) < 64 * 64) {
-		float br = level->getBrightness(e->x, e->y, e->z);
+		float br = LightGamma::apply(level->getBrightness(e->x, e->y, e->z));
 		glColor4f(br, br, br, 1);
 		render(e, e->x - xOff, e->y - yOff, e->z - zOff, a);
 	}

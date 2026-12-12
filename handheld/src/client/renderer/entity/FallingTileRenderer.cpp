@@ -1,8 +1,10 @@
 #include "FallingTileRenderer.h"
+#include "../LightGamma.h"
 #include "../TileRenderer.h"
 #include "../../../world/entity/item/FallingTile.h"
 #include "../../../world/level/tile/Tile.h"
 #include "../../../world/level/Level.h"
+#include "../../../world/level/Region.h"
 
 FallingTileRenderer::FallingTileRenderer() {
     this->shadowRadius = 0.5f;
@@ -25,8 +27,12 @@ void FallingTileRenderer::render( Entity* e, float x, float y, float z, float ro
     Level* level = tile->getLevel();
 
     if (tt != NULL) {
-        tileRenderer->renderBlock(tt, level, Mth::floor(tile->x), Mth::floor(tile->y), Mth::floor(tile->z));
-
+        const int xt = Mth::floor(tile->x), yt = Mth::floor(tile->y), zt = Mth::floor(tile->z);
+        Region region(level, xt - 1, yt - 1, zt - 1, xt + 1, yt + 1, zt + 1);
+        float brightnessRamp[16];
+        LightGamma::apply(level->dimension->brightnessRamp, brightnessRamp);
+        region.brightnessRamp = brightnessRamp;
+        tileRenderer->renderBlock(tt, &region, xt, yt, zt);
     }
     glPopMatrix();
 }

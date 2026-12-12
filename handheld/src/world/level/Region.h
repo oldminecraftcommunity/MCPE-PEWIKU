@@ -27,6 +27,9 @@ public:
 	int getData(int x, int y, int z);
 	const Material* getMaterial(int x, int y, int z);
 	Biome* getBiome(int x, int z);
+
+	// Brightness of light levels 0..15, the dimension's one by default
+	const float* brightnessRamp;
 private:
     int xc1, zc1;
     LevelChunk*** chunks;

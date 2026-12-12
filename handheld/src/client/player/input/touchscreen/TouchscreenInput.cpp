@@ -121,14 +121,10 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	*/
 
 	// Code for "D-pad with jump in center"
-	float Bw = w * 0.11f;//0.08f;
-	float Bh = Bw;//0.15f;
-    
-    // If too large (like playing on Tablet)
-    PixelCalc& pc = _minecraft->pixelCalc;
-    if (pc.pixelsToMillimeters(Bw) > 14) {
-        Bw = Bh = pc.millimetersToPixels(14);
-    }
+	// A button is 16 units wide, a unit is 3 to h / 96 pixels
+	const float unit = 3.0f + _options->dpadScale * (h / 96.0f - 3.0f);
+	const float Bw = 16.0f * unit;
+	const float Bh = Bw;
 	// temp data
 	float xx;
 	float yy;

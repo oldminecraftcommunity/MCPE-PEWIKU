@@ -60,6 +60,8 @@ public:
     void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1);
 	void cull(Culler* culler, float a);
     void skyColorChanged();
+	// Rebuilds all chunks, the nearest first
+	void lightChanged();
 
 	//void addParticle(ParticleType::Id name, float x, float y, float z, float xa, float ya, float za, int data);
 	void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);

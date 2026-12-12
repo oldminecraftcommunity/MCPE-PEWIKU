@@ -6,6 +6,7 @@
 #include "Particle.h"
 
 #include "../renderer/entity/EntityRenderDispatcher.h"
+#include "../renderer/LightGamma.h"
 #include "../renderer/Tesselator.h"
 #include "../../world/entity/Entity.h"
 #include "../../world/level/Level.h"
@@ -50,7 +51,7 @@ public:
         int yTile = Mth::floor(yy + heightOffset * 0.5f);
         int zTile = Mth::floor(zz);
 
-        float br = level->getBrightness(xTile, yTile, zTile);
+        float br = LightGamma::apply(level->getBrightness(xTile, yTile, zTile));
         glColor4f2(br, br, br, 1);
 
         xx -= xOff;

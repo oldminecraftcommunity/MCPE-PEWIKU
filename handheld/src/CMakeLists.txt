@@ -52,6 +52,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/SharedConstants.cpp"
     "${SRC_DIR}/client/OptionStrings.cpp"
     "${SRC_DIR}/client/OptionsFile.cpp"
+    "${SRC_DIR}/client/OptionsStorage.cpp"
     "${SRC_DIR}/client/player/RemotePlayer.cpp"
     "${SRC_DIR}/network/ExternalServerFile.cpp"
     "${SRC_DIR}/network/NetEventCallback.cpp"

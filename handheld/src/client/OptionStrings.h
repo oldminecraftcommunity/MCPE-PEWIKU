@@ -18,6 +18,10 @@ public:
     static const char* Graphics_FancySkies;
     static const char* Graphics_AnimateTextures;
     static const char* Graphics_HideGUI;
+    static const char* Graphics_Gamma;
+    static const char* Graphics_DpadScale;
+    static const char* Graphics_ViewBobbing;
+    static const char* Graphics_OutlineSelection;
     
     static const char* Controls_Sensitivity;
     static const char* Controls_InvertMouse;
@@ -27,6 +31,7 @@ public:
     static const char* Controls_FeedbackVibration;
 
 	static const char* Game_DifficultyLevel;
+	static const char* Game_Language;
     static const char* Game_ThirdPerson;
 
     static const char* Last_Game_Version_Major;

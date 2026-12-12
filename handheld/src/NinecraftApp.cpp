@@ -18,6 +18,7 @@
 //#include "world/level/storage/FolderMethods.h"
 #ifndef STANDALONE_SERVER
 #include "client/CaptureMode.h"
+#include "locale/I18n.h"
 #include "client/gui/screens/StartMenuScreen.h"
 #endif
 #include "client/player/LocalPlayer.h"
@@ -100,10 +101,14 @@ void NinecraftApp::init()
 #ifndef STANDALONE_SERVER
 	initGLStates();
 	Tesselator::instance.init();
-	I18n::loadLanguage(platform(), "en_US");
 #endif
 
 	Minecraft::init();
+#ifndef STANDALONE_SERVER
+	// Minecraft::init reads game_language from options.txt.
+	I18n::loadLanguage(platform(), options.language);
+	options.language = I18n::getCurrentLanguage().code;
+#endif
 
 #if !defined(DEMO_MODE) && !defined(APPLE_DEMO_PROMOTION) && !defined(NO_STORAGE)
 	storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);

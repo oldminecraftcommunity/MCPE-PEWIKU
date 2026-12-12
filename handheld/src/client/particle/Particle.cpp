@@ -1,4 +1,5 @@
 #include "Particle.h"
+#include "../renderer/LightGamma.h"
 
 float
 	Particle::xOff = 0,
@@ -83,7 +84,7 @@ void Particle::render( Tesselator& t, float a, float xa, float ya, float za, flo
 	float y = (float) (yo + (this->y - yo) * a - yOff);
 	float z = (float) (zo + (this->z - zo) * a - zOff);
 
-	float br = getBrightness(a);
+	float br = LightGamma::apply(getBrightness(a));
 	t.color(rCol * br, gCol * br, bCol * br);
 
 	t.vertexUV(x - xa * r - xa2 * r, y - ya * r, z - za * r - za2 * r, u1, v1);

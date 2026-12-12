@@ -6,6 +6,7 @@
 
 Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
     this->level = level;
+    brightnessRamp = level->dimension->brightnessRamp;
 
     xc1 = x1 >> 4;
     zc1 = z1 >> 4;
@@ -62,7 +63,7 @@ bool Region::isEmptyTile( int x, int y, int z )
 //}
 
 float Region::getBrightness(int x, int y, int z) {
-    return level->dimension->brightnessRamp[getRawBrightness(x, y, z)];
+    return brightnessRamp[getRawBrightness(x, y, z)];
 }
 
 int Region::getRawBrightness(int x, int y, int z) {

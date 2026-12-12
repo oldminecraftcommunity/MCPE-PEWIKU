@@ -62,6 +62,7 @@
 #ifndef STANDALONE_SERVER
 #include "gui/screens/PrerenderTilesScreen.h"
 #include "renderer/Textures.h"
+#include "renderer/LightGamma.h"
 #include "gui/screens/DeathScreen.h"
 #endif
 
@@ -189,8 +190,7 @@ Minecraft::Minecraft()
 	_powerVr(false),
 	commandPort(4711),
 	reserved_d1(0),reserved_d2(0),
-	reserved_f1(0),reserved_f2(0),
-	_forceTouchscreen(false)
+	reserved_f1(0),reserved_f2(0)
 {
 //#ifdef ANDROID
 
@@ -870,14 +870,7 @@ void Minecraft::tickInput() {
 					}
 				}
 				if (key == Keyboard::KEY_F10) {
-					_forceTouchscreen = !_forceTouchscreen;
-					if (_forceTouchscreen) {
-						releaseMouse();
-					} else {
-						mouseGrabbed = false;
-						grabMouse();
-					}
-					reloadOptions();
+					options.toggle(&Options::Option::USE_TOUCHSCREEN, 1);
 				}
 			#endif
 
@@ -1173,10 +1166,7 @@ bool Minecraft::useMobileUI() {
 	return true;
 }
 bool Minecraft::useTouchscreen() {
-#if defined(DEBUG)
-	if (_forceTouchscreen) return true;
-#endif
-	return !_supportsNonTouchscreen;
+	return !_supportsNonTouchscreen || options.useTouchScreen;
 }
 bool Minecraft::supportNonTouchScreen() {
 	return _supportsNonTouchscreen;
@@ -1240,6 +1230,9 @@ void Minecraft::setSize(int w, int h) {
 	else
 		Gui::GuiScale = 1.0f;
 
+	if (options.guiScale > 0 && options.guiScale < Gui::GuiScale)
+		Gui::GuiScale = (float)options.guiScale;
+
 	Gui::InvGuiScale = 1.0f / Gui::GuiScale;
 	int screenWidth  = (int)(width  * Gui::InvGuiScale);
 	int screenHeight = (int)(height * Gui::InvGuiScale);
@@ -1269,13 +1262,15 @@ void Minecraft::setSize(int w, int h) {
 }
 
 void Minecraft::reloadOptions() {
+	const bool wasTouchscreen = useTouchscreen();
 	options.update();
-	options.save();
-	bool wasTouchscreen = options.useTouchScreen;
 	options.useTouchScreen = useTouchscreen();
 	options.save();
+#ifndef STANDALONE_SERVER
+	LightGamma::set(options.brightness);
+#endif
 
-	if ((wasTouchscreen != options.useTouchScreen) || (inputHolder == 0))
+	if (wasTouchscreen != useTouchscreen() || inputHolder == 0)
 		_reloadInput();
 
 	user->name = options.username;
@@ -1582,7 +1577,21 @@ ICreator* Minecraft::getCreator()
 }
 
 void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
-	if(netCallback != NULL && option == &Options::Option::SERVER_VISIBLE) {
+#ifndef STANDALONE_SERVER
+	if (option == &Options::Option::USE_TOUCHSCREEN) {
+		// Only the mouse of the keyboard controls is locked to the window
+		const bool inGame = mouseGrabbed;
+		releaseMouse();
+		_reloadInput();
+		if (inGame) grabMouse();
+		setSize(width, height);
+	} else if (option == &Options::Option::LEFT_HANDED || option == &Options::Option::USE_TOUCH_JOYPAD) {
+		setSize(width, height);
+	} else if (option == &Options::Option::GRAPHICS && level) {
+		levelRenderer->allChanged();
+	}
+#endif
+	if(netCallback != NULL && !isOnlineClient() && option == &Options::Option::SERVER_VISIBLE) {
 		ServerSideNetworkHandler* ss = (ServerSideNetworkHandler*) netCallback;
 		ss->allowIncomingConnections(value);
 	}
@@ -1590,13 +1599,18 @@ void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
 
 void Minecraft::optionUpdated( const Options::Option* option, float value ) {
 #ifndef STANDALONE_SERVER
-	if(option == &Options::Option::PIXELS_PER_MILLIMETER) {
-		pixelCalcUi.setPixelsPerMillimeter(value * Gui::InvGuiScale);
-		pixelCalc.setPixelsPerMillimeter(value);
+	if (option == &Options::Option::PIXELS_PER_MILLIMETER || option == &Options::Option::DPAD_SCALE) {
+		setSize(width, height);
+	} else if (option == &Options::Option::GAMMA) {
+		LightGamma::set(value);
+		if (level) levelRenderer->lightChanged();
 	}
 #endif
 }
 
 void Minecraft::optionUpdated( const Options::Option* option, int value ) {
-
+#ifndef STANDALONE_SERVER
+	if (option == &Options::Option::GUI_SCALE)
+		setSize(width, height);
+#endif
 }

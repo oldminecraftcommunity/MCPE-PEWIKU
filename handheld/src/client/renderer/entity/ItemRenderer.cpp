@@ -1,5 +1,6 @@
 #include "ItemRenderer.h"
 #include "EntityRenderDispatcher.h"
+#include "../LightGamma.h"
 #include "../Tesselator.h"
 #include "../TileRenderer.h"
 #include "../Textures.h"
@@ -49,7 +50,7 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 	if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
 		glRotatef2(spin, 0, 1, 0);
 
-		float br = itemEntity->getBrightness(a);
+		float br = LightGamma::apply(itemEntity->getBrightness(a));
 		if (item->id == Tile::sand->id || item->id == Tile::sandStone->id) br *= 0.8f;
 		glColor4f2(br, br, br, 1.0f);
 

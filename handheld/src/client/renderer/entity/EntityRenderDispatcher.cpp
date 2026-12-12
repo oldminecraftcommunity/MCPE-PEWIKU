@@ -1,5 +1,6 @@
 #include "EntityRenderDispatcher.h"
 
+#include "../LightGamma.h"
 #include "../../Options.h"
 #include "../../../world/entity/player/Player.h"
 #include "../../../world/item/Item.h"
@@ -122,7 +123,7 @@ void EntityRenderDispatcher::render( Entity* entity, float a )
 	float z = entity->zOld + (entity->z - entity->zOld) * a;
 	float r = entity->yRotO + (entity->yRot - entity->yRotO) * a;
 
-	float br = entity->getBrightness(a);
+	float br = LightGamma::apply(entity->getBrightness(a));
 	glColor4f2(br, br, br, 1);
 
 	render(entity, x - xOff, y - yOff, z - zOff, r, a);

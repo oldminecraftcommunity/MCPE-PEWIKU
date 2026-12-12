@@ -500,15 +500,6 @@ void LevelRenderer::render(const AABB& b) const
 {
 	Tesselator& t = Tesselator::instance;
 
-	glColor4f2(1, 1, 1, 1);
-
-	textures->loadAndBindTexture("terrain.png");
-
-	//t.begin();
-	t.color(255, 255, 255, 255);
-
-	t.offset(((Mob*)mc->player)->getPos(0).negated());
-
 	t.begin(GL_LINE_STRIP);
 	t.vertex(b.x0, b.y0, b.z0);
 	t.vertex(b.x1, b.y0, b.z0);
@@ -534,8 +525,6 @@ void LevelRenderer::render(const AABB& b) const
 	t.vertex(b.x1, b.y1, b.z1);
 	t.vertex(b.x0, b.y0, b.z1);
 	t.vertex(b.x0, b.y1, b.z1);
-
-	t.offset(0, 0, 0);
 	t.draw();
 }
 
@@ -916,6 +905,16 @@ void LevelRenderer::skyColorChanged()
 				dirtyChunks.push_back(chunks[i]);
 				chunks[i]->setDirty();
 			}
+		}
+	}
+}
+
+void LevelRenderer::lightChanged()
+{
+	for (int i = 0; i < chunksLength; i++) {
+		if (!chunks[i]->isDirty()) {
+			dirtyChunks.push_back(chunks[i]);
+			chunks[i]->setDirty();
 		}
 	}
 }
