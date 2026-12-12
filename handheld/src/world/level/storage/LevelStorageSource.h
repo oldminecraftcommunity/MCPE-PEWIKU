@@ -35,7 +35,9 @@ public:
     virtual std::string getName() = 0;
 	virtual void getLevelList(LevelSummaryList& dest) {};
 
-    virtual LevelData* getDataTagFor(const std::string& levelId) = 0;
+	// False when there is no such level
+	virtual bool getLevelData(const std::string& levelId, LevelData& dest) { return false; }
+	virtual void setLevelData(const std::string& levelId, LevelData& data) {}
 	virtual LevelStorage* selectLevel(const std::string& levelId, bool createPlayerDir) = 0;
     /**
      * Tests if a levelId can be used to store a level. For example, a levelId
@@ -48,6 +50,7 @@ public:
      * @return
      */
     virtual bool isNewLevelIdAcceptable(const std::string& levelId) = 0;
+	std::string createUniqueLevelId(const std::string& levelName);
 
 	virtual void clearAll() = 0;
     virtual void deleteLevel(const std::string& levelId) = 0;

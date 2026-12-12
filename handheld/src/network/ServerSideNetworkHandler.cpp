@@ -253,7 +253,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 	RakNet::BitStream bitStream;
 
 	// send level info
-	SetTimePacket(level->getTime()).write(&bitStream);
+	SetTimePacket(*level->getLevelData(), level->getTime()).write(&bitStream);
 	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 
 	// send all pre-existing players to the new player

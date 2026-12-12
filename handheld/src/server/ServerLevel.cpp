@@ -60,7 +60,7 @@ void ServerLevel::tick(){
 	if(allPlayersSleeping()) {
 		long newTime = levelData.getTime() + TICKS_PER_DAY;
 		levelData.setTime(newTime - (newTime % TICKS_PER_DAY));
-		SetTimePacket packet(levelData.getTime());
+		SetTimePacket packet(levelData, levelData.getTime());
 		raknetInstance->send(packet);
 		awakenAllPlayers();
 	}

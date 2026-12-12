@@ -19,7 +19,8 @@ public:
 	void getLevelList(LevelSummaryList& dest);
 
     LevelStorage* selectLevel(const std::string& levelId, bool createPlayerDir);
-    LevelData* getDataTagFor(const std::string& levelId);
+    bool getLevelData(const std::string& levelId, LevelData& dest) override;
+    void setLevelData(const std::string& levelId, LevelData& data) override;
 
     bool isNewLevelIdAcceptable(const std::string& levelId);
 

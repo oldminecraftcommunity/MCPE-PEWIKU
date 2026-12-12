@@ -75,6 +75,10 @@ protected:
 
 	void release(int slot);
 	void fixBackwardCompabilityItem( ItemInstance& item );
+private:
+	// A creative container has its own items and keeps the loaded ones for the next save
+	ListTag* survivalItems;
+	void clearSurvivalItems();
 public:
 	//
 	// Linked slots

@@ -17,7 +17,8 @@ FillingContainer::FillingContainer(
 	numTotalSlots(numTotalSlots),
 	numLinkedSlots(numLinkedSlots),
 	linkedSlots(NULL),
-	_isCreative(isCreative)
+	_isCreative(isCreative),
+	survivalItems(NULL)
 {
 	if (numLinkedSlots > 0)
 		linkedSlots = new LinkedSlot[numLinkedSlots];
@@ -28,9 +29,18 @@ FillingContainer::FillingContainer(
 FillingContainer::~FillingContainer()
 {
 	clearInventory();
+	clearSurvivalItems();
 
 	if (numLinkedSlots > 0)
 		delete[] linkedSlots;
+}
+
+void FillingContainer::clearSurvivalItems()
+{
+	if (!survivalItems) return;
+	survivalItems->deleteChildren();
+	delete survivalItems;
+	survivalItems = NULL;
 }
 
 void FillingContainer::clearInventory()
@@ -213,6 +223,9 @@ ListTag* FillingContainer::save( ListTag* listTag )
 				listTag->add(tag);
 			}
 		}
+	} else if (survivalItems) {
+		for (int i = 0; i < survivalItems->size(); ++i)
+			listTag->add(survivalItems->get(i)->copy());
 	}
 	return listTag;
 }
@@ -220,8 +233,11 @@ ListTag* FillingContainer::save( ListTag* listTag )
 void FillingContainer::load( ListTag* inventoryList )
 {
 	//LOGI("Load.inv-creative? %d. Size %d\n", _isCreative, items.size());
-	if (_isCreative)
+	if (_isCreative) {
+		clearSurvivalItems();
+		survivalItems = (ListTag*)inventoryList->copy();
 		return;
+	}
 
 	clearInventory();
 

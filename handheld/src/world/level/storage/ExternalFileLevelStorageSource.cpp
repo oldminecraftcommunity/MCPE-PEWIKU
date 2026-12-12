@@ -6,12 +6,9 @@
 #include "FolderMethods.h"
 #include "../../../platform/file.h"
 #include "../../../util/StringUtils.h"
+#include <cctype>
 #include <cstdio>
 #include <sys/types.h>
-
-static const char ILLEGAL_FILE_CHARACTERS[] = {
-	'/', '\n', '\r', '\t', '\0', '\f', '`', '?', '*', '\\', '<', '>', '|', '\"', ':'
-};
 
 ExternalFileLevelStorageSource::ExternalFileLevelStorageSource(const std::string& externalPath, const std::string& temporaryFilesPath)
 :	_hasTempDirectory(temporaryFilesPath != externalPath)
@@ -55,7 +52,11 @@ void ExternalFileLevelStorageSource::addLevelSummaryIfExists(LevelSummaryList& d
 		summary.id = dirName;
 		summary.name = levelData.levelName;
 		summary.lastPlayed = levelData.getLastPlayed();
-		summary.sizeOnDisk = (unsigned int)levelData.getSizeOnDisk();
+		summary.sizeOnDisk = 0;
+		for (const char* file : {"level.dat", "level.dat_old", "player.dat", "chunks.dat", "entities.dat"}) {
+			const int size = getFileSize((directory + "/" + file).c_str());
+			if (size > 0) summary.sizeOnDisk += size;
+		}
 		summary.gameType = levelData.getGameType();
 
 		dest.push_back(summary);
@@ -116,18 +117,6 @@ void ExternalFileLevelStorageSource::deleteLevel( const std::string& levelId )
 	}
 }
 
-static std::string getUniqueLevelName(const LevelSummaryList& levels, const std::string& level )
-{
-	std::set<std::string> Set;
-	for (unsigned int i = 0; i < levels.size(); ++i)
-		Set.insert(levels[i].id);
-
-	std::string s = level;
-	while ( Set.find(s) != Set.end() )
-		s += "-";
-	return s;
-}
-
 void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_, const std::string& newLevelName_ )
 {
 #define _renFULLPATH(s) ((basePath + "/" + s).c_str())
@@ -138,14 +127,7 @@ void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_
 		return;
 	}
 
-	std::string levelName = Util::stringTrim(newLevelName_);
-	std::string levelId = levelName;
-	for (int i = 0; i < sizeof(ILLEGAL_FILE_CHARACTERS) / sizeof(char); ++i)
-		levelId = Util::stringReplace(levelId, std::string(1, ILLEGAL_FILE_CHARACTERS[i]), "");
-
-	LevelSummaryList levels;
-	getLevelList(levels);
-	levelId = getUniqueLevelName(levels, levelId);
+	std::string levelId = createUniqueLevelId(newLevelName_);
 
 	bool couldRename = rename(_renFULLPATH(oldLevelId_), _renFULLPATH(levelId)) == 0;
 	if (!couldRename) // != 0: fail
@@ -163,14 +145,25 @@ std::string ExternalFileLevelStorageSource::getName()
 	return "External File Level Storage";
 }
 
-LevelData* ExternalFileLevelStorageSource::getDataTagFor( const std::string& levelId )
+bool ExternalFileLevelStorageSource::getLevelData( const std::string& levelId, LevelData& dest )
 {
-	return NULL;
+	return ExternalFileLevelStorage::readLevelData(getFullPath(levelId), dest);
+}
+
+void ExternalFileLevelStorageSource::setLevelData( const std::string& levelId, LevelData& data )
+{
+	ExternalFileLevelStorage::saveLevelData(getFullPath(levelId), data, NULL);
 }
 
 bool ExternalFileLevelStorageSource::isNewLevelIdAcceptable( const std::string& levelId )
 {
-	return true;
+	// Windows reserves these names for devices
+	const std::string name = Util::toLower(levelId);
+	for (const char* device : {"con", "prn", "aux", "nul"})
+		if (name == device) return false;
+	if (name.length() == 4 && isdigit((unsigned char)name[3]) && (name.compare(0, 3, "com") == 0 || name.compare(0, 3, "lpt") == 0))
+		return false;
+	return !exists(getFullPath(levelId).c_str());
 }
 
 std::string ExternalFileLevelStorageSource::getFullPath(const std::string& levelId) {

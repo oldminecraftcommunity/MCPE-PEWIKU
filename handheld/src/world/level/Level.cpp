@@ -203,13 +203,13 @@ void Level::tick() {
 		if(curTime % TICKS_PER_DAY  != MIDDLE_OF_NIGHT_TIME) {
 			if(curTime % TICKS_PER_DAY < MIDDLE_OF_NIGHT_TIME && (curTime + 20) % TICKS_PER_DAY > MIDDLE_OF_NIGHT_TIME) {
 				curTime = MIDDLE_OF_NIGHT_TIME;
-				SetTimePacket packet(curTime);
+				SetTimePacket packet(levelData, curTime);
 				raknetInstance->send(packet);
 			}
 			else {
 				curTime += 20;
 				if(curTime % 20  == 0) {
-					SetTimePacket packet(curTime);
+					SetTimePacket packet(levelData, curTime);
 					raknetInstance->send(packet);
 				}
 			}
@@ -223,7 +223,7 @@ void Level::tick() {
 		//}
 		levelData.setTime(time);
 		if ((time & 255) == 0) {
-			SetTimePacket packet(time);
+			SetTimePacket packet(levelData, time);
 			raknetInstance->send(packet);
 		}
 	}
@@ -1230,6 +1230,8 @@ Vec3 Level::getCloudColor( float a ) {
 }
 
 float Level::getTimeOfDay(float a) {
+	if (levelData.getStopTime() >= 0)
+		return dimension->getTimeOfDay(levelData.getStopTime(), 0);
 	return dimension->getTimeOfDay(levelData.getTime(), a);
 	//int time = 20 * levelData.getTime();
 	//float out = dimension->getTimeOfDay(time, a);

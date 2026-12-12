@@ -28,10 +28,6 @@ public:
     void clearAll() {
     }
 
-    LevelData* getDataTagFor(const std::string& levelId) {
-        return NULL;
-    }
-
     bool isNewLevelIdAcceptable(const std::string& levelId) {
         return true;
     }

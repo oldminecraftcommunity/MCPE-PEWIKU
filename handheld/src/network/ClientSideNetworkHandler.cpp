@@ -179,6 +179,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimeP
 
 	LOGI("SetTimePacket\n");
 	level->setTime(packet->time);
+	level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : (int)packet->time);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntityPacket* packet)

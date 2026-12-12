@@ -107,6 +107,7 @@ ExternalFileLevelStorage::~ExternalFileLevelStorage()
 }
 
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {
+	levelData.setLastPlayed(getEpochTimeS());
 	ExternalFileLevelStorage::saveLevelData(levelPath, levelData, players);
 }
 

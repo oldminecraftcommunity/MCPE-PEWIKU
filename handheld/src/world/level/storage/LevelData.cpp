@@ -56,7 +56,9 @@ LevelData::LevelData( const LevelData& rhs )
 	ySpawn(rhs.ySpawn),
 	zSpawn(rhs.zSpawn),
 	lastPlayed(rhs.lastPlayed),
+	sizeOnDisk(rhs.sizeOnDisk),
 	time(rhs.time),
+	stopTime(rhs.stopTime),
 	dimension(rhs.dimension),
 	storageVersion(rhs.storageVersion),
 	playerDataVersion(rhs.playerDataVersion),
@@ -81,7 +83,9 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 		ySpawn		= rhs.ySpawn;
 		zSpawn		= rhs.zSpawn;
 		lastPlayed	= rhs.lastPlayed;
+		sizeOnDisk	= rhs.sizeOnDisk;
 		time		= rhs.time;
+		stopTime	= rhs.stopTime;
 		dimension	= rhs.dimension;
 		spawnMobs	= rhs.spawnMobs;
 		playerData  = rhs.playerData;
@@ -167,8 +171,9 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putInt("SpawnY", ySpawn);
 	tag->putInt("SpawnZ", zSpawn);
 	tag->putLong("Time", time);
+	tag->putInt("DayCycleStopTime", stopTime);
 	tag->putLong("SizeOnDisk", sizeOnDisk);
-	tag->putLong("LastPlayed", getEpochTimeS());
+	tag->putLong("LastPlayed", lastPlayed);
 	tag->putString("LevelName", levelName);
 	tag->putInt("StorageVersion", storageVersion);
 	tag->putInt("Platform", 2);
@@ -187,6 +192,7 @@ void LevelData::getTagData( const CompoundTag* tag )
 	ySpawn = tag->getInt("SpawnY");
 	zSpawn = tag->getInt("SpawnZ");
 	time = (long)tag->getLong("Time");
+	stopTime = tag->contains("DayCycleStopTime") ? tag->getInt("DayCycleStopTime") : -1;
 	lastPlayed = tag->getLong("LastPlayed");
 	sizeOnDisk = (int)tag->getLong("SizeOnDisk");
 	levelName = tag->getString("LevelName");
@@ -335,6 +341,11 @@ int64_t LevelData::getLastPlayed() const
 	return lastPlayed;
 }
 
+void LevelData::setLastPlayed( int64_t time )
+{
+	lastPlayed = time;
+}
+
 int LevelData::getStorageVersion() const
 {
 	return storageVersion;
@@ -363,4 +374,14 @@ bool LevelData::getSpawnMobs() const
 void LevelData::setSpawnMobs( bool doSpawn )
 {
 	spawnMobs = doSpawn;
+}
+
+int LevelData::getStopTime() const
+{
+	return stopTime;
+}
+
+void LevelData::setStopTime( int time )
+{
+	stopTime = time;
 }

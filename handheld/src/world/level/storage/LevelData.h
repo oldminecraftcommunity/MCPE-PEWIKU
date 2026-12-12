@@ -64,6 +64,7 @@ public:
     void		setGeneratorVersion(int version);
 
     int64_t		getLastPlayed() const;
+    void		setLastPlayed(int64_t time);
 
 	int			getStorageVersion() const;
 	void		setStorageVersion(int version);
@@ -71,6 +72,9 @@ public:
 	void		setGameType(int type);
 	bool		getSpawnMobs() const;
 	void		setSpawnMobs(bool doSpawn);
+	// The time of the day at which the sky stands still, -1 when it moves
+	int			getStopTime() const;
+	void		setStopTime(int time);
 
 public:
 	PlayerData playerData;
@@ -83,11 +87,12 @@ private:
 	int zSpawn;
 	long time;
 	int64_t lastPlayed;
-	long sizeOnDisk;
+	long sizeOnDisk = 0;
 	CompoundTag* loadedPlayerTag;
 	int dimension;
 	int gameType;
-	int storageVersion;
+	int storageVersion = 0;
+	int stopTime = -1;
 	bool spawnMobs;
 	//@note: This version is never written or loaded to disk. The only purpose
 	//       is to use it in the level generator on server and clients.
