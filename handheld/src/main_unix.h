@@ -24,8 +24,7 @@
 #include <vector>
 
 static bool g_running_unix = true;
-bool g_mouseGrabbed = false;
-bool g_windowActive = true;
+static bool g_mouseGrabbed = false;
 
 SDL_Window* g_win = nullptr;
 SDL_GLContext g_glContext = nullptr;
@@ -33,18 +32,34 @@ int g_winWidth = 848;
 int g_winHeight = 480;
 
 static int g_savedMouseX = 0, g_savedMouseY = 0;
-static bool g_isWarping = false;
 static WindowState g_windowState;
 
-// The window manager decides where the window stands, so only its size and mode are remembered
 static void updateWindowState() {
 	const Uint32 flags = SDL_GetWindowFlags(g_win);
 	g_windowState.fullscreen = (flags & SDL_WINDOW_FULLSCREEN) != 0;
 	if (g_windowState.fullscreen)
 		return;
 	g_windowState.maximized = (flags & SDL_WINDOW_MAXIMIZED) != 0;
-	if (!g_windowState.maximized)
-		SDL_GetWindowSize(g_win, &g_windowState.width, &g_windowState.height);
+	if (g_windowState.maximized)
+		return;
+	SDL_GetWindowSize(g_win, &g_windowState.width, &g_windowState.height);
+	// SDL reports the place without the frame, but a new window is placed by the corner of its frame
+	int frameTop = 0, frameLeft = 0;
+	SDL_GetWindowBordersSize(g_win, &frameTop, &frameLeft, nullptr, nullptr);
+	SDL_GetWindowPosition(g_win, &g_windowState.x, &g_windowState.y);
+	g_windowState.x -= frameLeft;
+	g_windowState.y -= frameTop;
+}
+
+// False when the monitor of the window is gone
+static bool isOnScreen(const WindowState& state) {
+	const SDL_Rect window = { state.x, state.y, state.width, state.height };
+	for (int i = 0; i < SDL_GetNumVideoDisplays(); ++i) {
+		SDL_Rect display;
+		if (SDL_GetDisplayBounds(i, &display) == 0 && SDL_HasIntersection(&window, &display))
+			return true;
+	}
+	return false;
 }
 
 static std::string getStoragePath() {
@@ -61,38 +76,35 @@ static std::string getStoragePath() {
 #endif
 }
 
+// A grabbed mouse stays in the middle of the window for the game
+static void feedGrabbedMouse(int dx, int dy) {
+	const short x = (short)(g_winWidth / 2);
+	const short y = (short)(g_winHeight / 2);
+	Mouse::feed(0, 0, x, y, (short)dx, (short)dy);
+	Multitouch::feed(0, 0, x, y, 0);
+}
+
 void platform_setMouseGrabbed(bool grab) {
 	if (!g_win)
 		return;
 	if (grab == g_mouseGrabbed)
 		return;
+	g_mouseGrabbed = grab;
 
+	// In relative mode SDL hides the cursor, keeps it in the focused window and reports raw movement
 	if (grab) {
 		SDL_GetMouseState(&g_savedMouseX, &g_savedMouseY);
-		// Sync internal coordinates to avoid jump at start
-		Mouse::feed(0, 0, (short)g_savedMouseX, (short)g_savedMouseY, 0, 0);
-		Multitouch::feed(0, 0, (short)g_savedMouseX, (short)g_savedMouseY, 0);
-
-		SDL_SetWindowGrab(g_win, SDL_TRUE);
-		SDL_ShowCursor(SDL_FALSE);
-		// Initial warp to center
-		SDL_WarpMouseInWindow(g_win, g_winWidth / 2, g_winHeight / 2);
-		g_isWarping = true;
+		SDL_SetRelativeMouseMode(SDL_TRUE);
+		feedGrabbedMouse(0, 0);
 	} else {
-		SDL_ShowCursor(SDL_TRUE);
-		SDL_SetWindowGrab(g_win, SDL_FALSE);
-		// Only warp if we have focus and are not leaving, to restore the
-		// pre-grab position.
-		if (g_windowActive && (SDL_GetWindowFlags(g_win) & SDL_WINDOW_INPUT_FOCUS)) {
-			// Immediate sync to prevent 1-frame lag in GUI logic
+		SDL_SetRelativeMouseMode(SDL_FALSE);
+		// In another window the cursor is not ours to move
+		if (SDL_GetWindowFlags(g_win) & SDL_WINDOW_INPUT_FOCUS) {
 			Mouse::feed(0, 0, (short)g_savedMouseX, (short)g_savedMouseY, 0, 0);
 			Multitouch::feed(0, 0, (short)g_savedMouseX, (short)g_savedMouseY, 0);
-
 			SDL_WarpMouseInWindow(g_win, g_savedMouseX, g_savedMouseY);
-			g_isWarping = true;
 		}
 	}
-	g_mouseGrabbed = grab;
 }
 
 static unsigned char transformKey(SDL_Scancode scancode, SDL_Keycode sym) {
@@ -151,10 +163,6 @@ static void handleSDLEvent(SDL_Event& ev, App* app) {
 			glViewport(0, 0, g_winWidth, g_winHeight);
 			if (app)
 				app->setSize(g_winWidth, g_winHeight);
-		} else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED || ev.window.event == SDL_WINDOWEVENT_ENTER) {
-			g_windowActive = true;
-		} else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST || ev.window.event == SDL_WINDOWEVENT_LEAVE) {
-			g_windowActive = false;
 		}
 		break;
 
@@ -209,32 +217,8 @@ static void handleSDLEvent(SDL_Event& ev, App* app) {
 	}
 
 	case SDL_MOUSEMOTION: {
-		if (g_isWarping) {
-			g_isWarping = false;
-			break;
-		}
 		if (g_mouseGrabbed) {
-			int xrel = ev.motion.x - (g_winWidth / 2);
-			int yrel = ev.motion.y - (g_winHeight / 2);
-
-			if (xrel != 0 || yrel != 0) {
-				int nextX = Mouse::getX() + xrel;
-				int nextY = Mouse::getY() + yrel;
-				if (nextX < 0)
-					nextX = 0;
-				if (nextX > g_winWidth)
-					nextX = g_winWidth;
-				if (nextY < 0)
-					nextY = 0;
-				if (nextY > g_winHeight)
-					nextY = g_winHeight;
-
-				Mouse::feed(0, 0, (short)nextX, (short)nextY, (short)xrel, (short)yrel);
-				Multitouch::feed(0, 0, (short)nextX, (short)nextY, 0);
-
-				SDL_WarpMouseInWindow(g_win, g_winWidth / 2, g_winHeight / 2);
-				g_isWarping = true;
-			}
+			feedGrabbedMouse(ev.motion.xrel, ev.motion.yrel);
 		} else {
 			Mouse::feed(0, 0, (short)ev.motion.x, (short)ev.motion.y, 0, 0);
 			Multitouch::feed(0, 0, (short)ev.motion.x, (short)ev.motion.y, 0);
@@ -277,9 +261,15 @@ int main(int argc, char** argv) {
 
 	const std::string storagePath = getStoragePath();
 	g_windowState.load(storagePath);
+	int windowX = SDL_WINDOWPOS_CENTERED;
+	int windowY = SDL_WINDOWPOS_CENTERED;
 	if (g_windowState.hasPlace()) {
 		g_winWidth = g_windowState.width;
 		g_winHeight = g_windowState.height;
+		if (isOnScreen(g_windowState)) {
+			windowX = g_windowState.x;
+			windowY = g_windowState.y;
+		}
 	}
 	Uint32 windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_SHOWN;
 	if (g_windowState.fullscreen)
@@ -287,9 +277,7 @@ int main(int argc, char** argv) {
 	if (g_windowState.maximized)
 		windowFlags |= SDL_WINDOW_MAXIMIZED;
 
-	g_win = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-							 g_winWidth, g_winHeight,
-							 windowFlags);
+	g_win = SDL_CreateWindow(title, windowX, windowY, g_winWidth, g_winHeight, windowFlags);
 
 	if (!g_win) {
 		fprintf(stderr, "Failed to create SDL window: %s\n", SDL_GetError());
