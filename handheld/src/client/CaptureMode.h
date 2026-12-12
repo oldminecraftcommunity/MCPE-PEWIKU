@@ -18,7 +18,7 @@ class Options;
 //   ui NAME [ACTION]...         do the actions in the main menu and save NAME.png
 //   uiworld NAME [ACTION]...    the same in the world "_capture", starting without a screen
 // Actions, 150 ms each; coordinates are window pixels:
-//   click X Y   rclick X Y   move X Y   drag X1 Y1 X2 Y2   scroll N   key CODE   type TEXT
+//   click X Y   rclick X Y   down X Y   up X Y   move X Y   drag X1 Y1 X2 Y2   scroll N   key CODE   type TEXT
 //   wait MS     shot NAME   (saves one more picture)
 // They change options and worlds as a player would, so run them in a copy of the game.
 //   seed 12345                  world seed; the creative world "_capture" is made anew each run

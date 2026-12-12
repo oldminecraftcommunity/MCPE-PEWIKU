@@ -40,6 +40,7 @@ public:
 
 	bool active;
 	bool visible;
+	bool held = false; // a press that started here has not ended yet
 	int x;
 	int y;
 	int width;

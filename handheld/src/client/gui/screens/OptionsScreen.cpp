@@ -158,6 +158,8 @@ void OptionsScreen::keyPressed(int key) {
 	const int count = (int)categories.size();
 	if (key == Keyboard::KEY_ESCAPE)
 		handleBackEvent(false);
+	else if (currentPane().hasPress())
+		return; // a control in use keeps its category
 	else if (key == minecraft->options.keyMenuNext.key)
 		selectCategory((selectedIndex + 1) % count);
 	else if (key == minecraft->options.keyMenuPrevious.key)

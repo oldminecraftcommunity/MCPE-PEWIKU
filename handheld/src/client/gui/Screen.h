@@ -86,6 +86,7 @@ protected:
 	Font* font;
 private:
 	Button* releasePressedButton(int x, int y);
+	TextBox* releaseTextBox();
 	TextBox* textBoxAt(int x, int y);
 	Button* clickedButton;
 	TextBox* clickedTextBox;

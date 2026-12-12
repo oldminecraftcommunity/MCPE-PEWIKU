@@ -1,0 +1,44 @@
+#pragma once
+
+#include "../../renderer/gles.h"
+#include "../../renderer/states/EnableState.h"
+
+// How buttons, toggles, sliders and text boxes answer to the pointer
+enum class ControlState { Normal, Hovered, Pressed, Disabled };
+
+inline ControlState getControlState(bool active, bool down, bool hovered) {
+	if (!active) return ControlState::Disabled;
+	return down ? ControlState::Pressed : hovered ? ControlState::Hovered : ControlState::Normal;
+}
+
+// The ARGB colour of a flat part of a control: lighter under the pointer, darker while pressed
+inline int tintColor(int color, ControlState state) {
+	const int percent = state == ControlState::Hovered ? 130 : state == ControlState::Pressed ? 80 : 100;
+	auto tint = [&](int shift) {
+		const int value = ((color >> shift) & 0xff) * percent / 100;
+		return (value > 0xff ? 0xff : value) << shift;
+	};
+	return (color & 0xff000000) | tint(16) | tint(8) | tint(0);
+}
+
+// Draws a picture that takes the GL colour. A highlighted one is added to itself: it gets lighter and keeps its hue.
+template<class Draw>
+void drawShaded(float shade, bool highlighted, const Draw& draw) {
+	glColor4f2(shade, shade, shade, 1);
+	draw();
+	if (highlighted) {
+		EnableState blend(GL_BLEND);
+		glBlendFunc2(GL_SRC_ALPHA, GL_ONE);
+		glColor4f2(1, 1, 1, 0.2f);
+		draw();
+		glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	}
+	glColor4f2(1, 1, 1, 1);
+}
+
+// The same for a picture that looks alike in every state
+template<class Draw>
+void drawInState(ControlState state, const Draw& draw) {
+	const float shade = state == ControlState::Disabled ? 0.5f : state == ControlState::Pressed ? 0.8f : 1.0f;
+	drawShaded(shade, state == ControlState::Hovered, draw);
+}

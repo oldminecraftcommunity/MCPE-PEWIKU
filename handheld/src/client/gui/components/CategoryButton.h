@@ -16,6 +16,8 @@ public:
     void renderLabel(Minecraft* minecraft, bool hovered) override;
 
 private:
+    bool isChosen() const { return *selectedButtonPtr == this; }
+
     Button** selectedButtonPtr;
     ButtonBackground skin;
 };

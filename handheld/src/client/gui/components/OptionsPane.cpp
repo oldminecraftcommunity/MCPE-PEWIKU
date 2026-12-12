@@ -27,10 +27,24 @@ GuiElement* OptionsPane::controlAt(int mx, int my) {
 	return group ? static_cast<OptionsGroup*>(group)->controlAt(mx, my) : nullptr;
 }
 
+bool OptionsPane::isScrolling(int pointerY) const {
+	return !dragged && std::abs(pointerY - pressY) > 2;
+}
+
+void OptionsPane::endPress() {
+	if (pressed) pressed->held = false;
+	pressed = nullptr;
+	dragged = nullptr;
+	scrollInputEnabled = true;
+}
+
 void OptionsPane::mouseClicked(Minecraft* mc, int mx, int my, int button) {
 	if (button != MouseAction::ACTION_LEFT) return;
+	endPress();
 	pressY = my;
 	pressed = controlAt(mx, my);
+	if (!pressed) return;
+	pressed->held = true;
 
 	dragged = dynamic_cast<Slider*>(pressed);
 	if (dragged) {
@@ -42,21 +56,24 @@ void OptionsPane::mouseClicked(Minecraft* mc, int mx, int my, int button) {
 void OptionsPane::mouseReleased(Minecraft* mc, int mx, int my, int button) {
 	if (button != MouseAction::ACTION_LEFT || !pressed) return;
 	GuiElement* control = pressed;
-	pressed = nullptr;
+	const bool isClick = !dragged && !isScrolling(my) && control == controlAt(mx, my);
+	if (dragged) dragged->mouseReleased(mc, mx, my, button);
+	endPress();
 
-	if (dragged) {
-		dragged = nullptr;
-		scrollInputEnabled = true;
-		control->mouseReleased(mc, mx, my, button);
-		return;
-	}
-
-	// A press that moved was scrolling the list
-	if (std::abs(my - pressY) > 2 || control != controlAt(mx, my)) return;
+	if (!isClick) return;
 	if (auto* box = dynamic_cast<TextBox*>(control)) {
 		mc->screen->focusTextBox(box);
 	} else {
 		control->mouseClicked(mc, mx, my, button);
 		control->mouseReleased(mc, mx, my, button);
 	}
+}
+
+void OptionsPane::tick(Minecraft* mc) {
+	if (pressed) {
+		int mx = Mouse::getX(), my = Mouse::getY();
+		mc->screen->toGUICoordinate(mx, my);
+		if (isScrolling(my)) endPress();
+	}
+	PackedScrollContainer::tick(mc);
 }

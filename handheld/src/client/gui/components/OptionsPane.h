@@ -14,12 +14,17 @@ public:
 	void setupPositions() override;
 	void mouseClicked(Minecraft*, int x, int y, int button) override;
 	void mouseReleased(Minecraft*, int x, int y, int button) override;
+	void tick(Minecraft*) override;
+	bool hasPress() const { return pressed != nullptr; }
 
 private:
 	GuiElement* controlAt(int x, int y);
+	// A press that moved scrolls the list instead of clicking the control
+	bool isScrolling(int pointerY) const;
+	void endPress();
 
 	GuiElement* pressed = nullptr;
-	Slider* dragged = nullptr;
+	Slider* dragged = nullptr; // the pressed control when it is a slider
 	int pressY = 0;
 };
 

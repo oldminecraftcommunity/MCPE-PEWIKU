@@ -1,4 +1,5 @@
 #include "ImageButton.h"
+#include "ControlState.h"
 #include "../../renderer/Tesselator.h"
 #include "../../Minecraft.h"
 #include "../../../platform/log.h"
@@ -36,65 +37,47 @@ void ImageButton::setImageDef(const ImageDef& imageDef, bool setButtonSize) {
 void ImageButton::render(Minecraft* minecraft, int xm, int ym) {
 	if (!visible) return;
 
-	//minecraft->textures->loadAndBindTexture("gui/gui.png");
 	glColor4f2(1, 1, 1, 1);
-
-	bool hovered = active && _currentlyDown && xm >= x && ym >= y && xm < x + width && ym < y + height;
-	bool IsSecondImage = isSecondImage(hovered);
-
-	//printf("ButtonId: %d - Hovered? %d (cause: %d, %d, %d, %d, <> %d, %d)\n", id, hovered, x, y, x+w, y+h, xm, ym);
-	//int yImage = getYImage(hovered || selected);
-
-	//blit(x, y, 0, 46 + yImage * 20, w / 2, h, 0, 20);
-	//blit(x + w / 2, y, 200 - w / 2, 46 + yImage * 20, w / 2, h, 0, 20);
-
 	renderBg(minecraft, xm, ym);
+	renderImage(minecraft, xm, ym);
+	renderLabel(minecraft, active && hovered(minecraft, xm, ym));
+}
 
-	TextureId texId = (_imageDef.name.length() > 0)? minecraft->textures->loadAndBindTexture(_imageDef.name) : Textures::InvalidId;
-	if ( Textures::isTextureIdValid(texId) ) {
-		const ImageDef& d = _imageDef;
-		Tesselator& t = Tesselator::instance;
-		
-		t.begin();
-			if (!active)				t.color(0xff808080);
-			//else if (hovered||selected) t.color(0xffffffff);
-			//else						t.color(0xffe0e0e0);
-			else t.color(0xffffffff);
+void ImageButton::renderImage(Minecraft* minecraft, int xm, int ym) {
+	const float shade = active ? 1.f : 0.5f;
+	glColor4f2(shade, shade, shade, 1);
+	drawImage(minecraft, active && hovered(minecraft, xm, ym));
+	glColor4f2(1, 1, 1, 1);
+}
 
-			float hx = ((float) d.width) * 0.5f;
-			float hy = ((float) d.height) * 0.5f;
-			const float cx = ((float)x+d.x) + hx;
-			const float cy = ((float)y+d.y) + hy;
-			if (scaleWhenPressed && hovered) {
-				hx *= 0.95f;
-				hy *= 0.95f;
-			}
+void ImageButton::drawImage(Minecraft* minecraft, bool down) {
+	if (_imageDef.name.empty()) return;
+	const TextureId texture = minecraft->textures->loadAndBindTexture(_imageDef.name);
+	if (!Textures::isTextureIdValid(texture)) return;
 
-			const IntRectangle* src = _imageDef.getSrc();
-			if (src) {
-				const TextureData* d = minecraft->textures->getTemporaryTextureData(texId);
-				if (d != NULL) {
-					float u0 = (src->x+(IsSecondImage?src->w:0)) / (float)d->w;
-					float u1 = (src->x+(IsSecondImage?2*src->w:src->w)) / (float)d->w;
-					float v0 = src->y / (float)d->h;
-					float v1 = (src->y+src->h) / (float)d->h;
-					t.vertexUV(cx-hx, cy-hy, blitOffset, u0, v0);
-					t.vertexUV(cx-hx, cy+hy, blitOffset, u0, v1);
-					t.vertexUV(cx+hx, cy+hy, blitOffset, u1, v1);
-					t.vertexUV(cx+hx, cy-hy, blitOffset, u1, v0);
-				}
-			} else {
-				t.vertexUV(cx-hx, cy-hy, blitOffset, 0, 0);
-				t.vertexUV(cx-hx, cy+hy, blitOffset, 0, 1);
-				t.vertexUV(cx+hx, cy+hy, blitOffset, 1, 1);
-				t.vertexUV(cx+hx, cy-hy, blitOffset, 1, 0);
-			}
-		t.draw();
+	float u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+	if (const IntRectangle* src = _imageDef.getSrc()) {
+		const TextureData* data = minecraft->textures->getTemporaryTextureData(texture);
+		if (!data) return;
+		// The second image is to the right of the first one
+		const int left = src->x + (isSecondImage(down) ? src->w : 0);
+		u0 = left / (float)data->w;
+		u1 = (left + src->w) / (float)data->w;
+		v0 = src->y / (float)data->h;
+		v1 = (src->y + src->h) / (float)data->h;
 	}
-	//blit(0, 0, 0, 0, 64, 64, 256, 256);
 
-	//LOGI("%d %d\n", x+d.x, x+d.x+d.w);
-	renderLabel(minecraft, hovered);
+	const float scale = scaleWhenPressed && down ? 0.95f : 1.f;
+	const float hx = _imageDef.width * 0.5f, hy = _imageDef.height * 0.5f;
+	const float cx = x + _imageDef.x + hx, cy = y + _imageDef.y + hy;
+	const float dx = hx * scale, dy = hy * scale;
+	Tesselator& t = Tesselator::instance;
+	t.begin();
+	t.vertexUV(cx-dx, cy-dy, blitOffset, u0, v0);
+	t.vertexUV(cx-dx, cy+dy, blitOffset, u0, v1);
+	t.vertexUV(cx+dx, cy+dy, blitOffset, u1, v1);
+	t.vertexUV(cx+dx, cy-dy, blitOffset, u1, v0);
+	t.draw();
 }
 
 void ImageButton::renderLabel(Minecraft* minecraft, bool hovered) {
@@ -143,6 +126,11 @@ OptionButton::OptionButton(const Options::Option* option, float onValue, float o
 
 bool OptionButton::isSecondImage(bool hovered) {
 	return _secondImage;
+}
+
+void OptionButton::renderImage(Minecraft* minecraft, int xm, int ym) {
+	const bool down = active && hovered(minecraft, xm, ym);
+	drawInState(getControlState(active, down, isInside(xm, ym)), [&] { drawImage(minecraft, down); });
 }
 
 void OptionButton::toggle(Options* options) {

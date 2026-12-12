@@ -64,7 +64,9 @@ public:
 protected:
 	virtual void setupDefault();
 	virtual bool isSecondImage(bool hovered) { return hovered; }
+	virtual void renderImage(Minecraft* minecraft, int xm, int ym);
 	virtual void renderLabel(Minecraft* minecraft, bool hovered);
+	void drawImage(Minecraft* minecraft, bool down);
 
 	ImageDef _imageDef;
 public:
@@ -91,6 +93,7 @@ public:
 	static const int ButtonId = 9999999;
 protected:
 	bool isSecondImage(bool hovered);
+	void renderImage(Minecraft* minecraft, int xm, int ym) override;
 
 	virtual void mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum );
 

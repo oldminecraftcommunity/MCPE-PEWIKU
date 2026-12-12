@@ -5,8 +5,7 @@ Button::Button(int id, const std::string& msg)
 :	GuiElement(true, true, 0, 0, 200, 24),
     id(id),
 	msg(msg),
-	selected(false),
-    _currentlyDown(false)
+	selected(false)
 {
 }
 
@@ -14,8 +13,7 @@ Button::Button( int id, int x, int y, const std::string& msg )
 :	GuiElement(true, true, x, y, 200, 24),
     id(id),
 	msg(msg),
-	selected(false),
-    _currentlyDown(false)
+	selected(false)
 {
 }
 
@@ -23,8 +21,7 @@ Button::Button( int id, int x, int y, int w, int h, const std::string& msg )
 :	GuiElement(true, true, x, y, w, h),
     id(id),
 	msg(msg),
-	selected(false),
-    _currentlyDown(false)
+	selected(false)
 {
 }
 
@@ -37,7 +34,7 @@ void Button::render( Minecraft* minecraft, int xm, int ym )
 }
 
 void Button::released( int mx, int my ) {
-    _currentlyDown = false;
+    held = false;
 }
 
 bool Button::clicked( Minecraft* minecraft, int mx, int my )
@@ -46,7 +43,7 @@ bool Button::clicked( Minecraft* minecraft, int mx, int my )
 }
 
 void Button::setPressed() {
-    _currentlyDown = true;
+    held = true;
 }
 
 void Button::renderFace(Minecraft* mc, int xm, int ym) {
@@ -63,7 +60,11 @@ void Button::renderFace(Minecraft* mc, int xm, int ym) {
 }
 
 bool Button::hovered(Minecraft* minecraft, int xm , int ym) {
-	return _currentlyDown && isInside(xm, ym);
+	return held && isInside(xm, ym);
+}
+
+void Button::drawLabel(Minecraft* minecraft, bool down, int color) {
+	drawCenteredString(minecraft->font, msg, x + width / 2, y + (height - 8) / 2 + (down ? 1 : 0), color);
 }
 
 bool Button::isInside( int xm, int ym ) {

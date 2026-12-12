@@ -23,7 +23,6 @@ private:
 	std::vector<int> steps; // empty for a continuous option
 	float minimum = 0, maximum = 1;
 	float percentage = 0;
-	bool dragging = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__*/

@@ -16,7 +16,7 @@ void ImageWithBackground::init(Minecraft* mc, const std::string& texture, const 
 
 void ImageWithBackground::renderBg(Minecraft* mc, int mx, int my) {
 	const bool down = active && hovered(mc, mx, my);
-	skin.draw(ButtonBackground::getState(active, down, selected), x, y, width, height);
+	skin.draw(getControlState(active, down, selected), x, y, width, height);
 	scale += down ? -0.025f : 0.025f;
 	if (scale < 0.95f) scale = 0.95f;
 	if (scale > 1.f) scale = 1.f;

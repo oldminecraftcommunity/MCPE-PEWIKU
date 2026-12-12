@@ -14,8 +14,8 @@ void CategoryButton::init(Minecraft* minecraft, const IntRectangle& normal, cons
 
 void CategoryButton::renderBg(Minecraft* minecraft, int xm, int ym)
 {
-    const bool down = hovered(minecraft, xm, ym) || *selectedButtonPtr == this;
-    skin.draw(ButtonBackground::getState(active, down, selected), x, y, width, height);
+    const bool down = isChosen() || hovered(minecraft, xm, ym);
+    skin.draw(getControlState(active, down, selected), x, y, width, height);
 }
 
 bool CategoryButton::isSecondImage(bool hovered)
@@ -25,6 +25,6 @@ bool CategoryButton::isSecondImage(bool hovered)
 
 void CategoryButton::renderLabel(Minecraft* minecraft, bool hovered)
 {
-    const int color = ButtonBackground::getTextColor(ButtonBackground::getState(active, *selectedButtonPtr == this, selected));
-    drawCenteredString(minecraft->font, msg, x + width / 2, y + (height - 8) / 2, color);
+    const bool down = active && (isChosen() || hovered);
+    drawLabel(minecraft, down, ButtonBackground::getTextColor(getControlState(active, isChosen(), selected)));
 }

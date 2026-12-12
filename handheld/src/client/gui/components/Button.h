@@ -29,13 +29,13 @@ protected:
 
 	virtual void renderFace(Minecraft* minecraft, int xm, int ym);
 	bool hovered(Minecraft* minecraft, int xm, int ym);	
+	// The text in the middle, a pixel lower while the button is down
+	void drawLabel(Minecraft* minecraft, bool down, int color);
 public:
 	std::string msg;
 	int id;
 
 	bool selected;
-protected:
-    bool _currentlyDown;
 };
 
 // @note: A bit backwards, but this is a button that

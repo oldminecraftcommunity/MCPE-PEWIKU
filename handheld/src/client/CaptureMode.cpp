@@ -137,7 +137,7 @@ bool CaptureMode::load(const std::string& specPath) {
 bool CaptureMode::loadActions(std::istream& words) {
 	for (Action action; words >> action.kind; _actions.push_back(action)) {
 		const std::string& kind = action.kind;
-		const int count = (kind == "click" || kind == "rclick" || kind == "move") ? 2
+		const int count = (kind == "click" || kind == "rclick" || kind == "down" || kind == "up" || kind == "move") ? 2
 			: kind == "drag" ? 4
 			: (kind == "scroll" || kind == "key" || kind == "wait") ? 1 : 0;
 		for (int i = 0; i < count; ++i)
@@ -162,6 +162,9 @@ void CaptureMode::doAction(Minecraft& mc, const Action& action) {
 		const char button = action.kind == "click" ? MouseAction::ACTION_LEFT : MouseAction::ACTION_RIGHT;
 		press(button, MouseAction::DATA_DOWN, args[0], args[1]);
 		press(button, MouseAction::DATA_UP, args[0], args[1]);
+	} else if (action.kind == "down" || action.kind == "up") {
+		const char state = action.kind == "down" ? MouseAction::DATA_DOWN : MouseAction::DATA_UP;
+		press(MouseAction::ACTION_LEFT, state, args[0], args[1]);
 	} else if (action.kind == "move") {
 		press(MouseAction::ACTION_MOVE, 0, args[0], args[1]);
 	} else if (action.kind == "drag") {

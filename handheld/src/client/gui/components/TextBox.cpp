@@ -1,4 +1,5 @@
 #include "TextBox.h"
+#include "ControlState.h"
 #include "../../Minecraft.h"
 #include "../FontGlyphs.h"
 #include "../Screen.h"
@@ -46,9 +47,10 @@ bool TextBox::loseFocus(Minecraft* mc) {
 	return true;
 }
 
-void TextBox::render(Minecraft* mc, int, int) {
-	fill(x, y, x + width, y + height, 0xff676060);
-	fill(x + 1, y + 1, x + width - 1, y + height - 1, readOnly ? 0xff857772 : 0xff373535);
+void TextBox::render(Minecraft* mc, int mx, int my) {
+	const ControlState state = getControlState(canFocus(), held, pointInside(mx, my));
+	fill(x, y, x + width, y + height, tintColor(0xff676060, state));
+	fill(x + 1, y + 1, x + width - 1, y + height - 1, tintColor(readOnly ? 0xff857772 : 0xff373535, state));
 	if (readOnly) drawPadlock(x + width - 12, y + 5, 0xff524a49);
 
 	const bool empty = text.empty() && !focused;

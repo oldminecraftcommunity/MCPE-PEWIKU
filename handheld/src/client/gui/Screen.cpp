@@ -370,6 +370,7 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 {
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
 	releasePressedButton(x, y);
+	releaseTextBox();
 	// Only the topmost button under the pointer owns the press.
 	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it) {
 		if (!(*it)->clicked(minecraft, x, y)) continue;
@@ -378,12 +379,20 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 		break;
 	}
 	clickedTextBox = textBoxAt(x, y);
+	if (clickedTextBox) clickedTextBox->held = true;
 }
 
 TextBox* Screen::textBoxAt(int x, int y) {
 	for (TextBox* box : textBoxes)
 		if (box->visible && box->pointInside(x, y)) return box;
 	return nullptr;
+}
+
+TextBox* Screen::releaseTextBox() {
+	TextBox* box = clickedTextBox;
+	clickedTextBox = nullptr;
+	if (box) box->held = false;
+	return box;
 }
 
 Button* Screen::releasePressedButton(int x, int y) {
@@ -398,8 +407,9 @@ Button* Screen::releasePressedButton(int x, int y) {
 void Screen::mouseReleased( int x, int y, int buttonNum )
 {
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
-	if (clickedTextBox && clickedTextBox == textBoxAt(x, y))
-		focusTextBox(clickedTextBox);
+	TextBox* box = releaseTextBox();
+	if (box && box == textBoxAt(x, y))
+		focusTextBox(box);
 	Button* button = releasePressedButton(x, y);
 	if (!button || !button->clicked(minecraft, x, y)) return;
 	minecraft->soundEngine->playUI("random.click", 1, 1);
@@ -415,6 +425,7 @@ bool Screen::hasClippingArea( IntRectangle& out )
 
 void Screen::lostFocus() {
 	releasePressedButton(-1, -1);
+	releaseTextBox();
 	blurTextBox();
 }
 

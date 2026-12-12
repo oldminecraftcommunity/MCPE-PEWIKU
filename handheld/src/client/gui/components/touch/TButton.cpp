@@ -34,9 +34,9 @@ TButton::TButton(int id, int x, int y, int w, int h, const std::string& msg)
 void TButton::renderFace(Minecraft* mc, int mx, int my) {
 	const bool down = active && (toggled || hovered(mc, mx, my));
 	const bool hover = selected || hovered(mc, mx, my) || (outlined && toggled);
-	const auto state = ButtonBackground::getState(active, toggled && !outlined, hover);
-	const int color = textColor && state == ButtonBackground::State::Normal ? textColor : ButtonBackground::getTextColor(state);
-	drawCenteredString(mc->font, msg, x + width / 2, y + (height - 8) / 2 + (down ? 1 : 0), color);
+	const auto state = getControlState(active, toggled && !outlined, hover);
+	const int color = textColor && state == ControlState::Normal ? textColor : ButtonBackground::getTextColor(state);
+	drawLabel(mc, down, color);
 }
 
 void TButton::renderBg(Minecraft* minecraft, int xm, int ym) {
@@ -53,7 +53,7 @@ void TButton::renderBg(Minecraft* minecraft, int xm, int ym) {
 	if (!skin.initialized())
 		skin.init(minecraft, IntRectangle(8, 32, 8, 8), IntRectangle(0, 32, 8, 8));
 	const bool down = toggled || hovered(minecraft, xm, ym);
-	skin.draw(ButtonBackground::getState(active, down, selected), x, y, width, height);
+	skin.draw(getControlState(active, down, selected), x, y, width, height);
 }
 
 }
