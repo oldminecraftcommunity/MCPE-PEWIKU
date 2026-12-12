@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../../../locale/I18n.h"
-#include "../../../util/StringUtils.h"
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -9,17 +8,17 @@
 namespace PlayListText {
 
 inline std::string withNumber(const std::string& key, int64_t number) {
-	std::string text = I18n::get(key);
-	return Util::stringReplace(text, "%1", std::to_string(number));
+	return I18n::format(key, {std::to_string(number)});
 }
 
 inline std::string size(int64_t bytes) {
 	const double megabytes = bytes / 1048576.0;
-	char text[32];
-	if (megabytes < 1) snprintf(text, sizeof(text), "%.2f MB", megabytes);
-	else if (megabytes < 1024) snprintf(text, sizeof(text), "%.1f MB", megabytes);
-	else snprintf(text, sizeof(text), "%.3f GB", megabytes / 1024);
-	return text;
+	const bool isGigabytes = megabytes >= 1024;
+	char number[32];
+	if (megabytes < 1) snprintf(number, sizeof(number), "%.2f", megabytes);
+	else if (!isGigabytes) snprintf(number, sizeof(number), "%.1f", megabytes);
+	else snprintf(number, sizeof(number), "%.3f", megabytes / 1024);
+	return I18n::format(isGigabytes ? "playscreen.size.gigabytes" : "playscreen.size.megabytes", {number});
 }
 
 // Both times are in seconds; a world that was never played has the time 0

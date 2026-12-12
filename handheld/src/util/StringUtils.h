@@ -2,6 +2,7 @@
 #define STRINGUTILS_H__
 
 #include <string>
+#include <vector>
 
 namespace Util {
 
@@ -17,7 +18,8 @@ std::string stringTrim(const std::string& S);
 /// @return A string trimmed from given characters on any end
 std::string stringTrim(const std::string& S, const std::string& chars, bool left = true, bool right = true);
 
-void removeAll(std::string& s, const char** rep, int repCount);
+/// @return The text with the arguments in place of %1, %1$s, %s or %d
+std::string format(const std::string& text, const std::vector<std::string>& args);
 
 /// @return The string with lowercase Latin letters
 std::string toLower(std::string s);

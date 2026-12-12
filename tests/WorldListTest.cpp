@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include "LanguageAssets.h"
 #include "client/gui/components/PlayListText.h"
 #include "nbt/CompoundTag.h"
 #include "network/ExternalServerFile.h"
@@ -69,6 +70,9 @@ TEST_CASE("Added and removed servers are still there after a restart") {
 }
 
 TEST_CASE("World size uses the unit that fits") {
+    LanguageAssets assets;
+    assets.files["lang/en_US.lang"] = "playscreen.size.megabytes=%1 MB\nplayscreen.size.gigabytes=%1 GB\n";
+    I18n::loadLanguage(&assets, "en_US");
     CHECK(PlayListText::size(0) == "0.00 MB");
     CHECK(PlayListText::size(512 * 1024) == "0.50 MB");
     CHECK(PlayListText::size(3 * 1024 * 1024) == "3.0 MB");

@@ -19,3 +19,12 @@ TEST_CASE("UTF-8 text is counted and erased by characters") {
 TEST_CASE("toLower changes only Latin letters") {
     CHECK(Util::toLower("CON-9 \xd0\x9c") == "con-9 \xd0\x9c");
 }
+
+TEST_CASE("format accepts the placeholders of both games") {
+    CHECK(Util::format("%1 days ago", {"3"}) == "3 days ago");
+    CHECK(Util::format("%2$s, %1$s", {"a", "b"}) == "b, a");
+    CHECK(Util::format("%s and %d", {"a", "7"}) == "a and 7");
+    CHECK(Util::format("%1%%", {"50"}) == "50%");
+    CHECK(Util::format("%1", {"%1 %s"}) == "%1 %s");
+    CHECK(Util::format("%s %s %2 100% %x", {"a"}) == "a %s %2 100% %x");
+}

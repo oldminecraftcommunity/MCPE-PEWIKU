@@ -87,9 +87,32 @@ int hashCode(const std::string& s) {
 	return hash;
 }
 
-void removeAll(std::string& s, const char** rep, int repCount) {
-	for (int i = 0; i < repCount; ++i)
-		stringReplace(s, rep[i], "");
+std::string format(const std::string& text, const std::vector<std::string>& args) {
+	std::string result;
+	size_t nextArg = 0;
+	for (size_t i = 0; i < text.size(); ) {
+		const char type = text[i] == '%' && i + 1 < text.size() ? text[i + 1] : 0;
+		size_t length = 2;
+		size_t arg = args.size();
+		if (type >= '1' && type <= '9') {
+			arg = type - '1';
+			if (text.compare(i + 2, 2, "$s") == 0 || text.compare(i + 2, 2, "$d") == 0) length = 4;
+		} else if (type == 's' || type == 'd') {
+			arg = nextArg++;
+		} else if (type == '%') {
+			result += '%';
+			i += 2;
+			continue;
+		}
+
+		if (arg < args.size()) {
+			result += args[arg];
+			i += length;
+		} else {
+			result += text[i++];
+		}
+	}
+	return result;
 }
 
 }; // end namespace Util

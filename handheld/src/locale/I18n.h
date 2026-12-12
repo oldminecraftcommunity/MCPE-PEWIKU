@@ -10,6 +10,7 @@
 class AppPlatform;
 class ItemInstance;
 
+// English stands in for strings that the chosen language lacks
 class I18n
 {
 public:
@@ -19,13 +20,13 @@ public:
 	static bool chooseLanguage(const std::string& code);
 
 	static bool get(const std::string& id, std::string& out);
-    static std::string get(const std::string& id);
+	/// @return The string, or the id itself when there is none
+	static std::string get(const std::string& id);
+	/// @return The string with the arguments put in, see Util::format
+	static std::string format(const std::string& id, const std::vector<std::string>& args);
 
-    //static std::string get(const std::string& id, Object... args) {
-    //    return lang.getElement(id, args);
-    //}
+	/// @return What the item is for, empty when there is no text
 	static std::string getDescriptionString( const ItemInstance& item );
-
 };
 
 #endif /*NET_MINECRAFT_LOCALE__I18n_H__*/

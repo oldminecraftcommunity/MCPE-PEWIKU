@@ -17,7 +17,7 @@ void LanguageScreen::init() {
 	// order stays the same when the user changes the interface language.
 	std::map<std::string, std::string> sorted;
 	for (const auto& language : I18n::getLanguages())
-		sorted[language.get("%language.name (%language.region)")] = language.code;
+		sorted[language.name + " (" + language.region + ")"] = language.code;
 	for (const auto& entry : sorted) {
 		const int index = (int)rows.size();
 		std::unique_ptr<Touch::TButton> row(new Touch::TButton(index, entry.first));

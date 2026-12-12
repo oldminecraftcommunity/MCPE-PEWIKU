@@ -4,13 +4,14 @@
 #include <utility>
 #include "../AppPlatform.h"
 #include "../util/StringUtils.h"
-#include "../world/level/tile/Tile.h"
+#include "../world/item/Item.h"
 #include "../world/item/ItemInstance.h"
-#include <ctype.h>
 
 namespace {
+const char* const ENGLISH = "en_US";
+
 struct LanguageCatalog {
-	std::vector<Localization> languages{Localization("en_US")};
+	std::vector<Localization> languages{Localization(ENGLISH, "")}; // English is always first
 	size_t selected = 0;
 };
 
@@ -26,31 +27,26 @@ std::string readText(AppPlatform* platform, const std::string& path) {
 	return std::string(reinterpret_cast<const char*>(blob.data), blob.size);
 }
 
-void loadBundle(AppPlatform* platform, Localization& language) {
-	// Pewiku's own keys, then the PC strings, then the pocket ones; the last one wins
-	language.appendTranslations(readText(platform, "lang/" + language.code + ".lang"));
-	language.appendTranslations(readText(platform, "lang/pc-base/" + language.code + ".lang"));
-	language.appendTranslations(readText(platform, "lang/" + language.code + "-pocket.lang"));
+Localization readLanguage(AppPlatform* platform, const std::string& code) {
+	return Localization(code, readText(platform, "lang/" + code + ".lang"));
 }
 }
 
 void I18n::loadLanguage(AppPlatform* platform, const std::string& languageCode) {
 	LanguageCatalog next;
-	loadBundle(platform, next.languages.front());
+	next.languages.front() = readLanguage(platform, ENGLISH);
 
 	// A flat JSON array: every second piece between quotes is a code.
 	std::istringstream manifest(readText(platform, "lang/languages.json"));
 	for (std::string skipped, code; std::getline(manifest, skipped, '"') && std::getline(manifest, code, '"'); ) {
-		if (code == "en_US") continue;
-		Localization language(code);
-		loadBundle(platform, language);
+		if (code == ENGLISH) continue;
+		Localization language = readLanguage(platform, code);
 		if (!language.name.empty() && !language.region.empty())
 			next.languages.push_back(std::move(language));
 	}
 
-	for (size_t i = 0; i < next.languages.size(); ++i)
-		if (next.languages[i].code == languageCode) next.selected = i;
 	catalog() = std::move(next);
+	chooseLanguage(languageCode);
 }
 
 const std::vector<Localization>& I18n::getLanguages() {
@@ -73,70 +69,23 @@ bool I18n::chooseLanguage(const std::string& code) {
 }
 
 bool I18n::get(const std::string& id, std::string& out) {
-	if (getCurrentLanguage().get(id, out)) return true;
-	return catalog().selected != 0 && catalog().languages.front().get(id, out);
+	return getCurrentLanguage().get(id, out) || catalog().languages.front().get(id, out);
 }
 
 std::string I18n::get(const std::string& id) {
-	std::string value;
-	if (get(id, value)) return value;
-	return getCurrentLanguage().get(id);
+	std::string text;
+	return get(id, text) ? text : id;
+}
+
+std::string I18n::format(const std::string& id, const std::vector<std::string>& args) {
+	return Util::format(get(id), args);
 }
 
 std::string I18n::getDescriptionString( const ItemInstance& item )
 {
-	// Convert to lower. Normally std::transform would be used, but tolower might be
-	// implemented with a macro in certain C-implementations -> messing stuff up
-	const std::string desc = item.getDescriptionId();
-
-	std::string s = desc;
-	std::string trans;
-
-	// Handle special cases
-	if (item.id == Tile::cloth->id)
-		return get(item.getAuxValue()? "desc.wool" : "desc.woolstring");
-	else if (item.id == Tile::fenceGate->id)
-		return I18n::get("desc.fence");
-	else if (item.id == Tile::stoneSlabHalf->id)
-		return I18n::get("desc.slab");
-
-	for (unsigned int i = 0; i < s.length(); ++i)
-		s[i] = ::tolower(s[i]);
-
-	// Replace item./tile. with desc., hopefully it's enough
-	if (s[0] == 't') s = Util::stringReplace(s, "tile.", "desc.");
-	if (s[0] == 'i') s = Util::stringReplace(s, "item.", "desc.");
-	if (I18n::get(s, trans))
-		return trans;
-
-	// Remove all materials from the identifier, since swordWood should
-	// be read as just sword
-	const char* materials[] = {
-		"wood",
-		"iron",
-		"stone",
-		"diamond",
-		"gold",
-		"brick",
-		"emerald",
-		"lapis",
-		"cloth"
-	};
-
-	Util::removeAll(s, materials, sizeof(materials) / sizeof(const char*));
-	if (I18n::get(s, trans))
-		return trans;
-
-	std::string mapping[] = {
-		"tile.workbench",	"craftingtable",
-	};
-	const char numMappings = sizeof(mapping) / sizeof(std::string);
-	for (int i = 0; i < numMappings; i += 2) {
-		if (desc == mapping[i]) {
-			if (I18n::get("desc." + mapping[i+1], trans))
-				return trans;
-		}
-	}
-
-	return desc + " : couldn't find desc";
+	std::string text;
+	// A variant without its own text, such as a wood kind, shares the one of the item
+	if (!get(item.getDescriptionId() + ".desc", text) && item.id)
+		get(Item::items[item.id]->getDescriptionId() + ".desc", text);
+	return text;
 }

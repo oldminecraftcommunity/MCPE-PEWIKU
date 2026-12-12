@@ -3,12 +3,11 @@
 #include <map>
 #include <string>
 
+// The strings of one language, read from the text of its .lang file
 class Localization {
 public:
-	explicit Localization(const std::string& languageCode);
-	void appendTranslations(const std::string& data);
+	Localization(const std::string& languageCode, const std::string& langFile);
 	bool get(const std::string& key, std::string& out) const;
-	std::string get(const std::string& key) const;
 
 	std::string code, name, region;
 
