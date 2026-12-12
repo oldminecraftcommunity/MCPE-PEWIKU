@@ -38,7 +38,6 @@ Gui::Gui(Minecraft* minecraft)
 	_inventoryNeedsUpdate(true),
 	_flashSlotId(-1),
 	_flashSlotStartTime(-1),
-	_slotFont(NULL),
 	_numSlots(4),
 	_currentDropTicks(-1),
 	_currentDropSlot(-1),
@@ -53,9 +52,6 @@ Gui::Gui(Minecraft* minecraft)
 
 Gui::~Gui()
 {
-	if (_slotFont)
-		delete _slotFont;
-
 	glDeleteBuffers(1, &_inventoryRc.vboId);
 }
 
@@ -153,6 +149,14 @@ int Gui::getNumSlots() {
 	return _numSlots;
 }
 
+int Gui::getNumItemSlots() {
+	return minecraft->useTouchscreen() ? _numSlots - 1 : _numSlots;
+}
+
+bool Gui::isItemSlot(int slot) {
+	return slot >= 0 && slot < getNumItemSlots();
+}
+
 void Gui::flashSlot(int slotId) {
 	_flashSlotId = slotId;
 	_flashSlotStartTime = getTimeS();
@@ -183,18 +187,19 @@ void Gui::handleClick(int button, int x, int y) {
 	if (button != MouseAction::ACTION_LEFT)	return;
 
 	int slot = getSlotIdAt(x, y);
-	if (slot != -1)
-	{
-		if (minecraft->useTouchscreen() && (slot == (getNumSlots()-1)))
-		{
-			minecraft->screenChooser.setScreen(SCREEN_BLOCKSELECTION);
-		}
-		else
-		{
-			minecraft->player->inventory->selectSlot(slot);
-			itemNameOverlayTime = 0;
-		}
+	if (slot == -1) return;
+	if (isItemSlot(slot)) {
+		minecraft->player->inventory->selectSlot(slot);
+		showSelectedItemName();
+	} else if (minecraft->screen) {
+		minecraft->setScreen(NULL);
+	} else {
+		minecraft->screenChooser.setScreen(SCREEN_INVENTORY);
 	}
+}
+
+void Gui::showSelectedItemName() {
+	itemNameOverlayTime = 0;
 }
 
 void Gui::handleKeyPressed(int key)
@@ -217,10 +222,6 @@ void Gui::handleKeyPressed(int key)
 	{
 		minecraft->player->inventory->dropSlot(minecraft->player->inventory->selected, false);
 	}
-	// else if (key == 100)
-	// {
-	// 	minecraft->screenChooser.setScreen(SCREEN_BLOCKSELECTION);
-	// }
 }
 
 void Gui::tick() {
@@ -293,22 +294,6 @@ void Gui::renderVignette(float br, int w, int h) {
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void Gui::renderSlot(int slot, int x, int y, float a) {
-	ItemInstance* item = minecraft->player->inventory->getItem(slot);
-	if (!item) {
-		//LOGW("Warning: item @ Gui::renderSlot is NULL\n");
-		return;
-	}
-
-	const bool fancy = true;
-	// The icon of a block is smaller than the icon of an item
-	const bool isBlock = item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape());
-	if (isBlock)
-		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, x + 1.0f, y + 0.75f, 14.5f, 14.5f, fancy);
-	else
-		ItemRenderer::renderGuiItem(minecraft->font, minecraft->textures, item, (float)x, (float)y, fancy);
-}
-
 void Gui::renderSlotText( const ItemInstance* item, float x, float y, bool hasFinite, bool shadow )
 {
 	//if (!item || item->getItem()->getMaxStackSize() <= 1) {
@@ -340,7 +325,6 @@ void Gui::onGraphicsReset() {
 }
 
 void Gui::texturesLoaded( Textures* textures ) {
-	//_slotFont = new Font(&minecraft->options, "gui/gui_blocks.png", textures, 0, 504, 10, 1, '0');
 }
 
 void Gui::onConfigChanged( const Config& c ) {
@@ -454,13 +438,9 @@ void Gui::tickItemDrop()
 	// Handle item drop
 	static bool isCurrentlyActive = false;
 	isCurrentlyActive = false;
-	int slots = getNumSlots();
-	if (minecraft->useTouchscreen()) {
-		slots--;
-	}
 	if (Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
 		int slot = getSlotIdAt(Mouse::getX(), Mouse::getY());
-		if (slot >= 0 && slot < slots) {
+		if (isItemSlot(slot)) {
 			if (slot != _currentDropSlot) {
 				_currentDropTicks = 0;
 				_currentDropSlot = slot;
@@ -752,10 +732,10 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 		const float since = static_cast<float>(getTimeS() - _flashSlotStartTime);
 		if (since > 0.2f) _flashSlotId = -1;
 		else {
-			int x = screenWidth / 2 - getNumSlots() * 10 + _flashSlotId * 20 + 2;
+			const float x = baseItemX + _flashSlotId * 20;
 			int color = 0xffffff + (((int)(/*0x80 * since +*/ 0x51 - 0x50 * Mth::cos(10 * 6.28f * since))) << 24);
 			//LOGI("Color: %.8x\n", color);
-			fill(x, ySlot, x+16, ySlot+16, color);
+			fill(x, (float)ySlot, x + 16, ySlot + 16.0f, color);
 		}
 	}
 	glColor4f2(1, 1, 1, 1);
@@ -763,18 +743,11 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 	//static Stopwatch w;
 	//w.start();
 
-	Tesselator& t = Tesselator::instance;
-	t.beginOverride();
-
-	float xItem = baseItemX;
-	int slots = getNumSlots();
-	if (minecraft->useTouchscreen()) {
-		slots--;
-	}
-	for (int i = 0; i < slots; i++) {
-		renderSlot(i, (int)xItem, ySlot, partialTicks);
-		xItem += 20;
-	}
+	const int slots = getNumItemSlots();
+	std::vector<ItemRenderer::GuiItem> icons;
+	for (int i = 0; i < slots; i++)
+		icons.emplace_back(inventory->getItem(i), baseItemX + 20 * i, (float)ySlot);
+	ItemRenderer::renderGuiItems(minecraft->textures, icons);
 	_inventoryNeedsUpdate = false;
 	//_inventoryRc = t.end(_inventoryRc.vboId);
 
@@ -785,17 +758,16 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 
 
 	if (minecraft->useTouchscreen()) {
-		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 242, 252, 14, 4, 14, 4);
+		minecraft->textures->loadAndBindTexture("gui/gui.png");
+		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 228, 248, 14, 4, 28, 8);
 	}
-
-	minecraft->textures->loadAndBindTexture("gui/gui_blocks.png");
-	t.endOverrideAndDraw();
 
 	// Render damaged items (@todo: investigate if it's faster by drawing in same batch)
 	glDisable2(GL_DEPTH_TEST);
 	glDisable2(GL_TEXTURE_2D);
+	Tesselator& t = Tesselator::instance;
 	t.beginOverride();
-	xItem = baseItemX;
+	float xItem = baseItemX;
 	for (int i = 0; i < slots; i++) {
 		ItemRenderer::renderGuiItemDecorations(minecraft->player->inventory->getItem(i), xItem, (float)ySlot);
 		xItem += 20;

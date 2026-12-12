@@ -121,6 +121,13 @@ bool Inventory::moveToEmptySelectionSlot( int inventorySlot ) {
 	return linkEmptySlot(inventorySlot);
 }
 
+void Inventory::moveToHotbar( int hotbarSlot, int inventorySlot ) {
+	for (int i = 0; i < numLinkedSlots; ++i)
+		if (linkedSlots[i].inventorySlot == inventorySlot)
+			linkedSlots[i] = linkedSlots[hotbarSlot];
+	linkedSlots[hotbarSlot].inventorySlot = inventorySlot;
+}
+
 void Inventory::doDrop( ItemInstance* item, bool randomly )
 {
 	player->drop(item, randomly);

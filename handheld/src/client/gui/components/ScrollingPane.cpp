@@ -20,6 +20,7 @@ static const float kMinimumTrackingForDrag = 5;
 static const float kMinIndicatorLength = 34.0f / 3;
 static const float PKScrollIndicatorEndSize = 3;
 static const float PKScrollIndicatorThickness = 7.0f /3;
+static const int EdgeShadeHeight = 20;
 
 ScrollingPane::ScrollingPane(
 		int optionFlags,
@@ -47,6 +48,8 @@ ScrollingPane::ScrollingPane(
 	highlightTimer(-1),
 	highlightStarted(-1),
 	selectedId(-1),
+	hoveredIndex(-1),
+	indicatorTicks(0),
 	decelerating(false),
 	tracking(false),
 	dragging(false),
@@ -109,6 +112,8 @@ ScrollingPane::~ScrollingPane() {
 //}
 
 void ScrollingPane::tick() {
+	if (indicatorTicks > 0 && --indicatorTicks == 0)
+		hideScrollIndicators();
 
 	if (isSet(SF_ShowScrollbar)) {
 		updateScrollFade(vScroll);
@@ -148,16 +153,7 @@ void ScrollingPane::render( int xm, int ym, float alpha ) {
 		this->lastFrame = getTimeMs();
 	}
 
-	// Render
-	//if (isSet(SF_Scissor)) {
-	//	glEnable2(GL_SCISSOR_TEST);
-	//	GLuint x = (GLuint)(screenScale * bbox.x);
-	//	GLuint y = 480 - (GLuint)(screenScale * (bbox.y + bbox.h));
-	//	GLuint w = (GLuint)(screenScale * bbox.w);
-	//	GLuint h = (GLuint)(screenScale * bbox.h);
-	//	glScissor(x, y, w, h);
-	//	LOGI("x, y, w, h: %d, %d, %d, %d\n", x, y, w, h);
-	//}
+	hoveredIndex = dragging ? -1 : getItemIndexAt((float)xm, (float)ym);
 
 	std::vector<GridItem> itemsToRender;
 	GridItem nw = getItemForPos(0, 0, false);
@@ -185,9 +181,6 @@ void ScrollingPane::render( int xm, int ym, float alpha ) {
 		itemsToRender.push_back(item);
 	}
 	renderBatch(itemsToRender, alpha);
-
-	//if (isSet(SF_Scissor))
-	//	glDisable2(GL_SCISSOR_TEST);
 }
 
 void ScrollingPane::renderBatch(std::vector<GridItem>& items, float alpha) {
@@ -220,6 +213,33 @@ ScrollingPane::GridItem ScrollingPane::getItemForPos( float x, float y, bool isS
 	out.y  = (int) out.yf;
 	out.id = out.y * columns + out.x;
 	return out;
+}
+
+int ScrollingPane::getItemIndexAt(float x, float y) {
+	if (!bboxArea.isInside(x, y)) return -1;
+	const GridItem item = getItemForPos(x, y, true);
+	return item.yf >= 0 && item.x < columns && item.id < numItems ? item.id : -1;
+}
+
+static int getEdgeShade(float hiddenHeight) {
+	return (int)(0x99 * Mth::clamp(hiddenHeight / EdgeShadeHeight, 0.0f, 1.0f)) << 24;
+}
+
+void ScrollingPane::renderEdgeShade(const IntRectangle& area, bool always) {
+	const float above = always ? EdgeShadeHeight : fpy;
+	const float below = always ? EdgeShadeHeight : rows * itemBbox.h - bbox.h - fpy;
+	const int right = area.x + area.w, bottom = area.y + area.h;
+	glEnable2(GL_BLEND);
+	fillGradient(area.x, area.y, right, area.y + EdgeShadeHeight, getEdgeShade(above), 0);
+	fillGradient(area.x, bottom - EdgeShadeHeight, right, bottom, 0, getEdgeShade(below));
+}
+
+void ScrollingPane::renderScrollBar(const IntRectangle& area) {
+	if (vScroll.alpha <= 0) return;
+	const int color = ((int)(255.0f * vScroll.alpha) << 24) | 0xaaaaaa;
+	const float right = (float)(area.x + area.w);
+	glEnable2(GL_BLEND);
+	fill(right - vScroll.w, vScroll.y, right, vScroll.y + vScroll.h, color);
 }
 
 void ScrollingPane::addDeltaPos(float x, float y, float dt, int a) {
@@ -314,15 +334,8 @@ void ScrollingPane::touchesBegan(float x, float y, int64_t t) { //@param 1: Mous
 	//}
 	te_moved = 2;
 
-	GridItem gi = getItemForPos(x, y, true);
-	if (gi.id >= 0 && gi.id < numItems) {
-		//LOGI("Pressed down at %d (%d, %d)\n", gi.id, gi.x, gi.y);
-		highlightItem.id = bboxArea.isInside(x, y)? gi.id : -1;
-		highlightStarted = highlightTimer = bboxArea.isInside(x, y)? getTimeMs() : -1;
-	} else {
-        highlightItem.id = -1;
-        highlightStarted = highlightTimer = -1;
-    }
+	highlightItem.id = getItemIndexAt(x, y);
+	highlightStarted = highlightTimer = highlightItem.id >= 0 ? getTimeMs() : -1;
 }
 
 void ScrollingPane::touchesMoved(float x, float y, int64_t t)
@@ -717,8 +730,11 @@ void ScrollingPane::scrollBy(float dx, float dy)
 	setContentOffset(next.x, next.y);
 
 	if (isSet(SF_ShowScrollbar)) {
+		const bool fits = adjustedContentSize.w <= size.w && adjustedContentSize.h <= size.h;
+		if (fits) return;
 		if (isNotSet(SF_LockX)) hScroll.fading = 1;
 		if (isNotSet(SF_LockY)) vScroll.fading = 1;
+		indicatorTicks = 8;
 	}
 }
 

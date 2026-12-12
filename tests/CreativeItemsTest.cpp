@@ -21,7 +21,7 @@ std::set<int> getHiddenIds() {
         Tile::water, Tile::calmWater, Tile::lava, Tile::calmLava, Tile::fire, Tile::bed, Tile::sign, Tile::wallSign,
         Tile::door_wood, Tile::door_iron, Tile::reeds, Tile::crops, Tile::farmland, Tile::melonStem, Tile::stoneSlab,
         Tile::furnace_lit, Tile::redStoneOre_lit, Tile::invisible_bedrock, Tile::grass_carried,
-        (const Tile*)Tile::leaves_carried, Tile::info_updateGame1, Tile::info_updateGame2, Tile::info_reserved6
+        Tile::info_updateGame1, Tile::info_updateGame2, Tile::info_reserved6
     };
     std::set<int> ids;
     for (const Tile* tile : tiles) ids.insert(tile->id);

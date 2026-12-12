@@ -25,7 +25,8 @@ public:
 	void tick();
 
 	void render(float a);
-    void renderItem(Mob* player, ItemInstance* item);
+    // The light goes from 0 to 1
+    void renderItem(Mob* player, ItemInstance* item, float light);
     void renderScreenEffect(float a);
 
 	void itemPlaced();

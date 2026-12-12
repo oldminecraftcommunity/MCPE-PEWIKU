@@ -39,6 +39,8 @@ public:
 
 	void color(int c);
 	void color(int c, int alpha);
+	// The light and the alpha go from 0 to 1
+	void shadedColor(int c, float light, float alpha);
     void color(float r, float g, float b);
     void color(float r, float g, float b, float a);
     void color(int r, int g, int b);
@@ -57,10 +59,16 @@ public:
 	void scale2d(float x, float y);
 	void resetScale();
 
+	// Until resetTilt() a cube from 0 to 1 turns into a flat icon: seen from a corner and a bit from above,
+	// with its centre at x, y
+	void tilt(float x, float y, float size);
+	void resetTilt();
+
     void noColor();
 	void enableColor();
 private:
 	void setAccessMode(int mode);
+	void tiltVertex(float& x, float& y, float& z) const;
 public:
 
     void offset(float xo, float yo, float zo);
@@ -100,6 +108,8 @@ private:
 	unsigned int _color;
 	int _normal;
 	float _sx, _sy;
+	float _tiltX, _tiltY, _tiltSize;
+	bool _tilted;
 
 	bool hasColor;
 	bool hasTexture;

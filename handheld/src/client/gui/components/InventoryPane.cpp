@@ -1,206 +1,146 @@
 #include "InventoryPane.h"
+#include "ControlState.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
-#include "../../player/input/touchscreen/TouchAreaModel.h"
 #include "../../renderer/entity/ItemRenderer.h"
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"
 #include "../../../world/item/ItemInstance.h"
-#include "../../../world/entity/player/Inventory.h"
 
 namespace Touch {
 
-static const int By = 6; // Border Frame height
+static const int TouchMargin = 6;       // a drag can start this far above or below the cells
+static const float IconOffset = 5;      // of a 16x16 icon in a cell
 
-InventoryPane::InventoryPane( IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& rect, int paneWidth, float clickMarginH, int numItems, int itemSize, int itemBorderSize)
-:	screen(screen),
-	mc(mc),
-	paneWidth(paneWidth),
-	rect(rect),
-	super(
-	SF_LockX|/*SF_Scissor|*/SF_ShowScrollbar|SF_NoHoldSelect,
-	rect,  // Pane rect
-	IntRectangle(0, 0, itemSize, itemSize), // Item rect
-	0, numItems, Gui::GuiScale),
-    BorderPixels(itemBorderSize),
-	lastItemIndex(-1),
-	lastItemTicks(-1),
-	fillMarginX(2),
-	fillMarginY(4),
-	markerType(1),
-	markerIndex(-1),
-	markerShare(0),
-	renderDecorations(true)
+int InventoryPane::fitWidth(int available, int margin)
 {
-	_clickArea = new RectangleArea(0, 0, 0, 0);
-	area._x0 = rect.x - clickMarginH;
-	area._x1 = rect.x + rect.w + clickMarginH;
-	area._y0 -= By;
-	area._y1 += By;
-
-	/*
-	const int left = bbox.x + (bbox.w - paneWidth) / 2;
-	bg.x = left;
-	bg.w = left + paneWidth; // @note: read as x1, not width
-	bg.y = bbox.y - fillMarginY;
-	bg.h = bbox.y + bbox.h + fillMarginY; // @note: read as y1, not width
-	*/
+	return (available - 2 * margin) / CellSize * CellSize + 2 * margin;
 }
 
-InventoryPane::~InventoryPane() {
-	delete _clickArea;
+InventoryPane::InventoryPane(IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& area, int numItems, int margin)
+:	super(SF_LockX | SF_ShowScrollbar | SF_NoHoldSelect,
+		IntRectangle(area.x + margin, area.y + margin, area.w - 2 * margin, area.h - 2 * margin),
+		IntRectangle(0, 0, CellSize, CellSize), 0, numItems, Gui::GuiScale),
+	rect(area),
+	screen(screen),
+	mc(mc)
+{
+	this->area._y0 -= TouchMargin;
+	this->area._y1 += TouchMargin;
 }
 
-void InventoryPane::renderBatch( std::vector<GridItem>& items, float alpha )
+void InventoryPane::renderBatch(std::vector<GridItem>& cells, float alpha)
 {
-	//fill(bg.x, bg.y, bg.w, bg.h, 0xff333333);
-	fill((float)(bbox.x-fillMarginX-1), (float)(bbox.y-fillMarginY), (float)(bbox.x + bbox.w + fillMarginX+1), (float)(bbox.y + bbox.h + fillMarginY), 0xff333333);
-	//fill(0.0f, (float)(bbox.y-fillMarginY), 400.0f, (float)(bbox.y + bbox.h + fillMarginY), 0xff333333);//(float)(bbox.x-fillMarginX), (float)(bbox.y-fillMarginY), (float)(bbox.x + bbox.w + fillMarginX), (float)(bbox.y + bbox.h + fillMarginY), 0xff333333);
-	glEnable2(GL_BLEND);
-	glDisable2(GL_ALPHA_TEST);
-	std::vector<const ItemInstance*> inventoryItems = screen->getItems(this);
+	const ItemList items = screen->getItems(this);
+	fill(rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, BackgroundColor);
 
 	glEnable2(GL_SCISSOR_TEST);
-	GLuint x = (GLuint)(screenScale * bbox.x);
-	GLuint y = mc->height - (GLuint)(screenScale * (bbox.y + bbox.h));
-	GLuint w = (GLuint)(screenScale * bbox.w);
-	GLuint h = (GLuint)(screenScale * bbox.h);
-	glScissor(x, y, w, h);
+	mc->gui.setScissorRect(bbox);
+	glDisable2(GL_ALPHA_TEST);
+	renderCells(cells, items);
+	glEnable2(GL_BLEND);
+	renderItems(cells, items);
+	renderMarker(cells);
+	if (!mc->isCreativeMode()) renderCounts(cells, items);
+	renderDamage(cells, items);
+	glDisable2(GL_SCISSOR_TEST);
 
+	renderEdgeShade(rect, alwaysShaded);
+	renderScrollBar(rect);
+}
+
+void InventoryPane::renderCells(const std::vector<GridItem>& cells, const ItemList& items)
+{
+	const auto drawCell = [&](const GridItem& cell) {
+		blit(cell.xf, cell.yf, 200, 46, (float)CellSize, (float)CellSize, 16, 16);
+	};
 	Tesselator& t = Tesselator::instance;
-
+	glColor4f2(1.0f, 1.0f, 1.0f, 1.0f);
 	t.beginOverride();
-	t.colorABGR(0xffffffff);
-	for (unsigned int i = 0; i < items.size(); ++i) {
-		GridItem& item = items[i];
-		blit(item.xf, item.yf, 200, 46, (float)itemBbox.w, (float)itemBbox.h, 16, 16);
-	}
+	for (const GridItem& cell : cells) drawCell(cell);
 	mc->textures->loadAndBindTexture("gui/gui.png");
 	t.endOverrideAndDraw();
 
-	GridItem* marked = NULL;
-	float mxx = 0, myy = 0;
-
-	t.beginOverride();
-	for (unsigned int i = 0; i < items.size(); ++i) {
-		GridItem& item = items[i];
-		int j = item.id;
-		const ItemInstance* citem = inventoryItems[j];
-		if (!citem) continue;
-
-		bool allowed = true;
-
-		t.enableColor();
-		if (!screen->isAllowed(j)) { allowed = false; t.color( 64,  64,  64); }
-		else
-			if (lastItemTicks > 0 && lastItemIndex == j) {
-				int gv = 255 - lastItemTicks * 15;
-				t.color(gv, gv, gv, (allowed && citem->count <= 0)?0x60:0xff);
-			} else {
-				t.color(255, 255, 255, (allowed && citem->count <= 0)?0x60:0xff);
-			}          
-		t.noColor();
-		float xx = Gui::floorAlignToScreenPixel(item.xf + BorderPixels + 4);
-		float yy = Gui::floorAlignToScreenPixel(item.yf + BorderPixels + 4);
-		ItemRenderer::renderGuiItem(NULL, mc->textures, citem, xx, yy, 16, 16, false);
-
-		if (j == markerIndex && markerShare >= 0)
-			marked = &item, mxx = xx, myy = yy;
-
-	}
-	t.endOverrideAndDraw();
-
-	if (marked) {
-		glDisable2(GL_TEXTURE_2D);
-		const float yy0 = myy - 5.0f;
-		const float yy1 = yy0 + 2;
-		fill(mxx, yy0, mxx + 16.0f, yy1, 0xff606060);
-		fill(mxx, yy0, mxx + markerShare * 16.0f, yy1, markerType==1?0xff00ff00:0xff476543);
-		glEnable2(GL_BLEND);
-		glEnable2(GL_TEXTURE_2D);
-	}
-
-
-	if (!mc->isCreativeMode()) {
-		const float ikText = Gui::InvGuiScale + Gui::InvGuiScale;
-		const float kText = 0.5f * Gui::GuiScale;
-		t.beginOverride();
-		t.scale2d(ikText, ikText);
-		for (unsigned int i = 0; i < items.size(); ++i) {
-			GridItem& item = items[i];
-			const ItemInstance* citem = inventoryItems[item.id];
-			if (!citem) continue;
-
-			char buf[64] = {0};
-			/*int c = */ Gui::itemCountItoa(buf, citem->count);
-
-			float tx = Gui::floorAlignToScreenPixel(kText * (item.xf + BorderPixels + 3));
-			float ty = Gui::floorAlignToScreenPixel(kText * (item.yf + BorderPixels + 3));
-			mc->gui.renderSlotText(citem, tx, ty, true, true);
-		}
-		t.resetScale();
-		glEnable2(GL_BLEND);
-		t.endOverrideAndDraw();
-	}
-
-	if (renderDecorations) {
-		t.beginOverride();
-		for (unsigned int i = 0; i < items.size(); ++i) {
-			GridItem& item = items[i];
-			const ItemInstance* citem = inventoryItems[item.id];
-			if (!citem || citem->isNull()) continue;
-
-			if (citem->isDamaged()) {
-				float xx = Gui::floorAlignToScreenPixel(item.xf + BorderPixels + 4);
-				float yy = Gui::floorAlignToScreenPixel(item.yf + BorderPixels + 4);
-				ItemRenderer::renderGuiItemDecorations(citem, xx, yy);
-			}
-		}
-
-		glDisable2(GL_TEXTURE_2D);
-		t.endOverrideAndDraw();
-		glEnable2(GL_TEXTURE_2D);
-	}
-	glDisable2(GL_SCISSOR_TEST);
-
-	//fillGradient(bbox.x - 1, bbox.y, bbox.x + bbox.w + 1, bbox.y + 20, 0x99000000, 0x00000000);
-	//fillGradient(bbox.x - 1, bbox.y + bbox.h - 20, bbox.x + bbox.w + 1, bbox.y + bbox.h, 0x00000000, 0x99000000);
-	fillGradient(bg.x - fillMarginX, bbox.y, bg.w + fillMarginX, bbox.y + 20, 0x99000000, 0x00000000);
-	fillGradient(bg.x - fillMarginX, bbox.y + bbox.h - 20, bg.w + fillMarginX, bbox.y + bbox.h, 0x00000000, 0x99000000);
-
-	drawScrollBar(hScroll);
-	drawScrollBar(vScroll);
+	for (const GridItem& cell : cells)
+		if (cell.id == getHoveredIndex() && items[cell.id] && screen->isAllowed(cell.id))
+			drawInState(ControlState::Hovered, [&] { drawCell(cell); });
 }
 
-bool InventoryPane::onSelect( int gridId, bool selected )
+void InventoryPane::renderItems(const std::vector<GridItem>& cells, const ItemList& items)
 {
-	//screen->onItemSelected(gridId);
-	if (screen->isAllowed(gridId))
-		if (screen->addItem(this, gridId)) {
-			lastItemIndex = gridId;
-			lastItemTicks = 7;
-		}
-
-	return false;
+	std::vector<ItemRenderer::GuiItem> icons;
+	for (const GridItem& cell : cells) {
+		float light = 1;
+		if (!screen->isAllowed(cell.id)) light = 0.25f;
+		else if (lastItemTicks > 0 && lastItemIndex == cell.id) light -= lastItemTicks * 0.06f;
+		icons.emplace_back(items[cell.id],
+			Gui::floorAlignToScreenPixel(cell.xf + IconOffset),
+			Gui::floorAlignToScreenPixel(cell.yf + IconOffset), 16.0f, light);
+	}
+	ItemRenderer::renderGuiItems(mc->textures, icons);
 }
 
-void InventoryPane::drawScrollBar( ScrollBar& sb ) {
-	if (sb.alpha <= 0)
-		return;
+void InventoryPane::renderMarker(const std::vector<GridItem>& cells)
+{
+	for (const GridItem& cell : cells) {
+		if (cell.id != markerIndex) continue;
+		const float x = Gui::floorAlignToScreenPixel(cell.xf + IconOffset);
+		const float y = Gui::floorAlignToScreenPixel(cell.yf);
+		fill(x, y, x + 16, y + 2, 0xff606060);
+		fill(x, y, x + 16 * markerShare, y + 2, 0xff00ff00);
+		glEnable2(GL_BLEND);
+	}
+}
 
-	const int color = ((int)(255.0f * sb.alpha) << 24) | 0xaaaaaa;
-	const float xx = (float)(bbox.x + bbox.w);
-	fill(xx - sb.w, sb.y, xx, sb.y + sb.h, color);
+void InventoryPane::renderCounts(const std::vector<GridItem>& cells, const ItemList& items)
+{
+	// The numbers are two window pixels per font pixel, whatever the GUI scale is
+	const float textScale = 2 * Gui::InvGuiScale;
+	const float toText = 0.5f * Gui::GuiScale;
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	t.scale2d(textScale, textScale);
+	for (const GridItem& cell : cells) {
+		const ItemInstance* item = items[cell.id];
+		if (!item) continue;
+		mc->gui.renderSlotText(item,
+			Gui::floorAlignToScreenPixel(toText * (cell.xf + IconOffset - 1)),
+			Gui::floorAlignToScreenPixel(toText * (cell.yf + IconOffset - 1)), true, true);
+	}
+	t.resetScale();
+	glEnable2(GL_BLEND);
+	t.endOverrideAndDraw();
+}
+
+void InventoryPane::renderDamage(const std::vector<GridItem>& cells, const ItemList& items)
+{
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	for (const GridItem& cell : cells) {
+		const ItemInstance* item = items[cell.id];
+		if (item && !item->isNull())
+			ItemRenderer::renderGuiItemDecorations(item,
+				Gui::floorAlignToScreenPixel(cell.xf + IconOffset),
+				Gui::floorAlignToScreenPixel(cell.yf + IconOffset));
+	}
+	glDisable2(GL_TEXTURE_2D);
+	t.endOverrideAndDraw();
+	glEnable2(GL_TEXTURE_2D);
+}
+
+bool InventoryPane::onSelect(int gridId, bool selected)
+{
+	if (screen->isAllowed(gridId) && screen->addItem(this, gridId)) {
+		lastItemIndex = gridId;
+		lastItemTicks = 7;
+	}
+	return false;
 }
 
 void InventoryPane::tick()
 {
 	--lastItemTicks;
 	super::tick();
-}
-
-void InventoryPane::setRenderDecorations( bool value ) {
-	renderDecorations = value;
 }
 
 }

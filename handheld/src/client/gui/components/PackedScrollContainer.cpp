@@ -51,16 +51,11 @@ void PackedScrollContainer::scrollViewTo(const GuiElement& child) {
 void PackedScrollContainer::scrollBy(int pixels) {
 	if (!scrollInputEnabled || !pane || pixels == 0) return;
 	pane->scrollBy(0, (float)pixels);
-	indicatorTicks = 8;
 	positionChildren();
 }
 
 void PackedScrollContainer::tick(Minecraft* mc) {
-	if (pane) {
-		if (indicatorTicks > 0 && --indicatorTicks == 0)
-			pane->fadeScrollIndicators();
-		pane->tick();
-	}
+	if (pane) pane->tick();
 	GuiElementContainer::tick(mc);
 }
 

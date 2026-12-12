@@ -40,6 +40,8 @@ public:
 
     Item* getItem() const;
     int getIcon() const;
+	// Tint of the icon
+	int getColor() const;
 
     float getDestroySpeed(Tile* tile);
 

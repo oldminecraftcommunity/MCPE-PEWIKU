@@ -26,5 +26,4 @@ protected:
 private:
 	void positionChildren();
 	std::unique_ptr<ScrollingPane> pane;
-	int indicatorTicks = 0;
 };

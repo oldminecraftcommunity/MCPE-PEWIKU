@@ -47,7 +47,11 @@ public:
 
     int getColor(LevelSource* level, int x, int y, int z) {
 
-        int data = (level->getData(x, y, z) & LEAF_TYPE_MASK);
+        return getColor(level->getData(x, y, z));
+    }
+
+    int getColor(int data) {
+        data &= LEAF_TYPE_MASK;
         if (data == EVERGREEN_LEAF) {
             return FoliageColor::getEvergreenColor();
         }

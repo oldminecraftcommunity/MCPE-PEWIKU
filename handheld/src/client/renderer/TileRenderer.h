@@ -56,9 +56,11 @@ public:
     void renderEast(Tile* tt, float x, float y, float z, int tex);
 
     void renderTile(Tile* tile, int data);
-	void renderGuiTile(Tile* tile, int data);
+	// Adds the sides of the tile that an icon shows to the open batch. See Tesselator::tilt
+	void renderGuiTile(Tile* tile, int data, float light, float alpha);
 
     static bool canRender(int renderShape);
+	static bool canRenderGui(int renderShape);
 private:
 	struct AoCorner {
 		float x, y, z;
@@ -66,6 +68,7 @@ private:
 	};
 
     float getWaterHeight(int x, int y, int z, const Material* m);
+	void renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset = 0);
 	// Puts out a face with ambient occlusion from its four corners in order, coloured c1 to c4
 	void tesselateAoFace(const AoCorner* corners);
 

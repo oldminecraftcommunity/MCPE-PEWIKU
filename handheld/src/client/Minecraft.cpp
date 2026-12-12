@@ -55,7 +55,6 @@
 #include "../util/Mth.h"
 #include "../network/packet/InteractPacket.h"
 #ifndef STANDALONE_SERVER
-#include "gui/screens/PrerenderTilesScreen.h"
 #include "renderer/Textures.h"
 #include "renderer/LightGamma.h"
 #include "gui/screens/DeathScreen.h"
@@ -65,7 +64,7 @@
 #include "IConfigListener.h"
 #include "../world/entity/MobCategory.h"
 #ifndef STANDALONE_SERVER
-#include "gui/screens/FurnaceScreen.h"
+#include "gui/screens/inventory/FurnaceScreen.h"
 #endif
 #include "../world/Difficulty.h"
 #include "../server/ServerLevel.h"
@@ -76,9 +75,6 @@
 #include "../network/packet/SetSpawnPositionPacket.h"
 #include "../network/command/CommandServer.h"
 #include "gamemode/CreatorMode.h"
-#ifndef STANDALONE_SERVER
-#include "gui/screens/ArmorScreen.h"
-#endif
 #include "../world/level/levelgen/synth/ImprovedNoise.h"
 #ifndef STANDALONE_SERVER
 #include "renderer/tileentity/TileEntityRenderDispatcher.h"
@@ -681,10 +677,7 @@ void Minecraft::tickInput() {
 
 		if (e.action == MouseAction::ACTION_WHEEL) {
 			Inventory* v = player->inventory;
-			int numSlots = gui.getNumSlots();
-			if (useTouchscreen()) {
-				numSlots--;
-			}
+			int numSlots = gui.getNumItemSlots();
 			int slot = (v->selected - e.dy + numSlots) % numSlots;
 			v->selectSlot(slot);
 		}
@@ -716,11 +709,7 @@ void Minecraft::tickInput() {
 					int digit = key - '0';
 					int slot = digit - 1;
 
-					int numSlots = gui.getNumSlots();
-				if (useTouchscreen()) {
-					numSlots--;
-				}
-					if (slot >= 0 && slot < numSlots)
+					if (gui.isItemSlot(slot))
 						player->inventory->selectSlot(slot);
 
 					#if defined(WIN32) && defined(DEBUG)
@@ -742,7 +731,7 @@ void Minecraft::tickInput() {
 			#endif
 			#if defined(PLATFORM_DESKTOP)
 				if (key == Keyboard::KEY_E) {
-					screenChooser.setScreen(SCREEN_BLOCKSELECTION);
+					screenChooser.setScreen(SCREEN_INVENTORY);
 				}
 				if (key == Keyboard::KEY_F1) {
 					options.toggle(&Options::Option::HIDE_GUI, 1);
@@ -786,14 +775,6 @@ void Minecraft::tickInput() {
 				if (key == Keyboard::KEY_P) // Step forward in time
 					level->setTime( level->getTime() + 1000);
 
-				if (key == Keyboard::KEY_G) {
-					setScreen(new ArmorScreen());
-					/*
-					std::vector<AABB>& boxs = level->getCubes(NULL, AABB(128.1f, 73, 128.1f, 128.9f, 74.9f, 128.9f));
-					LOGI("boxes: %d\n", (int)boxs.size());
-					*/
-				}
-
 				if (key == Keyboard::KEY_Y) {
 					textures->reloadAll();
 					player->hurtTo(2);
@@ -834,10 +815,6 @@ void Minecraft::tickInput() {
 					player->inventory->clearInventoryWithDefault();
 					// @todo: Add saving here for benchmarking
 				}
-				if (key == Keyboard::KEY_H) {
-					setScreen( new PrerenderTilesScreen() );
-				}
-
 				if (key == Keyboard::KEY_O) {
 					for (int i = Inventory::MAX_SELECTION_SIZE; i < player->inventory->getContainerSize(); ++i)
 						if (player->inventory->getItem(i))

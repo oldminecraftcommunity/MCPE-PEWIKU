@@ -36,6 +36,9 @@ public:
 	RectangleArea getRectangleArea(int extendSide);
 	void getSlotPos(int slot, int& posX, int& posY);
 	int getNumSlots();
+	// Without the button that opens the inventory
+	int getNumItemSlots();
+	bool isItemSlot(int slot);
 
 	void handleClick(int button, int x, int y);
 	void handleKeyPressed( int key );
@@ -47,6 +50,7 @@ public:
 
 	void renderChatMessages( const int screenHeight, unsigned int max, bool isChatting, Font* font );
 
+	void showSelectedItemName();
 	void renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot );
 
 	void renderSleepAnimation( const int screenWidth, const int screenHeight );
@@ -77,7 +81,6 @@ public:
 	static int itemCountItoa(char* buf, int count);
 private:
 	void renderVignette(float br, int w, int h);
-	void renderSlot(int slot, int x, int y, float a);
 	void tickItemDrop();
 	float cubeSmoothStep(float percentage, float min, float max);
 public:
@@ -107,7 +110,6 @@ private:
 	int _flashSlotId;
 	double _flashSlotStartTime;
 
-	Font* _slotFont;
 	int _numSlots;
 
 	RenderChunk rcFeedbackOuter;

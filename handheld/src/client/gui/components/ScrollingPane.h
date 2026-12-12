@@ -56,8 +56,11 @@ public:
 	void setSelected(int id, bool selected);
 	void scrollBy(float dx, float dy);
 	const Vec3& getContentOffset() const { return _contentOffset; }
+	// The item at a point of the screen, -1 outside the items
+	int getItemIndexAt(float x, float y);
+	// The item that the pointer was over in the last frame, or -1
+	int getHoveredIndex() const { return hoveredIndex; }
 	const ScrollBar& getVerticalScrollBar() const { return vScroll; }
-	void fadeScrollIndicators() { hideScrollIndicators(); }
 
 	// This function is called with all visible GridItems. The base
 	// implementation just dispatches each item to renderItem in y,x order
@@ -67,7 +70,12 @@ public:
 	//void render(int xx, int yy);
 	bool queryHoldTime(int* gridId, int* heldMs);
 
+	static const int BackgroundColor = 0xff333333;
 protected:
+	// The top and the bottom of the area get darker, always or only while they hide a part of the items
+	void renderEdgeShade(const IntRectangle& area, bool always);
+	void renderScrollBar(const IntRectangle& area);
+
 	GridItem getItemForPos(float x, float y, bool isScreenPos);
 	void handleUserInput();
 	void addDeltaPos(float x, float y, float dt, int z);
@@ -157,8 +165,10 @@ protected:
 
 	bool* selected;
 	int selectedId;
+	int hoveredIndex;
 
 	ScrollBar vScroll, hScroll;
+	int indicatorTicks; // until the scroll bars fade after scrollBy
 
 	IntRectangle adjustedContentSize;
 	void touchesBegan(float x, float y, int64_t t);

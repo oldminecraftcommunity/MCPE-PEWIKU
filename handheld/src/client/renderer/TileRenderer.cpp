@@ -2175,136 +2175,69 @@ bool TileRenderer::canRender( int renderShape )
 	return false;
 }
 
-void TileRenderer::renderGuiTile( Tile* tile, int data )
+bool TileRenderer::canRenderGui( int renderShape )
+{
+	return canRender(renderShape) || renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED;
+}
+
+static const float GuiSouthShade = 0.5f, GuiWestShade = 0.73f;
+
+void TileRenderer::renderGuiBox( Tile* tile, int data, float light, float alpha, float zOffset )
 {
 	Tesselator& t = Tesselator::instance;
+	// What shines has no dark sides
+	const bool isLit = Tile::lightEmission[tile->id] > 0;
+	t.shadedColor(tile->getColor(data), light, alpha);
+	renderFaceUp(tile, 0, 0, zOffset, tile->getTexture(Facing::UP, data));
+	t.shadedColor(tile->getColor(data), isLit ? light : light * GuiSouthShade, alpha);
+	renderSouth(tile, 0, 0, zOffset, tile->getTexture(Facing::SOUTH, data));
+	t.shadedColor(tile->getColor(data), isLit ? light : light * GuiWestShade, alpha);
+	renderWest(tile, 0, 0, zOffset, tile->getTexture(Facing::WEST, data));
+}
 
-	int shape = tile->getRenderShape();
+void TileRenderer::renderGuiTile( Tile* tile, int data, float light, float alpha )
+{
+	// Boxes go from the far one to the near one: there is no depth test
+	const auto box = [&](float x0, float y0, float z0, float x1, float y1, float z1, float zOffset = 0) {
+		tile->setShape(x0, y0, z0, x1, y1, z1);
+		renderGuiBox(tile, data, light, alpha, zOffset);
+	};
+	const float px = 1 / 16.0f;
 
-	if (shape == Tile::SHAPE_BLOCK) {
-		tile->updateDefaultShape();
-
-		t.begin();
-		t.addOffset(-0.5f, -0.5f, -0.5f);
-		t.color(0xff, 0xff, 0xff);
-		renderFaceUp(tile, 0, 0, 0, tile->getTexture(1, data));
-		renderFaceDown(tile, 0, 0, 0, tile->getTexture(0, data));
-
-		t.color(0x80, 0x80, 0x80);
-		renderNorth(tile, 0, 0, 0, tile->getTexture(2, data));
-		renderSouth(tile, 0, 0, 0, tile->getTexture(3, data));
-
-		t.color(0xbb, 0xbb, 0xbb);
-		renderEast(tile, 0, 0, 0, tile->getTexture(5, data));
-		renderWest(tile, 0, 0, 0, tile->getTexture(4, data));
-		t.draw();
-		t.addOffset(0.5f, 0.5f, 0.5f);
-
-	} else if (shape == Tile::SHAPE_CROSS_TEXTURE) {
-		t.begin();
-		//t.normal(0, -1, 0);
-		tesselateCrossTexture(tile, data, -0.5f, -0.5f, -0.5f);
-		//t.end();
-		t.draw();
+	const int shape = tile->getRenderShape();
+	if (shape == Tile::SHAPE_STAIRS) {
+		box(0, 0, 0,        1, 1,    0.5f);
+		box(0, 0, 0.5f,     1, 0.5f, 1);
+	} else if (shape == Tile::SHAPE_FENCE) {
+		const auto bars = [&](float z0, float z1, float zOffset) {
+			box(7*px, 5*px,  z0*px,     9*px, 7*px,  z1*px, zOffset);
+			box(7*px, 13*px, z0*px,     9*px, 15*px, z1*px, zOffset);
+		};
+		bars(14, 16, -1); // the bars stick out of the block
+		box(6*px, 0, 0,        10*px, 1, 4*px);
+		bars(4, 12, 0);
+		box(6*px, 0, 12*px,    10*px, 1, 1);
+		bars(0, 2, 1);
+	} else if (shape == Tile::SHAPE_FENCE_GATE) {
+		box(7*px, 0.3f, 0,       9*px, 1,     2*px);
+		box(7*px, 0.5f, 2*px,    9*px, 15*px, 14*px);
+		box(7*px, 0.3f, 14*px,   9*px, 1,     1);
 	} else if (shape == Tile::SHAPE_CACTUS) {
+		// The spines are at the edge of the texture, so the sides are full size and closer to the middle
+		Tesselator& t = Tesselator::instance;
+		t.shadedColor(tile->getColor(data), light, alpha);
+		renderFaceUp(tile, 0, 0, 0, tile->getTexture(Facing::UP));
+		t.shadedColor(tile->getColor(data), light * GuiSouthShade, alpha);
+		renderSouth(tile, 0, 0, -px, tile->getTexture(Facing::SOUTH));
+		t.shadedColor(tile->getColor(data), light * GuiWestShade, alpha);
+		renderWest(tile, px, 0, 0, tile->getTexture(Facing::WEST));
+		return;
+	} else {
 		tile->updateDefaultShape();
-		t.begin();
-		t.offset(-0.5f, -0.5f, -0.5f);
-		float s = 1 / 16.0f;
-		t.color(0xff, 0xff, 0xff);
-		renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-		renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-
-		t.color(0x80, 0x80, 0x80);
-		t.addOffset(0, 0, s);
-		renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-		t.addOffset(0, 0, -s-s);
-		renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-
-		t.color(0xbb, 0xbb, 0xbb);
-		t.addOffset(s, 0, s);
-		renderWest(tile, 0, 0, 0, tile->getTexture(4));
-		t.addOffset(-s-s, 0, 0);
-		renderEast(tile, 0, 0, 0, tile->getTexture(5));
-
-		t.draw();
-		t.addOffset(s+0.5f, 0.5f, 0.5f);
-	} else if (shape == Tile::SHAPE_STAIRS) {
-		t.offset(-0.5f, -0.5f, -0.5f);
-		t.begin();
-		for (int i = 0; i < 2; i++) {
-			if (i == 0) tile->setShape(0, 0, 0, 1, 1, 0.5f);
-			if (i == 1) tile->setShape(0, 0, 0.5f, 1, 0.5f, 1);
-
-			t.color(0xff, 0xff, 0xff);
-			renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-			renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-
-			t.color(0x80, 0x80, 0x80);
-			renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-			renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-
-			t.color(0xbb, 0xbb, 0xbb);
-			renderWest(tile, 0, 0, 0, tile->getTexture(4));
-			renderEast(tile, 0, 0, 0, tile->getTexture(5));
-		}
-		t.draw();
-		t.offset(0, 0, 0);
+		renderGuiBox(tile, data, light, alpha);
+		return;
 	}
-	else if (shape == Tile::SHAPE_FENCE) {
-		t.addOffset(-0.5f, -0.5f, -0.5f);
-		t.begin();
-		for (int i = 0; i < 4; i++) {
-			float w = 2 / 16.0f;
-			if (i == 0) tile->setShape(0.5f - w, 0, 0, 0.5f + w, 1, w * 2);
-			if (i == 1) tile->setShape(0.5f - w, 0, 1 - w * 2, 0.5f + w, 1, 1);
-			w = 1 / 16.0f;
-			if (i == 2) tile->setShape(0.5f - w, 1 - w * 3, -w * 2, 0.5f + w, 1 - w, 1 + w * 2);
-			if (i == 3) tile->setShape(0.5f - w, 0.5f - w * 3, -w * 2, 0.5f + w, 0.5f - w, 1 + w * 2);
-
-			t.color(0xff, 0xff, 0xff);
-
-			renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-			renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-
-			t.color(0x80, 0x80, 0x80);
-			renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-			renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-
-			t.color(0xbb, 0xbb, 0xbb);
-			renderWest(tile, 0, 0, 0, tile->getTexture(4));
-			renderEast(tile, 0, 0, 0, tile->getTexture(5));
-		}
-		t.draw();
-		t.addOffset(0.5f, 0.5f, 0.5f);
-		tile->setShape(0, 0, 0, 1, 1, 1);
-	}
-	else if (shape == Tile::SHAPE_FENCE_GATE) {
-		t.addOffset(-0.5f, -0.5f, -0.5f);
-		t.begin();
-		for (int i = 0; i < 3; i++) {
-			float w = 1 / 16.0f;
-			if (i == 0) tile->setShape(0.5f - w, .3f, 0, 0.5f + w, 1, w * 2);
-			if (i == 1) tile->setShape(0.5f - w, .3f, 1 - w * 2, 0.5f + w, 1, 1);
-			w = 1 / 16.0f;
-			if (i == 2) tile->setShape(0.5f - w, .5f, 0, 0.5f + w, 1 - w, 1);
-
-			t.color(0xff, 0xff, 0xff);
-			renderFaceUp(tile, 0, 0, 0, tile->getTexture(0));
-			renderFaceDown(tile, 0, 0, 0, tile->getTexture(1));
-
-			t.color(0x80, 0x80, 0x80);
-			renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-			renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-
-			t.color(0xbb, 0xbb, 0xbb);
-			renderWest(tile, 0, 0, 0, tile->getTexture(4));
-			renderEast(tile, 0, 0, 0, tile->getTexture(5));
-		}
-		t.draw();
-		tile->setShape(0, 0, 0, 1, 1, 1);
-		t.addOffset(0.5f, 0.5f, 0.5f);
-	}
+	tile->setShape(0, 0, 0, 1, 1, 1);
 }
 
 bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, int z) {

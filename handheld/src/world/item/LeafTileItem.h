@@ -5,7 +5,6 @@
 
 #include "TileItem.h"
 #include "../level/tile/LeafTile.h"
-#include "../level/FoliageColor.h"
 
 class LeafTileItem: public TileItem
 {
@@ -24,16 +23,6 @@ public:
 
     int getIcon(int itemAuxValue) {
         return Tile::leaves->getTexture(0, itemAuxValue);
-    }
-
-    int getColor(int data) {
-        if ((data & LeafTile::EVERGREEN_LEAF) == LeafTile::EVERGREEN_LEAF) {
-            return FoliageColor::getEvergreenColor();
-        }
-        if ((data & LeafTile::BIRCH_LEAF) == LeafTile::BIRCH_LEAF) {
-            return FoliageColor::getBirchColor();
-        }
-        return FoliageColor::getDefaultColor();
     }
 };
 

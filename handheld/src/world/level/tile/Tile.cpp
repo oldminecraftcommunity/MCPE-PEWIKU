@@ -143,7 +143,6 @@ Tile* Tile::info_updateGame1 = NULL;
 Tile* Tile::info_updateGame2 = NULL;
 Tile* Tile::info_reserved6   = NULL;
 Tile* Tile::grass_carried    = NULL;
-LeafTile* Tile::leaves_carried   = NULL;
 
 Tile* Tile::netherReactor = NULL;
 Tile* Tile::glowingObsidian = NULL;
@@ -264,7 +263,6 @@ void Tile::initTiles() {
 	info_updateGame1= (new Tile(248, 252, Material::dirt))->init()->setDestroyTime(1.0f)->setSoundType(SOUND_GRAVEL)->setCategory(ItemCategory::Structures)->setDescriptionId("info_update");
 	info_updateGame2= (new Tile(249, 253, Material::dirt))->init()->setDestroyTime(1.0f)->setSoundType(SOUND_GRAVEL)->setCategory(ItemCategory::Structures)->setDescriptionId("info_update");
 	grass_carried   = (new CarriedTile(253, 3, 12*16 + 12))->init()->setDescriptionId("grass");
-	leaves_carried  = (LeafTile*) (new LeafTile(254, 11 + 14 * 16))->init()->setDestroyTime(0.2f)->setLightBlock(1)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Structures)->setDescriptionId("leaves");
 	info_reserved6  = (new Tile(255, Material::dirt))->init();
 
     //

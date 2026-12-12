@@ -22,6 +22,8 @@ Tesselator::Tesselator( int size )
 	xo(0), yo(0), zo(0),
 	_normal(0),
 	_sx(1), _sy(1),
+	_tiltX(0), _tiltY(0), _tiltSize(1),
+	_tilted(false),
 
 	tesselating(false),
 	vboId(-1),
@@ -236,6 +238,11 @@ void Tesselator::color( int c, int alpha )
 	color(r, g, b, alpha);
 }
 
+void Tesselator::shadedColor( int c, float light, float alpha )
+{
+	color((c >> 16 & 255) / 255.0f * light, (c >> 8 & 255) / 255.0f * light, (c & 255) / 255.0f * light, alpha);
+}
+
 void Tesselator::vertexUV( float x, float y, float z, float u, float v )
 {
 	tex(u, v);
@@ -249,6 +256,28 @@ void Tesselator::scale2d(float sx, float sy) {
 
 void Tesselator::resetScale() {
 	_sx = _sy = 1;
+}
+
+void Tesselator::tilt(float x, float y, float size) {
+	_tiltX = x;
+	_tiltY = y;
+	_tiltSize = size;
+	_tilted = true;
+}
+
+void Tesselator::resetTilt() {
+	_tilted = false;
+}
+
+// A turn by 45 degrees around the vertical axis, then by 30 around the horizontal one
+void Tesselator::tiltVertex(float& x, float& y, float& z) const {
+	static const float Sin45 = 0.70710678f, Sin30 = 0.5f, Cos30 = 0.86602540f;
+	const float right = (x + z - 1) * Sin45;
+	const float nearness = (z - x) * Sin45;
+	const float down = nearness * Sin30 - (y - 0.5f) * Cos30;
+	x = _tiltX + right * _tiltSize;
+	y = _tiltY + down * _tiltSize;
+	z = 0;
 }
 
 void Tesselator::vertex( float x, float y, float z )
@@ -296,9 +325,13 @@ void Tesselator::vertex( float x, float y, float z )
 	//	vertex.normal = _normal;
 	//}
 
-	vertex.x = _sx * (x + xo);
-	vertex.y = _sy * (y + yo);
-	vertex.z = z + zo;
+	x += xo;
+	y += yo;
+	z += zo;
+	if (_tilted) tiltVertex(x, y, z);
+	vertex.x = _sx * x;
+	vertex.y = _sy * y;
+	vertex.z = z;
 
 	++p;
 	++vertices;

@@ -21,10 +21,9 @@
 #include "../../network/packet/PlayerActionPacket.h"
 #ifndef STANDALONE_SERVER
 #include "../gui/Screen.h"
-#include "../gui/screens/FurnaceScreen.h"
-#include "../gui/screens/ChestScreen.h"
-#include "../gui/screens/crafting/WorkbenchScreen.h"
-#include "../gui/screens/crafting/StonecutterScreen.h"
+#include "../gui/screens/inventory/FurnaceScreen.h"
+#include "../gui/screens/inventory/ChestScreen.h"
+#include "../gui/screens/inventory/InventoryScreen.h"
 #include "../gui/screens/InBedScreen.h"
 #include "../gui/screens/TextEditScreen.h"
 #include "../particle/TakeAnimationParticle.h"
@@ -418,14 +417,14 @@ void LocalPlayer::_init() {
 void LocalPlayer::startCrafting(int x, int y, int z, int tableSize) {
 #ifndef STANDALONE_SERVER
 	if (!minecraft->isCreativeMode())
-		minecraft->setScreen( new WorkbenchScreen(tableSize) );
+		minecraft->setScreen( new InventoryScreen(tableSize == Recipe::SIZE_2X2 ? CraftingPlace::Hands : CraftingPlace::Workbench) );
 #endif
 }
 
 void LocalPlayer::startStonecutting(int x, int y, int z) {
 #ifndef STANDALONE_SERVER
 	if (!minecraft->isCreativeMode())
-		minecraft->setScreen( new StonecutterScreen() );
+		minecraft->setScreen( new InventoryScreen(CraftingPlace::Stonecutter) );
 #endif
 }
 

@@ -215,7 +215,6 @@ public:
 	static Tile* trapdoor;
 	static Tile* stoneBrickSmooth;
 	static Tile* grass_carried;
-	static LeafTile* leaves_carried;
 	static Tile* melon;
 	static Tile* melonStem;
 	static Tile* netherReactor;
@@ -320,6 +319,8 @@ public:
     virtual void handleEntityInside(Level* level, int x, int y, int z, Entity* e, Vec3& current) {}
 
     virtual int getColor(LevelSource* level, int x, int y, int z);
+	// Of the tile as an item
+	virtual int getColor(int data) { return 0xffffff; }
 
 	virtual bool isSignalSource();
     virtual bool getSignal(LevelSource* level, int x, int y, int z);

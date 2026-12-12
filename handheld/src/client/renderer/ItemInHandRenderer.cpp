@@ -67,7 +67,7 @@ void ItemInHandRenderer::tick()
 	height += dd;
 }
 
-void ItemInHandRenderer::renderItem(Mob* mob,  ItemInstance* item )
+void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 {
 	//Stopwatch& w = handler.get("item:" + Tile::tiles[item->id]->getDescriptionId());
 	//w.start();
@@ -106,12 +106,8 @@ void ItemInHandRenderer::renderItem(Mob* mob,  ItemInstance* item )
 			Tesselator& t = Tesselator::instance;
 			t.beginOverride();
 
-			int renderedItemId = item->id;
-			if (renderedItemId == ((Tile*)Tile::leaves)->id)
-				renderedItemId = ((Tile*)Tile::leaves_carried)->id;
-			if (renderedItemId == Tile::grass->id)
-				renderedItemId = Tile::grass_carried->id;
-			tileRenderer.renderTile(Tile::tiles[renderedItemId], item->getAuxValue());
+			Tile* tile = item->id == Tile::grass->id ? Tile::grass_carried : Tile::tiles[item->id];
+			tileRenderer.renderTile(tile, item->getAuxValue());
 			renderObject.chunk = t.endOverride(renderObject.chunk.vboId);
 
 			renderObject.texture = "terrain.png";
@@ -220,7 +216,10 @@ void ItemInHandRenderer::renderItem(Mob* mob,  ItemInstance* item )
 		}
 		mc->textures->loadAndBindTexture(renderObject.texture);
 
+		const int color = item->getColor();
+		glColor4f2((color >> 16 & 0xff) / 255.0f * light, (color >> 8 & 0xff) / 255.0f * light, (color & 0xff) / 255.0f * light, 1);
 		drawArrayVT_NoState(renderObject.chunk.vboId, renderObject.chunk.vertexCount);
+		glColor4f2(light, light, light, 1);
 		if (renderObject.isFlat)
 			glPopMatrix2();
 	}
@@ -331,7 +330,7 @@ void ItemInHandRenderer::render( float a )
 		}
 		glEnableClientState2(GL_VERTEX_ARRAY);
 		glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-		renderItem(player, item);
+		renderItem(player, item, br);
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		glPopMatrix2();

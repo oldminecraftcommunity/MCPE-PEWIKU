@@ -35,7 +35,10 @@ public:
 	bool			moveToSelectionSlot(int selectionSlot, int inventorySlot, bool propagate);
 	bool			moveToSelectedSlot(int inventorySlot, bool propagate);
 	bool			moveToEmptySelectionSlot(int inventorySlot);
+	// If the item is in the hotbar already, the two slots swap
+	void			moveToHotbar(int hotbarSlot, int inventorySlot);
 
+	using FillingContainer::removeItem;
 	bool			removeItem(const ItemInstance* samePtr);
 
 	void			doDrop(ItemInstance* item, bool randomly);

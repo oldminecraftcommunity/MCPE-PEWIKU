@@ -5,8 +5,8 @@
 
 #include "EntityRenderer.h"
 #include "../../../util/Random.h"
+#include <vector>
 
-class Font;
 class Entity;
 class ItemInstance;
 class Textures;
@@ -19,17 +19,23 @@ public:
     ItemRenderer();
 
     void render(Entity* itemEntity_, float x, float y, float z, float rot, float a);
-    static void renderGuiItem(Font* font, Textures* textures, const ItemInstance* item, float x, float y, bool fancy);
-	static void renderGuiItem(Font* font, Textures* textures, const ItemInstance* item, float x, float y, float w, float h, bool fancy);
-	static void renderGuiItemCorrect(Font* font, Textures* textures, const ItemInstance* item, int x, int y);
-	//void renderGuiItemDecorations(Font* font, Textures* textures, ItemInstance* item, int x, int y);
-	static void renderGuiItemDecorations(const ItemInstance* item, float x, float y);
 
-	static void blit(float x, float y, float sx, float sy, float w, float h);
-	static int  getAtlasPos(const ItemInstance* item);
+	// An icon in the interface. The light goes from 0 to 1.
+	struct GuiItem {
+		GuiItem(const ItemInstance* item, float x, float y, float size = 16, float light = 1)
+		:	item(item), x(x), y(y), size(size), light(light) {}
+
+		const ItemInstance* item;
+		float x, y, size, light;
+	};
+	// Blocks are cubes, everything else is a picture. The icons must not overlap.
+	static void renderGuiItems(Textures* textures, const std::vector<GuiItem>& items);
+	static void renderGuiItem(Textures* textures, const ItemInstance* item, float x, float y, float size = 16, float light = 1);
+	static void renderGuiItemDecorations(const ItemInstance* item, float x, float y);
 
 	static void teardown_static();
 private:
+	static void addGuiItem(const GuiItem& gui);
 	static void fillRect(Tesselator& t, float x, float y, float w, float h, int c);
 	static TileRenderer* tileRenderer;
 	Random random;

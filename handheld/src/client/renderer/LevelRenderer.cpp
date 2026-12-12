@@ -164,7 +164,6 @@ void LevelRenderer::allChanged()
 	deleteChunks();
 
 	Tile::leaves->setFancy(mc->options.fancyGraphics);
-	Tile::leaves_carried->setFancy(mc->options.fancyGraphics);
 	lastViewDistance = mc->options.viewDistance;
 
 	int dist = (512 >> 3) << (3 - lastViewDistance);

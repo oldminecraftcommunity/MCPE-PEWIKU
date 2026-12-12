@@ -2,50 +2,49 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__InventoryPane_H__
 
 #include "ScrollingPane.h"
-#include "ImageButton.h"
 
 class Minecraft;
 class ItemInstance;
-class Font;
-class IArea;
 
 namespace Touch {
 
 class IInventoryPaneCallback;
 
-class InventoryPane: public ScrollingPane 
+// A scrolled grid of items
+class InventoryPane: public ScrollingPane
 {
 	typedef ScrollingPane super;
 public:
-	InventoryPane(IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& rect, int paneWidth, float clickMarginH, int numItems, int itemSize, int itemBorderSize);
-	~InventoryPane();
+	static const int CellSize = 26;
+
+	// The width of an area that the cells fill without a gap at the sides, next to the margins
+	static int fitWidth(int available, int margin = 0);
+
+	InventoryPane(IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& area, int numItems, int margin = 0);
 
 	void tick();
-	void renderBatch( std::vector<GridItem>& item, float alpha );
-	bool onSelect( int gridId, bool selected );
-	void drawScrollBar( ScrollBar& hScroll );
+	void renderBatch(std::vector<GridItem>& items, float alpha) override;
+	bool onSelect(int gridId, bool selected) override;
 
-	void setRenderDecorations(bool value);
+	const IntRectangle rect; // the whole area
+	bool alwaysShaded = true; // at the top and at the bottom, also when no cells are hidden there
 
-	IntRectangle rect;
-	int paneWidth;
-	IArea* _clickArea;
+	// A bar over this item shows how much of it will be moved
+	int markerIndex = -1;
+	float markerShare = 0;
+private:
+	typedef std::vector<const ItemInstance*> ItemList;
+
+	void renderCells(const std::vector<GridItem>& cells, const ItemList& items);
+	void renderItems(const std::vector<GridItem>& cells, const ItemList& items);
+	void renderMarker(const std::vector<GridItem>& cells);
+	void renderCounts(const std::vector<GridItem>& cells, const ItemList& items);
+	void renderDamage(const std::vector<GridItem>& cells, const ItemList& items);
+
 	IInventoryPaneCallback* screen;
 	Minecraft* mc;
-
-	int fillMarginX;
-	int fillMarginY;
-
-	int markerType;
-	int markerIndex;
-	float markerShare;
-private:
-	int lastItemIndex;
-	int lastItemTicks;
-    int BorderPixels;
-	bool renderDecorations;
-
-	IntRectangle bg;
+	int lastItemIndex = -1;
+	int lastItemTicks = -1;
 };
 
 class IInventoryPaneCallback

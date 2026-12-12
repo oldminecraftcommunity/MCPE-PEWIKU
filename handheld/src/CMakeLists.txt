@@ -212,14 +212,10 @@ if(PEWIKU_UNITY_BUILD)
     set_source_files_properties(
         # File-local constants and functions with names that a neighbour also uses.
         "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
-        "${SRC_DIR}/client/gui/screens/ChestScreen.cpp"
-        "${SRC_DIR}/client/gui/screens/FurnaceScreen.cpp"
         "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
         "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
         "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
-        # A CategoryButton class of its own, next to the shared one in client/gui/components.
-        "${SRC_DIR}/client/gui/screens/crafting/PaneCraftingScreen.cpp"
         # `using namespace RakNet`: RakNet::Packet would clash with the game's Packet in the batch.
         "${SRC_DIR}/network/NATPunchHandler.cpp"
         "${SRC_DIR}/network/PHPDirectoryServer2.cpp"

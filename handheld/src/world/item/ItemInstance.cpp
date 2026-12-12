@@ -270,6 +270,10 @@ Item* ItemInstance::getItem() const {
 	return Item::items[id];
 }
 
+int ItemInstance::getColor() const {
+	return id < 256 ? Tile::tiles[id]->getColor(auxValue) : 0xffffff;
+}
+
 int ItemInstance::getIcon() const {
 	return Item::items[id]->getIcon(this->auxValue);
 }
