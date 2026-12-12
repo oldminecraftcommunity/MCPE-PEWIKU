@@ -12,6 +12,7 @@ add_executable(pewiku_tests
     NbtTest.cpp
     RandomTest.cpp
     TestWorld.cpp
+    WindowStateTest.cpp
     WorldGenTest.cpp
     WorldListTest.cpp
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.

@@ -10,6 +10,7 @@
 #include <png.h>
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
+#include "platform/WindowState.h"
 #include "util/Mth.h"
 #include "AppPlatform_win32.h"
 #include "App.h"
@@ -220,12 +221,50 @@ static void toggleFullscreen(HWND hwnd) {
 	else {
 		SetWindowLongPtr(hwnd, GWL_STYLE, g_windowedStyle);
 		SetWindowLongPtr(hwnd, GWL_EXSTYLE, g_windowedExStyle);
+		// A window that is already maximized keeps its size, so it leaves that state first
+		const UINT show = g_windowPlacement.showCmd;
+		g_windowPlacement.showCmd = SW_SHOWNORMAL;
 		SetWindowPlacement(hwnd, &g_windowPlacement);
 		SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
 			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
-		ShowWindow(hwnd, SW_SHOWNORMAL);
+		ShowWindow(hwnd, show);
 		g_isFullscreen = false;
 	}
+}
+
+static void openWindow(HWND hwnd, const WindowState& state) {
+	WINDOWPLACEMENT placement = { sizeof(placement) };
+	GetWindowPlacement(hwnd, &placement);
+	if (state.hasPlace())
+		placement.rcNormalPosition = { state.x, state.y, state.x + state.width, state.y + state.height };
+	placement.showCmd = SW_HIDE;
+	SetWindowPlacement(hwnd, &placement); // moves a window from a monitor that is gone to one that exists
+
+	const UINT show = state.maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+	if (state.fullscreen) {
+		toggleFullscreen(hwnd);
+		g_windowPlacement.showCmd = show;
+	}
+	else {
+		ShowWindow(hwnd, show);
+	}
+}
+
+static WindowState getWindowState(HWND hwnd) {
+	WINDOWPLACEMENT placement = g_windowPlacement;
+	if (!g_isFullscreen)
+		GetWindowPlacement(hwnd, &placement);
+	const RECT& rect = placement.rcNormalPosition;
+
+	WindowState state;
+	state.fullscreen = g_isFullscreen;
+	state.maximized = placement.showCmd == SW_SHOWMAXIMIZED
+		|| (placement.showCmd == SW_SHOWMINIMIZED && (placement.flags & WPF_RESTORETOMAXIMIZED));
+	state.x = rect.left;
+	state.y = rect.top;
+	state.width = rect.right - rect.left;
+	state.height = rect.bottom - rect.top;
+	return state;
 }
 
 void resizeWindow(HWND hWnd, int nWidth, int nHeight) {
@@ -441,7 +480,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		}
 		return 0;
 
-	case WM_NCDESTROY:
+	case WM_CLOSE:
 		g_running = false;
 		return 0;
 
@@ -584,9 +623,14 @@ int main(void) {
 	appContext.platform = platformWin32;
 	platform(&hwnd, appContext.platform->getScreenWidth(), appContext.platform->getScreenHeight());
 	g_hwnd = hwnd;
-	if (platformWin32->startsFullscreen())
-		toggleFullscreen(hwnd);
-	ShowWindow(hwnd, SW_SHOW);
+	const std::string executableDirectory = getExecutableDirectory();
+	const bool remembersWindow = !platformWin32->hasFixedWindowSize();
+	WindowState windowState;
+	if (remembersWindow)
+		windowState.load(executableDirectory);
+	else
+		windowState.fullscreen = false;
+	openWindow(hwnd, windowState);
 	SetForegroundWindow(hwnd);
 	SetFocus(hwnd);
 
@@ -625,7 +669,6 @@ int main(void) {
 	App* app = new MAIN_CLASS();
 
 	g_app = app;
-	std::string executableDirectory = getExecutableDirectory();
 	((MAIN_CLASS*)g_app)->externalStoragePath = executableDirectory;
 	((MAIN_CLASS*)g_app)->externalCacheStoragePath = executableDirectory;
 	g_app->init(appContext);
@@ -647,6 +690,10 @@ int main(void) {
 
 		runFrame(false);
 	}
+
+	if (remembersWindow)
+		getWindowState(hwnd).save(executableDirectory);
+	ShowWindow(hwnd, SW_HIDE);
 
 	delete app;
 	appContext.platform->finish();

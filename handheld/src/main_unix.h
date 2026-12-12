@@ -9,6 +9,7 @@
 #include "platform/input/Keyboard.h"
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
+#include "platform/WindowState.h"
 #include "AppPlatform_unix.h"
 
 #include <SDL2/SDL.h>
@@ -33,6 +34,32 @@ int g_winHeight = 480;
 
 static int g_savedMouseX = 0, g_savedMouseY = 0;
 static bool g_isWarping = false;
+static WindowState g_windowState;
+
+// The window manager decides where the window stands, so only its size and mode are remembered
+static void updateWindowState() {
+	const Uint32 flags = SDL_GetWindowFlags(g_win);
+	g_windowState.fullscreen = (flags & SDL_WINDOW_FULLSCREEN) != 0;
+	if (g_windowState.fullscreen)
+		return;
+	g_windowState.maximized = (flags & SDL_WINDOW_MAXIMIZED) != 0;
+	if (!g_windowState.maximized)
+		SDL_GetWindowSize(g_win, &g_windowState.width, &g_windowState.height);
+}
+
+static std::string getStoragePath() {
+#ifdef LOCAL
+	char* basePath = SDL_GetBasePath();
+	std::string path = basePath && *basePath ? basePath : ".";
+	SDL_free(basePath);
+	if (path.back() == '/')
+		path.pop_back();
+	return path;
+#else
+	const char* homeDirectory = getenv("HOME");
+	return std::string(homeDirectory && *homeDirectory ? homeDirectory : ".") + "/.pewiku/";
+#endif
+}
 
 void platform_setMouseGrabbed(bool grab) {
 	if (!g_win)
@@ -135,9 +162,8 @@ static void handleSDLEvent(SDL_Event& ev, App* app) {
 	case SDL_KEYUP: {
 		bool pressed = (ev.type == SDL_KEYDOWN);
 		if (pressed && ev.key.keysym.sym == SDLK_F11) {
-			Uint32 flags = SDL_GetWindowFlags(g_win);
-			bool isFullscreen = (flags & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) != 0;
-			SDL_SetWindowFullscreen(g_win, isFullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+			updateWindowState();
+			SDL_SetWindowFullscreen(g_win, g_windowState.fullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
 			break;
 		}
 		unsigned char transformed = transformKey(ev.key.keysym.scancode, ev.key.keysym.sym);
@@ -249,9 +275,21 @@ int main(int argc, char** argv) {
 	const char* title = "Minecraft PE: Pewiku, v0.6.1";
 #endif
 
+	const std::string storagePath = getStoragePath();
+	g_windowState.load(storagePath);
+	if (g_windowState.hasPlace()) {
+		g_winWidth = g_windowState.width;
+		g_winHeight = g_windowState.height;
+	}
+	Uint32 windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_SHOWN;
+	if (g_windowState.fullscreen)
+		windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+	if (g_windowState.maximized)
+		windowFlags |= SDL_WINDOW_MAXIMIZED;
+
 	g_win = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 							 g_winWidth, g_winHeight,
-							 SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN_DESKTOP);
+							 windowFlags);
 
 	if (!g_win) {
 		fprintf(stderr, "Failed to create SDL window: %s\n", SDL_GetError());
@@ -281,28 +319,8 @@ int main(int argc, char** argv) {
 	appContext.platform = platform;
 
 	App* app = new MAIN_CLASS();
-	char* basePath = SDL_GetBasePath();
-	std::string executableDirectory = ".";
-	if (basePath && *basePath) {
-		executableDirectory = basePath;
-		if (!executableDirectory.empty() && executableDirectory[executableDirectory.size() - 1] == '/') {
-			executableDirectory.pop_back();
-		}
-	}
-	if (basePath) {
-		SDL_free(basePath);
-	}
-
-#ifdef LOCAL
-	((MAIN_CLASS*)app)->externalStoragePath = executableDirectory;
-	((MAIN_CLASS*)app)->externalCacheStoragePath = executableDirectory;
-#else
-	const char* homeDirectory = getenv("HOME");
-	std::string storagePath = homeDirectory && *homeDirectory ? homeDirectory : ".";
-	storagePath += "/.pewiku/";
 	((MAIN_CLASS*)app)->externalStoragePath = storagePath;
 	((MAIN_CLASS*)app)->externalCacheStoragePath = storagePath;
-#endif
 
 	app->init(appContext);
 	app->setSize(g_winWidth, g_winHeight);
@@ -320,6 +338,8 @@ int main(int argc, char** argv) {
 	}
 
 	SDL_StopTextInput();
+	updateWindowState();
+	g_windowState.save(storagePath);
 
 	delete app;
 	platform->finish();
