@@ -290,7 +290,7 @@ void GameRenderer::renderLevel(float a) {
 		glViewport(0, 0, mc->width, mc->height);
 		setupClearColor(a);
 
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 		glEnable2(GL_CULL_FACE);
 
 		TIMER_POP_PUSH("camera");

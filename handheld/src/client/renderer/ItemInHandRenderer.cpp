@@ -1,6 +1,7 @@
 #include "ItemInHandRenderer.h"
 
 #include "gles.h"
+#include "EntityShading.h"
 #include "EntityTileRenderer.h"
 #include "LightGamma.h"
 #include "Tesselator.h"
@@ -110,11 +111,13 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 	if (renderObject.itemId == -1 || reTesselate) {
 		if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
 			Tesselator& t = Tesselator::instance;
+			t.useNormals(true);
 			t.beginOverride();
 
 			Tile* tile = item->id == Tile::grass->id ? Tile::grass_carried : Tile::tiles[item->id];
 			tileRenderer.renderTile(tile, item->getAuxValue());
 			renderObject.chunk = t.endOverride(renderObject.chunk.vboId);
+			t.useNormals(false);
 
 			renderObject.texture = "terrain.png";
 			renderObject.itemId = itemId;
@@ -132,8 +135,8 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 			}
 			// glDisable2(GL_LIGHTING);
 			Tesselator& t = Tesselator::instance;
+			t.useNormals(true);
 			t.beginOverride();
-			t.color(0xff, 0xff, 0xff);
 			const int up = itemIcon & 15;
 			const int vp = itemIcon >> 4;
 			float u1 = (up * 16 + 0.00f) / 256.0f;
@@ -203,6 +206,7 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 				t.vertexUV(r, yy, 0 - dd, u1, vv);
 			}
 			renderObject.chunk = t.endOverride(renderObject.chunk.vboId);
+			t.useNormals(false);
 		}
 	}
 
@@ -224,7 +228,7 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 
 		const int color = item->getColor();
 		glColor4f2((color >> 16 & 0xff) / 255.0f * light, (color >> 8 & 0xff) / 255.0f * light, (color & 0xff) / 255.0f * light, 1);
-		drawArrayVT_NoState(renderObject.chunk.vboId, renderObject.chunk.vertexCount);
+		EntityShading::draw(renderObject.chunk.vboId, renderObject.chunk.vertexCount);
 		glColor4f2(light, light, light, 1);
 		if (renderObject.isFlat)
 			glPopMatrix2();

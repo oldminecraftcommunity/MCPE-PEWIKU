@@ -6,6 +6,7 @@
 #include "../../world/level/LevelListener.h"
 #include "../../world/phys/Vec3.h"
 #include "RenderList.h"
+#include "entity/EntityShadows.h"
 #include "gles.h"
 #include <vector>
 
@@ -76,6 +77,7 @@ public:
 	void onGraphicsReset();
 private:
 	void generateSky();
+	void renderShadows(Entity* const* entities, int count, float a);
 
 	int  renderChunks(int from, int to, int layer, float alpha);
 	void resortChunks(int xc, int yc, int zc);
@@ -126,6 +128,7 @@ private:
 	GLuint* chunkBuffers;
 	GLuint skyBuffer;
 	int skyVertexCount;
+	EntityShadows shadows;
 
 //    /*public*/ std::vector<TileEntity*> renderableTileEntities;
     Textures* textures;

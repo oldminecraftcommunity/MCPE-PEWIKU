@@ -1,4 +1,6 @@
 #include "Tesselator.h"
+#include "EntityShading.h"
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
@@ -6,6 +8,7 @@
 Tesselator Tesselator::instance(sizeof(GLfloat) * MAX_FLOATS); // max size in bytes
 
 const int VertexSizeBytes = sizeof(VERTEX);
+const GLvoid* const Tesselator::NormalOffset = (const GLvoid*)offsetof(VERTEX, color);
 
 Tesselator::Tesselator( int size )
 :	size(size),
@@ -18,6 +21,7 @@ Tesselator::Tesselator( int size )
 	p(0),
 	count(0),
 	_noColor(false),
+	_useNormals(false),
 	mode(0),
 	xo(0), yo(0), zo(0),
 	_normal(0),
@@ -189,7 +193,7 @@ void Tesselator::color( int r, int g, int b )
 
 void Tesselator::color( int r, int g, int b, int a )
 {
-	if (_noColor) return;
+	if (_noColor || _useNormals) return;
 
 	if (r > 255) r = 255;
 	if (g > 255) g = 255;
@@ -225,7 +229,7 @@ void Tesselator::color( int c )
 //@note: doesn't care about endianess
 void Tesselator::colorABGR( int c )
 {
-	if (_noColor) return;
+	if (_noColor || _useNormals) return;
 	hasColor = true;
 	_color = c;
 }
@@ -335,6 +339,8 @@ void Tesselator::vertex( float x, float y, float z )
 
 	++p;
 	++vertices;
+	if (_useNormals && mode == GL_QUADS && (count & 3) == 0)
+		setQuadNormal(&_varray[p - 6]);
 
 	if ((vertices & 3) == 0 && p >= maxVertices-1) {
 		for (int i = 0; i < 3; ++i)
@@ -368,6 +374,23 @@ void Tesselator::normal( float x, float y, float z )
 	char zz = (char) (z * 127);
 
 	_normal = xx | (yy << 8) | (zz << 16);
+}
+
+void Tesselator::useNormals( bool on )
+{
+	_useNormals = on;
+}
+
+// The quad is two triangles by now
+void Tesselator::setQuadNormal( VERTEX* quad ) const
+{
+	const VERTEX& a = quad[0];
+	const VERTEX& b = quad[1];
+	const VERTEX& c = quad[2];
+	const Vec3 normal = Vec3(b.x - a.x, b.y - a.y, b.z - a.z).cross(Vec3(c.x - b.x, c.y - b.y, c.z - b.z)).normalized();
+	const GLuint packed = ((int)(normal.x * 127) & 0xff) | ((int)(normal.y * 127) & 0xff) << 8 | ((int)(normal.z * 127) & 0xff) << 16;
+	for (int i = 0; i < 6; ++i)
+		quad[i].color = packed;
 }
 
 void Tesselator::offset( float xo, float yo, float zo ) {
@@ -430,6 +453,8 @@ void Tesselator::draw()
 		//	glNormalPointer(GL_BYTE, VertexSizeBytes, (GLvoid*) (6 * 4));
 		//	glEnableClientState2(GL_NORMAL_ARRAY);
 		//}
+		if (_useNormals)
+			EntityShading::enableNormals(VertexSizeBytes, NormalOffset);
 		//glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, (GLvoid*)&_varray);
 		glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, 0);
 		glEnableClientState2(GL_VERTEX_ARRAY);
@@ -443,6 +468,7 @@ void Tesselator::draw()
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		if (hasTexture) glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		if (hasColor) glDisableClientState2(GL_COLOR_ARRAY);
+		if (_useNormals) EntityShading::disableNormals();
 		//if (hasNormal) glDisableClientState2(GL_NORMAL_ARRAY);
 	}
 

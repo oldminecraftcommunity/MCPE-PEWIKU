@@ -11,7 +11,7 @@ TripodCameraRenderer::TripodCameraRenderer()
 {
 	cameraCube.addBox(-4, -4, -6, 8, 8, 10);
 	cameraCube.y = 11;
-	this->shadowRadius = 0.5f;
+	shadowScale = 0.5f;
 }
 
 float TripodCameraRenderer::getFlashTime(const TripodCamera* c, float a) {

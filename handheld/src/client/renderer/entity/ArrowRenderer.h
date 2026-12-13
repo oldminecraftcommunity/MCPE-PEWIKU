@@ -4,6 +4,7 @@
 
 class ArrowRenderer : public EntityRenderer {
 	void render(Entity* arrow, float x, float y, float z, float rot, float a);
+	float getShadowRadius(Entity* arrow);
 };
 
 #endif /* NET_MINECRAFT_CLIENT_RENDERER_ENTITY__ArrowRenderer_H__ */

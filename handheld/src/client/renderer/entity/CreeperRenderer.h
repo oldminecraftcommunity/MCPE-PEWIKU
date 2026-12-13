@@ -15,7 +15,7 @@ class CreeperRenderer: public MobRenderer
 	typedef MobRenderer super;
 public:
     CreeperRenderer()
-	:	super(new CreeperModel(), 0.5f)
+	:	super(new CreeperModel(), 1)
 	{
     }
 

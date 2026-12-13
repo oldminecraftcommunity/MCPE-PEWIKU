@@ -3,15 +3,19 @@
 #include "../Tesselator.h"
 #include "../Textures.h"
 #include "../gles.h"
+#include "../../../world/entity/Entity.h"
 #include "../../../world/phys/AABB.h"
 #include "EntityRenderDispatcher.h"
 
 EntityRenderDispatcher* EntityRenderer::entityRenderDispatcher = NULL;
 
 EntityRenderer::EntityRenderer()
-:	shadowRadius(0),
-	shadowStrength(1.0f)
+:	shadowScale(1)
 {}
+
+float EntityRenderer::getShadowRadius(Entity* entity) {
+	return entity->bbWidth * shadowScale;
+}
 
 void EntityRenderer::bindTexture(const std::string& resourceName) {
 	entityRenderDispatcher->textures->loadAndBindTexture(resourceName);
@@ -116,17 +120,6 @@ Font* EntityRenderer::getFont() {
 	return entityRenderDispatcher->getFont();
 }
 
-//void postRender(Entity entity, float x, float y, float z, float rot, float a) {
-//    if (entityRenderDispatcher.options.fancyGraphics && shadowRadius > 0) {
-//        float dist = entityRenderDispatcher.distanceToSqr(entity.x, entity.y, entity.z);
-//        float pow = (float) ((1 - dist / (16.0f * 16.0f)) * shadowStrength);
-//        if (pow > 0) {
-//            renderShadow(entity, x, y, z, pow, a);
-//        }
-//    }
-//    if (entity.isOnFire()) renderFlame(entity, x, y, z, a);
-//}
-
 //void renderFlame(Entity e, float x, float y, float z, float a) {
 //	glDisable2(GL_LIGHTING);
 //	int tex = Tile.fire.tex;
@@ -171,79 +164,4 @@ Font* EntityRenderer::getFont() {
 //	t.end();
 //	glPopMatrix2();
 //	glEnable2(GL_LIGHTING);
-//}
-
-//void renderShadow(Entity e, float x, float y, float z, float pow, float a) {
-//	glEnable2(GL_BLEND);
-//	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-//	Textures textures = entityRenderDispatcher.textures;
-//	textures.bind(textures.loadTexture("%clamp%/misc/shadow.png"));
-
-//	Level level = getLevel();
-
-//	glDepthMask(false);
-//	float r = shadowRadius;
-
-//	float ex = e.xOld + (e.x - e.xOld) * a;
-//	float ey = e.yOld + (e.y - e.yOld) * a + e.getShadowHeightOffs();
-//	float ez = e.zOld + (e.z - e.zOld) * a;
-
-//	int x0 = Mth.floor(ex - r);
-//	int x1 = Mth.floor(ex + r);
-//	int y0 = Mth.floor(ey - r);
-//	int y1 = Mth.floor(ey);
-//	int z0 = Mth.floor(ez - r);
-//	int z1 = Mth.floor(ez + r);
-
-//	float xo = x - ex;
-//	float yo = y - ey;
-//	float zo = z - ez;
-
-//	Tesselator tt = Tesselator.instance;
-//	tt.begin();
-//	for (int xt = x0; xt <= x1; xt++)
-//		for (int yt = y0; yt <= y1; yt++)
-//			for (int zt = z0; zt <= z1; zt++) {
-//				int t = level.getTile(xt, yt - 1, zt);
-//				if (t > 0 && level.getRawBrightness(xt, yt, zt) > 3) {
-//					renderTileShadow(Tile.tiles[t], x, y + e.getShadowHeightOffs(), z, xt, yt, zt, pow, r, xo, yo + e.getShadowHeightOffs(), zo);
-//				}
-//			}
-//			tt.end();
-
-//			glColor4f2(1, 1, 1, 1);
-//			glDisable2(GL_BLEND);
-//			glDepthMask(true);
-//}
-
-//Level* getLevel() {
-//	return entityRenderDispatcher.level;
-//}
-
-//void renderTileShadow(Tile tt, float x, float y, float z, int xt, int yt, int zt, float pow, float r, float xo, float yo, float zo) {
-//	Tesselator t = Tesselator.instance;
-//	if (!tt.isCubeShaped()) return;
-
-//	float a = ((pow - (y - (yt + yo)) / 2) * 0.5f) * getLevel().getBrightness(xt, yt, zt);
-//	if (a < 0) return;
-//	if (a > 1) a = 1;
-//	t.color(1, 1, 1, (float) a);
-//	// glColor4f2(1, 1, 1, (float) a);
-
-//	float x0 = xt + tt.xx0 + xo;
-//	float x1 = xt + tt.xx1 + xo;
-//	float y0 = yt + tt.yy0 + yo + 1.0 / 64.0f;
-//	float z0 = zt + tt.zz0 + zo;
-//	float z1 = zt + tt.zz1 + zo;
-
-//	float u0 = (float) ((x - (x0)) / 2 / r + 0.5f);
-//	float u1 = (float) ((x - (x1)) / 2 / r + 0.5f);
-//	float v0 = (float) ((z - (z0)) / 2 / r + 0.5f);
-//	float v1 = (float) ((z - (z1)) / 2 / r + 0.5f);
-
-//	t.vertexUV(x0, y0, z0, u0, v0);
-//	t.vertexUV(x0, y0, z1, u0, v1);
-//	t.vertexUV(x1, y0, z1, u1, v1);
-//	t.vertexUV(x1, y0, z0, u1, v0);
 //}

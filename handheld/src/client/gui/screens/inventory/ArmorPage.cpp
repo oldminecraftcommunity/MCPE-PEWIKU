@@ -3,6 +3,7 @@
 #include "../../components/FrameSprites.h"
 #include "../../components/NinePatch.h"
 #include "../../../player/LocalPlayer.h"
+#include "../../../renderer/EntityShading.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 #include "../../../../platform/input/Mouse.h"
@@ -176,12 +177,14 @@ void ArmorPage::renderPlayer(float x, float y)
 	glTranslatef2(x, y, -200.0f);
 	glScalef2(-PlayerScale, PlayerScale, PlayerScale);
 	glRotatef2(180.0f, 0.0f, 0.0f, 1.0f);
+	if (minecraft->options.fancyGraphics) EntityShading::begin();
 	glRotatef2(pitch, 1.0f, 0.0f, 0.0f);
 	glTranslatef2(0.0f, player->heightOffset, 0.0f);
 
 	EntityRenderDispatcher* renderer = EntityRenderDispatcher::getInstance();
 	renderer->playerRotY = 180;
 	renderer->render(player, 0, 0, 0, 0, 1);
+	EntityShading::end();
 
 	glPopMatrix2();
 	glDisable2(GL_DEPTH_TEST);

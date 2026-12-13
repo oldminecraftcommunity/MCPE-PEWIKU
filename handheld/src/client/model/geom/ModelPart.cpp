@@ -1,6 +1,7 @@
 #include "ModelPart.h"
 #include "Cube.h"
 #include "../Model.h"
+#include "../../renderer/EntityShading.h"
 #include "../../renderer/Tesselator.h"
 #include "../../../util/Mth.h"
 
@@ -181,14 +182,15 @@ void ModelPart::translateTo( float scale )
 void ModelPart::compile(float scale)
 {
 	Tesselator& t = Tesselator::instance;
+	t.useNormals(true);
 	t.begin();
-	t.color(255, 255, 255, 255);
 
 	for (unsigned int j = 0; j < cubes.size(); ++j) {
 		cubes[j]->compile(t, scale);
 	}
 
 	t.end(true, vboId);
+	t.useNormals(false);
 	compiled = true;
 }
 
@@ -201,7 +203,7 @@ void ModelPart::addIconSide(Tesselator& t, Cube::Side side, float scale) const
 
 void ModelPart::draw()
 {
-	drawArrayVT_NoState(vboId, cubes.size() * 2 * 3 * 6, 24);
+	EntityShading::draw(vboId, cubes.size() * 2 * 3 * 6);
 }
 
 ModelPart& ModelPart::setTexSize(int xs, int ys) {

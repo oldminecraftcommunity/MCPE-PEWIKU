@@ -27,13 +27,16 @@ public:
 
 	Font* getFont();
 
+	// Zero when there is no shadow under the entity
+	virtual float getShadowRadius(Entity* entity);
+
 	virtual void onGraphicsReset() {}
 
 protected:
 	void bindTexture(const std::string& resourceName);
 
-	float shadowRadius;
-	float shadowStrength;
+	// The radius of the shadow in widths of the entity
+	float shadowScale;
 	static EntityRenderDispatcher* entityRenderDispatcher;
 };
 

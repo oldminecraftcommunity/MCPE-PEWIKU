@@ -14,7 +14,7 @@ class SpiderRenderer: public MobRenderer
     typedef MobRenderer super;
 public:
     SpiderRenderer()
-    :   super(new SpiderModel(), 1.0f)
+    :   super(new SpiderModel(), 0.7f)
     {
         //this->setArmor(/*new*/ SpiderModel());
     }

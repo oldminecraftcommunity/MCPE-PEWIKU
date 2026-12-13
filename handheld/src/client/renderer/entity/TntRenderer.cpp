@@ -6,7 +6,7 @@
 
 TntRenderer::TntRenderer()
 {
-	this->shadowRadius = 0.5f;
+	shadowScale = 0;
 }
 
 void TntRenderer::render( Entity* tnt_, float x, float y, float z, float rot, float a )
@@ -28,8 +28,9 @@ void TntRenderer::render( Entity* tnt_, float x, float y, float z, float rot, fl
 	bindTexture("terrain.png");
 
 	Tesselator& t = Tesselator::instance;
-	t.color(1.0f, 1.0f, 1.0f);
+	t.useNormals(true);
 	tileRenderer.renderTile(Tile::tnt, 0);
+	t.useNormals(false);
 
 	if (((tnt->life / 5) & 1) == 0) {
 		glDisable2(GL_TEXTURE_2D);

@@ -17,8 +17,10 @@ class MobRenderer: public EntityRenderer
 public:
 	// @note: MobRenderer::model will be deleted automagically
 	// Armor models (setArmor(Model*)) is to be deleted by derived classes.
-    MobRenderer(Model* model, float shadow);
+    MobRenderer(Model* model, float shadowScale);
 	~MobRenderer();
+
+	virtual float getShadowRadius(Entity* mob);
 
 	virtual int prepareArmor(Mob* mob, int layer, float a);
 

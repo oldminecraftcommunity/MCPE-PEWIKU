@@ -7,7 +7,7 @@
 #include "../../../world/level/Region.h"
 
 FallingTileRenderer::FallingTileRenderer() {
-    this->shadowRadius = 0.5f;
+    shadowScale = 0;
     tileRenderer = new TileRenderer();
 }
 

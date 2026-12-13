@@ -37,6 +37,7 @@ void ArrowRenderer::render(Entity* entity, float x, float y, float z, float rot,
 
 	glTranslatef(-4, 0, 0);
 
+	t.useNormals(true);
 	t.begin();
 	t.vertexUV(-7, -2, -2, u02, v02);
 	t.vertexUV(-7, -2, +2, u12, v02);
@@ -58,6 +59,11 @@ void ArrowRenderer::render(Entity* entity, float x, float y, float z, float rot,
 		t.vertexUV(-8, +2, 0, u0, v1);
 		t.endOverrideAndDraw();
 	}
+	t.useNormals(false);
 
 	glPopMatrix2();
+}
+
+float ArrowRenderer::getShadowRadius(Entity* arrow) {
+	return static_cast<Arrow*>(arrow)->isInGround() ? 0 : 0.1f;
 }

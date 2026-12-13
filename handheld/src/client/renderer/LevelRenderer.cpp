@@ -5,6 +5,7 @@
 #include "DirtyChunkSorter.h"
 #include "DistanceChunkSorter.h"
 #include "Chunk.h"
+#include "EntityShading.h"
 #include "TileRenderer.h"
 #include "../Minecraft.h"
 #include "../../util/Mth.h"
@@ -16,6 +17,7 @@
 #include "../sound/SoundEngine.h"
 #include "culling/Culler.h"
 #include "entity/EntityRenderDispatcher.h"
+#include "entity/EntityRenderer.h"
 #include "../model/HumanoidModel.h"
 
 #include "GameRenderer.h"
@@ -922,6 +924,32 @@ bool entityRenderPredicate(const Entity* a, const Entity* b) {
 	return a->entityRendererId < b->entityRendererId;
 }
 
+void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
+	EntityRenderDispatcher* dispatcher = EntityRenderDispatcher::getInstance();
+	for (int i = 0; i < count; ++i) {
+		Entity* e = entities[i];
+		EntityRenderer* renderer = dispatcher->getRenderer(e);
+		if (!renderer || e->isOnFire() || e->isUnderLiquid(Material::water)) continue;
+		const Vec3 feet(e->xOld + (e->x - e->xOld) * a - EntityRenderDispatcher::xOff,
+						e->yOld + (e->y - e->yOld) * a - EntityRenderDispatcher::yOff + e->ySlideOffset - e->heightOffset,
+						e->zOld + (e->z - e->zOld) * a - EntityRenderDispatcher::zOff);
+		shadows.add(feet, renderer->getShadowRadius(e));
+	}
+
+	// The colour and strength of MCPE 0.11, from the colour of the sky
+	const Vec3 sky = level->getSkyColor(mc->cameraTargetPlayer, a);
+	const float* sunrise = level->dimension->getSunriseColor(level->getTimeOfDay(a), a);
+	float color[3] = { sky.x, sky.y, sky.z };
+	float alpha = 0.1f;
+	for (int i = 0; i < 3; ++i) {
+		color[i] = 0.4f + color[i] * 0.5f;
+		if (sunrise) color[i] += (sunrise[i] - color[i]) * sunrise[3];
+		color[i] *= 0.2f;
+		alpha += 0.4f * color[i];
+	}
+	shadows.render(color[0], color[1], color[2], alpha);
+}
+
 void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
     // The hand may hold a chest from the first frame on
     TileEntityRenderDispatcher::getInstance()->prepare(level, textures, mc->font, mc->cameraTargetPlayer, a);
@@ -941,6 +969,16 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
     EntityRenderDispatcher::xOff = TileEntityRenderDispatcher::xOff = (player->xOld + (player->x - player->xOld) * a);
     EntityRenderDispatcher::yOff = TileEntityRenderDispatcher::yOff = (player->yOld + (player->y - player->yOld) * a);
     EntityRenderDispatcher::zOff = TileEntityRenderDispatcher::zOff = (player->zOld + (player->z - player->zOld) * a);
+
+	// The light by direction and the shadows are a part of the fancy graphics
+	const bool isFancy = mc->options.fancyGraphics;
+	if (isFancy) EntityShading::begin();
+
+	// Before the shadows, which fall on them too
+	TIMER_POP_PUSH("tileentities");
+	for (unsigned int i = 0; i < level->tileEntities.size(); i++) {
+		TileEntityRenderDispatcher::getInstance()->render(level->tileEntities[i], a);
+	}
 
 	glEnableClientState2(GL_VERTEX_ARRAY);
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
@@ -968,6 +1006,7 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
 
 		if (renderedEntities > 0) {
 			std::sort(&toRender[0], &toRender[renderedEntities], entityRenderPredicate);
+			if (isFancy) renderShadows(toRender, renderedEntities, a);
 			for (int i = 0; i < renderedEntities; ++i) {
 				EntityRenderDispatcher* disp = EntityRenderDispatcher::getInstance();
 				disp->render(toRender[i], a);
@@ -977,14 +1016,11 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
 		delete[] toRender;
 	}
 
-    TIMER_POP_PUSH("tileentities");
-    for (unsigned int i = 0; i < level->tileEntities.size(); i++) {
-        TileEntityRenderDispatcher::getInstance()->render(level->tileEntities[i], a);
-    }
     glColor4f2(1, 1, 1, 1);
 
 	glDisableClientState2(GL_VERTEX_ARRAY);
 	glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
+	EntityShading::end();
 
 	TIMER_POP();
 }
@@ -1279,6 +1315,7 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 void LevelRenderer::onGraphicsReset()
 {
 	generateSky();
+	shadows.onGraphicsReset();
 
 	// Get new buffers
 #ifdef OPENGL_ES

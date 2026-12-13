@@ -38,6 +38,7 @@ public:
     float getShadowHeightOffs();
 
 	int getAuxData();
+	bool isInGround() const { return inGround; }
 public:
     bool playerArrow;
     int shakeTime;

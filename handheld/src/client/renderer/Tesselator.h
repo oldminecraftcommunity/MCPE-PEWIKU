@@ -27,6 +27,8 @@ public:
 	static const int ACCESS_STATIC = 2;
 
 	static Tesselator instance;
+	// Of a normal in the vertex
+	static const GLvoid* const NormalOffset;
 
 	~Tesselator();
 
@@ -50,6 +52,8 @@ public:
 	void colorABGR( int c );
 
 	void normal(float x, float y, float z);
+	// While this is on, a vertex holds the normal of its quad in place of a colour. See EntityShading
+	void useNormals(bool on);
 	void voidBeginAndEndCalls(bool doVoid);
 	
 	void tex(float u, float v);
@@ -70,6 +74,7 @@ public:
 private:
 	void setAccessMode(int mode);
 	void tiltVertex(float& x, float& y, float& z) const;
+	void setQuadNormal(VERTEX* quad) const;
 public:
 
     void offset(float xo, float yo, float zo);
@@ -116,6 +121,7 @@ private:
 	bool hasTexture;
 	bool hasNormal;
 	bool _noColor;
+	bool _useNormals;
 	bool _voidBeginEnd;
 
 	int p;

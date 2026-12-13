@@ -8,11 +8,15 @@
 #include "../../../world/entity/Mob.h"
 #include "../../../util/Mth.h"
 
-MobRenderer::MobRenderer(Model* model, float shadow)
+MobRenderer::MobRenderer(Model* model, float shadowScale)
 :	model(model),
 	armor(NULL)
 {
-	shadowRadius = shadow;
+	this->shadowScale = shadowScale;
+}
+
+float MobRenderer::getShadowRadius(Entity* e) {
+	return EntityRenderer::getShadowRadius(e) * (static_cast<Mob*>(e)->isBaby() ? 0.5f : 1);
 }
 
 MobRenderer::~MobRenderer() {

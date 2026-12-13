@@ -31,8 +31,6 @@ TileRenderer* ItemRenderer::tileRenderer = new TileRenderer();
 
 ItemRenderer::ItemRenderer()
 {
-	shadowRadius = 0.15f;
-	shadowStrength = 0.75f;
 }
 
 void ItemRenderer::teardown_static() {
@@ -62,7 +60,6 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 	if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
 		glRotatef2(spin, 0, 1, 0);
 
-		if (item->id == Tile::sand->id || item->id == Tile::sandStone->id) br *= 0.8f;
 		glColor4f2(br, br, br, 1.0f);
 
 		bindTexture("terrain.png");
