@@ -24,6 +24,7 @@
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/EntityEventPacket.h"
 #include "../../network/packet/SetTimePacket.h"
+#include "../entity/MobFactory.h"
 #include "../entity/monster/Zombie.h"
 #include "../inventory/BaseContainerMenu.h"
 #include "../Difficulty.h"
@@ -1109,6 +1110,12 @@ Biome::MobSpawnerData Level::getRandomMobSpawnAt(const MobCategory& mobCategory,
 	if (!data)
 		return Biome::MobSpawnerData();
     return *data;
+}
+
+Mob* Level::getSpawnTestMob(int mobType) {
+	std::unique_ptr<Mob>& mob = _spawnTestMobs[mobType];
+	if (!mob) mob.reset(MobFactory::CreateMob(mobType, this));
+	return mob.get();
 }
 
 void Level::addListener(LevelListener* listener) {

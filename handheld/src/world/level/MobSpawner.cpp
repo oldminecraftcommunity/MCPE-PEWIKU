@@ -146,7 +146,7 @@ chunkLoop:
 							maxCreatureCount = currentMobType.minCount + level->random.nextInt(1 + currentMobType.maxCount - currentMobType.minCount);
                         }
 
-						Mob* tmp = MobFactory::getStaticTestMob(currentMobType.mobClassId, level);
+						Mob* tmp = level->getSpawnTestMob(currentMobType.mobClassId);
 						if (!tmp) continue;
 
 						tmp->moveTo(xx, yy, zz, 0, 0);

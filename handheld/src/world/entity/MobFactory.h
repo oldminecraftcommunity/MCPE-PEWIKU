@@ -52,39 +52,6 @@ public:
 		}
 		return mob;
     }
-
-	static void clearStaticTestMobs() {
-		getStaticTestMob(0, NULL);
-	}
-
-	// @huge @attn: Those needs to be cleared for every new level
-	static Mob* getStaticTestMob(int mobType, Level* level) {
-		static std::map<int, Mob*> _mobs;
-		static Level* lastLevel = NULL;
-
-		bool wantClear = (mobType == 0) && (level == NULL);
-		bool newLevel  = (level != lastLevel);
-		lastLevel = level;
-
-		// We either want to clear all mobs, or a new level is created
-		if (wantClear || newLevel) {
-			for (std::map<int, Mob*>::iterator it = _mobs.begin(); it != _mobs.end(); ++it)
-				delete it->second;
-			_mobs.clear();
-
-			if (wantClear) return NULL;
-		}
-
-		std::map<int, Mob*>::iterator it = _mobs.find(mobType);
-
-		if (it != _mobs.end())
-			return it->second;
-
-		// Didn't exist, add it
-		Mob* mob = CreateMob(mobType, level);
-		_mobs.insert(std::make_pair(mobType, mob));
-		return mob;
-	}
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__MobFactory_H__*/

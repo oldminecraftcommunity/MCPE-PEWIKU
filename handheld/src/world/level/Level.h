@@ -3,6 +3,8 @@
 
 //package net.minecraft.world.level;
 
+#include <map>
+#include <memory>
 #include <set>
 #include <string>
 
@@ -155,6 +157,8 @@ public:
 	Mob* getMob(int entityId);
 
 	Biome::MobSpawnerData getRandomMobSpawnAt(const MobCategory& mobCategory, int x, int y, int z);
+	// Never added to the level: MobSpawner moves it around to call canSpawn()
+	Mob* getSpawnTestMob(int mobType);
 
 	void addListener(LevelListener* listener);
     void removeListener(LevelListener* listener);
@@ -341,6 +345,7 @@ private:
 
 	double _lastSavedPlayerTime;
 	PendingList _pendingPlayerRemovals;
+	std::map<int, std::unique_ptr<Mob>> _spawnTestMobs;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__Level_H__*/
