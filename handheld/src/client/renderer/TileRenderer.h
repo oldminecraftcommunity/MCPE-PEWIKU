@@ -72,6 +72,7 @@ private:
     float getWaterHeight(int x, int y, int z, const Material* m);
 	void renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset = 0);
 
+	float cellLight(Tile* tt, int x, int y, int z);
 	// Takes the smooth light for a side of the tile at x, y, z. isInside: some of the side lies
 	// deeper than the border of the cell.
 	void lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b);

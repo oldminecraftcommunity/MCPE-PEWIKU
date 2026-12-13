@@ -376,7 +376,10 @@ void GameRenderer::renderLevel(float a) {
 			// glDepthMask(GL_FALSE);
 			TIMER_POP_PUSH("terrain-water");
 			glEnable2(GL_DEPTH_TEST);
+			if (mc->options.ambientOcclusion)
+				glShadeModel2(GL_SMOOTH);
 			levelRenderer->render(cameraEntity, 2, a);
+			glShadeModel2(GL_FLAT);
 			// glDepthRangef(0, 1);
 		}
 

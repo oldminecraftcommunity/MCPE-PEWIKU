@@ -52,6 +52,13 @@ static void colorFace(Tesselator& t, const float* shade, float br) {
 // a channel is off by under 1.3 of 255 levels at most.
 static const float MaxTwist = 0.02f;
 
+float TileRenderer::cellLight(Tile* tt, int x, int y, int z) {
+	// Liquids also take the light from above the cell, and that would light up a wall
+	if (tt->material->isLiquid() && Tile::lightBlock[level->getTile(x, y, z)] == 255)
+		return level->getBrightness(x, y, z);
+	return tt->getBrightness(level, x, y, z);
+}
+
 void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b) {
 	const int* axes = FaceAxes[face];
 	const float* shade = FaceShades[face];
@@ -68,7 +75,7 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isIns
 		int front[3] = { x, y, z };
 		if (layer == 1)
 			front[axes[0]] += (face & 1) ? 1 : -1;
-		const float frontLight = tt->getBrightness(level, front[0], front[1], front[2]);
+		const float frontLight = cellLight(tt, front[0], front[1], front[2]);
 
 		float light[2][2];
 		bool open[2][2];
@@ -76,7 +83,7 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isIns
 			for (int end = 0; end < 2; ++end) {
 				int cell[3] = { front[0], front[1], front[2] };
 				cell[axes[axis + 1]] += end ? 1 : -1;
-				light[axis][end] = tt->getBrightness(level, cell[0], cell[1], cell[2]);
+				light[axis][end] = cellLight(tt, cell[0], cell[1], cell[2]);
 				open[axis][end] = !level->isSolidRenderTile(cell[0], cell[1], cell[2]);
 			}
 		}
@@ -88,7 +95,7 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isIns
 					int cell[3] = { front[0], front[1], front[2] };
 					cell[axes[1]] += i ? 1 : -1;
 					cell[axes[2]] += j ? 1 : -1;
-					diagonal = tt->getBrightness(level, cell[0], cell[1], cell[2]);
+					diagonal = cellLight(tt, cell[0], cell[1], cell[2]);
 				}
 				side.light[layer][i][j] = (frontLight + light[0][i] + light[1][j] + diagonal) / 4;
 			}
@@ -670,6 +677,8 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 
 	const Material* m = tt->material;
 	int data = level->getData(x, y, z);
+	// Lava glows evenly
+	applyAmbienceOcclusion = Minecraft::useAmbientOcclusion && m == Material::water;
 
 	float h0 = getWaterHeight(x, y, z, m);
 	float h1 = getWaterHeight(x, y, z + 1, m);
@@ -698,17 +707,24 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 		float s = (Mth::sin(angle) * 8) / 256.5f; // @attn: to get rid of "jitter" (caused
 		float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
 
-		float br = tt->getBrightness(level, x, y, z);
-		colorFace(t, ShadeTop, br);
-		t.vertexUV((float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s);
-		t.vertexUV((float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s);
-		t.vertexUV((float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s);
-		t.vertexUV((float)x + 1, (float)y + h3, (float)z + 0, uc + c - s, vc - c - s);
+		if (applyAmbienceOcclusion)
+			lightSide(tt, x, y, z, Facing::UP, true, 1, 1, 1);
+		else
+			colorFace(t, ShadeTop, tt->getBrightness(level, x, y, z));
+		const AoCorner corners[4] = {
+			{ (float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s },
+			{ (float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s },
+			{ (float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s },
+			{ (float)x + 1, (float)y + h3, (float)z + 0, uc + c - s, vc - c - s }
+		};
+		tesselateSide(corners);
 	}
 
 	if (noCulling || down) {
-		float br = tt->getBrightness(level, x, y - 1, z);
-		colorFace(t, ShadeBottom, br);
+		if (applyAmbienceOcclusion)
+			lightSide(tt, x, y, z, Facing::DOWN, false, 1, 1, 1);
+		else
+			colorFace(t, ShadeBottom, tt->getBrightness(level, x, y - 1, z));
 		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(0));
 		changed = true;
 	}
@@ -769,16 +785,18 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 			float v02 = (yTex + (1 - hh1) * 16) / 256.0f;
 			float v1 = (yTex + 1 * 16 - 0.01f) / 256.0f;
 
-			float br = tt->getBrightness(level, xt, yt, zt);
-
 			float yf = (float)y;
-			colorFace(t, face < 2 ? ShadeNorthSouth : ShadeWestEast, br);
-			t.vertexUV(x0, yf + hh0, z0, u0, v01);
-			t.vertexUV(x1, yf + hh1, z1, u1, v02);
-			t.vertexUV(x1, yf + 0, z1, u1, v1);
-			t.vertexUV(x0, yf + 0, z0, u0, v1);
+			if (applyAmbienceOcclusion)
+				lightSide(tt, x, y, z, face + 2, false, 1, 1, 1);
+			else
+				colorFace(t, face < 2 ? ShadeNorthSouth : ShadeWestEast, tt->getBrightness(level, xt, yt, zt));
+			const AoCorner corners[4] = {
+				{ x0, yf + hh0, z0, u0, v01 }, { x1, yf + hh1, z1, u1, v02 }, { x1, yf, z1, u1, v1 }, { x0, yf, z0, u0, v1 }
+			};
+			tesselateSide(corners);
 		}
 	}
+	applyAmbienceOcclusion = false;
 
 	//printf("w: %d ", (dirs[0] + dirs[1] + dirs[2] + dirs[3] + up + down));
 
