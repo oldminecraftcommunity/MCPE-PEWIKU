@@ -11,6 +11,7 @@
 #include "world/level/Level.h"
 #include "world/level/LevelSource.h"
 #include "world/level/material/Material.h"
+#include "world/level/tile/StairTile.h"
 #include "world/level/tile/Tile.h"
 
 namespace {
@@ -72,10 +73,20 @@ float shadeBeside(Tile* tile, int data = 0) {
 
 } // namespace
 
-TEST_CASE("Full blocks shade the floor beside them") {
+TEST_CASE("Blocks of all shapes shade the floor beside them") {
     initWorldStatics();
     const float full = shadeBeside(Tile::rock);
     CHECK(full == doctest::Approx(0.8f));
+
+    Tile* const casters[] = {Tile::fence, Tile::fenceGate, Tile::glass, Tile::trapdoor, Tile::topSnow, Tile::stoneSlabHalf,
+        Tile::stairs_wood, Tile::stairs_stone, Tile::chest, Tile::bed, Tile::door_wood, Tile::door_iron, Tile::cactus,
+        Tile::sign, Tile::wallSign, Tile::farmland};
+    for (Tile* tile : casters) {
+        CAPTURE(tile->id);
+        const float shade = shadeBeside(tile, tile == Tile::wallSign ? 4 : 0);
+        CHECK(shade < 0.97f);
+        CHECK(shade >= full - 0.001f);
+    }
 
     Tile* const others[] = {Tile::thinGlass, Tile::ladder, Tile::torch, Tile::tallgrass, Tile::calmWater};
     for (Tile* tile : others) {
@@ -112,6 +123,20 @@ TEST_CASE("Light and shade of a floor have no seams") {
         }
     }
     CHECK(largest < 0.0001f);
+}
+
+TEST_CASE("The shape of a tile is the same after the shade around it") {
+    initWorldStatics();
+    Cells cells;
+    putFloor(cells);
+    cells.at(6, 5, 5).tile = cells.at(5, 5, 5).tile = Tile::stairs_wood->id;
+    StairTile* stairs = static_cast<StairTile*>(Tile::stairs_wood);
+    stairs->setBaseShape(&cells, 5, 5, 5);
+    SideLight side;
+    side.calculate(&cells, stairs, 5, 5, 5, Facing::UP, 0.5f);
+    CHECK(stairs->yy1 == 0.5f);
+    // Full light in the cell of the stairs though none gets in
+    CHECK(side.at(5, 5.5f, 5).light.sky > 14.9f);
 }
 
 TEST_CASE("A side light without a calculation has no shade") {

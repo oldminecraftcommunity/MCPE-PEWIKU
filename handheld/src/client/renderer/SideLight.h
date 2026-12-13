@@ -31,7 +31,7 @@ private:
 	static const int Layers = 2; // The cell of the tile, the one in front of the side
 
 	void calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth);
-	void calculateShade(const int cells[Layers][3][3], float depth);
+	void calculateShade(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth);
 	void getCell(int layer, int i, int j, int* position) const;
 
 	int face;
