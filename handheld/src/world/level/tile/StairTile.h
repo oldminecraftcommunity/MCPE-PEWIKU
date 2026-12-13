@@ -145,10 +145,6 @@ public:
         base->destroy(level, x, y, z, data);
     }
 
-    float getBrightness(LevelSource* level, int x, int y, int z) {
-        return base->getBrightness(level, x, y, z);
-    }
-
     float getExplosionResistance(Entity* source) {
         return base->getExplosionResistance(source);
     }

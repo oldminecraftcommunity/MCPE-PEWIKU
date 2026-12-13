@@ -12,6 +12,7 @@ class ItemInstance;
 class CompoundTag;
 
 #include "EntityRendererId.h"
+#include "../level/CellLight.h"
 #include "../phys/AABB.h"
 #include "../../SharedConstants.h"
 //#include "../../util/MemUtils.h"
@@ -68,7 +69,11 @@ public:
 	virtual float getHeadHeight();
 	virtual float getShadowHeightOffs();
 
-    virtual float getBrightness(float a);
+    // The cell whose light the entity is in. False: its chunks are not there
+    virtual bool findLightCell(int& x, int& y, int& z);
+    // For what the entity does. Drawing takes getLight
+    float getBrightness(float a);
+    virtual CellLight getLight();
 
     float distanceTo(Entity* e);
     float distanceTo(float x2, float y2, float z2);

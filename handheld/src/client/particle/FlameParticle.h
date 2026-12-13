@@ -38,16 +38,8 @@ public:
         super::render(t, a, xa, ya, za, xa2, za2);
     }    
 
-    float getBrightness(float a) {
-		return 1.0f;
-/*
-        float l = (age+a)/lifetime;
-        if (l<0) l = 0;
-        if (l>1) l = 1;
-        float br = super::getBrightness(a);
-        
-        return br*l+(1-l);
-*/
+    CellLight getLight() {
+		return CellLight(Level::MAX_BRIGHTNESS, 0);
     }
 
     void tick()

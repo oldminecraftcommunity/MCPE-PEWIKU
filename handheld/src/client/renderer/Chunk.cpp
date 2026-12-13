@@ -1,5 +1,4 @@
 #include "Chunk.h"
-#include "LightGamma.h"
 #include "Tesselator.h"
 #include "TileRenderer.h"
 #include "culling/Culler.h"
@@ -95,13 +94,8 @@ void Chunk::rebuild()
 	}
     _empty = true;
 
-	LevelChunk::touchedSky = false;
-
 	int r = 1;
 	Region region(level, x0 - r, y0 - r, z0 - r, x1 + r, y1 + r, z1 + r);
-	float brightnessRamp[16];
-	LightGamma::apply(level->dimension->brightnessRamp, brightnessRamp);
-	region.brightnessRamp = brightnessRamp;
 	TileRenderer tileRenderer(&region);
 
     bool doRenderLayer[NumLayers] = {true, false, false};
@@ -178,7 +172,6 @@ void Chunk::rebuild()
 
     //sw.stop();
     //sw.printEvery(1, "rebuild-");
-	skyLit = LevelChunk::touchedSky;
 	compiled = true;
 	return;
 }

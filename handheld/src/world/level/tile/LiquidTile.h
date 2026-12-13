@@ -81,10 +81,8 @@ public:
         return 0;
     }
 
-    float getBrightness(LevelSource* level, int x, int y, int z) {
-        float a = level->getBrightness(x, y, z);
-        float b = level->getBrightness(x, y + 1, z);
-        return a > b ? a : b;
+    CellLight getLight(LevelSource* level, int x, int y, int z) {
+        return CellLight::brighter(level->getLight(x, y, z), level->getLight(x, y + 1, z));
     }
 
     virtual void tick(Level* level, int x, int y, int z, Random* random) {

@@ -1,0 +1,42 @@
+#include "LightColors.h"
+
+#include "../../util/Mth.h"
+
+static float brightnessOfLevel(int level) {
+	const float light = level / 15.0f;
+	return light / ((1 - light) * 3 + 1);
+}
+
+// As in MCPE 0.11: a blue night, warm torches, a share of the sunrise in the light of the sky
+void LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) {
+	const float dark = Mth::clamp(0.8f - 2 * Mth::cos(timeOfDay * Mth::PI * 2), 0.0f, 1.0f);
+	const float day = 0.2f + 0.8f * (1 - dark);
+	const float sunriseShare = sunrise ? sunrise[3] * 0.3f : 0;
+	const float nightTint = day * 0.65f + 0.35f;
+
+	float skyColor[3];
+	for (int i = 0; i < 3; ++i) {
+		skyColor[i] = (day * 0.95f + 0.05f) * (1 - sunriseShare);
+		if (sunrise) skyColor[i] += sunrise[i] * sunriseShare;
+		if (i < 2) skyColor[i] *= nightTint;
+	}
+
+	for (int skyLevel = 0; skyLevel < Levels; ++skyLevel) {
+		const float sky = brightnessOfLevel(skyLevel);
+		for (int blockLevel = 0; blockLevel < Levels; ++blockLevel) {
+			const float block = brightnessOfLevel(blockLevel) * 1.6f;
+			float color[3] = {
+				sky * skyColor[0] + block,
+				sky * skyColor[1] + block * ((block * 0.6f + 0.4f) * 0.6f + 0.4f),
+				sky * skyColor[2] + block * (block * block * 0.6f + 0.4f)
+			};
+			for (float& c : color) {
+				c = Mth::Min(c * 0.96f + 0.03f, 1.0f);
+				const float rest = 1 - c;
+				c += gamma * (1 - rest * rest * rest * rest - c);
+				c = c * 0.96f + 0.03f;
+			}
+			colors[skyLevel][blockLevel] = { color[0], color[1], color[2] };
+		}
+	}
+}

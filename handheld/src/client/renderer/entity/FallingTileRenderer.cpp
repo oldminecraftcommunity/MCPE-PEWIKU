@@ -1,5 +1,4 @@
 #include "FallingTileRenderer.h"
-#include "../LightGamma.h"
 #include "../TileRenderer.h"
 #include "../../../world/entity/item/FallingTile.h"
 #include "../../../world/level/tile/Tile.h"
@@ -29,9 +28,6 @@ void FallingTileRenderer::render( Entity* e, float x, float y, float z, float ro
     if (tt != NULL) {
         const int xt = Mth::floor(tile->x), yt = Mth::floor(tile->y), zt = Mth::floor(tile->z);
         Region region(level, xt - 1, yt - 1, zt - 1, xt + 1, yt + 1, zt + 1);
-        float brightnessRamp[16];
-        LightGamma::apply(level->dimension->brightnessRamp, brightnessRamp);
-        region.brightnessRamp = brightnessRamp;
         tileRenderer->renderBlock(tt, &region, xt, yt, zt);
     }
     glPopMatrix();

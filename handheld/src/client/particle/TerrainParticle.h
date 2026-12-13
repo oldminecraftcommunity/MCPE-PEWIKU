@@ -3,7 +3,7 @@
 
 //package net.minecraft.client.particle;
 
-#include "../renderer/LightGamma.h"
+#include "../renderer/LightTexture.h"
 #include "../renderer/Tesselator.h"
 #include "../../world/level/Level.h"
 #include "../../world/level/tile/Tile.h"
@@ -48,8 +48,8 @@ public:
         float x = (float) (xo + (this->x - xo) * a - xOff);
         float y = (float) (yo + (this->y - yo) * a - yOff);
         float z = (float) (zo + (this->z - zo) * a - zOff);
-        float br = LightGamma::apply(getBrightness(a));
-        t.color(br * rCol, br * gCol, br * bCol);
+        const LightTexture::Color& light = LightTexture::getColor(getLight());
+        t.color(light.r * rCol, light.g * gCol, light.b * bCol);
 
         t.vertexUV(x - xa * r - xa2 * r, y - ya * r, z - za * r - za2 * r, u0, v1);
         t.vertexUV(x - xa * r + xa2 * r, y + ya * r, z - za * r + za2 * r, u0, v0);

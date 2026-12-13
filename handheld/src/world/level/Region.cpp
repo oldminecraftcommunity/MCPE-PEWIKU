@@ -6,7 +6,6 @@
 
 Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
     this->level = level;
-    brightnessRamp = level->dimension->brightnessRamp;
 
     xc1 = x1 >> 4;
     zc1 = z1 >> 4;
@@ -62,46 +61,10 @@ bool Region::isEmptyTile( int x, int y, int z )
 //    return chunks[xc][zc].getTileEntity(x & 15, y, z & 15);
 //}
 
-float Region::getBrightness(int x, int y, int z) {
-    return brightnessRamp[getRawBrightness(x, y, z)];
-}
-
-int Region::getRawBrightness(int x, int y, int z) {
-    return getRawBrightness(x, y, z, true);
-}
-
-int Region::getRawBrightness(int x, int y, int z, bool propagate) {
-    if (x < -Level::MAX_LEVEL_SIZE || z < -Level::MAX_LEVEL_SIZE || x >= Level::MAX_LEVEL_SIZE || z > Level::MAX_LEVEL_SIZE) {
-        return Level::MAX_BRIGHTNESS;
-    }
-
-    if (propagate) {
-        int id = getTile(x, y, z);
-        if (id == Tile::stoneSlabHalf->id || id == Tile::farmland->id) {
-            int br = getRawBrightness(x, y + 1, z, false);
-            int br1 = getRawBrightness(x + 1, y, z, false);
-            int br2 = getRawBrightness(x - 1, y, z, false);
-            int br3 = getRawBrightness(x, y, z + 1, false);
-            int br4 = getRawBrightness(x, y, z - 1, false);
-            if (br1 > br) br = br1;
-            if (br2 > br) br = br2;
-            if (br3 > br) br = br3;
-            if (br4 > br) br = br4;
-            return br;
-        }
-    }
-
-    if (y < 0) return 0;
-    if (y >= Level::DEPTH) {
-        int br = Level::MAX_BRIGHTNESS - level->skyDarken;
-        if (br < 0) br = 0;
-        return br;
-    }
-
-    int xc = (x >> 4) - xc1;
-    int zc = (z >> 4) - zc1;
-
-    return chunks[xc][zc]->getRawBrightness(x & 15, y, z & 15, level->skyDarken);
+CellLight Region::getLightInCell(int x, int y, int z) {
+    if (y < 0) return CellLight();
+    if (y >= Level::DEPTH) return CellLight(0, Level::MAX_BRIGHTNESS);
+    return chunks[(x >> 4) - xc1][(z >> 4) - zc1]->getLight(x & 15, y, z & 15);
 }
 
 int Region::getData(int x, int y, int z) {

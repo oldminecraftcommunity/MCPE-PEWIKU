@@ -28,8 +28,8 @@ public:
         tex = 49;
     }
 
-    float getBrightness(float a) {
-        return 1;
+    CellLight getLight() {
+        return CellLight(Level::MAX_BRIGHTNESS, 0);
     }
 
     void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {

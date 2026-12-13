@@ -133,7 +133,9 @@ public:
 
 	int getRawBrightness(int x, int y, int z);
 	int getRawBrightness(int x, int y, int z, bool propagate);
+    // For the mobs. Drawing takes getLight
     float getBrightness(int x, int y, int z);
+    CellLight getLightInCell(int x, int y, int z);
     int getBrightness(const LightLayer& layer, int x, int y, int z);
 
 	// Until then the light is that of before the last changes of tiles
@@ -177,7 +179,6 @@ public:
 	bool canSeeSky(int x, int y, int z);
 	int getLightDepth(int x, int z);
     float getStarBrightness(float a);
-	bool updateSkyBrightness();
 	bool isSkyLit(int x, int y, int z);
 
     void tickEntities();

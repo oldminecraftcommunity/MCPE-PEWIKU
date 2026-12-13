@@ -1,5 +1,6 @@
 #include "TileRenderer.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "../Minecraft.h"
@@ -32,142 +33,110 @@ static const float* const FaceShades[6] = {
 	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast
 };
 
-// By side: the axis it faces along, then the two axes it lies in; 0 is x, 1 is y, 2 is z. A corner between
-// two solid blocks takes the light of the block along the first of the two.
-static const int FaceAxes[6][3] = {
-	{ 1, 0, 2 }, { 1, 0, 2 }, { 2, 0, 1 }, { 2, 0, 1 }, { 0, 2, 1 }, { 0, 2, 1 }
-};
-
-// Exactly a at 0 and b at 1
-static float lerp(float a, float b, float t) {
-	return a * (1 - t) + b * t;
-}
-
-static void colorFace(Tesselator& t, const float* shade, float br) {
-	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
-}
-
-// Two triangles blend the corner colours of a face as the bilinear blend does only if both diagonals
+// Two triangles blend the values at the corners of a side as the bilinear blend does only if both diagonals
 // add up to the same; the difference, summed over red, green and blue, is the twist. Below this twist
 // a channel is off by under 1.3 of 255 levels at most.
 static const float MaxTwist = 0.02f;
 
-float TileRenderer::cellLight(Tile* tt, int x, int y, int z) {
-	// Liquids also take the light from above the cell, and that would light up a wall
-	if (tt->material->isLiquid() && Tile::lightBlock[level->getTile(x, y, z)] == 255)
-		return level->getBrightness(x, y, z);
-	return tt->getBrightness(level, x, y, z);
+// How much a light level more adds to red, green and blue together at this level, see LightTexture
+static float getBrightnessOfLevel(float level) {
+	const float rest = 4 - level / 5;
+	return 0.8f / (rest * rest);
 }
 
-void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b) {
-	const int* axes = FaceAxes[face];
-	const float* shade = FaceShades[face];
-	side.face = face;
-	side.isInside = isInside;
-	side.cell[0] = x;
-	side.cell[1] = y;
-	side.cell[2] = z;
-	side.color[0] = r * shade[0];
-	side.color[1] = g * shade[1];
-	side.color[2] = b * shade[2];
-
-	for (int layer = isInside ? 0 : 1; layer < 2; ++layer) {
-		int front[3] = { x, y, z };
-		if (layer == 1)
-			front[axes[0]] += (face & 1) ? 1 : -1;
-		const float frontLight = cellLight(tt, front[0], front[1], front[2]);
-
-		float light[2][2];
-		bool open[2][2];
-		for (int axis = 0; axis < 2; ++axis) {
-			for (int end = 0; end < 2; ++end) {
-				int cell[3] = { front[0], front[1], front[2] };
-				cell[axes[axis + 1]] += end ? 1 : -1;
-				light[axis][end] = cellLight(tt, cell[0], cell[1], cell[2]);
-				open[axis][end] = !level->isSolidRenderTile(cell[0], cell[1], cell[2]);
-			}
-		}
-
-		for (int i = 0; i < 2; ++i) {
-			for (int j = 0; j < 2; ++j) {
-				float diagonal = light[0][i];
-				if (open[0][i] || open[1][j]) {
-					int cell[3] = { front[0], front[1], front[2] };
-					cell[axes[1]] += i ? 1 : -1;
-					cell[axes[2]] += j ? 1 : -1;
-					diagonal = cellLight(tt, cell[0], cell[1], cell[2]);
-				}
-				side.light[layer][i][j] = (frontLight + light[0][i] + light[1][j] + diagonal) / 4;
-			}
-		}
+static float getDepth(const Tile* tt, int face) {
+	switch (face) {
+	case Facing::DOWN: return 1 - tt->yy0;
+	case Facing::UP: return tt->yy1;
+	case Facing::NORTH: return 1 - tt->zz0;
+	case Facing::SOUTH: return tt->zz1;
+	case Facing::WEST: return 1 - tt->xx0;
+	default: return tt->xx1;
 	}
 }
 
-float TileRenderer::sideLight(const AoCorner& corner) const {
-	const int* axes = FaceAxes[side.face];
-	const float position[3] = { corner.x - side.cell[0], corner.y - side.cell[1], corner.z - side.cell[2] };
-	const float i = Mth::clamp(position[axes[1]], 0.0f, 1.0f);
-	const float j = Mth::clamp(position[axes[2]], 0.0f, 1.0f);
-
-	float light[2];
-	for (int layer = side.isInside ? 0 : 1; layer < 2; ++layer) {
-		const float (&corners)[2][2] = side.light[layer];
-		light[layer] = lerp(lerp(corners[0][0], corners[0][1], j), lerp(corners[1][0], corners[1][1], j), i);
-	}
-	if (!side.isInside) return light[1];
-
-	const float depth = (side.face & 1) ? position[axes[0]] : 1 - position[axes[0]];
-	return lerp(light[0], light[1], Mth::clamp(depth, 0.0f, 1.0f));
+static void splitColor(int color, float* rgb) {
+	rgb[0] = ((color >> 16) & 0xff) / 255.0f;
+	rgb[1] = ((color >> 8) & 0xff) / 255.0f;
+	rgb[2] = (color & 0xff) / 255.0f;
 }
 
-void TileRenderer::tesselateSide(const AoCorner* q) {
+void TileRenderer::lightTile(Tile* tt, int x, int y, int z) {
+	float color[3];
+	splitColor(tt->getColor(level, x, y, z), color);
+	Tesselator::instance.color(color[0], color[1], color[2]);
+	Tesselator::instance.light(tt->getLight(level, x, y, z));
+}
+
+void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color) {
+	float* rgb = sideColor;
+	splitColor(color, rgb);
+	for (int k = 0; k < 3; ++k)
+		rgb[k] *= FaceShades[face][k];
+
+	// Lava glows evenly
+	isSideSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
+	if (isSideSmooth) {
+		sideLight.calculate(level, tt, x, y, z, face, depth);
+		return;
+	}
+	const bool isInside = depth < 1;
+	Tesselator::instance.color(rgb[0], rgb[1], rgb[2]);
+	Tesselator::instance.light(isInside ? tt->getLight(level, x, y, z)
+		: tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face]));
+}
+
+void TileRenderer::tesselateSide(const Corner* q) {
 	Tesselator& t = Tesselator::instance;
-	if (!applyAmbienceOcclusion) {
+	if (!isSideSmooth) {
 		for (int k = 0; k < 4; ++k)
 			t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
 		return;
 	}
 
-	float c[4][3];
-	for (int i = 0; i < 4; ++i) {
-		const float light = sideLight(q[i]);
-		for (int k = 0; k < 3; ++k)
-			c[i][k] = side.color[k] * light;
-	}
-	float twist = 0;
-	for (int k = 0; k < 3; ++k)
-		twist += c[0][k] - c[1][k] + c[2][k] - c[3][k];
+	SideLight::Point points[4];
+	for (int i = 0; i < 4; ++i)
+		points[i] = sideLight.at(q[i].x, q[i].y, q[i].z);
+	tesselateSide(q, points, sideColor);
+}
 
-	if (std::fabs(twist) > MaxTwist) {
+static void putCorner(const TileRenderer::Corner& corner, const SideLight::Point& point, const float* color) {
+	Tesselator& t = Tesselator::instance;
+	t.color(color[0] * point.shade, color[1] * point.shade, color[2] * point.shade);
+	t.light(point.light);
+	t.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
+}
+
+void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points, const float* color) {
+	const CellLight light02 = points[0].light + points[2].light, light13 = points[1].light + points[3].light;
+	const float brightest = (std::max)((std::max)(light02.block, light02.sky), (std::max)(light13.block, light13.sky)) / 2;
+	const float twist = std::fabs(points[0].shade - points[1].shade + points[2].shade - points[3].shade)
+			* (color[0] + color[1] + color[2])
+		+ (std::fabs(light02.block - light13.block) + std::fabs(light02.sky - light13.sky)) * getBrightnessOfLevel((std::min)(brightest, 15.0f));
+
+	if (twist > MaxTwist) {
 		// Four triangles around the middle, which takes the mean of the corners as the bilinear
 		// blend does. Two would bend the shade along the diagonal they share.
-		AoCorner m = { 0, 0, 0, 0, 0 };
-		float mc[3] = { 0, 0, 0 };
+		Corner m = { 0, 0, 0, 0, 0 };
+		SideLight::Point middle = { 0, (light02 + light13) * 0.25f };
 		for (int i = 0; i < 4; ++i) {
 			m.x += q[i].x / 4; m.y += q[i].y / 4; m.z += q[i].z / 4;
 			m.u += q[i].u / 4; m.v += q[i].v / 4;
-			for (int k = 0; k < 3; ++k)
-				mc[k] += c[i][k] / 4;
+			middle.shade += points[i].shade / 4;
 		}
 		// Two quads of the middle and three corners each. The tesselator cuts a quad along its first
 		// and third vertex, so each quad gives two of the triangles around the middle.
 		static const int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
 		for (int h = 0; h < 2; ++h) {
-			t.color(mc[0], mc[1], mc[2]);
-			t.vertexUV(m.x, m.y, m.z, m.u, m.v);
-			for (int j = 0; j < 3; ++j) {
-				const int k = halves[h][j];
-				t.color(c[k][0], c[k][1], c[k][2]);
-				t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
-			}
+			putCorner(m, middle, color);
+			for (int j = 0; j < 3; ++j)
+				putCorner(q[halves[h][j]], points[halves[h][j]], color);
 		}
 		return;
 	}
 
-	for (int k = 0; k < 4; ++k) {
-		t.color(c[k][0], c[k][1], c[k][2]);
-		t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
-	}
+	for (int k = 0; k < 4; ++k)
+		putCorner(q[k], points[k], color);
 }
 
 TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
@@ -175,105 +144,35 @@ TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
 	fixedTexture(-1),
 	xFlipTexture(false),
 	noCulling(false),
-	applyAmbienceOcclusion(false)
+	isSideSmooth(false)
 {
 }
 
 bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
-	int col = tt->getColor(level, x, y, z);
-	float r = ((col >> 16) & 0xff) / 255.0f;
-	float g = ((col >> 8) & 0xff) / 255.0f;
-	float b = ((col) & 0xff) / 255.0f; // xFlipTexture = (x & 1) != (y & 1);
+	const int color = tt->getColor(level, x, y, z);
+	bool changed = false;
+	for (int face = 0; face < 6; ++face) {
+		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face],
+												z + Facing::STEP_Z[face], face))
+			continue;
 
-	if (Minecraft::useAmbientOcclusion) {
-		return tesselateBlockInWorldWithAmbienceOcclusion(tt, x, y, z, r, g, b);
-	} else
-	{
-		return tesselateBlockInWorld(tt, x, y, z, r, g, b);
+		// Only the top of the grass takes its colour
+		const bool isPlain = tt == (Tile*)Tile::grass && face != Facing::UP;
+		lightSide(tt, x, y, z, face, getDepth(tt, face), isPlain ? 0xffffff : color);
+		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+		changed = true;
 	}
+	isSideSmooth = false;
+	return changed;
 }
 
-bool TileRenderer::tesselateBlockInWorld( Tile* tt, int x, int y, int z, float r, float g, float b )
-{
-	applyAmbienceOcclusion = false;
-	float xf = (float)x;
-	float yf = (float)y;
-	float zf = (float)z;
-
-	Tesselator& t = Tesselator::instance;
-
-	bool changed = false;
-
-	float r11 = ShadeTop[0] * r;
-	float g11 = ShadeTop[1] * g;
-	float b11 = ShadeTop[2] * b;
-
-	if (tt == (Tile*)Tile::grass) {
-		r = g = b = 1.0f;
-	}
-
-	float r10 = ShadeBottom[0] * r;
-	float r2 = ShadeNorthSouth[0] * r;
-	float r3 = ShadeWestEast[0] * r;
-
-	float g10 = ShadeBottom[1] * g;
-	float g2 = ShadeNorthSouth[1] * g;
-	float g3 = ShadeWestEast[1] * g;
-
-	float b10 = ShadeBottom[2] * b;
-	float b2 = ShadeNorthSouth[2] * b;
-	float b3 = ShadeWestEast[2] * b;
-
-	float centerBrightness = tt->getBrightness(level, x, y, z);
-
-	if (noCulling || tt->shouldRenderFace(level, x, y - 1, z, Facing::DOWN)) {
-		float br = tt->getBrightness(level, x, y - 1, z);
-		t.color(r10 * br, g10 * br, b10 * br);
-		renderFaceDown(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 0));
-		changed = true;
-	}
-
-	if (noCulling || tt->shouldRenderFace(level, x, y + 1, z, Facing::UP)) {
-		float br = tt->getBrightness(level, x, y + 1, z);
-		if (tt->yy1 != 1 && !tt->material->isLiquid()) br = centerBrightness;
-		t.color(r11 * br, g11 * br, b11 * br);
-		renderFaceUp(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 1));
-		changed = true;
-	}
-
-	if (noCulling || tt->shouldRenderFace(level, x, y, z - 1, Facing::NORTH)) {
-		float br = tt->getBrightness(level, x, y, z - 1);
-		if (tt->zz0 > 0) br = centerBrightness;
-		t.color(r2 * br, g2 * br, b2 * br);
-		renderNorth(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 2));
-		changed = true;
-	}
-
-	if (noCulling || tt->shouldRenderFace(level, x, y, z + 1, Facing::SOUTH)) {
-		float br = tt->getBrightness(level, x, y, z + 1);
-		if (tt->zz1 < 1) br = centerBrightness;
-		t.color(r2 * br, g2 * br, b2 * br);
-		renderSouth(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 3));
-		changed = true;
-	}
-
-	if (noCulling || tt->shouldRenderFace(level, x - 1, y, z, Facing::WEST)) {
-		float br = tt->getBrightness(level, x - 1, y, z);
-		if (tt->xx0 > 0) br = centerBrightness;
-		t.color(r3 * br, g3 * br, b3 * br);
-		renderWest(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 4));
-		changed = true;
-	}
-
-	if (noCulling || tt->shouldRenderFace(level, x + 1, y, z, Facing::EAST)) {
-		float br = tt->getBrightness(level, x + 1, y, z);
-		if (tt->xx1 < 1) br = centerBrightness;
-		t.color(r3 * br, g3 * br, b3 * br);
-		renderEast(tt, xf, yf, zf, tt->getTexture(level, x, y, z, 5));
-		changed = true;
-	}
-
-	return changed;
+void TileRenderer::renderFace(Tile* tt, float x, float y, float z, int face, int tex) {
+	typedef void (TileRenderer::*RenderFace)(Tile*, float, float, float, int);
+	static const RenderFace renderFaces[6] = {
+		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
+		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast
+	};
+	(this->*renderFaces[face])(tt, x, y, z, tex);
 }
 
 void TileRenderer::tesselateInWorld( Tile* tile, int x, int y, int z, int fixedTexture )
@@ -344,11 +243,7 @@ bool TileRenderer::tesselateTorchInWorld( Tile* tt, int x, int y, int z )
 {
 	int dir = level->getData(x, y, z);
 
-	Tesselator& t = Tesselator::instance;
-
-	float br = tt->getBrightness(level, x, y, z);
-	if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-	t.color(br, br, br);
+	lightTile(tt, x, y, z);
 
 	float r = 0.40f;
 	float r2 = 0.5f - r;
@@ -375,8 +270,7 @@ bool TileRenderer::tesselateLadderInWorld( Tile* tt, int x, int y, int z )
 
 	if (fixedTexture >= 0) tex = fixedTexture;
 
-	float br = tt->getBrightness(level, x, y, z);
-	t.color(br, br, br);
+	lightTile(tt, x, y, z);
 	int xt = ((tex & 0xf) << 4);
 	int yt = tex & 0xf0;
 
@@ -419,14 +313,7 @@ bool TileRenderer::tesselateLadderInWorld( Tile* tt, int x, int y, int z )
 
 bool TileRenderer::tesselateCrossInWorld( Tile* tt, int x, int y, int z )
 {
-	Tesselator& t = Tesselator::instance;
-
-	float br = tt->getBrightness(level, x, y, z);
-	int col = tt->getColor(level, x, y, z);
-	float r = ((col >> 16) & 0xff) / 255.0f;
-	float g = ((col >> 8) & 0xff) / 255.0f;
-	float b = ((col) & 0xff) / 255.0f;
-	t.color(br * r, br * g, br * b);
+	lightTile(tt, x, y, z);
 
 	float xt = float(x);
 	float yt = float(y);
@@ -443,27 +330,11 @@ bool TileRenderer::tesselateCrossInWorld( Tile* tt, int x, int y, int z )
 
 	tesselateCrossTexture(tt, level->getData(x, y, z), xt, yt, zt);
 	return true;
-	//return true;
-	/*Tesselator& t = Tesselator::instance;
-
-	float br = tt->getBrightness(level, x, y, z);
-	t.color(br, br, br);
-
-	tesselateCrossTexture(tt, level->getData(x, y, z), (float)x, (float)y, (float)z);
-	return true;*/
 }
+
 bool TileRenderer::tesselateStemInWorld( Tile* _tt, int x, int y, int z ) {
 	StemTile* tt = (StemTile*) _tt;
-	Tesselator& t = Tesselator::instance;
-
-	float br = tt->getBrightness(level, x, y, z);
-
-	int col = tt->getColor(level, x, y, z);
-	float r = ((col >> 16) & 0xff) / 255.0f;
-	float g = ((col >> 8) & 0xff) / 255.0f;
-	float b = ((col) & 0xff) / 255.0f;
-
-	t.color(br * r, br * g, br * b);
+	lightTile(tt, x, y, z);
 
 	tt->updateShape(level, x, y, z);
 	int dir = tt->getConnectDir(level, x, y, z);
@@ -673,8 +544,6 @@ void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, f
 
 bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 {
-	Tesselator& t = Tesselator::instance;
-
 	bool up = tt->shouldRenderFace(level, x, y + 1, z, 1);
 	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0);
 
@@ -693,9 +562,6 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 
 	const Material* m = tt->material;
 	int data = level->getData(x, y, z);
-	// Lava glows evenly
-	applyAmbienceOcclusion = Minecraft::useAmbientOcclusion && m == Material::water;
-
 	float h0 = getWaterHeight(x, y, z, m);
 	float h1 = getWaterHeight(x, y, z + 1, m);
 	float h2 = getWaterHeight(x + 1, y, z + 1, m);
@@ -723,11 +589,9 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 		float s = (Mth::sin(angle) * 8) / 256.5f; // @attn: to get rid of "jitter" (caused
 		float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
 
-		if (applyAmbienceOcclusion)
-			lightSide(tt, x, y, z, Facing::UP, true, 1, 1, 1);
-		else
-			colorFace(t, ShadeTop, tt->getBrightness(level, x, y, z));
-		const AoCorner corners[4] = {
+		// The surface is at many heights, but next to each other they get the same shade
+		lightSide(tt, x, y, z, Facing::UP, 8 / 9.0f, 0xffffff);
+		const Corner corners[4] = {
 			{ (float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s },
 			{ (float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s },
 			{ (float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s },
@@ -737,10 +601,7 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 	}
 
 	if (noCulling || down) {
-		if (applyAmbienceOcclusion)
-			lightSide(tt, x, y, z, Facing::DOWN, false, 1, 1, 1);
-		else
-			colorFace(t, ShadeBottom, tt->getBrightness(level, x, y - 1, z));
+		lightSide(tt, x, y, z, Facing::DOWN, 1, 0xffffff);
 		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(0));
 		changed = true;
 	}
@@ -817,18 +678,15 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 			float v1 = (yTex + (1 - bottom) * 16 - 0.01f) / 256.0f;
 
 			float yf = (float)y;
-			if (applyAmbienceOcclusion)
-				lightSide(tt, x, y, z, face + 2, false, 1, 1, 1);
-			else
-				colorFace(t, face < 2 ? ShadeNorthSouth : ShadeWestEast, tt->getBrightness(level, xt, yt, zt));
-			const AoCorner corners[4] = {
+			lightSide(tt, x, y, z, face + 2, 1, 0xffffff);
+			const Corner corners[4] = {
 				{ x0, yf + hh0, z0, u0, v01 }, { x1, yf + hh1, z1, u1, v02 },
 				{ x1, yf + bottom, z1, u1, v1 }, { x0, yf + bottom, z0, u0, v1 }
 			};
 			tesselateSide(corners);
 		}
 	}
-	applyAmbienceOcclusion = false;
+	isSideSmooth = false;
 
 	//printf("w: %d ", (dirs[0] + dirs[1] + dirs[2] + dirs[3] + up + down));
 
@@ -867,175 +725,38 @@ float TileRenderer::getWaterHeight( int x, int y, int z, const Material* m )
 }
 
 void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z) {
-    Tesselator& t = Tesselator::instance;
-    t.begin();
+	Tesselator& t = Tesselator::instance;
+	t.begin();
 
-    float center = tt->getBrightness(level, x, y, z);
-    float br = tt->getBrightness(level, x, y - 1, z);
-    if (br < center) br = center;
-
-    colorFace(t, ShadeBottom, br);
-    renderFaceDown(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(0));
-
-    br = tt->getBrightness(level, x, y + 1, z);
-    if (br < center) br = center;
-    colorFace(t, ShadeTop, br);
-    renderFaceUp(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(1));
-
-    br = tt->getBrightness(level, x, y, z - 1);
-    if (br < center) br = center;
-    colorFace(t, ShadeNorthSouth, br);
-    renderNorth(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(2));
-
-    br = tt->getBrightness(level, x, y, z + 1);
-    if (br < center) br = center;
-    colorFace(t, ShadeNorthSouth, br);
-    renderSouth(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(3));
-
-    br = tt->getBrightness(level, x - 1, y, z);
-    if (br < center) br = center;
-    colorFace(t, ShadeWestEast, br);
-    renderWest(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(4));
-
-    br = tt->getBrightness(level, x + 1, y, z);
-    if (br < center) br = center;
-    colorFace(t, ShadeWestEast, br);
-    renderEast(tt, -0.5f, -0.5f, -0.5f, tt->getTexture(5));
-    t.draw();
-}
-
-bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int x, int y, int z, float r, float g, float b )
-{
-	typedef void (TileRenderer::*RenderFace)(Tile*, float, float, float, int);
-	static const RenderFace renderFaces[6] = {
-		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
-		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast
-	};
-	const bool isInside[6] = { tt->yy0 > 0, tt->yy1 < 1, tt->zz0 > 0, tt->zz1 < 1, tt->xx0 > 0, tt->xx1 < 1 };
-	// Only the top of the grass takes its colour
-	const bool isGrass = tt->tex == 3;
-
-	applyAmbienceOcclusion = true;
-	bool changed = false;
+	const CellLight center = tt->getLight(level, x, y, z);
 	for (int face = 0; face < 6; ++face) {
-		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face],
-												z + Facing::STEP_Z[face], face))
-			continue;
-
-		if (isGrass && face != Facing::UP)
-			lightSide(tt, x, y, z, face, isInside[face], 1, 1, 1);
-		else
-			lightSide(tt, x, y, z, face, isInside[face], r, g, b);
-		(this->*renderFaces[face])(tt, (float) x, (float) y, (float) z, tt->getTexture(level, x, y, z, face));
-		changed = true;
+		const float* shade = FaceShades[face];
+		t.color(shade[0], shade[1], shade[2]);
+		t.light(CellLight::brighter(center, tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face])));
+		renderFace(tt, -0.5f, -0.5f, -0.5f, face, tt->getTexture(face));
 	}
-	applyAmbienceOcclusion = false;
-	return changed;
+	t.draw();
 }
 
 bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z) {
-    int col = tt->getColor(level, x, y, z);
-    float r = ((col >> 16) & 0xff) / 255.0f;
-    float g = ((col >> 8) & 0xff) / 255.0f;
-    float b = ((col) & 0xff) / 255.0f;
-    return tesselateCactusInWorld(tt, x, y, z, r, g, b);
-}
+	const float inset = 1 / 16.0f;
+	Tesselator& t = Tesselator::instance;
 
-bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z, float r, float g, float b) {
-    Tesselator& t = Tesselator::instance;
+	const int color = tt->getColor(level, x, y, z);
+	bool changed = false;
+	for (int face = 0; face < 6; ++face) {
+		const int dx = Facing::STEP_X[face], dz = Facing::STEP_Z[face];
+		if (!noCulling && !tt->shouldRenderFace(level, x + dx, y + Facing::STEP_Y[face], z + dz, face))
+			continue;
 
-    bool changed = false;
-
-    float r10 = ShadeBottom[0] * r;
-    float r11 = ShadeTop[0] * r;
-    float r2 = ShadeNorthSouth[0] * r;
-    float r3 = ShadeWestEast[0] * r;
-
-    float g10 = ShadeBottom[1] * g;
-    float g11 = ShadeTop[1] * g;
-    float g2 = ShadeNorthSouth[1] * g;
-    float g3 = ShadeWestEast[1] * g;
-
-    float b10 = ShadeBottom[2] * b;
-    float b11 = ShadeTop[2] * b;
-    float b2 = ShadeNorthSouth[2] * b;
-    float b3 = ShadeWestEast[2] * b;
-
-    float s = 1 / 16.0f;
-	const float X = (float)x;
-	const float Y = (float)y;
-	const float Z = (float)z;
-
-    float centerBrightness = tt->getBrightness(level, x, y, z);
-
-    if (noCulling || tt->shouldRenderFace(level, x, y - 1, z, 0)) {
-        float br = tt->getBrightness(level, x, y - 1, z);
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r10 * br, g10 * br, b10 * br);
-        renderFaceDown(tt, X, Y, Z, tt->getTexture(level, x, y, z, 0));
-        changed = true;
-    }
-
-    if (noCulling || tt->shouldRenderFace(level, x, y + 1, z, 1)) {
-        float br = tt->getBrightness(level, x, y + 1, z);
-        if (tt->yy1 != 1 && !tt->material->isLiquid()) br = centerBrightness;
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r11 * br, g11 * br, b11 * br);
-        renderFaceUp(tt, X, Y, Z, tt->getTexture(level, x, y, z, 1));
-        changed = true;
-    }
-
-    if (noCulling || tt->shouldRenderFace(level, x, y, z - 1, 2)) {
-        float br = tt->getBrightness(level, x, y, z - 1);
-        if (tt->zz0 > 0) br = centerBrightness;
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r2 * br, g2 * br, b2 * br);
-        t.addOffset(0, 0, s);
-        renderNorth(tt, X, Y, Z, tt->getTexture(level, x, y, z, 2));
-        t.addOffset(0, 0, -s);
-        changed = true;
-    }
-
-    if (noCulling || tt->shouldRenderFace(level, x, y, z + 1, 3)) {
-        float br = tt->getBrightness(level, x, y, z + 1);
-        if (tt->zz1 < 1) br = centerBrightness;
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r2 * br, g2 * br, b2 * br);
-        t.addOffset(0, 0, -s);
-        renderSouth(tt, X, Y, Z, tt->getTexture(level, x, y, z, 3));
-        t.addOffset(0, 0, s);
-        changed = true;
-    }
-
-    if (noCulling || tt->shouldRenderFace(level, x - 1, y, z, 4)) {
-        float br = tt->getBrightness(level, x - 1, y, z);
-        if (tt->xx0 > 0) br = centerBrightness;
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r3 * br, g3 * br, b3 * br);
-        t.addOffset(s, 0, 0);
-        renderWest(tt, X, Y, Z, tt->getTexture(level, x, y, z, 4));
-        t.addOffset(-s, 0, 0);
-        changed = true;
-    }
-
-    if (noCulling || tt->shouldRenderFace(level, x + 1, y, z, 5)) {
-        float br = tt->getBrightness(level, x + 1, y, z);
-        if (tt->xx1 < 1) br = centerBrightness;
-        // if (Tile::lightEmission[tt->id] > br*Level.MAX_BRIGHTNESS) br =
-// Tile::lightEmission[tt->id]/Level.MAX_BRIGHTNESS;
-        t.color(r3 * br, g3 * br, b3 * br);
-        t.addOffset(-s, 0, 0);
-        renderEast(tt, X, Y, Z, tt->getTexture(level, x, y, z, 5));
-        t.addOffset(s, 0, 0);
-        changed = true;
-    }
-
-    return changed;
+		lightSide(tt, x, y, z, face, face <= Facing::UP ? 1 : 1 - inset, color);
+		t.addOffset(-dx * inset, 0, -dz * inset);
+		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+		t.addOffset(dx * inset, 0, dz * inset);
+		changed = true;
+	}
+	isSideSmooth = false;
+	return changed;
 }
 
 bool TileRenderer::tesselateFenceInWorld(FenceTile* tt, int x, int y, int z) {
@@ -1289,31 +1010,14 @@ bool TileRenderer::tesselateFenceGateInWorld(FenceGateTile* tt, int x, int y, in
 }
 
 bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
-	Tesselator& t = Tesselator::instance;
 	int data = level->getData(x, y, z);
 	int direction = BedTile::getDirection(data);
 	bool isHead = BedTile::isHeadPiece(data);
 
-	float r11 = ShadeTop[0];
-	float g11 = ShadeTop[1];
-	float b11 = ShadeTop[2];
-
-	float r10 = ShadeBottom[0];
-	float r2 = ShadeNorthSouth[0];
-	float r3 = ShadeWestEast[0];
-
-	float g10 = ShadeBottom[1];
-	float g2 = ShadeNorthSouth[1];
-	float g3 = ShadeWestEast[1];
-
-	float b10 = ShadeBottom[2];
-	float b2 = ShadeNorthSouth[2];
-	float b3 = ShadeWestEast[2];
-
-	float centerBrightness = tt->getBrightness(level, x, y, z);
 	// render wooden underside
 	{
-		t.color(r10 * centerBrightness, g10 * centerBrightness, b10 * centerBrightness);
+		const float height = 3.0f / 16.0f;
+		lightSide(tt, x, y, z, Facing::DOWN, 1 - height, 0xffffff);
 		int tex = tt->getTexture(level, x, y, z, Facing::DOWN);
 
 		int xt = (tex & 0xf) << 4;
@@ -1326,20 +1030,19 @@ bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
 
 		float x0 = x + tt->xx0;
 		float x1 = x + tt->xx1;
-		float y0 = y + tt->yy0 + 3.0f / 16.0f;
+		float y0 = y + tt->yy0 + height;
 		float z0 = z + tt->zz0;
 		float z1 = z + tt->zz1;
 
-		t.vertexUV(x0, y0, z1, u0, v1);
-		t.vertexUV(x0, y0, z0, u0, v0);
-		t.vertexUV(x1, y0, z0, u1, v0);
-		t.vertexUV(x1, y0, z1, u1, v1);
+		const Corner corners[4] = {
+			{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
+		};
+		tesselateSide(corners);
 	}
 
 	// render bed top
 
-	float brightness = tt->getBrightness(level, x, y + 1, z);
-	t.color(r11 * brightness, g11 * brightness, b11 * brightness);
+	lightSide(tt, x, y, z, Facing::UP, tt->yy1, 0xffffff);
 
 	int tex = tt->getTexture(level, x, y, z, Facing::UP);
 
@@ -1391,10 +1094,11 @@ bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	t.vertexUV(x1, y1, z1, bottomLeftU, bottomLeftV);
-	t.vertexUV(x1, y1, z0, topLeftU, topLeftV);
-	t.vertexUV(x0, y1, z0, topRightU, topRightV);
-	t.vertexUV(x0, y1, z1, bottomRightU, bottomRightV);
+	const Corner corners[4] = {
+		{ x1, y1, z1, bottomLeftU, bottomLeftV }, { x1, y1, z0, topLeftU, topLeftV },
+		{ x0, y1, z0, topRightU, topRightV }, { x0, y1, z1, bottomRightU, bottomRightV }
+	};
+	tesselateSide(corners);
 
 	// determine which edge to skip (the one between foot and head piece)
 	int skipEdge = Direction::DIRECTION_FACING[direction];
@@ -1417,43 +1121,16 @@ bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
 		break;
 	}
 
-	if ((skipEdge != Facing::NORTH) && (noCulling || tt->shouldRenderFace(level, x, y, z - 1, Facing::NORTH))) {
-		float br = tt->getBrightness(level, x, y, z - 1);
-		if (tt->zz0 > 0) br = centerBrightness;
+	for (int face = Facing::NORTH; face <= Facing::EAST; ++face) {
+		if (face == skipEdge) continue;
+		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y, z + Facing::STEP_Z[face], face)) continue;
 
-		t.color(r2 * br, g2 * br, b2 * br);
-		xFlipTexture = flipEdge == Facing::NORTH;
-		renderNorth(tt, float(x), float(y), float(z), tt->getTexture(level, x, y, z, 2));
-	}
-
-	if ((skipEdge != Facing::SOUTH) && (noCulling || tt->shouldRenderFace(level, x, y, z + 1, Facing::SOUTH))) {
-		float br = tt->getBrightness(level, x, y, z + 1);
-		if (tt->zz1 < 1) br = centerBrightness;
-
-		t.color(r2 * br, g2 * br, b2 * br);
-
-		xFlipTexture = flipEdge == Facing::SOUTH;
-		renderSouth(tt, float(x), float(y), float(z), tt->getTexture(level, x, y, z, 3));
-	}
-
-	if ((skipEdge != Facing::WEST) && (noCulling || tt->shouldRenderFace(level, x - 1, y, z, Facing::WEST))) {
-		float br = tt->getBrightness(level, x - 1, y, z);
-		if (tt->xx0 > 0) br = centerBrightness;
-
-		t.color(r3 * br, g3 * br, b3 * br);
-		xFlipTexture = flipEdge == Facing::WEST;
-		renderWest(tt, float(x), float(y), float(z), tt->getTexture(level, x, y, z, 4));
-	}
-
-	if ((skipEdge != Facing::EAST) && (noCulling || tt->shouldRenderFace(level, x + 1, y, z, Facing::EAST))) {
-		float br = tt->getBrightness(level, x + 1, y, z);
-		if (tt->xx1 < 1) br = centerBrightness;
-
-		t.color(r3 * br, g3 * br, b3 * br);
-		xFlipTexture = flipEdge == Facing::EAST;
-		renderEast(tt, float(x), float(y), float(z), tt->getTexture(level, x, y, z, 5));
+		lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
+		xFlipTexture = flipEdge == face;
+		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
 	}
 	xFlipTexture = false;
+	isSideSmooth = false;
 	return true;
 }
 
@@ -1478,99 +1155,20 @@ bool TileRenderer::tesselateStairsInWorld( StairTile* tt, int x, int y, int z )
 
 bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
 {
-	Tesselator& t = Tesselator::instance;
-
-	DoorTile* dt = (DoorTile*) tt;
-
-	bool changed = false;
-
-	float centerBrightness = tt->getBrightness(level, x, y, z);
-
-	{
-		float br = tt->getBrightness(level, x, y - 1, z);
-		if (dt->yy0 > 0) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeBottom, br);
-		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(level, x, y, z, 0));
-		changed = true;
+	for (int face = 0; face < 6; ++face) {
+		lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
+		// Less than 0: flipped
+		const int tex = tt->getTexture(level, x, y, z, face);
+		xFlipTexture = face >= Facing::NORTH && tex < 0;
+		renderFace(tt, (float)x, (float)y, (float)z, face, xFlipTexture ? -tex : tex);
 	}
-
-	{
-		float br = tt->getBrightness(level, x, y + 1, z);
-		if (dt->yy1 < 1) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeTop, br);
-		renderFaceUp(tt, (float)x, (float)y, (float)z, tt->getTexture(level, x, y, z, 1));
-		changed = true;
-	}
-
-	{
-		float br = tt->getBrightness(level, x, y, z - 1);
-		if (dt->zz0 > 0) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeNorthSouth, br);
-		int tex = tt->getTexture(level, x, y, z, 2);
-		if (tex < 0) {
-			xFlipTexture = true;
-			tex = -tex;
-		}
-		renderNorth(tt, (float)x, (float)y, (float)z, tex);
-		changed = true;
-		xFlipTexture = false;
-	}
-
-	{
-		float br = tt->getBrightness(level, x, y, z + 1);
-		if (dt->zz1 < 1) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeNorthSouth, br);
-		int tex = tt->getTexture(level, x, y, z, 3);
-		if (tex < 0) {
-			xFlipTexture = true;
-			tex = -tex;
-		}
-		renderSouth(tt, (float)x, (float)y, (float)z, tex);
-		changed = true;
-		xFlipTexture = false;
-	}
-
-	{
-		float br = tt->getBrightness(level, x - 1, y, z);
-		if (dt->xx0 > 0) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeWestEast, br);
-		int tex = tt->getTexture(level, x, y, z, 4);
-		if (tex < 0) {
-			xFlipTexture = true;
-			tex = -tex;
-		}
-		renderWest(tt, (float)x, (float)y, (float)z, tex);
-		changed = true;
-		xFlipTexture = false;
-	}
-
-	{
-		float br = tt->getBrightness(level, x + 1, y, z);
-		if (dt->xx1 < 1) br = centerBrightness;
-		if (Tile::lightEmission[tt->id] > 0) br = 1.0f;
-		colorFace(t, ShadeWestEast, br);
-		int tex = tt->getTexture(level, x, y, z, 5);
-		if (tex < 0) {
-			xFlipTexture = true;
-			tex = -tex;
-		}
-		renderEast(tt, (float)x, (float)y, (float)z, tex);
-		changed = true;
-		xFlipTexture = false;
-	}
-
-	return changed;
+	xFlipTexture = false;
+	isSideSmooth = false;
+	return true;
 }
 
 bool TileRenderer::tesselateRowInWorld( Tile* tt, int x, int y, int z ) {
-	Tesselator& t = Tesselator::instance;
-	float br = tt->getBrightness(level, x, y, z);
-	t.color(br, br, br);
+	lightTile(tt, x, y, z);
 	tesselateRowTexture(tt, level->getData(x, y, z), float(x), y - 1 / 16.0f, float(z));
 	return true;
 }
@@ -1601,7 +1199,7 @@ void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex 
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
 	};
 	tesselateSide(corners);
@@ -1633,7 +1231,7 @@ void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
 	};
 	tesselateSide(corners);
@@ -1669,7 +1267,7 @@ void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
 	float y1 = y + tt->yy1;
 	float z0 = z + tt->zz0;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
 	};
 	tesselateSide(corners);
@@ -1706,7 +1304,7 @@ void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
 	float y1 = y + tt->yy1;
 	float z1 = z + tt->zz1;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
 	};
 	tesselateSide(corners);
@@ -1743,7 +1341,7 @@ void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
 	};
 	tesselateSide(corners);
@@ -1780,7 +1378,7 @@ void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	const AoCorner corners[4] = {
+	Corner corners[4] = {
 		{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
 	};
 	tesselateSide(corners);
@@ -1847,7 +1445,8 @@ void TileRenderer::renderTile( Tile* tile, int data )
 		////    tesselateTorch(tile, -0.5f, -0.5f, -0.5f, 0, 0);
 		////    t.end();
         } else if (shape == Tile::SHAPE_ENTITYTILE_ANIMATED) {
-            EntityTileRenderer::instance->render(1.0f);
+            glColor4f2(1, 1, 1, 1);
+            EntityTileRenderer::instance->render();
             //glEnable(GL_RESCALE_NORMAL);
 		} else if (shape == Tile::SHAPE_STAIRS) {
 		    t.addOffset(-0.5f, -0.5f, -0.5f);
@@ -1988,22 +1587,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 	const int depth = 128;
 	Tesselator& t = Tesselator::instance;
 
-	float br = tt->getBrightness(level, x, y, z);
-	int col = tt->getColor(level, x, y, z);
-	float r = ((col >> 16) & 0xff) / 255.0f;
-	float g = ((col >> 8) & 0xff) / 255.0f;
-	float b = ((col) & 0xff) / 255.0f;
-
-	//if (GameRenderer::anaglyph3d) {
-	//	float cr = (r * 30 + g * 59 + b * 11) / 100;
-	//	float cg = (r * 30 + g * 70) / (100);
-	//	float cb = (r * 30 + b * 70) / (100);
-
-	//	r = cr;
-	//	g = cg;
-	//	b = cb;
-	//}
-	t.color(br * r, br * g, br * b);
+	lightTile(tt, x, y, z);
 
 	int tex = 0;
 	int edgeTex = 0;

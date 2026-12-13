@@ -1,0 +1,25 @@
+#ifndef NET_MINECRAFT_CLIENT_RENDERER__LightColors_H__
+#define NET_MINECRAFT_CLIENT_RENDERER__LightColors_H__
+
+// The colour of every light at a time of day
+class LightColors
+{
+public:
+	static const int Levels = 16;
+
+	struct Color {
+		float brightness() const { return r * 0.3f + g * 0.59f + b * 0.11f; }
+
+		float r, g, b;
+	};
+
+	// sunrise: its red, green, blue and share, 0 when there is none. gamma: the Brightness option
+	void calculate(float timeOfDay, const float* sunrise, float gamma);
+
+	const Color& get(int sky, int block) const { return colors[sky][block]; }
+
+private:
+	Color colors[Levels][Levels];
+};
+
+#endif /*NET_MINECRAFT_CLIENT_RENDERER__LightColors_H__*/

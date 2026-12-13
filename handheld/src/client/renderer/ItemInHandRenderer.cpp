@@ -3,7 +3,6 @@
 #include "gles.h"
 #include "EntityShading.h"
 #include "EntityTileRenderer.h"
-#include "LightGamma.h"
 #include "Tesselator.h"
 #include "entity/EntityRenderDispatcher.h"
 #include "entity/EntityRenderer.h"
@@ -69,13 +68,14 @@ void ItemInHandRenderer::tick()
 	height += dd;
 }
 
-void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
+void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, const LightTexture::Color& light )
 {
 	//Stopwatch& w = handler.get("item:" + Tile::tiles[item->id]->getDescriptionId());
 	//w.start();
 
 	if (item->id < 256 && Tile::tiles[item->id]->getRenderShape() == Tile::SHAPE_ENTITYTILE_ANIMATED) {
-		EntityTileRenderer::instance->render(light);
+		glColor4f2(light.r, light.g, light.b, 1);
+		EntityTileRenderer::instance->render();
 		return;
 	}
 
@@ -227,9 +227,9 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 		mc->textures->loadAndBindTexture(renderObject.texture);
 
 		const int color = item->getColor();
-		glColor4f2((color >> 16 & 0xff) / 255.0f * light, (color >> 8 & 0xff) / 255.0f * light, (color & 0xff) / 255.0f * light, 1);
+		glColor4f2((color >> 16 & 0xff) / 255.0f * light.r, (color >> 8 & 0xff) / 255.0f * light.g, (color & 0xff) / 255.0f * light.b, 1);
 		EntityShading::draw(renderObject.chunk.vboId, renderObject.chunk.vertexCount);
-		glColor4f2(light, light, light, 1);
+		glColor4f2(light.r, light.g, light.b, 1);
 		if (renderObject.isFlat)
 			glPopMatrix2();
 	}
@@ -253,7 +253,9 @@ void ItemInHandRenderer::render( float a )
 	glRotatef2(player->yRotO + (player->yRot - player->yRotO) * a, 0, 1, 0);
 	glPopMatrix2();
 
-	float br = LightGamma::apply(mc->level->getBrightness(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z)));
+	const LightTexture::Color& light =
+		LightTexture::getColor(mc->level->getLight(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z)));
+	glColor4f2(light.r, light.g, light.b, 1);
 
 	ItemInstance* item;// = selectedItem;
 	//if (player.fishing != NULL) {
@@ -266,7 +268,6 @@ void ItemInHandRenderer::render( float a )
 		item = NULL;
 
 	if (item != NULL) {
-		glColor4f2(br, br, br, 1);
 		bool isUsing = player->getUseItemDuration() > 0;
 		bool isBow = item->id == Item::bow->id;
 		bool noSwingAnimation = isUsing && (isBow || (item->getUseAnimation() != UseAnim::none));
@@ -340,13 +341,11 @@ void ItemInHandRenderer::render( float a )
 		}
 		glEnableClientState2(GL_VERTEX_ARRAY);
 		glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-		renderItem(player, item, br);
+		renderItem(player, item, light);
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		glPopMatrix2();
 	} else {
-		glColor4f2(br, br, br, 1);
-
 		glPushMatrix2();
 		float d = 0.8f;
 		const float swing = player->getAttackAnim(a);
@@ -460,8 +459,8 @@ void ItemInHandRenderer::renderWater( float a )
 {
 	Tesselator& t = Tesselator::instance;
 
-	float br = LightGamma::apply(mc->player->getBrightness(a));
-	glColor4f2(br, br, br, 0.5f);
+	const LightTexture::Color& light = LightTexture::getColor(mc->player->getLight());
+	glColor4f2(light.r, light.g, light.b, 0.5f);
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 

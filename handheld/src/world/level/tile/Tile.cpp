@@ -503,9 +503,9 @@ int Tile::getRenderShape()
 	return SHAPE_BLOCK;
 }
 
-float Tile::getBrightness( LevelSource* level, int x, int y, int z )
+CellLight Tile::getLight( LevelSource* level, int x, int y, int z )
 {
-	return level->getBrightness(x, y, z);
+	return level->getLight(x, y, z);
 }
 
 bool Tile::shouldRenderFace( LevelSource* level, int x, int y, int z, int face )

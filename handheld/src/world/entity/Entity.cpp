@@ -403,16 +403,23 @@ void Entity::setPos( float x, float y, float z )
 }
 
 /*virtual*/
-float Entity::getBrightness(float a) {
-    int xTile = Mth::floor(x);
+bool Entity::findLightCell(int& xTile, int& yTile, int& zTile) {
+    const float hh = (bb.y1 - bb.y0) * 0.66f;
+    xTile = Mth::floor(x);
+    yTile = Mth::floor(y - this->heightOffset + hh);
+    zTile = Mth::floor(z);
+    return level->hasChunksAt(Mth::floor(bb.x0), Mth::floor(bb.y0), Mth::floor(bb.z0), Mth::floor(bb.x1), Mth::floor(bb.y1), Mth::floor(bb.z1));
+}
 
-    float hh = (bb.y1 - bb.y0) * 0.66f;
-    int yTile = Mth::floor(y - this->heightOffset + hh);
-    int zTile = Mth::floor(z);
-    if (level->hasChunksAt(Mth::floor(bb.x0), Mth::floor(bb.y0), Mth::floor(bb.z0), Mth::floor(bb.x1), Mth::floor(bb.y1), Mth::floor(bb.z1))) {
-        return level->getBrightness(xTile, yTile, zTile);
-    }
-    return 0;
+float Entity::getBrightness(float a) {
+    int xTile, yTile, zTile;
+    return findLightCell(xTile, yTile, zTile) ? level->getBrightness(xTile, yTile, zTile) : 0;
+}
+
+/*virtual*/
+CellLight Entity::getLight() {
+    int xTile, yTile, zTile;
+    return findLightCell(xTile, yTile, zTile) ? level->getLight(xTile, yTile, zTile) : CellLight();
 }
 
 bool Entity::operator==( Entity& rhs )

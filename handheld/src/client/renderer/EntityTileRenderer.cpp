@@ -4,9 +4,8 @@
 
 EntityTileRenderer* EntityTileRenderer::instance = new EntityTileRenderer();
 
-void EntityTileRenderer::render( float light )
+void EntityTileRenderer::render()
 {
-	glColor4f2(light, light, light, 1);
 	TileEntityRenderDispatcher::getInstance()->render(&chest, -0.5f, -0.5f, -0.5f, 0);
 }
 

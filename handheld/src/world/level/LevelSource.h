@@ -7,6 +7,8 @@
 class BiomeSource;
 class TileEntity;
 */
+#include "CellLight.h"
+
 class Material;
 class Biome;
 
@@ -20,7 +22,8 @@ public:
 
     //virtual TileEntity* getTileEntity(int x, int y, int z) = 0;
 
-    virtual float getBrightness(int x, int y, int z) = 0;
+	// For drawing
+	CellLight getLight(int x, int y, int z);
 
     virtual int getData(int x, int y, int z) = 0;
 
@@ -31,6 +34,9 @@ public:
 
     //virtual BiomeSource* getBiomeSource() = 0;
 	virtual Biome* getBiome(int x, int z) = 0;
+
+protected:
+	virtual CellLight getLightInCell(int x, int y, int z) = 0;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__LevelSource_H__*/

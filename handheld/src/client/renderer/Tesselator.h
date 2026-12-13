@@ -7,6 +7,7 @@
 #include "RenderChunk.h"
 #include "gles.h"
 #include "VertecDecl.h"
+#include "../../world/level/CellLight.h"
 #include "../../world/phys/Vec3.h"
 
 extern const int VertexSizeBytes;
@@ -27,8 +28,9 @@ public:
 	static const int ACCESS_STATIC = 2;
 
 	static Tesselator instance;
-	// Of a normal in the vertex
+	// In the vertex
 	static const GLvoid* const NormalOffset;
+	static const GLvoid* const LightOffset;
 
 	~Tesselator();
 
@@ -51,6 +53,9 @@ public:
     void color(char r, char g, char b);
 	void colorABGR( int c );
 
+	// Vertices with light get its colour from LightTexture when they are drawn
+	void light(const CellLight& light);
+
 	void normal(float x, float y, float z);
 	// While this is on, a vertex holds the normal of its quad in place of a colour. See EntityShading
 	void useNormals(bool on);
@@ -69,6 +74,7 @@ public:
 	void tilt(float x, float y, float size);
 	void resetTilt();
 
+    // Neither light
     void noColor();
 	void enableColor();
 private:
@@ -112,12 +118,14 @@ private:
 	float xo, yo, zo;
 	float u, v;
 	unsigned int _color;
+	GLshort _light[2];
 	int _normal;
 	float _sx, _sy;
 	float _tiltX, _tiltY, _tiltSize;
 	bool _tilted;
 
 	bool hasColor;
+	bool hasLight;
 	bool hasTexture;
 	bool hasNormal;
 	bool _noColor;

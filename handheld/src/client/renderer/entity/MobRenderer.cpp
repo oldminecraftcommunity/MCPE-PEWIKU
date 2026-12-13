@@ -1,7 +1,7 @@
 #include "MobRenderer.h"
 #include "EntityRenderDispatcher.h"
 #include "../../gui/Font.h"
-#include "../LightGamma.h"
+#include "../LightTexture.h"
 #include "../Tesselator.h"
 #include "../../Minecraft.h"
 #include "../../model/Model.h"
@@ -88,7 +88,7 @@ void MobRenderer::render(Entity* e, float x, float y, float z, float rot, float 
 	}
 
 	additionalRendering(mob, a);
-	float br = LightGamma::apply(mob->getBrightness(a));
+	const float br = LightTexture::getColor(mob->getLight()).brightness();
 	int overlayColor = getOverlayColor(mob, br, a);
 
 	bool renderOverlay = ((overlayColor >> 24) & 0xff) > 0;

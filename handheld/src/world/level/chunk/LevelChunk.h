@@ -9,6 +9,7 @@
 #include "DataLayer.h"
 #include "../LevelConstants.h"
 #include "../../../util/Random.h"
+#include "../CellLight.h"
 #include "../TilePos.h"
 
 class Level;
@@ -49,6 +50,7 @@ public:
 
     virtual int getBrightness(const LightLayer& layer, int x, int y, int z);
     virtual int getRawBrightness(int x, int y, int z, int skyDampen);
+    virtual CellLight getLight(int x, int y, int z);
 
     virtual void addEntity(Entity* e);
     virtual void removeEntity(Entity* e);
@@ -101,7 +103,6 @@ private:
 	void updateLight(int x, int y, int z, int oldTile, int tile);
 	void recalcHeight(int x, int yStart, int z);
 public:
-    static bool touchedSky;
 	static const int ChunkBlockCount = CHUNK_BLOCK_COUNT;
 	static const int ChunkSize = ChunkBlockCount;
 	static const int UpdateMapBitShift = 4; // power of (LEVEL_HEIGHT / 8) == 16

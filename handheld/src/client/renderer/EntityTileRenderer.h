@@ -12,8 +12,8 @@ class EntityTileRenderer
 public:
     static EntityTileRenderer* instance;
 
-    // The middle of the model is at 0, 0, 0. The light goes from 0 to 1
-    void render(float light);
+    // The middle of the model is at 0, 0, 0. It takes the current colour
+    void render();
     // Adds the chest to the open batch of icons with the texture ChestRenderer::Texture
     void addIcon(float light, float alpha);
 

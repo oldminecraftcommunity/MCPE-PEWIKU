@@ -898,28 +898,6 @@ void LevelRenderer::cull( Culler* culler, float a )
 	cullStep++;
 }
 
-void LevelRenderer::skyColorChanged()
-{
-	for (int i = 0; i < chunksLength; i++) {
-		if (chunks[i]->skyLit) {
-			if (!chunks[i]->isDirty()) {
-				dirtyChunks.push_back(chunks[i]);
-				chunks[i]->setDirty();
-			}
-		}
-	}
-}
-
-void LevelRenderer::lightChanged()
-{
-	for (int i = 0; i < chunksLength; i++) {
-		if (!chunks[i]->isDirty()) {
-			dirtyChunks.push_back(chunks[i]);
-			chunks[i]->setDirty();
-		}
-	}
-}
-
 bool entityRenderPredicate(const Entity* a, const Entity* b) {
 	return a->entityRendererId < b->entityRendererId;
 }

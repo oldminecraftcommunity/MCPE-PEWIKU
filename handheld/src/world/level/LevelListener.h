@@ -20,7 +20,6 @@ public:
 	virtual void tileChanged(int x, int y, int z) {}
 
 	virtual void tileBrightnessChanged(int x, int y, int z) { tileChanged(x, y, z); }
-	virtual void skyColorChanged() {}
 	virtual void allChanged() {}
 
 	virtual void takePicture(TripodCamera* cam, Entity* entity) {}

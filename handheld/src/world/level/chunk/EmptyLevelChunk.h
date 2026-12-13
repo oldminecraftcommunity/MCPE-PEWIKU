@@ -82,6 +82,10 @@ public:
         return 7;
     }
 
+    CellLight getLight(int x, int y, int z) {
+        return CellLight(0, Level::MAX_BRIGHTNESS);
+    }
+
     void addEntity(Entity* e) {
         return;
     }

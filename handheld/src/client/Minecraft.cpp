@@ -56,8 +56,8 @@
 #include "../util/Mth.h"
 #include "../network/packet/InteractPacket.h"
 #ifndef STANDALONE_SERVER
+#include "renderer/LightTexture.h"
 #include "renderer/Textures.h"
-#include "renderer/LightGamma.h"
 #include "gui/screens/DeathScreen.h"
 #include "gui/screens/DisconnectionScreen.h"
 #endif
@@ -1273,9 +1273,6 @@ void Minecraft::reloadOptions() {
 	options.update();
 	options.useTouchScreen = useTouchscreen();
 	options.save();
-#ifndef STANDALONE_SERVER
-	LightGamma::set(options.brightness);
-#endif
 
 	if (wasTouchscreen != useTouchscreen() || inputHolder == 0)
 		_reloadInput();
@@ -1487,6 +1484,7 @@ void Minecraft::onGraphicsReset()
 	font->onGraphicsReset();
 	gui.onGraphicsReset();
 
+	LightTexture::onGraphicsReset();
 	if (levelRenderer) levelRenderer->onGraphicsReset();
 	if (gameRenderer) gameRenderer->onGraphicsReset();
 
@@ -1607,9 +1605,6 @@ void Minecraft::optionUpdated( const Options::Option* option, float value ) {
 #ifndef STANDALONE_SERVER
 	if (option == &Options::Option::PIXELS_PER_MILLIMETER || option == &Options::Option::DPAD_SCALE) {
 		setSize(width, height);
-	} else if (option == &Options::Option::GAMMA) {
-		LightGamma::set(value);
-		if (level) levelRenderer->lightChanged();
 	}
 #endif
 }

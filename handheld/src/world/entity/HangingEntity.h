@@ -22,7 +22,7 @@ public:
 	virtual int getHeight() = 0;
 	virtual void dropItem() = 0;
 	virtual bool isHangingEntity();
-	virtual float getBrightness(float a);
+	virtual bool findLightCell(int& x, int& y, int& z);
 	virtual bool hurt(Entity* source, int damage);
 private:
 	float offs(int w);

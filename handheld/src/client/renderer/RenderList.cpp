@@ -1,6 +1,7 @@
 #include "RenderList.h"
 
 #include "gles.h"
+#include "LightTexture.h"
 #include "RenderChunk.h"
 #include "Tesselator.h"
 
@@ -66,6 +67,7 @@ void RenderList::renderChunks() {
 	glEnableClientState2(GL_VERTEX_ARRAY);
 	glEnableClientState2(GL_COLOR_ARRAY);
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
+	LightTexture::enable();
 
 	const int Stride = VertexSizeBytes;
 
@@ -78,10 +80,12 @@ void RenderList::renderChunks() {
 		glVertexPointer2	(3, GL_FLOAT, Stride,  0);
 		glTexCoordPointer2	(2, GL_FLOAT, Stride, (GLvoid*) (3 * 4));
 		glColorPointer2		(4, GL_UNSIGNED_BYTE, Stride, (GLvoid*) (5 * 4));
+		LightTexture::setPointer(Stride, Tesselator::LightOffset);
 
 		glDrawArrays2(GL_TRIANGLES, 0, rc.vertexCount);
 	}
 
+	LightTexture::disable();
 	glDisableClientState2(GL_VERTEX_ARRAY);
 	glDisableClientState2(GL_COLOR_ARRAY);
 	glDisableClientState2(GL_TEXTURE_COORD_ARRAY);

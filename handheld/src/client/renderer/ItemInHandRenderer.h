@@ -3,6 +3,7 @@
 
 //package net.minecraft.client.renderer;
 
+#include "LightTexture.h"
 #include "TileRenderer.h"
 #include "../renderer/RenderChunk.h"
 #include "../../world/item/ItemInstance.h"
@@ -25,8 +26,7 @@ public:
 	void tick();
 
 	void render(float a);
-    // The light goes from 0 to 1
-    void renderItem(Mob* player, ItemInstance* item, float light);
+    void renderItem(Mob* player, ItemInstance* item, const LightTexture::Color& light);
     void renderScreenEffect(float a);
 
 	void itemPlaced();

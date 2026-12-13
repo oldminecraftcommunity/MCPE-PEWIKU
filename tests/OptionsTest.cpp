@@ -3,7 +3,6 @@
 #include "client/Options.h"
 #include "client/gui/components/SliderLayout.h"
 #include "client/gui/screens/OptionsScreenLayout.h"
-#include "client/renderer/LightGamma.h"
 
 #include <set>
 
@@ -113,14 +112,4 @@ TEST_CASE("Slider maps the pointer to values and steps") {
     CHECK(SliderLayout::nearestStep(0.49f, 2) == 0);
     CHECK(SliderLayout::nearestStep(0.5f, 2) == 1);
     CHECK(SliderLayout::nearestStep(0.4f, 4) == 1);
-}
-
-TEST_CASE("Brightness lifts only dark light levels") {
-    LightGamma::set(0);
-    CHECK(LightGamma::apply(0.2f) == 0.2f);
-    LightGamma::set(1);
-    CHECK(LightGamma::apply(1.f) == 1.f);
-    CHECK(LightGamma::apply(0.f) == 0.f);
-    CHECK(LightGamma::apply(0.2f) == doctest::Approx(0.5904f));
-    LightGamma::set(0);
 }

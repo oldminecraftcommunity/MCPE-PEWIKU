@@ -6,6 +6,7 @@ typedef struct VertexDeclPTC
 	GLfloat x, y, z;
 	GLfloat u, v;
 	GLuint color;
+	GLshort light[2]; // See LightTexture
 
 } VertexDeclPTC;
 

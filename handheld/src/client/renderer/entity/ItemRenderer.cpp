@@ -1,7 +1,7 @@
 #include "ItemRenderer.h"
 #include "EntityRenderDispatcher.h"
 #include "../EntityTileRenderer.h"
-#include "../LightGamma.h"
+#include "../LightTexture.h"
 #include "../Tesselator.h"
 #include "../TileRenderer.h"
 #include "../Textures.h"
@@ -56,11 +56,9 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 
 	glTranslatef2((float) x, (float) y + bob, (float) z);
 	//glEnable2(GL_RESCALE_NORMAL);
-	float br = LightGamma::apply(itemEntity->getBrightness(a));
+	const LightTexture::Color& light = LightTexture::getColor(itemEntity->getLight());
 	if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
 		glRotatef2(spin, 0, 1, 0);
-
-		glColor4f2(br, br, br, 1.0f);
 
 		bindTexture("terrain.png");
 		float s = 1 / 4.0f;
@@ -80,7 +78,7 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 			}
 			//static Stopwatch w;
 			//w.start();
-			entityRenderDispatcher->itemInHandRenderer->renderItem(NULL, item, br);
+			entityRenderDispatcher->itemInHandRenderer->renderItem(NULL, item, light);
 			//tileRenderer->renderTile(Tile::tiles[item->id], item->getAuxValue());
 			//w.stop();
 			//w.printEvery(100, "render-item");
@@ -116,7 +114,8 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 			}
 			glRotatef2(180 - entityRenderDispatcher->playerRotY, 0, 1, 0);
 			t.begin();
-			t.shadedColor(item->getColor(), br, 1);
+			const int color = item->getColor();
+			t.color((color >> 16 & 255) / 255.0f * light.r, (color >> 8 & 255) / 255.0f * light.g, (color & 255) / 255.0f * light.b);
 			//t.normal(0, 1, 0);
 			t.vertexUV(0 - xo, 0 - yo, 0, u0, v1);
 			t.vertexUV(r - xo, 0 - yo, 0, u1, v1);

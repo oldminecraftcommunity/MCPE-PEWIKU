@@ -5,6 +5,7 @@
 
 #include <string>
 #include "../../phys/AABB.h"
+#include "../CellLight.h"
 
 class Entity;
 class Mob;
@@ -252,7 +253,7 @@ public:
 
 	virtual void addLights(Level* level, int x, int y, int z) {}
 
-	virtual float getBrightness(LevelSource* level, int x, int y, int z);
+	virtual CellLight getLight(LevelSource* level, int x, int y, int z);
 
     static bool isFaceVisible(Level* level, int x, int y, int z, int f);
     virtual bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face);

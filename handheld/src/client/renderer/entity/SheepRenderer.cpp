@@ -1,6 +1,6 @@
 #include "SheepRenderer.h"
 #include "../../../world/entity/animal/Sheep.h"
-#include "../LightGamma.h"
+#include "../LightTexture.h"
 #include "../gles.h"
 
 SheepRenderer::SheepRenderer( Model* model, Model* armor, float shadow )
@@ -19,11 +19,11 @@ int SheepRenderer::prepareArmor(Mob* mob, int layer, float a) {
 	if (layer == 0 && !sheep->isSheared()) {
 		bindTexture("mob/sheep_fur.png");
 
-		float brightness = LightGamma::apply(sheep->getBrightness(a));
+		const LightTexture::Color& light = LightTexture::getColor(sheep->getLight());
 		int color = sheep->getColor();
-		glColor4f2(	brightness * Sheep::COLOR[color][0],
-					brightness * Sheep::COLOR[color][1],
-					brightness * Sheep::COLOR[color][2], 1);
+		glColor4f2(	light.r * Sheep::COLOR[color][0],
+					light.g * Sheep::COLOR[color][1],
+					light.b * Sheep::COLOR[color][2], 1);
 		return 1;
 	}
 	return -1;

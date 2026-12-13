@@ -65,15 +65,17 @@
 void anGenBuffers(GLsizei n, GLuint* buffer);
 
 #ifdef USE_VBO
+// Of the vertices of the Tesselator
+extern const int VertexSizeBytes;
 #define drawArrayVT_NoState drawArrayVT
 #define drawArrayVTC_NoState drawArrayVTC
-void drawArrayVT(int bufferId, int vertices, int vertexSize = 24, unsigned int mode = GL_TRIANGLES);
+void drawArrayVT(int bufferId, int vertices, int vertexSize = VertexSizeBytes, unsigned int mode = GL_TRIANGLES);
 #ifndef drawArrayVT_NoState
-//void drawArrayVT_NoState(int bufferId, int vertices, int vertexSize = 24);
+//void drawArrayVT_NoState(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
 #endif
-void drawArrayVTC(int bufferId, int vertices, int vertexSize = 24);
+void drawArrayVTC(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
 #ifndef drawArrayVTC_NoState
-void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize = 24);
+void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
 #endif
 #endif
 

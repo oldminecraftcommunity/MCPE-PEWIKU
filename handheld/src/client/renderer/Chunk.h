@@ -59,7 +59,6 @@ public:
 	bool occlusion_visible;
 	bool occlusion_querying;
 	int occlusion_id;
-	bool skyLit;
 
 	RenderChunk renderChunk[NumLayers];
 private:

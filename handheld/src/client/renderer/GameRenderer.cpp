@@ -270,6 +270,7 @@ void GameRenderer::renderLevel(float a) {
 
 	TIMER_PUSH("pick");
 	pick(a);
+	LightTexture::update(mc->level, mc->options.brightness, a);
 
 	Mob* cameraEntity = mc->cameraTargetPlayer;
 	LevelRenderer* levelRenderer = mc->levelRenderer;
@@ -659,7 +660,8 @@ bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
 		return false;
 	glDisable2(GL_FOG);
 
-	glActiveTexture(GL_TEXTURE1);
+	// After the light, see LightTexture
+	glActiveTexture(GL_TEXTURE2);
 	if (!radialFogTexture)
 		radialFogTexture = createRadialFogTexture();
 	glBindTexture(GL_TEXTURE_2D, radialFogTexture);
@@ -709,7 +711,7 @@ bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
 void GameRenderer::endRadialFog() {
 #ifndef OPENGL_ES
 	if (radialFogOn) {
-		glActiveTexture(GL_TEXTURE1);
+		glActiveTexture(GL_TEXTURE2);
 		glDisable(GL_TEXTURE_GEN_S);
 		glDisable(GL_TEXTURE_GEN_T);
 		glDisable(GL_TEXTURE_2D);
@@ -724,12 +726,14 @@ void GameRenderer::updateAllChunks() {
 }
 
 void GameRenderer::settleFog() {
+	LightTexture::update(mc->level, mc->options.brightness, 0);
 	fogBr = fogBrO = fogBrightnessTarget();
 }
 
 float GameRenderer::fogBrightnessTarget() {
-	float brr = mc->level->getBrightness(Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
-										 Mth::floor(mc->cameraTargetPlayer->z));
+	const CellLight light = mc->level->getLight(Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
+												Mth::floor(mc->cameraTargetPlayer->z));
+	const float brr = LightTexture::getColor(light).brightness();
 
 	float whiteness = (3 - mc->options.viewDistance) / 3.0f;
 	return brr * (1 - whiteness) + whiteness;

@@ -106,7 +106,7 @@ void Level::_init(const std::string& levelName, const LevelSettings& settings, i
 
 	_pathFinder = new PathFinder();
 	_nightMode = false;
-    updateSkyBrightness();
+    updateSkyDarken();
 }
 
 /*protected*/
@@ -811,6 +811,12 @@ void Level::sendLightChanged(int x, int y, int z) {
     for (unsigned int i = 0; i < _listeners.size(); i++) {
         _listeners[i]->tileBrightnessChanged(x, y, z);
     }
+}
+
+CellLight Level::getLightInCell(int x, int y, int z) {
+    if (y < 0) return CellLight();
+    if (y >= DEPTH) return CellLight(0, MAX_BRIGHTNESS);
+    return getChunk(x >> 4, z >> 4)->getLight(x & 15, y, z & 15);
 }
 
 float Level::getBrightness(int x, int y, int z) {
@@ -1772,15 +1778,6 @@ void Level::updateLights() {
 	lightEngine.update();
 }
 
-bool Level::updateSkyBrightness() {
-    int newDark = this->getSkyDarken(1);
-    if (newDark != skyDarken) {
-        skyDarken = newDark;
-		return true;
-    }
-	return false;
-}
-
 void Level::setSpawnSettings(bool spawnEnemies, bool spawnFriendlies) {
     //this->spawnEnemies = spawnEnemies;
     //this->spawnFriendlies = spawnFriendlies;
@@ -2102,10 +2099,7 @@ void Level::loadEntities()
 
 void Level::updateSkyDarken()
 {
-	if (updateSkyBrightness())
-		for (unsigned i = 0; i < _listeners.size(); i++) {
-			_listeners[i]->skyColorChanged();
-		}
+	skyDarken = getSkyDarken(1);
 }
 
 void Level::removePlayer( Player* player )

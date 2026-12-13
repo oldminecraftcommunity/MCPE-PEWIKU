@@ -1,5 +1,5 @@
 #include "HumanoidMobRenderer.h"
-#include "../LightGamma.h"
+#include "../LightTexture.h"
 #include "EntityRenderDispatcher.h"
 #include "../ItemInHandRenderer.h"
 #include "../TileRenderer.h"
@@ -66,7 +66,7 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
 			glRotatef2(-90.0f, 1.0f, 0.0f, 0.0f);
 			glRotatef2(20.0f, 0.0f, 0.0f, 1.0f);
 		}
-		entityRenderDispatcher->itemInHandRenderer->renderItem(mob, item, LightGamma::apply(mob->getBrightness(a)));
+		entityRenderDispatcher->itemInHandRenderer->renderItem(mob, item, LightTexture::getColor(mob->getLight()));
 		glPopMatrix2();
 	}
 }

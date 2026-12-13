@@ -206,18 +206,11 @@ void HangingEntity::readAdditionalSaveData( CompoundTag* tag ) {
 	setDir(dir);
 }
 
-float HangingEntity::getBrightness( float a ) {
-	int xTile = Mth::floor(x);
-	int zTile = Mth::floor(z);
-	//if (dir == Direction::NORTH) xTile--;
-	//if (dir == Direction::WEST) zTile++;
-	//if (dir == Direction::SOUTH) xTile++;
-	//if (dir == Direction::EAST) zTile--;
-	if (level->hasChunkAt(xTile, 0, zTile)) {
-		int yTile = Mth::floor(y);
-		return level->getBrightness(xTile, yTile, zTile);
-	}
-	return 0;
+bool HangingEntity::findLightCell( int& xTile, int& yTile, int& zTile ) {
+	xTile = Mth::floor(x);
+	yTile = Mth::floor(y);
+	zTile = Mth::floor(z);
+	return level->hasChunkAt(xTile, 0, zTile);
 }
 
 bool HangingEntity::hurt( Entity* source, int damage ) {

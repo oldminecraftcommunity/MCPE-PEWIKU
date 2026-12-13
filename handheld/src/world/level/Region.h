@@ -20,16 +20,11 @@ public:
 	int  getTile(int x, int y, int z);
 	bool isEmptyTile(int x, int y, int z);
 
-	float getBrightness(int x, int y, int z);
-    int   getRawBrightness(int x, int y, int z);
-	int   getRawBrightness(int x, int y, int z, bool propagate);
-
+	CellLight getLightInCell(int x, int y, int z);
 	int getData(int x, int y, int z);
 	const Material* getMaterial(int x, int y, int z);
 	Biome* getBiome(int x, int z);
 
-	// Brightness of light levels 0..15, the dimension's one by default
-	const float* brightnessRamp;
 private:
     int xc1, zc1;
     LevelChunk*** chunks;

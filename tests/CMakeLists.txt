@@ -16,7 +16,9 @@ add_executable(pewiku_tests
     PlayerLookTest.cpp
     PlayerStepAsideTest.cpp
     LanguageScreenTest.cpp
+    LightColorsTest.cpp
     LightTest.cpp
+    SideLightTest.cpp
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
     NbtTest.cpp
@@ -28,6 +30,9 @@ add_executable(pewiku_tests
     WorldListTest.cpp
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
+    # Only the client has these.
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/server/PropertiesFile.cpp"

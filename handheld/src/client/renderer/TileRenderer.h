@@ -3,6 +3,8 @@
 
 //package net.minecraft.client.renderer;
 
+#include "SideLight.h"
+
 class Tile;
 class FenceTile;
 class FenceGateTile;
@@ -14,6 +16,14 @@ class Material;
 class TileRenderer
 {
 public:
+	struct Corner {
+		float x, y, z;
+		float u, v;
+	};
+
+	// Puts out a side from its four corners in order, each with its own light and shade
+	static void tesselateSide(const Corner* corners, const SideLight::Point* points, const float* color);
+
 	// The light of the darker sides of an icon
 	static const float GuiSouthShade, GuiWestShade;
 
@@ -26,7 +36,6 @@ public:
 	bool tesselateTorchInWorld(Tile* tt, int x, int y, int z);
     bool tesselateLadderInWorld(Tile* tt, int x, int y, int z);
     bool tesselateCactusInWorld(Tile* tt, int x, int y, int z);
-    bool tesselateCactusInWorld(Tile* tt, int x, int y, int z, float r, float g, float b);
 	bool tesselateCrossInWorld(Tile* tt, int x, int y, int z);
 	bool tesselateStemInWorld(Tile* _tt, int x, int y, int z);
 	bool tesselateWaterInWorld(Tile* tt, int x, int y, int z);
@@ -48,8 +57,6 @@ public:
 
     /*public*/
 	bool tesselateBlockInWorld(Tile* tt, int x, int y, int z);
-    bool tesselateBlockInWorld(Tile* tt, int x, int y, int z, float r, float g, float b);
-	bool tesselateBlockInWorldWithAmbienceOcclusion(Tile* tt, int x, int y, int z, float r, float g, float b);
 
     void renderFaceDown(Tile* tt, float x, float y, float z, int tex);
     void renderFaceUp(Tile* tt, float x, float y, float z, int tex);
@@ -64,40 +71,29 @@ public:
 
     static bool canRender(int renderShape);
 private:
-	struct AoCorner {
-		float x, y, z;
-		float u, v;
-	};
-
     float getWaterHeight(int x, int y, int z, const Material* m);
 	// Narrows the part of a liquid's side that shows to what the block next to it leaves open.
 	// The side of that block lies in the same plane.
 	void cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top);
 	void renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset = 0);
 
-	float cellLight(Tile* tt, int x, int y, int z);
-	// Takes the smooth light for a side of the tile at x, y, z. isInside: some of the side lies
-	// deeper than the border of the cell.
-	void lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b);
-	float sideLight(const AoCorner& corner) const;
-	// Puts out a side from its four corners in order
-	void tesselateSide(const AoCorner* corners);
+	// For what is drawn without sides: the light of the cell and the colour of the tile
+	void lightTile(Tile* tt, int x, int y, int z);
+	// For the next renderFace or tesselateSide. depth: where the side lies in its cell, 1 at the border
+	// that it faces
+	void lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color);
+	void renderFace(Tile* tt, float x, float y, float z, int face, int tex);
+	void tesselateSide(const Corner* corners);
 
     LevelSource* level;
 	int fixedTexture;
 	bool xFlipTexture;
 	bool noCulling;
 
-	bool applyAmbienceOcclusion;
-	// The side that lightSide was called for
-	struct {
-		int face;
-		bool isInside;
-		int cell[3];
-		float color[3];
-		// At the corners of the cell's side: in the cell or in front of it, then along the axes of the side
-		float light[2][2][2];
-	} side;
+	// The side that lightSide was called for. Not smooth: its vertices take the current colour and light
+	bool isSideSmooth;
+	float sideColor[3];
+	SideLight sideLight;
 };
 
 

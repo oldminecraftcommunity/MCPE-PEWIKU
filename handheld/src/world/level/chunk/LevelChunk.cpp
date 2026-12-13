@@ -11,9 +11,6 @@
 #include "../LevelConstants.h"
 #include <algorithm>
 
-/*static*/
-bool LevelChunk::touchedSky = false;
-
 LevelChunk::LevelChunk( Level* level, int x, int z )
 :	level(level),
 	x(x),
@@ -303,12 +300,15 @@ int LevelChunk::getBrightness( const LightLayer& layer, int x, int y, int z )
 int LevelChunk::getRawBrightness( int x, int y, int z, int skyDampen )
 {
 	int light = skyLight.get(x, y, z);
-	if (light > 0) LevelChunk::touchedSky = true;
 	light -= skyDampen;
 	int block = blockLight.get(x, y, z);
 	if (block > light) light = block;
 
 	return light;
+}
+
+CellLight LevelChunk::getLight(int x, int y, int z) {
+	return CellLight((float)blockLight.get(x, y, z), (float)skyLight.get(x, y, z));
 }
 
 void LevelChunk::addEntity( Entity* e )

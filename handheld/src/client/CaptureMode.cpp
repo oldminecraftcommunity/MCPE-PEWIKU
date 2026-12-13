@@ -13,7 +13,6 @@
 #include "gui/screens/ProgressScreen.h"
 #include "player/LocalPlayer.h"
 #include "renderer/GameRenderer.h"
-#include "renderer/LightGamma.h"
 #include "renderer/Textures.h"
 #include "renderer/gles.h"
 #include "../AppPlatform.h"
@@ -335,7 +334,6 @@ void CaptureMode::setShotOptions(Options& options) {
 	options.ambientOcclusion = true;
 	Minecraft::useAmbientOcclusion = true;
 	options.brightness = 0;
-	LightGamma::set(0);
 }
 
 void CaptureMode::applyFills(Minecraft& mc) {

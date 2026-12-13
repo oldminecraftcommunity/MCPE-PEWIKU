@@ -1,5 +1,6 @@
 #include "Tesselator.h"
 #include "EntityShading.h"
+#include "LightTexture.h"
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +10,7 @@ Tesselator Tesselator::instance(sizeof(GLfloat) * MAX_FLOATS); // max size in by
 
 const int VertexSizeBytes = sizeof(VERTEX);
 const GLvoid* const Tesselator::NormalOffset = (const GLvoid*)offsetof(VERTEX, color);
+const GLvoid* const Tesselator::LightOffset = (const GLvoid*)offsetof(VERTEX, light);
 
 Tesselator::Tesselator( int size )
 :	size(size),
@@ -16,6 +18,7 @@ Tesselator::Tesselator( int size )
 	u(0), v(0),
 	_color(0),
 	hasColor(false),
+	hasLight(false),
 	hasTexture(false),
 	hasNormal(false),
 	p(0),
@@ -156,6 +159,7 @@ void Tesselator::begin( int mode )
 	this->mode = mode;
 	hasNormal = false;
 	hasColor = false;
+	hasLight = false;
 	hasTexture = false;
 	_noColor = false;
 }
@@ -247,6 +251,14 @@ void Tesselator::shadedColor( int c, float light, float alpha )
 	color((c >> 16 & 255) / 255.0f * light, (c >> 8 & 255) / 255.0f * light, (c & 255) / 255.0f * light, alpha);
 }
 
+void Tesselator::light( const CellLight& light )
+{
+	if (_noColor) return;
+	hasLight = true;
+	_light[0] = (GLshort)(light.block * LightTexture::UnitsPerLevel + 0.5f);
+	_light[1] = (GLshort)(light.sky * LightTexture::UnitsPerLevel + 0.5f);
+}
+
 void Tesselator::vertexUV( float x, float y, float z, float u, float v )
 {
 	tex(u, v);
@@ -292,25 +304,7 @@ void Tesselator::vertex( float x, float y, float z )
 	if (mode == GL_QUADS && (count & 3) == 0) {
 		for (int i = 0; i < 2; i++) {
 
-			const int offs = 3 - i;
-			VERTEX& src = _varray[p - offs];
-			VERTEX& dst = _varray[p];
-
-			if (hasTexture) {
-				dst.u = src.u;
-				dst.v = src.v;
-			}
-			if (hasColor) {
-				dst.color = src.color;
-			}
-			//if (hasNormal) {
-			//	dst.normal = src.normal;
-			//}
-
-			dst.x = src.x;
-			dst.y = src.y;
-			dst.z = src.z;
-
+			_varray[p] = _varray[p - (3 - i)];
 			++vertices;
 			++p;
 		}
@@ -324,6 +318,10 @@ void Tesselator::vertex( float x, float y, float z )
 	}
 	if (hasColor) {
 		vertex.color = _color;
+	}
+	if (hasLight) {
+		vertex.light[0] = _light[0];
+		vertex.light[1] = _light[1];
 	}
 	//if (hasNormal) {
 	//	vertex.normal = _normal;
@@ -453,6 +451,10 @@ void Tesselator::draw()
 		//	glNormalPointer(GL_BYTE, VertexSizeBytes, (GLvoid*) (6 * 4));
 		//	glEnableClientState2(GL_NORMAL_ARRAY);
 		//}
+		if (hasLight) {
+			LightTexture::enable();
+			LightTexture::setPointer(VertexSizeBytes, LightOffset);
+		}
 		if (_useNormals)
 			EntityShading::enableNormals(VertexSizeBytes, NormalOffset);
 		//glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, (GLvoid*)&_varray);
@@ -468,6 +470,7 @@ void Tesselator::draw()
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		if (hasTexture) glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		if (hasColor) glDisableClientState2(GL_COLOR_ARRAY);
+		if (hasLight) LightTexture::disable();
 		if (_useNormals) EntityShading::disableNormals();
 		//if (hasNormal) glDisableClientState2(GL_NORMAL_ARRAY);
 	}
