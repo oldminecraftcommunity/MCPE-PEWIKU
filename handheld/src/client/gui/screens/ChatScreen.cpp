@@ -1,7 +1,7 @@
 #include "ChatScreen.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
-#include "../../chat/Chat.h"
+#include "../state/Chat.h"
 #include "../../player/LocalPlayer.h"
 #include "../../../AppPlatform.h"
 #include "../../../network/ChatText.h"

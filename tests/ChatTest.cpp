@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "SharedConstants.h"
-#include "client/chat/Chat.h"
+#include "client/gui/state/Chat.h"
 #include "network/ChatText.h"
 #include "network/packet/ChatPacket.h"
 #include "network/packet/MessagePacket.h"

@@ -5,7 +5,7 @@
 
 #include "GuiComponent.h"
 #include "Font.h"
-#include "../chat/Chat.h"
+#include "state/Chat.h"
 #include "../player/input/touchscreen/TouchAreaModel.h"
 #include "../renderer/RenderChunk.h"
 #include "../../util/Random.h"

@@ -1,7 +1,7 @@
 #include "ChatMessageList.h"
 #include "../Font.h"
 #include "../../Minecraft.h"
-#include "../../chat/Chat.h"
+#include "../state/Chat.h"
 #include <algorithm>
 
 namespace {
