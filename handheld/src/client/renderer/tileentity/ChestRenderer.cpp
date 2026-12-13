@@ -138,7 +138,7 @@ void ChestRenderer::renderSmooth( const ChestTileEntity* chest, float x, float y
 			const Vec3& n = Normals[side];
 			const Vec3 normal = placement.turn(isMoving ? Vec3(n.x, lidCos * n.y - lidSin * n.z, lidSin * n.y + lidCos * n.z) : n);
 			const float light = EntityShading::getLight(normal);
-			const float color[3] = { light, light, light };
+			const float colors[4][3] = { { light, light, light }, { light, light, light }, { light, light, light }, { light, light, light } };
 			// All of the lock is as light as the side it is on
 			const int face = getFace(placement.turn(Normals[part == &lock ? Cube::FRONT : side]));
 
@@ -176,7 +176,7 @@ void ChestRenderer::renderSmooth( const ChestTileEntity* chest, float x, float y
 					points[i].shade = Mth::lerp(point.shade, open.shade, share);
 					points[i].light = point.light * (1 - share) + open.light * share;
 				}
-				TileRenderer::tesselateSide(corners, points, color);
+				TileRenderer::tesselateSide(corners, points, colors);
 			}
 		}
 	}

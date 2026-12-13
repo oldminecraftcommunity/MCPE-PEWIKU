@@ -12,6 +12,7 @@ class ThinFenceTile;
 class StairTile;
 class LevelSource;
 class Material;
+class SurfaceTint;
 
 class TileRenderer
 {
@@ -21,8 +22,8 @@ public:
 		float u, v;
 	};
 
-	// Puts out a side from its four corners in order, each with its own light and shade
-	static void tesselateSide(const Corner* corners, const SideLight::Point* points, const float* color);
+	// Puts out a side from its four corners in order, each with its own light, shade and colour
+	static void tesselateSide(const Corner* corners, const SideLight::Point* points, const float colors[4][3]);
 
 	// The light of the darker sides of an icon
 	static const float GuiSouthShade, GuiWestShade;
@@ -96,6 +97,7 @@ private:
 	// The side that lightSide was called for. Not smooth: its vertices take the current colour and light
 	bool isSideSmooth;
 	float sideColor[3];
+	SurfaceTint* sideTint;
 	SideLight sideLight;
 };
 

@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "../Minecraft.h"
+#include "SurfaceTint.h"
 #include "Tesselator.h"
 
 #include "../../world/level/LevelSource.h"
@@ -76,10 +77,12 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, float dept
 
 	// Lava glows evenly
 	isSideSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
+	sideTint = SurfaceTint::get(tt);
 	if (isSideSmooth) {
 		sideLight.calculate(level, tt, x, y, z, face, depth);
 		return;
 	}
+	if (sideTint) sideTint->apply(x + 0.5f, z + 0.5f, rgb);
 	const bool isInside = depth < 1;
 	Tesselator::instance.color(rgb[0], rgb[1], rgb[2]);
 	Tesselator::instance.light(isInside ? tt->getLight(level, x, y, z)
@@ -97,7 +100,13 @@ void TileRenderer::tesselateSide(const Corner* q) {
 	SideLight::Point points[4];
 	for (int i = 0; i < 4; ++i)
 		points[i] = sideLight.at(q[i].x, q[i].y, q[i].z);
-	tesselateSide(q, points, sideColor);
+
+	float colors[4][3];
+	for (int i = 0; i < 4; ++i) {
+		std::copy(sideColor, sideColor + 3, colors[i]);
+		if (sideTint) sideTint->apply(q[i].x, q[i].z, colors[i]);
+	}
+	tesselateSide(q, points, colors);
 }
 
 static void putCorner(const TileRenderer::Corner& corner, const SideLight::Point& point, const float* color) {
@@ -107,11 +116,13 @@ static void putCorner(const TileRenderer::Corner& corner, const SideLight::Point
 	t.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
 }
 
-void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points, const float* color) {
+void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points, const float colors[4][3]) {
+	float brightness[4];
+	for (int i = 0; i < 4; ++i)
+		brightness[i] = points[i].shade * (colors[i][0] + colors[i][1] + colors[i][2]);
 	const CellLight light02 = points[0].light + points[2].light, light13 = points[1].light + points[3].light;
 	const float brightest = (std::max)((std::max)(light02.block, light02.sky), (std::max)(light13.block, light13.sky)) / 2;
-	const float twist = std::fabs(points[0].shade - points[1].shade + points[2].shade - points[3].shade)
-			* (color[0] + color[1] + color[2])
+	const float twist = std::fabs(brightness[0] - brightness[1] + brightness[2] - brightness[3])
 		+ (std::fabs(light02.block - light13.block) + std::fabs(light02.sky - light13.sky)) * getBrightnessOfLevel((std::min)(brightest, 15.0f));
 
 	if (twist > MaxTwist) {
@@ -119,24 +130,29 @@ void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points
 		// blend does. Two would bend the shade along the diagonal they share.
 		Corner m = { 0, 0, 0, 0, 0 };
 		SideLight::Point middle = { 0, (light02 + light13) * 0.25f };
+		float middleColor[3] = { 0, 0, 0 };
 		for (int i = 0; i < 4; ++i) {
 			m.x += q[i].x / 4; m.y += q[i].y / 4; m.z += q[i].z / 4;
 			m.u += q[i].u / 4; m.v += q[i].v / 4;
 			middle.shade += points[i].shade / 4;
+			for (int k = 0; k < 3; ++k)
+				middleColor[k] += colors[i][k] / 4;
 		}
 		// Two quads of the middle and three corners each. The tesselator cuts a quad along its first
 		// and third vertex, so each quad gives two of the triangles around the middle.
 		static const int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
 		for (int h = 0; h < 2; ++h) {
-			putCorner(m, middle, color);
-			for (int j = 0; j < 3; ++j)
-				putCorner(q[halves[h][j]], points[halves[h][j]], color);
+			putCorner(m, middle, middleColor);
+			for (int j = 0; j < 3; ++j) {
+				const int i = halves[h][j];
+				putCorner(q[i], points[i], colors[i]);
+			}
 		}
 		return;
 	}
 
 	for (int k = 0; k < 4; ++k)
-		putCorner(q[k], points[k], color);
+		putCorner(q[k], points[k], colors[k]);
 }
 
 TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
@@ -144,7 +160,8 @@ TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
 	fixedTexture(-1),
 	xFlipTexture(false),
 	noCulling(false),
-	isSideSmooth(false)
+	isSideSmooth(false),
+	sideTint(NULL)
 {
 }
 

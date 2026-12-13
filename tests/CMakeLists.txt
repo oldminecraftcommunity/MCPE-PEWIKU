@@ -34,6 +34,7 @@ add_executable(pewiku_tests
     # Only the client has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/server/PropertiesFile.cpp"
