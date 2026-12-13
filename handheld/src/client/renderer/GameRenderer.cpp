@@ -280,12 +280,7 @@ void GameRenderer::renderLevel(float a) {
 	float zOff = cameraEntity->zOld + (cameraEntity->z - cameraEntity->zOld) * a;
 
 	for (int i = 0; i < 2; i++) {
-		if (mc->options.anaglyph3d) {
-			if (i == 0)
-				glColorMask(false, true, true, false);
-			else
-				glColorMask(true, false, false, false);
-		}
+		setEyeColorMask(i);
 
 		TIMER_POP_PUSH("clear");
 		glViewport(0, 0, mc->width, mc->height);
@@ -352,6 +347,13 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("particles");
 		particleEngine->render(cameraEntity, a);
 
+		const bool hasSelection = zoom == 1 && cameraEntity->isPlayer() && mc->hitResult.isHit();
+		if (hasSelection) {
+			glColorMask(false, false, false, false);
+			markSelection(cameraEntity, a);
+			setEyeColorMask(i);
+		}
+
 		glDisable2(GL_BLEND);
 		glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		setupFog(0);
@@ -360,46 +362,27 @@ void GameRenderer::renderLevel(float a) {
 		glDepthMask(GL_FALSE);
 		glDisable2(GL_ALPHA_TEST);
 		mc->textures->loadAndBindTexture("terrain.png");
-		// if (mc->options.fancyGraphics) {
-		//     glColorMask(false, false, false, false);
-		//     int visibleWaterChunks = levelRenderer->render(cameraEntity, 1, a);
-		//     glColorMask(true, true, true, true);
-		//     if (mc->options.anaglyph3d) {
-		//         if (i == 0) glColorMask(false, true, true, false);
-		//         else glColorMask(true, false, false, false);
-		//     }
-		//     if (visibleWaterChunks > 0) {
-		//         levelRenderer->renderSameAsLast(1, a);
-		//     }
-		// } else
-		{
-			// glDepthRangef(0.1f, 1.0f);
-			// glDepthMask(GL_FALSE);
-			TIMER_POP_PUSH("terrain-water");
-			glEnable2(GL_DEPTH_TEST);
-			if (mc->options.ambientOcclusion)
-				glShadeModel2(GL_SMOOTH);
-			levelRenderer->render(cameraEntity, 2, a);
-			glShadeModel2(GL_FLAT);
-			// glDepthRangef(0, 1);
-		}
+		TIMER_POP_PUSH("terrain-water");
+		glEnable2(GL_DEPTH_TEST);
+		if (mc->options.ambientOcclusion)
+			glShadeModel2(GL_SMOOTH);
+		// Of the faces of the water only the nearest ones show, not those behind them
+		glDepthMask(GL_TRUE);
+		glColorMask(false, false, false, false);
+		const int visibleChunks = levelRenderer->render(cameraEntity, 2, a);
+		setEyeColorMask(i);
+		glDepthMask(GL_FALSE);
+		if (visibleChunks > 0)
+			levelRenderer->renderSameAsLast(2, a);
+		glShadeModel2(GL_FLAT);
 
 		glDepthMask(GL_TRUE);
 		glEnable2(GL_CULL_FACE);
 		glDisable2(GL_BLEND);
 		glEnable2(GL_ALPHA_TEST);
 
-		if (/*!Minecraft::FLYBY_MODE &&*/ zoom == 1 && cameraEntity->isPlayer()) {
-			if (mc->hitResult.isHit() && !cameraEntity->isUnderLiquid(Material::water)) {
-				TIMER_POP_PUSH("select");
-				Player* player = (Player*)cameraEntity;
-				if (mc->options.outlineSelection)
-					levelRenderer->renderHitOutlineBold(player, mc->hitResult, 0, NULL, a);
-				else
-					levelRenderer->renderHitSelect(player, mc->hitResult, 0, NULL, a);
-				levelRenderer->renderHit(player, mc->hitResult, 0, NULL, a); // player->inventory.getSelected(), a);
-			}
-		}
+		if (hasSelection)
+			renderSelection(cameraEntity, a);
 
 		endWorldFog();
 		//
@@ -719,6 +702,73 @@ void GameRenderer::endRadialFog() {
 		radialFogOn = false;
 	}
 #endif
+}
+
+// In anaglyph 3D each eye has its own colours
+void GameRenderer::setEyeColorMask(int eye) {
+	if (!mc->options.anaglyph3d)
+		glColorMask(true, true, true, true);
+	else if (eye == 0)
+		glColorMask(false, true, true, false);
+	else
+		glColorMask(true, false, false, false);
+}
+
+void GameRenderer::markSelection(Mob* cameraEntity, float a) {
+	glEnable2(GL_STENCIL_TEST);
+	glStencilFunc(GL_ALWAYS, 1, 0xff);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+	glDepthMask(GL_FALSE);
+	drawSelection((Player*)cameraEntity, a);
+	glDepthMask(GL_TRUE);
+	glDisable2(GL_STENCIL_TEST);
+}
+
+void GameRenderer::renderSelection(Mob* cameraEntity, float a) {
+	TIMER_POP_PUSH("select");
+	glEnable2(GL_STENCIL_TEST);
+	glStencilFunc(GL_EQUAL, 1, 0xff);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+	// Make the marked pixels as far as can be, so that only the selection itself hides parts of it
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix2();
+	glLoadIdentity2();
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix2();
+	glLoadIdentity2();
+	glEnable2(GL_BLEND);
+	glBlendFunc2(GL_ZERO, GL_ONE);
+	glDisable2(GL_ALPHA_TEST);
+	glDisable2(GL_CULL_FACE);
+	glDepthFunc(GL_ALWAYS);
+	Tesselator& t = Tesselator::instance;
+	t.begin();
+	t.vertex(-1, -1, 1);
+	t.vertex(1, -1, 1);
+	t.vertex(1, 1, 1);
+	t.vertex(-1, 1, 1);
+	t.draw();
+	glDepthFunc(GL_LEQUAL);
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix2();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix2();
+	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	drawSelection((Player*)cameraEntity, a);
+	glDisable2(GL_STENCIL_TEST);
+}
+
+void GameRenderer::drawSelection(Player* player, float a) {
+	glEnable2(GL_CULL_FACE);
+	glDisable2(GL_BLEND);
+	glEnable2(GL_ALPHA_TEST);
+	if (mc->options.outlineSelection)
+		mc->levelRenderer->renderHitOutlineBold(player, mc->hitResult, 0, NULL, a);
+	else
+		mc->levelRenderer->renderHitSelect(player, mc->hitResult, 0, NULL, a);
+	mc->levelRenderer->renderHit(player, mc->hitResult, 0, NULL, a);
 }
 
 void GameRenderer::updateAllChunks() {

@@ -11,6 +11,8 @@
 
 class Minecraft;
 class Entity;
+class Mob;
+class Player;
 class ItemInHandRenderer;
 class LevelRenderer;
 class GameRenderer
@@ -50,6 +52,12 @@ private:
 	// where it can't be done, and the GL fog is the fallback. With fadeAlpha, alpha goes to zero
 	// by the density too.
 	bool beginRadialFog(float radius, bool fadeAlpha);
+	void setEyeColorMask(int eye);
+	// The outline and the cracks of the block that the player looks at, as bright behind water as without
+	// it. First its pixels are marked in the stencil buffer, before there is water in the depth buffer.
+	void markSelection(Mob* cameraEntity, float a);
+	void renderSelection(Mob* cameraEntity, float a);
+	void drawSelection(Player* player, float a);
 	void endRadialFog();
 
 	void tickFov();

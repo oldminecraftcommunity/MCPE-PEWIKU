@@ -792,7 +792,6 @@ void LevelRenderer::renderHit( Player* player, const HitResult& h, int mode, /*I
 			//glDisable2(GL_ALPHA_TEST);
 			glDisable2(GL_BLEND);
 
-			glDepthMask(true);
 			glPopMatrix2();
 		}
 	}
@@ -1282,7 +1281,6 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 		glDisable2(GL_POLYGON_OFFSET_FILL);
 		glEnable2(GL_TEXTURE_2D);
 
-		glDepthMask(true);
 		glPopMatrix2();
 
 		glEnable2(GL_ALPHA_TEST);

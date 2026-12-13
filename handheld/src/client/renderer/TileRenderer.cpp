@@ -545,7 +545,8 @@ void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, f
 bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 {
 	bool up = tt->shouldRenderFace(level, x, y + 1, z, 1);
-	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0);
+	// Farmland is a little lower than the bottom of the water, but there is no gap to see
+	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0) && level->getTile(x, y - 1, z) != Tile::farmland->id;
 
 	bool dirs[4]; // static?
 	dirs[0] = tt->shouldRenderFace(level, x, y, z - 1, 2);
