@@ -36,6 +36,7 @@ endif()
 
 # With MSVC the program loads the ASan runtime from a DLL that lies next to cl.exe. Started outside a Visual
 # Studio environment, it would not find it, so the DLL is copied next to the exe.
+# The targets must share one output folder: the DLL is copied once, before any of them links.
 function(pewiku_copy_asan_runtime target)
     if(NOT (MSVC AND PEWIKU_ASAN))
         return()
@@ -45,7 +46,13 @@ function(pewiku_copy_asan_runtime target)
     if(NOT EXISTS "${runtime}")
         message(FATAL_ERROR "ASan runtime not found: ${runtime}")
     endif()
-    add_custom_command(TARGET ${target} POST_BUILD
+    add_custom_command(OUTPUT asan_runtime.stamp
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${runtime}" "$<TARGET_FILE_DIR:${target}>"
+        COMMAND "${CMAKE_COMMAND}" -E touch asan_runtime.stamp
+        DEPENDS "${runtime}"
     )
+    add_custom_target(pewiku_asan_runtime DEPENDS asan_runtime.stamp)
+    foreach(dependent ${target} ${ARGN})
+        add_dependencies(${dependent} pewiku_asan_runtime)
+    endforeach()
 endfunction()
