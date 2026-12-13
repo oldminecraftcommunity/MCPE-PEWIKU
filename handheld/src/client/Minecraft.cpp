@@ -927,14 +927,11 @@ void Minecraft::tickInput() {
 
 void Minecraft::handleMouseDown(int button, bool down) {
 #ifndef STANDALONE_SERVER
-	if (useTouchscreen()) {
-		//(??)
-		if(player->isUsingItem()) {
-			if(!down && !Keyboard::isKeyDown(options.keyUse.key)) {
-				gameMode->releaseUsingItem(player);
-			}
-			return;
-		}
+	if (player->isUsingItem()) {
+		const bool isUseHeld = useTouchscreen() ? down : Mouse::isButtonDown(MouseAction::ACTION_RIGHT);
+		if (!isUseHeld && !Keyboard::isKeyDown(options.keyUse.key))
+			gameMode->releaseUsingItem(player);
+		return;
 	}
 	if(player->isSleeping()) {
 		return;
