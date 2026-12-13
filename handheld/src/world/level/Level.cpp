@@ -714,7 +714,7 @@ void Level::updateNeighborsAt(int x, int y, int z, int tile) {
 }
 
 /*private*/ void Level::neighborChanged(int x, int y, int z, int type, int xSource, int ySource, int zSource) {
-    if (noNeighborUpdate || isClientSide) return;
+    if (noNeighborUpdate || !runsTiles()) return;
     Tile* tile = Tile::tiles[getTile(x, y, z)];
     if (tile != NULL) tile->neighborChanged(this, x, y, z, type);
 

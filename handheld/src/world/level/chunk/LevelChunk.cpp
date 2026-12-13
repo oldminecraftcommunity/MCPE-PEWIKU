@@ -69,7 +69,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
     int zOffs = zt + z;
     blocks[x << 11 | z << 7 | y] = (unsigned char) tile;
     if (old != 0) {
-		if (!level->isClientSide) {
+		if (level->runsTiles()) {
 			Tile::tiles[old]->onRemove(level, xOffs, y, zOffs);
 		} else if (old != tile && Tile::isEntityTile[old]) {
 			level->removeTileEntity(xOffs, y, zOffs);
@@ -93,7 +93,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
     level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
     lightGaps(x, z);
 
-    if (!level->isClientSide) {
+    if (level->runsTiles()) {
         if (tile != 0) Tile::tiles[tile]->onPlace(level, xOffs, y, zOffs);
     } else if (old != tile && Tile::isEntityTile[tile]) {
         createTileEntity(x, y, z, tile);
@@ -135,7 +135,7 @@ bool LevelChunk::setTile(int x, int y, int z, int tile_) {
     level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
     lightGaps(x, z);
 
-    if (!level->isClientSide) {
+    if (level->runsTiles()) {
         if (tile_ != 0) Tile::tiles[tile_]->onPlace(level, xOffs, y, zOffs);
     } else if (Tile::isEntityTile[tile]) {
         createTileEntity(x, y, z, tile);

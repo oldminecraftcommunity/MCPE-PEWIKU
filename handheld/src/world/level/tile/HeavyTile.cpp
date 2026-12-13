@@ -24,7 +24,7 @@ void HeavyTile::neighborChanged( Level* level, int x, int y, int z, int type ) {
 }
 
 void HeavyTile::tick( Level* level, int x, int y, int z, Random* random ) {
-    if (!level->isClientSide) {
+    if (level->runsTiles()) {
         checkSlide(level, x, y, z);
     }
 }

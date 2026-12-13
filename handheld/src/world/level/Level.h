@@ -288,6 +288,8 @@ private:
 public:
 	bool instaTick;
 	bool isClientSide;
+	// A guest waits for the changes of the host, but the water of the generator flows in its world too
+	bool runsTiles() const { return !isClientSide || instaTick; }
 	bool isGeneratingTerrain;
 	int difficulty;
     AdventureSettings adventureSettings;
