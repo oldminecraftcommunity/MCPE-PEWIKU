@@ -96,6 +96,27 @@ TEST_CASE("the time has 4 bytes on every system") {
     CHECK(write(SetTimePacket(level, 0x1234)) == "86" "00001234" "80");
 }
 
+TEST_CASE("the difficulty goes with the adventure settings") {
+    AdventureSettings settings;
+    settings.noPvP = true;
+    CHECK(write(AdventureSettingsPacket(settings)) == "b7" "00000002");
+    AdventureSettingsPacket received;
+    send(AdventureSettingsPacket(settings), received);
+    CHECK_FALSE(received.hasDifficulty());
+
+    for (int difficulty = Difficulty::PEACEFUL; difficulty <= Difficulty::HARD; ++difficulty) {
+        send(AdventureSettingsPacket(settings, difficulty), received);
+        REQUIRE(received.hasDifficulty());
+        CHECK(received.getDifficulty() == difficulty);
+        AdventureSettings copy;
+        received.fillIn(copy);
+        CHECK(copy.noPvP);
+        CHECK_FALSE(copy.noPvM);
+    }
+    received.flags = ~0u;
+    CHECK_FALSE(received.hasDifficulty());
+}
+
 TEST_CASE("the content of a container ends with the hotbar") {
     initWorldStatics();
     ContainerSetContentPacket packet(0, std::vector<ItemInstance>(1, ItemInstance(1, 2, 3)));

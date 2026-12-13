@@ -558,8 +558,10 @@ void Minecraft::tick(int nTick, int maxTick) {
 			TIMER_POP_PUSH("levelRenderer");
 			levelRenderer->tick();
 #endif
-			level->difficulty = options.difficulty;
-			if (level->isClientSide) level->difficulty = Difficulty::EASY;
+			if (!level->isClientSide && level->difficulty != options.difficulty) {
+				level->difficulty = options.difficulty;
+				raknetInstance->send(new AdventureSettingsPacket(level->adventureSettings, level->difficulty));
+			}
 
 			TIMER_POP_PUSH("level");
 			level->tickEntities();

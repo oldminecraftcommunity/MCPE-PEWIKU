@@ -909,6 +909,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Adventur
 	//assert(level != NULL && "level is NULL @ handle(AdventureSettingsPacket*)");
 
     packet->fillIn(level->adventureSettings);
+	if (packet->hasDifficulty()) level->difficulty = packet->getDifficulty();
 }
 
 void ClientSideNetworkHandler::clearChunksLoaded()

@@ -50,7 +50,8 @@ Level::Level(LevelStorage* levelStorage, const std::string& levelName, const Lev
 	raknetInstance(0),
 	updatingTileEntities(false),
 	allPlayersAreSleeping(false),
-	_nightMode(false)
+	_nightMode(false),
+	difficulty(Difficulty::NORMAL)
 {
     _init(levelName, settings, generatorVersion, fixedDimension);
 }

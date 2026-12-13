@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__AdventureSettingsPacket_H__
 
 #include "../Packet.h"
+#include "../../world/Difficulty.h"
 #include "../../world/level/Level.h"
 
 class AdventureSettingsPacket: public Packet
@@ -27,6 +28,12 @@ public:
 		set(NoMvP,			settings.noMvP);
 		set(StaticTime,		!settings.doTickTime);
 		set(ShowNameTags,	settings.showNameTags);
+	}
+
+	AdventureSettingsPacket(const AdventureSettings& settings, int difficulty)
+	:	AdventureSettingsPacket(settings)
+	{
+		flags |= (difficulty + 1) << DifficultyShift;
 	}
 
 	void write(RakNet::BitStream* bitStream)
@@ -55,6 +62,10 @@ public:
 		adventureSettings.showNameTags	= isSet(ShowNameTags);
 	}
 
+	// Pewiku only: MCPE 0.8.1 does not send the difficulty and skips these bits
+	bool hasDifficulty() const { return getDifficultyBits() > 0 && getDifficultyBits() <= Difficulty::HARD + 1; }
+	int getDifficulty() const { return getDifficultyBits() - 1; }
+
 	unsigned int flags;
 
 	void   set(Flags flag, bool status) { status? set(flag) : clear(flag); }
@@ -62,6 +73,10 @@ public:
 	void toggle(Flags flag){ flags ^= flag; }
 	void clear(Flags flag) { flags &= ~flag; }
 	bool isSet(Flags flag) const { return (flags & flag) != 0; }
+
+private:
+	static const int DifficultyShift = 8;
+	int getDifficultyBits() const { return (flags >> DifficultyShift) & 7; }
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__AdventureSettingsPacket_H__*/

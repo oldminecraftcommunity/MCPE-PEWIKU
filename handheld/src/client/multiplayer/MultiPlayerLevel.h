@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_CLIENT_MULTIPLAYER__MultiPlayerLevel_H__
 #define NET_MINECRAFT_CLIENT_MULTIPLAYER__MultiPlayerLevel_H__
 
+#include "../../world/Difficulty.h"
 #include "../../world/Pos.h"
 #include "../../world/level/Level.h"
 //#include "../../network/packet/DisconnectPacket.h"
@@ -41,7 +42,8 @@ public:
 	:	super(levelStorage, levelName, settings, levelVersion)
 	{
 		//super(new MockedLevelStorage(), "MpServer", Dimension.getNew(dimension), levelSettings);
-		//this->difficulty = difficulty;
+		// Until the host tells its own
+		difficulty = Difficulty::EASY;
 		//setSpawnPos(new Pos(8, 64, 8));
 		//this.savedDataStorage = connection.savedDataStorage;
 	}

@@ -478,7 +478,7 @@ int Player::getItemInHandIcon(ItemInstance* item, int layer) {
 }
 
 void Player::aiStep() {
-    if (level->difficulty == Difficulty::PEACEFUL && health < MAX_HEALTH) {
+    if (!level->isClientSide && level->difficulty == Difficulty::PEACEFUL && health < MAX_HEALTH) {
         if (tickCount % (12 * SharedConstants::TicksPerSecond) == 0) heal(1);
     }
     //inventory.tick();

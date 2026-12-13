@@ -6,6 +6,7 @@
 #include "../platform/log.h"
 #include "../util/Mth.h"
 #include "../world/Difficulty.h"
+#include "../world/level/Level.h"
 #include <cmath>
 #include <sstream>
 
@@ -303,8 +304,9 @@ void Options::set(const Option* item, const std::string& value) {
 }
 
 int Options::getIntValue(const Option* item) {
+	// A guest plays with the difficulty of the host
 	if (item == &Option::DIFFICULTY)
-		return difficulty;
+		return minecraft->isOnlineClient() ? minecraft->level->difficulty : difficulty;
 	if (item == &Option::RENDER_DISTANCE)
 		return viewDistance;
 	if (item == &Option::GUI_SCALE)
@@ -396,7 +398,7 @@ std::string Options::getMessage( const Option* item )
 	if (item == &Option::FOV)
 		return caption + ": " + std::to_string(fov);
 	if (item == &Option::DIFFICULTY)
-		return caption + ": " + I18n::get(DIFFICULTY_NAMES[difficulty]);
+		return caption + ": " + I18n::get(DIFFICULTY_NAMES[getIntValue(item)]);
 	if (item == &Option::GUI_SCALE)
 		return caption + ": " + I18n::get(GUI_SCALE[guiScale]);
 	return caption;
