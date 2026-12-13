@@ -327,8 +327,8 @@ protected:
 	bool _spawnFriendlies;
 	bool _spawnEnemies;
 
-	int _randValue;
-	int _addend;
+	unsigned int _randValue;
+	unsigned int _addend;
 private:
 	EntityList  _es;
 	//EntityList  _entitiesToRemove;
