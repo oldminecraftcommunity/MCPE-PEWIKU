@@ -279,6 +279,19 @@ TEST_CASE("A block above closes the chest") {
     }
 }
 
+TEST_CASE("A turned block is saved") {
+    initWorldStatics();
+    World world;
+    world.level.setTileAndData(X, Y, Z, Tile::furnace->id, Facing::EAST);
+    world.level.setData(X, Y, Z, Facing::EAST);
+    LevelChunk* chunk = world.level.getChunkAt(X, Z);
+    chunk->unsaved = false;
+    world.level.setData(X, Y, Z, Facing::EAST);
+    CHECK_FALSE(chunk->unsaved);
+    world.level.setData(X, Y, Z, Facing::WEST);
+    CHECK(chunk->unsaved);
+}
+
 TEST_CASE("A furnace keeps its entity when it lights up") {
     initWorldStatics();
     World world;

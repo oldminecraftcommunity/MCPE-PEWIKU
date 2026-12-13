@@ -491,6 +491,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 		if (updateBits > 0)
 		{
 			recalcHeight = true;
+			// As the host has it, so that a saved copy of the world has all the changes
+			chunk->updateMap[i] |= updateBits;
 
 			int colX = (i % CHUNK_WIDTH);
 			int colZ = (i / CHUNK_WIDTH);
@@ -573,7 +575,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 // 
  	}
 	//chunk->terrainPopulated = true;
-	chunk->unsaved = false;
+	if (recalcHeight) chunk->unsaved = true;
 
 	chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z] = true;
 

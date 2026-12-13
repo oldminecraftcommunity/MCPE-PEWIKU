@@ -377,7 +377,7 @@ int LevelChunk::getTile( int x, int y, int z )
 
 void LevelChunk::setData( int x, int y, int z, int val )
 {
-	//this->unsaved = true;
+	this->unsaved = true;
 	data.set(x, y, z, val);
 }
 
