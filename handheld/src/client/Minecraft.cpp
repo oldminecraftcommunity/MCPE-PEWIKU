@@ -59,6 +59,7 @@
 #include "renderer/Textures.h"
 #include "renderer/LightGamma.h"
 #include "gui/screens/DeathScreen.h"
+#include "gui/screens/DisconnectionScreen.h"
 #endif
 
 #include "../network/packet/RespawnPacket.h"
@@ -302,19 +303,46 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 	this->_running = true;
 }
 
+void Minecraft::leaveGame(bool renameLevel /*=false*/)
+{
+	if (!closeLevel(renameLevel)) return;
+#ifndef STANDALONE_SERVER
+	if (renameLevel)
+		setScreen(new RenameMPLevelScreen(LevelStorageSource::getTempLevelId(getClientId().getCopyNumber())));
+	else
+		screenChooser.setScreen(SCREEN_STARTMENU);
+#endif
+}
+
+void Minecraft::onDisconnected(const std::string& reason)
+{
+	disconnectionReason = reason;
+}
+
+void Minecraft::showDisconnection()
+{
+	if (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished) return;
+
+	// The open screen closes first, it may need the level
+#ifndef STANDALONE_SERVER
+	setScreen(new DisconnectionScreen(disconnectionReason));
+#endif
+	closeLevel(false);
+	disconnectionReason.clear();
+}
+
 const ClientId& Minecraft::getClientId()
 {
 	if (!clientId) clientId.reset(new ClientId(externalStoragePath));
 	return *clientId;
 }
 
-void Minecraft::leaveGame(bool renameLevel /*=false*/)
+bool Minecraft::closeLevel(bool save)
 {
 	if (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished)
-		return;
+		return false;
 
-	isGeneratingLevel = false;
-	bool saveLevel = level && (!level->isClientSide || renameLevel);
+	bool saveLevel = level && (!level->isClientSide || save);
 
 	raknetInstance->disconnect();
 	if (saveLevel) {
@@ -346,12 +374,9 @@ void Minecraft::leaveGame(bool renameLevel /*=false*/)
 
 	_running = false;
 #ifndef STANDALONE_SERVER
-	if (renameLevel)
-		setScreen(new RenameMPLevelScreen(LevelStorageSource::getTempLevelId(getClientId().getCopyNumber())));
-	else
-		screenChooser.setScreen(SCREEN_STARTMENU);
 	gui.chat.clear();
 #endif
+	return true;
 }
 
 void Minecraft::prepareLevel(const std::string& title) {
@@ -507,6 +532,7 @@ void Minecraft::update() {
 }
 
 void Minecraft::tick(int nTick, int maxTick) {
+	if (!disconnectionReason.empty()) showDisconnection();
 	if (missTime > 0) missTime--;
 #ifndef STANDALONE_SERVER
 	if (!screen && player) {

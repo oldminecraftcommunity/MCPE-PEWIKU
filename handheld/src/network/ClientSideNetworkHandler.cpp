@@ -97,25 +97,13 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid)
 void ClientSideNetworkHandler::onUnableToConnect()
 {
 	LOGI("onUnableToConnect\n");
+	minecraft->onDisconnected(I18n::get("disconnectionScreen.cantConnect"));
 }
 
 void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 {
 	LOGI("onDisconnect\n");
-	if (level)
-	{
-		level->isClientSide = false;
-		for (int i = (int)level->players.size()-1; i >= 0; --i ) {
-			Player* p = level->players[i];
-			if (p != minecraft->player) {
-				p->reallyRemoveIfPlayer = true;
-				level->removeEntity(p);
-			}
-		}
-	}
-#ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage(I18n::get("disconnectionScreen.disconnected"));
-#endif
+	minecraft->onDisconnected(I18n::get("disconnectionScreen.disconnected"));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginStatusPacket* packet) {

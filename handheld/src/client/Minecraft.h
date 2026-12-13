@@ -107,6 +107,8 @@ public:
 	void prepareLevel(const std::string& message);
 
 	void leaveGame(bool renameLevel = false);
+	/// The guest has no server any more: closes the world and shows the reason
+	void onDisconnected(const std::string& reason);
 	const ClientId& getClientId();
 
 	int getProgressStatusId();
@@ -139,6 +141,10 @@ protected:
 
 private:
 	static void* prepareLevel_tspawn(void *p_param);
+
+	/// @return False while the level is generating
+	bool closeLevel(bool save);
+	void showDisconnection();
 
 	void handleMouseClick(int button);
 	void handleMouseDown(int button, bool down);
@@ -245,6 +251,8 @@ private:
 	PerfRenderer* _perfRenderer;
 	CommandServer* _commandServer;
 
+	// Waits for the next tick, the packets may still use the level
+	std::string disconnectionReason;
 	// Taken when the game joins a server
 	std::unique_ptr<ClientId> clientId;
 };
