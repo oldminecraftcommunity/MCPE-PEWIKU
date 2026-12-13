@@ -41,7 +41,6 @@ Gui::Gui(Minecraft* minecraft)
 	_numSlots(4),
 	_currentDropTicks(-1),
 	_currentDropSlot(-1),
-	MAX_MESSAGE_WIDTH(240),
 	itemNameOverlayTime(2)
 {
 	glGenBuffers2(1, &_inventoryRc.vboId);
@@ -105,9 +104,7 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 
 	//font->drawShadow(APP_NAME, 2, 2, 0xffffffff);
 	glEnable(GL_BLEND);
-	unsigned int max = 10;
-    bool isChatting = false;
-	renderChatMessages(screenHeight, max, isChatting, font);
+	renderChatMessages(screenWidth, font);
 #if !defined(RPI)
 	if (!minecraft->screen)
 		renderOnSelectItemNameText(screenWidth, font, ySlot);
@@ -229,34 +226,14 @@ void Gui::tick() {
 	tickCount++;
 	if(itemNameOverlayTime < 2)
 		itemNameOverlayTime += 1.0f / SharedConstants::TicksPerSecond;
-	for (unsigned int i = 0; i < guiMessages.size(); i++) {
-	    guiMessages.at(i).ticks++;
-	}
+	chat.tick();
 
     if (!minecraft->isCreativeMode())
         tickItemDrop();
 }
 
-void Gui::addMessage(const std::string& _string) {
-	if (!minecraft->font)
-		return;
-
-	std::string string = _string;
-	while (minecraft->font->width(string) > MAX_MESSAGE_WIDTH) {
-		unsigned int i = 1;
-		while (i < string.length() && minecraft->font->width(string.substr(0, i + 1)) <= MAX_MESSAGE_WIDTH) {
-			i++;
-		}
-		addMessage(string.substr(0, i));
-		string = string.substr(i);
-	}
-	GuiMessage message;
-	message.message = string;
-	message.ticks = 0;
-	guiMessages.insert(guiMessages.begin(), message);
-	while (guiMessages.size() > 30) {
-		guiMessages.pop_back();
-	}
+void Gui::addMessage(const std::string& string) {
+	chat.add(string);
 }
 
 void Gui::setNowPlaying(const std::string& string) {
@@ -403,7 +380,6 @@ void Gui::onConfigChanged( const Config& c ) {
 	} else {
 		_numSlots = Inventory::MAX_SELECTION_SIZE;
 	}
-	MAX_MESSAGE_WIDTH = c.guiWidth;
 }
 
 float Gui::floorAlignToScreenPixel(float v) {
@@ -655,42 +631,36 @@ void Gui::renderOnSelectItemNameText( const int screenWidth, Font* font, int ySl
 	}
 }
 
-void Gui::renderChatMessages( const int screenHeight, unsigned int max, bool isChatting, Font* font ) {
-	//        if (minecraft.screen instanceof ChatScreen) {
-	//            max = 20;
-	//            isChatting = true;
-	//        }
-	//
-	//        glEnable(GL_BLEND);
-	//        glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	//        glDisable(GL_ALPHA_TEST);
-	//
-	//        glPushMatrix2();
-	//        glTranslatef2(0, screenHeight - 48, 0);
-	//        // glScalef2(1.0f / ssc.scale, 1.0f / ssc.scale, 1);
+// Messages are solid most of the time and fade at the end
+static int getChatAlpha(int ticks) {
+	const float lifeTicks = 10.0f * SharedConstants::TicksPerSecond;
+	const float t = Mth::clamp((1 - ticks / lifeTicks) * 10, 0.0f, 1.0f);
+	return (int)(255 * t * t);
+}
+
+void Gui::renderChatMessages( const int screenWidth, Font* font ) {
+	if (chat.isHidden() || chat.isOpen()) return;
+
+	const size_t maxLines = 10;
+	const float left = 2, top = 27, lineHeight = 9;
+
+	std::vector<std::pair<std::string, int>> lines;
+	for (const ChatMessage& message : chat.getMessages()) {
+		const int alpha = getChatAlpha(message.ticks);
+		if (alpha == 0) continue;
+		for (const std::string& line : font->wrapWords(message.text, screenWidth - 2 * left))
+			lines.emplace_back(line, alpha);
+	}
+	if (lines.size() > maxLines) lines.erase(lines.begin(), lines.end() - maxLines);
+
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	int baseY = screenHeight - 48;
-	for (unsigned int i = 0; i < guiMessages.size() && i < max; i++) {
-		if (guiMessages.at(i).ticks < 20 * 10 || isChatting) {
-			float t = guiMessages.at(i).ticks / (20 * 10.0f);
-			t = 1 - t;
-			t = t * 10;
-			if (t < 0) t = 0;
-			if (t > 1) t = 1;
-			t = t * t;
-			int alpha = (int) (255 * t);
-			if (isChatting) alpha = 255;
-
-			if (alpha > 0) {
-				const float x = 2;
-				const float y = (float)(baseY - i * 9);
-				std::string msg = guiMessages.at(i).message;
-				this->fill(x, y - 1, x + MAX_MESSAGE_WIDTH, y + 8, (alpha / 2) << 24);
-				glEnable(GL_BLEND);
-
-				font->drawShadow(msg, x, y, 0xffffff + (alpha << 24));
-			}
-		}
+	float y = top;
+	for (const auto& line : lines) {
+		const int alpha = line.second;
+		fill(left, y - 1, left + screenWidth, y + 8, (alpha / 2) << 24);
+		glEnable(GL_BLEND);
+		font->drawShadow(line.first, left, y, 0xffffff + (alpha << 24));
+		y += lineHeight;
 	}
 }
 

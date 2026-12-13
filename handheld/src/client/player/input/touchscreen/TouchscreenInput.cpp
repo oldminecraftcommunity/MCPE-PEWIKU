@@ -17,12 +17,14 @@ static const int AREA_DPAD_W = 102;
 static const int AREA_DPAD_E = 103;
 static const int AREA_DPAD_C = 104;
 static const int AREA_PAUSE = 105;
+static const int AREA_CHAT = 106;
 
 static int cPressed = 0;
 static int cReleased = 0;
 static int cDiscreet = 0;
 static int cPressedPause = 0;
 static int cReleasedPause = 0;
+static int cUnreadChat = 0;
 //static const int AREA_DPAD_N_JUMP = 105;
 
 //
@@ -68,6 +70,7 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	_boundingRectangle(0, 0, 1, 1),
 	_pressedJump(false),
 	_pauseIsDown(false),
+	_chatPointer(-1),
 	_sneakTapTime(-999),
 	aLeft(0),
 	aRight(0),
@@ -76,6 +79,7 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	aJump(0),
 	aUpLeft(0),
 	aUpRight(0),
+	aChat(0),
 	_allowHeightChange(false)
 {
 	releaseAllKeys();
@@ -88,6 +92,7 @@ TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* opti
 	t.color( 0xffffff, alpha / 4); cDiscreet = t.getColor();
     t.color( 0xc0c0c0, 80); cPressedPause=t.getColor();
     t.color( 0xffffff, 80); cReleasedPause=t.getColor();
+	t.color( 0xffffa0, 224); cUnreadChat = t.getColor();
 }
 
 TouchscreenInput_TestFps::~TouchscreenInput_TestFps() {
@@ -154,13 +159,12 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	xx = BaseX + 2 * Bw; yy = BaseY + Bh;
 	_model.addArea(AREA_DPAD_E, aRight = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
 
+	const float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
+	const float btnSize = Mth::Min(18 * Gui::GuiScale, maxPixels);
+	_model.addArea(AREA_CHAT, aChat = new RectangleArea(w - 4 - btnSize, 4, w - 4, 4 + btnSize));
 #ifdef __APPLE__
-    float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
-    float btnSize = Mth::Min(18 * Gui::GuiScale, maxPixels);
-	_model.addArea(AREA_PAUSE, aPause = new RectangleArea(w - 4 - btnSize,
-                                                          4,
-                                                          w - 4,
-                                                          4 + btnSize));
+	const float pauseX = aChat->_x0 - 4 - btnSize;
+	_model.addArea(AREA_PAUSE, aPause = new RectangleArea(pauseX, 4, pauseX + btnSize, 4 + btnSize));
 #endif /* __APPLE__ */
 
 	//rebuild();
@@ -205,8 +209,9 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	bool heldJump = false;
 	bool tmpForward = false;
 	bool tmpNorthJump = false;
+	bool isChatClicked = false;
 
-	for (int i = 0; i < 6; ++i)
+	for (int i = 0; i < 8; ++i)
 		_buttons[i] = false;
 
 	const int* pointerIds;
@@ -225,6 +230,8 @@ void TouchscreenInput_TestFps::tick( Player* player )
 		}
 
 		int areaId = _model.getPointerId(x, y, p);
+		if (Multitouch::isPressed(p) && (areaId == AREA_CHAT || _chatPointer == p))
+			_chatPointer = areaId == AREA_CHAT ? p : -1;
 		if (areaId < AREA_DPAD_FIRST)
 		{
 			continue;
@@ -291,6 +298,11 @@ void TouchscreenInput_TestFps::tick( Player* player )
 			setButton = true;
 			xa -= 1;
 		}
+		else if (areaId == AREA_CHAT && _chatPointer == p)
+		{
+			setButton = true;
+			isChatClicked |= Multitouch::isReleased(p);
+		}
 #ifdef __APPLE__
 		else if (areaId == AREA_PAUSE) {
 			if (Multitouch::isReleased(p)) {
@@ -337,6 +349,17 @@ void TouchscreenInput_TestFps::tick( Player* player )
 	}
 	//printf("\n>- %f %f\n", xa, ya);
 	_pressedJump = heldJump;
+
+	// Opening a screen resets the pointers
+	if (isChatClicked && !_options->hideGui)
+		openChat();
+}
+
+void TouchscreenInput_TestFps::openChat()
+{
+	_chatPointer = -1;
+	_minecraft->soundEngine->playUI("random.click", 1, 1);
+	_minecraft->screenChooser.setScreen(SCREEN_CHAT);
 }
 
 static void drawRectangleArea(Tesselator& t, RectangleArea* a, int ux, int vy, float ssz = 64.0f) {
@@ -404,6 +427,10 @@ const RectangleArea& TouchscreenInput_TestFps::getRectangleArea()
 const RectangleArea& TouchscreenInput_TestFps::getPauseRectangleArea()
 {
     return *aPause;
+}
+const RectangleArea& TouchscreenInput_TestFps::getChatRectangleArea()
+{
+	return *aChat;
 }
 
 void TouchscreenInput_TestFps::rebuild() {
@@ -479,6 +506,12 @@ void TouchscreenInput_TestFps::rebuild() {
 		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
 	}
 	
+
+	if (!_minecraft->screen) {
+		if (isButtonDown(AREA_CHAT)) t.colorABGR(cPressedPause);
+		else t.colorABGR(_minecraft->gui.chat.hasUnread() ? cUnreadChat : cReleasedPause);
+		drawRectangleArea(t, aChat, 200, 82, 18.0f);
+	}
 
 #ifdef __APPLE__
 	if (!_minecraft->screen) {

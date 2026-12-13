@@ -1,5 +1,6 @@
 
 #include "ServerSideNetworkHandler.h"
+#include "ChatText.h"
 #include "../world/level/Level.h"
 #include "../world/entity/player/Player.h"
 #include "../world/entity/player/Inventory.h"
@@ -131,7 +132,7 @@ void ServerSideNetworkHandler::displayGameMessage(const std::string& message)
 #else
 	LOGI("%s\n", message.c_str());
 #endif
-	MessagePacket packet(message.c_str());
+	MessagePacket packet(message);
 	raknetInstance->send(packet);
 }
 
@@ -645,6 +646,14 @@ void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SetHeal
 			break;
 		}
 	}
+}
+
+void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChatPacket* packet) {
+	if (!level) return;
+	const Player* player = getPlayer(source);
+	const std::string text = ChatText::clean(packet->message);
+	if (player && !text.empty())
+		displayGameMessage(ChatText::format(player->name, text));
 }
 
 void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SignUpdatePacket* packet ) {

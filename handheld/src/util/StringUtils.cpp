@@ -68,6 +68,34 @@ int utf8Length(const std::string& s) {
 	return (int)std::count_if(s.begin(), s.end(), [](char c) { return !isUtf8Continuation(c); });
 }
 
+int utf8Next(const std::string& s, size_t& pos) {
+	const unsigned char first = s[pos++];
+	if (first < 0x80) return first;
+	if (first < 0xc2 || first > 0xf4) return 0xfffd;
+	const int rest = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
+	if (s.size() - pos < size_t(rest)) return 0xfffd;
+	int code = first & (0x7f >> (rest + 1));
+	for (int i = 0; i < rest; ++i) {
+		if (!isUtf8Continuation(s[pos + i])) return 0xfffd;
+		code = (code << 6) | (s[pos + i] & 0x3f);
+	}
+	pos += rest;
+	const bool isOverlong = rest == 2 && code < 0x800;
+	const bool isSurrogate = code >= 0xd800 && code <= 0xdfff;
+	return rest == 3 || isOverlong || isSurrogate || code == 0xffff ? 0xfffd : code;
+}
+
+bool isTextCharacter(int code) {
+	return code >= 32 && code != 127 && code != 0xa7 && code != 0xfffd;
+}
+
+std::string utf8Cut(const std::string& s, int maxLength) {
+	size_t end = 0;
+	for (int length = 0; end < s.size(); ++end)
+		if (!isUtf8Continuation(s[end]) && length++ == maxLength) break;
+	return s.substr(0, end);
+}
+
 void utf8RemoveLast(std::string& s) {
 	while (!s.empty()) {
 		const char last = s.back();

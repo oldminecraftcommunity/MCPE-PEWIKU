@@ -5,6 +5,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "../../util/StringUtils.h"
 
 // The original font chooses a single alphabet for an entire string. Even ASCII
 // comes from glyph_00 when one character needs a Unicode page (0x1882f4).
@@ -32,26 +33,13 @@ public:
 
 	void loadUnicode(const unsigned char* sizes) { unicode.assign(sizes, sizes + 65536); }
 
-	// Decode one scalar without reading beyond truncated strings. Pewiku used
-	// single-byte section signs and 0xff for copyright before UTF-8 support.
+	// Pewiku used single-byte section signs and 0xff for copyright before
+	// UTF-8 support.
 	static int next(const std::string& text, size_t& pos) {
-		unsigned char first = text[pos++];
-		if (first < 128) return first;
-		if (first == 0xff) return 0xa9;
-		if (first == 0xa7) return 0xa7;
-		if (first < 0xc2 || first > 0xf4) return 0xfffd;
-		int n = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
-		if (text.size() - pos < size_t(n)) return 0xfffd;
-		int code = first & (0x7f >> (n + 1));
-		for (int i = 0; i < n; ++i) {
-			unsigned char b = text[pos+i];
-			if ((b & 0xc0) != 0x80) return 0xfffd;
-			code = (code << 6) | (b & 63);
-		}
-		pos += n;
-		if ((n == 2 && code < 0x800) || n == 3 || (code >= 0xd800 && code <= 0xdfff) || code == 0xffff)
-			return 0xfffd;
-		return code;
+		const unsigned char first = text[pos];
+		if (first >= 128 && first != 0xff && first != 0xa7) return Util::utf8Next(text, pos);
+		++pos;
+		return first == 0xff ? 0xa9 : first;
 	}
 
 	bool wide(const std::string& text) const {

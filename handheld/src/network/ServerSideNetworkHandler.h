@@ -56,6 +56,7 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, DropItemPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, ChatPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, SignUpdatePacket* packet);
 
 	bool allowsIncomingConnections() { return _allowIncoming; }

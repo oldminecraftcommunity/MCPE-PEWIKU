@@ -5,6 +5,7 @@
 
 #include "GuiComponent.h"
 #include "Font.h"
+#include "../chat/Chat.h"
 #include "../player/input/touchscreen/TouchAreaModel.h"
 #include "../renderer/RenderChunk.h"
 #include "../../util/Random.h"
@@ -15,14 +16,6 @@ class ItemInstance;
 class Textures;
 class Tesselator;
 struct IntRectangle;
-
-struct GuiMessage
-{
-	std::string message;
-	int ticks;
-};
-
-typedef std::vector<GuiMessage> GuiMessageList;
 
 class Gui: public GuiComponent, IConfigListener
 {
@@ -48,7 +41,8 @@ public:
 
 	void renderToolBar( float partialTicks, float alpha );
 
-	void renderChatMessages( const int screenHeight, unsigned int max, bool isChatting, Font* font );
+	// The latest messages in the corner of the game
+	void renderChatMessages( const int screenWidth, Font* font );
 
 	void showSelectedItemName();
 	void renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot );
@@ -84,15 +78,14 @@ private:
 	void tickItemDrop();
 	float cubeSmoothStep(float percentage, float min, float max);
 public:
+	Chat chat;
 	float progress;
 	std::string selectedName;
 	static float InvGuiScale;
 	static float GuiScale;
 
 private:
-	int MAX_MESSAGE_WIDTH;
 	//ItemRenderer itemRenderer;
-	GuiMessageList guiMessages;
 	Random random;
 
 	Minecraft* minecraft;

@@ -1,22 +1,23 @@
 #ifndef NET_MINECRAFT_NETWORK_PACKET__ChatPacket_H__
 #define NET_MINECRAFT_NETWORK_PACKET__ChatPacket_H__
-#include "../Packet.h"
-#include "../..//world/entity/player/Player.h"
 
+#include "../Packet.h"
+#include "../../SharedConstants.h"
+#include "../../util/StringUtils.h"
+
+// From a guest: the text of a chat message. From the host: the key of a translated message.
 class ChatPacket: public Packet
 {
 public:
-	static const int MAX_CHAT_LENGTH = 100;
-	static const int MAX_LENGTH = MAX_CHAT_LENGTH + Player::MAX_NAME_LENGTH;
 	ChatPacket() {
+		reliability = RELIABLE_ORDERED;
 	}
 
-	ChatPacket(std::string message, bool isSystem = true) {
-		if(message.length() > MAX_LENGTH) {
-			message = message.substr(0, MAX_LENGTH);
-		}
-		this->message = message;
-		this->isSystem = isSystem;
+	ChatPacket(const std::string& message, bool isSystem = true)
+	:	message(Util::utf8Cut(message, SharedConstants::MaxChatLength)),
+		isSystem(isSystem)
+	{
+		reliability = RELIABLE_ORDERED;
 	}
 
 	void write(RakNet::BitStream* bitStream) {
@@ -25,9 +26,10 @@ public:
 	}
 
 	void read(RakNet::BitStream* bitStream) {
-		char buff[MAX_LENGTH + 30];
-		bitStream->Read(buff);
-		message = buff;
+		// Reading into a char array does not check its size
+		RakNet::RakString text;
+		bitStream->Read(text);
+		message = text.C_String();
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
@@ -35,7 +37,7 @@ public:
 	}
 
 	std::string message;
-	bool isSystem;
+	bool isSystem = true;
 };
 
 #endif /* NET_MINECRAFT_NETWORK_PACKET__ChatPacket_H__ */

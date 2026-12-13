@@ -25,7 +25,7 @@ namespace SharedConstants
 
 	const int StorageVersion = 3;
 
-	const int MaxChatLength = 100;
+	const int MaxChatLength = 160; // in characters
     
 	const int TicksPerSecond = 20;
 

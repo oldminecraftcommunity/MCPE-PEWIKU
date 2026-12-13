@@ -40,9 +40,11 @@ public:
 
 	const RectangleArea& getRectangleArea();
     const RectangleArea& getPauseRectangleArea();
+	const RectangleArea& getChatRectangleArea();
 
 private:
 	void clear();
+	void openChat();
 
 	RectangleArea _boundingRectangle;
 
@@ -61,11 +63,13 @@ private:
 	RectangleArea* aUp;
 	RectangleArea* aDown;
 	RectangleArea* aPause;
+	RectangleArea* aChat;
 	//RectangleArea* aUpJump;
 	RectangleArea* aJump;
 	RectangleArea* aUpLeft;
 	RectangleArea* aUpRight;
 	bool _pauseIsDown;
+	int _chatPointer; // the pointer that pressed the chat button, or -1
 
 	RenderChunk _render;
 	bool _allowHeightChange;

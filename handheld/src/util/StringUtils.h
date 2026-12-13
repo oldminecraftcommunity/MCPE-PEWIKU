@@ -27,6 +27,15 @@ std::string toLower(std::string s);
 /// @return The number of characters in UTF-8 text
 int utf8Length(const std::string& s);
 
+/// @return The character at pos, 0xfffd for broken bytes and for codes above 0xffff. Moves pos to the next one
+int utf8Next(const std::string& s, size_t& pos);
+
+/// @return False for control characters, the sign of formatting codes and broken bytes
+bool isTextCharacter(int code);
+
+/// @return The beginning of UTF-8 text, at most maxLength characters
+std::string utf8Cut(const std::string& s, int maxLength);
+
 /// Removes the last character of UTF-8 text
 void utf8RemoveLast(std::string& s);
 

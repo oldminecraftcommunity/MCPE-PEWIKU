@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__MessagePacket_H__
 
 #include "../Packet.h"
+#include <string>
 
 class MessagePacket : public Packet
 {
@@ -11,11 +12,14 @@ public:
 
 	MessagePacket()
 	{
+		reliability = RELIABLE_ORDERED;
 	}
 
-	MessagePacket(const RakNet::RakString& message)
-	:	message(message)
+	// The other constructor of RakString takes a printf format
+	explicit MessagePacket(const std::string& message)
+	:	message(RakNet::RakString::NonVariadic(message.c_str()))
 	{
+		reliability = RELIABLE_ORDERED;
 	}
 
 	void write(RakNet::BitStream* bitStream)

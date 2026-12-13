@@ -343,6 +343,7 @@ void Minecraft::leaveGame(bool renameLevel /*=false*/)
 	}
 	else
 		screenChooser.setScreen(SCREEN_STARTMENU);
+	gui.chat.clear();
 #endif
 }
 
@@ -733,6 +734,9 @@ void Minecraft::tickInput() {
 				if (key == Keyboard::KEY_E) {
 					screenChooser.setScreen(SCREEN_INVENTORY);
 				}
+				if (key == options.keyChat.key && !screen) {
+					screenChooser.setScreen(SCREEN_CHAT);
+				}
 				if (key == Keyboard::KEY_F1) {
 					options.toggle(&Options::Option::HIDE_GUI, 1);
 				}
@@ -746,7 +750,7 @@ void Minecraft::tickInput() {
 					player->noPhysics = options.isFlying;
 				}
 
-				if (key == Keyboard::KEY_T) {
+				if (key == Keyboard::KEY_F5) {
 					options.thirdPersonView = !options.thirdPersonView;
 					/*
 					ImprovedNoise noise;

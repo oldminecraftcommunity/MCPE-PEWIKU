@@ -1,0 +1,145 @@
+#include <doctest/doctest.h>
+
+#include "SharedConstants.h"
+#include "client/chat/Chat.h"
+#include "network/ChatText.h"
+#include "network/packet/ChatPacket.h"
+#include "network/packet/MessagePacket.h"
+#include "util/StringUtils.h"
+
+static const int MaxLength = SharedConstants::MaxChatLength;
+static const size_t MaxMessages = Chat::MAX_MESSAGES;
+
+static std::string repeat(const std::string& text, int count) {
+    std::string result;
+    for (int i = 0; i < count; ++i) result += text;
+    return result;
+}
+
+// What the other side reads
+template<class PacketType>
+static PacketType sendThroughStream(PacketType sent) {
+    RakNet::BitStream stream;
+    sent.write(&stream);
+    RakNet::MessageID id;
+    stream.Read(id);
+    PacketType received;
+    received.read(&stream);
+    return received;
+}
+
+// The packet of a guest that does not limit its text
+static std::string readChatPacket(const std::string& text, unsigned short writtenLength) {
+    RakNet::BitStream stream;
+    stream.Write(writtenLength);
+    if (!text.empty()) stream.WriteAlignedBytes((const unsigned char*)text.data(), (unsigned)text.size());
+    ChatPacket packet;
+    packet.read(&stream);
+    return packet.message;
+}
+
+TEST_CASE("chat text is cut by characters") {
+    CHECK(ChatText::clean(repeat("я", MaxLength)) == repeat("я", MaxLength));
+    CHECK(ChatText::clean(repeat("я", MaxLength + 1)) == repeat("я", MaxLength));
+    CHECK(ChatText::clean('a' + repeat("я", MaxLength)) == 'a' + repeat("я", MaxLength - 1));
+}
+
+TEST_CASE("chat text is one plain line") {
+    CHECK(ChatText::clean("  Привет, мир!  ") == "Привет, мир!");
+    CHECK(ChatText::clean("a\nb\tc\x7f") == "abc");
+    CHECK(ChatText::clean("§4red \xa7" "4red") == "4red 4red");
+    CHECK(ChatText::clean("\xd0") == "");
+    CHECK(ChatText::clean("\xff\xfeok\xd0") == "ok");
+    CHECK(ChatText::clean(" \r\n ") == "");
+    CHECK(ChatText::clean("/help") == "/help");
+}
+
+TEST_CASE("a chat line starts with the name of the player") {
+    CHECK(ChatText::format("Steve", "hi") == "<Steve> hi");
+    CHECK(ChatText::format("Али\nса§4", "hi") == "<Алиса4> hi");
+    CHECK(ChatText::format(repeat("я", 40), "hi") == '<' + repeat("я", 16) + "> hi");
+}
+
+TEST_CASE("a chat packet keeps its text") {
+    CHECK(sendThroughStream(ChatPacket("Привет, 100% %s %n")).message == "Привет, 100% %s %n");
+    CHECK(ChatPacket(repeat("я", 500)).message == repeat("я", MaxLength));
+}
+
+TEST_CASE("a chat packet of any length is read safely") {
+    const std::string longText(60000, 'x');
+    CHECK(readChatPacket(longText, 60000) == longText);
+    CHECK(ChatText::clean(readChatPacket(longText, 60000)) == std::string(MaxLength, 'x'));
+    CHECK(readChatPacket("short", 60000) == "");
+    CHECK(readChatPacket("", 0) == "");
+    RakNet::BitStream empty;
+    ChatPacket packet;
+    packet.read(&empty);
+    CHECK(packet.message == "");
+}
+
+TEST_CASE("a message packet does not treat its text as a format") {
+    const MessagePacket received = sendThroughStream(MessagePacket("<Steve> 100% %s %n %d"));
+    CHECK(std::string(received.message.C_String()) == "<Steve> 100% %s %n %d");
+}
+
+TEST_CASE("the chat keeps the latest messages") {
+    Chat chat;
+    chat.add("first");
+    chat.tick();
+    chat.add("second");
+    REQUIRE(chat.getMessages().size() == 2);
+    CHECK(chat.getMessages()[0].text == "first");
+    CHECK(chat.getMessages()[0].ticks == 1);
+    CHECK(chat.getMessages()[1].ticks == 0);
+
+    const int revision = chat.getRevision();
+    for (size_t i = 0; i < MaxMessages; ++i) chat.add(std::to_string(i));
+    CHECK(chat.getRevision() != revision);
+    CHECK(chat.getMessages().size() == MaxMessages);
+    CHECK(chat.getMessages().front().text == "0");
+
+    chat.draft = "unsent";
+    chat.clear();
+    CHECK(chat.getMessages().empty());
+    CHECK(chat.draft.empty());
+}
+
+TEST_CASE("only messages that the player could not see are unread") {
+    Chat chat;
+    chat.add("seen");
+    CHECK_FALSE(chat.hasUnread());
+    chat.setHidden(true);
+    CHECK_FALSE(chat.hasUnread());
+    chat.add("not seen");
+    CHECK(chat.hasUnread());
+    chat.setOpen(true);
+    CHECK_FALSE(chat.hasUnread());
+    chat.add("seen on the screen");
+    chat.setOpen(false);
+    CHECK_FALSE(chat.hasUnread());
+}
+
+TEST_CASE("the sent lines come back with the unsent one at the end") {
+    SentMessages sent;
+    std::string line = "unsent";
+    CHECK_FALSE(sent.older(line));
+    CHECK_FALSE(sent.newer(line));
+    CHECK(line == "unsent");
+
+    sent.add("one");
+    sent.add("two");
+    CHECK(sent.older(line));
+    CHECK(line == "two");
+    CHECK(sent.older(line));
+    CHECK(line == "one");
+    CHECK_FALSE(sent.older(line));
+    CHECK(sent.newer(line));
+    CHECK(line == "two");
+    CHECK(sent.newer(line));
+    CHECK(line == "unsent");
+    CHECK_FALSE(sent.newer(line));
+
+    for (size_t i = 0; i < SentMessages::MAX_LINES; ++i) sent.add(std::to_string(i));
+    while (sent.older(line)) {}
+    CHECK(line == "0");
+}

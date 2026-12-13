@@ -111,7 +111,7 @@ void TextBox::keyboardNewChar(Minecraft*, std::string value, bool) {
 
 		const size_t begin = pos;
 		const int code = FontGlyphs::next(pending, pos);
-		if (code < 32 || code == 127 || code == 0xa7 || code == 0xfffd) continue;
+		if (!Util::isTextCharacter(code)) continue;
 		const std::string character = pending.substr(begin, pos - begin);
 		if (!validChars.empty() && validChars.find(character) == std::string::npos) continue;
 		if (Util::utf8Length(text) < maxLength) text += character;

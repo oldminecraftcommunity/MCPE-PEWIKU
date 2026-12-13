@@ -10,6 +10,7 @@
 #include "../../world/level/tile/entity/TileEntity.h"
 #include "../../world/level/tile/entity/ChestTileEntity.h"
 #include "../../world/level/material/Material.h"
+#include "../../network/packet/ChatPacket.h"
 #include "../../network/packet/ContainerClosePacket.h"
 #include "../../network/packet/MovePlayerPacket.h"
 #include "../../network/packet/PlayerEquipmentPacket.h"
@@ -471,6 +472,14 @@ void LocalPlayer::causeFallDamage( float distance )
 	}
 	super::causeFallDamage(distance);
 
+}
+
+void LocalPlayer::chat(const std::string& message) {
+	ChatPacket packet(message, false);
+	if (!minecraft->raknetInstance->isServer())
+		minecraft->raknetInstance->send(packet);
+	else if (minecraft->netCallback)
+		minecraft->netCallback->handle(owner, &packet);
 }
 
 void LocalPlayer::displayClientMessage( const std::string& messageId ) {

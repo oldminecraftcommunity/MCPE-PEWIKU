@@ -56,7 +56,8 @@ public:
 
     void animateRespawn() {}
 	float getFieldOfViewModifier();
-	void chat(const std::string& message) {}
+	// Says a line to all players
+	void chat(const std::string& message);
     void displayClientMessage(const std::string& messageId);
 
     void awardStat(Stat* stat, int count) {
