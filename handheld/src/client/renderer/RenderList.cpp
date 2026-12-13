@@ -69,14 +69,10 @@ void RenderList::renderChunks() {
 
 	const int Stride = VertexSizeBytes;
 
+	// The vertices are in world coordinates. A matrix for each chunk would round the edges that two
+	// chunks share differently, and the sky would show through.
 	for (int i = 0; i < bufferLimit; ++i) {
 		RenderChunk& rc = rlists[i];
-		if (rc.vertexCount > 0) {
-			// LOGI("Drawing chunk at %f %f %f with %d vertices\n", rc.pos.x, rc.pos.y, rc.pos.z, rc.vertexCount);
-		}
-
-		glPushMatrix2();
-		glTranslatef2(rc.pos.x, rc.pos.y, rc.pos.z);
 		glBindBuffer2(GL_ARRAY_BUFFER, rc.vboId);
 
 		glVertexPointer2	(3, GL_FLOAT, Stride,  0);
@@ -84,8 +80,6 @@ void RenderList::renderChunks() {
 		glColorPointer2		(4, GL_UNSIGNED_BYTE, Stride, (GLvoid*) (5 * 4));
 
 		glDrawArrays2(GL_TRIANGLES, 0, rc.vertexCount);
-
-		glPopMatrix2();
 	}
 
 	glDisableClientState2(GL_VERTEX_ARRAY);

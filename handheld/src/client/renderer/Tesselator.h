@@ -7,6 +7,7 @@
 #include "RenderChunk.h"
 #include "gles.h"
 #include "VertecDecl.h"
+#include "../../world/phys/Vec3.h"
 
 extern const int VertexSizeBytes;
 

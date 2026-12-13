@@ -4,7 +4,6 @@
 //package net.minecraft.client.renderer;
 
 #include "gles.h"
-#include "../../world/phys/Vec3.h"
 
 class RenderChunk
 {
@@ -15,7 +14,6 @@ public:
 	GLuint vboId;
 	GLsizei vertexCount;
 	int id;
-	Vec3 pos;
 
 private:
 	static int runningId;

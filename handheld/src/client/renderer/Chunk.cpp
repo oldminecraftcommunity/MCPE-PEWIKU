@@ -131,12 +131,9 @@ void Chunk::rebuild()
 							glTranslatef2(-zs / 2.0f, -ys / 2.0f, -zs / 2.0f);
 							glScalef2(ss, ss, ss);
 							glTranslatef2(zs / 2.0f, ys / 2.0f, zs / 2.0f);
+							t.offset((float)(-this->x), (float)(-this->y), (float)(-this->z));
 #endif
 							t.begin();
-							//printf(".");
-							//printf("Tesselator::offset : %d, %d, %d\n", this->x, this->y, this->z);
-							t.offset((float)(-this->x), (float)(-this->y), (float)(-this->z));
-							//printf("Tesselator::offset : %f, %f, %f\n", this->x, this->y, this->z);
 						}
 
 						Tile* tile = Tile::tiles[tileId];
@@ -163,15 +160,12 @@ void Chunk::rebuild()
 
 #ifdef USE_VBO
 			renderChunk[l] = t.end(true, vboBuffers[l]);
-			renderChunk[l].pos.x = (float)this->x;
-			renderChunk[l].pos.y = (float)this->y;
-			renderChunk[l].pos.z = (float)this->z;
 #else
 			t.end(false, -1);
+			t.offset(0, 0, 0);
 			glPopMatrix2();
 			glEndList();
 #endif
-			t.offset(0, 0, 0);
 		} else {
 			rendered = false;
 		}
