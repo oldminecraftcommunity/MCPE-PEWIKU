@@ -29,7 +29,8 @@ class Options;
 //                               vertex colours: tint, face shading, light and ambient occlusion
 //   still                       turn the animated textures option off: water keeps its atlas
 //                               picture and the clouds don't move
-//   fill X1 Y1 Z1 X2 Y2 Z2 TILE set every block of the box between the two corners to tile id TILE
+//   fill X1 Y1 Z1 X2 Y2 Z2 TILE [DATA]
+//                               set every block of the box between the two corners to tile id TILE
 //                               (0 is air) once the world is ready, before the survey and the shots
 //   time TICKS                  stop the day at this time, with midnight at 14400 of 19200. The world is
 //                               a survival one then: only these have nights
@@ -60,7 +61,7 @@ private:
 	struct Fill {
 		int x1, y1, z1;
 		int x2, y2, z2;
-		int tile;
+		int tile, data;
 	};
 	struct Figure {
 		bool isDrop;

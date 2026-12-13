@@ -113,6 +113,8 @@ bool CaptureMode::load(const std::string& specPath) {
 		} else if (key == "fill") {
 			Fill fill;
 			ok = !!(words >> fill.x1 >> fill.y1 >> fill.z1 >> fill.x2 >> fill.y2 >> fill.z2 >> fill.tile);
+			if (!(words >> fill.data))
+				fill.data = -1;
 			if (ok)
 				_fills.push_back(fill);
 		} else if (key == "time") {
@@ -344,8 +346,12 @@ void CaptureMode::applyFills(Minecraft& mc) {
 		const Fill& f = _fills[i];
 		for (int x = Mth::Min(f.x1, f.x2); x <= Mth::Max(f.x1, f.x2); ++x)
 			for (int y = Mth::Min(f.y1, f.y2); y <= Mth::Max(f.y1, f.y2); ++y)
-				for (int z = Mth::Min(f.z1, f.z2); z <= Mth::Max(f.z1, f.z2); ++z)
-					level->setTile(x, y, z, f.tile);
+				for (int z = Mth::Min(f.z1, f.z2); z <= Mth::Max(f.z1, f.z2); ++z) {
+					if (f.data < 0)
+						level->setTile(x, y, z, f.tile);
+					else
+						level->setTileAndData(x, y, z, f.tile, f.data);
+				}
 	}
 	// Water runs until it stands
 	for (int i = 0; i < 1000 && level->tickPendingTicks(true); ++i)
