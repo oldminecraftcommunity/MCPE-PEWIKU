@@ -98,8 +98,11 @@ jobs:
 
       - name: Test
         run: |
-          ctest --preset linux-clang-asan --verbose 2>&1 | tee "$RUNNER_TEMP/ctest.log"
+          set -o pipefail
+          code=0
+          ctest --preset linux-clang-asan --verbose 2>&1 | tee "$RUNNER_TEMP/ctest.log" || code=$?
           grep "runtime error: " "$RUNNER_TEMP/ctest.log" | sort -u | sed 's/^/::warning::/' || true
+          exit "$code"
 
       - name: Run the server for 60 seconds
         run: |
