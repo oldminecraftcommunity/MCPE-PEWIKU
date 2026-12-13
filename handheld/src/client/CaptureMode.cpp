@@ -19,6 +19,8 @@
 #include "../AppPlatform.h"
 #include "../util/Mth.h"
 #include "../world/Pos.h"
+#include "../world/entity/MobFactory.h"
+#include "../world/entity/item/ItemEntity.h"
 #include "../world/level/Level.h"
 #include "../world/level/LevelConstants.h"
 #include "../world/level/LevelSettings.h"
@@ -44,6 +46,7 @@ CaptureMode::CaptureMode()
 	_survey(false),
 	_untextured(false),
 	_still(false),
+	_time(-1),
 	_action(0),
 	_nextActionTime(0),
 	_uiInWorld(false),
@@ -113,6 +116,12 @@ bool CaptureMode::load(const std::string& specPath) {
 			ok = !!(words >> fill.x1 >> fill.y1 >> fill.z1 >> fill.x2 >> fill.y2 >> fill.z2 >> fill.tile);
 			if (ok)
 				_fills.push_back(fill);
+		} else if (key == "time") {
+			ok = !!(words >> _time);
+		} else if (key == "mob" || key == "drop") {
+			Figure figure = { key == "drop", 0, 0, 0, 0, 0 };
+			ok = !!(words >> figure.id >> figure.x >> figure.y >> figure.z) && (figure.isDrop || words >> figure.yaw);
+			_figures.push_back(figure);
 		} else if (key == "shot") {
 			Shot shot;
 			std::string y;
@@ -231,6 +240,8 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 			const Pos spawn = mc.level->getSharedSpawnPos();
 			log("world ready, spawn %d %d %d", spawn.x, spawn.y, spawn.z);
 			applyFills(mc);
+			if (_time >= 0)
+				mc.level->getLevelData()->setStopTime(_time);
 			if (_untextured)
 				whitenTerrain(mc);
 			if (_survey)
@@ -247,6 +258,7 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 		mc.gameRenderer->updateAllChunks();
 		if (mc.level->getTime() >= _holdUntil) {
 			mc.pause = true;
+			addFigures(mc);
 			// The number of held ticks varies, and the fog fades a little with each
 			mc.gameRenderer->settleFog();
 			_framesLeft = FreezeFrames;
@@ -301,7 +313,7 @@ void CaptureMode::startWorld(Minecraft& mc) {
 		setShotOptions(mc.options);
 
 	mc.getLevelSource()->deleteLevel(WorldId);
-	mc.selectLevel(WorldId, WorldId, LevelSettings(_seed, GameType::Creative));
+	mc.selectLevel(WorldId, WorldId, LevelSettings(_seed, _time < 0 ? GameType::Creative : GameType::Survival));
 	mc.setScreen(new ProgressScreen());
 	log("gl: %s | %s | %s", (const char*)glGetString(GL_VENDOR), (const char*)glGetString(GL_RENDERER),
 		(const char*)glGetString(GL_VERSION));
@@ -337,6 +349,9 @@ void CaptureMode::applyFills(Minecraft& mc) {
 				for (int z = Mth::Min(f.z1, f.z2); z <= Mth::Max(f.z1, f.z2); ++z)
 					level->setTile(x, y, z, f.tile);
 	}
+	// Water runs until it stands
+	for (int i = 0; i < 1000 && level->tickPendingTicks(true); ++i)
+		;
 	// Ambient occlusion reads the light of the blocks around a face, so it has to settle first
 	while (level->updateLights())
 		;
@@ -374,7 +389,30 @@ void CaptureMode::writeSurvey(Minecraft& mc) {
 	log("%s: written", path.c_str());
 }
 
+void CaptureMode::addFigures(Minecraft& mc) {
+	for (const Figure& figure : _figures) {
+		Entity* entity;
+		if (figure.isDrop) {
+			entity = new ItemEntity(mc.level, figure.x, figure.y, figure.z, ItemInstance(figure.id, 1, 0));
+			entity->moveTo(figure.x, figure.y, figure.z, 0, 0);
+		} else {
+			Mob* mob = MobFactory::CreateMob(figure.id, mc.level);
+			if (!mob) continue;
+			mob->moveTo(figure.x, figure.y, figure.z, figure.yaw, 0);
+			mob->yBodyRot = mob->yBodyRotO = figure.yaw;
+			entity = mob;
+		}
+		mc.level->addEntity(entity);
+		_figureIds.push_back(entity->entityId);
+	}
+}
+
 void CaptureMode::beginShot(Minecraft& mc) {
+	// They would have walked away by now
+	for (int id : _figureIds)
+		if (Entity* entity = mc.level->getEntity(id)) entity->remove();
+	_figureIds.clear();
+
 	_holdUntil = mc.level->getTime() + HoldTicks;
 	_state = Holding;
 	const float eyeY = placeCamera(mc);
