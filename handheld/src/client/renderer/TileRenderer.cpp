@@ -28,6 +28,21 @@ static const float ShadeTop[3]        = { 1.00f, 1.00f, 1.00f };
 static const float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
 static const float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
 
+static const float* const FaceShades[6] = {
+	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast
+};
+
+// By side: the axis it faces along, then the two axes it lies in; 0 is x, 1 is y, 2 is z. A corner between
+// two solid blocks takes the light of the block along the first of the two.
+static const int FaceAxes[6][3] = {
+	{ 1, 0, 2 }, { 1, 0, 2 }, { 2, 0, 1 }, { 2, 0, 1 }, { 0, 2, 1 }, { 0, 2, 1 }
+};
+
+// Exactly a at 0 and b at 1
+static float lerp(float a, float b, float t) {
+	return a * (1 - t) + b * t;
+}
+
 static void colorFace(Tesselator& t, const float* shade, float br) {
 	t.color(shade[0] * br, shade[1] * br, shade[2] * br);
 }
@@ -37,11 +52,81 @@ static void colorFace(Tesselator& t, const float* shade, float br) {
 // a channel is off by under 1.3 of 255 levels at most.
 static const float MaxTwist = 0.02f;
 
-void TileRenderer::tesselateAoFace(const AoCorner* q) {
+void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b) {
+	const int* axes = FaceAxes[face];
+	const float* shade = FaceShades[face];
+	side.face = face;
+	side.isInside = isInside;
+	side.cell[0] = x;
+	side.cell[1] = y;
+	side.cell[2] = z;
+	side.color[0] = r * shade[0];
+	side.color[1] = g * shade[1];
+	side.color[2] = b * shade[2];
+
+	for (int layer = isInside ? 0 : 1; layer < 2; ++layer) {
+		int front[3] = { x, y, z };
+		if (layer == 1)
+			front[axes[0]] += (face & 1) ? 1 : -1;
+		const float frontLight = tt->getBrightness(level, front[0], front[1], front[2]);
+
+		float light[2][2];
+		bool open[2][2];
+		for (int axis = 0; axis < 2; ++axis) {
+			for (int end = 0; end < 2; ++end) {
+				int cell[3] = { front[0], front[1], front[2] };
+				cell[axes[axis + 1]] += end ? 1 : -1;
+				light[axis][end] = tt->getBrightness(level, cell[0], cell[1], cell[2]);
+				open[axis][end] = Tile::translucent[level->getTile(cell[0], cell[1], cell[2])];
+			}
+		}
+
+		for (int i = 0; i < 2; ++i) {
+			for (int j = 0; j < 2; ++j) {
+				float diagonal = light[0][i];
+				if (open[0][i] || open[1][j]) {
+					int cell[3] = { front[0], front[1], front[2] };
+					cell[axes[1]] += i ? 1 : -1;
+					cell[axes[2]] += j ? 1 : -1;
+					diagonal = tt->getBrightness(level, cell[0], cell[1], cell[2]);
+				}
+				side.light[layer][i][j] = (frontLight + light[0][i] + light[1][j] + diagonal) / 4;
+			}
+		}
+	}
+}
+
+float TileRenderer::sideLight(const AoCorner& corner) const {
+	const int* axes = FaceAxes[side.face];
+	const float position[3] = { corner.x - side.cell[0], corner.y - side.cell[1], corner.z - side.cell[2] };
+	const float i = Mth::clamp(position[axes[1]], 0.0f, 1.0f);
+	const float j = Mth::clamp(position[axes[2]], 0.0f, 1.0f);
+
+	float light[2];
+	for (int layer = side.isInside ? 0 : 1; layer < 2; ++layer) {
+		const float (&corners)[2][2] = side.light[layer];
+		light[layer] = lerp(lerp(corners[0][0], corners[0][1], j), lerp(corners[1][0], corners[1][1], j), i);
+	}
+	if (!side.isInside) return light[1];
+
+	const float depth = (side.face & 1) ? position[axes[0]] : 1 - position[axes[0]];
+	return lerp(light[0], light[1], Mth::clamp(depth, 0.0f, 1.0f));
+}
+
+void TileRenderer::tesselateSide(const AoCorner* q) {
 	Tesselator& t = Tesselator::instance;
-	const float c[4][3] = {
-		{ c1r, c1g, c1b }, { c2r, c2g, c2b }, { c3r, c3g, c3b }, { c4r, c4g, c4b }
-	};
+	if (!applyAmbienceOcclusion) {
+		for (int k = 0; k < 4; ++k)
+			t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+		return;
+	}
+
+	float c[4][3];
+	for (int i = 0; i < 4; ++i) {
+		const float light = sideLight(q[i]);
+		for (int k = 0; k < 3; ++k)
+			c[i][k] = side.color[k] * light;
+	}
 	float twist = 0;
 	for (int k = 0; k < 3; ++k)
 		twist += c[0][k] - c[1][k] + c[2][k] - c[3][k];
@@ -83,7 +168,6 @@ TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
 	fixedTexture(-1),
 	xFlipTexture(false),
 	noCulling(false),
-	blsmooth(1),
 	applyAmbienceOcclusion(false)
 {
 }
@@ -770,365 +854,33 @@ void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z
     t.draw();
 }
 
-bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int pX, int pY, int pZ, float pBaseRed, float pBaseGreen, float pBaseBlue )
+bool TileRenderer::tesselateBlockInWorldWithAmbienceOcclusion( Tile* tt, int x, int y, int z, float r, float g, float b )
 {
+	typedef void (TileRenderer::*RenderFace)(Tile*, float, float, float, int);
+	static const RenderFace renderFaces[6] = {
+		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
+		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast
+	};
+	const bool isInside[6] = { tt->yy0 > 0, tt->yy1 < 1, tt->zz0 > 0, tt->zz1 < 1, tt->xx0 > 0, tt->xx1 < 1 };
+	// Only the top of the grass takes its colour
+	const bool isGrass = tt->tex == 3;
+
 	applyAmbienceOcclusion = true;
-	bool i = false;
-	float ll1 = ll000;
-	float ll2 = ll000;
-	float ll3 = ll000;
-	float ll4 = ll000;
-	bool tint0 = true;
-	bool tint1 = true;
-	bool tint2 = true;
-	bool tint3 = true;
-	bool tint4 = true;
-	bool tint5 = true;
+	bool changed = false;
+	for (int face = 0; face < 6; ++face) {
+		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face],
+												z + Facing::STEP_Z[face], face))
+			continue;
 
-	ll000 = tt->getBrightness(level, pX, pY, pZ);
-	llx00 = tt->getBrightness(level, pX - 1, pY, pZ);
-	ll0y0 = tt->getBrightness(level, pX, pY - 1, pZ);
-	ll00z = tt->getBrightness(level, pX, pY, pZ - 1);
-	llX00 = tt->getBrightness(level, pX + 1, pY, pZ);
-	ll0Y0 = tt->getBrightness(level, pX, pY + 1, pZ);
-	ll00Z = tt->getBrightness(level, pX, pY, pZ + 1);
-
-	llTransXY0 = Tile::translucent[level->getTile(pX + 1, pY + 1, pZ)];
-	llTransXy0 = Tile::translucent[level->getTile(pX + 1, pY - 1, pZ)];
-	llTransX0Z = Tile::translucent[level->getTile(pX + 1, pY, pZ + 1)];
-	llTransX0z = Tile::translucent[level->getTile(pX + 1, pY, pZ - 1)];
-	llTransxY0 = Tile::translucent[level->getTile(pX - 1, pY + 1, pZ)];
-	llTransxy0 = Tile::translucent[level->getTile(pX - 1, pY - 1, pZ)];
-	llTransx0z = Tile::translucent[level->getTile(pX - 1, pY, pZ - 1)];
-	llTransx0Z = Tile::translucent[level->getTile(pX - 1, pY, pZ + 1)];
-	llTrans0YZ = Tile::translucent[level->getTile(pX, pY + 1, pZ + 1)];
-	llTrans0Yz = Tile::translucent[level->getTile(pX, pY + 1, pZ - 1)];
-	llTrans0yZ = Tile::translucent[level->getTile(pX, pY - 1, pZ + 1)];
-	llTrans0yz = Tile::translucent[level->getTile(pX, pY - 1, pZ - 1)];
-
-	if (tt->tex == 3) tint0 = tint2 = tint3 = tint4 = tint5 = false;
-
-	if ((noCulling) || (tt->shouldRenderFace(level, pX, pY - 1, pZ, 0))) {
-		if (blsmooth > 0) {
-			pY--;
-
-			llxy0 = tt->getBrightness(level, pX - 1, pY, pZ);
-			ll0yz = tt->getBrightness(level, pX, pY, pZ - 1);
-			ll0yZ = tt->getBrightness(level, pX, pY, pZ + 1);
-			llXy0 = tt->getBrightness(level, pX + 1, pY, pZ);
-
-			if (llTrans0yz || llTransxy0) {
-				llxyz = tt->getBrightness(level, pX - 1, pY, pZ - 1);
-			} else {
-				llxyz = llxy0;
-			}
-			if (llTrans0yZ || llTransxy0) {
-				llxyZ = tt->getBrightness(level, pX - 1, pY, pZ + 1);
-			} else {
-				llxyZ = llxy0;
-			}
-			if (llTrans0yz || llTransXy0) {
-				llXyz = tt->getBrightness(level, pX + 1, pY, pZ - 1);
-			} else {
-				llXyz = llXy0;
-			}
-			if (llTrans0yZ || llTransXy0) {
-				llXyZ = tt->getBrightness(level, pX + 1, pY, pZ + 1);
-			} else {
-				llXyZ = llXy0;
-			}
-
-			pY++;
-			ll1 = (llxyZ + llxy0 + ll0yZ + ll0y0) / 4.0f;
-			ll4 = (ll0yZ + ll0y0 + llXyZ + llXy0) / 4.0f;
-			ll3 = (ll0y0 + ll0yz + llXy0 + llXyz) / 4.0f;
-			ll2 = (llxy0 + llxyz + ll0y0 + ll0yz) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = ll0y0;
-		c1r = c2r = c3r = c4r = (tint0 ? pBaseRed : 1.0f) * ShadeBottom[0];
-		c1g = c2g = c3g = c4g = (tint0 ? pBaseGreen : 1.0f) * ShadeBottom[1];
-		c1b = c2b = c3b = c4b = (tint0 ? pBaseBlue : 1.0f) * ShadeBottom[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-
-		renderFaceDown(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 0));
-		i = true;
-	}
-	if ((noCulling) || (tt->shouldRenderFace(level, pX, pY + 1, pZ, 1))) {
-		if (blsmooth > 0) {
-			pY++;
-
-			llxY0 = tt->getBrightness(level, pX - 1, pY, pZ);
-			llXY0 = tt->getBrightness(level, pX + 1, pY, pZ);
-			ll0Yz = tt->getBrightness(level, pX, pY, pZ - 1);
-			ll0YZ = tt->getBrightness(level, pX, pY, pZ + 1);
-
-			if (llTrans0Yz || llTransxY0) {
-				llxYz = tt->getBrightness(level, pX - 1, pY, pZ - 1);
-			} else {
-				llxYz = llxY0;
-			}
-			if (llTrans0Yz || llTransXY0) {
-				llXYz = tt->getBrightness(level, pX + 1, pY, pZ - 1);
-			} else {
-				llXYz = llXY0;
-			}
-			if (llTrans0YZ || llTransxY0) {
-				llxYZ = tt->getBrightness(level, pX - 1, pY, pZ + 1);
-			} else {
-				llxYZ = llxY0;
-			}
-			if (llTrans0YZ || llTransXY0) {
-				llXYZ = tt->getBrightness(level, pX + 1, pY, pZ + 1);
-			} else {
-				llXYZ = llXY0;
-			}
-			pY--;
-
-			ll4 = (llxYZ + llxY0 + ll0YZ + ll0Y0) / 4.0f;
-			ll1 = (ll0YZ + ll0Y0 + llXYZ + llXY0) / 4.0f;
-			ll2 = (ll0Y0 + ll0Yz + llXY0 + llXYz) / 4.0f;
-			ll3 = (llxY0 + llxYz + ll0Y0 + ll0Yz) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = ll0Y0;
-		c1r = c2r = c3r = c4r = (tint1 ? pBaseRed : 1.0f) * ShadeTop[0];
-		c1g = c2g = c3g = c4g = (tint1 ? pBaseGreen : 1.0f) * ShadeTop[1];
-		c1b = c2b = c3b = c4b = (tint1 ? pBaseBlue : 1.0f) * ShadeTop[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-		renderFaceUp(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 1));
-		i = true;
-	}
-	if ((noCulling) || (tt->shouldRenderFace(level, pX, pY, pZ - 1, 2))) {
-		if (blsmooth > 0) {
-			pZ--;
-			llx0z = tt->getBrightness(level, pX - 1, pY, pZ);
-			ll0yz = tt->getBrightness(level, pX, pY - 1, pZ);
-			ll0Yz = tt->getBrightness(level, pX, pY + 1, pZ);
-			llX0z = tt->getBrightness(level, pX + 1, pY, pZ);
-
-			if (llTransx0z || llTrans0yz) {
-				llxyz = tt->getBrightness(level, pX - 1, pY - 1, pZ);
-			} else {
-				llxyz = llx0z;
-			}
-			if (llTransx0z || llTrans0Yz) {
-				llxYz = tt->getBrightness(level, pX - 1, pY + 1, pZ);
-			} else {
-				llxYz = llx0z;
-			}
-			if (llTransX0z || llTrans0yz) {
-				llXyz = tt->getBrightness(level, pX + 1, pY - 1, pZ);
-			} else {
-				llXyz = llX0z;
-			}
-			if (llTransX0z || llTrans0Yz) {
-				llXYz = tt->getBrightness(level, pX + 1, pY + 1, pZ);
-			} else {
-				llXYz = llX0z;
-			}
-			pZ++;
-			ll1 = (llx0z + llxYz + ll00z + ll0Yz) / 4.0f;
-			ll2 = (ll00z + ll0Yz + llX0z + llXYz) / 4.0f;
-			ll3 = (ll0yz + ll00z + llXyz + llX0z) / 4.0f;
-			ll4 = (llxyz + llx0z + ll0yz + ll00z) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = ll00z;
-		c1r = c2r = c3r = c4r = (tint2 ? pBaseRed : 1.0f) * ShadeNorthSouth[0];
-		c1g = c2g = c3g = c4g = (tint2 ? pBaseGreen : 1.0f) * ShadeNorthSouth[1];
-		c1b = c2b = c3b = c4b = (tint2 ? pBaseBlue : 1.0f) * ShadeNorthSouth[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-		renderNorth(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 2));
-		i = true;
-	}
-	if ((noCulling) || (tt->shouldRenderFace(level, pX, pY, pZ + 1, 3))) {
-		if (blsmooth > 0) {
-			pZ++;
-
-			llx0Z = tt->getBrightness(level, pX - 1, pY, pZ);
-			llX0Z = tt->getBrightness(level, pX + 1, pY, pZ);
-			ll0yZ = tt->getBrightness(level, pX, pY - 1, pZ);
-			ll0YZ = tt->getBrightness(level, pX, pY + 1, pZ);
-
-			if (llTransx0Z || llTrans0yZ) {
-				llxyZ = tt->getBrightness(level, pX - 1, pY - 1, pZ);
-			} else {
-				llxyZ = llx0Z;
-			}
-			if (llTransx0Z || llTrans0YZ) {
-				llxYZ = tt->getBrightness(level, pX - 1, pY + 1, pZ);
-			} else {
-				llxYZ = llx0Z;
-			}
-			if (llTransX0Z || llTrans0yZ) {
-				llXyZ = tt->getBrightness(level, pX + 1, pY - 1, pZ);
-			} else {
-				llXyZ = llX0Z;
-			}
-			if (llTransX0Z || llTrans0YZ) {
-				llXYZ = tt->getBrightness(level, pX + 1, pY + 1, pZ);
-			} else {
-				llXYZ = llX0Z;
-			}
-			pZ--;
-			ll1 = (llx0Z + llxYZ + ll00Z + ll0YZ) / 4.0f;
-			ll4 = (ll00Z + ll0YZ + llX0Z + llXYZ) / 4.0f;
-			ll3 = (ll0yZ + ll00Z + llXyZ + llX0Z) / 4.0f;
-			ll2 = (llxyZ + llx0Z + ll0yZ + ll00Z) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = ll00Z;
-		c1r = c2r = c3r = c4r = (tint3 ? pBaseRed : 1.0f) * ShadeNorthSouth[0];
-		c1g = c2g = c3g = c4g = (tint3 ? pBaseGreen : 1.0f) * ShadeNorthSouth[1];
-		c1b = c2b = c3b = c4b = (tint3 ? pBaseBlue : 1.0f) * ShadeNorthSouth[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-		renderSouth(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 3));
-		i = true;
-	}
-	if ((noCulling) || (tt->shouldRenderFace(level, pX - 1, pY, pZ, 4))) {
-		if (blsmooth > 0) {
-			pX--;
-			llxy0 = tt->getBrightness(level, pX, pY - 1, pZ);
-			llx0z = tt->getBrightness(level, pX, pY, pZ - 1);
-			llx0Z = tt->getBrightness(level, pX, pY, pZ + 1);
-			llxY0 = tt->getBrightness(level, pX, pY + 1, pZ);
-
-			if (llTransx0z || llTransxy0) {
-				llxyz = tt->getBrightness(level, pX, pY - 1, pZ - 1);
-			} else {
-				llxyz = llx0z;
-			}
-			if (llTransx0Z || llTransxy0) {
-				llxyZ = tt->getBrightness(level, pX, pY - 1, pZ + 1);
-			} else {
-				llxyZ = llx0Z;
-			}
-			if (llTransx0z || llTransxY0) {
-				llxYz = tt->getBrightness(level, pX, pY + 1, pZ - 1);
-			} else {
-				llxYz = llx0z;
-			}
-			if (llTransx0Z || llTransxY0) {
-				llxYZ = tt->getBrightness(level, pX, pY + 1, pZ + 1);
-			} else {
-				llxYZ = llx0Z;
-			}
-			pX++;
-			ll4 = (llxy0 + llxyZ + llx00 + llx0Z) / 4.0f;
-			ll1 = (llx00 + llx0Z + llxY0 + llxYZ) / 4.0f;
-			ll2 = (llx0z + llx00 + llxYz + llxY0) / 4.0f;
-			ll3 = (llxyz + llxy0 + llx0z + llx00) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = llx00;
-		c1r = c2r = c3r = c4r = (tint4 ? pBaseRed : 1.0f) * ShadeWestEast[0];
-		c1g = c2g = c3g = c4g = (tint4 ? pBaseGreen : 1.0f) * ShadeWestEast[1];
-		c1b = c2b = c3b = c4b = (tint4 ? pBaseBlue : 1.0f) * ShadeWestEast[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-		renderWest(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 4));
-		i = true;
-	}
-	if ((noCulling) || (tt->shouldRenderFace(level, pX + 1, pY, pZ, 5))) {
-		if (blsmooth > 0) {
-			pX++;
-			llXy0 = tt->getBrightness(level, pX, pY - 1, pZ);
-			llX0z = tt->getBrightness(level, pX, pY, pZ - 1);
-			llX0Z = tt->getBrightness(level, pX, pY, pZ + 1);
-			llXY0 = tt->getBrightness(level, pX, pY + 1, pZ);
-
-			if (llTransXy0 || llTransX0z) {
-				llXyz = tt->getBrightness(level, pX, pY - 1, pZ - 1);
-			} else {
-				llXyz = llX0z;
-			}
-			if (llTransXy0 || llTransX0Z) {
-				llXyZ = tt->getBrightness(level, pX, pY - 1, pZ + 1);
-			} else {
-				llXyZ = llX0Z;
-			}
-			if (llTransXY0 || llTransX0z) {
-				llXYz = tt->getBrightness(level, pX, pY + 1, pZ - 1);
-			} else {
-				llXYz = llX0z;
-			}
-			if (llTransXY0 || llTransX0Z) {
-				llXYZ = tt->getBrightness(level, pX, pY + 1, pZ + 1);
-			} else {
-				llXYZ = llX0Z;
-			}
-			pX--;
-			ll1 = (llXy0 + llXyZ + llX00 + llX0Z) / 4.0f;
-			ll4 = (llX00 + llX0Z + llXY0 + llXYZ) / 4.0f;
-			ll3 = (llX0z + llX00 + llXYz + llXY0) / 4.0f;
-			ll2 = (llXyz + llXy0 + llX0z + llX00) / 4.0f;
-		} else ll1 = ll2 = ll3 = ll4 = llX00;
-		c1r = c2r = c3r = c4r = (tint5 ? pBaseRed : 1.0f) * ShadeWestEast[0];
-		c1g = c2g = c3g = c4g = (tint5 ? pBaseGreen : 1.0f) * ShadeWestEast[1];
-		c1b = c2b = c3b = c4b = (tint5 ? pBaseBlue : 1.0f) * ShadeWestEast[2];
-		c1r *= ll1;
-		c1g *= ll1;
-		c1b *= ll1;
-		c2r *= ll2;
-		c2g *= ll2;
-		c2b *= ll2;
-		c3r *= ll3;
-		c3g *= ll3;
-		c3b *= ll3;
-		c4r *= ll4;
-		c4g *= ll4;
-		c4b *= ll4;
-
-		renderEast(tt, (float) pX, (float) pY, (float) pZ, tt->getTexture(level, pX, pY, pZ, 5));
-		i = true;
+		if (isGrass && face != Facing::UP)
+			lightSide(tt, x, y, z, face, isInside[face], 1, 1, 1);
+		else
+			lightSide(tt, x, y, z, face, isInside[face], r, g, b);
+		(this->*renderFaces[face])(tt, (float) x, (float) y, (float) z, tt->getTexture(level, x, y, z, face));
+		changed = true;
 	}
 	applyAmbienceOcclusion = false;
-	return i;
+	return changed;
 }
 
 bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z) {
@@ -1775,8 +1527,6 @@ bool TileRenderer::tesselateRowInWorld( Tile* tt, int x, int y, int z ) {
 
 void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -1801,23 +1551,14 @@ void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex 
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x0, y0, z1, u0, v1);
-		t.vertexUV(x0, y0, z0, u0, v0);
-		t.vertexUV(x1, y0, z0, u1, v0);
-		t.vertexUV(x1, y0, z1, u1, v1);
-	}
+	const AoCorner corners[4] = {
+		{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -1842,23 +1583,14 @@ void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x1, y1, z1, u1, v1);
-		t.vertexUV(x1, y1, z0, u1, v0);
-		t.vertexUV(x0, y1, z0, u0, v0);
-		t.vertexUV(x0, y1, z1, u0, v1);
-	}
+	const AoCorner corners[4] = {
+		{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -1887,23 +1619,14 @@ void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
 	float y1 = y + tt->yy1;
 	float z0 = z + tt->zz0;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x0, y1, z0, u1, v0);
-		t.vertexUV(x1, y1, z0, u0, v0);
-		t.vertexUV(x1, y0, z0, u0, v1);
-		t.vertexUV(x0, y0, z0, u1, v1);
-	}
+	const AoCorner corners[4] = {
+		{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -1933,23 +1656,14 @@ void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
 	float y1 = y + tt->yy1;
 	float z1 = z + tt->zz1;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x0, y1, z1, u0, v0);
-		t.vertexUV(x0, y0, z1, u0, v1);
-		t.vertexUV(x1, y0, z1, u1, v1);
-		t.vertexUV(x1, y1, z1, u1, v0);
-	}
+	const AoCorner corners[4] = {
+		{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -1979,23 +1693,14 @@ void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x0, y1, z1, u1, v0);
-		t.vertexUV(x0, y1, z0, u0, v0);
-		t.vertexUV(x0, y0, z0, u0, v1);
-		t.vertexUV(x0, y0, z1, u1, v1);
-	}
+	const AoCorner corners[4] = {
+		{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
 {
-	Tesselator& t = Tesselator::instance;
-
 	if (fixedTexture >= 0) tex = fixedTexture;
 	int xt = (tex & 0xf) << 4;
 	int yt = tex & 0xf0;
@@ -2025,17 +1730,10 @@ void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
 	float z0 = z + tt->zz0;
 	float z1 = z + tt->zz1;
 
-	if (applyAmbienceOcclusion) {
-		const AoCorner corners[4] = {
-			{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
-		};
-		tesselateAoFace(corners);
-	} else {
-		t.vertexUV(x1, y0, z1, u0, v1);
-		t.vertexUV(x1, y0, z0, u1, v1);
-		t.vertexUV(x1, y1, z0, u1, v0);
-		t.vertexUV(x1, y1, z1, u0, v0);
-	}
+	const AoCorner corners[4] = {
+		{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
+	};
+	tesselateSide(corners);
 }
 
 void TileRenderer::renderTile( Tile* tile, int data )

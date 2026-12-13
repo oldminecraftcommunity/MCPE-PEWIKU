@@ -49,7 +49,7 @@ public:
     /*public*/
 	bool tesselateBlockInWorld(Tile* tt, int x, int y, int z);
     bool tesselateBlockInWorld(Tile* tt, int x, int y, int z, float r, float g, float b);
-	bool tesselateBlockInWorldWithAmbienceOcclusion(Tile* tt, int pX, int pY, int pZ, float pBaseRed, float pBaseGreen, float pBaseBlue);
+	bool tesselateBlockInWorldWithAmbienceOcclusion(Tile* tt, int x, int y, int z, float r, float g, float b);
 
     void renderFaceDown(Tile* tt, float x, float y, float z, int tex);
     void renderFaceUp(Tile* tt, float x, float y, float z, int tex);
@@ -71,8 +71,13 @@ private:
 
     float getWaterHeight(int x, int y, int z, const Material* m);
 	void renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset = 0);
-	// Puts out a face with ambient occlusion from its four corners in order, coloured c1 to c4
-	void tesselateAoFace(const AoCorner* corners);
+
+	// Takes the smooth light for a side of the tile at x, y, z. isInside: some of the side lies
+	// deeper than the border of the cell.
+	void lightSide(Tile* tt, int x, int y, int z, int face, bool isInside, float r, float g, float b);
+	float sideLight(const AoCorner& corner) const;
+	// Puts out a side from its four corners in order
+	void tesselateSide(const AoCorner* corners);
 
     LevelSource* level;
 	int fixedTexture;
@@ -80,17 +85,15 @@ private:
 	bool noCulling;
 
 	bool applyAmbienceOcclusion;
-	float ll000, llx00, ll0y0, ll00z, llX00, ll0Y0, ll00Z;
-	float llxyz, llxy0, llxyZ, ll0yz, ll0yZ, llXyz, llXy0;
-	float llXyZ, llxYz, llxY0, llxYZ, ll0Yz, llXYz, llXY0;
-	float ll0YZ, llXYZ, llx0z, llX0z, llx0Z, llX0Z;
-	int blsmooth;
-	float c1r, c2r, c3r, c4r;
-	float c1g, c2g, c3g, c4g;
-	float c1b, c2b, c3b, c4b;
-	bool llTrans0Yz, llTransXY0, llTransxY0, llTrans0YZ;
-	bool llTransx0z, llTransX0Z, llTransx0Z, llTransX0z;
-	bool llTrans0yz, llTransXy0, llTransxy0, llTrans0yZ;
+	// The side that lightSide was called for
+	struct {
+		int face;
+		bool isInside;
+		int cell[3];
+		float color[3];
+		// At the corners of the cell's side: in the cell or in front of it, then along the axes of the side
+		float light[2][2][2];
+	} side;
 };
 
 
