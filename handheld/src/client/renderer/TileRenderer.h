@@ -86,6 +86,7 @@ private:
 	void lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color);
 	void renderFace(Tile* tt, float x, float y, float z, int face, int tex);
 	void tesselateSide(const Corner* corners);
+	void turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners);
 
     LevelSource* level;
 	int fixedTexture;

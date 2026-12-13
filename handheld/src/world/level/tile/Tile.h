@@ -379,6 +379,11 @@ public:
 
 	int category;
 
+	// A bit for every side whose texture turns by the place of the block, against patterns on large areas
+	int turnedSides;
+	// In quarters, from 0 to 3. What each means for a side is up to TileRenderer
+	int getTextureTurn(int face, int x, int y, int z) const;
+
     static const int RENDERLAYER_OPAQUE;
     static const int RENDERLAYER_ALPHATEST;
     static const int RENDERLAYER_BLEND;

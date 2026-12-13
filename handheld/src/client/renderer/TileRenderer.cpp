@@ -738,13 +738,16 @@ void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z
 	Tesselator& t = Tesselator::instance;
 	t.begin();
 
+	// The place of the block picks no turn of the texture here, it changes on the way
+	t.addOffset(-0.5f, -0.5f, -0.5f);
 	const CellLight center = tt->getLight(level, x, y, z);
 	for (int face = 0; face < 6; ++face) {
 		const float* shade = FaceShades[face];
 		t.color(shade[0], shade[1], shade[2]);
 		t.light(CellLight::brighter(center, tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face])));
-		renderFace(tt, -0.5f, -0.5f, -0.5f, face, tt->getTexture(face));
+		renderFace(tt, 0, 0, 0, face, tt->getTexture(face));
 	}
+	t.addOffset(0.5f, 0.5f, 0.5f);
 	t.draw();
 }
 
@@ -1183,6 +1186,38 @@ bool TileRenderer::tesselateRowInWorld( Tile* tt, int x, int y, int z ) {
 	return true;
 }
 
+// Gives the corners of a side new places on the texture, as 0.11 does
+void TileRenderer::turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners) {
+	const int turn = tt->getTextureTurn(face, Mth::floor(x), Mth::floor(y), Mth::floor(z));
+	if (turn == 0) return;
+
+	const bool isLevel = face <= Facing::UP;
+	const bool isAlongZ = face >= Facing::WEST;
+	// Of the two sides of an axis one shows the texture mirrored, and a turn goes the other way
+	const bool isOpposite = face == Facing::UP || face == Facing::SOUTH || face == Facing::WEST;
+	const float acrossSum = isAlongZ ? tt->zz0 + tt->zz1 : tt->xx0 + tt->xx1;
+	const float downSum = isLevel ? 1 : tt->yy0 + tt->yy1;
+
+	for (int i = 0; i < 4; ++i) {
+		const float across = isAlongZ ? corners[i].z - z : corners[i].x - x;
+		const float down = isLevel ? corners[i].z - z : corners[i].y - y;
+		float u, v;
+		if (turn == 3) {
+			u = 1 - (isLevel || isOpposite ? across : acrossSum - across);
+			v = isLevel ? 1 - down : down;
+		} else if ((turn == 1) == isOpposite) {
+			u = downSum - down;
+			v = 1 - across;
+			if (isLevel) u = down;
+		} else {
+			u = 1 - (isLevel ? down : downSum - down);
+			v = across;
+		}
+		corners[i].u = ((tex & 0xf) * 16 + Mth::clamp(u * 16, 0.0f, 15.99f)) / 256;
+		corners[i].v = ((tex & 0xf0) + Mth::clamp(v * 16, 0.0f, 15.99f)) / 256;
+	}
+}
+
 void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex )
 {
 	if (fixedTexture >= 0) tex = fixedTexture;
@@ -1212,6 +1247,7 @@ void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex 
 	Corner corners[4] = {
 		{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
 	};
+	turnTexture(tt, x, y, z, Facing::DOWN, tex, corners);
 	tesselateSide(corners);
 }
 
@@ -1244,6 +1280,7 @@ void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
 	Corner corners[4] = {
 		{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
 	};
+	turnTexture(tt, x, y, z, Facing::UP, tex, corners);
 	tesselateSide(corners);
 }
 
@@ -1280,6 +1317,7 @@ void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
 	Corner corners[4] = {
 		{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
 	};
+	turnTexture(tt, x, y, z, Facing::NORTH, tex, corners);
 	tesselateSide(corners);
 }
 
@@ -1317,6 +1355,7 @@ void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
 	Corner corners[4] = {
 		{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
 	};
+	turnTexture(tt, x, y, z, Facing::SOUTH, tex, corners);
 	tesselateSide(corners);
 }
 
@@ -1354,6 +1393,7 @@ void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
 	Corner corners[4] = {
 		{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
 	};
+	turnTexture(tt, x, y, z, Facing::WEST, tex, corners);
 	tesselateSide(corners);
 }
 
@@ -1391,6 +1431,7 @@ void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
 	Corner corners[4] = {
 		{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
 	};
+	turnTexture(tt, x, y, z, Facing::EAST, tex, corners);
 	tesselateSide(corners);
 }
 

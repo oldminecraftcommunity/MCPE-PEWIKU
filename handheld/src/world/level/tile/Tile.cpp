@@ -286,6 +286,12 @@ void Tile::initTiles() {
 
 	Item::items[quartzBlock->id] = (new AuxDataTileItem(quartzBlock->id - 256, quartzBlock))->setVariantNames({"default", "chiseled", "lines"})->setCategory(ItemCategory::Structures)->setDescriptionId("quartzBlock");
 
+	const int AllSides = 63, TopAndBottom = 3;
+	for (Tile* tile : { dirt, calmLava, sand, obsidian, topSnow, snow, clay, netherrack, lightGem, glowingObsidian })
+		tile->turnedSides = AllSides;
+	for (Tile* tile : { grass, (Tile*)leaves, tnt, sandStone, stairs_sandStone })
+		tile->turnedSides = TopAndBottom;
+
     for (int i = 0; i < 256; i++) {
         if (Tile::tiles[i] != NULL) {
 			if (Item::items[i] == NULL) {
@@ -324,6 +330,7 @@ Tile::Tile(int id, const Material* material)
 	material(material),
 	tex(1),
 	category(-1),
+	turnedSides(0),
 	gravity(1.0f),
 	friction(0.6f),
 	soundType(&Tile::SOUND_NORMAL),
@@ -341,6 +348,7 @@ Tile::Tile( int id, int tex, const Material* material )
 	tex(tex),
 	material(material),
 	category(-1),
+	turnedSides(0),
 	gravity(1.0f),
 	friction(0.6f),
 	soundType(&Tile::SOUND_NORMAL),
@@ -739,6 +747,14 @@ bool Tile::mayPlace(Level* level, int x, int y, int z, unsigned char face) {
 bool Tile::mayPlace( Level* level, int x, int y, int z ) {
 	int t = level->getTile(x, y, z);
 	return t == 0 || Tile::tiles[t]->material->isReplaceable();
+}
+
+int Tile::getTextureTurn(int face, int x, int y, int z) const {
+	if (!(turnedSides >> face & 1)) return 0;
+	// The numbers are those of 0.11
+	unsigned int hash = (unsigned int)x * 3129871 ^ (unsigned int)z * 116129781 ^ (unsigned int)y;
+	hash = hash * hash * 42317861 + hash * 11;
+	return hash >> 24 & 3;
 }
 
 Tile* Tile::setCategory(int category) {

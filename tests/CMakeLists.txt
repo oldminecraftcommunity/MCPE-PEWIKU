@@ -21,6 +21,7 @@ add_executable(pewiku_tests
     SideLightTest.cpp
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
+    SurfaceTest.cpp
     NbtTest.cpp
     RandomTest.cpp
     ServerSettingsTest.cpp
