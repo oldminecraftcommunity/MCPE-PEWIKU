@@ -72,6 +72,8 @@ public:
     static bool canRender(int renderShape);
 private:
     float getWaterHeight(int x, int y, int z, const Material* m);
+	// False for a side to glass that has water or a solid block behind it: the glass would look tinted
+	bool isLiquidSideSeen(int x, int y, int z, int face);
 	// Narrows the part of a liquid's side that shows to what the block next to it leaves open.
 	// The side of that block lies in the same plane.
 	void cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top);

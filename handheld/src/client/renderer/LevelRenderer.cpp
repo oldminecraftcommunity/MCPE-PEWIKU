@@ -12,6 +12,7 @@
 #include "../../world/entity/player/Player.h"
 #include "../../world/level/tile/LevelEvent.h"
 #include "../../world/level/tile/LeafTile.h"
+#include "../../world/Facing.h"
 #include "../../client/particle/ParticleEngine.h"
 #include "../../client/particle/ParticleInclude.h"
 #include "../sound/SoundEngine.h"
@@ -876,6 +877,14 @@ void LevelRenderer::setDirty( int x0, int y0, int z0, int x1, int y1, int z1 )
 void LevelRenderer::tileChanged( int x, int y, int z)
 {
 	setDirty(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
+	// Water looks at what is behind the glass next to it
+	for (int face = 0; face < 6; ++face) {
+		const int dx = Facing::STEP_X[face], dy = Facing::STEP_Y[face], dz = Facing::STEP_Z[face];
+		if (level->getTile(x + dx, y + dy, z + dz) == Tile::glass->id) {
+			const int xx = x + 2 * dx, yy = y + 2 * dy, zz = z + 2 * dz;
+			setDirty(xx, yy, zz, xx, yy, zz);
+		}
+	}
 }
 
 

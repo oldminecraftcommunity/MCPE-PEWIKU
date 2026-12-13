@@ -526,6 +526,13 @@ void TileRenderer::tesselateStemDirTexture( Tile* tt, int data, int dir, float h
 	}
 }
 
+bool TileRenderer::isLiquidSideSeen(int x, int y, int z, int face) {
+	const int dx = Facing::STEP_X[face], dy = Facing::STEP_Y[face], dz = Facing::STEP_Z[face];
+	if (level->getTile(x + dx, y + dy, z + dz) != Tile::glass->id) return true;
+	const int bx = x + 2 * dx, by = y + 2 * dy, bz = z + 2 * dz;
+	return level->getMaterial(bx, by, bz) != Material::water && !level->isSolidRenderTile(bx, by, bz);
+}
+
 void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top) {
 	const int nx = x + Facing::STEP_X[face], nz = z + Facing::STEP_Z[face];
 	Tile* tile = Tile::tiles[level->getTile(nx, y, nz)];
@@ -544,15 +551,16 @@ void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, f
 
 bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 {
-	bool up = tt->shouldRenderFace(level, x, y + 1, z, 1);
+	bool up = tt->shouldRenderFace(level, x, y + 1, z, 1) && isLiquidSideSeen(x, y, z, Facing::UP);
 	// Farmland is a little lower than the bottom of the water, but there is no gap to see
-	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0) && level->getTile(x, y - 1, z) != Tile::farmland->id;
+	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0) && level->getTile(x, y - 1, z) != Tile::farmland->id
+		&& isLiquidSideSeen(x, y, z, Facing::DOWN);
 
 	bool dirs[4]; // static?
-	dirs[0] = tt->shouldRenderFace(level, x, y, z - 1, 2);
-	dirs[1] = tt->shouldRenderFace(level, x, y, z + 1, 3);
-	dirs[2] = tt->shouldRenderFace(level, x - 1, y, z, 4);
-	dirs[3] = tt->shouldRenderFace(level, x + 1, y, z, 5);
+	dirs[0] = tt->shouldRenderFace(level, x, y, z - 1, 2) && isLiquidSideSeen(x, y, z, 2);
+	dirs[1] = tt->shouldRenderFace(level, x, y, z + 1, 3) && isLiquidSideSeen(x, y, z, 3);
+	dirs[2] = tt->shouldRenderFace(level, x - 1, y, z, 4) && isLiquidSideSeen(x, y, z, 4);
+	dirs[3] = tt->shouldRenderFace(level, x + 1, y, z, 5) && isLiquidSideSeen(x, y, z, 5);
 
 	if (!up && !down && !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3]) return false;
 
@@ -661,9 +669,10 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 			hh1 = Mth::clamp(hh1, bottom, top);
 			if (hh0 <= bottom && hh1 <= bottom) continue;
 
-			// Lies a little deeper than the side of the block next to it
-			if (level->getTile(xt, yt, zt) != 0) {
-				const float gap = 1 / 1024.0f;
+			// Lies a little deeper than the side of the block next to it, but does not cover glass
+			const int nextTile = level->getTile(xt, yt, zt);
+			if (nextTile != 0) {
+				const float gap = nextTile == Tile::glass->id ? -1 / 1024.0f : 1 / 1024.0f;
 				x0 -= Facing::STEP_X[face + 2] * gap;
 				x1 -= Facing::STEP_X[face + 2] * gap;
 				z0 -= Facing::STEP_Z[face + 2] * gap;
