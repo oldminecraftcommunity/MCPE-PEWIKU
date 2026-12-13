@@ -2,6 +2,7 @@
 #include "../../entity/player/Player.h"
 #include "../../item/Item.h"
 #include "../../item/ShearsItem.h"
+#include "../GrassColor.h"
 
 TallGrass::TallGrass( int id, int tex ) : super(id, tex, Material::replaceable_plant) {
 	float ss = 0.4f;
@@ -16,10 +17,7 @@ int TallGrass::getTexture( int face, int data ) {
 }
 
 int TallGrass::getColor() {
-	/*double temp = 0.5;
-	double rain = 1.0;
-	return GrassColor.get(temp, rain);*/
-	return 0x87CD49; // MCPE 0.8.1 grass color.
+	return GrassColor::Default;
 }
 
 int TallGrass::getColor( int auxData ) {
@@ -31,7 +29,7 @@ int TallGrass::getColor( LevelSource* level, int x, int y, int z ) {
 	int d = level->getData(x, y, z);
 	if (d == DEAD_SHRUB) return 0xffffff;
 
-	return getColor();
+	return GrassColor::vary(getColor(), x, z);
 }
 
 int TallGrass::getResource( int data, Random* random ) {

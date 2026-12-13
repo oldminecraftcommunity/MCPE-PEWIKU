@@ -1,4 +1,5 @@
 #include "GrassTile.h"
+#include "../GrassColor.h"
 #include "../material/Material.h"
 #include "../../entity/item/ItemEntity.h"
 
@@ -24,11 +25,7 @@ int GrassTile::getTexture( int face, int data ) {
 }
 
 int GrassTile::getColor( LevelSource* level, int x, int y, int z ) {
-	//level.getBiomeSource().getBiomeBlock(x, z, 1, 1);
-	//float temp = level.getBiomeSource().temperatures[0];
-	//float rain = level.getBiomeSource().downfalls[0];
-
-	return 0x87CD49; // MCPE 0.8.1 grass color.
+	return GrassColor::vary(GrassColor::Default, x, z);
 }
 
 void GrassTile::tick( Level* level, int x, int y, int z, Random* random ) {
