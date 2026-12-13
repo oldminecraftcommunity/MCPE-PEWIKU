@@ -77,7 +77,7 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, bool isIns
 				int cell[3] = { front[0], front[1], front[2] };
 				cell[axes[axis + 1]] += end ? 1 : -1;
 				light[axis][end] = tt->getBrightness(level, cell[0], cell[1], cell[2]);
-				open[axis][end] = Tile::translucent[level->getTile(cell[0], cell[1], cell[2])];
+				open[axis][end] = !level->isSolidRenderTile(cell[0], cell[1], cell[2]);
 			}
 		}
 
