@@ -2,6 +2,7 @@
 #include "ServerSideNetworkHandler.h"
 #include "ChatText.h"
 #include "../world/level/Level.h"
+#include "../world/level/chunk/LevelChunk.h"
 #include "../world/entity/player/Player.h"
 #include "../world/entity/player/Inventory.h"
 #include "../world/Container.h"

@@ -360,9 +360,6 @@ void NinecraftApp::testCreationAndDestruction()
 void NinecraftApp::testJoiningAndDestruction()
 {
 	if (_state == -1) {
-		//LightUpdate sz[2] = {	LightUpdate(LightLayer::Block, 0, 0, 0, 1, 1, 1), 
-		//						LightUpdate(LightLayer::Sky, 0, 0, 0, 1, 1, 1) };
-		//LOGI("size of lightupdate: %lu == %d\n", sizeof(LightUpdate), (const char*)&sz[1] - (const char*)&sz[0]);
 		_stateTicksLeft = 100;
 		_state = 0;
 	}

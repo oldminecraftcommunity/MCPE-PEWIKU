@@ -7,6 +7,7 @@ TileEntity::MapTypeId TileEntity::classIdMap;
 #include "ChestTileEntity.h"
 #include "NetherReactorTileEntity.h"
 #include "../../Level.h"
+#include "../../TilePos.h"
 #include "../../../entity/player/Player.h"
 #include "../../../../nbt/CompoundTag.h"
 #include "SignTileEntity.h"

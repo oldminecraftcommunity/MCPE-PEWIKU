@@ -82,37 +82,15 @@ public:
             }
 
             LevelChunk* newChunk = load(x, z);
-			bool updateLights = false;
             if (newChunk == NULL) {
                 if (source == NULL) {
                     newChunk = emptyChunk;
                 } else {
                     newChunk = source->getChunk(x, z);
                 }
-            } else {
-				//return emptyChunk;
-				updateLights = true;
             }
             chunks[slot] = newChunk;
-            newChunk->lightLava();
-
-			if (updateLights)
-			{
-				for (int cx = 0; cx < 16; cx++)
-				{
-					for (int cz = 0; cz < 16; cz++)
-					{
-						int height = level->getHeightmap(cx + x * 16, cz + z * 16);
-						for (int cy = height; cy >= 0; cy--)
-						{
-							level->updateLight(LightLayer::Sky, cx + x * 16, cy, cz + z * 16, cx + x * 16, cy, cz + z * 16);
-							level->updateLight(LightLayer::Block, cx + x * 16 - 1, cy, cz + z * 16 - 1, cx + x * 16 + 1, cy, cz + z * 16 + 1);
-						}
-					}
-				}
-				//level->updateLight(LightLayer::Sky, x * 16, 0, z * 16, x * 16 + 15, 128, z * 16 + 15);
-				//level->updateLight(LightLayer::Block, x * 16, 0, z * 16, x * 16 + 15, 128, z * 16 + 15);
-			}
+            if (newChunk != emptyChunk) level->lightEngine.chunkAdded(newChunk);
 
             if (chunks[slot] != NULL) {
                 chunks[slot]->load();

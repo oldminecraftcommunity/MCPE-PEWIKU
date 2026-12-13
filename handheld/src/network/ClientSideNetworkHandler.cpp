@@ -5,6 +5,7 @@
 #include "ChatText.h"
 #include "../world/level/chunk/ChunkSource.h"
 #include "../world/level/Level.h"
+#include "../world/level/chunk/LevelChunk.h"
 #include "../world/level/storage/LevelStorageSource.h"
 #include "../world/entity/player/Player.h"
 #include "../world/entity/player/Inventory.h"

@@ -15,7 +15,8 @@
 #include "ChunkPos.h"
 #include "TickNextTickData.h"
 #include "storage/LevelData.h"
-#include "LightUpdate.h"
+#include "LightEngine.h"
+#include "LightLayer.h"
 #include "LevelSource.h"
 #include "../Pos.h"
 #include "../../SharedConstants.h"
@@ -26,7 +27,6 @@ class BiomeSource;
 class Dimension;
 class ChunkSource;
 class LevelStorage;
-class LightLayer;
 class Path;
 class TripodCamera;
 class Player;
@@ -43,7 +43,6 @@ typedef std::vector<Player*> PlayerList;
 typedef std::vector<LevelListener*> ListenerList;
 typedef std::set<ChunkPos> ChunkPosSet;
 typedef std::set<TickNextTickData> TickDataSet;
-typedef std::vector<LightUpdate> LightUpdateList;
 
 typedef struct PRInfo {
  	PRInfo(Entity* e, int ticks): e(e), ticks(ticks) {}
@@ -136,14 +135,11 @@ public:
 	int getRawBrightness(int x, int y, int z, bool propagate);
     float getBrightness(int x, int y, int z);
     int getBrightness(const LightLayer& layer, int x, int y, int z);
-    void setBrightness(const LightLayer& layer, int x, int y, int z, int brightness);
-    void updateLightIfOtherThan(const LightLayer& layer, int x, int y, int z, int expected);
 
-	int getLightsToUpdate();
-	bool updateLights();
-	void setUpdateLights(bool doUpdate);
-	void updateLight(const LightLayer& layer, int x0, int y0, int z0, int x1, int y1, int z1);
-	void updateLight(const LightLayer& layer, int x0, int y0, int z0, int x1, int y1, int z1, bool join);
+	// Until then the light is that of before the last changes of tiles
+	void updateLights();
+	void sendLightChanged(int x, int y, int z);
+	bool hasListeners() const { return !_listeners.empty(); }
 
     //HitResult clip(const Vec3& a, const Vec3& b);
     HitResult clip(const Vec3& a, const Vec3& b, bool liquid = false, bool solidOnly = false);
@@ -290,6 +286,7 @@ private:
 	//void saveAllChunks();
 	void tickTiles();
 public:
+	LightEngine lightEngine;
 	bool instaTick;
 	bool isClientSide;
 	// A guest waits for the changes of the host, but the water of the generator flows in its world too
@@ -334,11 +331,7 @@ private:
 	//EntityList  _entitiesToRemove;
 	TickDataSet _tickNextTickSet;
 	ChunkPosSet _chunksToPoll;
-	LightUpdateList _lightUpdates;
 	EntityMap _pendingEntityData;
-	bool _updateLights;
-
-	int  _maxRecurse;
 	bool _isNew;
 	bool _nightMode;
 	PathFinder* _pathFinder;

@@ -60,8 +60,7 @@ void generateWorld(Level& level) {
     for (int x = 8; x < CHUNK_CACHE_WIDTH * CHUNK_WIDTH; x += CHUNK_WIDTH) {
         for (int z = 8; z < CHUNK_CACHE_WIDTH * CHUNK_DEPTH; z += CHUNK_DEPTH) {
             level.getTile(x, 64, z);
-            while (level.updateLights()) {
-            }
+            level.updateLights();
         }
     }
     level.setInitialSpawn();

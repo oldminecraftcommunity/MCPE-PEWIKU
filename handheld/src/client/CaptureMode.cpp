@@ -353,8 +353,7 @@ void CaptureMode::applyFills(Minecraft& mc) {
 	for (int i = 0; i < 1000 && level->tickPendingTicks(true); ++i)
 		;
 	// Ambient occlusion reads the light of the blocks around a face, so it has to settle first
-	while (level->updateLights())
-		;
+	level->updateLights();
 	log("%d fills applied", (int)_fills.size());
 }
 

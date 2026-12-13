@@ -1,6 +1,7 @@
 #include "CommandServer.h"
 #include "../../client/Minecraft.h"
 #include "../../world/level/Level.h"
+#include "../../world/level/chunk/LevelChunk.h"
 #include "../../world/entity/Entity.h"
 
 #ifdef WIN32

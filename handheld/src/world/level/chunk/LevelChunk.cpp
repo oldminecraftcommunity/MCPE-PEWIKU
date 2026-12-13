@@ -61,8 +61,6 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
 
     int tile = tile_ & 0xff;
 
-    int oldHeight = heightmap[z << 4 | x];
-
     int old = blocks[x << 11 | z << 7 | y];
     if (old == tile && data.get(x, y, z) == data_) return false;
     int xOffs = xt + x;
@@ -77,21 +75,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
     }
     data.set(x, y, z, data_);
 
-    if (!level->dimension->hasCeiling) {
-        if (Tile::lightBlock[tile] != 0) {
-            if (y >= oldHeight) {
-                recalcHeight(x, y + 1, z);
-            }
-        } else { 
-            if (y == oldHeight - 1) {
-                recalcHeight(x, y, z);
-            }
-        }
-        level->updateLight(LightLayer::Sky, xOffs, y, zOffs, xOffs, y, zOffs);
-    }
-
-    level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
-    lightGaps(x, z);
+    updateLight(x, y, z, old, tile);
 
     if (level->runsTiles()) {
         if (tile != 0) Tile::tiles[tile]->onPlace(level, xOffs, y, zOffs);
@@ -109,7 +93,6 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
 bool LevelChunk::setTile(int x, int y, int z, int tile_) {
 
     int tile = tile_ & 0xff;
-    int oldHeight = heightmap[z << 4 | x] & 0xff;
 
     int old = blocks[x << 11 | z << 7 | y] & 0xff;
     if (old == tile_) return false;
@@ -121,19 +104,7 @@ bool LevelChunk::setTile(int x, int y, int z, int tile_) {
     }
     data.set(x, y, z, 0);
 
-    if (Tile::lightBlock[tile & 0xff] != 0) {
-        if (y >= oldHeight) {
-            recalcHeight(x, y + 1, z);
-        }
-    } else {
-        if (y == oldHeight - 1) {
-            recalcHeight(x, y, z);
-        }
-    }
-
-    level->updateLight(LightLayer::Sky, xOffs, y, zOffs, xOffs, y, zOffs);
-    level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
-    lightGaps(x, z);
+    updateLight(x, y, z, old, tile);
 
     if (level->runsTiles()) {
         if (tile_ != 0) Tile::tiles[tile_]->onPlace(level, xOffs, y, zOffs);
@@ -174,45 +145,52 @@ void LevelChunk::recalcHeightmapOnly() {
 
 /*public?*/
 void LevelChunk::recalcHeightmap() {
-    int min = Level::DEPTH - 1;
+    recalcHeightmapOnly();
+
+    skyLight.setAll(0);
+    blockLight.setAll(0);
+    if (level->dimension->hasCeiling) return;
+
     for (int x = 0; x < 16; x++)
         for (int z = 0; z < 16; z++) {
-            int y = Level::DEPTH - 1;
-            int p = x << 11 | z << 7;
-            while (y > 0 && Tile::lightBlock[blocks[p + y - 1] & 0xff] == 0)
-                y--;
-            heightmap[z << 4 | x] = (char) y;
-            if (y < min) min = y;
+            const int height = getHeightmap(x, z);
+            for (int y = height; y < Level::DEPTH; y++)
+                skyLight.set(x, y, z, Level::MAX_BRIGHTNESS);
 
-            if (!level->dimension->hasCeiling) { 
-                int br = Level::MAX_BRIGHTNESS;
-                int yy = Level::DEPTH - 1;
-                do {
-                    br -= Tile::lightBlock[blocks[p + yy] & 0xff];
-                    if (br > 0) {
-                        skyLight.set(x, yy, z, br);
-                    }
-                    yy--;
-                } while (yy > 0 && br > 0);
-
+            int light = Level::MAX_BRIGHTNESS;
+            for (int y = height - 1; y >= 0; y--) {
+                light -= (std::max)(1, Tile::lightBlock[getTile(x, y, z)]);
+                if (light <= 0) break;
+                skyLight.set(x, y, z, light);
             }
         }
+}
 
-    this->minHeight = min;
+// The tile has just changed
+/*private*/
+void LevelChunk::updateLight(int x, int y, int z, int oldTile, int tile) {
+    LightEngine& engine = level->lightEngine;
+    const int xOffs = xt + x;
+    const int zOffs = zt + z;
 
-    for (int x = 0; x < 16; x++)
-        for (int z = 0; z < 16; z++) {
-            lightGaps(x, z);
+    const bool blocksAnother = Tile::lightBlock[oldTile] != Tile::lightBlock[tile];
+    if (blocksAnother && !level->dimension->hasCeiling) {
+        const int height = getHeightmap(x, z);
+        if (Tile::lightBlock[tile] != 0) {
+            if (y >= height) recalcHeight(x, y + 1, z);
+        } else if (y == height - 1) {
+            recalcHeight(x, y, z);
         }
-
-    //this->unsaved = true;
+        engine.cellChanged(LightLayer::Sky, xOffs, y, zOffs);
+    }
+    if (blocksAnother || Tile::lightEmission[oldTile] != Tile::lightEmission[tile])
+        engine.cellChanged(LightLayer::Block, xOffs, y, zOffs);
 }
 
 /*private*/
 void LevelChunk::recalcHeight(int x, int yStart, int z) {
-    int yOld = heightmap[z << 4 | x] & 0xff;
-    int y = yOld;
-    if (yStart > yOld) y = yStart;
+    const int yOld = getHeightmap(x, z);
+    int y = (std::max)(yStart, yOld);
 
     int p = x << 11 | z << 7;
     while (y > 0 && Tile::lightBlock[blocks[p + y - 1] & 0xff] == 0)
@@ -235,31 +213,17 @@ void LevelChunk::recalcHeight(int x, int yStart, int z) {
         this->minHeight = min;
     }
 
-    if (y < yOld) {
-        for (int yy = y; yy < yOld; yy++) {
-            skyLight.set(x, yy, z, 15);
-        }
-    } else {
-        level->updateLight(LightLayer::Sky, xOffs, yOld, zOffs, xOffs, y, zOffs);
-        for (int yy = yOld; yy < y; yy++) {
-            skyLight.set(x, yy, z, 0);
-        }
-    }
+    LightEngine& engine = level->lightEngine;
+    for (int yy = y; yy < yOld; yy++)
+        engine.set(LightLayer::Sky, xOffs, yy, zOffs, Level::MAX_BRIGHTNESS);
+    for (int yy = yOld; yy < y; yy++)
+        engine.set(LightLayer::Sky, xOffs, yy, zOffs, 0);
 
-    int br = 15;
-    int y0 = y;
-    while (y > 0 && br > 0) {
+    int light = Level::MAX_BRIGHTNESS;
+    while (y > 0 && light > 0) {
         y--;
-        int block = Tile::lightBlock[getTile(x, y, z)];
-        if (block == 0) block = 1;
-        br -= block;
-        if (br < 0) br = 0;
-        skyLight.set(x, y, z, br);
-    }
-    while (y > 0 && Tile::lightBlock[getTile(x, y - 1, z)] == 0)
-        y--;
-    if (y != y0) {
-        level->updateLight(LightLayer::Sky, xOffs - 1, y, zOffs - 1, xOffs + 1, y0, zOffs + 1);
+        light = (std::max)(0, light - (std::max)(1, Tile::lightBlock[getTile(x, y, z)]));
+        engine.set(LightLayer::Sky, xOffs, y, zOffs, light);
     }
 
     //this->unsaved = true;
@@ -292,43 +256,8 @@ bool LevelChunk::shouldSave(bool force) {
 }
 
 /*public*/
-void LevelChunk::setBlocks(unsigned char* newBlocks, int sub) { //@byte[]
-	LOGI("LevelChunk::setBlocks\n");
-	for (int i = 0; i < 128 * 16 * 4; i++) {
-        blocks[sub * 128 * 16 * 4 + i] = newBlocks[i];
-    }
-
-    for (int x = sub * 4; x < sub * 4 + 4; x++) {
-        for (int z = 0; z < 16; z++) {
-            recalcHeight(x, 0, z);
-        }
-    }
-
-    level->updateLight(LightLayer::Sky, xt + sub * 4, 0, zt, xt + sub * 4 + 4, 128, zt + 16);
-    level->updateLight(LightLayer::Block, xt + sub * 4, 0, zt, xt + sub * 4 + 4, 128, zt + 16);
-
-    //for (int x = sub * 4; x < sub * 4 + 4; x++) {
-    //    for (int z = 0; z < 16; z++) {
-    //        lightGaps(x, z);
-    //    }
-    //}
-    level->setTilesDirty(xt + sub * 4, 0, zt, xt + sub * 4 + 4, 128, zt);
-}
-
-/*public*/
 Random LevelChunk::getRandom(long l) {
     return /*new*/ Random((level->getSeed() + x * x * 4987142 + x * 5947611 + z * z * 4392871l + z * 389711) ^ l);
-}
-
-/*private*/
-void LevelChunk::lightGap( int x, int z, int source )
-{
-	int height = level->getHeightmap(x, z);
-	if (height > source) {
-		level->updateLight(LightLayer::Sky, x, source, z, x, height, z);
-	} else if (height < source) {
-		level->updateLight(LightLayer::Sky, x, height, z, x, source, z);
-	}
 }
 
 void LevelChunk::clearUpdateMap()
@@ -353,23 +282,6 @@ int LevelChunk::getHeightmap( int x, int z )
 	return heightmap[z << 4 | x] & 0xff;
 }
 
-void LevelChunk::recalcBlockLights()
-{
-
-}
-
-void LevelChunk::lightGaps( int x, int z )
-{
-	int height = getHeightmap(x, z);
-
-	int xOffs = xt + x;
-	int zOffs = zt + z;
-	lightGap(xOffs - 1, zOffs, height);
-	lightGap(xOffs + 1, zOffs, height);
-	lightGap(xOffs, zOffs - 1, height);
-	lightGap(xOffs, zOffs + 1, height);
-}
-
 int LevelChunk::getTile( int x, int y, int z )
 {
 	return blocks[x << 11 | z << 7 | y] & 0xff;
@@ -386,14 +298,6 @@ int LevelChunk::getBrightness( const LightLayer& layer, int x, int y, int z )
 	if (&layer == &LightLayer::Sky) return skyLight.get(x, y, z);
 	else if (&layer == &LightLayer::Block) return blockLight.get(x, y, z);
 	else return 0;
-}
-
-void LevelChunk::setBrightness( const LightLayer& layer, int x, int y, int z, int brightness )
-{
-	//this->unsaved = true;
-	if (&layer == &LightLayer::Sky) skyLight.set(x, y, z, brightness);
-	else if (&layer == &LightLayer::Block) blockLight.set(x, y, z, brightness);
-	else return;
 }
 
 int LevelChunk::getRawBrightness( int x, int y, int z, int skyDampen )

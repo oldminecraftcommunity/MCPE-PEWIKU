@@ -37,18 +37,11 @@ public:
         return 0;
     }
 
-    void recalcBlockLights() {
-    }
-
     void recalcHeightmapOnly() {
         return;
     }
 
     void recalcHeightmap() {
-        return;
-    }
-
-    void lightLava() {
         return;
     }
 
@@ -83,10 +76,6 @@ public:
 
     int getBrightness(const LightLayer& layer, int x, int y, int z) {
         return 7;
-    }
-
-    void setBrightness(const LightLayer& layer, int x, int y, int z, int brightness) {
-        return;
     }
 
     int getRawBrightness(int x, int y, int z, int skyDampen) {
@@ -158,10 +147,6 @@ public:
         return false;
     }
 */
-
-    void setBlocks(unsigned char* newBlocks, int sub) {
-        return;
-    }
 
     int getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) {
         int xs = x1 - x0;

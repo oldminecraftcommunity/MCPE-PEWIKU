@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "Level.h"
+#include "TilePos.h"
 #include "biome/Biome.h"
 #include "material/Material.h"
 #include "../entity/EntityTypes.h"

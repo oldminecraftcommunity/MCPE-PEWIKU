@@ -31,7 +31,8 @@
 #include "../../network/packet/ExplodePacket.h"
 
 Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = NULL */)
-:	levelStorage(levelStorage),
+:	lightEngine(this),
+	levelStorage(levelStorage),
 	isClientSide(false),
 	isFindingSpawn(false),
 	noNeighborUpdate(false),
@@ -42,8 +43,6 @@ Level::Level(LevelStorage* levelStorage, const std::string& levelName, const Lev
 	_chunkSource(NULL),
 	_randValue(42184323),
 	_addend(1013904223),
-	_maxRecurse(0),
-	_updateLights(true),
 	_pathFinder(NULL),
 	_spawnFriendlies(true),
 	_spawnEnemies(true),
@@ -797,23 +796,6 @@ Biome* Level::getBiome( int x, int z ) {
 	return dimension->biomeSource->getBiome(x, z);
 }
 
-void Level::updateLightIfOtherThan(const LightLayer& layer, int x, int y, int z, int expected) {
-    if (dimension->hasCeiling && (&layer) == &LightLayer::Sky) return;
-
-    if (!hasChunkAt(x, y, z)) return;
-
-    if (&layer == &LightLayer::Sky) {
-        if (isSkyLit(x, y, z)) expected = 15;
-    } else if (&layer == &LightLayer::Block) {
-        int t = getTile(x, y, z);
-        if (Tile::lightEmission[t] > expected) expected = Tile::lightEmission[t];
-    }
-
-    if (getBrightness(layer, x, y, z) != expected) {
-        updateLight(layer, x, y, z, x, y, z);
-    }
-}
-
 int Level::getBrightness(const LightLayer& layer, int x, int y, int z) {
     if (y < 0 || y >= DEPTH/* || x < -MAX_LEVEL_SIZE || z < -MAX_LEVEL_SIZE || x >= MAX_LEVEL_SIZE || z > MAX_LEVEL_SIZE*/) {
         return layer.surrounding;
@@ -825,15 +807,7 @@ int Level::getBrightness(const LightLayer& layer, int x, int y, int z) {
     return c->getBrightness(layer, x & 15, y, z & 15);
 }
 
-void Level::setBrightness(const LightLayer& layer, int x, int y, int z, int brightness) {
-    //if (x < -MAX_LEVEL_SIZE || z < -MAX_LEVEL_SIZE || x >= MAX_LEVEL_SIZE || z > MAX_LEVEL_SIZE) {
-    //    return;
-    //}
-    if (y < 0) return;
-    if (y >= DEPTH) return;
-    if (!hasChunk(x >> 4, z >> 4)) return;
-    LevelChunk* c = getChunk(x >> 4, z >> 4);
-    c->setBrightness(layer, x & 15, y, z & 15, brightness);
+void Level::sendLightChanged(int x, int y, int z) {
     for (unsigned int i = 0; i < _listeners.size(); i++) {
         _listeners[i]->tileBrightnessChanged(x, y, z);
     }
@@ -1794,93 +1768,10 @@ void Level::removeTileEntity(int x, int y, int z) {
 //    }
 //
 
-int Level::getLightsToUpdate() {
-    return _lightUpdates.size();
+void Level::updateLights() {
+	lightEngine.update();
 }
 
-bool Level::updateLights() {
-    if (_maxRecurse >= 50) {
-        return false;
-    }
-	//static int _MaxSize = 0;
-    _maxRecurse++;
-    //try {
-        int max = 500;
-        while ((int)_lightUpdates.size() > 0) {
-            if (--max <= 0)
-			{
-				_maxRecurse--;
-				return true;
-			}
-			LightUpdate l = _lightUpdates.back();
-            _lightUpdates.pop_back();
-			l.update(this);
-			//if ((int)_lightUpdates.size() > _MaxSize)
-			//{
-			//	LOGI("MAX_updsize_light: %d (%d)\n", _lightUpdates.size(), _MaxSize);
-			//	_MaxSize = _lightUpdates.size();
-			//}
-        }
-		_maxRecurse--;
-        return false;
-    //} finally {
-        //maxRecurse--;
-    //}
-}
-
-void Level::setUpdateLights(bool doUpdate) {
-	_updateLights = doUpdate;
-}
-
-void Level::updateLight(const LightLayer& layer, int x0, int y0, int z0, int x1, int y1, int z1) {
-    updateLight(layer, x0, y0, z0, x1, y1, z1, true);
-}
-
-static int maxLoop = 0;
-
-void Level::updateLight(const LightLayer& layer, int x0, int y0, int z0, int x1, int y1, int z1, bool join) {
-    if ((dimension->hasCeiling && &layer == &LightLayer::Sky) || !_updateLights) return;
-
-    maxLoop++;
-	//if (x0 < -5 || z0 < -5) LOGI("x, z: %d, %d\n", x0, z0);
-    if (maxLoop == 50) {
-        maxLoop--;
-        return;
-    }
-    int xm = (x1 + x0) / 2;
-    int zm = (z1 + z0) / 2;
-    if (!hasChunkAt(xm, Level::DEPTH / 2, zm)) {
-        maxLoop--;
-        return;
-    }
-    if (getChunkAt(xm, zm)->isEmpty())
-	{
-		maxLoop--;
-		return;
-	}
-    int count = _lightUpdates.size();
-    if (join) {
-        int toCheck = 5;
-        if (toCheck > count) toCheck = count;
-        for (int i = 0; i < toCheck; i++) {
-            LightUpdate& last = _lightUpdates[_lightUpdates.size() - i - 1];
-            if (last.layer == &layer && last.expandToContain(x0, y0, z0, x1, y1, z1)) {
-                maxLoop--;
-                return;
-            }
-        }
-    }
-    _lightUpdates.push_back(LightUpdate(layer, x0, y0, z0, x1, y1, z1));
-    int max = 1000000;
-    if ((int)_lightUpdates.size() > max) {
-        LOGI("More than %d updates, aborting lighting updates\n", max);
-        _lightUpdates.clear();
-    }
-    maxLoop--;
-}
-//
-//    // int xxo, yyo, zzo;
-//
 bool Level::updateSkyBrightness() {
     int newDark = this->getSkyDarken(1);
     if (newDark != skyDarken) {

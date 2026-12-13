@@ -387,10 +387,6 @@ void Minecraft::prepareLevel(const std::string& title) {
 
 	Stopwatch L;
 
-	// Dont update lights if we load the level (ok, actually just with leveldata version=1.+(?))
-	if (!level->isNew())
-		level->setUpdateLights(false);
-
 	int Max = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
 	int pp = 0;
 	for (int x = 8; x < (CHUNK_CACHE_WIDTH * CHUNK_WIDTH); x += CHUNK_WIDTH) {
@@ -401,14 +397,15 @@ void Minecraft::prepareLevel(const std::string& title) {
             level->getTile(x, 64, z);
 			B.stop();
 			L.start();
-			if (level->isNew())
-				while (level->updateLights())
-					;
+			// The generator looks at the light
+			if (level->isNew()) level->updateLights();
 			L.stop();
         }
     }
 	A.stop();
-	level->setUpdateLights(true);
+	L.start();
+	level->updateLights();
+	L.stop();
 
 	C.start();
 	for (int x = 0; x < CHUNK_CACHE_WIDTH; x++)

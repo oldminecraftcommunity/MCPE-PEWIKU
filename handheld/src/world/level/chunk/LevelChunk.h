@@ -41,13 +41,13 @@ public:
 
     virtual int getHeightmap(int x, int z);
 
+	// Also starts the light anew, with that of the sky from straight above. LightEngine::chunkAdded adds the rest
 	virtual void recalcHeightmap();
     virtual void recalcHeightmapOnly();
 
 	unsigned char* getBlockData() { return blocks; }
 
     virtual int getBrightness(const LightLayer& layer, int x, int y, int z);
-    virtual void setBrightness(const LightLayer& layer, int x, int y, int z, int brightness);
     virtual int getRawBrightness(int x, int y, int z, int skyDampen);
 
     virtual void addEntity(Entity* e);
@@ -69,8 +69,6 @@ public:
 	void removeTileEntity(int x, int y, int z);
 
     virtual bool isSkyLit(int x, int y, int z);
-	virtual void lightLava() {}
-	virtual void recalcBlockLights();
 	virtual void skyBrightnessChanged();
 
     virtual void load();
@@ -90,8 +88,6 @@ public:
 	virtual int getData(int x, int y, int z);
 	virtual void setData(int x, int y, int z, int val);
 
-	virtual void setBlocks(unsigned char* newBlocks, int sub);
-
 	virtual int getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p);
     virtual int setBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p);
 
@@ -102,9 +98,7 @@ public:
 private:
 	TileEntity* createTileEntity(int x, int y, int z, int tile);
 
-	void lightGap(int x, int z, int source);
-	void lightGaps(int x, int z);
-
+	void updateLight(int x, int y, int z, int oldTile, int tile);
 	void recalcHeight(int x, int yStart, int z);
 public:
     static bool touchedSky;
