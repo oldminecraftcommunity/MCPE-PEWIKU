@@ -13,6 +13,7 @@
 #include "../../world/level/tile/LevelEvent.h"
 #include "../../world/level/tile/LeafTile.h"
 #include "../../world/Facing.h"
+#include "../../world/level/tile/entity/TileEntity.h"
 #include "../../client/particle/ParticleEngine.h"
 #include "../../client/particle/ParticleInclude.h"
 #include "../sound/SoundEngine.h"
@@ -962,8 +963,11 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
 
 	// Before the shadows, which fall on them too
 	TIMER_POP_PUSH("tileentities");
-	for (unsigned int i = 0; i < level->tileEntities.size(); i++) {
-		TileEntityRenderDispatcher::getInstance()->render(level->tileEntities[i], a);
+	for (TileEntity* entity : level->tileEntities) {
+		// Room for an open lid and for the second half of a large chest
+		const AABB bounds(entity->x - 1.0f, (float)entity->y, entity->z - 1.0f, entity->x + 2.0f, entity->y + 2.0f, entity->z + 2.0f);
+		if (culler->isVisible(bounds))
+			TileEntityRenderDispatcher::getInstance()->render(entity, a);
 	}
 
 	glEnableClientState2(GL_VERTEX_ARRAY);

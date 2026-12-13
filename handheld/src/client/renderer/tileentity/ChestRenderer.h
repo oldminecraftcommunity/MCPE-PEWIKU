@@ -20,6 +20,9 @@ public:
     void addIcon( float light, float alpha ) const;
 
 private:
+    // With the light and the shade of the blocks around, as the sides of a block have
+    void renderSmooth( const ChestTileEntity* chest, float x, float y, float z, float lidRot, float openness ) const;
+
     ChestModel chestModel;
     LargeChestModel largeChestModel;
 };

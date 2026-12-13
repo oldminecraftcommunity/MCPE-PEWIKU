@@ -1,5 +1,7 @@
 #include "EntityShading.h"
 
+#include <algorithm>
+
 #include "Tesselator.h"
 
 // The sides of MCPE 0.11: 0.725 + 0.275 * y, with 0.1 more towards z and 0.1 less towards x
@@ -43,6 +45,14 @@ void EntityShading::begin() {
 void EntityShading::end() {
 	glDisable2(GL_NORMALIZE);
 	isOn = false;
+}
+
+float EntityShading::getLight(const Vec3& normal) {
+	if (!isOn) return 1;
+	float sum = AmbientLight;
+	for (const auto& light : Lights)
+		sum += light.light * (std::max)(0.0f, light.direction[0] * normal.x + light.direction[1] * normal.y + light.direction[2] * normal.z);
+	return sum;
 }
 
 void EntityShading::enableNormals(GLsizei stride, const GLvoid* pointer) {

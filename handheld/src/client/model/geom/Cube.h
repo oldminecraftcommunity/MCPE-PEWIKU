@@ -19,6 +19,7 @@ public:
 
 	void compile(Tesselator& t, float scale);
 	Cube* setId(const std::string& id);
+	const PolygonQuad& getSide(Side side) const { return polygons[side]; }
 private:
 
 	VertexPT vertices[8];
