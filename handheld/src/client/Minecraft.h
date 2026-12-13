@@ -85,7 +85,8 @@ public:
 	void locateMultiplayer();
 	void cancelLocateMultiplayer();
 	bool joinMultiplayer(const PingedCompatibleServer& server);
-	void hostMultiplayer(int port=19132);
+	/// @return False when the port is busy
+	bool hostMultiplayer(int port = 19132, int maxGuests = 4);
 	/// Shows the text in the chat, the dedicated server writes it to the console
 	void showMessage(const std::string& text);
 	Player* respawnPlayer(int playerId);
@@ -222,6 +223,8 @@ protected:
 	LevelStorageSource* storageSource;
 	bool _running;
 	bool _powerVr;
+	// Of the last hostMultiplayer()
+	int hostPort, hostMaxGuests;
 
 private:
 	volatile int progressStageStatusId;

@@ -3,6 +3,8 @@
 
 //package net.minecraft.world.level;
 
+#include <string>
+
 namespace GameType {
 	const int Undefined = -1;
 	const int Survival = 0;
@@ -30,6 +32,9 @@ public:
     int getGameType() const {
         return gameType;
     }
+
+	/// @return The number in the text, a hash of other text, a new seed for an empty one
+	static int parseSeed(const std::string& text);
 
 	//
 	// Those two should actually not be here

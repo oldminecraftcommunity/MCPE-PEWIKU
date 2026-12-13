@@ -362,6 +362,7 @@ int LevelData::getGameType() const
 void LevelData::setGameType( int type )
 {
 	gameType = type;
+	spawnMobs = (gameType == GameType::Survival);
 }
 
 bool LevelData::getSpawnMobs() const

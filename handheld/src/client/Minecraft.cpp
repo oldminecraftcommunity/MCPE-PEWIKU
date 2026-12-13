@@ -1181,8 +1181,10 @@ void Minecraft::init()
 
 	user = new User("TestUser", "");
 	setIsCreativeMode(false); // false means it's Survival Mode
+#ifndef STANDALONE_SERVER
+	// The server has its own settings, options.txt in the same folder is of the game
 	reloadOptions();
-
+#endif
 }
 
 void Minecraft::setSize(int w, int h) {
@@ -1319,18 +1321,16 @@ bool Minecraft::joinMultiplayer( const PingedCompatibleServer& server )
 	return false;
 }
 
-void Minecraft::hostMultiplayer(int port) {
+bool Minecraft::hostMultiplayer(int port, int maxGuests) {
     // Tear down last instance
     raknetInstance->disconnect();
     delete netCallback;
     netCallback = NULL;
 
 	netCallback = new ServerSideNetworkHandler(this, raknetInstance);
-    #ifdef STANDALONE_SERVER
-        raknetInstance->host(user->name, port, 16);
-    #else
-        raknetInstance->host(user->name, port);
-    #endif
+	hostPort = port;
+	hostMaxGuests = maxGuests;
+	return raknetInstance->host(user->name, port, maxGuests);
 }
 
 void Minecraft::showMessage(const std::string& text) {

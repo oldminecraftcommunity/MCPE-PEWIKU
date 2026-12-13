@@ -16,9 +16,9 @@
 #include "world/level/material/Material.h"
 #include "world/entity/MobCategory.h"
 //#include "world/level/storage/FolderMethods.h"
+#include "locale/I18n.h"
 #ifndef STANDALONE_SERVER
 #include "client/CaptureMode.h"
-#include "locale/I18n.h"
 #include "client/gui/screens/StartMenuScreen.h"
 #endif
 #include "client/player/LocalPlayer.h"
@@ -100,11 +100,6 @@ void NinecraftApp::init()
 #endif
 
 	Minecraft::init();
-#ifndef STANDALONE_SERVER
-	// Minecraft::init reads game_language from options.txt.
-	I18n::loadLanguage(platform(), options.language);
-	options.language = I18n::getCurrentLanguage().code;
-#endif
 
 #if !defined(NO_STORAGE)
 	storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);
@@ -114,12 +109,13 @@ void NinecraftApp::init()
 	_running = false;
 
 #ifndef STANDALONE_SERVER
+	// Minecraft::init reads game_language from options.txt.
+	I18n::loadLanguage(platform(), options.language);
+	options.language = I18n::getCurrentLanguage().code;
+
 	LOGI("This: %p\n", this);
 	screenChooser.setScreen(SCREEN_STARTMENU);
 	_capture = CaptureMode::fromEnvironment();
-#else
-	user->name = "Server";
-	hostMultiplayer();
 #endif
 }
 
@@ -274,10 +270,8 @@ void NinecraftApp::restartServer() {
     }
 
 	raknetInstance->resetIsBroken();
-#ifndef STANDALONE_SERVER
-    gui.addMessage(I18n::get("multiplayer.serverRestarted"));
-#endif
-    hostMultiplayer();
+    showMessage(I18n::get("multiplayer.serverRestarted"));
+    hostMultiplayer(hostPort, hostMaxGuests);
     if (netCallback) netCallback->levelGenerated(level);
 }
 

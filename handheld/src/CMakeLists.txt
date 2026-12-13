@@ -85,6 +85,9 @@ endif()
 set(PEWIKU_SERVER_ONLY_SOURCES
     "${SRC_DIR}/main_dedicated.cpp"
     "${SRC_DIR}/server/ArgumentsSettings.cpp"
+    "${SRC_DIR}/server/PropertiesFile.cpp"
+    "${SRC_DIR}/server/ServerPlatform.cpp"
+    "${SRC_DIR}/server/ServerSettings.cpp"
 )
 # Shared sources that STANDALONE_SERVER or the client's defines change: each executable compiles its own copy.
 set(PEWIKU_SERVER_VARIANT_SOURCES
@@ -105,6 +108,23 @@ set(PEWIKU_SERVER_VARIANT_SOURCES
     "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"
 )
 
+# The data folder next to the executables. The dedicated server reads only the languages.
+if(WIN32)
+    file(GLOB_RECURSE PEWIKU_DATA CONFIGURE_DEPENDS "${HANDHELD_DIR}/data/*")
+    add_custom_command(OUTPUT data.stamp
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
+        COMMAND "${CMAKE_COMMAND}" -E touch data.stamp
+        DEPENDS ${PEWIKU_DATA}
+    )
+else()
+    add_custom_command(OUTPUT data.stamp
+        COMMAND "${CMAKE_COMMAND}" -E rm -rf "$<TARGET_FILE_DIR:pewiku>/data"
+        COMMAND "${CMAKE_COMMAND}" -E create_symlink "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
+        COMMAND "${CMAKE_COMMAND}" -E touch data.stamp
+    )
+endif()
+add_custom_target(pewiku_data DEPENDS data.stamp)
+
 # The client: every source of this platform except the library and the server's own files.
 set(PEWIKU_CLIENT_SOURCES ${PEWIKU_SOURCES})
 list(REMOVE_ITEM PEWIKU_CLIENT_SOURCES ${PEWIKU_COMMON_SOURCES} ${PEWIKU_SERVER_ONLY_SOURCES})
@@ -114,6 +134,7 @@ message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 add_executable(pewiku WIN32 ${PEWIKU_CLIENT_SOURCES})
 
 target_link_libraries(pewiku PRIVATE pewiku_common raknet)
+add_dependencies(pewiku pewiku_data)
 pewiku_set_warnings(pewiku)
 
 if(WIN32 OR (UNIX AND NOT APPLE AND NOT ANDROID))
@@ -149,10 +170,6 @@ if(WIN32)
         ws2_32
     )
 
-    add_custom_command(TARGET pewiku POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
-    )
-
     # Optional leak reports, off by default: see cmake/VisualLeakDetector.cmake.
     include("${CMAKE_SOURCE_DIR}/cmake/VisualLeakDetector.cmake")
     pewiku_use_vld(pewiku)
@@ -185,6 +202,7 @@ endif()
 add_executable(pewiku_server ${PEWIKU_SERVER_ONLY_SOURCES} ${PEWIKU_SERVER_VARIANT_SOURCES})
 target_compile_definitions(pewiku_server PRIVATE STANDALONE_SERVER)
 target_link_libraries(pewiku_server PRIVATE pewiku_common raknet Threads::Threads)
+add_dependencies(pewiku_server pewiku_data)
 pewiku_set_warnings(pewiku_server)
 if(PEWIKU_UBSAN)
     # The server's copy of NinecraftApp.cpp calls methods of Screen, a client class that the server does not

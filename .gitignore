@@ -9,6 +9,7 @@ CMakeUserPresets.json
 /level/
 /_LevelCache/
 /options.txt
+/server.properties
 
 # IDEs: VS, VS Code, CLion.
 .vs/

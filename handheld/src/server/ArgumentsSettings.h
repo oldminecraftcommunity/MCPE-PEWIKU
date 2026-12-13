@@ -1,24 +1,27 @@
 #ifndef NET_MINECRAFT_WORLD_LEVEL__ArgumentsSettings_H__
 #define NET_MINECRAFT_WORLD_LEVEL__ArgumentsSettings_H__
+
 #include <string>
+#include "PropertiesFile.h"
+
+// The command line of a dedicated server: `--name value`
 class ArgumentsSettings {
 public:
 	ArgumentsSettings(int numArguments, char** arguments);
-	std::string getExternalPath();
-	std::string getLevelName();
-	std::string getServerKey();
-	std::string getCachePath();
-	std::string getLevelDir();
-	bool getShowHelp();
-	int getPort();
+
+	const std::string& getExternalPath() const { return externalPath; }
+	const std::string& getCachePath() const { return cachePath; }
+	const std::string& getServerKey() const { return serverKey; }
+	bool getShowHelp() const { return showHelp; }
+	/// The other arguments, see ServerSettings
+	const Properties& getServerSettings() const { return serverSettings; }
+
 private:
-	std::string cachePath;
 	std::string externalPath;
-	std::string levelName;
-	std::string levelDir;
+	std::string cachePath;
 	std::string serverKey;
 	bool showHelp;
-	int port;
+	Properties serverSettings;
 };
 
 #endif

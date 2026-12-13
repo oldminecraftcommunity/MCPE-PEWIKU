@@ -20,12 +20,17 @@ add_executable(pewiku_tests
     StringUtilsTest.cpp
     NbtTest.cpp
     RandomTest.cpp
+    ServerSettingsTest.cpp
     TestWorld.cpp
     WindowStateTest.cpp
     WorldGenTest.cpp
     WorldListTest.cpp
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
+    # Only the dedicated server has these.
+    "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/server/PropertiesFile.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/server/ServerSettings.cpp"
 )
 target_link_libraries(pewiku_tests PRIVATE pewiku_common doctest)
 target_compile_definitions(pewiku_tests PRIVATE PEWIKU_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")

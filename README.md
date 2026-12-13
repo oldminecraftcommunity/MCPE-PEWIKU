@@ -43,6 +43,9 @@ build both client and server: `make build-all`
 build: `make build-server`  
 build & run: `make run-server`  
 
+The server needs `data/lang` next to it. On the first start it writes `server.properties` with its settings:
+the language, the name, the port, the game type and so on. `pewiku_server --help` lists them.  
+
 ### Windows
 Open the repository folder in Visual Studio 2026 with the C++ workload: it builds from `CMakePresets.json`
 (below) and takes the libraries from vcpkg.  

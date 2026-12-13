@@ -99,6 +99,15 @@ TEST_CASE("The folder of a new world has a safe and unused name") {
     CHECK(levels.createUniqueLevelId("") == "world--");
 }
 
+TEST_CASE("A creative world has no enemies") {
+    LevelData data(LevelSettings(1, GameType::Survival), "Mode", 0);
+    CHECK(data.getSpawnMobs());
+    data.setGameType(GameType::Creative);
+    CHECK_FALSE(data.getSpawnMobs());
+    data.setGameType(GameType::Survival);
+    CHECK(data.getSpawnMobs());
+}
+
 TEST_CASE("Level data keeps the seed and the time of Always Day") {
     LevelData data(LevelSettings(-2147483647, 1), "Day", 0);
     CHECK(data.getStopTime() == -1);

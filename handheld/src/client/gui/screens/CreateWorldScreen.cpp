@@ -6,10 +6,8 @@
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
 #include "../../../platform/input/Keyboard.h"
-#include "../../../platform/time.h"
 #include "../../../util/StringUtils.h"
 #include "../../../world/level/LevelSettings.h"
-#include <cstdio>
 
 // The sky of "Always Day" stands at noon
 static const int ALWAYS_DAY_TIME = 5000;
@@ -193,7 +191,6 @@ void CreateWorldScreen::buttonClicked(Button* button) {
 		if (type == gameType) return;
 		setGameType(type);
 		levelData.setGameType(type);
-		levelData.setSpawnMobs(type != GameType::Creative);
 		if (type == GameType::Survival) setAlwaysDay(false);
 		saveWorld();
 	} else if (button == &alwaysDay) {
@@ -226,11 +223,7 @@ void CreateWorldScreen::saveWorld() {
 }
 
 int CreateWorldScreen::getSeed() const {
-	const std::string text = Util::stringTrim(seedBox.text);
-	int seed;
-	if (text.empty()) return (int)getEpochTimeS();
-	if (sscanf(text.c_str(), "%d", &seed) == 1) return seed;
-	return Util::hashCode(text);
+	return LevelSettings::parseSeed(seedBox.text);
 }
 
 void CreateWorldScreen::createWorld() {
