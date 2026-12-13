@@ -377,12 +377,12 @@ public:
 	float explosionResistance;
 
 	int category;
-protected:
-	AABB tmpBB;
 
     static const int RENDERLAYER_OPAQUE;
     static const int RENDERLAYER_ALPHATEST;
     static const int RENDERLAYER_BLEND;
+protected:
+	AABB tmpBB;
 private:
 	std::string descriptionId;
 };

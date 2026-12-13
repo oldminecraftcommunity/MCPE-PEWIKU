@@ -70,6 +70,9 @@ private:
 	};
 
     float getWaterHeight(int x, int y, int z, const Material* m);
+	// Narrows the part of a liquid's side that shows to what the block next to it leaves open.
+	// The side of that block lies in the same plane.
+	void cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top);
 	void renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset = 0);
 
 	float cellLight(Tile* tt, int x, int y, int z);

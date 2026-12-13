@@ -655,6 +655,22 @@ void TileRenderer::tesselateStemDirTexture( Tile* tt, int data, int dir, float h
 	}
 }
 
+void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top) {
+	const int nx = x + Facing::STEP_X[face], nz = z + Facing::STEP_Z[face];
+	Tile* tile = Tile::tiles[level->getTile(nx, y, nz)];
+	if (!tile || tile->getRenderShape() != Tile::SHAPE_BLOCK || tile->getRenderLayer() != Tile::RENDERLAYER_OPAQUE)
+		return;
+
+	tile->updateShape(level, nx, y, nz);
+	const bool isWide = face < Facing::WEST ? tile->xx0 <= 0 && tile->xx1 >= 1 : tile->zz0 <= 0 && tile->zz1 >= 1;
+	const bool isTouching = face == Facing::NORTH ? tile->zz1 >= 1 : face == Facing::SOUTH ? tile->zz0 <= 0
+		: face == Facing::WEST ? tile->xx1 >= 1 : tile->xx0 <= 0;
+	if (!isWide || !isTouching) return;
+
+	if (tile->yy0 <= 0) bottom = tile->yy1;
+	else if (tile->yy1 >= 1) top = tile->yy0;
+}
+
 bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 {
 	Tesselator& t = Tesselator::instance;
@@ -777,13 +793,28 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 				z1 = (float)(z + 1);
 			}
 
+			float bottom = 0, top = 1;
+			cutLiquidSide(x, y, z, face + 2, bottom, top);
+			hh0 = Mth::clamp(hh0, bottom, top);
+			hh1 = Mth::clamp(hh1, bottom, top);
+			if (hh0 <= bottom && hh1 <= bottom) continue;
+
+			// Lies a little deeper than the side of the block next to it
+			if (level->getTile(xt, yt, zt) != 0) {
+				const float gap = 1 / 1024.0f;
+				x0 -= Facing::STEP_X[face + 2] * gap;
+				x1 -= Facing::STEP_X[face + 2] * gap;
+				z0 -= Facing::STEP_Z[face + 2] * gap;
+				z1 -= Facing::STEP_Z[face + 2] * gap;
+			}
+
 			changed = true;
 			float u0 = (xTex + 0 * 16) / 256.0f;
 			float u1 = (xTex + 1 * 16 - 0.01f) / 256.0f;
 
 			float v01 = (yTex + (1 - hh0) * 16) / 256.0f;
 			float v02 = (yTex + (1 - hh1) * 16) / 256.0f;
-			float v1 = (yTex + 1 * 16 - 0.01f) / 256.0f;
+			float v1 = (yTex + (1 - bottom) * 16 - 0.01f) / 256.0f;
 
 			float yf = (float)y;
 			if (applyAmbienceOcclusion)
@@ -791,7 +822,8 @@ bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
 			else
 				colorFace(t, face < 2 ? ShadeNorthSouth : ShadeWestEast, tt->getBrightness(level, xt, yt, zt));
 			const AoCorner corners[4] = {
-				{ x0, yf + hh0, z0, u0, v01 }, { x1, yf + hh1, z1, u1, v02 }, { x1, yf, z1, u1, v1 }, { x0, yf, z0, u0, v1 }
+				{ x0, yf + hh0, z0, u0, v01 }, { x1, yf + hh1, z1, u1, v02 },
+				{ x1, yf + bottom, z1, u1, v1 }, { x0, yf + bottom, z0, u0, v1 }
 			};
 			tesselateSide(corners);
 		}
