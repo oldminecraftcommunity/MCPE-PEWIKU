@@ -31,10 +31,13 @@ public:
 	void setLevelAndPos(Level* level, int x, int y, int z);
 
 	Packet* getUpdatePacket();
+	void onUpdatePacket(const CompoundTag& tag);
 
     std::string messages[NUM_LINES];
     int selectedLine;
 private:
+    void loadMessages(const CompoundTag& tag);
+
     bool editable;
 };
 

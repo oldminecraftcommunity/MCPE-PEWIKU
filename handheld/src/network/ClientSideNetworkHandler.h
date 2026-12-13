@@ -76,7 +76,7 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetDataPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ChatPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet);
-	virtual void handle(const RakNet::RakNetGUID& source, SignUpdatePacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet);
 private:
 
 	void requestNextChunk();
@@ -102,6 +102,8 @@ private:
     int requestNextChunkIndex;
     IntPair requestNextChunkIndexList[NumRequestChunks];
 	bool chunksLoaded[NumRequestChunks];
+
+	bool isHealthReceived;
 };
 
 #endif

@@ -17,7 +17,8 @@ public:
     }
 
 	InteractPacket(char action, int sourceId, int targetId)
-	:	action(action),
+	:	Packet(RELIABLE_ORDERED),
+		action(action),
 		sourceId(sourceId),
 		targetId(targetId)
 	{}

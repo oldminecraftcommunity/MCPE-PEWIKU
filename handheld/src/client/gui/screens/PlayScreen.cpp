@@ -25,7 +25,7 @@ void PlayScreen::init() {
 	LevelSummaryList levels;
 	minecraft->getLevelSource()->getLevelList(levels);
 	for (const LevelSummary& level : levels)
-		if (level.id != LevelStorageSource::TempLevelId)
+		if (!LevelStorageSource::isTempLevelId(level.id))
 			worlds.push_back(level);
 	std::sort(worlds.begin(), worlds.end());
 

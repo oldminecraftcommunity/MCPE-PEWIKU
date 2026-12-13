@@ -9,7 +9,7 @@ namespace ChatText {
 /// SharedConstants::MaxChatLength characters. Empty when nothing is left
 std::string clean(const std::string& text);
 
-/// @return The line that all players see
+/// @return The line that all players see. Without a name it is the text
 std::string format(const std::string& playerName, const std::string& text);
 
 }

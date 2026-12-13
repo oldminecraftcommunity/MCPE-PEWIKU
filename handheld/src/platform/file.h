@@ -54,7 +54,8 @@ bool DeleteDirectory(const std::string& d, bool noRecycleBin /*true*/)
 	while ((entry = readdir(dir))) {
 		if (strcmp(".", entry->d_name) && strcmp("..", entry->d_name)) {
 			snprintf(fullPath, CMAX, "%s/%s", folder, entry->d_name);
-			remove(fullPath);
+			// Not a file: a folder with files in it
+			if (remove(fullPath) != 0) DeleteDirectory(fullPath);
 		}
 	}
 

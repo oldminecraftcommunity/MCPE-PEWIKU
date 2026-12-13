@@ -18,6 +18,7 @@
 #include "player/input/touchscreen/TouchInputHolder.h"
 #endif
 #include "player/LocalPlayer.h"
+#include "ClientId.h"
 #include "gamemode/CreativeMode.h"
 #include "gamemode/SurvivalMode.h"
 #include "player/LocalPlayer.h"
@@ -301,16 +302,23 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 	this->_running = true;
 }
 
+const ClientId& Minecraft::getClientId()
+{
+	if (!clientId) clientId.reset(new ClientId(externalStoragePath));
+	return *clientId;
+}
+
 void Minecraft::leaveGame(bool renameLevel /*=false*/)
 {
 	if (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished)
 		return;
-    
+
 	isGeneratingLevel = false;
 	bool saveLevel = level && (!level->isClientSide || renameLevel);
 
 	raknetInstance->disconnect();
 	if (saveLevel) {
+		level->saveGame();
 		// If server or wanting to save level as client, save all unsaved chunks!
 		level->getChunkSource()->saveAll(true);
 	}
@@ -338,9 +346,8 @@ void Minecraft::leaveGame(bool renameLevel /*=false*/)
 
 	_running = false;
 #ifndef STANDALONE_SERVER
-	if (renameLevel) {
-		setScreen(new RenameMPLevelScreen(LevelStorageSource::TempLevelId));
-	}
+	if (renameLevel)
+		setScreen(new RenameMPLevelScreen(LevelStorageSource::getTempLevelId(getClientId().getCopyNumber())));
 	else
 		screenChooser.setScreen(SCREEN_STARTMENU);
 	gui.chat.clear();
@@ -1327,6 +1334,14 @@ void Minecraft::hostMultiplayer(int port) {
     #else
         raknetInstance->host(user->name, port);
     #endif
+}
+
+void Minecraft::showMessage(const std::string& text) {
+#ifndef STANDALONE_SERVER
+	gui.addMessage(text);
+#else
+	LOGI("%s\n", text.c_str());
+#endif
 }
 
 //

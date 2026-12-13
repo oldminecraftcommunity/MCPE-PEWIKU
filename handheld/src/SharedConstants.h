@@ -18,8 +18,9 @@ namespace SharedConstants
 	const int RevisionVersion = 0;
 	const int IsBeta = 0;
 
-    const int NetworkProtocolVersion = 9;
-	const int NetworkProtocolLowestSupportedVersion = 9;
+	// The packets are those of MCPE 0.8.1
+	const int NetworkProtocolVersion = 14;
+	const int NetworkProtocolLowestSupportedVersion = 13;
 	const int GameProtocolVersion = 1;
 	const int GameProtocolLowestSupportedVersion = 1;
 

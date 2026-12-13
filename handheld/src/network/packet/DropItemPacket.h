@@ -11,7 +11,8 @@ public:
 	}
 
 	DropItemPacket(int entityId, const ItemInstance& item)
-	:  entityId(entityId),
+	:  Packet(RELIABLE_ORDERED),
+	   entityId(entityId),
 	   item(item),
 	   dropType(0)
 	{

@@ -165,7 +165,7 @@ bool ExternalFileLevelStorageSource::isNewLevelIdAcceptable( const std::string& 
 }
 
 std::string ExternalFileLevelStorageSource::getFullPath(const std::string& levelId) {
-    return ((TempLevelId == levelId)? tmpBasePath : basePath) + "/" + levelId;
+    return (isTempLevelId(levelId)? tmpBasePath : basePath) + "/" + levelId;
 }
 
 void ExternalFileLevelStorageSource::storeToCache(LevelData* data, const std::string& levelId) {

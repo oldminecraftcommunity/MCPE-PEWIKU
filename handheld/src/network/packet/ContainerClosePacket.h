@@ -12,7 +12,8 @@ public:
     }
 
     ContainerClosePacket(int containerId)
-    :   containerId(containerId)
+    :   Packet(RELIABLE_ORDERED),
+        containerId(containerId)
     {
     }
 

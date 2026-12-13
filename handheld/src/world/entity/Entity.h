@@ -41,6 +41,8 @@ public:
 
     virtual void setPos(float x, float y, float z);
 	virtual void move(float xa, float ya, float za);
+	// The tiles that the entity touches and the fire around it act on it
+	void checkTileCollisions();
 	virtual void moveTo(float x, float y, float z, float yRot, float xRot);
 	virtual void moveRelative(float xa, float za, float speed);
 

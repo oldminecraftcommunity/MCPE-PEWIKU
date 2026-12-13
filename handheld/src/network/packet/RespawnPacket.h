@@ -11,7 +11,8 @@ public:
 	}
 
 	RespawnPacket(const Player* p)
-	:	x(p->x),y(p->y),z(p->z),
+	:	Packet(RELIABLE_ORDERED),
+		x(p->x),y(p->y),z(p->z),
 		entityId(p->entityId)
 	{
 	}

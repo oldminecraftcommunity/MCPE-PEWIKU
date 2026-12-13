@@ -93,8 +93,10 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
     level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
     lightGaps(x, z);
 
-    if (!level->isClientSide && tile != 0) {
-        Tile::tiles[tile]->onPlace(level, xOffs, y, zOffs);
+    if (!level->isClientSide) {
+        if (tile != 0) Tile::tiles[tile]->onPlace(level, xOffs, y, zOffs);
+    } else if (old != tile && Tile::isEntityTile[tile]) {
+        createTileEntity(x, y, z, tile);
     }
 
     this->unsaved = true;
@@ -133,8 +135,10 @@ bool LevelChunk::setTile(int x, int y, int z, int tile_) {
     level->updateLight(LightLayer::Block, xOffs, y, zOffs, xOffs, y, zOffs);
     lightGaps(x, z);
 
-    if (tile_ != 0) {
-        if (!level->isClientSide) Tile::tiles[tile_]->onPlace(level, xOffs, y, zOffs);
+    if (!level->isClientSide) {
+        if (tile_ != 0) Tile::tiles[tile_]->onPlace(level, xOffs, y, zOffs);
+    } else if (Tile::isEntityTile[tile]) {
+        createTileEntity(x, y, z, tile);
     }
 
     this->unsaved = true;
@@ -582,14 +586,7 @@ TileEntity* LevelChunk::getTileEntity(int x, int y, int z) {
 		if (t <= 0 || !Tile::isEntityTile[t])
 			return NULL;
 
-		if (tileEntity == NULL) {
-			tileEntity = ((EntityTile*) Tile::tiles[t])->newTileEntity();
-			level->setTileEntity(xt + x, y, zt + z, tileEntity);
-		}
-		// @attn @bug @fix: Don't go via level->setTileEntity since we
-		//                  know this tile is loaded if we are here
-		//cit = tileEntities.find(pos);
-		//tileEntity = (cit != tileEntities.end())? cit->second : NULL;
+		tileEntity = createTileEntity(x, y, z, t);
 	}
 	else {
 		tileEntity = cit->second;
@@ -600,6 +597,13 @@ TileEntity* LevelChunk::getTileEntity(int x, int y, int z) {
 	}
 
 	return tileEntity;
+}
+
+TileEntity* LevelChunk::createTileEntity(int x, int y, int z, int tile)
+{
+	TileEntity* te = static_cast<EntityTile*>(Tile::tiles[tile])->newTileEntity();
+	level->setTileEntity(xt + x, y, zt + z, te);
+	return te;
 }
 
 bool LevelChunk::hasTileEntityAt( int x, int y, int z )
@@ -644,11 +648,7 @@ void LevelChunk::removeTileEntity(int x, int y, int z) {
 		if (cit != tileEntities.end()) {
 			cit->second->setRemoved();
 
-			if (!level->isClientSide) {
-				for (unsigned int i = 0; i < level->players.size(); ++i) {
-					level->players[i]->tileEntityDestroyed(cit->second->runningId);
-				}
-			}
+			cit->second->closeMenus();
 			tileEntities.erase(cit);
 		}
 	}

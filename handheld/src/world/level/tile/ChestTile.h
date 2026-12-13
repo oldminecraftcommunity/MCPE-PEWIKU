@@ -10,41 +10,30 @@ class Mob;
 
 //package net.minecraft.world.level->tile;
 
+// The data is the side with the lock
 class ChestTile: public EntityTile
 {
 	typedef EntityTile super;
 public:
-    static const int EVENT_SET_OPEN_COUNT = 1;
+	static const int EVENT_SET_OPEN_COUNT = 1;
 
-    ChestTile(int id);
+	ChestTile(int id);
 
-    bool isSolidRender();
+	bool isSolidRender();
+	bool isCubeShaped();
+	int getRenderShape();
 
-    /*@Override*/
-    bool isCubeShaped();
-
-    int getRenderShape();
-
-	bool mayPlace(Level* level, int x, int y, int z, unsigned char face);
 	void setPlacedBy(Level* level, int x, int y, int z, Mob* by);
-
-	void onPlace(Level* level, int x, int y, int z);
 	void onRemove(Level* level, int x, int y, int z);
 
-    void recalcLockDir(Level* level, int x, int y, int z);
+	int getTexture(LevelSource* level, int x, int y, int z, int face);
+	int getTexture(int face);
 
-    int getTexture(LevelSource* level, int x, int y, int z, int face);
-    int getTexture(int face);
+	bool use(Level* level, int x, int y, int z, Player* player);
 
-	void neighborChanged(Level* level, int x, int y, int z, int type);
-
-    bool use(Level* level, int x, int y, int z, Player* player);
-
-    TileEntity* newTileEntity();
+	TileEntity* newTileEntity();
 
 private:
-	bool isFullChest(Level* level, int x, int y, int z);
-
 	Random random;
 };
 

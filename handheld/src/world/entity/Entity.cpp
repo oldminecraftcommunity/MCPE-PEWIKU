@@ -317,6 +317,14 @@ void Entity::move(float xa, float ya, float za) {
         }
     }
 
+    ySlideOffset *= 0.4f;
+    checkTileCollisions();
+
+	TIMER_POP();
+}
+
+void Entity::checkTileCollisions()
+{
     int x0 = Mth::floor(bb.x0);
     int y0 = Mth::floor(bb.y0);
     int z0 = Mth::floor(bb.z0);
@@ -335,8 +343,6 @@ void Entity::move(float xa, float ya, float za) {
                 }
     }
 
-    ySlideOffset *= 0.4f;
-
     bool water = this->isInWater();
     if (level->containsFireTile(bb)) {
         burn(1);
@@ -354,8 +360,6 @@ void Entity::move(float xa, float ya, float za) {
         //level.playSound(this-> "random.fizz", 0.7f, 1.6f + (random.nextFloat() - random.nextFloat()) * 0.4f);
         onFire = -flameTime;
     }
-
-	TIMER_POP();
 }
 
 void Entity::makeStuckInWeb() {

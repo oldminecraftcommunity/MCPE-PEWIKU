@@ -90,7 +90,7 @@ bool GameMode::useItemOn(Player* player, Level* level, ItemInstance* item, int x
 	float clickZ = hit.z - z;
 	item = player->inventory->getSelected();
 	if(level->isClientSide) {
-		UseItemPacket packet(x, y, z, face, item, player->entityId, clickX, clickY, clickZ);
+		UseItemPacket packet(x, y, z, face, item, *player, clickX, clickY, clickZ);
 		minecraft->raknetInstance->send(packet);
 	}
     int t = level->getTile(x, y, z);
@@ -116,7 +116,7 @@ bool GameMode::useItem( Player* player, Level* level, ItemInstance* item ) {
 
 	ItemInstance* itemInstance = item->use(level, player);
 	if(level->isClientSide) {
-		UseItemPacket packet(item, player->entityId, player->aimDirection);
+		UseItemPacket packet(item, *player, player->aimDirection);
 		minecraft->raknetInstance->send(packet);
 	}
 	if (itemInstance != item || (itemInstance != NULL && itemInstance->count != oldCount)) {

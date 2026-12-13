@@ -10,7 +10,8 @@ public:
     TileEventPacket() {}
 
     TileEventPacket(int x, int y, int z, int b0, int b1)
-    :   x(x),
+    :   Packet(RELIABLE_ORDERED),
+        x(x),
         y(y),
         z(z),
         b0(b0),

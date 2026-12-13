@@ -2099,7 +2099,7 @@ void TileRenderer::renderTile( Tile* tile, int data )
 		////    tesselateTorch(tile, -0.5f, -0.5f, -0.5f, 0, 0);
 		////    t.end();
         } else if (shape == Tile::SHAPE_ENTITYTILE_ANIMATED) {
-            EntityTileRenderer::instance->render(tile, data, 1.0f);
+            EntityTileRenderer::instance->render(1.0f);
             //glEnable(GL_RESCALE_NORMAL);
 		} else if (shape == Tile::SHAPE_STAIRS) {
 		    t.addOffset(-0.5f, -0.5f, -0.5f);
@@ -2169,18 +2169,14 @@ bool TileRenderer::canRender( int renderShape )
 	if (renderShape == Tile::SHAPE_STAIRS) return true;
 	if (renderShape == Tile::SHAPE_FENCE) return true;
 	if (renderShape == Tile::SHAPE_FENCE_GATE) return true;
+	if (renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED) return true;
 	//if (renderShape == Tile::SHAPE_CROSS_TEXTURE) return true;
-	//if (renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED) return true;
 
 	return false;
 }
 
-bool TileRenderer::canRenderGui( int renderShape )
-{
-	return canRender(renderShape) || renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED;
-}
-
-static const float GuiSouthShade = 0.5f, GuiWestShade = 0.73f;
+const float TileRenderer::GuiSouthShade = 0.5f;
+const float TileRenderer::GuiWestShade = 0.73f;
 
 void TileRenderer::renderGuiBox( Tile* tile, int data, float light, float alpha, float zOffset )
 {

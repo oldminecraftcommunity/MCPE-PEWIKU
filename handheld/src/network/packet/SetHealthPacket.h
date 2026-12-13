@@ -13,7 +13,8 @@ public:
     }
 
     SetHealthPacket(int health)
-    :   health(health)
+    :   Packet(RELIABLE_ORDERED),
+        health(health)
     {
     }
 

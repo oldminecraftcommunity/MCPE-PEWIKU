@@ -20,7 +20,8 @@ public:
 	}
 
 	PlayerArmorEquipmentPacket(Player* player)
-	:	entityId(player->entityId)
+	:	Packet(RELIABLE_ORDERED),
+		entityId(player->entityId)
 	{
 		get(head,  player->getArmor(ArmorItem::SLOT_HEAD));
 		get(torso, player->getArmor(ArmorItem::SLOT_TORSO));

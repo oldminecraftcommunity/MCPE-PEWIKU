@@ -704,18 +704,21 @@ void Level::swap(int x1, int y1, int z1, int x2, int y2, int z2) {
 }
 
 void Level::updateNeighborsAt(int x, int y, int z, int tile) {
-    neighborChanged(x - 1, y, z, tile);
-    neighborChanged(x + 1, y, z, tile);
-    neighborChanged(x, y - 1, z, tile);
-    neighborChanged(x, y + 1, z, tile);
-    neighborChanged(x, y, z - 1, tile);
-    neighborChanged(x, y, z + 1, tile);
+    neighborChanged(x - 1, y, z, tile, x, y, z);
+    neighborChanged(x + 1, y, z, tile, x, y, z);
+    neighborChanged(x, y - 1, z, tile, x, y, z);
+    neighborChanged(x, y + 1, z, tile, x, y, z);
+    neighborChanged(x, y, z - 1, tile, x, y, z);
+    neighborChanged(x, y, z + 1, tile, x, y, z);
 }
 
-/*private*/ void Level::neighborChanged(int x, int y, int z, int type) {
+/*private*/ void Level::neighborChanged(int x, int y, int z, int type, int xSource, int ySource, int zSource) {
     if (noNeighborUpdate || isClientSide) return;
     Tile* tile = Tile::tiles[getTile(x, y, z)];
     if (tile != NULL) tile->neighborChanged(this, x, y, z, type);
+
+    if (!Tile::isEntityTile[getTile(x, y, z)]) return;
+    if (TileEntity* te = getTileEntity(x, y, z)) te->onNeighborChanged(xSource, ySource, zSource);
 }
 
 bool Level::canSeeSky(int x, int y, int z) {
@@ -1748,9 +1751,8 @@ void Level::setTileEntity(int x, int y, int z, TileEntity* tileEntity) {
 		return;
 
 	if (updatingTileEntities) {
-		tileEntity->x = x;
-		tileEntity->y = y;
-		tileEntity->z = z;
+		tileEntity->setLevelAndPos(this, x, y, z);
+		tileEntity->clearRemoved();
 		pendingTileEntities.push_back(tileEntity);
 	} else {
 		tileEntities.push_back(tileEntity);

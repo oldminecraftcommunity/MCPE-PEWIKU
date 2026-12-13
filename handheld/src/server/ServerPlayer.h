@@ -32,7 +32,6 @@ public:
 	void closeContainer();
 	void doCloseContainer();
 
-	bool hasResource( int id );
 	//
 	// IContainerListener
 	//
@@ -49,6 +48,7 @@ private:
 
 	Minecraft* _mc;
     int _sentHealth;
+	// The id of the open container
 	int _containerCounter;
 };
 

@@ -1,15 +1,18 @@
 add_executable(pewiku_tests
     main.cpp
     ChatTest.cpp
+    ChestTest.cpp
     CraftingOrderTest.cpp
     CreativeItemsTest.cpp
     DifficultyTest.cpp
     FillingContainerTest.cpp
     FontGlyphsTest.cpp
+    GuestTest.cpp
     MouseBuildInputTest.cpp
     MthTest.cpp
     LocalizationTest.cpp
     OptionsTest.cpp
+    PacketTest.cpp
     PlayerLookTest.cpp
     PlayerStepAsideTest.cpp
     LanguageScreenTest.cpp

@@ -28,7 +28,11 @@ Player::Player(Level* level, bool isCreative)
 :	super(level),
 	userType(0),
 	playerHasRespawnPosition(false),
+	dimension(0),
 	hasFakeInventory(false),
+	inventoryMenu(*this),
+	armorMenu(*this),
+	clientId(0),
 	containerMenu(NULL),
 	useItemDuration(0),
 	playerIsSleeping(false),
@@ -46,9 +50,6 @@ Player::Player(Level* level, bool isCreative)
 
 	autoSendPosRot = false;
 	inventory = new Inventory(this, isCreative);
-
-	//inventoryMenu = /*new*/ InventoryMenu(inventory, !level.isOnline);
-    //containerMenu = inventoryMenu;
 
 	heightOffset = 1.62f;
 
@@ -379,10 +380,17 @@ bool Player::isImmobile() {
     return health <= 0 || isSleeping();
 }
 
+BaseContainerMenu* Player::getMenu(int containerId) {
+	if (containerId == InventoryMenu::CONTAINER_ID) return &inventoryMenu;
+	if (containerId == ArmorMenu::CONTAINER_ID) return &armorMenu;
+	return containerMenu && containerMenu->containerId == containerId ? containerMenu : NULL;
+}
+
 /*protected*/
 void Player::closeContainer() {
+	BaseContainerMenu* menu = containerMenu;
 	containerMenu = NULL;
-    //containerMenu = inventoryMenu;
+	if (menu) menu->onClosed();
 }
 
 void Player::resetPos(bool clearMore) {
@@ -511,7 +519,14 @@ void Player::die(Entity* source) {
     setPos(x, y, z);
     yd = 0.1f;
 
-	//inventory->dropAll(level->isClientSide);
+	// The host drops the items of the guests
+	inventory->dropAll(level->isClientSide);
+	for (int i = 0; i < NUM_ARMOR; ++i) {
+		const ItemInstance* item = getArmor(i);
+		if (!item) continue;
+		if (!level->isClientSide) drop(new ItemInstance(*item), true);
+		setArmor(i, NULL);
+	}
 
     if (source != NULL) {
         xd = -(float) Mth::cos((hurtDir + yRot) * Mth::PI / 180) * 0.1f;
@@ -931,6 +946,9 @@ ItemInstance* Player::getArmor(int slot) {
 }
 
 void Player::setArmor(int slot, const ItemInstance* item) {
+	if (slot < 0 || slot >= NUM_ARMOR)
+		return;
+
 	if (item == NULL)
 		armor[slot].setNull();
 	else {

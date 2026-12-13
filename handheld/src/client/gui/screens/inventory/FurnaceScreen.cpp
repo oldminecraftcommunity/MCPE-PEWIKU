@@ -23,6 +23,7 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 :	super(new FurnaceMenu(furnace)),
 	player(player),
 	furnace(furnace),
+	ownFurnace(furnace->clientSideOnly ? furnace : nullptr),
 	header(-1, I18n::get("furnaceScreen.header")),
 	slotButtons{ {0}, {1}, {2} },
 	ingredient(slotButtons[FurnaceTileEntity::SLOT_INGREDIENT]),
@@ -34,7 +35,6 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 
 FurnaceScreen::~FurnaceScreen()
 {
-	if (furnace->clientSideOnly) delete furnace;
 }
 
 void FurnaceScreen::init()

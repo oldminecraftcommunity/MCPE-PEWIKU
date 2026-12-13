@@ -10,14 +10,13 @@
 #include "../../world/level/tile/entity/TileEntity.h"
 #include "../../world/level/tile/entity/ChestTileEntity.h"
 #include "../../world/level/material/Material.h"
-#include "../../network/packet/ChatPacket.h"
+#include "../../network/packet/MessagePacket.h"
 #include "../../network/packet/ContainerClosePacket.h"
 #include "../../network/packet/MovePlayerPacket.h"
 #include "../../network/packet/PlayerEquipmentPacket.h"
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/DropItemPacket.h"
 #include "../../network/packet/SetHealthPacket.h"
-#include "../../network/packet/SendInventoryPacket.h"
 #include "../../network/packet/EntityEventPacket.h"
 #include "../../network/packet/PlayerActionPacket.h"
 #ifndef STANDALONE_SERVER
@@ -48,8 +47,10 @@ LocalPlayer::LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dim
 :	Player(level, isCreative),
 	minecraft(minecraft),
 	input(NULL),
+	inventoryMirror(*this, *minecraft->raknetInstance),
 	sentInventoryItemId(-1),
 	sentInventoryItemData(-1),
+	sentInventorySlot(Inventory::NO_SLOT),
 	autoJumpEnabled(true), // << best feature ever
 	armorTypeHash(0)
 {
@@ -119,7 +120,7 @@ void LocalPlayer::tick() {
 	{
 		if (std::abs(x - sentX) > .1f || std::abs(y - sentY) > .01f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1)
 		{
-			MovePlayerPacket packet(entityId, x, y - heightOffset, z, xRot, yRot);
+			MovePlayerPacket packet(entityId, x, y - heightOffset, z, xRot, yRot, yRot);
 			minecraft->raknetInstance->send(packet);
 			sentX = x;
 			sentY = y;
@@ -128,18 +129,8 @@ void LocalPlayer::tick() {
 			sentRotY = yRot;
 		}
 
-		ItemInstance* item = inventory->getSelected();
-		int newItemId   = (item && item->count > 0) ? item->id : 0;
-		int newItemData = (item && item->count > 0) ? item->getAuxValue() : 0;
-
-		if (sentInventoryItemId != newItemId
-		||  sentInventoryItemData != newItemData)
-		{
-			sentInventoryItemId   = newItemId;
-			sentInventoryItemData = newItemData;
-			PlayerEquipmentPacket packet(entityId, newItemId, newItemData);
-			minecraft->raknetInstance->send(packet);
-		}
+		inventoryMirror.tick();
+		updateSelectedItem();
 	}
 /*
     for (int i = 0; i < 4; ++i) {
@@ -219,7 +210,6 @@ void LocalPlayer::aiStep() {
 /*public*/
 void LocalPlayer::closeContainer() {
 	if (level->isClientSide) {
-		level->playSound(this, "random.chestclosed", 0.5f, level->random.nextFloat() * 0.1f + 0.9f);
 		ContainerClosePacket packet(containerMenu->containerId);
 		minecraft->raknetInstance->send(packet);
 	}
@@ -366,26 +356,6 @@ void LocalPlayer::respawn()
 	minecraft->respawnPlayer();
 }
 
-void LocalPlayer::die(Entity* source)
-{
-	// If we're an online client, send the inventory to be dropped
-	// If we're the server, drop the inventory immediately
-	if (level->isClientSide) {
-		SendInventoryPacket packet(this, true);
-		minecraft->raknetInstance->send(packet);
-	}
-	inventory->dropAll(level->isClientSide);
-	for (int i = 0; i < NUM_ARMOR; ++i) {
-		ItemInstance* item = getArmor(i);
-		if (!ItemInstance::isArmorItem(item)) return;
-
-		drop(new ItemInstance(*item), true);
-		setArmor(i, NULL);
-	}
-
-	super::die(source);
-}
-
 void LocalPlayer::swing() {
     super::swing();
 
@@ -413,6 +383,7 @@ void LocalPlayer::_init() {
 	ItemInstance* item = inventory->getSelected();
 	sentInventoryItemId = item? item->id : 0;
 	sentInventoryItemData = item? item->getAuxValue() : 0;
+	sentInventorySlot = inventory->getHotbar()[inventory->selected];
 }
 
 void LocalPlayer::startCrafting(int x, int y, int z, int tableSize) {
@@ -438,11 +409,8 @@ void LocalPlayer::openFurnace( FurnaceTileEntity* e ) {
 
 void LocalPlayer::openContainer( ChestTileEntity* container ) {
 #ifndef STANDALONE_SERVER
-	if (!minecraft->isCreativeMode()) {
-		//TODO-PORT: Local trigger for chest sound/animation until networking is ported
-		container->startOpen();
+	if (!minecraft->isCreativeMode())
 		minecraft->setScreen( new ChestScreen(this, container) );
-	}
 #endif
 }
 
@@ -475,7 +443,7 @@ void LocalPlayer::causeFallDamage( float distance )
 }
 
 void LocalPlayer::chat(const std::string& message) {
-	ChatPacket packet(message, false);
+	MessagePacket packet(name, message);
 	if (!minecraft->raknetInstance->isServer())
 		minecraft->raknetInstance->send(packet);
 	else if (minecraft->netCallback)
@@ -513,6 +481,21 @@ void LocalPlayer::openTextEdit( TileEntity* tileEntity ) {
 	if(tileEntity->type == TileEntityType::Sign)
 		minecraft->setScreen(new TextEditScreen((SignTileEntity*) tileEntity));
 #endif
+}
+
+void LocalPlayer::updateSelectedItem() {
+	const ItemInstance* item = inventory->getSelected();
+	const bool isEmpty = !item || item->count <= 0;
+	const int itemId = isEmpty ? 0 : item->id;
+	const int itemData = isEmpty ? 0 : item->getAuxValue();
+	const int slot = isEmpty ? Inventory::NO_SLOT : inventory->getHotbar()[inventory->selected];
+	if (sentInventoryItemId == itemId && sentInventoryItemData == itemData && sentInventorySlot == slot) return;
+
+	sentInventoryItemId = itemId;
+	sentInventoryItemData = itemData;
+	sentInventorySlot = slot;
+	PlayerEquipmentPacket packet(entityId, itemId, itemData, slot);
+	minecraft->raknetInstance->send(packet);
 }
 
 void LocalPlayer::updateArmorTypeHash() {

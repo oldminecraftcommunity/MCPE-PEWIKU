@@ -22,7 +22,7 @@ public:
 		bitStream->Write(yTile);
 		bitStream->Write(zTile);
 		bitStream->Write(dir);
-		RakNet::RakString rakMotive(motive.c_str());
+		RakNet::RakString rakMotive = RakNet::RakString::NonVariadic(motive.c_str());
 		bitStream->Write(rakMotive);
 	}
 	void read(RakNet::BitStream* bitStream) {

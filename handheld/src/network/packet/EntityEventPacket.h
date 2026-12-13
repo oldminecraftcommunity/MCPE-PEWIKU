@@ -10,7 +10,8 @@ public:
     EntityEventPacket() {}
 
     EntityEventPacket(int entityId, char eventId)
-    :   entityId(entityId),
+    :   Packet(RELIABLE_ORDERED),
+        entityId(entityId),
         eventId(eventId)
     {}
 

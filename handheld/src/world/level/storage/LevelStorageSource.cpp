@@ -1,7 +1,16 @@
 #include "LevelStorageSource.h"
 #include "../../../util/StringUtils.h"
 
-const std::string LevelStorageSource::TempLevelId = "_LastJoinedServer";
+// The ids of the other levels have no underscores
+static const std::string TEMP_LEVEL_ID = "_LastJoinedServer";
+
+std::string LevelStorageSource::getTempLevelId(int copyNumber) {
+	return copyNumber == 1 ? TEMP_LEVEL_ID : TEMP_LEVEL_ID + std::to_string(copyNumber);
+}
+
+bool LevelStorageSource::isTempLevelId(const std::string& levelId) {
+	return levelId.compare(0, TEMP_LEVEL_ID.length(), TEMP_LEVEL_ID) == 0;
+}
 
 std::string LevelStorageSource::createUniqueLevelId(const std::string& levelName) {
 	std::string id;

@@ -12,7 +12,12 @@ class ChestTileEntity;
 class ChestRenderer: public TileEntityRenderer
 {
 public:
+    // The texture of a single chest
+    static const char* const Texture;
+
     virtual void render( TileEntity* entity, float x, float y, float z, float a );
+    // Adds a closed chest to the open batch. See Tesselator::tilt
+    void addIcon( float light, float alpha ) const;
 
 private:
     ChestModel chestModel;

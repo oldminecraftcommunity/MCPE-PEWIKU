@@ -5,7 +5,7 @@
 #include "../../SharedConstants.h"
 #include "../../util/StringUtils.h"
 
-// From a guest: the text of a chat message. From the host: the key of a translated message.
+// From the host: the key of a translated message. The chat of the players is MessagePacket.
 class ChatPacket: public Packet
 {
 public:

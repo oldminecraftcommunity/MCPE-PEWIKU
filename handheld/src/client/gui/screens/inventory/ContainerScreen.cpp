@@ -25,6 +25,7 @@ ContainerScreen::~ContainerScreen()
 void ContainerScreen::init()
 {
 	minecraft->player->containerMenu = menu;
+	menu->onOpened();
 
 	ImageDef cross;
 	cross.name = "gui/spritesheet.png";

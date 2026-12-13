@@ -28,7 +28,9 @@ typedef std::vector<LevelSummary> LevelSummaryList;
 class LevelStorageSource
 {
 public:
-	static const std::string TempLevelId;
+	// The copy of the world of a server. Each copy of the game has its own, see ClientId
+	static std::string getTempLevelId(int copyNumber);
+	static bool isTempLevelId(const std::string& levelId);
 
     virtual ~LevelStorageSource() {}
     

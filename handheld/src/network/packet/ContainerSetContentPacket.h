@@ -12,7 +12,8 @@ public:
     }
 
     ContainerSetContentPacket(int containerId, const std::vector<ItemInstance>& newItems)
-    :   containerId(containerId),
+    :   Packet(RELIABLE_ORDERED),
+        containerId(containerId),
         items(newItems.begin(), newItems.end())
     {
     }
@@ -23,6 +24,9 @@ public:
         bitStream->Write((short)items.size());
         for (unsigned int i = 0; i < items.size(); ++i)
     		PacketUtil::writeItemInstance(items[i], bitStream);
+        bitStream->Write((short)hotbar.size());
+        for (int slot : hotbar)
+            bitStream->Write(slot);
     }
 
 	void read(RakNet::BitStream* bitStream) {
@@ -31,6 +35,13 @@ public:
         bitStream->Read(numItems);
         for (int i = 0; i < numItems; ++i)
             items.push_back( PacketUtil::readItemInstance(bitStream) );
+        short hotbarSize = 0;
+        bitStream->Read(hotbarSize);
+        for (int i = 0; i < hotbarSize; ++i) {
+            int slot = -1;
+            if (!bitStream->Read(slot)) break;
+            hotbar.push_back(slot);
+        }
     }
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
@@ -39,6 +50,8 @@ public:
 
     unsigned char containerId;
     std::vector<ItemInstance> items;
+    // The inventory slots of the hotbar, only for the inventory of a player
+    std::vector<int> hotbar;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerSetContentPacket_H__*/

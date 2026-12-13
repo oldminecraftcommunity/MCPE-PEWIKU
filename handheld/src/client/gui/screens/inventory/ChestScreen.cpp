@@ -7,7 +7,7 @@
 #include "../../../../network/packet/ContainerSetSlotPacket.h"
 #include "../../../../util/Mth.h"
 #include "../../../../world/entity/player/Inventory.h"
-#include "../../../../world/inventory/ContainerMenu.h"
+#include "../../../../world/inventory/ChestMenu.h"
 #include "../../../../world/level/Level.h"
 #include "../../../../world/level/tile/entity/ChestTileEntity.h"
 #include <algorithm>
@@ -15,17 +15,12 @@
 static const float FlightSeconds = 0.3f;
 
 ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
-:	super(new ContainerMenu(chest, chest->runningId)),
+:	super(new ChestMenu(chest)),
 	player(player),
 	chest(chest),
 	playerHeader(-1, I18n::get("chestScreen.header.player")),
-	chestHeader(-1, I18n::get("chestScreen.header.small"))
+	chestHeader(-1, I18n::get(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small"))
 {
-}
-
-ChestScreen::~ChestScreen()
-{
-	if (chest->clientSideOnly) delete chest;
 }
 
 void ChestScreen::init()
@@ -33,12 +28,6 @@ void ChestScreen::init()
 	buttons.push_back(&playerHeader);
 	buttons.push_back(&chestHeader);
 	super::init();
-}
-
-void ChestScreen::removed()
-{
-	//TODO-PORT: Local trigger for chest sound/animation until networking is ported
-	chest->stopOpen();
 }
 
 void ChestScreen::setupPositions()

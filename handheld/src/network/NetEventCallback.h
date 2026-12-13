@@ -49,7 +49,10 @@ class ContainerSetSlotPacket;
 class ContainerSetDataPacket;
 class ContainerSetContentPacket;
 class ChatPacket;
-class SignUpdatePacket;
+class EntityDataPacket;
+class RotateHeadPacket;
+class SetEntityLinkPacket;
+class PlayerInputPacket;
 class Minecraft;
 class Level;
 
@@ -116,7 +119,10 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet) {}
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetContentPacket* packet) {}
 	virtual void handle(const RakNet::RakNetGUID& source, ChatPacket* packet) {}
-	virtual void handle(const RakNet::RakNetGUID& source, SignUpdatePacket* packet) {}
+	virtual void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) {}
+	virtual void handle(const RakNet::RakNetGUID& source, RotateHeadPacket* packet) {}
+	virtual void handle(const RakNet::RakNetGUID& source, SetEntityLinkPacket* packet) {}
+	virtual void handle(const RakNet::RakNetGUID& source, PlayerInputPacket* packet) {}
 	virtual void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet) {}
 	virtual void handle(const RakNet::RakNetGUID& source, AnimatePacket* packet) {}
 

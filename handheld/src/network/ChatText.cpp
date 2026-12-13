@@ -18,5 +18,6 @@ std::string ChatText::clean(const std::string& text) {
 }
 
 std::string ChatText::format(const std::string& playerName, const std::string& text) {
+	if (playerName.empty()) return text;
 	return '<' + cleanLine(playerName, Player::MAX_NAME_LENGTH) + "> " + text;
 }

@@ -40,6 +40,8 @@ private:
 
 	Player* player;
 	FurnaceTileEntity* furnace;
+	// A guest gets a furnace only for the screen
+	std::unique_ptr<FurnaceTileEntity> ownFurnace;
 	Touch::THeader header;
 	BlankButton slotButtons[SlotCount];
 	BlankButton &ingredient, &fuel, &result;

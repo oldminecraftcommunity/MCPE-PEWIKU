@@ -24,7 +24,8 @@ public:
 	{}
 
 	PlayerActionPacket(int action, int x, int y, int z, int face, int entityId)
-	:	x(x),
+	:	Packet(RELIABLE_ORDERED),
+		x(x),
 		y(y),
 		z(z),
 		face(face),

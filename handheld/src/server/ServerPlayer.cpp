@@ -14,8 +14,9 @@
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
 #include "../world/inventory/FurnaceMenu.h"
 #include "../world/inventory/FillingContainer.h"
-#include "../world/inventory/ContainerMenu.h"
+#include "../world/inventory/ChestMenu.h"
 #include "../world/entity/EntityEvent.h"
+#include "../world/entity/player/Inventory.h"
 #include "../network/packet/AnimatePacket.h"
 #include "../world/level/tile/entity/ChestTileEntity.h"
 #include "../network/packet/HurtArmorPacket.h"
@@ -31,7 +32,7 @@ ServerPlayer::ServerPlayer( Minecraft* minecraft, Level* level )
 }
 
 ServerPlayer::~ServerPlayer() {
-	setContainerMenu(NULL);
+	delete containerMenu;
 }
 
 void ServerPlayer::stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint) {
@@ -51,8 +52,16 @@ void ServerPlayer::aiStep() {
 void ServerPlayer::tick() {
 	super::tick();
 
-	if(!useItem.isNull())
-		useItemDuration--;
+	if (isUsingItem()) {
+		ItemInstance* item = inventory->getSelected();
+		if (item && item->sameItem(&useItem))
+			useItemDuration--;
+		else
+			stopUsingItem();
+	}
+
+	// The guest moves itself and does not know what the tiles do to it
+	checkTileCollisions();
 
 	//LOGI("Server:tick. Cmenu: %p\n", containerMenu);
 	if (containerMenu)
@@ -81,15 +90,17 @@ void ServerPlayer::hurtArmor(int dmg) {
 void ServerPlayer::openContainer( ChestTileEntity* container) {
 	LOGI("Client is opening a container\n");
 	nextContainerCounter();
-	ContainerOpenPacket packet(_containerCounter, ContainerType::CONTAINER, container->getName(), container->getContainerSize());
+	ContainerOpenPacket packet(_containerCounter, ContainerType::CONTAINER, container->getContainerSize(),
+		container->x, container->y, container->z);
 	_mc->raknetInstance->send(owner, packet);
-	setContainerMenu(new ContainerMenu(container, container->runningId));
+	setContainerMenu(new ChestMenu(container));
 }
 
 void ServerPlayer::openFurnace( FurnaceTileEntity* furnace ) {
 	LOGI("Client is opening a furnace\n");
 	nextContainerCounter();
-	ContainerOpenPacket packet(_containerCounter, ContainerType::FURNACE, furnace->getName(), furnace->getContainerSize());
+	ContainerOpenPacket packet(_containerCounter, ContainerType::FURNACE, furnace->getContainerSize(),
+		furnace->x, furnace->y, furnace->z);
 	_mc->raknetInstance->send(owner, packet);
 	setContainerMenu(new FurnaceMenu(furnace));
 }
@@ -106,10 +117,6 @@ void ServerPlayer::doCloseContainer() {
 		LOGE("Container is missing @ doCloseContainer!\n");
 	}
 	setContainerMenu(NULL);
-}
-
-bool ServerPlayer::hasResource( int id ) {
-	return true;
 }
 
 //
@@ -135,19 +142,23 @@ void ServerPlayer::refreshContainer( BaseContainerMenu* menu, const std::vector<
 }
 
 void ServerPlayer::nextContainerCounter() {
+	// The other ids are for the inventory and the armor
 	if (++_containerCounter >= 100)
-		_containerCounter = 0;
+		_containerCounter = 1;
 }
 
 void ServerPlayer::setContainerMenu( BaseContainerMenu* menu ) {
 	if (containerMenu == menu)
 		return;
 
-	if (containerMenu)
+	if (containerMenu) {
+		containerMenu->onClosed();
 		delete containerMenu;
+	}
 
 	containerMenu = menu;
 	if (containerMenu) {
+		containerMenu->onOpened();
 		containerMenu->containerId = _containerCounter;
 		containerMenu->setListener(this);
 	}

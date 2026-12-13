@@ -147,19 +147,17 @@ CompoundTag* LevelData::createTag()
 
 CompoundTag* LevelData::createTag( const std::vector<Player*>& players )
 {
-	CompoundTag* tag = new CompoundTag();
+	for (Player* player : players) {
+		if (!player->isLocalPlayer()) continue;
 
-	Player* player = NULL;
-	CompoundTag* playerTag = NULL;
-
-	if (!players.empty()) player = players[0];
-	if (player != NULL) {
-		playerTag = new CompoundTag();
+		CompoundTag* tag = new CompoundTag();
+		CompoundTag* playerTag = new CompoundTag();
 		player->saveWithoutId(playerTag);
+		setTagData(tag, playerTag);
+		return tag;
 	}
-	setTagData(tag, playerTag);
-
-	return tag;
+	// A dedicated server keeps the player that the world had
+	return createTag();
 }
 
 void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )

@@ -281,7 +281,8 @@ protected:
 	virtual ChunkSource* createChunkSource();
 
 private:
-	void neighborChanged(int x, int y, int z, int type);
+	// The last three are of the changed block
+	void neighborChanged(int x, int y, int z, int type, int xSource, int ySource, int zSource);
 	//void saveAllChunks();
 	void tickTiles();
 public:

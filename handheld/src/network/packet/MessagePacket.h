@@ -4,10 +4,13 @@
 #include "../Packet.h"
 #include <string>
 
+// A chat message. From a guest to the host and from the host to all guests
 class MessagePacket : public Packet
 {
 public:
 
+	// The player who says it, empty for a message of the game
+	RakNet::RakString source;
 	RakNet::RakString message;
 
 	MessagePacket()
@@ -16,8 +19,9 @@ public:
 	}
 
 	// The other constructor of RakString takes a printf format
-	explicit MessagePacket(const std::string& message)
-	:	message(RakNet::RakString::NonVariadic(message.c_str()))
+	MessagePacket(const std::string& source, const std::string& message)
+	:	source(RakNet::RakString::NonVariadic(source.c_str())),
+		message(RakNet::RakString::NonVariadic(message.c_str()))
 	{
 		reliability = RELIABLE_ORDERED;
 	}
@@ -25,12 +29,13 @@ public:
 	void write(RakNet::BitStream* bitStream)
 	{
 		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_MESSAGE));
-
+		bitStream->Write(source);
 		bitStream->Write(message);
 	}
 
 	void read(RakNet::BitStream* bitStream)
 	{
+		bitStream->Read(source);
 		bitStream->Read(message);
 	}
 

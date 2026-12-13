@@ -7,6 +7,8 @@
 #include "../Mob.h"
 #include "../../Pos.h"
 #include "../../food/SimpleFoodData.h"
+#include "../../inventory/ArmorMenu.h"
+#include "../../inventory/InventoryMenu.h"
 #include "../../item/crafting/Recipe.h"
 
 class Tile;
@@ -45,6 +47,7 @@ public:
 	static const float DEFAULT_FLY_SPEED;
 	static const int SLEEP_DURATION = 100;
 	static const int WAKE_UP_DURATION = 10;
+	static const int NUM_ARMOR = 4;
 
 	Player(Level* level, bool isCreative);
 	virtual ~Player();
@@ -73,6 +76,8 @@ public:
     bool isShootable();
     bool isCreativeModeAllowed();
 	bool isPlayer();
+	// The player of this game
+	virtual bool isLocalPlayer() const { return false; }
     bool isInWall();
 
 	virtual bool hasResource( int id );
@@ -139,10 +144,12 @@ public:
 	bool isSleepingLongEnough();
 	ItemInstance* getSelectedItem();
 	Inventory* inventory;
+	InventoryMenu inventoryMenu;
+	ArmorMenu armorMenu;
+	// The own inventory or armor or the open container, NULL for another id
+	BaseContainerMenu* getMenu(int containerId);
 	bool hasRespawnPosition();
 	virtual void openTextEdit( TileEntity* tileEntity );
-    //AbstractContainerMenu inventoryMenu;
-    //AbstractContainerMenu containerMenu;
     int getArmorValue();
 protected:
 	bool isImmobile();
@@ -179,6 +186,8 @@ public:
 
 	// ok I know it's not so nice to build in RakNet dependency here, BUT I DON'T CARE! MUAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHHAHAHAHAHAHAHAHAHHAHAHAHAHAHAHA
 	RakNet::RakNetGUID owner;
+	// The game that a guest joined from, 0 if it is not known
+	int clientId;
 	bool hasFakeInventory;
 	Pos bedPosition;
 	float bedOffsetX;
@@ -188,8 +197,6 @@ protected:
 	ItemInstance useItem;
 	int useItemDuration;
 	short sleepCounter;
-	
-	static const int NUM_ARMOR = 4;
 private:
     Pos respawnPosition;
 	bool playerHasRespawnPosition;

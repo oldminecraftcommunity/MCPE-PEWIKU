@@ -192,6 +192,13 @@ void ModelPart::compile(float scale)
 	compiled = true;
 }
 
+void ModelPart::addIconSide(Tesselator& t, Cube::Side side, float scale) const
+{
+	for (const Cube* cube : cubes)
+		for (const VertexPT& v : cube->polygons[side].vertices)
+			t.vertexUV((x + v.pos.x) * scale, 1 - (y + v.pos.y) * scale, 1 - (z + v.pos.z) * scale, v.u, v.v);
+}
+
 void ModelPart::draw()
 {
 	drawArrayVT_NoState(vboId, cubes.size() * 2 * 3 * 6, 24);

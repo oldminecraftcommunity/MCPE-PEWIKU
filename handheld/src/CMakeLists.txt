@@ -50,11 +50,13 @@ list(REMOVE_ITEM PEWIKU_COMMON_SOURCES
 list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/Performance.cpp"
     "${SRC_DIR}/SharedConstants.cpp"
+    "${SRC_DIR}/client/ClientId.cpp"
     "${SRC_DIR}/client/OptionStrings.cpp"
     "${SRC_DIR}/client/OptionsFile.cpp"
     "${SRC_DIR}/client/OptionsStorage.cpp"
     "${SRC_DIR}/client/chat/Chat.cpp"
     "${SRC_DIR}/client/chat/SentMessages.cpp"
+    "${SRC_DIR}/client/player/InventoryMirror.cpp"
     "${SRC_DIR}/client/player/RemotePlayer.cpp"
     "${SRC_DIR}/network/ChatText.cpp"
     "${SRC_DIR}/network/ExternalServerFile.cpp"
@@ -62,6 +64,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/network/Packet.cpp"
     "${SRC_DIR}/network/RakNetInstance.cpp"
     "${SRC_DIR}/platform/CThread.cpp"
+    "${SRC_DIR}/platform/LockedFile.cpp"
     "${SRC_DIR}/platform/input/Controller.cpp"
     "${SRC_DIR}/platform/input/Keyboard.cpp"
     "${SRC_DIR}/platform/input/Mouse.cpp"
@@ -174,11 +177,6 @@ else()
         OpenGL::GL
         dl
         m
-    )
-
-    add_custom_command(TARGET pewiku POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E rm -rf "$<TARGET_FILE_DIR:pewiku>/data"
-        COMMAND "${CMAKE_COMMAND}" -E create_symlink "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
     )
 endif()
 

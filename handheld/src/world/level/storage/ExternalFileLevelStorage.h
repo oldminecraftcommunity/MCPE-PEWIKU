@@ -8,6 +8,7 @@
 
 //#include "com/mojang/nbt/CompoundTag.h"
 #include "LevelStorage.h"
+#include "PlayerStorage.h"
 #include "../chunk/storage/ChunkStorage.h"
 
 class Player;
@@ -42,8 +43,8 @@ public:
     ChunkStorage* createChunkStorage(Dimension* dimension) { return this; }
 
     void saveLevelData(LevelData& levelData, std::vector<Player*>* players);
-    // PlayerIO getPlayerIO() { return this; }
-	// CompoundTag loadPlayerDataTag(std::string playerName) { return NULL; }
+	virtual void savePlayer(Player& player) { guests.save(player); }
+	virtual bool loadPlayer(Player& player) { return guests.load(player); }
 
     void closeAll() {}
 
@@ -70,6 +71,7 @@ public:
 private:
 	std::string levelId;
 	std::string levelPath;
+	PlayerStorage guests;
 	LevelData* loadedLevelData;
 	RegionFile* regionFile;
 	RegionFile* entitiesFile;

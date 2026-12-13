@@ -8,19 +8,20 @@ class MovePlayerPacket : public Packet
 public:
 
 	int entityId;
-	float x, y, z, xRot, yRot;
+	float x, y, z, xRot, yRot, yHeadRot;
 
 	MovePlayerPacket()
 	{
 	}
 
-	MovePlayerPacket(int entityId, float x, float y, float z, float xRot, float yRot)
+	MovePlayerPacket(int entityId, float x, float y, float z, float xRot, float yRot, float yHeadRot)
 	:	entityId(entityId),
 		x(x),
 		y(y),
 		z(z),
 		xRot(xRot),
-		yRot(yRot)
+		yRot(yRot),
+		yHeadRot(yHeadRot)
 	{}
 
 	void write(RakNet::BitStream* bitStream)
@@ -33,6 +34,7 @@ public:
 		bitStream->Write(z);
 		bitStream->Write(yRot);
 		bitStream->Write(xRot);
+		bitStream->Write(yHeadRot);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -43,6 +45,7 @@ public:
 		bitStream->Read(z);
 		bitStream->Read(yRot);
 		bitStream->Read(xRot);
+		bitStream->Read(yHeadRot);
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

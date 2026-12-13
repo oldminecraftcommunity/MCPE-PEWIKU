@@ -51,23 +51,29 @@ public:
 
     virtual void setLevelAndPos(Level* level, int x, int y, int z);
 
-    int getData();
+    int getData() const;
     void setData(int data);
 
     void setChanged();
 
     float distanceToSqr(float xPlayer, float yPlayer, float zPlayer);
 
-    Tile* getTile();
+    Tile* getTile() const;
 
+    // What the other side of the network needs to know, NULL if nothing
     virtual Packet* getUpdatePacket();
+    virtual void onUpdatePacket(const CompoundTag& tag) {}
 
     bool isRemoved() const;
-    void setRemoved();
+    virtual void setRemoved();
     void clearRemoved();
 
+    // Closes the screens of the players who look inside
+    void closeMenus();
+
     virtual void triggerEvent(int b0, int b1);
-    virtual void clearCache();
+    // Another block or its data changed next to this one, only on the host
+    virtual void onNeighborChanged(int xSource, int ySource, int zSource) {}
 
 	bool isType(int Type);
 	static bool isType(TileEntity* te, int Type);
@@ -75,7 +81,6 @@ public:
     Level*  level;
     int     x, y, z;
 
-    int     data;
     int     type;
 	int		runningId;
 
@@ -84,7 +89,6 @@ public:
 	TileEntityRendererId rendererId;
 
 protected:
-    Tile*  tile;
     bool remove;
 
 private:

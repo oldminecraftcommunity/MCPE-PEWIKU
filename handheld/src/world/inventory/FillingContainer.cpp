@@ -63,7 +63,7 @@ bool FillingContainer::removeResource( int type )
 
 	int slot = getSlot(type);
 	if (slot < 0) return false;
-	if (--items[slot]->count <= 0) release(slot);
+	if (--itemAt(slot)->count <= 0) release(slot);
 
 	return true;
 }
@@ -90,7 +90,7 @@ int FillingContainer::removeResource( const ItemInstance& item, bool requireExac
 
 		// Try to remove all items, but if it's not enough,
 		// we continue on another slot next time
-		ItemInstance* slotItem = items[slot];
+		ItemInstance* slotItem = itemAt(slot);
 		int toRemove = Mth::Min(count, slotItem->count);
 		slotItem->count -= toRemove;
 		count -= toRemove;
@@ -114,9 +114,9 @@ bool FillingContainer::hasResource( int type ) const
 
 void FillingContainer::swapSlots( int from, int to )
 {
-	ItemInstance* tmp = items[to];
-	items[to] = items[from];
-	items[from] = tmp;
+	ItemInstance* tmp = itemAt(to);
+	itemAt(to) = itemAt(from);
+	itemAt(from) = tmp;
 }
 
 bool FillingContainer::add( ItemInstance* item )
@@ -141,7 +141,7 @@ bool FillingContainer::add( ItemInstance* item )
 
 	int slot = getFreeSlot();
 	if (slot >= 0) {
-		items[slot] = ItemInstance::clone(item);
+		itemAt(slot) = ItemInstance::clone(item);
 		//            items[slot] = item;
 		//items[slot]->popTime = FillingContainer::POP_TIME_DURATION;
 		linkEmptySlot(slot);
@@ -167,34 +167,18 @@ ItemInstance FillingContainer::removeItem( int slot, int count )
 		if (item->count <= 0)
 			clearSlot(slot);
 	}
-	
-	/*
-	ItemList& pile = *getSlotList(slot);
-	if (pile[slot] != NULL) {
-		if (pile[slot]->count <= count) {
-			ItemInstance item = *pile[slot];
-			release(slot);
-			return item;
-		} else {
-			ItemInstance i = pile[slot]->remove(count);
-			if (pile[slot]->count == 0) release(slot);
-			return i;
-		}
-	}
-	*/
 	return ItemInstance();
 }
 
 void FillingContainer::setItem( int slot, ItemInstance* item )
 {
-	if (slot < 0 || slot >= numTotalSlots)
+	if (slot < 0 || slot >= getContainerSize())
 		return;
 
-	if (ItemList* p = getSlotList(slot)) {
-		ItemList& pile = *p;
-		if (pile[slot]) *pile[slot] = item? *item : ItemInstance();
-		else pile[slot] = new ItemInstance(item? *item : ItemInstance());
-	}
+	ItemInstance*& cell = itemAt(slot);
+	const ItemInstance value = item ? *item : ItemInstance();
+	if (cell) *cell = value;
+	else cell = new ItemInstance(value);
 }
 
 ListTag* FillingContainer::save( ListTag* listTag )
@@ -308,12 +292,12 @@ int FillingContainer::getContainerSize() const
 
 ItemInstance* FillingContainer::getItem( int slot )
 {
-	if (slot < 0 || slot >= numTotalSlots)
+	if (slot < 0 || slot >= getContainerSize())
 		return NULL;
 
 	// Real inventory slot
 	if (slot >= numLinkedSlots)
-		return (*getSlotList(slot))[slot];
+		return itemAt(slot);
 
 	return getLinked(slot); //@note
 }
@@ -332,12 +316,12 @@ void FillingContainer::dropSlot( int slot, bool onlyClearContainer, bool randoml
 {
 	if (slot >= 0 && slot < numLinkedSlots)
 		slot = linkedSlots[slot].inventorySlot;
-	if (slot < 0 || slot >= (int)items.size()) return;
+	if (slot < 0 || slot >= getContainerSize()) return;
 
-	if (items[slot] && items[slot]->count) {
+	if (itemAt(slot) && itemAt(slot)->count) {
 		if (!onlyClearContainer)
-			doDrop(items[slot]->copy(), randomly);
-		items[slot]->count = 0;
+			doDrop(itemAt(slot)->copy(), randomly);
+		itemAt(slot)->count = 0;
 		release(slot); //@itodo:
 		compressLinkedSlotList(slot);
 	}
@@ -361,26 +345,26 @@ bool FillingContainer::stillValid( Player* player )
 
 bool FillingContainer::contains( ItemInstance* itemInstance ) const
 {
-	for (unsigned int i = 0; i < items.size(); i++) {
-		if (items[i] != NULL && items[i]->matches(itemInstance)) return true;
+	for (int i = 0; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL && itemAt(i)->matches(itemInstance)) return true;
 	}
 	return false;
 }
 
 int FillingContainer::getSlot( int tileId) const
 {
-	for (unsigned int i = numLinkedSlots; i < items.size(); i++) {
-		if (items[i] != NULL && items[i]->id == tileId) return i;
+	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL && itemAt(i)->id == tileId) return i;
 	}
 	return -1;
 }
 
 int FillingContainer::getSlot( int tileId, int data) const
 {
-	for (unsigned int i = numLinkedSlots; i < items.size(); i++) {
-		if (items[i] != NULL
-		 && items[i]->id == tileId
-		 && items[i]->getAuxValue() == data)
+	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL
+		 && itemAt(i)->id == tileId
+		 && itemAt(i)->getAuxValue() == data)
 			return i;
 	}
 	return -1;
@@ -388,19 +372,19 @@ int FillingContainer::getSlot( int tileId, int data) const
 
 int FillingContainer::getNonEmptySlot( int tileId) const
 {
-	for (unsigned int i = numLinkedSlots; i < items.size(); i++) {
-		if (items[i] != NULL && items[i]->id == tileId && items[i]->count > 0) return i;
+	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL && itemAt(i)->id == tileId && itemAt(i)->count > 0) return i;
 	}
 	return -1;
 }
 
 int FillingContainer::getNonEmptySlot( int tileId, int data) const
 {
-	for (unsigned int i = numLinkedSlots; i < items.size(); i++) {
-		if (items[i] != NULL
-			&& items[i]->id == tileId
-			&& items[i]->getAuxValue() == data
-			&& items[i]->count > 0)
+	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL
+			&& itemAt(i)->id == tileId
+			&& itemAt(i)->getAuxValue() == data
+			&& itemAt(i)->count > 0)
 			return i;
 	}
 	return -1;
@@ -408,8 +392,8 @@ int FillingContainer::getNonEmptySlot( int tileId, int data) const
 
 int FillingContainer::getNumEmptySlots() {
 	int numEmpty = 0;
-	for (unsigned int i = numLinkedSlots; i < items.size(); ++i) {
-		if (!items[i] || items[i]->isNull())
+	for (int i = numLinkedSlots; i < getContainerSize(); ++i) {
+		if (!itemAt(i) || itemAt(i)->isNull())
 			++numEmpty;
 	}
 	return numEmpty;
@@ -421,12 +405,12 @@ int FillingContainer::getNumLinkedSlots() {
 
 int FillingContainer::getSlotWithRemainingSpace( const ItemInstance& item )
 {
-	for (unsigned int i = 0; i < items.size(); i++) {
-		if (items[i] != NULL && items[i]->id == item.id
-		 && items[i]->isStackable()
-		 && items[i]->count < items[i]->getMaxStackSize()
-		 && items[i]->count < getMaxStackSize()
-		 && (!items[i]->isStackedByData() || items[i]->getAuxValue() == item.getAuxValue())) {
+	for (int i = 0; i < getContainerSize(); i++) {
+		if (itemAt(i) != NULL && itemAt(i)->id == item.id
+		 && itemAt(i)->isStackable()
+		 && itemAt(i)->count < itemAt(i)->getMaxStackSize()
+		 && itemAt(i)->count < getMaxStackSize()
+		 && (!itemAt(i)->isStackedByData() || itemAt(i)->getAuxValue() == item.getAuxValue())) {
 			return i;
 		}
 	}
@@ -441,11 +425,11 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 	if (itemInstance.getMaxStackSize() == 1) {
 		int slot = getFreeSlot();
 		if (slot < 0) return count;
-		if (items[slot] == NULL) {
-			items[slot] = ItemInstance::clone(&itemInstance);
+		if (itemAt(slot) == NULL) {
+			itemAt(slot) = ItemInstance::clone(&itemInstance);
 			linkEmptySlot(slot);
-		} else if (items[slot]->isNull()) {
-			*items[slot] = itemInstance;
+		} else if (itemAt(slot)->isNull()) {
+			*itemAt(slot) = itemInstance;
 			linkEmptySlot(slot);
 		}
 		return 0;
@@ -454,10 +438,10 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 	int slot = getSlotWithRemainingSpace(itemInstance);
 	if (slot < 0) slot = getFreeSlot();
 	if (slot < 0) return count;
-	if (items[slot] == NULL) {
-		items[slot] = new ItemInstance(type, 0, itemInstance.getAuxValue());
-	} else if (items[slot]->isNull()) { //@attn: added when doing chests
-		*items[slot] = ItemInstance(type, 0, itemInstance.getAuxValue());
+	if (itemAt(slot) == NULL) {
+		itemAt(slot) = new ItemInstance(type, 0, itemInstance.getAuxValue());
+	} else if (itemAt(slot)->isNull()) { //@attn: added when doing chests
+		*itemAt(slot) = ItemInstance(type, 0, itemInstance.getAuxValue());
 	}
 
 	// Add the newly added item to a selections lot, if one's free
@@ -465,18 +449,18 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 
 	int toAdd = count;
 
-	if (toAdd > items[slot]->getMaxStackSize() - items[slot]->count) {
-		toAdd = items[slot]->getMaxStackSize() - items[slot]->count;
+	if (toAdd > itemAt(slot)->getMaxStackSize() - itemAt(slot)->count) {
+		toAdd = itemAt(slot)->getMaxStackSize() - itemAt(slot)->count;
 	}
 
-	if (toAdd > getMaxStackSize() - items[slot]->count) {
-		toAdd = getMaxStackSize() - items[slot]->count;
+	if (toAdd > getMaxStackSize() - itemAt(slot)->count) {
+		toAdd = getMaxStackSize() - itemAt(slot)->count;
 	}
 
 	if (toAdd == 0) return count;
 
 	count -= toAdd;
-	items[slot]->count += toAdd;
+	itemAt(slot)->count += toAdd;
 	//items[slot]->popTime = POP_TIME_DURATION;
 
 	return count;
@@ -484,17 +468,17 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 
 int FillingContainer::getFreeSlot() const
 {
-	for (unsigned int i = numLinkedSlots; i < items.size(); i++) {
-		if (items[i] == NULL || items[i]->isNull()) return i;
+	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
+		if (itemAt(i) == NULL || itemAt(i)->isNull()) return i;
 	}
 	return -1;
 }
 
 void FillingContainer::release( int slot )
 {
-	if (items[slot]) {
-		delete items[slot];// @itodo
-		items[slot] = NULL;
+	if (itemAt(slot)) {
+		delete itemAt(slot);// @itodo
+		itemAt(slot) = NULL;
 	}
 }
 
@@ -554,22 +538,12 @@ void FillingContainer::replace( std::vector<ItemInstance> newItems, int maxCount
 void FillingContainer::replaceSlot( int slotId, ItemInstance* ins )
 {
 	if (ins) {
-		if (!items[slotId])
-			items[slotId] = new ItemInstance();
-		*items[slotId] = *ins;
+		if (!itemAt(slotId))
+			itemAt(slotId) = new ItemInstance();
+		*itemAt(slotId) = *ins;
 	} else {
 		release(slotId);
 	}
-}
-
-FillingContainer::ItemList* FillingContainer::getSlotList( int& slot )
-{
-	ItemList* pile = &items;
-	//if (slot >= pile->size()) {
-	//	slot -= pile->size();
-	//	pile = armor;
-	//}
-	return pile;
 }
 
 // Special for this "selection based" inventory
@@ -634,7 +608,7 @@ ItemInstance* FillingContainer::getLinked( int slot )
 	// sanity checking to prevent exploits
 	if (slot < numLinkedSlots && slot >= 0) {
 		int i = linkedSlots[slot].inventorySlot;
-		return (i >= numLinkedSlots && i < numTotalSlots)? items[i] : NULL;
+		return (i >= numLinkedSlots && i < numTotalSlots)? itemAt(i) : NULL;
 	}
 	return NULL;
 }

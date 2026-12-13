@@ -15,6 +15,7 @@ FurnaceMenu::FurnaceMenu( FurnaceTileEntity* furnace )
 
 void FurnaceMenu::setSlot( int slot, ItemInstance* item )
 {
+	if (slot < 0 || slot >= furnace->getContainerSize()) return;
 	furnace->setItem(slot, item);
 }
 

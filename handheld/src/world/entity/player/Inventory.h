@@ -19,6 +19,7 @@ public:
 	static const int INVENTORY_SIZE_DEMO = 27;
 	static const int MAX_SELECTION_SIZE = 9; // Including "More..." right now for Android.
 	static const int POP_TIME_DURATION = 5;
+	static const int NO_SLOT = -1;
 
     Inventory(Player* player, bool creativeMode);
 	~Inventory();
@@ -37,6 +38,12 @@ public:
 	bool			moveToEmptySelectionSlot(int inventorySlot);
 	// If the item is in the hotbar already, the two slots swap
 	void			moveToHotbar(int hotbarSlot, int inventorySlot);
+
+	// The inventory slots of the hotbar, NO_SLOT for an empty place
+	std::vector<int>	getHotbar() const;
+	void			setHotbar(const std::vector<int>& inventorySlots);
+	// Selects the place of an inventory slot in the hotbar, an empty place for an empty slot
+	void			selectInventorySlot(int inventorySlot);
 
 	using FillingContainer::removeItem;
 	bool			removeItem(const ItemInstance* samePtr);

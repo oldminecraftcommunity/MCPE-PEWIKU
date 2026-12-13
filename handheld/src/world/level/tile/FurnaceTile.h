@@ -38,7 +38,8 @@ private:
 
     Random random;
     const bool lit;
-    static bool noDrop;
+    // Only the look of the block changes, the entity stays
+    static bool changingLit;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__FurnaceTile_H__*/

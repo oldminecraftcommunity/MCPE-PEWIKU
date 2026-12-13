@@ -12,7 +12,7 @@ public:
     }
 
     SetTimePacket(const LevelData& level, long time)
-	:	time(level.getStopTime() < 0 ? time : level.getStopTime()),
+	:	time(level.getStopTime() < 0 ? (int)time : level.getStopTime()),
 		dayCycleActive(level.getStopTime() < 0)
 	{}
 
@@ -26,9 +26,7 @@ public:
 	void read(RakNet::BitStream* bitStream)
 	{
 		bitStream->Read(time);
-		// Older servers don't send it
-		if (!bitStream->Read(dayCycleActive))
-			dayCycleActive = true;
+		bitStream->Read(dayCycleActive);
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
@@ -36,7 +34,7 @@ public:
 		callback->handle(source, (SetTimePacket*)this);
 	}
 	
-	long time;
+	int time;
 	bool dayCycleActive = true;
 };
 

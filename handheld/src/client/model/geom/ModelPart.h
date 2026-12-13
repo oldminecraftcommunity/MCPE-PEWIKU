@@ -2,9 +2,9 @@
 #define NET_MINECRAFT_CLIENT_MODEL_GEOM__ModelPart_H__
 
 #include "../../renderer/gles.h"
+#include "Cube.h"
 
 class Model;
-class Cube;
 
 class ModelPart
 {
@@ -38,6 +38,8 @@ public:
 
 	void onGraphicsReset() { compiled = false; }
 	void compile( float scale );
+	// Adds one side of the boxes to an icon, see Tesselator::tilt. The part must not be turned
+	void addIconSide(Tesselator& t, Cube::Side side, float scale) const;
 
 	void addChild(ModelPart* child);
 	ModelPart& addBox(const std::string& id, float x0, float y0, float z0, int w, int h, int d);

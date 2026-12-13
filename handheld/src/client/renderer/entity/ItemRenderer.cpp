@@ -1,9 +1,11 @@
 #include "ItemRenderer.h"
 #include "EntityRenderDispatcher.h"
+#include "../EntityTileRenderer.h"
 #include "../LightGamma.h"
 #include "../Tesselator.h"
 #include "../TileRenderer.h"
 #include "../Textures.h"
+#include "../tileentity/ChestRenderer.h"
 #include "../../gui/Font.h"
 #include "../../../world/entity/item/ItemEntity.h"
 #include "../../../world/item/ItemInstance.h"
@@ -14,6 +16,15 @@
 #include "../ItemInHandRenderer.h"
 #include "../../gui/Gui.h"
 #include "../../../world/item/Item.h"
+
+static bool isChest(const ItemInstance& item) {
+	return item.id < 256 && Tile::tiles[item.id]->getRenderShape() == Tile::SHAPE_ENTITYTILE_ANIMATED;
+}
+
+static std::string getIconTexture(const ItemInstance& item) {
+	if (item.id >= 256) return "gui/items.png";
+	return isChest(item) ? ChestRenderer::Texture : "terrain.png";
+}
 
 /*static*/
 TileRenderer* ItemRenderer::tileRenderer = new TileRenderer();
@@ -128,11 +139,11 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 void ItemRenderer::renderGuiItems(Textures* textures, const std::vector<GuiItem>& items) {
 	Tesselator& t = Tesselator::instance;
 	glEnable2(GL_BLEND);
-	for (const bool areTiles : { true, false }) {
+	for (const std::string texture : { "terrain.png", ChestRenderer::Texture, "gui/items.png" }) {
 		t.begin();
 		for (const GuiItem& gui : items)
-			if (gui.item && Item::items[gui.item->id] && (gui.item->id < 256) == areTiles) addGuiItem(gui);
-		textures->loadAndBindTexture(areTiles ? "terrain.png" : "gui/items.png");
+			if (gui.item && Item::items[gui.item->id] && getIconTexture(*gui.item) == texture) addGuiItem(gui);
+		textures->loadAndBindTexture(texture);
 		t.draw();
 	}
 }
@@ -147,10 +158,14 @@ void ItemRenderer::addGuiItem(const GuiItem& gui) {
 	const ItemInstance& item = *gui.item;
 	const float alpha = item.count > 0 ? 1 : 0.375f;
 
-	if (item.id < 256 && TileRenderer::canRenderGui(Tile::tiles[item.id]->getRenderShape())) {
+	if (item.id < 256 && TileRenderer::canRender(Tile::tiles[item.id]->getRenderShape())) {
 		t.tilt(gui.x + gui.size / 2, gui.y + gui.size / 2, gui.size * CubeSize);
-		Tile* tile = item.id == Tile::grass->id ? Tile::grass_carried : Tile::tiles[item.id];
-		tileRenderer->renderGuiTile(tile, item.getAuxValue(), gui.light, alpha);
+		if (isChest(item)) {
+			EntityTileRenderer::instance->addIcon(gui.light, alpha);
+		} else {
+			Tile* tile = item.id == Tile::grass->id ? Tile::grass_carried : Tile::tiles[item.id];
+			tileRenderer->renderGuiTile(tile, item.getAuxValue(), gui.light, alpha);
+		}
 		t.resetTilt();
 		return;
 	}

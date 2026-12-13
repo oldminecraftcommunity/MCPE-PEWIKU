@@ -56,7 +56,7 @@ public:
 		bitStream->Read(ry);
 		bitStream->Read(rx);
 		bitStream->Read(cause);
-		yRot = PacketUtil::Rot_degreesToChar(ry);
+		yRot = PacketUtil::Rot_charToDegrees(ry);
 		xRot = PacketUtil::Rot_charToDegrees(rx);
 
 	}

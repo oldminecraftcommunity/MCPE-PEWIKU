@@ -377,9 +377,7 @@ std::string CommandServer::parse(ConnectedClient& client, const std::string& s) 
 	// Chat
 	//
 	if (cmd == "chat.post") {
-#ifndef STANDALONE_SERVER
-		mc->gui.addMessage(rest);
-#endif
+		mc->showMessage(rest);
 		ChatPacket p(rest, false);
 		dispatchPacket(p);
 		return NullString;

@@ -11,11 +11,9 @@ class ChestScreen : public ContainerScreen {
 	typedef ContainerScreen super;
 public:
 	ChestScreen(Player* player, ChestTileEntity* chest);
-	~ChestScreen();
 
 	void init() override;
 	void setupPositions() override;
-	void removed() override;
 private:
 	struct FlyingItem {
 		ItemInstance item;

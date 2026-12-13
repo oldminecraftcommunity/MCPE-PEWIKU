@@ -14,7 +14,7 @@ public:
 
 	AddPlayerPacket(const Player* p)
 	:	owner(p->owner),
-		name(p->name.c_str()),
+		name(RakNet::RakString::NonVariadic(p->name.c_str())),
 		entityId(p->entityId),
 		x(p->x),
 		y(p->y - p->heightOffset),
@@ -69,7 +69,7 @@ public:
 		bitStream->Read(carriedItemAuxValue);
 		RakDataInput dis(*bitStream);
 		unpack = SynchedEntityData::unpack(&dis);
-		yRot = PacketUtil::Rot_degreesToChar(ry);
+		yRot = PacketUtil::Rot_charToDegrees(ry);
 		xRot = PacketUtil::Rot_charToDegrees(rx);
 	}
 

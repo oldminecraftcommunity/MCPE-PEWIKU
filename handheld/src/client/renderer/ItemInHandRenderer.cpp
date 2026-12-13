@@ -1,6 +1,7 @@
 #include "ItemInHandRenderer.h"
 
 #include "gles.h"
+#include "EntityTileRenderer.h"
 #include "LightGamma.h"
 #include "Tesselator.h"
 #include "entity/EntityRenderDispatcher.h"
@@ -71,6 +72,11 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, float light )
 {
 	//Stopwatch& w = handler.get("item:" + Tile::tiles[item->id]->getDescriptionId());
 	//w.start();
+
+	if (item->id < 256 && Tile::tiles[item->id]->getRenderShape() == Tile::SHAPE_ENTITYTILE_ANIMATED) {
+		EntityTileRenderer::instance->render(light);
+		return;
+	}
 
 	int itemId = item->id;
 	// Ugly hack, but what the heck, I don't have time at the moment

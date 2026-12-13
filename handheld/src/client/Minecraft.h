@@ -39,12 +39,14 @@ class LevelSettings;
 class IRakNetInstance;
 class NetEventCallback;
 class CommandServer;
+class ClientId;
 struct PingedCompatibleServer;
 //class ExternalFileLevelStorageSource;
 
 
 #include "../App.h"
 #include "PixelCalc.h"
+#include <memory>
 class AppPlatform;
 class AppPlatform_android;
 
@@ -84,6 +86,8 @@ public:
 	void cancelLocateMultiplayer();
 	bool joinMultiplayer(const PingedCompatibleServer& server);
 	void hostMultiplayer(int port=19132);
+	/// Shows the text in the chat, the dedicated server writes it to the console
+	void showMessage(const std::string& text);
 	Player* respawnPlayer(int playerId);
 	void respawnPlayer();
 	void resetPlayer(Player* player);
@@ -102,6 +106,7 @@ public:
 	void prepareLevel(const std::string& message);
 
 	void leaveGame(bool renameLevel = false);
+	const ClientId& getClientId();
 
 	int getProgressStatusId();
 	const char* getProgressMessage();
@@ -236,6 +241,9 @@ private:
 
 	PerfRenderer* _perfRenderer;
 	CommandServer* _commandServer;
+
+	// Taken when the game joins a server
+	std::unique_ptr<ClientId> clientId;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__Minecraft_H__*/

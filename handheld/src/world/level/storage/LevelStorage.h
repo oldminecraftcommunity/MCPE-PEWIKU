@@ -32,6 +32,11 @@ public:
 	virtual void saveGame(Level* level) {}
 	virtual void loadEntities(Level* level, LevelChunk* levelChunk) {}
 
+	// A guest of the world. The local player is a part of LevelData
+	virtual void savePlayer(Player& player) {}
+	// False for a new guest
+	virtual bool loadPlayer(Player& player) { return false; }
+
 	//void checkSession() throws LevelConflictException;
 	//PlayerIO getPlayerIO();
 };

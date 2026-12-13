@@ -12,6 +12,9 @@ class ModelPart;
 class Cube
 {
 public:
+	// The sides as the model has them. Models are drawn upside down, so UP is the one that ends up above
+	enum Side { RIGHT, LEFT, UP, DOWN, FRONT, BACK };
+
 	Cube(ModelPart* modelPart, int xTexOffs, int yTexOffs, float x0, float y0, float z0, int w, int h, int d, float g);
 
 	void compile(Tesselator& t, float scale);

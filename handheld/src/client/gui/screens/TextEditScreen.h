@@ -25,10 +25,13 @@ public:
 	void buttonClicked(Button* button);
 protected:
 	bool isShowingKeyboard;
-	SignTileEntity* sign;
 	int frame;
 	int line;
 private:
+	// NULL if the sign was broken while the screen is open
+	SignTileEntity* findSign() const;
+
+	const int x, y, z;
 	ImageButton btnClose;
 };
 

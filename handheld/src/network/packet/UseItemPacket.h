@@ -4,14 +4,20 @@
 //package net.minecraft.network.packet;
 
 #include "../Packet.h"
+#include "../../world/entity/Entity.h"
 
 #include "../../world/item/ItemInstance.h"
 
 class UseItemPacket: public Packet
 {
 public:
+	// The face of an item that is not used on a block; x, y, z are the direction then
+	static const int NO_FACE = 255;
+
     int x, y, z, face;
 	float clickX, clickY, clickZ;
+	// Where the player stands
+	float playerX, playerY, playerZ;
 	int entityId;
     short		  itemId;
 	unsigned char itemData;
@@ -19,27 +25,38 @@ public:
 
     UseItemPacket() {}
 
-    UseItemPacket(int x, int y, int z, int face, const ItemInstance* item, int entityId, float clickX, float clickY, float clickZ)
-    :	x(x),
+    UseItemPacket(int x, int y, int z, int face, const ItemInstance* item, const Entity& player, float clickX, float clickY, float clickZ)
+    :	Packet(RELIABLE_ORDERED),
+        x(x),
         y(y),
         z(z),
         face(face),
         itemId(item? item->id : 0),
 		itemData(item? item->getAuxValue() : 0),
-		entityId(entityId),
+		entityId(player.entityId),
 		clickX(clickX),
 		clickY(clickY),
-		clickZ(clickZ)
+		clickZ(clickZ),
+		playerX(player.x),
+		playerY(player.y),
+		playerZ(player.z)
 	{}
 
-    UseItemPacket(const ItemInstance* item, int entityId, const Vec3& aim)
-    :   face(255),
+    UseItemPacket(const ItemInstance* item, const Entity& player, const Vec3& aim)
+    :   Packet(RELIABLE_ORDERED),
+        face(NO_FACE),
         itemId(item? item->id : 0),
         itemData(item? item->getAuxValue() : 0),
-        entityId(entityId),
+        entityId(player.entityId),
         x((int)(aim.x * 32768.0f)),
         y((int)(aim.y * 32768.0f)),
-        z((int)(aim.z * 32768.0f))
+        z((int)(aim.z * 32768.0f)),
+        clickX(0),
+        clickY(0),
+        clickZ(0),
+        playerX(player.x),
+        playerY(player.y),
+        playerZ(player.z)
     {
     }
 
@@ -57,6 +74,9 @@ public:
 		bitStream->Write(clickX);
 		bitStream->Write(clickY);
 		bitStream->Write(clickZ);
+		bitStream->Write(playerX);
+		bitStream->Write(playerY);
+		bitStream->Write(playerZ);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -71,10 +91,10 @@ public:
 		bitStream->Read(clickX);
 		bitStream->Read(clickY);
 		bitStream->Read(clickZ);
-		item.id = itemId;
-		item.setAuxValue(itemData);
-		item.count = (itemId == 0 && itemData == 0)? 0 : 1;
-
+		bitStream->Read(playerX);
+		bitStream->Read(playerY);
+		bitStream->Read(playerZ);
+		item = PacketUtil::makeItemInstance(itemId, 1, itemData);
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

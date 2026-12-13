@@ -100,6 +100,8 @@ public:
     virtual bool isEmpty();
     const TEMap& getTileEntityMap() const;
 private:
+	TileEntity* createTileEntity(int x, int y, int z, int tile);
+
 	void lightGap(int x, int z, int source);
 	void lightGaps(int x, int z);
 

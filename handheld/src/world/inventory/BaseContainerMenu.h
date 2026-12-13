@@ -25,6 +25,10 @@ public:
     BaseContainerMenu(int containerType);
     virtual ~BaseContainerMenu() {}
 
+	// The player starts and stops to look inside. Not called when the world goes away
+	virtual void onOpened() {}
+	virtual void onClosed() {}
+
     virtual ItemList getItems() = 0;
 
 	virtual void setSlot(int slot, ItemInstance* item) = 0;

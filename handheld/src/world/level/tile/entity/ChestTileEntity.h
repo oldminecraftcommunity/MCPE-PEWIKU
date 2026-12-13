@@ -11,8 +11,8 @@
 class CompoundTag;
 class Player;
 
-/* import com.mojang.nbt.* */
-
+// Two chests side by side make a large one. Each half keeps and saves its own items. The main half holds the
+// first slots, counts who looks inside and draws the model of both.
 class ChestTileEntity:	public TileEntity,
 						public FillingContainer
 {
@@ -20,47 +20,63 @@ class ChestTileEntity:	public TileEntity,
 public:
 	ChestTileEntity();
 
-    int getContainerSize() const;
+	int getContainerSize() const;
 	int getMaxStackSize() const;
 	std::string getName() const;
 
-    ItemInstance* getItem(int slot);
-	//void setItem(int slot, ItemInstance* item);
-    //ItemInstance removeItem(int slot, int count);
-    //ItemInstance removeItemNoUpdate(int slot);
-
 	bool shouldSave();
-    void load(CompoundTag* base);
-    bool save(CompoundTag* base);
+	void load(CompoundTag* tag);
+	bool save(CompoundTag* tag);
 
-    bool stillValid(Player* player);
+	// The guests need only the pair, the items come when they open the chest
+	Packet* getUpdatePacket();
+	void onUpdatePacket(const CompoundTag& tag);
 
-    void clearCache();
-    void checkNeighbors();
+	void tick();
+	void triggerEvent(int b0, int b1);
+	void onNeighborChanged(int xSource, int ySource, int zSource);
+	void setRemoved();
 
-    /*@Override*/
-    void tick();
+	bool stillValid(Player* player);
 
-    void triggerEvent(int b0, int b1);
+	bool canOpen() const;
+	// Lifts the lid, the items show up a moment later. Only on the host
+	void openBy(const Player* player);
+	void startOpen();
+	void stopOpen();
+	// From 0 to 1
+	float getOpenness(float a) const;
 
-    void startOpen();
-    void stopOpen();
+	const ChestTileEntity* getPair() const { return pair; }
+	bool isMain() const { return isMainHalf; }
+	void unpair();
 
-    /*@Override*/
-    void setRemoved();
-
-	bool hasCheckedNeighbors;
-	ChestTileEntity* n;
-	ChestTileEntity* e;
-	ChestTileEntity* w;
-	ChestTileEntity* s;
-
-	float openness, oOpenness;
-	int openCount;
+protected:
+	const ItemList& getSlotList(int& slot) const;
 
 private:
-	static const int ItemsSize = 9*3;
-	int tickInterval;
+	static const int HalfSize = 9 * 3;
+
+	bool isBlocked() const;
+	bool canPairWith(TileEntity* other) const;
+	void pairWith(ChestTileEntity* second);
+	void savePair(CompoundTag* tag) const;
+	void loadPair(const CompoundTag& tag);
+
+	void tickOpening();
+	void tickLid();
+	void playLidSound(const std::string& name);
+
+	ChestTileEntity* pair;
+	bool isMainHalf;
+	// The saved place of the second half, until it is found
+	bool isPairSaved;
+	int xPair, zPair;
+
+	int openCount;
+	float openness, oOpenness;
+	int openerId, openDelay;
+	int syncDelay;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE_ENTITY__ChestTileEntity_H__*/

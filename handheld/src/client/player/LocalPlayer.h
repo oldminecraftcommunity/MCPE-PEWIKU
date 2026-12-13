@@ -3,6 +3,7 @@
 
 //package net.minecraft.client.player;
 
+#include "InventoryMirror.h"
 #include "input/IMoveInput.h"
 #include "../User.h"
 #include "../../platform/input/Keyboard.h"
@@ -50,7 +51,8 @@ public:
 
     void actuallyHurt(int dmg);
     void hurtTo(int newHealth);
-	void die(Entity* source);
+
+	bool isLocalPlayer() const { return true; }
 
     void respawn();
 
@@ -74,9 +76,11 @@ public:
 private:
 	void calculateFlight(float xa, float ya, float za);
 	bool isSolidTile(int x, int y, int z);
+	void updateSelectedItem();
 	void updateArmorTypeHash();
 public:
 	IMoveInput* input;
+	InventoryMirror inventoryMirror;
 	bool autoJumpEnabled;
 protected:
 	Minecraft* minecraft;
@@ -98,6 +102,7 @@ private:
 
 	int sentInventoryItemId;
 	int sentInventoryItemData;
+	int sentInventorySlot;
 
 	int armorTypeHash;
 };

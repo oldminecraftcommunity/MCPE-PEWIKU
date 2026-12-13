@@ -11,11 +11,14 @@ public:
     ContainerOpenPacket() {
     }
 
-    ContainerOpenPacket(int containerId, int type, const std::string& title, int size)
-    :   containerId(containerId),
+    ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
+    :   Packet(RELIABLE_ORDERED),
+        containerId(containerId),
         type(type),
-        title(title.c_str()),
-        size(size)
+        size(size),
+        x(x),
+        y(y),
+        z(z)
     {
     }
 
@@ -24,24 +27,28 @@ public:
         bitStream->Write(containerId);
         bitStream->Write(type);
         bitStream->Write(size);
-        bitStream->Write(title);
+        bitStream->Write(x);
+        bitStream->Write(y);
+        bitStream->Write(z);
     }
 
 	void read(RakNet::BitStream* bitStream) {
         bitStream->Read(containerId);
         bitStream->Read(type);
         bitStream->Read(size);
-        bitStream->Read(title);
+        bitStream->Read(x);
+        bitStream->Read(y);
+        bitStream->Read(z);
     }
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
 		callback->handle(source, (ContainerOpenPacket*)this);
 	}
 
-    RakNet::RakString title;
     unsigned char containerId;
     unsigned char type;
     unsigned char size;
+    int x, y, z;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerOpenPacket_H__*/

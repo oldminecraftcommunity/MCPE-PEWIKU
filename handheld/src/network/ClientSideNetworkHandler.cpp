@@ -2,11 +2,13 @@
 #include "ClientSideNetworkHandler.h"
 #include "packet/PacketInclude.h"
 #include "RakNetInstance.h"
+#include "ChatText.h"
 #include "../world/level/chunk/ChunkSource.h"
 #include "../world/level/Level.h"
 #include "../world/level/storage/LevelStorageSource.h"
 #include "../world/entity/player/Player.h"
 #include "../world/entity/player/Inventory.h"
+#include "../client/ClientId.h"
 #include "../client/Minecraft.h"
 #include "../client/gamemode/GameMode.h"
 #ifndef STANDALONE_SERVER
@@ -40,7 +42,8 @@ ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNet
 	raknetInstance(raknetInstance),
 	level(NULL),
 	requestNextChunkPosition(0),
-    requestNextChunkIndex(0)
+    requestNextChunkIndex(0),
+	isHealthReceived(false)
 {
 	rakPeer = raknetInstance->getPeer();
 }
@@ -86,7 +89,8 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid)
 	serverGuid = hostGuid;
 
 	clearChunksLoaded();
-	LoginPacket packet(minecraft->user->name.c_str(), SharedConstants::NetworkProtocolVersion);
+	LoginPacket packet(minecraft->user->name, SharedConstants::NetworkProtocolVersion,
+		minecraft->getClientId().getId());
 	raknetInstance->send(packet);
 }
 
@@ -142,7 +146,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 	// Desktop survival block removed
 
 
-	const std::string& levelId = LevelStorageSource::TempLevelId;
+	const std::string levelId = LevelStorageSource::getTempLevelId(minecraft->getClientId().getCopyNumber());
 	LevelStorageSource* storageSource = minecraft->getLevelSource();
 	storageSource->deleteLevel(levelId);
 	//level = new Level(storageSource->selectLevel(levelId, true), "temp", packet->levelSeed, SharedConstants::StorageVersion);
@@ -168,9 +172,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet)
 {
 	LOGI("MessagePacket\n");
-#ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage(packet->message.C_String());
-#endif
+	minecraft->showMessage(ChatText::format(packet->source.C_String(), packet->message.C_String()));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimePacket* packet)
@@ -180,7 +182,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimeP
 
 	LOGI("SetTimePacket\n");
 	level->setTime(packet->time);
-	level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : (int)packet->time);
+	level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : packet->time);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntityPacket* packet)
@@ -287,9 +289,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
     player->inventory->moveToSelectedSlot(slot, true);
 	//player->resetPos();
 
-#ifndef STANDALONE_SERVER
-	minecraft->gui.addMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
-#endif
+	minecraft->showMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemovePlayerPacket* packet) {
@@ -787,7 +787,12 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetHealt
 	if (!level || !minecraft->player)
 		return;
 
-	minecraft->player->hurtTo(packet->health);
+	// The first one is the saved health, not a hit
+	if (isHealthReceived)
+		minecraft->player->hurtTo(packet->health);
+	else
+		minecraft->player->health = packet->health;
+	isHealthReceived = true;
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetSpawnPositionPacket* packet) {
@@ -819,19 +824,24 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 	if (!level || !minecraft || !minecraft->player)
 		return;
 
+	Player* player = minecraft->player;
 	if (packet->type == ContainerType::FURNACE) {
 		FurnaceTileEntity* te = new FurnaceTileEntity();
 		te->clientSideOnly = true;
-		minecraft->player->openFurnace(te);
-		if (minecraft->player->containerMenu)
-			minecraft->player->containerMenu->containerId = packet->containerId;
+		player->openFurnace(te);
+		if (!player->containerMenu) delete te;
 	}
 	if (packet->type == ContainerType::CONTAINER) {
-		ChestTileEntity* te = new ChestTileEntity();
-		te->clientSideOnly = true;
-		minecraft->player->openContainer(te);
-		if (minecraft->player->containerMenu)
-			minecraft->player->containerMenu->containerId = packet->containerId;
+		TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z);
+		if (TileEntity::isType(te, TileEntityType::Chest))
+			player->openContainer(static_cast<ChestTileEntity*>(te));
+	}
+
+	if (player->containerMenu) {
+		player->containerMenu->containerId = packet->containerId;
+	} else {
+		ContainerClosePacket closed(packet->containerId);
+		raknetInstance->send(closed);
 	}
 }
 
@@ -846,28 +856,24 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 	if (!minecraft || !minecraft->player)
 		return;
 
-    if (packet->containerId == 0) {
-        for (unsigned int i = 0; i < packet->items.size(); ++i) {
-            minecraft->player->inventory->setItem(Inventory::MAX_SELECTION_SIZE + i, &packet->items[i]);
-        }
-    } else if (minecraft->player->containerMenu && minecraft->player->containerMenu->containerId == packet->containerId) {
-        for (unsigned int i = 0; i < packet->items.size(); ++i) {
-            minecraft->player->containerMenu->setSlot(i, &packet->items[i]);
-        }
-    }
+	LocalPlayer* player = minecraft->player;
+	BaseContainerMenu* menu = player->getMenu(packet->containerId);
+	if (!menu) return;
+
+	for (unsigned int i = 0; i < packet->items.size(); ++i)
+		menu->setSlot(i, &packet->items[i]);
+
+	// The host sends what it keeps for this guest, from here on the guest changes it
+	if (menu == &player->inventoryMenu) player->inventory->setHotbar(packet->hotbar);
+	if (menu != player->containerMenu) player->inventoryMirror.start(*menu);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet)
 {
-	//LOGI("ContainerSetSlot\n");
+	if (!minecraft->player) return;
 
-	if (!minecraft->player
-	  || !minecraft->player->containerMenu
-	  || minecraft->player->containerMenu->containerId != packet->containerId)
-	  return;
-
-	//minecraft->player->containerMenu->setSlot(packet->slot, packet->item.isNull()? NULL : &packet->item);
-	minecraft->player->containerMenu->setSlot(packet->slot, &packet->item);
+	if (BaseContainerMenu* menu = minecraft->player->getMenu(packet->containerId))
+		menu->setSlot(packet->slot, &packet->item);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetDataPacket* packet)
@@ -886,21 +892,13 @@ void ClientSideNetworkHandler::handle( const RakNet::RakNetGUID& source, ChatPac
 #endif
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SignUpdatePacket* packet)
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet)
 {
 	if (!level)
 		return;
 
-	TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z);
-	if (TileEntity::isType(te, TileEntityType::Sign)) {
-		SignTileEntity* ste = (SignTileEntity*) te;
-		if (ste->isEditable()) {
-			for (int i = 0; i < SignTileEntity::NUM_LINES; i++) {
-				ste->messages[i] = packet->lines[i];
-			}
-			//ste->setChanged();
-		}
-	}
+	if (TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z))
+		te->onUpdatePacket(packet->data);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet) {

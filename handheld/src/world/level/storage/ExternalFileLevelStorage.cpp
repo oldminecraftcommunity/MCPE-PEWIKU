@@ -75,6 +75,7 @@ public:
 ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath)
 :	levelId(levelId),
 	levelPath(fullPath),
+	guests(fullPath),
 	loadedLevelData(NULL),
 	regionFile(NULL),
 	entitiesFile(NULL),
@@ -107,6 +108,10 @@ ExternalFileLevelStorage::~ExternalFileLevelStorage()
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {
 	levelData.setLastPlayed(getEpochTimeS());
 	ExternalFileLevelStorage::saveLevelData(levelPath, levelData, players);
+
+	if (!players) return;
+	for (Player* player : *players)
+		if (!player->isLocalPlayer()) savePlayer(*player);
 }
 
 void ExternalFileLevelStorage::saveLevelData( const std::string& levelPath, LevelData& levelData, std::vector<Player*>* players )

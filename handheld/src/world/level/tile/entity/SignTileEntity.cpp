@@ -1,5 +1,5 @@
 #include "SignTileEntity.h"
-#include "../../../../network/packet/SignUpdatePacket.h"
+#include "../../../../network/packet/EntityDataPacket.h"
 #include "../../Level.h"
 #include "../../../../util/StringUtils.h"
 SignTileEntity::SignTileEntity()
@@ -24,11 +24,14 @@ bool SignTileEntity::save( CompoundTag* tag ) {
 void SignTileEntity::load( CompoundTag* tag ) {
 	editable = false;
 	super::load(tag);
+	loadMessages(*tag);
+}
 
-	messages[0] = tag->getString("Text1");
-	messages[1] = tag->getString("Text2");
-	messages[2] = tag->getString("Text3");
-	messages[3] = tag->getString("Text4");
+void SignTileEntity::loadMessages( const CompoundTag& tag ) {
+	messages[0] = tag.getString("Text1");
+	messages[1] = tag.getString("Text2");
+	messages[2] = tag.getString("Text3");
+	messages[3] = tag.getString("Text4");
 
 	for (int i = 0; i < NUM_LINES; i++)
 		limitLine(messages[i]);
@@ -52,7 +55,15 @@ void SignTileEntity::setEditable( bool isEditable ) {
 }
 
 Packet* SignTileEntity::getUpdatePacket() {
-	return new SignUpdatePacket(x, y, z, messages);
+	EntityDataPacket* packet = new EntityDataPacket(x, y, z);
+	save(&packet->data);
+	return packet;
+}
+
+void SignTileEntity::onUpdatePacket( const CompoundTag& tag ) {
+	// A broken packet has no text
+	if (editable && tag.contains("Text1"))
+		loadMessages(tag);
 }
 
 void SignTileEntity::setLevelAndPos( Level* level, int x, int y, int z ) {

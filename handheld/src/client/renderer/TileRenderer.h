@@ -14,6 +14,9 @@ class Material;
 class TileRenderer
 {
 public:
+	// The light of the darker sides of an icon
+	static const float GuiSouthShade, GuiWestShade;
+
     TileRenderer(LevelSource* level = 0);
 
     void tesselateInWorld(Tile* tile, int x, int y, int z, int fixedTexture);
@@ -60,7 +63,6 @@ public:
 	void renderGuiTile(Tile* tile, int data, float light, float alpha);
 
     static bool canRender(int renderShape);
-	static bool canRenderGui(int renderShape);
 private:
 	struct AoCorner {
 		float x, y, z;

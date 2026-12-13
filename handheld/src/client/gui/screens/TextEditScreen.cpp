@@ -1,4 +1,5 @@
 #include "TextEditScreen.h"
+#include "../../../world/level/Level.h"
 #include "../../../world/level/tile/entity/SignTileEntity.h"
 #include "../../../AppPlatform.h"
 #include "../../Minecraft.h"
@@ -10,7 +11,7 @@
 #include "../../../network/Packet.h"
 #include "../../../network/RakNetInstance.h"
 TextEditScreen::TextEditScreen( SignTileEntity* signEntity )
- : sign(signEntity), isShowingKeyboard(false), frame(0), line(0), btnClose(1, "") {
+ : isShowingKeyboard(false), frame(0), line(0), x(signEntity->x), y(signEntity->y), z(signEntity->z), btnClose(1, "") {
 
 }
 TextEditScreen::~TextEditScreen() {
@@ -38,16 +39,25 @@ void TextEditScreen::setupPositions() {
 }
 
 
+SignTileEntity* TextEditScreen::findSign() const {
+	TileEntity* te = minecraft->level ? minecraft->level->getTileEntity(x, y, z) : NULL;
+	return TileEntity::isType(te, TileEntityType::Sign) ? static_cast<SignTileEntity*>(te) : NULL;
+}
+
 bool TextEditScreen::handleBackEvent( bool isDown ) {
-    sign->setChanged();
-	Packet* signUpdatePacket = sign->getUpdatePacket();
-	minecraft->raknetInstance->send(signUpdatePacket);
+	if (SignTileEntity* sign = findSign()) {
+		sign->setChanged();
+		minecraft->raknetInstance->send(sign->getUpdatePacket());
+	}
 	minecraft->platform()->hideKeyboard();
 	minecraft->setScreen(NULL);
 	return true;
 }
 
 void TextEditScreen::render( int xm, int ym, float a ) {
+	SignTileEntity* sign = findSign();
+	if (!sign) return;
+
 	glDepthMask(GL_FALSE);
 	renderBackground();
 	glPushMatrix();
@@ -112,11 +122,16 @@ void TextEditScreen::lostFocus() {
 
 void TextEditScreen::tick() {
 	frame++;
+	if (!findSign()) handleBackEvent(true);
 }
 
 void TextEditScreen::keyPressed( int eventKey ) {
-	LOGW("Key pressed! [%d]", eventKey);
-	if(eventKey == Keyboard::KEY_BACKSPACE) {
+	SignTileEntity* sign = findSign();
+	if (!sign) return;
+
+	if(eventKey == Keyboard::KEY_ESCAPE) {
+		handleBackEvent(true);
+	} else if(eventKey == Keyboard::KEY_BACKSPACE) {
 		if(sign->messages[line].length() > 0) {
 			Util::utf8RemoveLast(sign->messages[line]);
 		} else {
@@ -133,6 +148,9 @@ void TextEditScreen::keyPressed( int eventKey ) {
 }
 
 void TextEditScreen::keyboardNewChar( char inputChar ) {
+	SignTileEntity* sign = findSign();
+	if (!sign) return;
+
 	std::string fullstring = sign->messages[line] + inputChar;
 	if(Util::utf8Length(fullstring) < 16) {
 		sign->messages[line] = fullstring;

@@ -11,6 +11,7 @@
 class LevelChunk;
 
 
+// The numbers of MCPE 0.8.1; not all of the packets are used
 enum MinecraftPacketIds
 {
 	PACKET_KEEPALIVE = 0,
@@ -38,6 +39,7 @@ enum MinecraftPacketIds
 	PACKET_MOVEENTITY_POS,
 	PACKET_MOVEENTITY_ROT,
 	PACKET_MOVEENTITY_POSROT,
+	PACKET_ROTATEHEAD,
 	PACKET_MOVEPLAYER,
 
 	PACKET_PLACEBLOCK,
@@ -65,6 +67,7 @@ enum MinecraftPacketIds
 
 	PACKET_SETENTITYDATA,
 	PACKET_SETENTITYMOTION,
+	PACKET_SETENTITYLINK,
 	PACKET_SETHEALTH,
 	PACKET_SETSPAWNPOSITION,
 
@@ -82,9 +85,10 @@ enum MinecraftPacketIds
 	PACKET_CONTAINERACK,
 
 	PACKET_CHAT,
-	PACKET_SIGNUPDATE,
 
 	PACKET_ADVENTURESETTINGS,
+	PACKET_ENTITYDATA,
+	PACKET_PLAYERINPUT,
 /*
 	PACKET_PRELOGIN,
 	PACKET_CHAT,
@@ -139,7 +143,8 @@ const int NUM_PACKETS = PACKET_END_ID;
 class Packet
 {
 public:
-	Packet();
+	// Ordered packets keep their order among themselves and with the changes of blocks
+	explicit Packet(PacketReliability reliability = RELIABLE);
 	virtual ~Packet() {}
 
 	virtual void write(RakNet::BitStream* bitStream) = 0;
@@ -168,6 +173,8 @@ namespace PacketUtil {
 
 	void writeItemInstance(const ItemInstance& item, RakNet::BitStream* stream);
 	ItemInstance readItemInstance(RakNet::BitStream* stream);
+	// An item that this version does not have becomes an empty one
+	ItemInstance makeItemInstance(int id, int count, int aux);
 }
 
 #endif

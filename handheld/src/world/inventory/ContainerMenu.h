@@ -17,6 +17,9 @@ public:
 
     virtual ~ContainerMenu() {}
 
+	virtual void onOpened();
+	virtual void onClosed();
+
     virtual void setSlot(int slot, ItemInstance* item);
 	virtual std::vector<ItemInstance> getItems();
 

@@ -9,15 +9,21 @@ public:
 	int entityId;
 	unsigned short itemId;
 	unsigned short itemAuxValue;
+	// The inventory slot of the item, NO_SLOT for an empty hand
+	unsigned char slot;
+
+	static const int NO_SLOT = 255;
 
 	PlayerEquipmentPacket()
 	{
 	}
 
-	PlayerEquipmentPacket(int entityId, int itemId, int data)
-	:	entityId(entityId),
+	PlayerEquipmentPacket(int entityId, int itemId, int data, int slot)
+	:	Packet(RELIABLE_ORDERED),
+		entityId(entityId),
 		itemId(itemId),
-		itemAuxValue(data)
+		itemAuxValue(data),
+		slot(slot < 0 ? NO_SLOT : slot)
 	{
 	}
 
@@ -28,6 +34,7 @@ public:
 		bitStream->Write(entityId);
 		bitStream->Write(itemId);
 		bitStream->Write(itemAuxValue);
+		bitStream->Write(slot);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -35,6 +42,7 @@ public:
 		bitStream->Read(entityId);
 		bitStream->Read(itemId);
 		bitStream->Read(itemAuxValue);
+		bitStream->Read(slot);
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

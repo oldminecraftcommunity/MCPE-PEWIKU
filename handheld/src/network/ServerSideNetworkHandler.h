@@ -52,12 +52,12 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, EntityEventPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, PlayerActionPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, RespawnPacket* packet);
-	virtual void handle(const RakNet::RakNetGUID& source, SendInventoryPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, DropItemPacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetContentPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet);
-	virtual void handle(const RakNet::RakNetGUID& source, ChatPacket* packet);
-	virtual void handle(const RakNet::RakNetGUID& source, SignUpdatePacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, MessagePacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet);
 
 	bool allowsIncomingConnections() { return _allowIncoming; }
 	void allowIncomingConnections(bool doAllow);
@@ -66,11 +66,16 @@ public:
 private:
 
 	void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
-	void displayGameMessage(const std::string& message);
+	/// @param source The player who says it, empty for a message of the game
+	void displayGameMessage(const std::string& source, const std::string& message);
 	// Updates the answer to the pings of the server lists
 	void announce();
 
 	Player* getPlayer(const RakNet::RakNetGUID& source);
+	Player* createPlayer(const RakNet::RakNetGUID& source, const LoginPacket& packet);
+	// A game that joins again: the host may not know yet that its old connection is lost
+	void disconnectClient(int clientId);
+	void sendInventory(Player& player);
 private:
 
 	Minecraft*					minecraft;

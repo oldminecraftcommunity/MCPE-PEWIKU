@@ -10,6 +10,16 @@ ContainerMenu::ContainerMenu( Container* container, int tileEntityId /* = -1 */ 
 {
 }
 
+void ContainerMenu::onOpened()
+{
+	container->startOpen();
+}
+
+void ContainerMenu::onClosed()
+{
+	container->stopOpen();
+}
+
 void ContainerMenu::setSlot( int slot, ItemInstance* item )
 {
 	container->setItem(slot, item);

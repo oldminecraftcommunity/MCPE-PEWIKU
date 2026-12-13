@@ -12,7 +12,8 @@ public:
     }
 
     ContainerSetDataPacket(int containerId, int id, int value)
-    :   containerId(containerId),
+    :   Packet(RELIABLE_ORDERED),
+        containerId(containerId),
         id(id),
         value(value)
     {

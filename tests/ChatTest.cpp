@@ -55,6 +55,7 @@ TEST_CASE("chat text is one plain line") {
 }
 
 TEST_CASE("a chat line starts with the name of the player") {
+    CHECK(ChatText::format("", "Bob left the game") == "Bob left the game");
     CHECK(ChatText::format("Steve", "hi") == "<Steve> hi");
     CHECK(ChatText::format("Али\nса§4", "hi") == "<Алиса4> hi");
     CHECK(ChatText::format(repeat("я", 40), "hi") == '<' + repeat("я", 16) + "> hi");
@@ -78,8 +79,9 @@ TEST_CASE("a chat packet of any length is read safely") {
 }
 
 TEST_CASE("a message packet does not treat its text as a format") {
-    const MessagePacket received = sendThroughStream(MessagePacket("<Steve> 100% %s %n %d"));
-    CHECK(std::string(received.message.C_String()) == "<Steve> 100% %s %n %d");
+    const MessagePacket received = sendThroughStream(MessagePacket("%s%n", "100% %s %n %d"));
+    CHECK(std::string(received.source.C_String()) == "%s%n");
+    CHECK(std::string(received.message.C_String()) == "100% %s %n %d");
 }
 
 TEST_CASE("the chat keeps the latest messages") {

@@ -7,6 +7,7 @@ TileEntity::MapTypeId TileEntity::classIdMap;
 #include "ChestTileEntity.h"
 #include "NetherReactorTileEntity.h"
 #include "../../Level.h"
+#include "../../../entity/player/Player.h"
 #include "../../../../nbt/CompoundTag.h"
 #include "SignTileEntity.h"
 
@@ -55,11 +56,9 @@ void TileEntity::teardownTileEntities()
 }
 
 TileEntity::TileEntity( int tileEntityType )
-:	data(-1),
-	type(tileEntityType),
+:	type(tileEntityType),
 	remove(false),
 	level(NULL),
-	tile(NULL),
 	clientSideOnly(false),
 	rendererId(TR_DEFAULT_RENDERER),
 	runningId(++_runningId)
@@ -109,24 +108,20 @@ TileEntity* TileEntity::loadStatic( CompoundTag* tag )
 	return entity;
 }
 
-int TileEntity::getData()
+int TileEntity::getData() const
 {
-	if (data == -1) data = level->getData(x, y, z);
-	return data;
+	return level->getData(x, y, z);
 }
 
 void TileEntity::setData( int data )
 {
-	this->data = data;
 	level->setData(x, y, z, data);
 }
 
 void TileEntity::setChanged()
 {
-	if (level != NULL) {
-		data = level->getData(x, y, z);
+	if (level != NULL)
 		level->tileEntityChanged(x, y, z, this);
-	}
 }
 
 float TileEntity::distanceToSqr( float xPlayer, float yPlayer, float zPlayer )
@@ -137,9 +132,8 @@ float TileEntity::distanceToSqr( float xPlayer, float yPlayer, float zPlayer )
 	return xd * xd + yd * yd + zd * zd;
 }
 
-Tile* TileEntity::getTile() {
-	if (tile == NULL) tile = Tile::tiles[level->getTile(x, y, z)];
-	return tile;
+Tile* TileEntity::getTile() const {
+	return Tile::tiles[level->getTile(x, y, z)];
 }
 
 bool TileEntity::isRemoved() const
@@ -157,14 +151,14 @@ void TileEntity::clearRemoved()
 	remove = false;
 }
 
-void TileEntity::triggerEvent( int b0, int b1 )
+void TileEntity::closeMenus()
 {
+	for (Player* player : level->players)
+		player->tileEntityDestroyed(runningId);
 }
 
-void TileEntity::clearCache()
+void TileEntity::triggerEvent( int b0, int b1 )
 {
-	tile = NULL;
-	data = -1;
 }
 
 void TileEntity::setId( int type, const std::string& id )
@@ -184,10 +178,6 @@ void TileEntity::setLevelAndPos( Level* level, int x, int y, int z ) {
 	this->x = x;
 	this->y = y;
 	this->z = z;
-
-	if (level) {
-		this->tile = Tile::tiles[level->getTile(x, y, z)];
-	}
 }
 
 bool TileEntity::isFinished() {

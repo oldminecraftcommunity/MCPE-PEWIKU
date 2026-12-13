@@ -27,7 +27,6 @@ public:
 	void			swapSlots(int from, int to);
 
 	virtual bool	add(ItemInstance* item);
-	ItemList*		getSlotList(int& slot);
 
 	void			dropSlot(int slot, bool onlyClearContainer, bool randomly=false);
 	void			dropAll(bool onlyClearContainer);
@@ -65,6 +64,14 @@ public:
 	int getNumEmptySlots();
 	int getNumLinkedSlots();
 protected:
+	// The list that keeps the slot. Changes the slot to the index in this list
+	virtual const ItemList& getSlotList(int& slot) const { return items; }
+	ItemInstance* const& itemAt(int slot) const {
+		const ItemList& list = getSlotList(slot);
+		return list[slot];
+	}
+	ItemInstance*& itemAt(int slot) { return const_cast<ItemInstance*&>(static_cast<const FillingContainer*>(this)->itemAt(slot)); }
+
 	int getSlot(int tileId) const;
 	int getNonEmptySlot(int tileId) const;
 	int getSlotWithRemainingSpace(const ItemInstance& item);

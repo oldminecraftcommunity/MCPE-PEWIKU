@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__LoginPacket_H__
 
 #include "../Packet.h"
+#include <string>
 
 class LoginPacket : public Packet
 {
@@ -9,17 +10,23 @@ public:
 	RakNet::RakString clientName;
 	int clientNetworkVersion;
 	int clientNetworkLowestSupportedVersion;
+	// ClientId of the guest
+	int clientId;
+	// Not used: the Realms session
+	RakNet::RakString realmsData;
 
 	LoginPacket()
 	:	clientNetworkVersion(-1),
-		clientNetworkLowestSupportedVersion(-1)
+		clientNetworkLowestSupportedVersion(-1),
+		clientId(0)
 	{
 	}
 
-	LoginPacket(const RakNet::RakString& clientName, int clientVersion)
-	:	clientName(clientName),
+	LoginPacket(const std::string& clientName, int clientVersion, int clientId)
+	:	clientName(RakNet::RakString::NonVariadic(clientName.c_str())),
 		clientNetworkVersion(clientVersion),
-		clientNetworkLowestSupportedVersion(clientVersion)
+		clientNetworkLowestSupportedVersion(clientVersion),
+		clientId(clientId)
 	{
 	}
 
@@ -29,6 +36,8 @@ public:
 		bitStream->Write(clientName);
 		bitStream->Write(clientNetworkVersion);
 		bitStream->Write(clientNetworkLowestSupportedVersion);
+		bitStream->Write(clientId);
+		bitStream->Write(realmsData);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -39,6 +48,11 @@ public:
 		if (bitStream->GetNumberOfUnreadBits() > 0) {
 			bitStream->Read(clientNetworkVersion);
 			bitStream->Read(clientNetworkLowestSupportedVersion);
+		}
+		// Versions before 0.8 end here
+		if (bitStream->GetNumberOfUnreadBits() > 0) {
+			bitStream->Read(clientId);
+			bitStream->Read(realmsData);
 		}
 	}
 

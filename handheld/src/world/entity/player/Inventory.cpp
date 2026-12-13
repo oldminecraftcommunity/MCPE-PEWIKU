@@ -128,6 +128,34 @@ void Inventory::moveToHotbar( int hotbarSlot, int inventorySlot ) {
 	linkedSlots[hotbarSlot].inventorySlot = inventorySlot;
 }
 
+std::vector<int> Inventory::getHotbar() const {
+	std::vector<int> inventorySlots;
+	for (int i = 0; i < numLinkedSlots; ++i) {
+		int slot = linkedSlots[i].inventorySlot;
+		if (slot < numLinkedSlots) slot = NO_SLOT;
+		inventorySlots.push_back(slot);
+	}
+	return inventorySlots;
+}
+
+void Inventory::setHotbar( const std::vector<int>& inventorySlots ) {
+	for (int i = 0; i < numLinkedSlots; ++i) {
+		const int slot = i < (int)inventorySlots.size() ? inventorySlots[i] : NO_SLOT;
+		linkedSlots[i].inventorySlot = slot >= numLinkedSlots && slot < numTotalSlots ? slot : NO_SLOT;
+	}
+}
+
+void Inventory::selectInventorySlot( int inventorySlot ) {
+	const bool isEmpty = inventorySlot < numLinkedSlots || !getItem(inventorySlot);
+	for (int i = 0; i < numLinkedSlots; ++i) {
+		if (isEmpty ? !getLinked(i) : linkedSlots[i].inventorySlot == inventorySlot) {
+			selected = i;
+			return;
+		}
+	}
+	if (!isEmpty) moveToSelectedSlot(inventorySlot, false);
+}
+
 void Inventory::doDrop( ItemInstance* item, bool randomly )
 {
 	player->drop(item, randomly);

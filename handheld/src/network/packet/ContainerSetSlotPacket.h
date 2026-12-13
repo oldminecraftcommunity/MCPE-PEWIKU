@@ -22,7 +22,8 @@ public:
 
 	//@todo: pointer parameter?
     ContainerSetSlotPacket(int containerId, int slot, const ItemInstance& item)
-    :   containerId(containerId),
+    :   Packet(RELIABLE_ORDERED),
+        containerId(containerId),
         slot(slot),
         item(item),
 		setType(SETTYPE_SET)
@@ -30,7 +31,8 @@ public:
     {
     }
 	ContainerSetSlotPacket(char setType, int containerId, int slot, const ItemInstance& item)
-	:   setType(setType),
+	:   Packet(RELIABLE_ORDERED),
+		setType(setType),
 		containerId(containerId),
 		slot(slot),
 		item(item)

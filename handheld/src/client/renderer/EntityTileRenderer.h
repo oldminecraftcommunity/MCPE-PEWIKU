@@ -6,15 +6,18 @@
 #include "../../world/level/tile/entity/ChestTileEntity.h"
 #include "tileentity/TileEntityRenderDispatcher.h"
 
-class Tile;
-
+// Draws a chest that stands in no world: in a hand, on the ground or in the interface
 class EntityTileRenderer
 {
 public:
     static EntityTileRenderer* instance;
 
-    void render(Tile* tile, int data, float brightness);
+    // The middle of the model is at 0, 0, 0. The light goes from 0 to 1
+    void render(float light);
+    // Adds the chest to the open batch of icons with the texture ChestRenderer::Texture
+    void addIcon(float light, float alpha);
 
+private:
     ChestTileEntity chest;
 };
 

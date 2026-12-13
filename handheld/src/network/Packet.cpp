@@ -1,12 +1,13 @@
 
 #include "Packet.h"
+#include "../world/item/Item.h"
 #include "../world/level/chunk/LevelChunk.h"
 
 #include "packet/PacketInclude.h"
 
-Packet::Packet()
+Packet::Packet(PacketReliability reliability)
 :	priority(HIGH_PRIORITY),
-	reliability(RELIABLE)
+	reliability(reliability)
 {}
 
 Packet* MinecraftPackets::createPacket(int id)
@@ -158,9 +159,18 @@ Packet* MinecraftPackets::createPacket(int id)
 	case PACKET_CHAT:
 		packet = new ChatPacket();
 		break;
-    case PACKET_SIGNUPDATE:
-        packet = new SignUpdatePacket();
-        break;
+	case PACKET_ENTITYDATA:
+		packet = new EntityDataPacket();
+		break;
+	case PACKET_ROTATEHEAD:
+		packet = new RotateHeadPacket();
+		break;
+	case PACKET_SETENTITYLINK:
+		packet = new SetEntityLinkPacket();
+		break;
+	case PACKET_PLAYERINPUT:
+		packet = new PlayerInputPacket();
+		break;
 	case PACKET_ADDPAINTING:
 		packet = new AddPaintingPacket();
 		break;
@@ -202,11 +212,16 @@ namespace PacketUtil
 	}
 
 	ItemInstance readItemInstance(RakNet::BitStream* stream) {
-		short id, aux;
-		unsigned char count;
+		short id = 0, aux = 0;
+		unsigned char count = 0;
 		stream->Read(id);
 		stream->Read(count);
 		stream->Read(aux);
-		return ItemInstance(id, count, aux);
+		return makeItemInstance(id, count, aux);
+	}
+
+	ItemInstance makeItemInstance(int id, int count, int aux) {
+		const bool known = id > 0 && id < Item::MAX_ITEMS && Item::items[id];
+		return known ? ItemInstance(id, count, aux) : ItemInstance();
 	}
 }
