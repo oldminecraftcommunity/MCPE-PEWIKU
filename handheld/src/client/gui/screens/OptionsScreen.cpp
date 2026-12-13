@@ -5,6 +5,7 @@
 #include "../../../locale/I18n.h"
 #include "../../../platform/input/Keyboard.h"
 #include "../components/CategoryButton.h"
+#include "../components/FrameSprites.h"
 #include "../components/OptionsGroup.h"
 #include "../components/OptionsPane.h"
 
@@ -42,7 +43,7 @@ void OptionsScreen::createCategoryButtons() {
 		image.setSrc(icon);
 		const int id = ID_FIRST_CATEGORY + (int)categories.size();
 		categories.emplace_back(new CategoryButton(id, &selectedButton));
-		categories.back()->init(minecraft, IntRectangle(8, 32, 8, 8), IntRectangle(0, 32, 8, 8));
+		categories.back()->init(minecraft, FrameSprites::Raised, FrameSprites::Sunken);
 		categories.back()->setImageDef(image, true);
 		buttons.push_back(categories.back().get());
 	}

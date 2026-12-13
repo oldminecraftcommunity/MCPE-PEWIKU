@@ -1,12 +1,13 @@
 #include "InventoryPage.h"
+#include "../../components/FrameSprites.h"
 #include "../../components/NinePatch.h"
 
-static const int SideBorder = 1, TopBorder = 2; // of the frame
+static const int Border = 1; // of the frame
 static const int GridMargin = 4;
 
 InventoryPage::InventoryPage(Minecraft* minecraft)
 :	minecraft(minecraft),
-	frame(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(IntRectangle(0, 20, 8, 8), 2, 2))
+	frame(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(FrameSprites::Well, 2, 2))
 {
 }
 
@@ -14,12 +15,12 @@ InventoryPage::~InventoryPage() = default;
 
 int InventoryPage::fitGrid(int available)
 {
-	return Touch::InventoryPane::fitWidth(available - 2 * SideBorder, GridMargin) + 2 * SideBorder;
+	return Touch::InventoryPane::fitWidth(available - 2 * Border, GridMargin) + 2 * Border;
 }
 
 IntRectangle InventoryPage::getInside(const IntRectangle& well)
 {
-	return IntRectangle(well.x + SideBorder, well.y + TopBorder, well.w - 2 * SideBorder, well.h - 2 * TopBorder);
+	return IntRectangle(well.x + Border, well.y + Border, well.w - 2 * Border, well.h - 2 * Border);
 }
 
 void InventoryPage::renderWell(const IntRectangle& well)

@@ -1,5 +1,6 @@
 #include "NameTag.h"
 #include "ControlState.h"
+#include "FrameSprites.h"
 #include "NinePatch.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
@@ -19,7 +20,7 @@ NameTag::~NameTag() = default;
 void NameTag::init(Minecraft* minecraft)
 {
 	this->minecraft = minecraft;
-	plate.reset(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2));
+	plate.reset(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(FrameSprites::Raised, 2, 2));
 }
 
 void NameTag::render(const std::string& name, int screenWidth)

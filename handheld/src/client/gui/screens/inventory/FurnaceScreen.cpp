@@ -1,5 +1,6 @@
 #include "FurnaceScreen.h"
 #include "../../components/ControlState.h"
+#include "../../components/FrameSprites.h"
 #include "../../components/NinePatch.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
@@ -47,7 +48,7 @@ void FurnaceScreen::init()
 	super::init();
 
 	NinePatchFactory atlas(minecraft->textures, "gui/spritesheet.png");
-	slotBackground.reset(atlas.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3, (float)SlotSize, (float)SlotSize));
+	slotBackground.reset(atlas.createSymmetrical(FrameSprites::Sunken, 3, 3, (float)SlotSize, (float)SlotSize));
 	chosenSlotFrame.reset(atlas.createSymmetrical(IntRectangle(10, 42, 16, 16), 5, 5, SlotSize + 4.0f, SlotSize + 4.0f));
 	inventorySlots = findUsableItems();
 }

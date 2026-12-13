@@ -2,6 +2,7 @@
 #include "CraftableItem.h"
 #include "../../Gui.h"
 #include "../../components/ControlState.h"
+#include "../../components/FrameSprites.h"
 #include "../../components/NinePatch.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
@@ -16,7 +17,7 @@ RecipePane::RecipePane(Minecraft* minecraft, const IntRectangle& rect, const Ite
 	onChoose(std::move(onChoose))
 {
 	NinePatchFactory atlas(minecraft->textures, "gui/spritesheet.png");
-	background.reset(atlas.createSymmetrical(IntRectangle(8, 32, 8, 8), 2, 2, (float)rect.w, (float)RowHeight));
+	background.reset(atlas.createSymmetrical(FrameSprites::Raised, 2, 2, (float)rect.w, (float)RowHeight));
 	chosenFrame.reset(atlas.createSymmetrical(IntRectangle(10, 42, 16, 16), 5, 5, (float)rect.w, (float)RowHeight));
 }
 

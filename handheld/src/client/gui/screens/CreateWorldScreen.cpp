@@ -3,6 +3,7 @@
 #include "ProgressScreen.h"
 #include "WorldDeleteScreen.h"
 #include "../Font.h"
+#include "../components/FrameSprites.h"
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
 #include "../../../platform/input/Keyboard.h"
@@ -60,7 +61,7 @@ void CreateWorldScreen::init() {
 
 	panel.setBackground(minecraft, "gui/spritesheet.png", IntRectangle(34, 43, 14, 14), 3, 3);
 	for (CategoryButton* button : { &survival, &creative, &oldType, &infiniteType, &flatType })
-		button->init(minecraft, IntRectangle(8, 32, 8, 8), IntRectangle(0, 32, 8, 7));
+		button->init(minecraft, FrameSprites::Raised, FrameSprites::Sunken);
 
 	ImageDef toggle;
 	toggle.name = "gui/touchgui.png";

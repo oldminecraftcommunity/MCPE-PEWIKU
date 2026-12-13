@@ -1,5 +1,6 @@
 #include "ArmorPage.h"
 #include "../../components/ControlState.h"
+#include "../../components/FrameSprites.h"
 #include "../../components/NinePatch.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
@@ -17,7 +18,7 @@ ArmorPage::ArmorPage(Minecraft* minecraft)
 	slots(findArmor()),
 	bodyButtons{ {0}, {1}, {2}, {3} },
 	slotFrame(NinePatchFactory(minecraft->textures, "gui/spritesheet.png")
-		.createSymmetrical(IntRectangle(0, 32, 8, 8), 3, 3, (float)BodySlotSize, (float)BodySlotSize))
+		.createSymmetrical(FrameSprites::Sunken, 3, 3, (float)BodySlotSize, (float)BodySlotSize))
 {
 	for (BlankButton& button : bodyButtons) buttons.push_back(&button);
 }

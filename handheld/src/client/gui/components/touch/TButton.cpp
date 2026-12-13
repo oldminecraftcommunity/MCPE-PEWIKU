@@ -1,4 +1,5 @@
 #include "TButton.h"
+#include "../FrameSprites.h"
 #include "../ImageButton.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/Textures.h"
@@ -52,7 +53,7 @@ void TButton::renderBg(Minecraft* minecraft, int xm, int ym) {
 		return;
 	}
 	if (!skin.initialized())
-		skin.init(minecraft, IntRectangle(8, 32, 8, 8), IntRectangle(0, 32, 8, 8));
+		skin.init(minecraft, FrameSprites::Raised, FrameSprites::Sunken);
 	const bool down = toggled || hovered(minecraft, xm, ym);
 	skin.draw(getControlState(active, down, selected), x, y, width, height);
 }
