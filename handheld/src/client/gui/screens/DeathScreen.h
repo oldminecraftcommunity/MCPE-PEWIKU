@@ -10,6 +10,7 @@ public:
 	void setupPositions() override;
 	void tick() override;
 	void render(int xm, int ym, float a) override;
+	bool showsMessages() override { return true; }
 
 private:
 	TextButton respawn, quit;

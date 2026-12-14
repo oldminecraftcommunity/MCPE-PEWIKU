@@ -9,6 +9,7 @@ public:
 
 	void setupPositions() override;
 	void render(int xm, int ym, float a) override;
+	bool showsMessages() override { return true; }
 
 protected:
 	void keyPressed(int key) override;

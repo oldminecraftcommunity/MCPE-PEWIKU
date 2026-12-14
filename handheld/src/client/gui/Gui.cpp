@@ -1,6 +1,7 @@
 #include "Gui.h"
 #include "Font.h"
 #include "IntRectangle.h"
+#include "Screen.h"
 #include "style/Sheet.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
@@ -63,8 +64,8 @@ void Gui::render(float a) {
 		hotbar.render(a, 0.8f);
 
 	glEnable(GL_BLEND);
-	// Under a screen the messages would mix with its text; after death they tell the cause
-	if (!minecraft->screen || !minecraft->player->isAlive())
+	// The messages would mix with the text of most screens
+	if (!minecraft->screen || minecraft->screen->showsMessages())
 		renderChatMessages(screenWidth);
 	if (!minecraft->screen)
 		hotbar.renderItemName();
