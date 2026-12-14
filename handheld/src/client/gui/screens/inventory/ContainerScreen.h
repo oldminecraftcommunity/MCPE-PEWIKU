@@ -1,12 +1,12 @@
 #pragma once
 #include "../../Screen.h"
-#include "../../components/buttons/ImageButton.h"
+#include "../../components/HeaderBar.h"
+#include "../../components/buttons/IconButton.h"
 #include "InventoryPane.h"
 #include "NameTag.h"
 #include <memory>
 
 class BaseContainerMenu;
-class NinePatchLayer;
 
 // Moves items between the player and a container. A click moves one item, a held press moves more the longer
 // it lasts, and the right mouse button moves the whole stack.
@@ -17,14 +17,12 @@ public:
 	~ContainerScreen();
 
 	void init() override;
-	void setupPositions() override;
 	void tick() override;
 	void render(int xm, int ym, float a) override;
 	bool renderGameBehind() override { return false; }
 	bool closeOnPlayerHurt() override { return true; }
 protected:
 	void keyPressed(int key) override;
-	void buttonClicked(Button* button) override;
 	void mouseClicked(int x, int y, int buttonNum) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 
@@ -34,15 +32,15 @@ protected:
 	virtual void renderContent() {}
 	virtual const ItemInstance* getHoveredItem();
 
-	static const int HeaderHeight = 26;
+	void addHeader(HeaderBar& header) { headers.push_back(&header); }
 
+	IconButton closeButton;
 	BaseContainerMenu* menu;
 private:
 	bool addItem(const InventoryPane* pane, int index) override;
 	void renderPane(InventoryPane& pane, int xm, int ym, float a);
 
-	ImageButton closeButton;
-	std::unique_ptr<NinePatchLayer> background, paneFrame;
+	std::vector<HeaderBar*> headers;
 	NameTag nameTag;
 	float heldShare; // of the stack under the held pointer, from 0 to 1
 };

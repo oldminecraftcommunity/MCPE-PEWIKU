@@ -1,53 +1,30 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI__GuiElement_H__
-#define NET_MINECRAFT_CLIENT_GUI__GuiElement_H__
+#pragma once
+
 #include "../GuiComponent.h"
-#include <memory>
-#include <string>
+#include "../IntRectangle.h"
 
-class Tesselator;
+class GuiControl;
 class Minecraft;
-struct IntRectangle;
-class NinePatchLayer;
 
+// A part of a screen: a control, a row of a list or something to look at
 class GuiElement : public GuiComponent {
 public:
-	GuiElement(bool active=false, bool visible=true, int x = 0, int y = 0, int width=24, int height=24);
-    virtual ~GuiElement();
+	explicit GuiElement(int width = 0, int height = 0);
 
-	void clearBackground();
-	void setActiveAndVisibility(bool b);
-	void setActiveAndVisibility(bool act, bool vis);
-	// A nine-patch from the rectangle of a texture, cut at the given distances from its edges
-	void setBackground(Minecraft* minecraft, const std::string& texture, const IntRectangle& src, int xCut, int yCut);
-	void setBackground(unsigned int color);
-	void setVisible(bool visible);
-
-    virtual void tick(Minecraft* minecraft) {}
-	// Draws the background
-    virtual void render(Minecraft* minecraft, int xm, int ym);
-	virtual void topRender(Minecraft* minecraft, int xm, int ym) {}
+	virtual void tick(Minecraft* minecraft) {}
+	virtual void render(Minecraft* minecraft, int xm, int ym) {}
+	// Places the parts of the element; its own place and width are known. A row of a list sets its height here.
 	virtual void setupPositions() {}
-	virtual void mouseClicked(Minecraft* minecraft, int x, int y, int buttonNum) {}
-	virtual void mouseReleased(Minecraft* minecraft, int x, int y, int buttonNum) {}
-	virtual void focusuedMouseClicked(Minecraft* minecraft, int x, int y, int buttonNum) {}
-	virtual void focusuedMouseReleased(Minecraft* minecraft, int x, int y, int buttonNum) {}
-	virtual void keyPressed(Minecraft* minecraft, int key) {}
-	virtual void keyboardNewChar(Minecraft* minecraft, std::string text, bool b) {}
-	virtual bool backPressed(Minecraft* minecraft, bool b) { return false; }
-	virtual bool pointInside(int x, int y);
-	virtual bool suppressOtherGUI() { return false; }
-	virtual void setTextboxText(const std::string& text) {}
 
-	bool active;
-	bool visible;
-	bool held = false; // a press that started here has not ended yet
-	int x;
-	int y;
-	int width;
-	int height;
-	unsigned int color;
-private:
-	std::unique_ptr<NinePatchLayer> backgroundNinePatch;
+	// What a press at this point belongs to
+	virtual GuiControl* controlAt(int x, int y) { return nullptr; }
+	virtual bool owns(const GuiControl& control) const { return false; }
+
+	bool pointInside(int x, int y) const { return getArea().contains(x, y); }
+	IntRectangle getArea() const { return IntRectangle(x, y, width, height); }
+	void setArea(const IntRectangle& area);
+
+	bool visible = true;
+	int x = 0, y = 0;
+	int width, height;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI__GuiElement_H__*/

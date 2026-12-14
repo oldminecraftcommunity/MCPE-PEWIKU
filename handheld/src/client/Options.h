@@ -37,7 +37,7 @@ public:
 		static const Option DIFFICULTY;
 		static const Option GRAPHICS;
 		static const Option AMBIENT_OCCLUSION;
-		static const Option GUI_SCALE;
+		static const Option GUI_SIZE;
 
 		static const Option THIRD_PERSON;
 		static const Option HIDE_GUI;
@@ -102,7 +102,7 @@ private:
 	static constexpr int FOV_MAX_VALUE = 110;
 	static const char* RENDER_DISTANCE_NAMES[];
 	static const char* DIFFICULTY_NAMES[];
-	static const char* GUI_SCALE[];
+	static const char* GUI_SIZE_NAMES[];
 
 public:
 	static bool debugGl;
@@ -163,7 +163,7 @@ public:
 	bool fixedCamera;
 	float flySpeed;
 	float cameraSpeed;
-	int guiScale;
+	int guiSize; // -1 is smaller than what suits the window, 1 is larger
 	std::string username;
 	std::string language;
 
@@ -176,6 +176,8 @@ public:
 	bool fancySkies;
 	bool animateTextures;
 
+	bool playScreenTabs; // worlds and servers apart; the button on the screen itself changes it
+
 	int major;
 	int minor;
 	int patch;
@@ -185,7 +187,7 @@ public:
 
 	static std::vector<int> DIFFICULTY_LEVELS;
 	static std::vector<int> RENDER_DISTANCE_LEVELS;
-	static std::vector<int> GUI_SCALE_LEVELS;
+	static std::vector<int> GUI_SIZE_LEVELS;
 
 	void init(Minecraft* minecraft, const std::string& workingDirectory);
 	Options()

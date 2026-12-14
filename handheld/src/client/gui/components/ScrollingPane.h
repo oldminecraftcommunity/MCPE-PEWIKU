@@ -2,7 +2,7 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__ScrollingPane_H__
 
 #include "../GuiComponent.h"
-#include "buttons/ImageButton.h"
+#include "../IntRectangle.h"
 #include "../../player/input/touchscreen/TouchAreaModel.h"
 #include "../../../world/phys/Vec3.h"
 #include "../../Timer.h"
@@ -45,7 +45,7 @@ public:
 		bool selected;
 	} GridItem;
 
-	ScrollingPane(int flags, const IntRectangle& boundingBox, const IntRectangle& itemRect, int columns, int numItems, float screenScale = 1.0f, const IntRectangle& itemBoundingRect = IntRectangle(0,0,0,0));
+	ScrollingPane(int flags, const IntRectangle& boundingBox, const IntRectangle& itemRect, int columns, int numItems, const IntRectangle& itemBoundingRect = IntRectangle(0,0,0,0));
 	~ScrollingPane();
 	//void init(Minecraft*, int width, int height);
 	void tick();
@@ -61,6 +61,7 @@ public:
 	// The item that the pointer was over in the last frame, or -1
 	int getHoveredIndex() const { return hoveredIndex; }
 	const ScrollBar& getVerticalScrollBar() const { return vScroll; }
+	bool isDragged() const { return dragging; }
 
 	// This function is called with all visible GridItems. The base
 	// implementation just dispatches each item to renderItem in y,x order
@@ -91,8 +92,6 @@ protected:
 	int px, py;
 	float fpx, fpy;
 
-	float screenScale;
-	float invScreenScale;
 	//bool hasItemBounding;
 
 	IntRectangle bbox;

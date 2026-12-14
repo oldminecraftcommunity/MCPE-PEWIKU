@@ -17,7 +17,6 @@ public:
 	void tick() override;
 	void render(int xm, int ym, float a) override;
 	void scrollBy(float distance) override;
-	void buttonClicked(Button* button) override;
 	HoveredItem getHoveredItem() override;
 private:
 	struct Category {

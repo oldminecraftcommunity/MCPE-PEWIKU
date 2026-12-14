@@ -9,14 +9,25 @@
 
 static const int ActionSize = 20;
 static const int HeaderHeight = 26;
-static const int WheelStep = 15;
+static const int Margin = 4;
 
 ChatScreen::ChatScreen()
-:	back(1),
-	hide(2),
-	action(3),
-	inputArea(4)
+:	back("gui.back"),
+	hide("chatScreen.hide"),
+	action(Icons::SendMessage, ActionSize, ActionSize)
 {
+	back.onClick = [this] { cancel(); };
+	hide.onClick = [this] {
+		chat().setHidden(!chat().isHidden());
+		hide.chosen = chat().isHidden();
+	};
+	action.onClick = [this] {
+		if (hasSystemKeyboard) setKeyboardOpen(!input.focused);
+		else sendMessage();
+	};
+	inputArea.onClick = [this] { setKeyboardOpen(true); };
+	buttons = { &back, &hide, &action };
+	list = &messages;
 }
 
 Chat& ChatScreen::chat() {
@@ -26,9 +37,8 @@ Chat& ChatScreen::chat() {
 void ChatScreen::init() {
 	chat().setOpen(true);
 	hasSystemKeyboard = minecraft->platform()->supportsTouchscreen();
-	input.setTextboxText(chat().draft);
+	input.setText(chat().draft);
 
-	buttons = { &back, &hide, &action };
 	if (hasSystemKeyboard) buttons.push_back(&inputArea);
 	setKeyboardOpen(!hasSystemKeyboard);
 }
@@ -40,11 +50,11 @@ void ChatScreen::removed() {
 }
 
 void ChatScreen::setupPositions() {
-	back.setMsg(minecraft, "gui.back", width);
-	hide.setMsg(minecraft, "chatScreen.hide", width);
-	const int margin = back.x;
-	hide.x = back.x + back.width + margin;
-	hide.toggled = chat().isHidden();
+	back.translate(*font);
+	hide.translate(*font);
+	back.x = back.y = hide.y = Margin;
+	hide.x = back.x + back.width + Margin;
+	hide.chosen = chat().isHidden();
 
 	layoutInput();
 	showMessages();
@@ -56,12 +66,8 @@ void ChatScreen::layoutInput() {
 
 	action.x = width - ActionSize;
 	action.y = bottom - ActionSize;
-	action.width = action.height = ActionSize;
 
-	inputArea.x = input.x;
-	inputArea.y = input.y;
-	inputArea.width = input.width;
-	inputArea.height = input.height;
+	inputArea.setArea(input.getArea());
 }
 
 void ChatScreen::showMessages() {
@@ -79,9 +85,7 @@ void ChatScreen::setKeyboardOpen(bool open) {
 	if (open) input.setFocus(minecraft);
 	else input.loseFocus(minecraft);
 
-	const IntRectangle openKeyboard(36, 0, 13, 11), closeKeyboard(36, 9, 12, 8), send(48, 4, 12, 12);
-	const IntRectangle& icon = !hasSystemKeyboard ? send : open ? closeKeyboard : openKeyboard;
-	action.init(minecraft, "gui/spritesheet.png", icon, (float)icon.w, (float)icon.h);
+	if (hasSystemKeyboard) action.icon = open ? Icons::CloseKeyboard : Icons::OpenKeyboard;
 	setupPositions();
 }
 
@@ -94,7 +98,7 @@ void ChatScreen::updateEvents() {
 
 void ChatScreen::sendMessage() {
 	const std::string text = ChatText::clean(input.text);
-	input.setTextboxText("");
+	input.setText("");
 	if (!text.empty()) {
 		chat().sent.add(text);
 		minecraft->player->chat(text);
@@ -104,7 +108,7 @@ void ChatScreen::sendMessage() {
 }
 
 void ChatScreen::cancel() {
-	input.setTextboxText("");
+	input.setText("");
 	minecraft->setScreen(NULL);
 }
 
@@ -123,43 +127,24 @@ void ChatScreen::keyPressed(int key) {
 	} else {
 		if (key == minecraft->options.keyMenuPrevious.key) chat().sent.older(input.text);
 		else if (key == minecraft->options.keyMenuNext.key) chat().sent.newer(input.text);
-		else input.keyPressed(minecraft, key);
+		else input.keyPressed(key);
 		inputChanged();
 	}
 }
 
 void ChatScreen::keyboardNewChar(char c) {
 	if (!input.focused) return;
-	input.keyboardNewChar(minecraft, std::string(1, c), false);
+	input.keyboardNewChar(c);
 	inputChanged();
-}
-
-void ChatScreen::buttonClicked(Button* button) {
-	if (button == &back) {
-		cancel();
-	} else if (button == &hide) {
-		chat().setHidden(!chat().isHidden());
-		hide.toggled = chat().isHidden();
-	} else if (button == &inputArea) {
-		setKeyboardOpen(true);
-	} else if (button == &action) {
-		if (hasSystemKeyboard) setKeyboardOpen(!input.focused);
-		else sendMessage();
-	}
-}
-
-void ChatScreen::mouseScrolled(int, int, int scrollDelta) {
-	messages.scrollBy(scrollDelta * WheelStep);
 }
 
 void ChatScreen::tick() {
 	if (shownRevision != chat().getRevision()) showMessages();
-	messages.tick(minecraft);
+	super::tick();
 }
 
 void ChatScreen::render(int xm, int ym, float a) {
 	renderBackground();
-	messages.render(minecraft, xm, ym);
 	input.render(minecraft, xm, ym);
 	super::render(xm, ym, a);
 }

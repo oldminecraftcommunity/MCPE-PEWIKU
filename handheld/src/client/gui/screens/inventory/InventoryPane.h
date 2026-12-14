@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__InventoryPane_H__
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__InventoryPane_H__
 
+#include "GridLayout.h"
 #include "../../components/ScrollingPane.h"
 
 class Minecraft;
@@ -13,11 +14,6 @@ class InventoryPane: public ScrollingPane
 {
 	typedef ScrollingPane super;
 public:
-	static const int CellSize = 26;
-
-	// The width of an area that the cells fill without a gap at the sides, next to the margins
-	static int fitWidth(int available, int margin = 0);
-
 	InventoryPane(IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& area, int numItems, int margin = 0);
 
 	void tick();

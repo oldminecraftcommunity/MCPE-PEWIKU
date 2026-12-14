@@ -1,16 +1,15 @@
 #pragma once
-#include "ImageButton.h"
-#include "../../style/ButtonSkin.h"
+
+#include "Button.h"
+#include "../../style/Icons.h"
 
 class IconButton : public Button {
 public:
-	explicit IconButton(int id);
-	void init(Minecraft*, const std::string& texture, const IntRectangle& icon, float iconWidth, float iconHeight);
+	explicit IconButton(const Icon& icon, int width = 0, int height = 0);
+
+	Icon icon;
+
 protected:
-	void renderBg(Minecraft*, int, int) override;
-	void renderFace(Minecraft*, int, int) override;
-private:
-	ButtonSkin skin;
-	ImageDef image;
-	float scale = 1.f;
+	void renderBackground(Minecraft* minecraft, ControlState state) override;
+	void renderFace(Minecraft* minecraft, ControlState state) override;
 };

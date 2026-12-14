@@ -1,9 +1,10 @@
 #include "FurnaceScreen.h"
 #include "../../style/ControlState.h"
-#include "../../style/FrameSprites.h"
-#include "../../style/NinePatch.h"
+#include "../../style/Frames.h"
+#include "../../style/SmallText.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
+#include "../../../renderer/Textures.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../network/RakNetInstance.h"
@@ -16,8 +17,9 @@
 #include "../../../../world/level/Level.h"
 #include "../../../../world/level/tile/entity/FurnaceTileEntity.h"
 
-static const int SlotSize = 32;
-static const int ArrowSpace = 40; // between the slots on the left and the result
+static const int Ingredient = FurnaceTileEntity::SLOT_INGREDIENT;
+static const int Fuel = FurnaceTileEntity::SLOT_FUEL;
+static const int Result = FurnaceTileEntity::SLOT_RESULT;
 static const int TextColor = 0xfff0f0f0;
 
 FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
@@ -25,13 +27,15 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 	player(player),
 	furnace(furnace),
 	ownFurnace(furnace->clientSideOnly ? furnace : nullptr),
-	header(-1, I18n::get("furnaceScreen.header")),
-	slotButtons{ {0}, {1}, {2} },
-	ingredient(slotButtons[FurnaceTileEntity::SLOT_INGREDIENT]),
-	fuel(slotButtons[FurnaceTileEntity::SLOT_FUEL]),
-	result(slotButtons[FurnaceTileEntity::SLOT_RESULT]),
-	chosenSlot(FurnaceTileEntity::SLOT_INGREDIENT)
+	header("furnaceScreen.header"),
+	chosenSlot(Ingredient)
 {
+	for (int slot = 0; slot < SlotCount; ++slot) {
+		slotButtons[slot].onClick = [this, slot] { clickSlot(slot); };
+		buttons.push_back(&slotButtons[slot]);
+	}
+	header.right = { &closeButton };
+	addHeader(header);
 }
 
 FurnaceScreen::~FurnaceScreen()
@@ -40,41 +44,24 @@ FurnaceScreen::~FurnaceScreen()
 
 void FurnaceScreen::init()
 {
-	buttons.push_back(&header);
-	for (BlankButton& button : slotButtons) {
-		button.width = button.height = SlotSize;
-		buttons.push_back(&button);
-	}
 	super::init();
-
-	NinePatchFactory atlas(minecraft->textures, "gui/spritesheet.png");
-	slotBackground.reset(atlas.createSymmetrical(FrameSprites::Sunken, 3, 3, (float)SlotSize, (float)SlotSize));
-	chosenSlotFrame.reset(atlas.createSymmetrical(IntRectangle(10, 42, 16, 16), 5, 5, SlotSize + 4.0f, SlotSize + 4.0f));
 	inventorySlots = findUsableItems();
 }
 
 void FurnaceScreen::setupPositions()
 {
-	super::setupPositions();
-	header.x = header.y = 0;
 	header.width = width;
+	header.layout(*font);
+	layout = FurnaceScreenLayout::calculate(width, height, HeaderBar::Height);
+	slotButtons[Ingredient].setArea(layout.ingredient);
+	slotButtons[Fuel].setArea(layout.fuel);
+	slotButtons[Result].setArea(layout.result);
 	createPane();
-
-	const int left = pane->rect.x + pane->rect.w;
-	const int space = (width - left - 2 * SlotSize - ArrowSpace) / 2;
-	ingredient.x = fuel.x = left + space;
-	result.x = width - space - SlotSize;
-	ingredient.y = height * 35 / 100;
-	fuel.y = ingredient.y + SlotSize + 20;
-	result.y = (ingredient.y + fuel.y) / 2;
 }
 
 void FurnaceScreen::createPane()
 {
-	static const int Margin = 10;
-	const int top = HeaderHeight + 6;
-	const IntRectangle rect(Margin, top, InventoryPane::fitWidth(width / 2 - 2 * Margin), height - top - 8);
-	pane.reset(new InventoryPane(this, minecraft, rect, (int)inventorySlots.size()));
+	pane.reset(new InventoryPane(this, minecraft, layout.cells, (int)inventorySlots.size()));
 }
 
 std::vector<int> FurnaceScreen::findUsableItems() const
@@ -116,7 +103,7 @@ bool FurnaceScreen::isAllowed(int index)
 {
 	const ItemInstance* item = player->inventory->getItem(inventorySlots[index]);
 	if (!item) return false;
-	return chosenSlot == fuel.id ? FurnaceTileEntity::isFuel(*item) : FurnaceRecipes::getInstance()->isFurnaceItem(item->id);
+	return chosenSlot == Fuel ? FurnaceTileEntity::isFuel(*item) : FurnaceRecipes::getInstance()->isFurnaceItem(item->id);
 }
 
 bool FurnaceScreen::moveItem(const InventoryPane* pane, int index, int count)
@@ -159,76 +146,81 @@ void FurnaceScreen::sendSlot(int slot)
 	minecraft->raknetInstance->send(packet);
 }
 
-void FurnaceScreen::buttonClicked(Button* button)
+void FurnaceScreen::clickSlot(int slot)
 {
 	// The first click chooses a slot, the next one empties it. The result cannot be chosen.
-	if (button == &result || ((button == &ingredient || button == &fuel) && button->id == chosenSlot))
-		takeOut(button->id);
-	else if (button == &ingredient || button == &fuel)
-		chosenSlot = button->id;
-	else
-		super::buttonClicked(button);
+	if (slot == Result || slot == chosenSlot) takeOut(slot);
+	else chosenSlot = slot;
 }
 
 void FurnaceScreen::mouseClicked(int x, int y, int buttonNum)
 {
 	super::mouseClicked(x, y, buttonNum);
 	if (buttonNum != MouseAction::ACTION_RIGHT) return;
-	for (BlankButton& button : slotButtons)
-		if (button.isInside(x, y)) takeOut(button.id);
+	for (int slot = 0; slot < SlotCount; ++slot)
+		if (slotButtons[slot].pointInside(x, y)) takeOut(slot);
 }
 
 ItemInstance FurnaceScreen::getResult() const
 {
-	if (!furnace->isSlotEmpty(result.id)) return *furnace->getItem(result.id);
-	if (furnace->isSlotEmpty(ingredient.id)) return ItemInstance();
-	return FurnaceRecipes::getInstance()->getResult(furnace->getItem(ingredient.id)->id);
+	if (!furnace->isSlotEmpty(Result)) return *furnace->getItem(Result);
+	if (furnace->isSlotEmpty(Ingredient)) return ItemInstance();
+	return FurnaceRecipes::getInstance()->getResult(furnace->getItem(Ingredient)->id);
 }
 
 const ItemInstance* FurnaceScreen::getHoveredItem()
 {
-	for (const BlankButton& button : slotButtons)
-		if (button.selected) return furnace->getItem(button.id);
+	for (int slot = 0; slot < SlotCount; ++slot)
+		if (slotButtons[slot].selected) return furnace->getItem(slot);
 	return super::getHoveredItem();
 }
 
 void FurnaceScreen::renderContent()
 {
-	for (const BlankButton& button : slotButtons) renderSlot(button);
+	for (int slot = 0; slot < SlotCount; ++slot) renderSlot(slot);
 	renderProgress();
-
-	Font* font = minecraft->font;
-	font->drawShadow(I18n::get("furnaceScreen.input"), ingredient.x + 2.0f, ingredient.y - 12.0f, TextColor);
-	font->drawShadow(I18n::get("furnaceScreen.fuel"), fuel.x + 4.0f, fuel.y + SlotSize + 3.0f, TextColor);
-	font->drawShadow(I18n::get("furnaceScreen.result"), (float)result.x, result.y - 10.0f, TextColor);
+	renderLabel("furnaceScreen.input", layout.ingredient, layout.inputLabelY);
+	renderLabel("furnaceScreen.fuel", layout.fuel, layout.fuelLabelY);
+	renderLabel("furnaceScreen.result", layout.result, layout.resultLabelY);
 
 	const ItemInstance item = getResult();
 	if (item.isNull()) return;
-	if (furnace->isSlotEmpty(result.id))
-		ItemRenderer::renderGuiItem(minecraft->textures, &item, result.x + 8.0f, result.y + 8.0f, 16, 0.5f);
-	const float textWidth = (float)Mth::Min(90, width - result.x + 20);
-	font->drawWordWrap(I18n::getDescriptionString(item), result.x - 24.0f, result.y + SlotSize + 6.0f, textWidth, TextColor);
+	if (furnace->isSlotEmpty(Result))
+		ItemRenderer::renderGuiItem(minecraft->textures, &item, layout.result.x + 8.0f, layout.result.y + 8.0f, 16, 0.5f);
+
+	const IntRectangle& area = layout.description;
+	int y = area.y;
+	for (const std::string& line : font->wrapWords(I18n::getDescriptionString(item), (float)area.w, area.h / font->lineHeight)) {
+		drawCenteredString(font, line, area.x + area.w / 2, y, TextColor);
+		y += font->lineHeight;
+	}
 }
 
-void FurnaceScreen::renderSlot(const BlankButton& button)
+void FurnaceScreen::renderLabel(const char* textId, const IntRectangle& slot, int y)
 {
+	drawCenteredString(font, I18n::get(textId), slot.x + slot.w / 2, y, TextColor);
+}
+
+void FurnaceScreen::renderSlot(int slot)
+{
+	const Button& button = slotButtons[slot];
 	const float x = (float)button.x, y = (float)button.y;
 	drawInState(getControlState(true, button.held, button.selected), [&] {
-		slotBackground->draw(Tesselator::instance, x, y);
+		Frames::draw(minecraft, Frames::Sunken, button.getArea());
 	});
 	glEnable2(GL_BLEND);
-	if (button.id == chosenSlot) chosenSlotFrame->draw(Tesselator::instance, x - 2, y - 2);
+	if (slot == chosenSlot) Frames::draw(minecraft, Frames::Chosen, button.getArea().inset(-2));
 
-	if (furnace->isSlotEmpty(button.id)) return;
-	const ItemInstance* item = furnace->getItem(button.id);
+	if (furnace->isSlotEmpty(slot)) return;
+	const ItemInstance* item = furnace->getItem(slot);
 	ItemRenderer::renderGuiItem(minecraft->textures, item, x + 8, y + 8);
-	minecraft->gui.renderSlotText(item, x + 3, y + 3, true, true);
+	SmallText::drawCount(*minecraft->font, item->count, x + 7, y + 7);
 }
 
 void FurnaceScreen::renderProgress()
 {
-	const int y = result.y + 8;
-	const int flameX = ingredient.x + 8, arrowX = ingredient.x + ArrowSpace;
+	const int y = layout.result.y + 8;
+	const int flameX = layout.ingredient.x + 8, arrowX = layout.ingredient.right() + 8;
 	const int flame = furnace->getLitProgress(14) + 2;
 	const int arrow = furnace->getBurnProgress(24);
 

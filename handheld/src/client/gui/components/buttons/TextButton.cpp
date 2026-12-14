@@ -1,57 +1,21 @@
 #include "TextButton.h"
-#include "../../style/FrameSprites.h"
-#include "ImageButton.h"
-#include "../../../Minecraft.h"
-#include "../../../renderer/Textures.h"
-#include "../../../renderer/Tesselator.h"
 #include "../../Font.h"
-#include "../../../renderer/gles.h"
+#include "../../../Minecraft.h"
 
-//
-// TextButton
-//
-
-TextButton::TextButton(int id, const std::string& msg)
-:	super(id, msg)
-{
-	width = 66;
-	height = 26;
-}
-
-TextButton::TextButton(int id, int x, int y, const std::string& msg)
-:	super(id, x, y, msg)
-{
-	width = 66;
-	height = 26;
-}
-
-TextButton::TextButton(int id, int x, int y, int w, int h, const std::string& msg)
-:	super(id, x, y, w, h, msg)
+TextButton::TextButton(const std::string& msg, ButtonColor color)
+:	Button(66, DefaultHeight),
+	msg(msg),
+	color(color)
 {
 }
 
-void TextButton::renderFace(Minecraft* mc, int mx, int my) {
-	const bool held = hovered(mc, mx, my);
-	const bool chosen = toggled && !outlined;
-	const auto state = getControlState(active, chosen, selected || held || (outlined && toggled));
-	const int color = textColor && state == ControlState::Normal ? textColor
-		: ButtonSkin::getTextColor(state, chosen && held);
-	drawLabel(mc, active && (toggled || held), color);
+void TextButton::renderBackground(Minecraft* minecraft, ControlState state) {
+	ButtonSkin::draw(minecraft, getArea(), state, color);
 }
 
-void TextButton::renderBg(Minecraft* minecraft, int xm, int ym) {
-	if (outlined) {
-		if (toggled) {
-			fill(x, y, x + width, y + 1, 0xffffffff);
-			fill(x, y + height - 1, x + width, y + height, 0xffffffff);
-			fill(x, y + 1, x + 1, y + height - 1, 0xffffffff);
-			fill(x + width - 1, y + 1, x + width, y + height - 1, 0xffffffff);
-			glEnable2(GL_BLEND);
-		}
-		return;
-	}
-	if (!skin.initialized())
-		skin.init(minecraft, FrameSprites::Raised, FrameSprites::Sunken);
-	const bool down = toggled || hovered(minecraft, xm, ym);
-	skin.draw(getControlState(active, down, selected), x, y, width, height);
+void TextButton::renderFace(Minecraft* minecraft, ControlState state) {
+	static const int Padding = 3;
+	Font* font = minecraft->font;
+	const std::string label = font->cutToWidth(msg, (float)(width - 2 * Padding));
+	drawCenteredString(font, label, x + width / 2, y + (height - 8) / 2 + (isDown(state) ? 1 : 0), ButtonSkin::getTextColor(state, color));
 }

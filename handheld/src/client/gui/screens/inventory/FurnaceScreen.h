@@ -1,6 +1,6 @@
 #pragma once
 #include "ContainerScreen.h"
-#include "../../components/HeaderBar.h"
+#include "ContainerLayouts.h"
 #include "../../../../world/item/ItemInstance.h"
 
 class FurnaceTileEntity;
@@ -17,7 +17,6 @@ public:
 	void setupPositions() override;
 	void tick() override;
 protected:
-	void buttonClicked(Button* button) override;
 	void mouseClicked(int x, int y, int buttonNum) override;
 private:
 	std::vector<InventoryPane*> getPanes() override;
@@ -33,7 +32,9 @@ private:
 	void sendSlot(int slot);
 	// What is in the result slot or will be there
 	ItemInstance getResult() const;
-	void renderSlot(const BlankButton& button);
+	void clickSlot(int slot);
+	void renderSlot(int slot);
+	void renderLabel(const char* textId, const IntRectangle& slot, int y);
 	void renderProgress();
 
 	static const int SlotCount = 3;
@@ -43,11 +44,10 @@ private:
 	// A guest gets a furnace only for the screen
 	std::unique_ptr<FurnaceTileEntity> ownFurnace;
 	HeaderBar header;
-	BlankButton slotButtons[SlotCount];
-	BlankButton &ingredient, &fuel, &result;
+	Button slotButtons[SlotCount];
+	FurnaceScreenLayout::Layout layout;
 	int chosenSlot;
 
 	std::vector<int> inventorySlots; // one for each cell
 	std::unique_ptr<InventoryPane> pane;
-	std::unique_ptr<NinePatchLayer> slotBackground, chosenSlotFrame;
 };

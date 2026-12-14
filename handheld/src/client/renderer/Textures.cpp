@@ -143,6 +143,24 @@ TextureId Textures::assignTexture( const std::string& resourceName, const Textur
 	return id;
 }
 
+void Textures::release( const std::string& resourceName )
+{
+	TextureMap::iterator texture = idMap.find(resourceName);
+	if (texture == idMap.end()) return;
+	const TextureId id = texture->second;
+	idMap.erase(texture);
+	if (!isTextureIdValid(id)) return;
+
+	TextureImageMap::iterator image = loadedImages.find(id);
+	if (image != loadedImages.end()) {
+		if (!image->second.memoryHandledExternally) delete[] image->second.data;
+		loadedImages.erase(image);
+	}
+	glDeleteTextures(1, &id);
+	// A new texture can get the same number
+	if (lastBoundTexture == (int)id) lastBoundTexture = Textures::InvalidId;
+}
+
 const TextureData* Textures::getTemporaryTextureData( TextureId id )
 {
 	TextureImageMap::iterator it = loadedImages.find(id);

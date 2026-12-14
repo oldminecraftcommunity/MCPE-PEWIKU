@@ -1,49 +1,42 @@
 #include "InventoryScreen.h"
+#include "InventoryScreenLayout.h"
 #include "ArmorPage.h"
 #include "CraftingPage.h"
 #include "InventoryTab.h"
 #include "ItemsPage.h"
-#include "../../style/NinePatch.h"
+#include "../../style/Frames.h"
+#include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../platform/input/Keyboard.h"
 #include "../../../../platform/input/Mouse.h"
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/CreativeItems.h"
 
-static const int HotbarHeight = 22;
-static const int ScreenMargin = 2;
-static const int TabGap = 2;
-static const int MaxTabSize = 30;
-static const int MostTabs = 5; // with the close button
-static const int PanelBorder = 3; // the chosen tab covers it
-static const int PanelMargin = 6; // around the page, with the border
 static const float ScrollStep = 26;
 
 InventoryScreen::InventoryScreen()
-:	craftingPlace(CraftingPlace::Hands),
-	startsWithCrafting(false),
-	chosenTab(0),
-	closeButton(-1)
+:	InventoryScreen(CraftingPlace::Hands, false)
 {
 }
 
 InventoryScreen::InventoryScreen(CraftingPlace place)
-:	craftingPlace(place),
-	startsWithCrafting(true),
-	chosenTab(0),
-	closeButton(-1)
+:	InventoryScreen(place, true)
 {
+}
+
+InventoryScreen::InventoryScreen(CraftingPlace place, bool startsWithCrafting)
+:	craftingPlace(place),
+	startsWithCrafting(startsWithCrafting),
+	chosenTab(0),
+	closeButton(Icons::Close)
+{
+	closeButton.onClick = [this] { minecraft->setScreen(NULL); };
 }
 
 InventoryScreen::~InventoryScreen() = default;
 
 void InventoryScreen::init()
 {
-	closeButton.init(minecraft, "gui/spritesheet.png", IntRectangle(64, 4, 10, 11), 15, 16.5f);
-	nameTag.init(minecraft);
-	panelBackground.reset(NinePatchFactory(minecraft->textures, "gui/spritesheet.png")
-		.createSymmetrical(IntRectangle(34, 43, 14, 14), PanelBorder, PanelBorder));
-
 	if (minecraft->isCreativeMode()) addCreativeTabs();
 	else addSurvivalTabs();
 	choose(startsWithCrafting ? 1 : 0);
@@ -52,7 +45,9 @@ void InventoryScreen::init()
 void InventoryScreen::addTab(const ItemInstance& icon, InventoryPage* page)
 {
 	Tab tab;
-	tab.button.reset(new InventoryTab(minecraft, icon, minecraft->options.isLeftHanded));
+	const int index = (int)tabs.size();
+	tab.button.reset(new InventoryTab(icon, minecraft->options.isLeftHanded));
+	tab.button->onClick = [this, index] { choose(index); };
 	tab.page.reset(page);
 	tabs.push_back(std::move(tab));
 }
@@ -101,30 +96,12 @@ void InventoryScreen::choose(int tab)
 
 void InventoryScreen::setupPositions()
 {
-	const bool tabsOnTheRight = minecraft->options.isLeftHanded;
-	const int panelHeight = height - HotbarHeight - 1 - ScreenMargin;
-	const int tabSize = Mth::Min(MaxTabSize, panelHeight / MostTabs - TabGap);
-
-	const int tabsWidth = tabSize - PanelBorder;
-	const int pageWidth = InventoryPage::fitGrid(width - 2 * ScreenMargin - tabsWidth - 2 * PanelMargin);
-	const int panelWidth = pageWidth + 2 * PanelMargin;
-	const int left = (width - tabsWidth - panelWidth) / 2;
-
-	panel = IntRectangle(tabsOnTheRight ? left : left + tabsWidth, ScreenMargin, panelWidth, panelHeight);
-	panelBackground->setSize((float)panel.w, (float)panel.h);
-	const IntRectangle page(panel.x + PanelMargin, panel.y + PanelMargin, pageWidth, panel.h - 2 * PanelMargin);
-
-	const int tabX = tabsOnTheRight ? panel.x + panel.w - PanelBorder : panel.x + PanelBorder - tabSize;
-	closeButton.x = tabsOnTheRight ? panel.x + panel.w : tabX;
-	closeButton.y = panel.y;
-	closeButton.width = tabsWidth;
-	closeButton.height = tabSize - 1;
-	for (size_t i = 0; i < tabs.size(); ++i) {
-		InventoryTab& button = *tabs[i].button;
-		button.width = button.height = tabSize;
-		button.x = tabX;
-		button.y = panel.y + panel.h - tabSize - 1 - (int)i * (tabSize + TabGap);
-		tabs[i].page->setupPositions(page);
+	const auto layout = InventoryScreenLayout::calculate(width, height, minecraft->options.isLeftHanded);
+	panel = layout.panel;
+	closeButton.setArea(layout.close);
+	for (int i = 0; i < (int)tabs.size(); ++i) {
+		tabs[i].button->setArea(layout.tab(i));
+		tabs[i].page->setupPositions(layout.page);
 	}
 }
 
@@ -135,14 +112,14 @@ void InventoryScreen::tick()
 
 void InventoryScreen::render(int xm, int ym, float a)
 {
-	renderBackground(0);
+	renderBackground();
 	glDisable2(GL_DEPTH_TEST);
 	glEnable2(GL_BLEND);
 
 	// The panel covers the edges of all tabs but the chosen one
 	for (Tab& tab : tabs)
 		if (!tab.button->chosen) tab.button->render(minecraft, xm, ym);
-	panelBackground->draw(Tesselator::instance, (float)panel.x, (float)panel.y);
+	Frames::draw(minecraft, Frames::Panel, panel);
 	tabs[chosenTab].button->render(minecraft, xm, ym);
 	closeButton.render(minecraft, xm, ym);
 
@@ -154,28 +131,13 @@ void InventoryScreen::render(int xm, int ym, float a)
 
 	const HoveredItem hovered = page().getHoveredItem();
 	if (hovered.item && !hovered.item->isNull())
-		nameTag.render(hovered.item->getName(), width);
+		nameTag.render(minecraft, hovered.item->getName());
 	glEnable2(GL_DEPTH_TEST);
 }
 
 void InventoryScreen::removed()
 {
 	minecraft->gui.inventoryUpdated();
-}
-
-void InventoryScreen::buttonClicked(Button* button)
-{
-	if (button == &closeButton) {
-		minecraft->setScreen(NULL);
-		return;
-	}
-	for (int i = 0; i < (int)tabs.size(); ++i) {
-		if (tabs[i].button.get() == button) {
-			choose(i);
-			return;
-		}
-	}
-	page().buttonClicked(button);
 }
 
 void InventoryScreen::mouseClicked(int x, int y, int buttonNum)

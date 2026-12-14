@@ -2,19 +2,18 @@
 
 #include "Button.h"
 #include "../../style/ButtonSkin.h"
+#include <string>
 
 class TextButton : public Button {
-	typedef Button super;
 public:
-	TextButton(int id, const std::string& msg);
-	TextButton(int id, int x, int y, const std::string& msg);
-	TextButton(int id, int x, int y, int w, int h, const std::string& msg);
-	bool toggled = false;
-	bool outlined = false;
-	int textColor = 0; // replaces the usual colour of an active button
+	static const int DefaultHeight = 26;
+
+	explicit TextButton(const std::string& msg = "", ButtonColor color = ButtonColor::Grey);
+
+	std::string msg;
+	ButtonColor color;
+
 protected:
-	void renderFace(Minecraft*, int, int) override;
-	void renderBg(Minecraft* minecraft, int xm, int ym) override;
-private:
-	ButtonSkin skin;
+	void renderBackground(Minecraft* minecraft, ControlState state) override;
+	void renderFace(Minecraft* minecraft, ControlState state) override;
 };

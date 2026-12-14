@@ -1,21 +1,14 @@
 #pragma once
+
 #include "ControlState.h"
-#include <memory>
+#include "../IntRectangle.h"
 
 class Minecraft;
-class NinePatchLayer;
-struct IntRectangle;
 
-// The stretched skin shared by text and image buttons
-class ButtonSkin {
-public:
-	// A disabled button must not look like an empty text box
-	// A chosen button looks pressed all the time, so the next press only makes its text darker
-	static int getTextColor(ControlState state, bool pressedAgain = false);
+// Green is for the main action of a screen, red for deleting
+enum class ButtonColor { Grey, Green, Red };
 
-	void init(Minecraft*, const IntRectangle& normal, const IntRectangle& pressed);
-	void draw(ControlState state, int x, int y, int width, int height);
-	bool initialized() const { return normal != nullptr; }
-private:
-	std::shared_ptr<NinePatchLayer> normal, pressed;
-};
+namespace ButtonSkin {
+	void draw(Minecraft* minecraft, const IntRectangle& area, ControlState state, ButtonColor color = ButtonColor::Grey);
+	int getTextColor(ControlState state, ButtonColor color = ButtonColor::Grey);
+}

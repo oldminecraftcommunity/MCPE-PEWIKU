@@ -38,7 +38,8 @@ void Options::initDefaultValues() {
 	destroyVibration = true;
 	fancySkies = true;
 	animateTextures = true;
-	guiScale = 0;
+	guiSize = 0;
+	playScreenTabs = false;
 
 	isLeftHanded = false;
 
@@ -142,7 +143,7 @@ void Options::initDefaultValues() {
 std::vector<int> Options::DIFFICULTY_LEVELS = 
 	{ Difficulty::PEACEFUL, Difficulty::EASY, Difficulty::NORMAL, Difficulty::HARD };
 std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
-std::vector<int> Options::GUI_SCALE_LEVELS = {0, 1, 2, 3};
+std::vector<int> Options::GUI_SIZE_LEVELS = {-1, 0, 1};
 
 // (ID, Option Name /i18n key/, IsFloat, IsBoolean)
 const Options::Option
@@ -157,7 +158,7 @@ const Options::Option
 	Options::Option::DIFFICULTY			 (8, "options.difficulty",	false, false),
 	Options::Option::GRAPHICS			 (9, "options.graphics",		false, true),
 	Options::Option::AMBIENT_OCCLUSION	 (10, "options.ao",		false, true),
-	Options::Option::GUI_SCALE			 (11, "options.guiScale",	false, false),
+	Options::Option::GUI_SIZE			 (11, "options.guiScale",	false, false),
 	Options::Option::THIRD_PERSON		 (12, "options.thirdperson",	false, true),
     Options::Option::HIDE_GUI			 (13, "options.hidegui",     false, true),
 	Options::Option::SERVER_VISIBLE		 (14, "options.servervisible", false, true),
@@ -191,8 +192,7 @@ const char* Options::DIFFICULTY_NAMES[] = {
 };
 
 /*private*/
-const char* Options::GUI_SCALE[] = {
-	"options.guiScale.auto",
+const char* Options::GUI_SIZE_NAMES[] = {
 	"options.guiScale.small",
 	"options.guiScale.normal",
 	"options.guiScale.large"
@@ -224,8 +224,6 @@ void Options::toggle(const Option* option, int dir) {
 		invertYMouse = !invertYMouse;
 	} else if (option == &Option::RENDER_DISTANCE) {
 		viewDistance = (viewDistance + dir) & 3;
-	} else if (option == &Option::GUI_SCALE) {
-		guiScale = (guiScale + dir) & 3;
 	} else if (option == &Option::VIEW_BOBBING) {
 		bobView = !bobView;
 	} else if (option == &Option::THIRD_PERSON) {
@@ -288,8 +286,8 @@ void Options::set(const Option* item, int value) {
 		difficulty = value;
 	} else if (item == &Option::RENDER_DISTANCE) {
 		viewDistance = value;
-	} else if (item == &Option::GUI_SCALE) {
-		guiScale = value;
+	} else if (item == &Option::GUI_SIZE) {
+		guiSize = value;
 	}
 	notifyOptionUpdate(item, value);
 	save();
@@ -309,8 +307,8 @@ int Options::getIntValue(const Option* item) {
 		return minecraft->isOnlineClient() ? minecraft->level->difficulty : difficulty;
 	if (item == &Option::RENDER_DISTANCE)
 		return viewDistance;
-	if (item == &Option::GUI_SCALE)
-		return guiScale;
+	if (item == &Option::GUI_SIZE)
+		return guiSize;
 	return 0;
 }
 
@@ -399,8 +397,8 @@ std::string Options::getMessage( const Option* item )
 		return caption + ": " + std::to_string(fov);
 	if (item == &Option::DIFFICULTY)
 		return caption + ": " + I18n::get(DIFFICULTY_NAMES[getIntValue(item)]);
-	if (item == &Option::GUI_SCALE)
-		return caption + ": " + I18n::get(GUI_SCALE[guiScale]);
+	if (item == &Option::GUI_SIZE)
+		return caption + ": " + I18n::get(GUI_SIZE_NAMES[guiSize + 1]);
 	return caption;
 }
 
@@ -443,7 +441,7 @@ bool Options::canModify(const Option* option) {
 std::vector<int> Options::getValues(const Option* option) {
 	if (option == &Option::DIFFICULTY) return DIFFICULTY_LEVELS;
 	if (option == &Option::RENDER_DISTANCE) return RENDER_DISTANCE_LEVELS;
-	if (option == &Option::GUI_SCALE) return GUI_SCALE_LEVELS;
+	if (option == &Option::GUI_SIZE) return GUI_SIZE_LEVELS;
 	return {};
 }
 

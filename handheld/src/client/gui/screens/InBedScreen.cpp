@@ -1,53 +1,35 @@
 #include "InBedScreen.h"
-#include "ScreenChooser.h"
-#include "../components/buttons/TextButton.h"
 #include "../../Minecraft.h"
 #include "../../player/LocalPlayer.h"
-#include "../../../platform/time.h"
 #include "../../../locale/I18n.h"
-
-static const int WAIT_TICKS = 30;
+#include "../../../platform/input/Keyboard.h"
 
 InBedScreen::InBedScreen()
-	: bWakeUp(0)
+:	wakeUp(I18n::get("multiplayer.stopSleeping"))
 {
-}
-
-InBedScreen::~InBedScreen() {
-	delete bWakeUp;
-}
-
-void InBedScreen::init() {
-	bWakeUp = new TextButton(1, I18n::get("multiplayer.stopSleeping"));
-	buttons.push_back(bWakeUp);
-
-	tabButtons.push_back(bWakeUp);
+	wakeUp.onClick = [this] { standUp(); };
+	buttons = { &wakeUp };
+	tabOrder = { &wakeUp };
 }
 
 void InBedScreen::setupPositions() {
-	bWakeUp->width = width / 2;
-	bWakeUp->height = int(height * 0.2f);
-	bWakeUp->y = height - int(bWakeUp->height * 1.5);
-	bWakeUp->x = width/2 - bWakeUp->width/2;
+	wakeUp.width = width / 2;
+	wakeUp.x = (width - wakeUp.width) / 2;
+	wakeUp.y = height - 2 * wakeUp.height;
 }
 
-void InBedScreen::render( int xm, int ym, float a ) {
+void InBedScreen::render(int xm, int ym, float a) {
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	Screen::render(xm, ym, a);
 	glDisable(GL_BLEND);
 }
 
-void InBedScreen::keyPressed( int eventKey ) {
-	if (eventKey == Keyboard::KEY_ESCAPE || eventKey == Keyboard::KEY_E) {
-		minecraft->player->stopSleepInBed(true, true, true);
-	} else {
-		super::keyPressed(eventKey);
-	}
+void InBedScreen::keyPressed(int key) {
+	if (key == Keyboard::KEY_ESCAPE || key == Keyboard::KEY_E) standUp();
+	else Screen::keyPressed(key);
 }
 
-void InBedScreen::buttonClicked( Button* button ) {
-	if (button == bWakeUp) {
-		minecraft->player->stopSleepInBed(true, true, true);
-	}
+void InBedScreen::standUp() {
+	minecraft->player->stopSleepInBed(true, true, true);
 }

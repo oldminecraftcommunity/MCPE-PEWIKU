@@ -2,13 +2,14 @@
 
 #include "TextButton.h"
 
-// Header actions are sized from their translated label. Right-aligned actions
-// keep the same outer margin when a new translation changes the width.
+// A button in a header, as wide as its text in the current language
 class HeaderButton : public TextButton {
 public:
-	explicit HeaderButton(int id, bool alignRight = false);
-	void setMsg(Minecraft* mc, const std::string& key, int screenWidth);
+	static const int Height = 18;
+
+	explicit HeaderButton(const std::string& textId, ButtonColor color = ButtonColor::Grey);
+	void translate(Font& font) override;
 
 private:
-	bool alignRight;
+	const std::string textId;
 };

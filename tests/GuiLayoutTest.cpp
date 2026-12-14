@@ -1,0 +1,179 @@
+#include <doctest/doctest.h>
+
+#include "client/gui/GuiScale.h"
+#include "client/gui/components/HeaderBarLayout.h"
+#include "client/gui/components/ScrollListLayout.h"
+#include "client/gui/components/form/FormLayout.h"
+#include "client/gui/screens/SidebarLayout.h"
+#include "client/gui/screens/inventory/ArmorPageLayout.h"
+#include "client/gui/screens/inventory/ContainerLayouts.h"
+#include "client/gui/screens/inventory/InventoryScreenLayout.h"
+#include "client/gui/screens/options/LanguageScreenLayout.h"
+#include "client/gui/screens/pause/PauseScreenLayout.h"
+
+#include <string>
+#include <vector>
+
+namespace {
+
+const int HeaderHeight = 26;
+
+bool holds(const IntRectangle& outer, const IntRectangle& inner) {
+    return inner.w > 0 && inner.h > 0 && inner.x >= outer.x && inner.y >= outer.y && inner.right() <= outer.right() &&
+           inner.bottom() <= outer.bottom();
+}
+
+bool overlap(const IntRectangle& a, const IntRectangle& b) {
+    return a.x < b.right() && b.x < a.right() && a.y < b.bottom() && b.y < a.bottom();
+}
+
+std::string name(const IntRectangle& r) {
+    return std::to_string(r.x) + "," + std::to_string(r.y) + " " + std::to_string(r.w) + "x" + std::to_string(r.h);
+}
+
+// Each part lies inside the area and none covers another one
+void checkParts(const IntRectangle& area, const std::vector<IntRectangle>& parts) {
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (!holds(area, parts[i])) FAIL("part " << i << " " << name(parts[i]) << " is outside " << name(area));
+        for (std::size_t j = 0; j < i; ++j)
+            if (overlap(parts[i], parts[j])) FAIL("parts " << j << " and " << i << " overlap in " << name(area));
+    }
+}
+
+// All sizes of the interface that GuiScale can choose
+template<class Check>
+void forEachSize(const Check& check) {
+    for (int width = GuiScale::MinWidth; width <= 960; width += 7)
+        for (int height = GuiScale::MinHeight; height <= 540; height += 5) check(width, height);
+}
+
+IntRectangle screen(int width, int height) { return IntRectangle(0, 0, width, height); }
+
+} // namespace
+
+TEST_CASE("The parts of the inventory fit every window") {
+    forEachSize([](int width, int height) {
+        for (bool isOnTheRight : {false, true}) {
+            const auto layout = InventoryScreenLayout::calculate(width, height, isOnTheRight);
+            // Creative has four tabs. They touch the panel, so only the column of them is checked.
+            checkParts(screen(width, height - 22), {layout.close, layout.tab(3), layout.tab(2), layout.tab(1), layout.tab(0)});
+            checkParts(screen(width, height - 22), {layout.panel});
+            checkParts(layout.panel, {layout.page});
+            CHECK(layout.tab(0).w == 24);
+            CHECK(layout.close.h == 23);
+        }
+    });
+}
+
+TEST_CASE("The armor page keeps the player in the frame") {
+    forEachSize([](int width, int height) {
+        const IntRectangle page = InventoryScreenLayout::calculate(width, height, false).page;
+        const auto layout = ArmorPageLayout::calculate(page, 6);
+        checkParts(page, {layout.list, layout.slot(0), layout.slot(1), layout.slot(2), layout.slot(3), layout.player});
+        const int modelHeight = (int)(2.05f * layout.modelScale), modelWidth = (int)(1.3f * layout.modelScale);
+        const int middle = layout.player.x + layout.player.w / 2;
+        checkParts(layout.player, {IntRectangle(middle - modelWidth / 2, layout.modelFeetY - modelHeight, modelWidth, modelHeight)});
+    });
+}
+
+TEST_CASE("The sides of a chest fit every window") {
+    forEachSize([](int width, int height) {
+        const int half = width / 2;
+        const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
+        checkParts(body, {ChestScreenLayout::placeCells(0, half, height, HeaderHeight).inset(-2),
+                          ChestScreenLayout::placeCells(half, width - half, height, HeaderHeight).inset(-2)});
+    });
+}
+
+TEST_CASE("The furnace fits every window") {
+    forEachSize([](int width, int height) {
+        const auto layout = FurnaceScreenLayout::calculate(width, height, HeaderHeight);
+        const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
+        const int slot = FurnaceScreenLayout::SlotSize;
+        checkParts(body, {layout.cells.inset(-2), layout.ingredient, layout.fuel, layout.result, layout.description,
+                          IntRectangle(layout.ingredient.x, layout.inputLabelY, slot, 8), IntRectangle(layout.fuel.x, layout.fuelLabelY, slot, 8),
+                          IntRectangle(layout.result.x, layout.resultLabelY, slot, 8)});
+        // The text under the result has the same middle
+        CHECK(layout.description.x + layout.description.w / 2 == layout.result.x + slot / 2);
+    });
+}
+
+TEST_CASE("The pause menu fits every window") {
+    forEachSize([](int width, int height) {
+        for (int rows : {3, 4}) {
+            const auto layout = PauseScreenLayout::calculate(width, height, rows, 1);
+            std::vector<IntRectangle> parts = {IntRectangle(layout.column.x, layout.titleY, layout.column.w, 12), layout.options(1),
+                                               layout.thirdPerson, layout.players};
+            for (int row = 0; row < rows; ++row)
+                if (row != 1) parts.push_back(layout.button(row));
+            checkParts(screen(width, height), parts);
+        }
+    });
+}
+
+TEST_CASE("The categories at the side fit every window") {
+    forEachSize([](int width, int height) {
+        const auto layout = SidebarLayout::calculate(width, height, HeaderHeight, 3);
+        const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
+        checkParts(body, {layout.button(0), layout.button(1), layout.button(2), layout.list});
+    });
+    // 1280x720 at scale 4, as in 0.11
+    const auto layout = SidebarLayout::calculate(320, 180, HeaderHeight, 3);
+    CHECK(name(layout.button(0)) == "5,60 28x28");
+    CHECK(name(layout.list) == "48,29 272x151");
+}
+
+TEST_CASE("Forms are centred columns that are not too wide") {
+    forEachSize([](int width, int height) {
+        for (int left : {0, SidebarLayout::Width}) {
+            const auto list = FormLayout::placeList(left, width - left, HeaderHeight, height, 300, 10);
+            checkParts(IntRectangle(left, HeaderHeight, width - left, height - HeaderHeight), {list});
+            const int column = list.w - FormLayout::BarSpace;
+            CHECK(column <= 300);
+            CHECK(column >= 180);
+            CHECK(list.x - left == (width - left - column) / 2);
+        }
+    });
+}
+
+TEST_CASE("The list of languages is as wide as its longest name") {
+    const auto list = LanguageScreenLayout::placeList(320, 180, HeaderHeight, 144);
+    CHECK(name(list) == "83,26 154x154");
+}
+
+TEST_CASE("A title avoids the buttons of its bar") {
+    using HeaderBarLayout::placeTitle;
+    // Between the buttons there is enough space in the middle
+    auto title = placeTitle(44, 270, 0, 320, 60);
+    CHECK(title.x == 130);
+    CHECK(title.width == 60);
+    // The right button is in the way
+    title = placeTitle(44, 180, 0, 320, 80);
+    CHECK(title.x == 72);
+    CHECK(title.width == 80);
+    // Too long for the free space
+    title = placeTitle(44, 180, 0, 320, 200);
+    CHECK(title.x == 44);
+    CHECK(title.width == 136);
+    CHECK(placeTitle(100, 90, 0, 120, 50).width == 0);
+}
+
+TEST_CASE("A list shows the chosen row and where it is") {
+    using ScrollListLayout::reveal;
+    CHECK(reveal(26, 154, 52, 26) == 0);
+    CHECK(reveal(26, 154, 30, 26) == 1);
+    CHECK(reveal(26, 154, 149, 26) == 0);
+    CHECK(reveal(26, 154, 150, 26) == -1);
+    CHECK(reveal(26, 154, 260, 26) == -111);
+
+    using ScrollListLayout::placeBar;
+    const auto top = placeBar(104, 208, 0);
+    CHECK(top.y == 2);
+    CHECK(top.height == 50);
+    const auto end = placeBar(104, 208, 104);
+    CHECK(end.y + end.height == 102);
+    // Pulled over the end
+    CHECK(placeBar(104, 208, 150).y == end.y);
+    CHECK(placeBar(104, 208, -20).y == top.y);
+    CHECK(placeBar(104, 100000, 0).height == 12);
+}

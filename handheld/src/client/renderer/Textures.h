@@ -42,6 +42,8 @@ public:
 	TextureId loadAndBindTexture(const std::string& resourceName);
 
     TextureId assignTexture(const std::string& resourceName, const TextureData& img);
+	// Deletes a texture that is not needed any more
+	void release(const std::string& resourceName);
 	const TextureData* getTemporaryTextureData(TextureId id);
 
 	void tick(bool uploadToGraphicsCard);

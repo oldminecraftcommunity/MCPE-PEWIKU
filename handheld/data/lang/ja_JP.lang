@@ -102,6 +102,7 @@ createWorldScreen.levelName=名前
 createWorldScreen.levelSeed=シード値
 createWorldScreen.progress.local=ワールドを作成中...
 createWorldScreen.progress.realms=Realm をリセット中...
+createWorldScreen.seedHint=空欄: ランダムなワールド
 createWorldScreen.worldType=ワールドタイプ
 
 death.attack.anvil=%1$sは落下してきた金床に押しつぶされた
@@ -805,6 +806,8 @@ pauseScreen.header=ゲーム メニュー
 pauseScreen.options=オプション
 pauseScreen.quit=タイトルに戻る
 
+playscreen.add=追加
+playscreen.create=作成
 playscreen.header.local=プレイ
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1 日前
@@ -812,8 +815,13 @@ playscreen.lastPlayed.longAgo=ずっと前
 playscreen.lastPlayed.today=今日
 playscreen.lastPlayed.weeksAgo=%1 週間前
 playscreen.lastPlayed.yesterday=昨日
+playscreen.localNetwork=同じネットワーク
 playscreen.new=新規
+playscreen.noServers=同じネットワークのゲームがここに表示されます。他のサーバーはアドレスで追加します。
+playscreen.noWorlds=ワールドはまだありません。最初のワールドを作りましょう！
 playscreen.remoteWorld=ワールドを遠隔操作:
+playscreen.servers=サーバー
+playscreen.worlds=ワールド
 
 progressScreen.cantConnect=サーバーに接続できませんでした。もう一度お試しください
 progressScreen.generating=ワールドを生成中

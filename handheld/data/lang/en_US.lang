@@ -108,6 +108,7 @@ createWorldScreen.levelName=Name
 createWorldScreen.levelSeed=Seed
 createWorldScreen.progress.local=Creating new world...
 createWorldScreen.progress.realms=Resetting your realm...
+createWorldScreen.seedHint=Empty: a random world
 createWorldScreen.worldType=World Type
 
 death.attack.anvil=%1$s was squashed by a falling anvil
@@ -938,6 +939,8 @@ pauseScreen.options=Options
 pauseScreen.quit=Quit to title
 pauseScreen.quitAndCopy=Quit and copy map
 
+playscreen.add=Add
+playscreen.create=Create
 playscreen.header.local=Play
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1 days ago
@@ -946,10 +949,15 @@ playscreen.lastPlayed.today=Today
 playscreen.lastPlayed.weeksAgo=%1 weeks ago
 playscreen.lastPlayed.yesterday=Yesterday
 playscreen.latency=%1 ms
+playscreen.localNetwork=In your network
 playscreen.new=New
+playscreen.noServers=Games in your network show up here. Add other servers by their address.
+playscreen.noWorlds=No worlds yet. Create the first one!
 playscreen.remoteWorld=Remote world at:
+playscreen.servers=Servers
 playscreen.size.gigabytes=%1 GB
 playscreen.size.megabytes=%1 MB
+playscreen.worlds=Worlds
 
 progressScreen.cantConnect=Could not connect to server. Try again.
 progressScreen.generating=Generating world

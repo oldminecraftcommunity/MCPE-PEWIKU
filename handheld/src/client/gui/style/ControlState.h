@@ -3,12 +3,18 @@
 #include "../../renderer/gles.h"
 #include "../../renderer/states/EnableState.h"
 
-// How buttons, toggles, sliders and text boxes answer to the pointer
-enum class ControlState { Normal, Hovered, Pressed, Disabled };
+// How the controls answer to the pointer. A chosen one is the one of several that is in use: it looks pressed.
+enum class ControlState { Normal, Hovered, Pressed, Chosen, Disabled };
 
-inline ControlState getControlState(bool active, bool down, bool hovered) {
+inline ControlState getControlState(bool active, bool pressed, bool hovered, bool chosen = false) {
 	if (!active) return ControlState::Disabled;
-	return down ? ControlState::Pressed : hovered ? ControlState::Hovered : ControlState::Normal;
+	if (pressed) return ControlState::Pressed;
+	if (chosen) return ControlState::Chosen;
+	return hovered ? ControlState::Hovered : ControlState::Normal;
+}
+
+inline bool isDown(ControlState state) {
+	return state == ControlState::Pressed || state == ControlState::Chosen;
 }
 
 // The ARGB colour of a flat part of a control: lighter under the pointer, darker while pressed

@@ -102,6 +102,7 @@ createWorldScreen.levelName=Name
 createWorldScreen.levelSeed=Startwert
 createWorldScreen.progress.local=Neue Welt wird erschaffen ...
 createWorldScreen.progress.realms=Realms werden zurückgesetzt ...
+createWorldScreen.seedHint=Leer: zufällige Welt
 createWorldScreen.worldType=Welttyp
 
 death.attack.anvil=%1$s wurde von einem fallenden Amboss zerquetscht
@@ -805,6 +806,8 @@ pauseScreen.header=Spielmenü
 pauseScreen.options=Optionen
 pauseScreen.quit=Zum Titelbildschirm
 
+playscreen.add=Hinzufügen
+playscreen.create=Erstellen
 playscreen.header.local=Spielen
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=vor %1 Tagen
@@ -812,8 +815,13 @@ playscreen.lastPlayed.longAgo=lange her
 playscreen.lastPlayed.today=Heute
 playscreen.lastPlayed.weeksAgo=vor %1 Wochen
 playscreen.lastPlayed.yesterday=Gestern
+playscreen.localNetwork=In deinem Netzwerk
 playscreen.new=Neu
+playscreen.noServers=Hier erscheinen Spiele in deinem Netzwerk. Andere Server fügst du über ihre Adresse hinzu.
+playscreen.noWorlds=Noch keine Welten. Erstelle die erste!
 playscreen.remoteWorld=Remote-Welt auf:
+playscreen.servers=Server
+playscreen.worlds=Welten
 
 progressScreen.cantConnect=Keine Verbindung zum Server. Erneut versuchen.
 progressScreen.generating=Welt wird erstellt

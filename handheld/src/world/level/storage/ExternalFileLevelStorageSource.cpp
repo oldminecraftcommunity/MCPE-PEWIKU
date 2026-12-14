@@ -102,12 +102,12 @@ void ExternalFileLevelStorageSource::getLevelList(LevelSummaryList& dest)
 }
 
 LevelStorage* ExternalFileLevelStorageSource::selectLevel(const std::string& levelId, bool createPlayerDir) {
-	return new ExternalFileLevelStorage(levelId, getFullPath(levelId));
+	return new ExternalFileLevelStorage(levelId, getLevelFolder(levelId));
 }
 
 void ExternalFileLevelStorageSource::deleteLevel( const std::string& levelId )
 {
-	std::string path = getFullPath(levelId);
+	std::string path = getLevelFolder(levelId);
 	if (!DeleteDirectory(path)) { // If we couldn't delete whole folder, try to remove chunks..
 		remove((path + "/chunks.dat").c_str());
 		remove((path + "/player.dat").c_str());
@@ -118,7 +118,7 @@ void ExternalFileLevelStorageSource::deleteLevel( const std::string& levelId )
 void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_, const std::string& newLevelName_ )
 {
 #define _renFULLPATH(s) ((basePath + "/" + s).c_str())
-    std::string oldFolder = getFullPath(oldLevelId_);
+    std::string oldFolder = getLevelFolder(oldLevelId_);
 
 	if (_access(oldFolder.c_str(), 0) != 0) {
 		LOGI("Couldn't access %s\n", oldFolder.c_str());
@@ -145,12 +145,12 @@ std::string ExternalFileLevelStorageSource::getName()
 
 bool ExternalFileLevelStorageSource::getLevelData( const std::string& levelId, LevelData& dest )
 {
-	return ExternalFileLevelStorage::readLevelData(getFullPath(levelId), dest);
+	return ExternalFileLevelStorage::readLevelData(getLevelFolder(levelId), dest);
 }
 
 void ExternalFileLevelStorageSource::setLevelData( const std::string& levelId, LevelData& data )
 {
-	ExternalFileLevelStorage::saveLevelData(getFullPath(levelId), data, NULL);
+	ExternalFileLevelStorage::saveLevelData(getLevelFolder(levelId), data, NULL);
 }
 
 bool ExternalFileLevelStorageSource::isNewLevelIdAcceptable( const std::string& levelId )
@@ -161,10 +161,10 @@ bool ExternalFileLevelStorageSource::isNewLevelIdAcceptable( const std::string& 
 		if (name == device) return false;
 	if (name.length() == 4 && isdigit((unsigned char)name[3]) && (name.compare(0, 3, "com") == 0 || name.compare(0, 3, "lpt") == 0))
 		return false;
-	return !exists(getFullPath(levelId).c_str());
+	return !exists(getLevelFolder(levelId).c_str());
 }
 
-std::string ExternalFileLevelStorageSource::getFullPath(const std::string& levelId) {
+std::string ExternalFileLevelStorageSource::getLevelFolder(const std::string& levelId) {
     return (isTempLevelId(levelId)? tmpBasePath : basePath) + "/" + levelId;
 }
 

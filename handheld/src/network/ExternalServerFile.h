@@ -19,6 +19,8 @@ public:
 	void add(const std::string& name, const std::string& address, int port);
 	void remove(int id);
 
+	// Neither the name nor the address is empty, the port exists, and the file can keep them
+	static bool isValid(const std::string& name, const std::string& address, int port);
 	static bool parse(const std::string& line, ExternalServer& out);
 	static std::string format(const ExternalServer& server);
 

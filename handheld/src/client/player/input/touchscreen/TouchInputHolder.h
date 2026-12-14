@@ -301,10 +301,8 @@ public:
 
 	void render(float alpha) {
 		if (_options->isJoyTouchArea) {
-			fill(	(int) (Gui::InvGuiScale * joyTouchArea._x0),
-					(int) (Gui::InvGuiScale * joyTouchArea._y0),
-					(int) (Gui::InvGuiScale * joyTouchArea._x1),
-					(int) (Gui::InvGuiScale * joyTouchArea._y1), 0x40000000);//0x20ffffff);
+			fill(Gui::scale.toGui(joyTouchArea._x0), Gui::scale.toGui(joyTouchArea._y0),
+				Gui::scale.toGui(joyTouchArea._x1), Gui::scale.toGui(joyTouchArea._y1), 0x40000000);
 		}
 	}
 

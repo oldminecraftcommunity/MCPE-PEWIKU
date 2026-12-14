@@ -8,7 +8,7 @@ const char* OptionStrings::Multiplayer_ServerVisible   = "mp_server_visible_defa
 
 const char* OptionStrings::Graphics_LowQuality         = "gfx_lowquality";
 const char* OptionStrings::Graphics_Fov                = "gfx_fov";
-const char* OptionStrings::Graphics_GuiScale           = "gfx_guiscale";
+const char* OptionStrings::Graphics_GuiSize            = "gfx_guisize";
 const char* OptionStrings::Graphics_RenderDistance      = "gfx_renderdistance";
 const char* OptionStrings::Graphics_PixelsPerMilimeter  = "gfx_pixelspermm";
 const char* OptionStrings::Graphics_FancyGraphics      = "gfx_fancygraphics";
@@ -29,6 +29,7 @@ const char* OptionStrings::Controls_FeedbackVibration  = "feedback_vibration";
 
 const char* OptionStrings::Game_DifficultyLevel = "game_difficulty";
 const char* OptionStrings::Game_Language        = "game_language";
+const char* OptionStrings::Game_PlayScreenTabs  = "game_playscreentabs";
 const char* OptionStrings::Game_ThirdPerson      = "game_thirdperson";
 
 const char* OptionStrings::Last_Game_Version_Major = "game_lastversionmajor";

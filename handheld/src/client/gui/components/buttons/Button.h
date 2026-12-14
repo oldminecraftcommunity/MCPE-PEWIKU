@@ -1,51 +1,23 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Button_H__
-#define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Button_H__
+#pragma once
 
-//package net.minecraft.client.gui;
-
-#include <string>
-#include "../GuiElement.h"
-#include "../../../Options.h"
+#include "../GuiControl.h"
+#include <functional>
 
 class Font;
-class Minecraft;
 
-class Button: public GuiElement
-{
+// An area that answers to clicks. The look is up to the subclasses.
+class Button : public GuiControl {
 public:
-	Button(int id, const std::string& msg);
-    Button(int id, int x, int y, const std::string& msg);
-    Button(int id, int x, int y, int w, int h, const std::string& msg);
-	virtual ~Button() {}
-    virtual void render(Minecraft* minecraft, int xm, int ym);
+	explicit Button(int width = 0, int height = 0);
 
-	virtual bool clicked(Minecraft* minecraft, int mx, int my);
-    virtual void released(int mx, int my);
-    virtual void setPressed();
+	void render(Minecraft* minecraft, int xm, int ym) override;
+	void click(Minecraft* minecraft) override;
+	// Takes the text in the current language and the width for it, if the button has a text
+	virtual void translate(Font& font) {}
 
-	bool isInside(int xm, int ym);
+	std::function<void()> onClick;
+
 protected:
-	virtual void renderBg(Minecraft* minecraft, int xm, int ym) {}
-
-	virtual void renderFace(Minecraft* minecraft, int xm, int ym);
-	bool hovered(Minecraft* minecraft, int xm, int ym);	
-	// The text in the middle, a pixel lower while the button is down
-	void drawLabel(Minecraft* minecraft, bool down, int color);
-public:
-	std::string msg;
-	int id;
-
-	bool selected;
+	virtual void renderBackground(Minecraft* minecraft, ControlState state) {}
+	virtual void renderFace(Minecraft* minecraft, ControlState state) {}
 };
-
-// @note: A bit backwards, but this is a button that
-//        only reacts to clicks, but isn't rendered.
-class BlankButton: public Button
-{
-	typedef Button super;
-public:
-	BlankButton(int id);
-	BlankButton(int id, int x, int y, int w, int h);
-};
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Button_H__*/

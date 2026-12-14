@@ -1,4 +1,5 @@
 #include "ChestScreen.h"
+#include "ContainerLayouts.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/entity/ItemRenderer.h"
@@ -18,33 +19,25 @@ ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
 :	super(new ChestMenu(chest)),
 	player(player),
 	chest(chest),
-	playerHeader(-1, I18n::get("chestScreen.header.player")),
-	chestHeader(-1, I18n::get(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small"))
+	playerHeader("chestScreen.header.player"),
+	chestHeader(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small")
 {
-}
-
-void ChestScreen::init()
-{
-	buttons.push_back(&playerHeader);
-	buttons.push_back(&chestHeader);
-	super::init();
+	chestHeader.right = { &closeButton };
+	addHeader(playerHeader);
+	addHeader(chestHeader);
 }
 
 void ChestScreen::setupPositions()
 {
-	super::setupPositions();
 	const int half = width / 2;
-	chestHeader.x = half;
-	playerHeader.x = playerHeader.y = chestHeader.y = 0;
-	playerHeader.width = half;
+	playerHeader.width = chestHeader.x = half;
 	chestHeader.width = width - half;
+	playerHeader.layout(*font);
+	chestHeader.layout(*font);
 
-	const int paneWidth = InventoryPane::fitWidth(half - 5), top = HeaderHeight + 4;
-	IntRectangle rect((half - paneWidth) / 2, top, paneWidth, height - top - 6);
 	const int playerSlots = player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots();
-	playerPane.reset(new InventoryPane(this, minecraft, rect, playerSlots));
-	rect.x += half;
-	chestPane.reset(new InventoryPane(this, minecraft, rect, chest->getContainerSize()));
+	playerPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeCells(0, half, height, HeaderBar::Height), playerSlots));
+	chestPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeCells(half, width - half, height, HeaderBar::Height), chest->getContainerSize()));
 }
 
 std::vector<InventoryPane*> ChestScreen::getPanes()

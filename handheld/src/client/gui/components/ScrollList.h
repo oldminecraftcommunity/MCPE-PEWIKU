@@ -1,29 +1,36 @@
 #pragma once
 
 #include "GuiElementContainer.h"
-#include <memory>
 
 class ScrollingPane;
 
-// Owns the children added through GuiElementContainer. Each child keeps its
-// height and fills the available width. Coordinates are logical GUI pixels.
+// A column of rows that scrolls when it is higher than the area. A row keeps its height and gets the width.
 class ScrollList : public GuiElementContainer {
 public:
 	ScrollList();
 	~ScrollList() override;
 
 	void setupPositions() override;
-	void tick(Minecraft* mc) override;
-	void render(Minecraft* mc, int mx, int my) override;
-	GuiElement* childAt(int mx, int my);
-	void scrollViewTo(const GuiElement& child);
-	void scrollBy(int pixels);
+	void tick(Minecraft* minecraft) override;
+	void render(Minecraft* minecraft, int xm, int ym) override;
+	GuiControl* controlAt(int x, int y) override;
 
-protected:
-	// Controls that capture a drag (notably sliders) temporarily own the pointer.
-	bool scrollInputEnabled = true;
+	void scrollTo(const GuiElement& element);
+	void scrollBy(int pixels);
+	// The pointer moves the rows instead of pressing them
+	bool isDragged() const;
+	// Off while a control such as a slider follows the pointer
+	void setScrolling(bool isOn) { canScroll = isOn; }
+
+	int barSpace = 0; // at the right of the rows, for the scroll bar
+	int gap = 0;      // between the rows
+	int endSpace = 0; // above the first row and under the last one
 
 private:
-	void positionChildren();
-	std::unique_ptr<ScrollingPane> pane;
+	void placeRows();
+	void renderBar();
+
+	std::unique_ptr<ScrollingPane> pane; // only when the rows do not fit
+	bool canScroll = true;
+	int contentHeight = 0;
 };

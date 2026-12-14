@@ -1,6 +1,5 @@
 #pragma once
 #include "ContainerScreen.h"
-#include "../../components/HeaderBar.h"
 #include "../../../../world/item/ItemInstance.h"
 
 class ChestTileEntity;
@@ -12,7 +11,6 @@ class ChestScreen : public ContainerScreen {
 public:
 	ChestScreen(Player* player, ChestTileEntity* chest);
 
-	void init() override;
 	void setupPositions() override;
 private:
 	struct FlyingItem {

@@ -23,6 +23,8 @@ public:
 	void drawTransformed(const std::string& str, float x, float y, int color, float angle, float scale, bool centered, float maxWidth);
 	// The lines of a text, none wider than w
 	std::vector<std::string> wrapWords(const std::string& str, float w);
+	// Only some of them, with dots when there is more
+	std::vector<std::string> wrapWords(const std::string& str, float w, int maxLines);
 	// The text with dots in place of the end that is wider than w
 	std::string cutToWidth(const std::string& str, float w);
 	void drawWordWrap(const std::string& str, float x, float y, float w, int col);

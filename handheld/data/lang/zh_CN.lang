@@ -102,6 +102,7 @@ createWorldScreen.levelName=名称
 createWorldScreen.levelSeed=种子
 createWorldScreen.progress.local=创造一个新世界......
 createWorldScreen.progress.realms=重置你的realm......
+createWorldScreen.seedHint=留空则随机生成
 createWorldScreen.worldType=世界类型
 
 death.attack.anvil=%1$s 被坠落的铁砧压扁了
@@ -805,6 +806,8 @@ pauseScreen.header=游戏菜单
 pauseScreen.options=选项
 pauseScreen.quit=退回至标题
 
+playscreen.add=添加
+playscreen.create=创建
 playscreen.header.local=游戏
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1天前
@@ -812,8 +815,13 @@ playscreen.lastPlayed.longAgo=很久以前
 playscreen.lastPlayed.today=今天
 playscreen.lastPlayed.weeksAgo=%1周前
 playscreen.lastPlayed.yesterday=昨天
+playscreen.localNetwork=局域网内
 playscreen.new=新
+playscreen.noServers=局域网内的游戏会显示在这里。 其他服务器可通过地址添加。
+playscreen.noWorlds=还没有世界。 创建第一个吧！
 playscreen.remoteWorld=远程世界:
+playscreen.servers=服务器
+playscreen.worlds=世界
 
 progressScreen.cantConnect=无法连接到服务器。重试。
 progressScreen.generating=正在生成世界

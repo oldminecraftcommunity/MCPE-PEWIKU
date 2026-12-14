@@ -1,15 +1,14 @@
 #include "Screen.h"
+#include "Gui.h"
+#include "components/ScrollList.h"
 #include "components/buttons/Button.h"
 #include "components/TextBox.h"
 #include "../Minecraft.h"
 #include "../renderer/Tesselator.h"
-#include "../sound/SoundEngine.h"
 #include "../../platform/input/Keyboard.h"
 #include "../../platform/input/Mouse.h"
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
-#include "../renderer/states/DisableState.h"
-#include "../renderer/states/EnableState.h"
 #include <algorithm>
 #include <cmath>
 
@@ -24,32 +23,30 @@ static const char* panorama_images[] = {
 static double panoramaTimer = 0.0;
 
 Screen::Screen()
-:   passEvents(false),
-	clickedButton(NULL),
-	clickedTextBox(NULL),
+:   width(1),
+	height(1),
+	passEvents(false),
+	minecraft(NULL),
+	font(NULL),
+	list(NULL),
+	tabIndex(0),
+	pressed(NULL),
+	selected(NULL),
+	isSelectedByPointer(false),
 	focusedTextBox(NULL),
 	pointerX(0),
-	pointerY(0),
-	isSelectedByPointer(false),
-	tabButtonIndex(0),
-	width(1),
-	height(1),
-	minecraft(NULL),
-	font(NULL)
+	pointerY(0)
 {
 }
 
 void Screen::render( int xm, int ym, float a )
 {
-	for (unsigned int i = 0; i < buttons.size(); i++) {
-		Button* button = buttons[i];
-		button->render(minecraft, xm, ym);
-	}
+	if (list) list->render(minecraft, xm, ym);
+	for (Button* button : buttons) button->render(minecraft, xm, ym);
 }
 
 void Screen::init( Minecraft* minecraft, int width, int height )
 {
-	//particles = /*new*/ GuiParticles(minecraft);
 	this->minecraft = minecraft;
 	this->font = minecraft->font;
 	this->width = width;
@@ -58,12 +55,7 @@ void Screen::init( Minecraft* minecraft, int width, int height )
 	pointerY = Mouse::getY();
 	init();
 	setupPositions();
-	if (!minecraft->useTouchscreen())
-		updateTabButtonSelection();
-}
-
-void Screen::init()
-{
+	selectFirstControl();
 }
 
 void Screen::setSize( int width, int height )
@@ -73,9 +65,11 @@ void Screen::setSize( int width, int height )
 	setupPositions();
 }
 
-bool Screen::handleBackEvent( bool isDown )
+void Screen::tick()
 {
-	return false;
+	if (!list) return;
+	list->tick(minecraft);
+	if (pressed && list->isDragged()) releaseControl();
 }
 
 void Screen::updateEvents()
@@ -94,18 +88,15 @@ void Screen::updateEvents()
 
 void Screen::mouseEvent()
 {
-	// coords -> gui scale
 	const MouseAction& e = Mouse::getEvent();
-	int xm = e.x * width / minecraft->width;
-	int ym = e.y * height / minecraft->height - 1;
+	const int xm = Gui::scale.pixelAt(e.x);
+	const int ym = Gui::scale.pixelAt(e.y);
+	const bool isDown = Mouse::getEventButtonState();
 
-	if (focusedTextBox && focusedTextBox->suppressOtherGUI()) {
-		if (e.action == MouseAction::ACTION_LEFT) {
-			if (Mouse::getEventButtonState())
-				focusedTextBox->focusuedMouseClicked(minecraft, xm, ym, e.action);
-			else
-				focusedTextBox->focusuedMouseReleased(minecraft, xm, ym, e.action);
-		}
+	if (focusedTextBox && focusedTextBox->isFullScreen()) {
+		if (e.action != MouseAction::ACTION_LEFT) return;
+		if (isDown) focusedTextBox->pressFullScreen(xm, ym);
+		else focusedTextBox->releaseFullScreen(minecraft, xm, ym);
 		return;
 	}
 
@@ -114,48 +105,34 @@ void Screen::mouseEvent()
 		if (e.x == pointerX && e.y == pointerY) return;
 		pointerX = e.x;
 		pointerY = e.y;
-		hover(hoveredButtonAt(xm, ym));
-		return;
-	}
-
-	if (e.action == MouseAction::ACTION_WHEEL) {
+		hover(controlAt(xm, ym));
+	} else if (e.action == MouseAction::ACTION_WHEEL) {
 		mouseScrolled(xm, ym, e.dy);
-		return;
-	}
-
-	if (!e.isButton())
-		return;
-	
-	// handle clicking
-	if (Mouse::getEventButtonState()) {
+	} else if (e.isButton() && isDown) {
 		if (focusedTextBox && !focusedTextBox->pointInside(xm, ym))
 			blurTextBox();
 		mouseClicked(xm, ym, Mouse::getEventButton());
-	} else {
+	} else if (e.isButton()) {
 		mouseReleased(xm, ym, Mouse::getEventButton());
 	}
 }
 
 void Screen::keyboardEvent()
 {
-	if (Keyboard::getEventKeyState()) {
-		//if (Keyboard.getEventKey() == Keyboard.KEY_F11) {
-		//    minecraft->toggleFullScreen();
-		//    return;
-		//}
-		const int key = Keyboard::getEventKey();
-		if (!focusedTextBox)
-			keyPressed(key);
-		else if (key == Keyboard::KEY_RETURN || key == Keyboard::KEY_ESCAPE)
-			blurTextBox();
-		else
-			focusedTextBox->keyPressed(minecraft, key);
-	}
+	if (!Keyboard::getEventKeyState()) return;
+	const int key = Keyboard::getEventKey();
+	if (!focusedTextBox)
+		keyPressed(key);
+	else if (key == Keyboard::KEY_RETURN || key == Keyboard::KEY_ESCAPE)
+		blurTextBox();
+	else
+		focusedTextBox->keyPressed(key);
 }
+
 void Screen::keyboardTextEvent()
 {
 	if (focusedTextBox)
-		focusedTextBox->keyboardNewChar(minecraft, std::string(1, Keyboard::getChar()), false);
+		focusedTextBox->keyboardNewChar(Keyboard::getChar());
 	else
 		keyboardNewChar(Keyboard::getChar());
 }
@@ -174,45 +151,145 @@ bool Screen::blurTextBox()
 	TextBox* box = focusedTextBox;
 	focusedTextBox = NULL;
 	box->loseFocus(minecraft);
-	textBoxUpdated(box);
 	return true;
 }
 
 void Screen::renderTextInput(int xm, int ym)
 {
-	if (focusedTextBox)
-		focusedTextBox->topRender(minecraft, xm, ym);
+	if (focusedTextBox && focusedTextBox->isFullScreen())
+		focusedTextBox->renderFullScreen(minecraft, xm, ym);
+}
+
+GuiControl* Screen::controlAt(int x, int y)
+{
+	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
+		if (GuiControl* control = (*it)->controlAt(x, y)) return control;
+	return list ? list->controlAt(x, y) : NULL;
+}
+
+void Screen::mouseClicked( int x, int y, int buttonNum )
+{
+	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	releaseControl();
+	pressed = controlAt(x, y);
+	if (!pressed) return;
+	if (list) list->setScrolling(!pressed->takesDrags());
+	pressed->press(minecraft);
+}
+
+void Screen::mouseReleased( int x, int y, int buttonNum )
+{
+	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	const bool isScrolling = list && list->isDragged();
+	GuiControl* control = releaseControl();
+	if (control && !isScrolling && control == controlAt(x, y)) control->click(minecraft);
+}
+
+void Screen::mouseScrolled( int x, int y, int scrollDelta )
+{
+	const int step = 26;
+	if (!list) return;
+	releaseControl();
+	list->scrollBy(step * scrollDelta);
+}
+
+GuiControl* Screen::releaseControl()
+{
+	GuiControl* control = pressed;
+	pressed = NULL;
+	if (control) control->release(minecraft);
+	if (list) list->setScrolling(true);
+	return control;
+}
+
+void Screen::forgetControls()
+{
+	releaseControl();
+	select(NULL);
+	tabOrder.clear();
+}
+
+void Screen::lostFocus()
+{
+	releaseControl();
+	blurTextBox();
+}
+
+void Screen::keyPressed( int eventKey )
+{
+	if (eventKey == Keyboard::KEY_ESCAPE) {
+		minecraft->setScreen(NULL);
+		return;
+	}
+	if (tabOrder.empty()) return;
+
+	const Options& o = minecraft->options;
+	const bool isNext = eventKey == o.keyMenuNext.key || eventKey == o.keyMenuRight.key;
+	const bool isPrevious = eventKey == o.keyMenuPrevious.key || eventKey == o.keyMenuLeft.key;
+	const bool isOk = eventKey == o.keyMenuOk.key;
+	if (!isNext && !isPrevious && !isOk) return;
+
+	GuiControl* control = tabOrder[tabIndex];
+	if (!control->selected) walk(0); // the first key only shows where the selection is
+	else if (!isOk) walk(isNext ? 1 : -1);
+	else if (control->active) control->click(minecraft);
+}
+
+void Screen::walk(int step)
+{
+	const int count = (int)tabOrder.size();
+	for (int i = 0; i < count; ++i) {
+		tabIndex = (tabIndex + step + count) % count;
+		if (tabOrder[tabIndex]->active) break;
+		if (step == 0) step = 1;
+	}
+	GuiControl* control = tabOrder[tabIndex];
+	select(control);
+	isSelectedByPointer = false;
+	if (list && list->owns(*control)) list->scrollTo(*control);
+}
+
+void Screen::selectFirstControl()
+{
+	if (tabIndex >= (int)tabOrder.size()) tabIndex = 0;
+	if (!tabOrder.empty() && !minecraft->useTouchscreen()) walk(0);
+}
+
+void Screen::select(GuiControl* control)
+{
+	if (selected) selected->selected = false;
+	selected = control;
+	if (control) control->selected = true;
+}
+
+void Screen::hover(GuiControl* control)
+{
+	// Outside the controls the pointer takes back only its own selection
+	if (!control && !isSelectedByPointer) return;
+	select(control);
+	isSelectedByPointer = control != NULL;
+	const auto it = std::find(tabOrder.begin(), tabOrder.end(), control);
+	if (it != tabOrder.end()) tabIndex = (int)(it - tabOrder.begin());
 }
 
 void Screen::renderBackground()
 {
-	renderBackground(0);
-}
-
-void Screen::renderBackground( int vo )
-{
 	if (minecraft->isLevelGenerated()) {
 		fillGradient(0, 0, width, height, 0xc0101010, 0xd0101010);
-	} else {
-		renderDirtBackground(vo);
+		return;
 	}
-}
-
-void Screen::renderDirtBackground( int vo )
-{
-	//glDisable2(GL_LIGHTING);
+	const float texture = 32;
+	const float right = (float)width, bottom = (float)height;
 	glDisable2(GL_FOG);
-	Tesselator& t = Tesselator::instance;
 	minecraft->textures->loadAndBindTexture("gui/background.png");
 	glColor4f2(1, 1, 1, 1);
-	float s = 32;
-	float fvo = (float) vo;
+	Tesselator& t = Tesselator::instance;
 	t.begin();
 	t.color(0x404040);
-	t.vertexUV(0, (float)height, 0, 0, height / s + fvo);
-	t.vertexUV((float)width, (float)height, 0, width / s, (float)height / s + fvo);
-	t.vertexUV((float)width, 0, 0, (float)width / s, 0 + fvo);
-	t.vertexUV(0, 0, 0, 0, 0 + fvo);
+	t.vertexUV(0, bottom, 0, 0, bottom / texture);
+	t.vertexUV(right, bottom, 0, right / texture, bottom / texture);
+	t.vertexUV(right, 0, 0, right / texture, 0);
+	t.vertexUV(0, 0, 0, 0, 0);
 	t.draw();
 }
 
@@ -295,157 +372,4 @@ void Screen::renderMenuBackground()
 	int startColor = (0x59 << 24) | (0xFF << 16) | (0xFF << 8) | 0xFF;
 	int endColor   = (0x59 << 24) | 0;
 	fillGradient(0, 0, width, height, startColor, endColor);
-}
-
-bool Screen::renderGameBehind(){
-	return true; // minecraft->options.fancyGraphics;
-}
-
-
-bool Screen::isPauseScreen()
-{
-	return true;
-}
-
-bool Screen::isErrorScreen()
-{
-	return false;
-}
-
-bool Screen::isInGameScreen()
-{
-	return true;
-}
-
-bool Screen::closeOnPlayerHurt() {
-    return false;
-}
-
-void Screen::keyPressed( int eventKey )
-{
-	if (eventKey == Keyboard::KEY_ESCAPE) {
-		minecraft->setScreen(NULL);
-		//minecraft->grabMouse();
-	}
-
-	// "Tabbing" the buttons (walking with keys)
-	const int tabButtonCount = tabButtons.size();
-	if (!tabButtonCount)
-		return;
-	if (tabButtonIndex >= tabButtonCount)
-		tabButtonIndex = 0;
-
-	Options& o = minecraft->options;
-	const bool isNext = eventKey == o.keyMenuNext.key || eventKey == o.keyMenuRight.key;
-	const bool isPrevious = eventKey == o.keyMenuPrevious.key || eventKey == o.keyMenuLeft.key;
-	const bool isOk = eventKey == o.keyMenuOk.key;
-	Button* button = tabButtons[tabButtonIndex];
-	if ((isNext || isPrevious || isOk) && !button->selected) {
-		// The first key only shows where the selection is
-		updateTabButtonSelection();
-	} else if (isNext || isPrevious) {
-		tabButtonIndex = (tabButtonIndex + (isNext ? 1 : tabButtonCount - 1)) % tabButtonCount;
-		updateTabButtonSelection();
-	} else if (isOk && button->active) {
-		minecraft->soundEngine->playUI("random.click", 1, 1);
-		buttonClicked(button);
-	}
-}
-
-void Screen::updateTabButtonSelection()
-{
-	selectOnly(tabButtons.empty() ? nullptr : tabButtons[tabButtonIndex]);
-	isSelectedByPointer = false;
-}
-
-void Screen::selectOnly(Button* selected)
-{
-	for (Button* button : buttons) button->selected = button == selected;
-	for (Button* button : tabButtons) button->selected = button == selected;
-}
-
-void Screen::hover(Button* button)
-{
-	// Outside the buttons the pointer takes back only its own selection
-	if (!button && !isSelectedByPointer) return;
-	selectOnly(button);
-	isSelectedByPointer = button != nullptr;
-	const auto it = std::find(tabButtons.begin(), tabButtons.end(), button);
-	if (it != tabButtons.end()) tabButtonIndex = (int)(it - tabButtons.begin());
-}
-
-Button* Screen::hoveredButtonAt(int x, int y)
-{
-	return buttonAt(x, y);
-}
-
-Button* Screen::buttonAt(int x, int y)
-{
-	// The last one is on top
-	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
-		if ((*it)->clicked(minecraft, x, y)) return *it;
-	return nullptr;
-}
-
-void Screen::mouseClicked( int x, int y, int buttonNum )
-{
-	if (buttonNum != MouseAction::ACTION_LEFT) return;
-	releasePressedButton(x, y);
-	releaseTextBox();
-	clickedButton = buttonAt(x, y);
-	if (clickedButton) clickedButton->setPressed();
-	clickedTextBox = textBoxAt(x, y);
-	if (clickedTextBox) clickedTextBox->held = true;
-}
-
-TextBox* Screen::textBoxAt(int x, int y) {
-	for (TextBox* box : textBoxes)
-		if (box->visible && box->pointInside(x, y)) return box;
-	return nullptr;
-}
-
-TextBox* Screen::releaseTextBox() {
-	TextBox* box = clickedTextBox;
-	clickedTextBox = nullptr;
-	if (box) box->held = false;
-	return box;
-}
-
-Button* Screen::releasePressedButton(int x, int y) {
-	Button* button = clickedButton;
-	clickedButton = nullptr;
-	if (!button || std::find(buttons.begin(), buttons.end(), button) == buttons.end())
-		return nullptr;
-	button->released(x, y);
-	return button;
-}
-
-void Screen::mouseReleased( int x, int y, int buttonNum )
-{
-	if (buttonNum != MouseAction::ACTION_LEFT) return;
-	TextBox* box = releaseTextBox();
-	if (box && box == textBoxAt(x, y))
-		focusTextBox(box);
-	Button* button = releasePressedButton(x, y);
-	if (!button || !button->clicked(minecraft, x, y)) return;
-	minecraft->soundEngine->playUI("random.click", 1, 1);
-	// The callback can replace the screen and destroy its buttons.
-	buttonClicked(button);
-}
-
-
-bool Screen::hasClippingArea( IntRectangle& out )
-{
-	return false;
-}
-
-void Screen::lostFocus() {
-	releasePressedButton(-1, -1);
-	releaseTextBox();
-	blurTextBox();
-}
-
-void Screen::toGUICoordinate( int& x, int& y ) {
-	x = x * width / minecraft->width;
-	y = y * height / minecraft->height - 1;
 }

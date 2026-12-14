@@ -1,14 +1,13 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI__Screen_H__
-#define NET_MINECRAFT_CLIENT_GUI__Screen_H__
+#pragma once
 
-//package net.minecraft.client.gui;
-
-#include <vector>
 #include "GuiComponent.h"
+#include <vector>
 
-class Font;
-class Minecraft;
 class Button;
+class Font;
+class GuiControl;
+class Minecraft;
+class ScrollList;
 class TextBox;
 struct IntRectangle;
 
@@ -17,19 +16,17 @@ class Screen: public GuiComponent
 public:
 	Screen();
 
-    virtual void render(int xm, int ym, float a);
+	// Draws the list, then the buttons
+	virtual void render(int xm, int ym, float a);
 
-    void init(Minecraft* minecraft, int width, int height);
-	virtual void init();
+	void init(Minecraft* minecraft, int width, int height);
+	virtual void init() {}
 
-    virtual void setSize(int width, int height);
-	virtual void setupPositions() {};
+	void setSize(int width, int height);
+	virtual void setupPositions() {}
 
 	virtual void updateEvents();
-    virtual void mouseEvent();
-    virtual void keyboardEvent();
-	virtual void keyboardTextEvent();
-	virtual bool handleBackEvent(bool isDown);
+	virtual bool handleBackEvent(bool isDown) { return false; }
 
 	// The focused text box gets the keyboard
 	void focusTextBox(TextBox* box);
@@ -37,66 +34,64 @@ public:
 	bool blurTextBox();
 	void renderTextInput(int xm, int ym);
 
-    virtual void tick() {}
+	virtual void tick();
+	virtual void removed() {}
 
-    virtual void removed() {}
+	virtual bool renderGameBehind() { return true; }
+	virtual bool hasClippingArea(IntRectangle& out) { return false; }
 
-    virtual void renderBackground();
-    virtual void renderBackground(int vo);
-    virtual void renderDirtBackground(int vo);
-    virtual void renderMenuBackground();
-	// query
-	virtual bool renderGameBehind();
-	virtual bool hasClippingArea(IntRectangle& out);
+	virtual bool isPauseScreen() { return true; }
+	virtual bool isErrorScreen() { return false; }
+	virtual bool isInGameScreen() { return true; }
+	virtual bool closeOnPlayerHurt() { return false; }
 
-    virtual bool isPauseScreen();
-	virtual bool isErrorScreen();
-	virtual bool isInGameScreen();
-    virtual bool closeOnPlayerHurt();
-
-    virtual void confirmResult(bool result, int id) {}
 	virtual void lostFocus();
-	virtual void toGUICoordinate(int& x, int& y);
-protected:
-	void updateTabButtonSelection();
 
-	virtual void buttonClicked(Button* button) {}
+	int width, height;
+	bool passEvents;
+
+protected:
 	virtual void mouseClicked(int x, int y, int buttonNum);
 	virtual void mouseReleased(int x, int y, int buttonNum);
-	virtual void mouseScrolled(int x, int y, int scrollDelta) {}
-	// The button that the pointer highlights at this point
-	virtual Button* hoveredButtonAt(int x, int y);
-	// The text input of the box has ended
-	virtual void textBoxUpdated(TextBox* box) {}
-
+	virtual void mouseScrolled(int x, int y, int scrollDelta);
 	virtual void keyPressed(int eventKey);
 	virtual void keyboardNewChar(char inputChar) {}
-public:
-	int width;
-	int height;
-	bool passEvents;
-	//GuiParticles* particles;
-protected:
+
+	// The game under a shade, or the dirt when there is no game
+	void renderBackground();
+	void renderMenuBackground();
+
+	// Highlights the control that the arrow keys start from
+	void selectFirstControl();
+	// Call before the controls of the screen are deleted
+	void forgetControls();
+	bool isReachedByKeys() const { return selected && !isSelectedByPointer; }
+	bool hasPress() const { return pressed != nullptr; }
+
 	Minecraft* minecraft;
-	std::vector<Button*> buttons;
-	std::vector<TextBox*> textBoxes; // focused by clicks
-
-	std::vector<Button*> tabButtons; // the arrow keys walk over them
-	int tabButtonIndex;
-
 	Font* font;
+
+	// The controls that answer to the pointer: the last of the buttons is on top, the list is under them
+	std::vector<Button*> buttons;
+	ScrollList* list;
+
+	std::vector<GuiControl*> tabOrder; // the arrow keys walk over these controls
+	int tabIndex;
+
 private:
-	void selectOnly(Button* button);
-	void hover(Button* button);
-	Button* buttonAt(int x, int y);
-	Button* releasePressedButton(int x, int y);
-	TextBox* releaseTextBox();
-	TextBox* textBoxAt(int x, int y);
-	Button* clickedButton;
-	TextBox* clickedTextBox;
+	void mouseEvent();
+	void keyboardEvent();
+	void keyboardTextEvent();
+
+	GuiControl* controlAt(int x, int y);
+	GuiControl* releaseControl();
+	void select(GuiControl* control);
+	void hover(GuiControl* control);
+	void walk(int step);
+
+	GuiControl* pressed;
+	GuiControl* selected;
+	bool isSelectedByPointer;
 	TextBox* focusedTextBox;
 	int pointerX, pointerY; // in window pixels
-	bool isSelectedByPointer;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI__Screen_H__*/

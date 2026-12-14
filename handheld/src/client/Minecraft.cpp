@@ -87,6 +87,7 @@
 #include "renderer/GameRenderer.h"
 #include "renderer/ItemInHandRenderer.h"
 #include "renderer/LevelRenderer.h"
+#include "renderer/WorldSnapshot.h"
 #include "renderer/entity/EntityRenderDispatcher.h"
 #include "gui/Screen.h"
 #include "gui/Font.h"
@@ -345,6 +346,7 @@ bool Minecraft::closeLevel(bool save)
 
 	raknetInstance->disconnect();
 	if (saveLevel) {
+		takeWorldSnapshot();
 		level->saveGame();
 		// If server or wanting to save level as client, save all unsaved chunks!
 		level->getChunkSource()->saveAll(true);
@@ -376,6 +378,16 @@ bool Minecraft::closeLevel(bool save)
 	gui.chat.clear();
 #endif
 	return true;
+}
+
+void Minecraft::takeWorldSnapshot()
+{
+#ifndef STANDALONE_SERVER
+	if (!isLevelGenerated() || !player || !player->isAlive() || cameraTargetPlayer != player) return;
+	const LevelStorage* storage = level->getLevelStorage();
+	const std::string folder = storage ? storage->getFolder() : "";
+	if (!folder.empty()) WorldSnapshot::take(*this, folder + "/" + WorldSnapshot::FileName);
+#endif
 }
 
 void Minecraft::prepareLevel(const std::string& title) {
@@ -1119,10 +1131,7 @@ void Minecraft::setScreen( Screen* screen )
 	this->screen = screen;
 	if (screen != NULL) {
 		releaseMouse();
-		//ScreenSizeCalculator ssc = new ScreenSizeCalculator(options, width, height);
-		int screenWidth = (int)(width * Gui::InvGuiScale); //ssc.getWidth();
-		int screenHeight = (int)(height * Gui::InvGuiScale); //ssc.getHeight();
-		screen->init(this, screenWidth, screenHeight);
+		screen->init(this, Gui::scale.lengthOf(width), Gui::scale.lengthOf(height));
 
 		if (screen->isInGameScreen() && level) {
 			level->saveLevelData();
@@ -1218,53 +1227,20 @@ void Minecraft::setSize(int w, int h) {
 	width  = w;
 	height = h;
 
-	if (width >= 1000) {
-        #ifdef __APPLE__
-            Gui::GuiScale = (width > 2000)? 8.0f : 4.0f;
-        #else
-            Gui::GuiScale = 4.0f;
-        #endif
-    }
-	else if (width >= 800) {
-#ifdef __APPLE__
-        Gui::GuiScale = 4.0f;
-#else
-		Gui::GuiScale = 3.0f;
-#endif
-    }
-	else if (width >= 400)
-		Gui::GuiScale = 2.0f;
-	else
-		Gui::GuiScale = 1.0f;
+	Gui::scale = GuiScale::choose({ width, height, platform()->getPixelsPerMillimeter(), useTouchscreen() }, options.guiSize);
 
-	if (options.guiScale > 0 && options.guiScale < Gui::GuiScale)
-		Gui::GuiScale = (float)options.guiScale;
-
-	Gui::InvGuiScale = 1.0f / Gui::GuiScale;
-	int screenWidth  = (int)(width  * Gui::InvGuiScale);
-	int screenHeight = (int)(height * Gui::InvGuiScale);
-
-	if (platform()) {
-		float pixelsPerMillimeter = options.getProgressValue(&Options::Option::PIXELS_PER_MILLIMETER);
-		pixelCalc.setPixelsPerMillimeter(pixelsPerMillimeter);
-		pixelCalcUi.setPixelsPerMillimeter(pixelsPerMillimeter * Gui::InvGuiScale);
-	}
+	const float pixelsPerMillimeter = options.getProgressValue(&Options::Option::PIXELS_PER_MILLIMETER);
+	pixelCalc.setPixelsPerMillimeter(pixelsPerMillimeter);
+	pixelCalcUi.setPixelsPerMillimeter(Gui::scale.toGui(pixelsPerMillimeter));
 
 	Config config = createConfig(this);
 	gui.onConfigChanged(config);
     
 	if (screen)
-		screen->setSize(screenWidth, screenHeight);
+		screen->setSize(Gui::scale.lengthOf(width), Gui::scale.lengthOf(height));
 
 	if (inputHolder)
 		inputHolder->onConfigChanged(config);
-	//LOGI("Setting size: %d, %d: %f\n", width, height, Gui::InvGuiScale);
-
-#ifdef WIN32
-	char resbuf[128];
-	sprintf(resbuf, "            %d x %d @ scale %.2f", width, height, Gui::GuiScale);
-	//gui.addMessage(resbuf);
-#endif
 #endif /* STANDALONE_SERVER */
 }
 
@@ -1611,7 +1587,7 @@ void Minecraft::optionUpdated( const Options::Option* option, float value ) {
 
 void Minecraft::optionUpdated( const Options::Option* option, int value ) {
 #ifndef STANDALONE_SERVER
-	if (option == &Options::Option::GUI_SCALE)
+	if (option == &Options::Option::GUI_SIZE)
 		setSize(width, height);
 #endif
 }

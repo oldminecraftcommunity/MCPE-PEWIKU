@@ -1,37 +1,19 @@
 #include "InventoryPage.h"
-#include "../../style/FrameSprites.h"
-#include "../../style/NinePatch.h"
-
-static const int Border = 1; // of the frame
-static const int GridMargin = 4;
+#include "../../style/Frames.h"
 
 InventoryPage::InventoryPage(Minecraft* minecraft)
-:	minecraft(minecraft),
-	frame(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(FrameSprites::Well, 2, 2))
+:	minecraft(minecraft)
 {
-}
-
-InventoryPage::~InventoryPage() = default;
-
-int InventoryPage::fitGrid(int available)
-{
-	return InventoryPane::fitWidth(available - 2 * Border, GridMargin) + 2 * Border;
-}
-
-IntRectangle InventoryPage::getInside(const IntRectangle& well)
-{
-	return IntRectangle(well.x + Border, well.y + Border, well.w - 2 * Border, well.h - 2 * Border);
 }
 
 void InventoryPage::renderWell(const IntRectangle& well)
 {
-	frame->setSize((float)well.w, (float)well.h);
-	frame->draw(Tesselator::instance, (float)well.x, (float)well.y);
+	Frames::draw(minecraft, Frames::Well, well);
 }
 
 std::unique_ptr<InventoryPane> InventoryPage::createGrid(IInventoryPaneCallback* callback, const IntRectangle& well, int numItems)
 {
-	std::unique_ptr<InventoryPane> grid(new InventoryPane(callback, minecraft, getInside(well), numItems, GridMargin));
+	std::unique_ptr<InventoryPane> grid(new InventoryPane(callback, minecraft, well.inset(Frames::Border), numItems, GridLayout::Margin));
 	grid->alwaysShaded = false;
 	return grid;
 }

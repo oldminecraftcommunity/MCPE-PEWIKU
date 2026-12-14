@@ -33,6 +33,7 @@ class ExternalFileLevelStorage:
 {
 public:
     ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath);
+	std::string getFolder() const override { return levelPath; }
 	virtual ~ExternalFileLevelStorage();
 
     LevelData* prepareLevel(Level* level);

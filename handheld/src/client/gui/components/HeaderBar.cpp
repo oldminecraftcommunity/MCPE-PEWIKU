@@ -1,63 +1,55 @@
 #include "HeaderBar.h"
+#include "HeaderBarLayout.h"
+#include "buttons/Button.h"
+#include "../Font.h"
+#include "../style/GuiColors.h"
+#include "../style/Sheet.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Textures.h"
-#include "../../renderer/Tesselator.h"
-#include "../Font.h"
-#include "../../renderer/gles.h"
+#include "../../../locale/I18n.h"
 
-//
-// HeaderBar
-//
+static const int Margin = 4; // around the buttons
 
-HeaderBar::HeaderBar(int id, const std::string& msg)
-:	super(id, msg),
-	xText(-99999)
+HeaderBar::HeaderBar(const std::string& titleId)
+:	GuiElement(0, Height),
+	titleId(titleId)
 {
-	active = false;
-	width = 66;
-	height = 26;
 }
 
-HeaderBar::HeaderBar(int id, int x, int y, const std::string& msg)
-:	super(id, x, y, msg),
-	xText(-99999)
-{
-	active = false;
-	width = 66;
-	height = 26;
+void HeaderBar::layout(Font& font) {
+	int leftEnd = x + Margin, rightEnd = x + width - Margin;
+	for (Button* button : left) {
+		if (!button->visible) continue;
+		button->translate(font);
+		button->x = leftEnd;
+		button->y = y + Margin;
+		leftEnd += button->width + Margin;
+	}
+	for (Button* button : right) {
+		if (!button->visible) continue;
+		button->translate(font);
+		button->x = rightEnd - button->width;
+		button->y = y + Margin;
+		rightEnd = button->x - Margin;
+	}
+
+	title = I18n::get(titleId);
+	const auto place = HeaderBarLayout::placeTitle(leftEnd, rightEnd, x, width, font.width(title));
+	title = font.cutToWidth(title, (float)place.width);
+	titleX = place.x;
 }
 
-HeaderBar::HeaderBar(int id, int x, int y, int w, int h, const std::string& msg)
-:	super(id, x, y, w, h, msg),
-	xText(-99999)
-{
-	active = false;
-}
-
-void HeaderBar::render(Minecraft* minecraft, int xm, int ym) {
-	if (!visible) return;
-	Font* font = minecraft->font;
-	renderBg(minecraft, xm, ym);
-	
-	int xx = x + width / 2;
-	if (xText != -99999)
-		xx = xText;
-	drawCenteredString(font, msg, xx, y + (height - 8) / 2, 0xe0e0e0);
-}
-
-void HeaderBar::renderBg(Minecraft* minecraft, int xm, int ym) {
-	minecraft->textures->loadAndBindTexture("gui/touchgui.png");
+void HeaderBar::render(Minecraft* minecraft, int, int) {
+	minecraft->textures->loadAndBindTexture(Sheets::Touch.name);
 	glColor4f2(1, 1, 1, 1);
-
-	// Left cap
 	blit(x, y, 150, 26, 2, height - 1, 2, 25);
-	// Middle
-	blit(x + 2, y, 153, 26, width - 3, height - 1, 8, 25);
-	// Right cap
+	blit(x + 2, y, 153, 26, width - 4, height - 1, 8, 25);
 	blit(x + width - 2, y, 162, 26, 2, height - 1, 2, 25);
-	
-	// Shadow
+
+	// The shadow under the bar
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	blit(x, y + height - 1, 153, 52, width, 3, 8, 3);
+
+	drawString(minecraft->font, title, titleX, y + (height - 8) / 2, GuiColors::Text);
 }

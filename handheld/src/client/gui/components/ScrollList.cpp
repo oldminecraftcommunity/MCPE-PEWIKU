@@ -3,81 +3,84 @@
 #include "ScrollingPane.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
-#include "../../renderer/gles.h"
+#include "../../../util/Mth.h"
 
-ScrollList::ScrollList() : GuiElementContainer(true, true) {}
+static const float RestingBarAlpha = 0.4f;
+
+ScrollList::ScrollList() = default;
 ScrollList::~ScrollList() = default;
 
 void ScrollList::setupPositions() {
-	const int previous = pane ? int(pane->getContentOffset().y) : 0;
+	const int previous = pane ? (int)pane->getContentOffset().y : 0;
 	pane.reset();
-	int total = 0;
-	for (auto* child : children)
-		total += child->height;
-	if (width > 0 && height > 0 && total > height) {
-		// The pane supplies drag inertia and bounce. Children have their own
-		// hit regions, so its grid only describes the full content extent.
-		pane.reset(new ScrollingPane(SF_LockX | SF_ShowScrollbar | SF_NoHoldSelect,
-			IntRectangle(x, y, width, height), IntRectangle(0, 0, width, total),
-			1, 1, Gui::GuiScale));
-		if (previous != 0) scrollBy(previous);
+	contentHeight = 2 * endSpace - gap;
+	for (auto& child : children) {
+		if (!child->visible) continue;
+		child->width = width - barSpace;
+		child->setupPositions();
+		contentHeight += child->height + gap;
 	}
-	positionChildren();
+	if (width > 0 && height > 0 && contentHeight > height) {
+		// The pane only moves the content, so it has one cell of the whole height
+		pane.reset(new ScrollingPane(SF_LockX | SF_ShowScrollbar | SF_NoHoldSelect, getArea(), IntRectangle(0, 0, width, contentHeight), 1, 1));
+		if (previous != 0) pane->scrollBy(0, (float)previous);
+	}
+	placeRows();
 }
 
-void ScrollList::positionChildren() {
-	int top = y + (pane ? int(pane->getContentOffset().y) : 0);
-	for (auto* child : children) {
+void ScrollList::placeRows() {
+	int top = y + endSpace + (pane ? (int)pane->getContentOffset().y : 0);
+	for (auto& child : children) {
+		if (!child->visible) continue;
 		child->x = x;
 		child->y = top;
-		child->width = width;
 		child->setupPositions();
-		top += child->height;
+		top += child->height + gap;
 	}
 }
 
-GuiElement* ScrollList::childAt(int mx, int my) {
-	if (!pointInside(mx, my)) return nullptr;
-	for (auto* child : children)
-		if (child->visible && child->active && child->pointInside(mx, my))
-			return child;
-	return nullptr;
+GuiControl* ScrollList::controlAt(int px, int py) {
+	return pointInside(px, py) ? GuiElementContainer::controlAt(px, py) : nullptr;
 }
 
-void ScrollList::scrollViewTo(const GuiElement& child) {
-	scrollBy(ScrollListLayout::reveal(y, height, child.y, child.height));
+void ScrollList::scrollTo(const GuiElement& element) {
+	scrollBy(ScrollListLayout::reveal(y, height, element.y, element.height));
 }
 
 void ScrollList::scrollBy(int pixels) {
-	if (!scrollInputEnabled || !pane || pixels == 0) return;
+	if (!canScroll || !pane || pixels == 0) return;
 	pane->scrollBy(0, (float)pixels);
-	positionChildren();
+	placeRows();
 }
 
-void ScrollList::tick(Minecraft* mc) {
+bool ScrollList::isDragged() const {
+	return pane && pane->isDragged();
+}
+
+void ScrollList::tick(Minecraft* minecraft) {
 	if (pane) pane->tick();
-	GuiElementContainer::tick(mc);
+	GuiElementContainer::tick(minecraft);
 }
 
-void ScrollList::render(Minecraft* mc, int mx, int my) {
-	if (!visible || width <= 0 || height <= 0) return;
-	GuiElement::render(mc, mx, my);
-	if (pane && scrollInputEnabled) {
-		pane->render(mx, my, 1.f);
-		positionChildren();
+void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
+	if (width <= 0 || height <= 0) return;
+	if (pane && canScroll) {
+		pane->render(xm, ym, 1);
+		placeRows();
 	}
 
 	glEnable2(GL_SCISSOR_TEST);
-	mc->gui.setScissorRect(IntRectangle(x, y, width + 1, height));
-	for (auto* child : children)
+	minecraft->gui.setScissorRect(getArea());
+	for (auto& child : children)
 		if (child->visible && child->y < y + height && child->y + child->height > y)
-			child->render(mc, mx, my);
-	if (pane) {
-		const ScrollBar& bar = pane->getVerticalScrollBar();
-		if (bar.alpha > 0) {
-			const unsigned alpha = (unsigned)(255.f * bar.alpha);
-			fill(bar.x, bar.y + 2, bar.x + bar.w, bar.y + bar.h + 2, (alpha << 24) | 0xffffff);
-		}
-	}
+			child->render(minecraft, xm, ym);
+	if (pane) renderBar();
 	glDisable2(GL_SCISSOR_TEST);
+}
+
+void ScrollList::renderBar() {
+	const auto bar = ScrollListLayout::placeBar(height, contentHeight, -pane->getContentOffset().y);
+	const int alpha = (int)(255 * Mth::Max(RestingBarAlpha, pane->getVerticalScrollBar().alpha));
+	const float right = (float)(x + width), top = Gui::scale.align(y + bar.y);
+	fill(right - 2, top, right, top + bar.height, (alpha << 24) | 0xffffff);
 }

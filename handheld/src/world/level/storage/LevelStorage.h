@@ -37,6 +37,9 @@ public:
 	// False for a new guest
 	virtual bool loadPlayer(Player& player) { return false; }
 
+	// Where the level keeps its files, empty when there are none
+	virtual std::string getFolder() const { return ""; }
+
 	//void checkSession() throws LevelConflictException;
 	//PlayerIO getPlayerIO();
 };

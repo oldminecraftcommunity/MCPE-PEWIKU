@@ -1,29 +1,24 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI__GuiElementContainer_H__
-#define NET_MINECRAFT_CLIENT_GUI__GuiElementContainer_H__
+#pragma once
+
 #include "GuiElement.h"
+#include <memory>
 #include <vector>
-class Tesselator;
-class Minecraft;
 
 class GuiElementContainer : public GuiElement {
 public:
-	GuiElementContainer(bool active=false, bool visible=true, int x = 0, int y = 0, int width=24, int height=24);
-    virtual ~GuiElementContainer();
-    virtual void render(Minecraft* minecraft, int xm, int ym);
-	virtual void setupPositions();
-	virtual void addChild(GuiElement* element);
-	virtual void removeChild(GuiElement* element);
-	// Deletes the children
-	void clearAll();
+	// Owns the child from now on
+	template<class Element>
+	Element& addChild(Element* child) {
+		children.emplace_back(child);
+		return *child;
+	}
+	void clearAll() { children.clear(); }
 
-	virtual void tick( Minecraft* minecraft );
-
-	virtual void mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum );
-
-	virtual void mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum );
+	void tick(Minecraft* minecraft) override;
+	void render(Minecraft* minecraft, int xm, int ym) override;
+	GuiControl* controlAt(int x, int y) override;
+	bool owns(const GuiControl& control) const override;
 
 protected:
-	std::vector<GuiElement*> children;
+	std::vector<std::unique_ptr<GuiElement>> children;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI__GuiElementContainer_H__*/

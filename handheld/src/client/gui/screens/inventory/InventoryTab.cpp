@@ -1,31 +1,28 @@
 #include "InventoryTab.h"
-#include "../../style/ControlState.h"
-#include "../../style/NinePatch.h"
+#include "../../style/Frames.h"
+#include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
-InventoryTab::InventoryTab(Minecraft* minecraft, const ItemInstance& icon, bool isOnTheRight)
-:	Button(-1, ""),
-	icon(icon),
-	background(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(
-		isOnTheRight ? IntRectangle(65, 55, 14, 14) : IntRectangle(49, 43, 14, 14), 3, 3))
+static const int IconSize = 16;
+
+InventoryTab::InventoryTab(const ItemInstance& icon, bool isOnTheRight)
+:	icon(icon),
+	isOnTheRight(isOnTheRight)
 {
 }
 
-InventoryTab::~InventoryTab() = default;
-
-void InventoryTab::renderBg(Minecraft* minecraft, int xm, int ym)
+void InventoryTab::renderBackground(Minecraft* minecraft, ControlState state)
 {
-	const float shade = chosen ? 1.0f : hovered(minecraft, xm, ym) ? 0.6f : 0.75f;
-	background->setSize((float)width, (float)height);
-	drawShaded(shade, selected && !chosen, [&] {
-		background->draw(Tesselator::instance, (float)x, (float)y);
+	const float shade = chosen ? 1.0f : state == ControlState::Pressed ? 0.6f : 0.75f;
+	drawShaded(shade, state == ControlState::Hovered, [&] {
+		Frames::draw(minecraft, isOnTheRight ? Frames::TabOnRight : Frames::TabOnLeft, getArea());
 	});
 }
 
-void InventoryTab::renderFace(Minecraft* minecraft, int xm, int ym)
+void InventoryTab::renderFace(Minecraft* minecraft, ControlState state)
 {
-	const bool down = hovered(minecraft, xm, ym);
-	const float size = (height - (down ? 2 : 0)) * 0.64f;
+	const bool isBright = chosen || state == ControlState::Hovered;
+	const int down = state == ControlState::Pressed && !chosen ? 1 : 0;
 	ItemRenderer::renderGuiItem(minecraft->textures, &icon,
-		x + (width - size) / 2, y + (height - size) / 2, size, chosen || selected ? 1.0f : 0.7f);
+		x + (width - IconSize) / 2.0f, y + (height - IconSize) / 2.0f + down, (float)IconSize, isBright ? 1.0f : 0.7f);
 }

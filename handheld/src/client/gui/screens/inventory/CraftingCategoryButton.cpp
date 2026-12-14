@@ -1,28 +1,29 @@
 #include "CraftingCategoryButton.h"
-#include "../../style/FrameSprites.h"
 #include "../../components/ScrollingPane.h"
+#include "../../style/ButtonSkin.h"
+#include "../../style/Frames.h"
 
-static const int GapToList = 2;
+static const float IconScale = 0.75f; // of the pictures, which are 32 pixels wide
 
-CraftingCategoryButton::CraftingCategoryButton(Minecraft* minecraft, const IntRectangle& icon)
-:	ImageButton(-1, "")
+CraftingCategoryButton::CraftingCategoryButton(const Icon& icon)
+:	IconButton(icon, Size + GapToList, Size)
 {
-	skin.init(minecraft, FrameSprites::Raised, FrameSprites::Well);
-	ImageDef image;
-	image.name = "gui/spritesheet.png";
-	image.width = image.height = Size;
-	image.setSrc(icon);
-	setImageDef(image, true);
-	width = Size + GapToList;
 }
 
-void CraftingCategoryButton::renderBg(Minecraft* minecraft, int xm, int ym)
+void CraftingCategoryButton::renderBackground(Minecraft* minecraft, ControlState state)
 {
-	if (chosen) {
-		skin.draw(ControlState::Pressed, x, y, width + 1, height);
-		fill(x + 1, y + 1, x + width + 1, y + height - 1, ScrollingPane::BackgroundColor);
+	if (!chosen) {
+		ButtonSkin::draw(minecraft, getFace(), state);
 		return;
 	}
-	const bool down = active && hovered(minecraft, xm, ym);
-	skin.draw(getControlState(active, down, selected), x, y, Size, height);
+	// Without its right side the frame and the bottom of the list become one
+	const int border = Frames::Border;
+	Frames::draw(minecraft, Frames::Well, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide);
+	fill(x + border, y + border, x + width + border, y + height - border, ScrollingPane::BackgroundColor);
+}
+
+void CraftingCategoryButton::renderFace(Minecraft* minecraft, ControlState state)
+{
+	// The picture of the chosen one stays in its place
+	Icons::draw(minecraft, icon, getFace(), state == ControlState::Chosen ? ControlState::Normal : state, IconScale);
 }

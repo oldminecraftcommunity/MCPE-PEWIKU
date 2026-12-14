@@ -1,58 +1,23 @@
 #include "GuiElementContainer.h"
-#include <algorithm>
-GuiElementContainer::GuiElementContainer( bool active/*=false*/, bool visible/*=true*/, int x /*= 0*/, int y /*= 0*/, int width/*=24*/, int height/*=24*/ )
-: GuiElement(active, visible, x, y, width, height) {
 
+void GuiElementContainer::tick(Minecraft* minecraft) {
+	for (auto& child : children) child->tick(minecraft);
 }
 
-GuiElementContainer::~GuiElementContainer() {
-	clearAll();
+void GuiElementContainer::render(Minecraft* minecraft, int xm, int ym) {
+	for (auto& child : children) child->render(minecraft, xm, ym);
 }
 
-void GuiElementContainer::clearAll() {
-	while(!children.empty()) {
-		GuiElement* element = children.back();
-		children.pop_back();
-		delete element;
+GuiControl* GuiElementContainer::controlAt(int x, int y) {
+	for (auto& child : children) {
+		if (!child->visible) continue;
+		if (GuiControl* control = child->controlAt(x, y)) return control;
 	}
+	return nullptr;
 }
 
-void GuiElementContainer::render( Minecraft* minecraft, int xm, int ym ) {
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->render(minecraft, xm, ym);
-	}
-}
-
-void GuiElementContainer::setupPositions() {
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->setupPositions();
-	}
-}
-
-void GuiElementContainer::addChild( GuiElement* element ) {
-	children.push_back(element);
-}
-
-void GuiElementContainer::removeChild( GuiElement* element ) {
-	std::vector<GuiElement*>::iterator it = std::find(children.begin(), children.end(), element);
-	if(it != children.end())
-		children.erase(it);
-}
-
-void GuiElementContainer::tick( Minecraft* minecraft ) {
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->tick(minecraft);
-	}
-}
-
-void GuiElementContainer::mouseClicked( Minecraft* minecraft, int x, int y, int buttonNum ) {
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->mouseClicked(minecraft, x, y, buttonNum);
-	}
-}
-
-void GuiElementContainer::mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum ) {
-	for(std::vector<GuiElement*>::iterator it = children.begin(); it != children.end(); ++it) {
-		(*it)->mouseReleased(minecraft, x, y, buttonNum);
-	}
+bool GuiElementContainer::owns(const GuiControl& control) const {
+	for (auto& child : children)
+		if (child->owns(control)) return true;
+	return false;
 }

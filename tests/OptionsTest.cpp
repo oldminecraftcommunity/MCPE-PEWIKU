@@ -2,7 +2,6 @@
 
 #include "client/Options.h"
 #include "client/gui/components/SliderLayout.h"
-#include "client/gui/screens/options/OptionsScreenLayout.h"
 
 #include <set>
 
@@ -27,6 +26,7 @@ void fill(Options& options, bool flag) {
     options.serverVisible = flag;
     options.difficulty = flag ? 3 : 2;
     options.language = flag ? "ru_RU" : "en_US";
+    options.playScreenTabs = flag;
     options.thirdPersonView = flag;
     options.viewDistance = flag ? 3 : 1;
     options.fancyGraphics = flag;
@@ -36,7 +36,7 @@ void fill(Options& options, bool flag) {
     options.outlineSelection = flag;
     options.brightness = flag ? 0.5f : 0.f;
     options.fov = flag ? 95 : 70;
-    options.guiScale = flag ? 2 : 0;
+    options.guiSize = flag ? -1 : 0;
     options.hideGui = flag;
     options.pixelsPerMillimeter = flag ? 7.5f : 3.f;
     options.dpadScale = flag ? 1.f : 0.5f;
@@ -81,27 +81,15 @@ TEST_CASE("Saved options come back after a restart") {
 TEST_CASE("Broken options keep or limit the value") {
     Options options;
     fill(options, false);
-    options.read({"gfx_fov", "500", "gfx_guiscale", "-4", "gfx_gamma", "nan", "audio_music", "loud",
+    options.read({"gfx_fov", "500", "gfx_guisize", "-4", "gfx_gamma", "nan", "audio_music", "loud",
                   "game_difficulty", "7", "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"});
     CHECK(options.fov == 110);
-    CHECK(options.guiScale == 0);
+    CHECK(options.guiSize == -1);
     CHECK(options.brightness == 0.f);
     CHECK(options.music == 0.5f);
     CHECK(options.difficulty == 3);
     CHECK(options.username == "Steve");
     CHECK(options.viewDistance == 3);
-}
-
-TEST_CASE("Options screen follows the 0.11 positions") {
-    // 1280x720 at scale 4, the back button is 18 high
-    const auto layout = OptionsScreenLayout::calculate(320, 180, 18, 4);
-    CHECK(layout.headerHeight == 26);
-    CHECK(layout.categoryY(0) == 45);
-    CHECK(layout.categoryY(3) == 132);
-    CHECK(layout.paneX == 48);
-    CHECK(layout.paneY == 29);
-    CHECK(layout.paneWidth == 272);
-    CHECK(layout.paneHeight == 151);
 }
 
 TEST_CASE("Slider maps the pointer to values and steps") {

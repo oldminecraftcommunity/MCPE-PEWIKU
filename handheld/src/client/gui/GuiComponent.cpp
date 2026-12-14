@@ -3,6 +3,7 @@
 #include "../renderer/Tesselator.h"
 #include "../renderer/gles.h"
 #include "Font.h"
+#include "IntRectangle.h"
 
 
 GuiComponent::GuiComponent()
@@ -80,6 +81,14 @@ void GuiComponent::fill( float x0, float y0, float x1, float y1, int col )
 	t.draw();
 	glEnable2(GL_TEXTURE_2D);
 	glDisable2(GL_BLEND);
+}
+
+void GuiComponent::outline( const IntRectangle& area, int col )
+{
+	fill(area.x, area.y, area.right(), area.y + 1, col);
+	fill(area.x, area.bottom() - 1, area.right(), area.bottom(), col);
+	fill(area.x, area.y + 1, area.x + 1, area.bottom() - 1, col);
+	fill(area.right() - 1, area.y + 1, area.right(), area.bottom() - 1, col);
 }
 
 void GuiComponent::fillGradient( int x0, int y0, int x1, int y1, int col1, int col2 ) {

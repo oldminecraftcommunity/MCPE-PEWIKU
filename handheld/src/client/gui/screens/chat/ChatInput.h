@@ -14,7 +14,7 @@ public:
 	void layout(Font* font, int width, int bottom);
 	void render(Minecraft*, int xm, int ym) override;
 	// The chat stays visible above the system keyboard
-	bool suppressOtherGUI() override { return false; }
+	bool isFullScreen() const override { return false; }
 
 private:
 	std::vector<std::string> lines;

@@ -1,17 +1,29 @@
 #pragma once
 
-#include "buttons/Button.h"
+#include "GuiElement.h"
+#include <string>
+#include <vector>
 
-// "Header" in Touchscreen mode
-class HeaderBar : public Button {
-	typedef Button super;
+class Button;
+class Font;
+
+// A bar with a title in the middle and buttons at both ends, which belong to the screen
+class HeaderBar : public GuiElement {
 public:
-	HeaderBar(int id, const std::string& msg);
-	HeaderBar(int id, int x, int y, const std::string& msg);
-	HeaderBar(int id, int x, int y, int w, int h, const std::string& msg);
-protected:
-	virtual void renderBg(Minecraft* minecraft, int xm, int ym);
-	virtual void render(Minecraft* minecraft, int xm, int ym);
-public:
-	int xText;
+	static const int Height = 26;
+
+	explicit HeaderBar(const std::string& titleId);
+
+	void setTitle(const std::string& id) { titleId = id; }
+
+	// Takes the texts in the current language
+	void layout(Font& font);
+	void render(Minecraft* minecraft, int xm, int ym) override;
+
+	std::vector<Button*> left, right; // from the edges to the middle
+
+private:
+	std::string titleId;
+	std::string title;
+	int titleX = 0;
 };

@@ -32,6 +32,7 @@ Discord: [https://discord.gg/e5pHK5u2UD](https://discord.gg/e5pHK5u2UD)
 
 # Assets
 You should take the assets from the original MCPE or use your custom assets.   
+`data/lang` and `data/images/pewiku` are our own and come with the repository.  
 
 
 # Building

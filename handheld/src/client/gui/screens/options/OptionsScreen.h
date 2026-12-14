@@ -1,47 +1,37 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__OptionsScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__OptionsScreen_H__
+#pragma once
 
-#include "../../Screen.h"
-#include "../../components/buttons/HeaderButton.h"
-#include "../../components/HeaderBar.h"
+#include "../MenuScreen.h"
 #include <memory>
 
-class CategoryButton;
-class OptionsPane;
+class IconButton;
+class ScrollList;
+struct Icon;
 
-class OptionsScreen : public Screen {
+// Opened from the main menu or from the pause, over the game
+class OptionsScreen : public MenuScreen {
 public:
 	explicit OptionsScreen(bool fromPause = false);
 	~OptionsScreen() override;
 
 	void init() override;
 	void setupPositions() override;
-	void render(int xm, int ym, float a) override;
-	void tick() override;
-	bool handleBackEvent(bool isDown) override;
 	bool isInGameScreen() override { return fromPause; }
-	void selectCategory(int index);
 
 protected:
-	void buttonClicked(Button* button) override;
-	void mouseClicked(int x, int y, int button) override;
-	void mouseReleased(int x, int y, int button) override;
-	void mouseScrolled(int x, int y, int delta) override;
+	void close() override;
+	void renderBackdrop() override;
 	void keyPressed(int key) override;
 
 private:
-	void createCategoryButtons();
-	void generateOptionScreens();
-	void closeScreen();
-	OptionsPane& currentPane() { return *panes[selectedIndex]; }
+	struct Category {
+		std::unique_ptr<IconButton> button;
+		std::unique_ptr<ScrollList> options;
+	};
 
-	bool fromPause;
-	int selectedIndex = 0;
-	HeaderBar header;
-	HeaderButton back;
-	Button* selectedButton = nullptr;
-	std::vector<std::unique_ptr<CategoryButton>> categories;
-	std::vector<std::unique_ptr<OptionsPane>> panes; // one per category
+	ScrollList& addCategory(const Icon& icon);
+	void choose(int category);
+
+	const bool fromPause;
+	std::vector<Category> categories;
+	int chosenCategory = 0;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__OptionsScreen_H__*/

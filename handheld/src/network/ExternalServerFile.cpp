@@ -34,6 +34,10 @@ void ExternalServerFile::remove(int id) {
 	save();
 }
 
+bool ExternalServerFile::isValid(const std::string& name, const std::string& address, int port) {
+	return !name.empty() && !address.empty() && address.find(':') == std::string::npos && port > 0 && port <= 65535;
+}
+
 bool ExternalServerFile::parse(const std::string& line, ExternalServer& out) {
 	// The name can contain colons
 	const size_t nameStart = line.find(':');
@@ -46,7 +50,7 @@ bool ExternalServerFile::parse(const std::string& line, ExternalServer& out) {
 	out.name = line.substr(nameStart + 1, addressStart - nameStart - 1);
 	out.address = line.substr(addressStart + 1, portStart - addressStart - 1);
 	out.port = atoi(line.c_str() + portStart + 1);
-	return !out.name.empty() && !out.address.empty() && out.port > 0 && out.port <= 65535;
+	return isValid(out.name, out.address, out.port);
 }
 
 std::string ExternalServerFile::format(const ExternalServer& server) {

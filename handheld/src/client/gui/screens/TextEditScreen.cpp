@@ -11,8 +11,9 @@
 #include "../../../network/Packet.h"
 #include "../../../network/RakNetInstance.h"
 TextEditScreen::TextEditScreen( SignTileEntity* signEntity )
- : isShowingKeyboard(false), frame(0), line(0), x(signEntity->x), y(signEntity->y), z(signEntity->z), btnClose(1, "") {
-
+ : isShowingKeyboard(false), frame(0), line(0), x(signEntity->x), y(signEntity->y), z(signEntity->z), close(Icons::Close, 20, 20) {
+	close.onClick = [this] { handleBackEvent(true); };
+	buttons.push_back(&close);
 }
 TextEditScreen::~TextEditScreen() {
 
@@ -21,21 +22,11 @@ void TextEditScreen::init() {
 	super::init();
 	minecraft->platform()->showKeyboard();
 	isShowingKeyboard = true;
-	ImageDef def;
-	def.name = "gui/spritesheet.png";
-	def.x = 0;
-	def.y = 1;
-	def.width = def.height = 18;
-	def.setSrc(IntRectangle(60, 0, 18, 18));
-	btnClose.setImageDef(def, true);
-	btnClose.scaleWhenPressed = false;
-	buttons.push_back(&btnClose);
 }
 
 void TextEditScreen::setupPositions() {
-	btnClose.width = btnClose.height = 19;
-	btnClose.x = width - btnClose.width;
-	btnClose.y = 0;
+	close.x = width - close.width - 4;
+	close.y = 4;
 }
 
 
@@ -156,9 +147,4 @@ void TextEditScreen::keyboardNewChar( char inputChar ) {
 		sign->messages[line] = fullstring;
 		//LOGW("Line text updated: %s\n", fullstring.c_str());
 	}
-}
-
-void TextEditScreen::buttonClicked( Button* button ) {
-	if(button == &btnClose)
-		handleBackEvent(true);
 }

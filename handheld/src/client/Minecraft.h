@@ -138,6 +138,8 @@ public:
 
 protected:
 	void _levelGenerated();
+	// For the list of worlds. The level must still be there.
+	void takeWorldSnapshot();
 
 private:
 	static void* prepareLevel_tspawn(void *p_param);

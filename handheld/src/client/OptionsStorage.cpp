@@ -77,6 +77,7 @@ void Options::visitSaved(Visitor& visit) {
 	visit(OptionStrings::Multiplayer_ServerVisible, serverVisible);
 	visit(OptionStrings::Game_DifficultyLevel, difficulty, (int)Difficulty::PEACEFUL, (int)Difficulty::HARD);
 	visit(OptionStrings::Game_Language, language);
+	visit(OptionStrings::Game_PlayScreenTabs, playScreenTabs);
 	visit(OptionStrings::Game_ThirdPerson, thirdPersonView);
 
 	visit(OptionStrings::Graphics_RenderDistance, viewDistance, 0, 3);
@@ -87,7 +88,7 @@ void Options::visitSaved(Visitor& visit) {
 	visit(OptionStrings::Graphics_OutlineSelection, outlineSelection);
 	visit(OptionStrings::Graphics_Gamma, brightness, 0.f, 1.f);
 	visit(OptionStrings::Graphics_Fov, fov, (int)FOV_MIN_VALUE, (int)FOV_MAX_VALUE);
-	visit(OptionStrings::Graphics_GuiScale, guiScale, 0, 3);
+	visit(OptionStrings::Graphics_GuiSize, guiSize, -1, 1);
 	visit(OptionStrings::Graphics_HideGUI, hideGui);
 	visit(OptionStrings::Graphics_PixelsPerMilimeter, pixelsPerMillimeter,
 		(float)PIXELS_PER_MILLIMETER_MIN_VALUE, (float)PIXELS_PER_MILLIMETER_MAX_VALUE);

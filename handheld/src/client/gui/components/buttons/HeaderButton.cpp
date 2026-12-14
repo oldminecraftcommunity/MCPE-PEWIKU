@@ -1,13 +1,15 @@
 #include "HeaderButton.h"
-#include "../../../Minecraft.h"
 #include "../../Font.h"
 #include "../../../../locale/I18n.h"
 
-HeaderButton::HeaderButton(int id, bool alignRight)
-	: TextButton(id, 4, 4, 38, 18, ""), alignRight(alignRight) {}
+HeaderButton::HeaderButton(const std::string& textId, ButtonColor color)
+:	TextButton("", color),
+	textId(textId)
+{
+	height = Height;
+}
 
-void HeaderButton::setMsg(Minecraft* mc, const std::string& key, int screenWidth) {
-	msg = I18n::get(key);
-	width = mc->font->width(msg) + 10;
-	x = alignRight ? screenWidth - 4 - width : 4;
+void HeaderButton::translate(Font& font) {
+	msg = I18n::get(textId);
+	width = font.width(msg) + 10;
 }

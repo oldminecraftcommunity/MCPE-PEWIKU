@@ -34,6 +34,8 @@ public:
 	void tick(int nTick, int maxTick);
 	void render(float a);
 	void renderLevel(float a);
+	// Only the world, without the hand and the outline of the block in reach
+	void renderPicture(int width, int height);
 	void renderItemInHand(float a, int eye);
 
 	void onGraphicsReset();
@@ -136,6 +138,9 @@ private:
 	// Scissor area that Minecraft::screen defines
 	bool useScreenScissor;
 	IntRectangle screenScissorArea;
+
+	int viewWidth, viewHeight; // in pixels of what is drawn to
+	bool isPicture;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__GameRenderer_H__*/

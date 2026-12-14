@@ -1,27 +1,20 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsGroup_H__
-#define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsGroup_H__
+#pragma once
 
 #include "../../components/GuiElementContainer.h"
 #include "../../../Options.h"
+#include <string>
 
+// Options under a common title
 class OptionsGroup : public GuiElementContainer {
 public:
-	explicit OptionsGroup(const std::string& labelId);
+	explicit OptionsGroup(const std::string& titleId);
 
-	// The control follows the type of the option. Hidden options are skipped.
-	OptionsGroup& addOptionItem(const Options::Option*, Minecraft*);
+	// Skips a hidden option
+	OptionsGroup& add(Minecraft* minecraft, const Options::Option* option);
 
 	void setupPositions() override;
-	void render(Minecraft*, int, int) override;
-	GuiElement* controlAt(int x, int y);
+	void render(Minecraft* minecraft, int xm, int ym) override;
 
 private:
-	GuiElement* createToggle(const Options::Option*, Minecraft*);
-	GuiElement* createProgressSlider(const Options::Option*, Minecraft*);
-	GuiElement* createStepSlider(const Options::Option*, Minecraft*);
-	GuiElement* createTextBox(const Options::Option*, Minecraft*);
-
-	std::string label;
+	const std::string title;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsGroup_H__*/

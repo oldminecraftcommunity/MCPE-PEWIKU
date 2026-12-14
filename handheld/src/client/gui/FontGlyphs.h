@@ -133,14 +133,31 @@ public:
 		return lines;
 	}
 
+	// The same, with dots in place of the words after the last line
+	std::vector<std::string> wrap(const std::string& text, int maxWidth, int maxLines) const {
+		std::vector<std::string> lines = wrap(text, maxWidth);
+		if ((int)lines.size() <= maxLines) return lines;
+		lines.resize(maxLines > 0 ? maxLines : 0);
+		if (lines.empty()) return lines;
+
+		std::string& last = lines.back();
+		while (width(last + dots()) > maxWidth && last.find(' ') != std::string::npos)
+			last.erase(last.rfind(' '));
+		last = endWithDots(last, maxWidth);
+		return lines;
+	}
+
 	// The text with dots in place of the end that does not fit
 	std::string cut(const std::string& text, int maxWidth) const {
-		if (width(text) <= maxWidth) return text;
-		const std::string dots = "...";
-		return text.substr(0, fittingLength(text, maxWidth - width(dots))) + dots;
+		return width(text) <= maxWidth ? text : endWithDots(text, maxWidth);
 	}
 
 private:
+	static const char* dots() { return "..."; }
+	std::string endWithDots(const std::string& text, int maxWidth) const {
+		return text.substr(0, fittingLength(text, maxWidth - width(dots()))) + dots();
+	}
+
 	static bool isSpace(int code) { return code == ' ' || code == 0xa0; }
 	static bool isCyrillic(int code) { return code >= 0x400 && code <= 0x4ff; }
 

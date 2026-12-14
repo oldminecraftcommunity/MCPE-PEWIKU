@@ -1,5 +1,6 @@
 #include "Gui.h"
 #include "Font.h"
+#include "style/SmallText.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
 #include "../renderer/Tesselator.h"
@@ -22,8 +23,7 @@
 #include "../../world/level/Level.h"
 #include "../../world/PosTranslator.h"
 
-float Gui::InvGuiScale = 1.0f / 3.0f;
-float Gui::GuiScale = 1.0f / Gui::InvGuiScale;
+GuiScale Gui::scale(1);
 const float Gui::DropTicks = 40.0f;
 
 //#include <android/log.h>
@@ -46,7 +46,6 @@ Gui::Gui(Minecraft* minecraft)
 	glGenBuffers2(1, &_inventoryRc.vboId);
 	glGenBuffers2(1, &rcFeedbackInner.vboId);
 	glGenBuffers2(1, &rcFeedbackOuter.vboId);
-	//Gui::InvGuiScale = 1.0f / (int) (3 * Minecraft::width / 854);
 }
 
 Gui::~Gui()
@@ -63,11 +62,11 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 	Font* font = minecraft->font;
 
 	const bool isTouchInterface = minecraft->useTouchscreen();
-	const int screenWidth = (int)(minecraft->width * InvGuiScale);
-	const int screenHeight = (int)(minecraft->height * InvGuiScale);
+	const int screenWidth = scale.lengthOf(minecraft->width);
+	const int screenHeight = scale.lengthOf(minecraft->height);
 	blitOffset = -90;
 	if (!minecraft->screen)
-		renderProgressIndicator(isTouchInterface, screenWidth, screenHeight, a);
+		renderProgressIndicator(isTouchInterface, a);
 
 	glColor4f2(1, 1, 1, 1);
 
@@ -121,10 +120,10 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 }
 
 int Gui::getSlotIdAt(int x, int y) {
-	int screenWidth = (int)(minecraft->width * InvGuiScale);
-	int screenHeight = (int)(minecraft->height * InvGuiScale);
-	x = (int)(x * InvGuiScale);
-	y = (int)(y * InvGuiScale);
+	const int screenWidth = scale.lengthOf(minecraft->width);
+	const int screenHeight = scale.lengthOf(minecraft->height);
+	x = scale.pixelAt(x);
+	y = scale.pixelAt(y);
 
 	if (y < (screenHeight - 16 - 3) || y > screenHeight)
 		return -1;
@@ -160,8 +159,8 @@ void Gui::flashSlot(int slotId) {
 }
 
 void Gui::getSlotPos(int slot, int& posX, int& posY) {
-	int screenWidth = (int)(minecraft->width * InvGuiScale);
-	int screenHeight = (int)(minecraft->height * InvGuiScale);
+	const int screenWidth = scale.lengthOf(minecraft->width);
+	const int screenHeight = scale.lengthOf(minecraft->height);
 	posX = screenWidth / 2 - getNumSlots() * 10 + slot * 20, 
 	posY = screenHeight - 22;
 }
@@ -169,8 +168,8 @@ void Gui::getSlotPos(int slot, int& posX, int& posY) {
 RectangleArea Gui::getRectangleArea(int extendSide) {
 	const int Spacing = 3;
 	const float pCenterX   = 2.0f + (float)(minecraft->width / 2);
-	const float pHalfWidth = (1.0f + (getNumSlots() * 10 + Spacing)) * Gui::GuiScale;
-	const float pHeight    = (22 + Spacing) * Gui::GuiScale;
+	const float pHalfWidth = (1.0f + (getNumSlots() * 10 + Spacing)) * scale.value;
+	const float pHeight    = (float)(22 + Spacing) * scale.value;
 
 	if (extendSide < 0)
 		return RectangleArea(0, (float)minecraft->height-pHeight, pCenterX+pHalfWidth+2, (float)minecraft->height);
@@ -271,28 +270,6 @@ void Gui::renderVignette(float br, int w, int h) {
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void Gui::renderSlotText( const ItemInstance* item, float x, float y, bool hasFinite, bool shadow )
-{
-	//if (!item || item->getItem()->getMaxStackSize() <= 1) {
-	if (item->count <= 1) {
-		return;
-	}
-
-	int c = item->count;
-
-	char buffer[4] = {0,0,0,0};
-	if (hasFinite)
-		itemCountItoa(buffer, c);
-	else
-		buffer[0] = (char)157;
-
-	//LOGI("slot: %d - %s\n", slot, buffer);
-	if (shadow)
-		minecraft->font->drawShadow(buffer, x, y, item->count>0?0xffcccccc:0x60cccccc);
-	else
-		minecraft->font->draw(buffer, x, y, item->count>0?0xffcccccc:0x60cccccc);
-}
-
 void Gui::inventoryUpdated() {
 	_inventoryNeedsUpdate = true;
 }
@@ -370,7 +347,7 @@ void Gui::onConfigChanged( const Config& c ) {
 				getSlotPos(0, x0, y);
 				getSlotPos(num, x1, y);
 				int width = x1 - x0;
-				float leftoverPixels = c.width - c.guiScale*width;
+				float leftoverPixels = (float)(c.width - scale.value * width);
 				if (c.pixelCalc.pixelsToMillimeters(leftoverPixels) < 80)
 					break;
 				num++;
@@ -380,33 +357,6 @@ void Gui::onConfigChanged( const Config& c ) {
 	} else {
 		_numSlots = Inventory::MAX_SELECTION_SIZE;
 	}
-}
-
-float Gui::floorAlignToScreenPixel(float v) {
-	return (int)(v * Gui::GuiScale) * Gui::InvGuiScale;
-}
-
-int Gui::itemCountItoa( char* buffer, int count )
-{
-	if (count < 0)
-		return 0;
-
-	if (count < 10) { // 1 digit
-		buffer[0] = '0' + count;
-		buffer[1] = 0;
-		return 1;
-	} else if (count < 100) { // 2 digits
-		int digit = count/10;
-		buffer[0] = '0' + digit;
-		buffer[1] = '0' + count - digit*10;
-		buffer[2] = 0;
-	} else { // 3 digits -> "99+"
-		buffer[0] = buffer[1] = '9';
-		buffer[2] = '+';
-		buffer[3] = 0;
-		return 3;
-	}
-	return 2;
 }
 
 void Gui::tickItemDrop()
@@ -448,11 +398,8 @@ void Gui::postError( int errCode )
 
 void Gui::setScissorRect( const IntRectangle& bbox )
 {
-	GLuint x = (GLuint)(GuiScale * bbox.x);
-	GLuint y = minecraft->height - (GLuint)(GuiScale * (bbox.y + bbox.h));
-	GLuint w = (GLuint)(GuiScale * bbox.w);
-	GLuint h = (GLuint)(GuiScale * bbox.h);
-	glScissor(x, y, w, h);
+	glScissor(scale.value * bbox.x, minecraft->height - scale.value * bbox.bottom(),
+		scale.value * Mth::Max(0, bbox.w), scale.value * Mth::Max(0, bbox.h));
 }
 
 float Gui::cubeSmoothStep(float percentage, float min, float max) {
@@ -461,7 +408,7 @@ float Gui::cubeSmoothStep(float percentage, float min, float max) {
 	return (percentage) * (percentage) * (3 - 2 * (percentage));
 }
 
-void Gui::renderProgressIndicator( const bool isTouchInterface, const int screenWidth, const int screenHeight, float a ) {
+void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 	ItemInstance* currentItem = minecraft->player->inventory->getSelected();
 	bool bowEquipped = currentItem != NULL ? currentItem->getItem() == Item::bow : false;
 	bool itemInUse = currentItem != NULL ? currentItem->getItem() == minecraft->player->getUseItem()->getItem() : false;
@@ -469,7 +416,10 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, const int screen
 		minecraft->textures->loadAndBindTexture("gui/icons.png");
 		glEnable(GL_BLEND);
 		glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
-		blit(screenWidth/2 - 8, screenHeight/2 - 8, 0, 0, 16, 16);
+		// The middle of the window can be between two pixels of the interface
+		const float x = scale.align(scale.toGui(minecraft->width / 2.0f) - 8);
+		const float y = scale.align(scale.toGui(minecraft->height / 2.0f) - 8);
+		blit(x, y, 0, 0, 16.0f, 16.0f);
 		glDisable(GL_BLEND);
 	} else if(!bowEquipped) {
 		const float tprogress = minecraft->gameMode->destroyProgress;
@@ -486,8 +436,8 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, const int screen
 				glColor4f2(1, 1, 1, Mth::Min(0.4f, alpha*0.4f));
 
 			//LOGI("alpha2: %f\n", alpha);
-			const float x = InvGuiScale * minecraft->inputHolder->mousex;
-			const float y = InvGuiScale * minecraft->inputHolder->mousey;
+			const float x = scale.toGui(minecraft->inputHolder->mousex);
+			const float y = scale.toGui(minecraft->inputHolder->mousey);
 			glTranslatef2(x, y, 0);
 			drawArrayVT(rcFeedbackOuter.vboId, rcFeedbackOuter.vertexCount);
 			glTranslatef2(-x, -y, 0);
@@ -506,8 +456,8 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, const int screen
 			glEnable(GL_BLEND);
 			glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-			const float x = InvGuiScale * minecraft->inputHolder->mousex;
-			const float y = InvGuiScale * minecraft->inputHolder->mousey;
+			const float x = scale.toGui(minecraft->inputHolder->mousex);
+			const float y = scale.toGui(minecraft->inputHolder->mousey);
 			glPushMatrix2();
 			glTranslatef2(x, y, 0);
 			drawArrayVT(rcFeedbackOuter.vboId, rcFeedbackOuter.vertexCount);
@@ -595,7 +545,7 @@ void Gui::renderDebugInfo() {
 	sprintf(buf, "pos: %3.1f, %3.1f, %3.1f\n", xx, yy, zz);
 	Tesselator& t = Tesselator::instance;
 	t.beginOverride();
-	t.scale2d(InvGuiScale, InvGuiScale);
+	t.scale2d(scale.toGui(1), scale.toGui(1));
 	minecraft->font->draw(buf, 2, 2, 0xffffff);
 	t.resetScale();
 	t.endOverrideAndDraw();
@@ -665,8 +615,8 @@ void Gui::renderChatMessages( const int screenWidth, Font* font ) {
 }
 
 void Gui::renderToolBar( float partialTicks, float alpha ) {
-	const int screenWidth = (int)(minecraft->width * InvGuiScale);
-	const int screenHeight = (int)(minecraft->height * InvGuiScale);
+	const int screenWidth = scale.lengthOf(minecraft->width);
+	const int screenHeight = scale.lengthOf(minecraft->height);
 	const int ySlot = screenHeight - 16 - 3;
 
 	glEnable2(GL_BLEND);
@@ -749,24 +699,11 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 	//w.stop();
 	//w.printEvery(100, "gui-slots");
 
-	// Draw count
-	//Tesselator& t = Tesselator::instance;
-	glPushMatrix2();
-	glScalef2(InvGuiScale + InvGuiScale, InvGuiScale + InvGuiScale, 1);
-	const float k = 0.5f * GuiScale;
-
-	t.beginOverride();
 	if (minecraft->gameMode->isSurvivalType()) {
-		xItem = baseItemX;
-		for (int i = 0; i < slots; i++) {
-			ItemInstance* item = minecraft->player->inventory->getItem(i);
-			if (item && item->count >= 0)
-				renderSlotText(item, k*(xItem + 1), k*ySlot + 1, true, true);
-			xItem += 20;
-		}
+		t.beginOverride();
+		for (int i = 0; i < slots; i++)
+			if (const ItemInstance* item = inventory->getItem(i))
+				SmallText::drawCount(*minecraft->font, item->count, baseItemX + 20 * i + 1, ySlot + 0.5f);
+		t.endOverrideAndDraw();
 	}
-	minecraft->textures->loadAndBindTexture("font/default8.png");
-	t.endOverrideAndDraw();
-
-	glPopMatrix2();
 }

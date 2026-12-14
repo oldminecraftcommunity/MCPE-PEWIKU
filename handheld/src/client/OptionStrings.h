@@ -11,7 +11,7 @@ public:
     
     static const char* Graphics_LowQuality;
     static const char* Graphics_Fov;
-    static const char* Graphics_GuiScale;
+    static const char* Graphics_GuiSize;
     static const char* Graphics_RenderDistance;
     static const char* Graphics_PixelsPerMilimeter;
     static const char* Graphics_FancyGraphics;
@@ -32,6 +32,7 @@ public:
 
 	static const char* Game_DifficultyLevel;
 	static const char* Game_Language;
+	static const char* Game_PlayScreenTabs;
     static const char* Game_ThirdPerson;
 
     static const char* Last_Game_Version_Major;

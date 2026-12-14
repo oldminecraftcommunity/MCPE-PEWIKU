@@ -1,126 +1,89 @@
 #include "LanguageScreen.h"
 #include "LanguageScreenLayout.h"
-#include "../../../Minecraft.h"
 #include "../../Font.h"
+#include "../../style/ButtonSkin.h"
+#include "../../style/GuiColors.h"
+#include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
-#include "../../../../platform/input/Keyboard.h"
-#include "../../../../platform/input/Mouse.h"
 #include <map>
-#include <memory>
 
-LanguageScreen::LanguageScreen() : header(0, ""), back(0) {}
+namespace {
+
+// Only the chosen language has a frame
+class LanguageRow : public Button {
+public:
+	explicit LanguageRow(const std::string& name) : Button(0, 26), name(name) {}
+
+protected:
+	void renderFace(Minecraft* minecraft, ControlState state) override {
+		if (chosen) outline(getArea(), GuiColors::White);
+		const bool isBright = chosen || state == ControlState::Hovered;
+		drawCenteredString(minecraft->font, name, x + width / 2, y + (height - 8) / 2 + (isDown(state) ? 1 : 0),
+			isBright ? GuiColors::HoveredText : ButtonSkin::getTextColor(state));
+	}
+
+private:
+	const std::string name;
+};
+
+}
+
+LanguageScreen::LanguageScreen()
+:	MenuScreen("options.language")
+{
+}
 
 void LanguageScreen::init() {
-	buttons = { &header, &back };
-
-	// The original uses a std::map keyed by the native display text, so the
-	// order stays the same when the user changes the interface language.
+	// Sorted by the native names: the order stays the same when the language changes
 	std::map<std::string, std::string> sorted;
 	for (const auto& language : I18n::getLanguages())
 		sorted[language.name + " (" + language.region + ")"] = language.code;
+
 	for (const auto& entry : sorted) {
 		const int index = (int)rows.size();
-		std::unique_ptr<TextButton> row(new TextButton(index, entry.first));
-		row->outlined = true;
-		row->toggled = entry.second == I18n::getCurrentLanguage().code;
-		if (row->toggled) selectedIndex = index;
-		codes.push_back(entry.second);
-		rows.push_back(row.get());
-		list.addChild(row.get());
-		row.release();
+		Button& row = languages.addChild(new LanguageRow(entry.first));
+		row.onClick = [this, index] { choose(index); };
+		row.chosen = entry.second == I18n::getCurrentLanguage().code;
+		if (row.chosen) chosenRow = index;
+		rows.push_back({ &row, entry.second });
 	}
-}
-
-void LanguageScreen::refreshText() {
-	back.setMsg(minecraft, "gui.back", width);
-	header.msg = I18n::get("options.language");
+	list = &languages;
 }
 
 void LanguageScreen::setupPositions() {
-	refreshText();
-	header.x = header.y = 0;
-	header.width = width;
+	MenuScreen::setupPositions();
 	int longestLabel = 0;
-	for (auto* row : rows) {
-		const int required = font->width(row->msg);
-		if (required > longestLabel) longestLabel = required;
-	}
-	const auto area = LanguageScreenLayout::calculate(width, height, back.height, longestLabel);
-	header.height = area.y;
-	list.x = area.x;
-	list.y = area.y;
-	list.width = area.width;
-	list.height = area.height;
-	list.setupPositions();
-	if (selectedIndex >= 0) list.scrollViewTo(*rows[selectedIndex]);
-}
-
-void LanguageScreen::tick() {
-	list.tick(minecraft);
-}
-
-void LanguageScreen::render(int xm, int ym, float a) {
-	renderMenuBackground();
-	fill(0, 0, width, height, 0x7f000000);
-	Screen::render(xm, ym, a);
-	list.render(minecraft, xm, ym);
+	for (const auto& language : I18n::getLanguages())
+		longestLabel = Mth::Max(longestLabel, font->width(language.name + " (" + language.region + ")"));
+	languages.setArea(LanguageScreenLayout::placeList(width, height, HeaderBar::Height, longestLabel));
+	languages.setupPositions();
+	languages.scrollTo(*rows[chosenRow].button);
 }
 
 void LanguageScreen::choose(int index) {
-	if (index < 0 || index >= (int)rows.size() || index == selectedIndex) return;
-	if (!I18n::chooseLanguage(codes[index])) return;
-	if (selectedIndex >= 0) rows[selectedIndex]->toggled = false;
-	selectedIndex = index;
-	rows[index]->toggled = true;
-	minecraft->options.language = codes[index];
+	if (index == chosenRow || !I18n::chooseLanguage(rows[index].code)) return;
+	rows[chosenRow].button->chosen = false;
+	chosenRow = index;
+	rows[index].button->chosen = true;
+	minecraft->options.language = rows[index].code;
 	minecraft->options.save();
-	refreshText();
-}
-
-void LanguageScreen::mouseClicked(int x, int y, int button) {
-	if (button == MouseAction::ACTION_LEFT) {
-		pressY = y;
-		pressed = list.childAt(x, y) != nullptr;
-	}
-	Screen::mouseClicked(x, y, button);
-}
-
-void LanguageScreen::mouseReleased(int x, int y, int button) {
-	if (button == MouseAction::ACTION_LEFT) {
-		if (pressed && LanguageScreenLayout::isTap(pressY, y)) {
-			auto* row = static_cast<TextButton*>(list.childAt(x, y));
-			if (row) choose(row->id);
-		}
-		pressed = false;
-	}
-	Screen::mouseReleased(x, y, button);
-}
-
-void LanguageScreen::mouseScrolled(int x, int y, int delta) {
-	if (list.pointInside(x, y) && !rows.empty())
-		list.scrollBy(delta * rows.front()->height);
+	// The title and "Back" are already in the new language
+	MenuScreen::setupPositions();
 }
 
 void LanguageScreen::keyPressed(int key) {
+	const Options& options = minecraft->options;
 	const int count = (int)rows.size();
-	if (key == Keyboard::KEY_ESCAPE || key == minecraft->options.keyMenuOk.key) {
-		handleBackEvent(false);
-	} else if (count && (key == minecraft->options.keyMenuNext.key ||
-	                     key == minecraft->options.keyMenuPrevious.key)) {
-		const bool next = key == minecraft->options.keyMenuNext.key;
-		const int index = LanguageScreenLayout::adjacent(selectedIndex, count, next);
-		choose(index);
-		list.scrollViewTo(*rows[index]);
+	if (key == options.keyMenuOk.key) {
+		close();
+	} else if (key == options.keyMenuNext.key || key == options.keyMenuPrevious.key) {
+		choose((chosenRow + (key == options.keyMenuNext.key ? 1 : count - 1)) % count);
+		languages.scrollTo(*rows[chosenRow].button);
 	} else {
-		Screen::keyPressed(key);
+		MenuScreen::keyPressed(key);
 	}
 }
 
-void LanguageScreen::buttonClicked(Button* button) {
-	if (button == &back) handleBackEvent(false);
-}
-
-bool LanguageScreen::handleBackEvent(bool isDown) {
-	if (!isDown) minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
-	return true;
+void LanguageScreen::close() {
+	minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
 }

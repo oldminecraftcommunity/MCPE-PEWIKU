@@ -1,16 +1,15 @@
 #pragma once
-#include "../../style/ButtonSkin.h"
-#include "../../components/buttons/ImageButton.h"
+#include "../../components/buttons/IconButton.h"
 
 // Opens a category of recipes. The chosen one sinks and has no border with the list to the right of it.
-class CraftingCategoryButton : public ImageButton {
+class CraftingCategoryButton : public IconButton {
 public:
-	CraftingCategoryButton(Minecraft* minecraft, const IntRectangle& icon);
+	explicit CraftingCategoryButton(const Icon& icon);
 
-	static const int Size = 24;
-	bool chosen = false;
+	static const int Size = 24, GapToList = 2;
 protected:
-	void renderBg(Minecraft* minecraft, int xm, int ym) override;
+	void renderBackground(Minecraft* minecraft, ControlState state) override;
+	void renderFace(Minecraft* minecraft, ControlState state) override;
 private:
-	ButtonSkin skin;
+	IntRectangle getFace() const { return IntRectangle(x, y, Size, Size); }
 };

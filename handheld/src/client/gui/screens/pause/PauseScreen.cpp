@@ -1,26 +1,31 @@
 #include "PauseScreen.h"
-#include "../options/OptionsScreen.h"
+#include "PauseScreenLayout.h"
 #include "PlayerListItem.h"
+#include "../options/OptionsScreen.h"
+#include "../../style/GuiColors.h"
 #include "../../../Minecraft.h"
+#include "../../../player/LocalPlayer.h"
 #include "../../../../locale/I18n.h"
-#include "../../../../world/entity/player/Player.h"
 #include "../../../../world/level/Level.h"
-#include <algorithm>
+
+static const int OptionsRow = 1;
 
 PauseScreen::PauseScreen()
-:	back(1, ""),
-	options(2, ""),
-	quit(3, ""),
-	quitAndCopy(4, ""),
-	thirdPerson(&Options::Option::THIRD_PERSON),
-	playersChanged(true)
+:	back(I18n::get("pauseScreen.back")),
+	options(I18n::get("pauseScreen.options")),
+	quit(I18n::get("pauseScreen.quit")),
+	quitAndCopy(I18n::get("pauseScreen.quitAndCopy")),
+	thirdPerson(Icons::Camera)
 {
-	ImageDef image;
-	image.name = "gui/touchgui.png";
-	image.setSrc(IntRectangle(160, 175, 39, 31));
-	image.width = 26;
-	image.height = 21;
-	thirdPerson.setImageDef(image, true);
+	back.onClick = [this] { minecraft->setScreen(NULL); };
+	options.onClick = [this] { minecraft->setScreen(new OptionsScreen(true)); };
+	quit.onClick = [this] { minecraft->leaveGame(); };
+	quitAndCopy.onClick = [this] { minecraft->leaveGame(true); };
+	thirdPerson.onClick = [this] {
+		minecraft->options.toggle(&Options::Option::THIRD_PERSON, 1);
+		thirdPerson.chosen = minecraft->options.thirdPersonView;
+	};
+	list = &players;
 }
 
 PauseScreen::~PauseScreen() {
@@ -29,53 +34,34 @@ PauseScreen::~PauseScreen() {
 }
 
 void PauseScreen::init() {
-	back.msg = I18n::get("pauseScreen.back");
-	options.msg = I18n::get("pauseScreen.options");
-	quit.msg = I18n::get("pauseScreen.quit");
-	quitAndCopy.msg = I18n::get("pauseScreen.quitAndCopy");
-
-	buttons = { &back, &options, &quit };
-#if !defined(RPI)
-	if (minecraft->isOnlineClient())
-		buttons.push_back(&quitAndCopy);
-#endif
-	tabButtons = buttons;
-
-	thirdPerson.updateImage(&minecraft->options);
+	rows = { &back, &options, &quit };
+	tabOrder = { &back, &options, &thirdPerson, &quit };
+	if (minecraft->isOnlineClient()) {
+		rows.push_back(&quitAndCopy);
+		tabOrder.push_back(&quitAndCopy);
+	}
+	buttons.assign(rows.begin(), rows.end());
 	buttons.push_back(&thirdPerson);
 
-	playerList.setBackground(minecraft, "gui/spritesheet.png", IntRectangle(0, 53, 3, 4), 1, 1);
+	thirdPerson.chosen = minecraft->options.thirdPersonView;
 	minecraft->level->addListener(this);
 }
 
 void PauseScreen::setupPositions() {
-	const int column = width / 20;
-	const int spacing = 32;
-	// Four buttons don't fit a low screen from the usual place
-	const int bottom = height - 4 - back.height;
-	int top = (std::min)(48, bottom - spacing * ((int)tabButtons.size() - 1));
-	for (Button* button : tabButtons) {
-		button->x = column;
-		button->y = top;
-		button->width = column * 8;
-		top += spacing;
-	}
-
-	thirdPerson.x = column;
-	thirdPerson.y = 8;
-
-	playerList.x = width - column * 9;
-	playerList.y = height / 10;
-	playerList.width = column * 8;
-	playerList.height = height / 10 * 8;
-	playerList.setupPositions();
+	const auto layout = PauseScreenLayout::calculate(width, height, (int)rows.size(), OptionsRow);
+	for (int row = 0; row < (int)rows.size(); ++row)
+		rows[row]->setArea(row == OptionsRow ? layout.options(row) : layout.button(row));
+	thirdPerson.setArea(layout.thirdPerson);
+	titleY = layout.titleY;
+	players.setArea(layout.players);
+	players.setupPositions();
 }
 
 void PauseScreen::rebuildPlayerList() {
-	playerList.clearAll();
+	players.clearAll();
 	for (const Player* player : minecraft->level->players)
-		playerList.addChild(new PlayerListItem(minecraft, *player));
-	playerList.setupPositions();
+		players.addChild(new PlayerListItem(player->name, player == minecraft->player));
+	players.setupPositions();
 }
 
 void PauseScreen::entityAdded(Entity* entity) {
@@ -88,29 +74,14 @@ void PauseScreen::entityRemoved(Entity* entity) {
 
 void PauseScreen::tick() {
 	super::tick();
-	if (playersChanged && minecraft->level) {
-		playersChanged = false;
-		rebuildPlayerList();
-	}
-	playerList.tick(minecraft);
+	if (!playersChanged || !minecraft->level) return;
+	playersChanged = false;
+	rebuildPlayerList();
 }
 
 void PauseScreen::render(int xm, int ym, float a) {
-	fill(0, 0, width, height, 0x7f000000);
+	fill(0, 0, width, height, GuiColors::Dim);
+	fill(players.x, players.y, players.x + players.width, players.y + players.height, GuiColors::Row);
 	super::render(xm, ym, a);
-	playerList.render(minecraft, xm, ym);
-	drawCenteredString(font, I18n::get("pauseScreen.header"), back.x + back.width / 2, back.y - 17, 0xffffffff);
-}
-
-void PauseScreen::mouseScrolled(int x, int y, int scrollDelta) {
-	if (playerList.pointInside(x, y))
-		playerList.scrollBy(scrollDelta * 15);
-}
-
-void PauseScreen::buttonClicked(Button* button) {
-	if (button == &back) minecraft->setScreen(NULL);
-	else if (button == &options) minecraft->setScreen(new OptionsScreen(true));
-	else if (button == &quit) minecraft->leaveGame();
-	else if (button == &quitAndCopy) minecraft->leaveGame(true);
-	else if (button == &thirdPerson) thirdPerson.toggle(&minecraft->options);
+	drawCenteredString(font, I18n::get("pauseScreen.header"), back.x + back.width / 2, titleY + 4, GuiColors::White);
 }

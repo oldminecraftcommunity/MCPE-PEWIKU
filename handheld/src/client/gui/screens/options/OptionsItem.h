@@ -1,21 +1,17 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsItem_H__
-#define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsItem_H__
+#pragma once
 
-#include "../../components/GuiElementContainer.h"
+#include "../../components/LabeledRow.h"
 #include "../../../Options.h"
 
-// The name of an option on the left, its control on the right
-class OptionsItem : public GuiElementContainer {
-public:
-	OptionsItem(const Options::Option*, GuiElement* control);
+class ToggleButton;
 
-	void render(Minecraft*, int, int) override;
-	void setupPositions() override;
-	void tick(Minecraft*) override;
-	GuiElement* controlAt(int x, int y);
+// An option with the control that fits its type
+class OptionsItem : public LabeledRow {
+public:
+	OptionsItem(Minecraft* minecraft, const Options::Option* option);
+	void tick(Minecraft* minecraft) override;
 
 private:
 	const Options::Option* option;
+	ToggleButton* toggle = nullptr; // if the option is turned on and off
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__OptionsItem_H__*/

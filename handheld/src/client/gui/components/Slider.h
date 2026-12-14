@@ -1,28 +1,27 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__
-#define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__
+#pragma once
 
-#include "GuiElement.h"
+#include "GuiControl.h"
 #include "../../Options.h"
 #include <vector>
 
-class Slider : public GuiElement {
+// Changes an option while it is dragged
+class Slider : public GuiControl {
 public:
-	Slider(Minecraft*, const Options::Option*, float minimum, float maximum);
-	Slider(Minecraft*, const Options::Option*, const std::vector<int>& steps);
+	Slider(Minecraft* minecraft, const Options::Option* option, float minimum, float maximum);
+	Slider(Minecraft* minecraft, const Options::Option* option, const std::vector<int>& steps);
 
-	void render(Minecraft*, int, int) override;
-	void mouseClicked(Minecraft*, int x, int y, int button) override;
-	void mouseReleased(Minecraft*, int x, int y, int button) override;
-	void tick(Minecraft*) override;
+	void render(Minecraft* minecraft, int xm, int ym) override;
+	void tick(Minecraft* minecraft) override;
+	void press(Minecraft* minecraft) override;
+	void release(Minecraft* minecraft) override;
+	bool takesDrags() const override { return true; }
 
 private:
-	void moveTo(Minecraft*, int pointer);
-	void snapToStep(Minecraft*);
+	void followPointer(Minecraft* minecraft);
+	void snapToStep(Minecraft* minecraft);
 
 	const Options::Option* option;
 	std::vector<int> steps; // empty for a continuous option
 	float minimum = 0, maximum = 1;
 	float percentage = 0;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_COMPONENTS__Slider_H__*/

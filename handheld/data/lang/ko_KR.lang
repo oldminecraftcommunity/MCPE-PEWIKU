@@ -98,6 +98,7 @@ createWorldScreen.levelName=이름
 createWorldScreen.levelSeed=시드
 createWorldScreen.progress.local=새로운 월드 생성 중...
 createWorldScreen.progress.realms=Realm 리셋 중...
+createWorldScreen.seedHint=비워 두면 무작위 세계
 createWorldScreen.worldType=월드 유형
 
 death.attack.anvil=%1$s(이)가 떨어지는 모루에 깔렸습니다
@@ -801,6 +802,8 @@ pauseScreen.header=게임 메뉴
 pauseScreen.options=옵션
 pauseScreen.quit=메인 화면으로 나가기
 
+playscreen.add=추가
+playscreen.create=만들기
 playscreen.header.local=플레이
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1 일 전
@@ -808,8 +811,13 @@ playscreen.lastPlayed.longAgo=오래전
 playscreen.lastPlayed.today=오늘
 playscreen.lastPlayed.weeksAgo=%1 주 전
 playscreen.lastPlayed.yesterday=어제
+playscreen.localNetwork=내 네트워크
 playscreen.new=신규
+playscreen.noServers=내 네트워크의 게임이 여기에 표시됩니다. 다른 서버는 주소로 추가하세요.
+playscreen.noWorlds=아직 세계가 없습니다. 첫 세계를 만드세요!
 playscreen.remoteWorld=월드가 떨어져 있는 곳:
+playscreen.servers=서버
+playscreen.worlds=세계
 
 progressScreen.cantConnect=서버에 연결할 수 없습니다. 다시 시도하십시오.
 progressScreen.generating=월드 만드는 중

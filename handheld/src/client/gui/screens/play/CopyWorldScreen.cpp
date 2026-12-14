@@ -1,77 +1,38 @@
 #include "CopyWorldScreen.h"
-#include "../../Font.h"
-#include "../../components/buttons/ImageButton.h"
+#include "../../components/TextBox.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
-#include "../../../../platform/input/Keyboard.h"
 #include "../../../../util/StringUtils.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
 
 CopyWorldScreen::CopyWorldScreen(const std::string& levelId)
-:	levelId(levelId),
-	header(0, ""),
-	back(1),
-	save(2, ""),
-	nameBox(I18n::get("selectWorld.newWorld"), 16)
+:	FormScreen("copyWorldScreen.header"),
+	levelId(levelId),
+	action("copyWorldScreen.save", ButtonColor::Green)
 {
+	action.onClick = [this] { save(); };
 }
 
 void CopyWorldScreen::init() {
-	header.msg = I18n::get("copyWorldScreen.header");
-	save.msg = I18n::get("copyWorldScreen.save");
-	nameBox.name = I18n::get("createWorldScreen.levelName");
-	panel.setBackground(minecraft, "gui/spritesheet.png", IntRectangle(34, 43, 14, 14), 3, 3);
-
-	buttons = { &header, &back, &save };
-	tabButtons = { &save, &back };
-	textBoxes = { &nameBox };
+	FieldRow& field = addField("createWorldScreen.levelName");
+	nameBox = &field.add(new TextBox(I18n::get("selectWorld.newWorld"), 16));
+	nameBox->name = I18n::get("createWorldScreen.levelName");
+	field.setNote(I18n::get("copyWorldScreen.label"));
+	tabOrder.push_back(nameBox);
+	setAction(action);
+	addBackToKeys();
 }
 
-void CopyWorldScreen::setupPositions() {
-	back.setMsg(minecraft, "gui.back", width);
-	header.width = width;
-	header.height = back.height + 8;
-
-	nameBox.x = 10;
-	nameBox.y = 51;
-	save.width = (int)(width * 0.43478f);
-	save.x = width / 2;
-	save.y = height / 2 + 46;
-
-	panel.x = 5;
-	panel.y = 36;
-	panel.width = width - 10;
-	panel.height = save.y + save.height + 5 - panel.y;
+void CopyWorldScreen::tick() {
+	FormScreen::tick();
+	action.active = !Util::stringTrim(nameBox->text).empty();
 }
 
-void CopyWorldScreen::render(int xm, int ym, float a) {
-	const int white = 0xffffffff;
-	renderMenuBackground();
-	panel.render(minecraft, xm, ym);
-	drawString(font, nameBox.name, 11, 41, white);
-	font->drawWordWrap(I18n::get("copyWorldScreen.label"), width / 2 - 3.f, 41, width / 2 - 4.f, white);
-	nameBox.render(minecraft, xm, ym);
-	Screen::render(xm, ym, a);
+void CopyWorldScreen::save() {
+	minecraft->getLevelSource()->renameLevel(levelId, Util::stringTrim(nameBox->text));
+	close();
 }
 
-void CopyWorldScreen::buttonClicked(Button* button) {
-	if (button == &back) {
-		handleBackEvent(false);
-	} else if (button == &save) {
-		const std::string name = Util::stringTrim(nameBox.text);
-		if (name.empty()) return;
-		minecraft->getLevelSource()->renameLevel(levelId, name);
-		minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
-	}
-}
-
-void CopyWorldScreen::keyPressed(int key) {
-	if (key == Keyboard::KEY_ESCAPE) handleBackEvent(false);
-	else Screen::keyPressed(key);
-}
-
-bool CopyWorldScreen::handleBackEvent(bool isDown) {
-	if (!isDown && !blurTextBox())
-		minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
-	return true;
+void CopyWorldScreen::close() {
+	minecraft->screenChooser.setScreen(SCREEN_STARTMENU);
 }

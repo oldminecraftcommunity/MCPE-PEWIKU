@@ -1,10 +1,10 @@
 #pragma once
 
-// Logical GUI pixels. render() in 0.11.1 calls setupPlayButtons(false)
-// after setupPositions(), overriding its temporary vertical centering.
+#include "../IntRectangle.h"
+
+// The positions of 0.11.1
 namespace StartMenuLayout {
-struct Rect { int x, y, w, h; };
-struct Layout { Rect title, play, settings, language; };
+struct Layout { IntRectangle title, play, settings, language; };
 
 inline Layout calculate(int width, int height, int textureWidth, int textureHeight) {
 	const int w = width < textureWidth ? width : textureWidth;

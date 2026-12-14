@@ -1,5 +1,6 @@
 #include "ContainerScreen.h"
-#include "../../style/NinePatch.h"
+#include "../../components/buttons/HeaderButton.h"
+#include "../../style/Frames.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../platform/input/Keyboard.h"
@@ -12,9 +13,11 @@ static const int MinChargeMs = 200;
 
 ContainerScreen::ContainerScreen(BaseContainerMenu* menu)
 :	menu(menu),
-	closeButton(-1, ""),
+	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height),
 	heldShare(0)
 {
+	closeButton.onClick = [this] { minecraft->player->closeContainer(); };
+	buttons.push_back(&closeButton);
 }
 
 ContainerScreen::~ContainerScreen()
@@ -26,28 +29,6 @@ void ContainerScreen::init()
 {
 	minecraft->player->containerMenu = menu;
 	menu->onOpened();
-
-	ImageDef cross;
-	cross.name = "gui/spritesheet.png";
-	cross.y = 1;
-	cross.width = cross.height = 18;
-	cross.setSrc(IntRectangle(60, 0, 18, 18));
-	closeButton.setImageDef(cross, true);
-	closeButton.scaleWhenPressed = false;
-	closeButton.width = closeButton.height = 19;
-	buttons.push_back(&closeButton);
-
-	NinePatchFactory atlas(minecraft->textures, "gui/spritesheet.png");
-	background.reset(atlas.createSymmetrical(IntRectangle(0, 0, 16, 16), 4, 4));
-	paneFrame.reset(atlas.createSymmetrical(IntRectangle(28, 42, 4, 4), 1, 1)->exclude(4));
-	nameTag.init(minecraft);
-}
-
-void ContainerScreen::setupPositions()
-{
-	closeButton.x = width - closeButton.width;
-	closeButton.y = 0;
-	background->setSize((float)width, (float)height);
 }
 
 void ContainerScreen::tick()
@@ -60,8 +41,9 @@ void ContainerScreen::tick()
 void ContainerScreen::render(int xm, int ym, float a)
 {
 	glDisable2(GL_DEPTH_TEST);
-	background->draw(Tesselator::instance, 0, 0);
+	Frames::draw(minecraft, Frames::Background, IntRectangle(0, 0, width, height));
 	glEnable2(GL_ALPHA_TEST);
+	for (HeaderBar* header : headers) header->render(minecraft, xm, ym);
 	super::render(xm, ym, a);
 
 	for (InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym, a);
@@ -69,7 +51,7 @@ void ContainerScreen::render(int xm, int ym, float a)
 	renderContent();
 
 	const ItemInstance* hovered = getHoveredItem();
-	if (hovered && !hovered->isNull()) nameTag.render(hovered->getName(), width);
+	if (hovered && !hovered->isNull()) nameTag.render(minecraft, hovered->getName());
 	glDisable2(GL_BLEND);
 	glEnable2(GL_DEPTH_TEST);
 }
@@ -88,9 +70,8 @@ void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym, float a)
 			if (heldShare == 1) moveItem(&pane, index, item->count);
 		}
 	}
+	Frames::draw(minecraft, Frames::Well, pane.rect.inset(-Frames::Border));
 	pane.render(xm, ym, a);
-	paneFrame->setSize(pane.rect.w + 2.0f, pane.rect.h + 2.0f);
-	paneFrame->draw(Tesselator::instance, pane.rect.x - 1.0f, pane.rect.y - 1.0f);
 }
 
 bool ContainerScreen::addItem(const InventoryPane* pane, int index)
@@ -122,9 +103,8 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 void ContainerScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
 	for (InventoryPane* pane : getPanes()) {
-		const IntRectangle& rect = pane->rect;
-		if (x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h)
-			pane->scrollBy(0, (float)(InventoryPane::CellSize * scrollDelta));
+		if (pane->rect.contains(x, y))
+			pane->scrollBy(0, (float)(GridLayout::CellSize * scrollDelta));
 	}
 }
 
@@ -134,9 +114,4 @@ void ContainerScreen::keyPressed(int key)
 		minecraft->player->closeContainer();
 	else
 		super::keyPressed(key);
-}
-
-void ContainerScreen::buttonClicked(Button* button)
-{
-	if (button == &closeButton) minecraft->player->closeContainer();
 }

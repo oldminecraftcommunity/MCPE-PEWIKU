@@ -8,6 +8,8 @@ add_executable(pewiku_tests
     FillingContainerTest.cpp
     FontGlyphsTest.cpp
     GuestTest.cpp
+    GuiLayoutTest.cpp
+    GuiScaleTest.cpp
     MouseBuildInputTest.cpp
     MthTest.cpp
     LocalizationTest.cpp
@@ -15,7 +17,6 @@ add_executable(pewiku_tests
     PacketTest.cpp
     PlayerLookTest.cpp
     PlayerStepAsideTest.cpp
-    LanguageScreenTest.cpp
     LightColorsTest.cpp
     LightTest.cpp
     SideLightTest.cpp

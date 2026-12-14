@@ -1,5 +1,7 @@
 #include "CraftingPage.h"
 #include "RecipePane.h"
+#include "../../style/Frames.h"
+#include "../../style/SmallText.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/Tesselator.h"
@@ -25,6 +27,10 @@ CraftingPage::CraftingPage(Minecraft* minecraft, CraftingPlace place)
 	for (Recipe* recipe : Recipes::getInstance()->getRecipes())
 		if (hasRecipe(place, *recipe)) items.emplace_back(new CraftableItem(recipe));
 	createCategories();
+	craftButton.onClick = [this] {
+		chosenItem->craft(*this->minecraft->player);
+		countOwned();
+	};
 	buttons.push_back(&craftButton);
 	chosenItem = categories[chosenCategory].items.front();
 	countOwned();
@@ -34,11 +40,11 @@ CraftingPage::~CraftingPage() = default;
 
 void CraftingPage::createCategories()
 {
-	static const struct { int category; IntRectangle icon; } All[] = {
-		{ ItemCategory::Structures,  IntRectangle( 0, 64, 32, 32) },
-		{ ItemCategory::Tools,       IntRectangle( 0, 96, 32, 32) },
-		{ ItemCategory::FoodArmor,   IntRectangle(32, 64, 32, 32) },
-		{ ItemCategory::Decorations, IntRectangle(32, 96, 32, 32) },
+	static const struct { int category; Icon icon; } All[] = {
+		{ ItemCategory::Structures,  Icons::CraftStructures },
+		{ ItemCategory::Tools,       Icons::CraftTools },
+		{ ItemCategory::FoodArmor,   Icons::CraftFoodArmor },
+		{ ItemCategory::Decorations, Icons::CraftDecorations },
 	};
 	for (const auto& definition : All) {
 		Category category;
@@ -46,7 +52,9 @@ void CraftingPage::createCategories()
 			if (item->result.getItem()->category & definition.category) category.items.push_back(item.get());
 		if (category.items.empty()) continue;
 
-		category.button.reset(new CraftingCategoryButton(minecraft, definition.icon));
+		const int index = (int)categories.size();
+		category.button.reset(new CraftingCategoryButton(definition.icon));
+		category.button->onClick = [this, index] { choose(index); };
 		buttons.push_back(category.button.get());
 		categories.push_back(std::move(category));
 	}
@@ -87,16 +95,6 @@ void CraftingPage::scrollBy(float distance)
 	pane->scrollBy(0, distance);
 }
 
-void CraftingPage::buttonClicked(Button* button)
-{
-	if (button == &craftButton) {
-		chosenItem->craft(*minecraft->player);
-		countOwned();
-	}
-	for (size_t i = 0; i < categories.size(); ++i)
-		if (categories[i].button.get() == button) choose((int)i);
-}
-
 void CraftingPage::choose(int index)
 {
 	categories[chosenCategory].button->chosen = false;
@@ -108,7 +106,7 @@ void CraftingPage::choose(int index)
 	std::stable_sort(category.items.begin(), category.items.end(), [](const CraftableItem* a, const CraftableItem* b) {
 		return a->canCraft() != b->canCraft() ? a->canCraft() : a->order < b->order;
 	});
-	pane.reset(new RecipePane(minecraft, getInside(listWell), category.items, [this](CraftableItem* item) { choose(item); }));
+	pane.reset(new RecipePane(minecraft, listWell.inset(Frames::Border), category.items, [this](CraftableItem* item) { choose(item); }));
 	pane->choose(0);
 }
 
@@ -123,9 +121,7 @@ void CraftingPage::choose(CraftableItem* item)
 	ingredientsWell = IntRectangle(details.x, details.y + (int)nameLines.size() * LineHeight + 1,
 		details.w, IngredientRows * IngredientHeight + 6);
 	const int descriptionHeight = craftButton.y - ingredientsWell.y - ingredientsWell.h - Gap;
-	descriptionLines = font->wrapWords(I18n::getDescriptionString(item->result), (float)details.w);
-	if ((int)descriptionLines.size() > descriptionHeight / LineHeight)
-		descriptionLines.resize(Mth::Max(0, descriptionHeight / LineHeight));
+	descriptionLines = font->wrapWords(I18n::getDescriptionString(item->result), (float)details.w, descriptionHeight / LineHeight);
 }
 
 void CraftingPage::countOwned()
@@ -160,7 +156,6 @@ IntRectangle CraftingPage::getIngredientRect(int index) const
 
 void CraftingPage::renderIngredients(int xm, int ym)
 {
-	static const float CountScale = 2.0f / 3;
 	renderWell(ingredientsWell);
 
 	hoveredIngredient = HoveredItem();
@@ -171,16 +166,8 @@ void CraftingPage::renderIngredients(int xm, int ym)
 		if (icon.getAuxValue() == Recipe::ANY_AUX_VALUE) icon.setAuxValue(0);
 		ItemRenderer::renderGuiItem(minecraft->textures, &icon, rect.x + 3.0f, rect.y + 2.0f, 16, 1);
 
-		char count[16];
-		const int length = Gui::itemCountItoa(count, ingredient.owned);
-		count[length] = '/';
-		Gui::itemCountItoa(count + length + 1, ingredient.item.count);
-
-		Tesselator& t = Tesselator::instance;
-		t.scale2d(CountScale, CountScale);
-		minecraft->font->drawShadow(count, (rect.x + 21) / CountScale, (rect.y + 8) / CountScale,
-			ingredient.isEnough() ? 0xfff0f0f0 : 0xffff9080);
-		t.resetScale();
+		const std::string count = SmallText::formatCount(ingredient.owned) + '/' + SmallText::formatCount(ingredient.item.count);
+		SmallText::draw(*minecraft->font, count, rect.x + 21.0f, rect.y + 8.0f, ingredient.isEnough() ? 0xfff0f0f0 : 0xffff9080);
 
 		if (xm >= rect.x && xm < rect.x + rect.w && ym >= rect.y && ym < rect.y + rect.h)
 			hoveredIngredient = HoveredItem(&ingredient.item);

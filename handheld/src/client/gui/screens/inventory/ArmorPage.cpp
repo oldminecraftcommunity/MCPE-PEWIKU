@@ -1,7 +1,8 @@
 #include "ArmorPage.h"
 #include "../../style/ControlState.h"
-#include "../../style/FrameSprites.h"
-#include "../../style/NinePatch.h"
+#include "../../../Minecraft.h"
+#include "../../../renderer/Tesselator.h"
+#include "../../../renderer/Textures.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/EntityShading.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
@@ -11,36 +12,23 @@
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/ArmorItem.h"
 
-static const int BodySlotSize = 20, BodySlotStep = 24;
-static const float PlayerScale = 45;
+static const int BodySlots = ArmorPageLayout::Slots;
 
 ArmorPage::ArmorPage(Minecraft* minecraft)
 :	InventoryPage(minecraft),
-	slots(findArmor()),
-	bodyButtons{ {0}, {1}, {2}, {3} },
-	slotFrame(NinePatchFactory(minecraft->textures, "gui/spritesheet.png")
-		.createSymmetrical(FrameSprites::Sunken, 3, 3, (float)BodySlotSize, (float)BodySlotSize))
+	slots(findArmor())
 {
-	for (BlankButton& button : bodyButtons) buttons.push_back(&button);
+	for (int i = 0; i < BodySlots; ++i) {
+		bodyButtons[i].onClick = [this, i] { takeOff(i); };
+		buttons.push_back(&bodyButtons[i]);
+	}
 }
-
-ArmorPage::~ArmorPage() = default;
 
 void ArmorPage::setupPositions(const IntRectangle& area)
 {
-	const int bodyWidth = BodySlotSize + 2 * Gap;
-	listWell = IntRectangle(area.x, area.y, fitGrid((area.w - bodyWidth) / 2), area.h);
-	const int bodyX = listWell.x + listWell.w + Gap;
-	playerWell = IntRectangle(bodyX + BodySlotSize + Gap, area.y, area.w - listWell.w - bodyWidth, area.h);
-
-	const int bodyHeight = BodySlotStep * (BodySlots - 1) + BodySlotSize;
-	for (int i = 0; i < BodySlots; ++i) {
-		BlankButton& button = bodyButtons[i];
-		button.width = button.height = BodySlotSize;
-		button.x = bodyX;
-		button.y = area.y + (area.h - bodyHeight) / 2 + i * BodySlotStep;
-	}
-	pane = createGrid(this, listWell, (int)slots.size());
+	layout = ArmorPageLayout::calculate(area, Gap);
+	for (int i = 0; i < BodySlots; ++i) bodyButtons[i].setArea(layout.slot(i));
+	pane = createGrid(this, layout.list, (int)slots.size());
 }
 
 std::vector<int> ArmorPage::findArmor() const
@@ -58,7 +46,7 @@ void ArmorPage::tick()
 	const std::vector<int> found = findArmor();
 	if (found != slots && !Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
 		slots = found;
-		pane = createGrid(this, listWell, (int)slots.size());
+		pane = createGrid(this, layout.list, (int)slots.size());
 	}
 	for (int i = 0; i < BodySlots; ++i)
 		bodyButtons[i].active = ItemInstance::isArmorItem(minecraft->player->getArmor(i));
@@ -68,11 +56,6 @@ void ArmorPage::tick()
 void ArmorPage::scrollBy(float distance)
 {
 	pane->scrollBy(0, distance);
-}
-
-void ArmorPage::buttonClicked(Button* button)
-{
-	takeOff(button->id);
 }
 
 void ArmorPage::takeOff(int bodySlot)
@@ -112,7 +95,7 @@ std::vector<const ItemInstance*> ArmorPage::getItems(const InventoryPane* pane)
 HoveredItem ArmorPage::getHoveredItem()
 {
 	for (int i = 0; i < BodySlots; ++i) {
-		const BlankButton& button = bodyButtons[i];
+		const Button& button = bodyButtons[i];
 		if (button.selected && button.active)
 			return HoveredItem(minecraft->player->getArmor(i));
 	}
@@ -123,21 +106,21 @@ HoveredItem ArmorPage::getHoveredItem()
 
 void ArmorPage::render(int xm, int ym, float a)
 {
-	renderWell(listWell);
+	renderWell(layout.list);
 	pane->render(xm, ym, a);
 
 	for (int i = 0; i < BodySlots; ++i) renderWornItem(i);
 
-	renderWell(playerWell);
-	renderPlayer(playerWell.x + playerWell.w / 2.0f, playerWell.y + playerWell.h * 7 / 8.0f);
+	renderWell(layout.player);
+	renderPlayer();
 }
 
 void ArmorPage::renderWornItem(int bodySlot)
 {
-	const BlankButton& button = bodyButtons[bodySlot];
+	const Button& button = bodyButtons[bodySlot];
 	const float x = button.x + 2.0f, y = button.y + 2.0f;
 	drawInState(getControlState(true, button.held, button.selected && button.active), [&] {
-		slotFrame->draw(Tesselator::instance, (float)button.x, (float)button.y);
+		Frames::draw(minecraft, Frames::Sunken, button.getArea());
 	});
 	glEnable2(GL_BLEND);
 
@@ -154,7 +137,7 @@ void ArmorPage::renderWornItem(int bodySlot)
 	}
 }
 
-void ArmorPage::renderPlayer(float x, float y)
+void ArmorPage::renderPlayer()
 {
 	Player* player = minecraft->player;
 	const float bodyRot = player->yBodyRot, yRot = player->yRot, xRot = player->xRot;
@@ -174,8 +157,8 @@ void ArmorPage::renderPlayer(float x, float y)
 	glClear(GL_DEPTH_BUFFER_BIT);
 	glEnable2(GL_DEPTH_TEST);
 	glPushMatrix2();
-	glTranslatef2(x, y, -200.0f);
-	glScalef2(-PlayerScale, PlayerScale, PlayerScale);
+	glTranslatef2(layout.player.x + layout.player.w / 2.0f, (float)layout.modelFeetY, -200.0f);
+	glScalef2(-layout.modelScale, layout.modelScale, layout.modelScale);
 	glRotatef2(180.0f, 0.0f, 0.0f, 1.0f);
 	if (minecraft->options.fancyGraphics) EntityShading::begin();
 	glRotatef2(pitch, 1.0f, 0.0f, 0.0f);

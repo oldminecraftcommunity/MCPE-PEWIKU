@@ -1,0 +1,69 @@
+#include "ServerRows.h"
+#include "DeleteScreens.h"
+#include "PlayListText.h"
+#include "../ProgressScreen.h"
+#include "../../style/GuiColors.h"
+#include "../../../Minecraft.h"
+#include "../../../renderer/Textures.h"
+
+void ServerRow::join(Minecraft* minecraft, const PingedCompatibleServer& server) {
+	minecraft->joinMultiplayer(server);
+	minecraft->setScreen(new ProgressScreen());
+}
+
+void ServerRow::renderAntenna(Minecraft* minecraft, bool isOnline) {
+	const int frame = isOnline ? 2 - ticks / 4 % 3 : 0;
+	const IntRectangle area = getPictureArea();
+	const float light = isOnline ? 1.0f : 0.5f;
+	minecraft->textures->loadAndBindTexture(Sheets::Sprites.name);
+	glColor4f2(light, light, light, 1);
+	// blit counts in parts of 256, and the sheet is two times smaller
+	blit(area.x + 1, area.y + 1, 192, frame * 24, 24, 24, 24, 24);
+	glColor4f2(1, 1, 1, 1);
+}
+
+std::string ServerRow::getStatus(const PingedCompatibleServer& server) {
+	const std::string latency = PlayListText::withNumber("playscreen.latency", server.latency);
+	if (server.players < 0) return latency;
+	return std::to_string(server.players) + '/' + std::to_string(server.maxPlayers) + "   " + latency;
+}
+
+LanServerRow::LanServerRow(Minecraft* minecraft, const PingedCompatibleServer& server)
+:	server(server)
+{
+	onClick = [this, minecraft] { join(minecraft, this->server); };
+}
+
+void LanServerRow::renderFace(Minecraft* minecraft, ControlState state) {
+	renderAntenna(minecraft, true);
+	const bool isHighlighted = state == ControlState::Hovered;
+	drawLine(minecraft->font, 0, server.name.C_String(), isHighlighted ? GuiColors::HoveredText : GuiColors::White, getStatus(server));
+	drawLine(minecraft->font, 1, I18n::get("playscreen.localNetwork") + "  " + server.address.ToString(false), GuiColors::Hint);
+}
+
+SavedServerRow::SavedServerRow(Minecraft* minecraft, const ServerBrowser& browser, const ServerBrowser::SavedServer& saved)
+:	browser(browser),
+	saved(saved)
+{
+	onClick = [this, minecraft] {
+		const RakNet::SystemAddress* address = this->saved.lookup.getAddress();
+		if (!address) return;
+		PingedCompatibleServer server;
+		server.address = *address;
+		join(minecraft, server);
+	};
+	addDetail(Icons::Delete, [this, minecraft] { minecraft->setScreen(new DeleteServerScreen(this->saved.server)); });
+}
+
+void SavedServerRow::renderFace(Minecraft* minecraft, ControlState state) {
+	static const char* const searching[] = { "O o o", "o O o", "o o O", "o O o" };
+	const PingedCompatibleServer* answer = browser.getAnswer(saved);
+	const ExternalServer& server = saved.server;
+	const bool isHighlighted = state == ControlState::Hovered;
+
+	renderAntenna(minecraft, answer != nullptr);
+	drawLine(minecraft->font, 0, server.name, isHighlighted ? GuiColors::HoveredText : answer ? GuiColors::White : GuiColors::Hint,
+		answer ? getStatus(*answer) : searching[ticks / 2 % 4]);
+	const std::string address = server.address + ':' + std::to_string(server.port);
+	drawLine(minecraft->font, 1, answer ? answer->name.C_String() + std::string("  ") + address : address, GuiColors::Hint);
+}

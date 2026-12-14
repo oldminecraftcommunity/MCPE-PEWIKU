@@ -1,9 +1,9 @@
 #include "NameTag.h"
-#include "../../style/ControlState.h"
-#include "../../style/FrameSprites.h"
-#include "../../style/NinePatch.h"
 #include "../../Gui.h"
+#include "../../style/ControlState.h"
+#include "../../style/Frames.h"
 #include "../../../Minecraft.h"
+#include "../../../renderer/Tesselator.h"
 #include "../../../../platform/input/Mouse.h"
 #include "../../../../util/Mth.h"
 
@@ -14,30 +14,21 @@ static const int TextColor = 0xfff0f0f0;
 static const int PointerOffset = 10;
 static const int ScreenMargin = 4;
 
-NameTag::NameTag() : minecraft(nullptr) {}
-NameTag::~NameTag() = default;
-
-void NameTag::init(Minecraft* minecraft)
+void NameTag::render(Minecraft* minecraft, const std::string& name)
 {
-	this->minecraft = minecraft;
-	plate.reset(NinePatchFactory(minecraft->textures, "gui/spritesheet.png").createSymmetrical(FrameSprites::Raised, 2, 2));
-}
-
-void NameTag::render(const std::string& name, int screenWidth)
-{
-	// About two thirds of the other texts
-	const int textScale = (2 * (int)Gui::GuiScale + 2) / 3;
-	const int margin = 3 * textScale;
+	const int textScale = Gui::scale.nameTextPixels();
+	const int margin = Frames::Border * Gui::scale.value + 2 * textScale;
 	const int width = minecraft->font->width(name) * textScale + 2 * margin;
 	const int height = 8 * textScale + 2 * margin;
 
-	const int right = (int)(screenWidth * Gui::GuiScale) - ScreenMargin;
+	const int right = minecraft->width - ScreenMargin;
 	const int x = Mth::Max(ScreenMargin, Mth::Min(Mouse::getX() + PointerOffset, right - width));
 	const int y = Mth::Max(ScreenMargin, Mouse::getY() - PointerOffset - height);
 
-	const float toGui = Gui::InvGuiScale;
-	plate->setSize(width * toGui, height * toGui);
-	drawShaded(PlateShade, false, [&] { plate->draw(Tesselator::instance, x * toGui, y * toGui); });
+	const float toGui = Gui::scale.toGui(1);
+	drawShaded(PlateShade, false, [&] {
+		Frames::draw(minecraft, Frames::Raised, x * toGui, y * toGui, width * toGui, height * toGui);
+	});
 
 	Tesselator& t = Tesselator::instance;
 	glEnable2(GL_BLEND);

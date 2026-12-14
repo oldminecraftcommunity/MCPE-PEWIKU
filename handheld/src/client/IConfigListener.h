@@ -7,23 +7,8 @@ class Options;
 
 class Config {
 public:
-    // Screen dimensions and world-to-screen conversion
-    void setScreenSize(int width, int height, float scale) {
-        this->width = width;
-        this->height = height;
-        this->guiScale = scale;
-        this->invGuiScale = 1.0f / scale;
-        this->guiWidth = (int)(width * invGuiScale);
-        this->guiHeight = (int)(height * invGuiScale);
-    }
-
 	int width;
 	int height;
-
-	float guiScale;
-    float invGuiScale;
-    int guiWidth;
-    int guiHeight;
 
     PixelCalc pixelCalc;
     PixelCalc pixelCalcUi;

@@ -102,6 +102,7 @@ createWorldScreen.levelName=Имя
 createWorldScreen.levelSeed=Сид
 createWorldScreen.progress.local=Создание мира
 createWorldScreen.progress.realms=Выполняется сброс вашего Realm...
+createWorldScreen.seedHint=Пусто: случайный мир
 createWorldScreen.worldType=Тип мира
 
 death.attack.anvil=%1$s раздавлен упавшей наковальней
@@ -909,6 +910,8 @@ pauseScreen.options=Настройки
 pauseScreen.quit=Выйти в меню
 pauseScreen.quitAndCopy=Скопировать и выйти
 
+playscreen.add=Добавить
+playscreen.create=Создать
 playscreen.header.local=Играть
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1 дн. назад
@@ -917,10 +920,15 @@ playscreen.lastPlayed.today=Сегодня
 playscreen.lastPlayed.weeksAgo=%1 нед. назад
 playscreen.lastPlayed.yesterday=Вчера
 playscreen.latency=%1 мс
+playscreen.localNetwork=В вашей сети
 playscreen.new=Новый
+playscreen.noServers=Здесь появятся игры в вашей сети. Другие серверы добавляются по адресу.
+playscreen.noWorlds=Миров пока нет. Создайте первый!
 playscreen.remoteWorld=Удалённый мир в:
+playscreen.servers=Серверы
 playscreen.size.gigabytes=%1 ГБ
 playscreen.size.megabytes=%1 МБ
+playscreen.worlds=Миры
 
 progressScreen.cantConnect=Не удалось подключиться к серверу. Попробуйте ещё раз.
 progressScreen.generating=Загрузка мира

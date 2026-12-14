@@ -5,9 +5,8 @@
 
 #include "../Screen.h"
 #include <string>
-#include "../components/buttons/ImageButton.h"
+#include "../components/buttons/IconButton.h"
 class SignTileEntity;
-class Button;
 class TextEditScreen: public Screen
 {
     typedef Screen super;
@@ -22,7 +21,6 @@ public:
 	virtual void keyPressed(int eventKey);
 	virtual void keyboardNewChar(char inputChar);
 	void setupPositions();
-	void buttonClicked(Button* button);
 protected:
 	bool isShowingKeyboard;
 	int frame;
@@ -32,7 +30,7 @@ private:
 	SignTileEntity* findSign() const;
 
 	const int x, y, z;
-	ImageButton btnClose;
+	IconButton close;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__TextEditScreen_H__*/

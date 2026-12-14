@@ -102,6 +102,7 @@ createWorldScreen.levelName=Nome
 createWorldScreen.levelSeed=Seme
 createWorldScreen.progress.local=Creazione nuovo mondo...
 createWorldScreen.progress.realms=Azzeramento mondo...
+createWorldScreen.seedHint=Vuoto: mondo casuale
 createWorldScreen.worldType=Tipo di mondo
 
 death.attack.anvil=%1$s è stato spiaccicato da un'incudine
@@ -805,6 +806,8 @@ pauseScreen.header=Menu di gioco
 pauseScreen.options=Opzioni
 pauseScreen.quit=Abbandona
 
+playscreen.add=Aggiungi
+playscreen.create=Crea
 playscreen.header.local=Gioca
 playscreen.header.realms=Realms
 playscreen.lastPlayed.daysAgo=%1 giorni fa
@@ -812,8 +815,13 @@ playscreen.lastPlayed.longAgo=Tanto tempo fa
 playscreen.lastPlayed.today=Oggi
 playscreen.lastPlayed.weeksAgo=%1 settimane fa
 playscreen.lastPlayed.yesterday=Ieri
+playscreen.localNetwork=Nella tua rete
 playscreen.new=Nuovo
+playscreen.noServers=Qui compaiono le partite nella tua rete. Aggiungi gli altri server tramite indirizzo.
+playscreen.noWorlds=Ancora nessun mondo. Crea il primo!
 playscreen.remoteWorld=Mondo remoto su:
+playscreen.servers=Server
+playscreen.worlds=Mondi
 
 progressScreen.cantConnect=Impossibile connettersi al server. Riprovare più tardi.
 progressScreen.generating=Generazione mondo

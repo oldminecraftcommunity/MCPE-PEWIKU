@@ -8,7 +8,7 @@ public:
 	CraftButton();
 	void setResult(const ItemInstance& item) { result = item; }
 protected:
-	void renderFace(Minecraft* minecraft, int xm, int ym) override;
+	void renderFace(Minecraft* minecraft, ControlState state) override;
 private:
 	ItemInstance result;
 };

@@ -68,6 +68,7 @@ NinecraftApp::~NinecraftApp()
 {
 #ifndef STANDALONE_SERVER
 	delete _capture;
+	if (level && !level->isClientSide) takeWorldSnapshot();
 #endif
 	teardown();
 }

@@ -54,6 +54,9 @@ public:
     virtual bool isNewLevelIdAcceptable(const std::string& levelId) = 0;
 	std::string createUniqueLevelId(const std::string& levelName);
 
+	// See LevelStorage::getFolder
+	virtual std::string getLevelFolder(const std::string& levelId) { return ""; }
+
 	virtual void clearAll() = 0;
     virtual void deleteLevel(const std::string& levelId) = 0;
     virtual void renameLevel(const std::string& levelId, const std::string& newLevelName) = 0;

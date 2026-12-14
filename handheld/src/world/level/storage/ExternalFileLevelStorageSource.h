@@ -22,6 +22,7 @@ public:
 
     bool isNewLevelIdAcceptable(const std::string& levelId);
 
+	std::string getLevelFolder(const std::string& levelId) override;
 	void clearAll() {}
     void deleteLevel(const std::string& levelId);
     void renameLevel(const std::string& levelId, const std::string& newLevelName);
@@ -36,7 +37,6 @@ public:
 private:
 	void addLevelSummaryIfExists(LevelSummaryList& dest, const char* dirName);
 	bool hasTempDirectory() { return _hasTempDirectory; }
-    std::string getFullPath(const std::string& levelId);
 
 	std::string basePath;
 	std::string tmpBasePath;

@@ -11,7 +11,7 @@ const int Padding = 2;
 class ChatMessageItem : public GuiElement {
 public:
 	ChatMessageItem(Font* font, const std::string& text, int width)
-	:	GuiElement(true, true, 0, 0, width, 0),
+	:	GuiElement(width),
 		lines(font->wrapWords(text, float(width - 2 * Padding)))
 	{
 		height = (int)lines.size() * font->lineHeight;
@@ -35,10 +35,8 @@ void ChatMessageList::show(Font* font, const std::deque<ChatMessage>& messages, 
 	const bool isAtEnd = getHiddenHeightBelow() <= 0;
 	clearAll();
 	int total = 0;
-	for (const ChatMessage& message : messages) {
-		addChild(new ChatMessageItem(font, message.text, area.w));
-		total += children.back()->height;
-	}
+	for (const ChatMessage& message : messages)
+		total += addChild(new ChatMessageItem(font, message.text, area.w)).height;
 	height = (std::min)(total, area.h);
 	width = area.w;
 	x = area.x;
@@ -49,6 +47,5 @@ void ChatMessageList::show(Font* font, const std::deque<ChatMessage>& messages, 
 
 int ChatMessageList::getHiddenHeightBelow() const {
 	if (children.empty()) return 0;
-	const GuiElement* last = children.back();
-	return last->y + last->height - (y + height);
+	return children.back()->getArea().bottom() - getArea().bottom();
 }

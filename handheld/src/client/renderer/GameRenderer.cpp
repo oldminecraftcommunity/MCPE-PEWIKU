@@ -82,7 +82,8 @@ GameRenderer::GameRenderer(Minecraft* mc)
 	  fogBr(0), fogBrO(0),
 
 	  fr(0), fg(0), fb(0), linearFog(false), radialFogOn(false), radialFogTexture(0),
-	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), useScreenScissor(false) {
+	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), useScreenScissor(false),
+	  viewWidth(1), viewHeight(1), isPicture(false) {
 	saveMatrices();
 
 	itemInHandRenderer = new ItemInHandRenderer(mc);
@@ -133,9 +134,9 @@ void GameRenderer::setupCamera(float a, int eye) {
 	if (zoom != 1) {
 		glTranslatef2((float)zoom_x, (float)-zoom_y, 0);
 		glScalef2(zoom, zoom, 1);
-		gluPerspective(_setupCameraFov = getFov(a, true), mc->width / (float)mc->height, 0.05f, renderDistance);
+		gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 0.05f, renderDistance);
 	} else {
-		gluPerspective(_setupCameraFov = getFov(a, true), mc->width / (float)mc->height, 0.05f, renderDistance);
+		gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 0.05f, renderDistance);
 	}
 
 	glMatrixMode(GL_MODELVIEW);
@@ -154,6 +155,8 @@ extern int _t_keepPic;
 
 /*public*/
 void GameRenderer::render(float a) {
+	viewWidth = mc->width;
+	viewHeight = mc->height;
 	TIMER_PUSH("mouse");
 	if (mc->player && mc->mouseGrabbed) {
 		mc->mouseHandler.poll();
@@ -182,13 +185,13 @@ void GameRenderer::render(float a) {
 		}
 	}
 
-	int xMouse = (int)(Mouse::getX() * Gui::InvGuiScale);
-	int yMouse = (int)(Mouse::getY() * Gui::InvGuiScale);
+	int xMouse = Gui::scale.pixelAt(Mouse::getX());
+	int yMouse = Gui::scale.pixelAt(Mouse::getY());
 	if (!mc->supportNonTouchScreen()) {
 		const int pid = Multitouch::getFirstActivePointerIdEx();
 		if (pid >= 0) {
-			xMouse = (int)(Multitouch::getX(pid) * Gui::InvGuiScale);
-			yMouse = (int)(Multitouch::getY(pid) * Gui::InvGuiScale);
+			xMouse = Gui::scale.pixelAt(Multitouch::getX(pid));
+			yMouse = Gui::scale.pixelAt(Multitouch::getY(pid));
 		} else {
 			xMouse = -9999;
 			yMouse = -9999;
@@ -256,6 +259,14 @@ void GameRenderer::render(float a) {
 	}
 }
 
+void GameRenderer::renderPicture(int width, int height) {
+	viewWidth = width;
+	viewHeight = height;
+	isPicture = true;
+	renderLevel(1);
+	isPicture = false;
+}
+
 /*public*/
 void GameRenderer::renderLevel(float a) {
 
@@ -282,7 +293,7 @@ void GameRenderer::renderLevel(float a) {
 		setEyeColorMask(i);
 
 		TIMER_POP_PUSH("clear");
-		glViewport(0, 0, mc->width, mc->height);
+		glViewport(0, 0, viewWidth, viewHeight);
 		setupClearColor(a);
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -346,7 +357,7 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("particles");
 		particleEngine->render(cameraEntity, a);
 
-		const bool hasSelection = zoom == 1 && cameraEntity->isPlayer() && mc->hitResult.isHit();
+		const bool hasSelection = zoom == 1 && !isPicture && cameraEntity->isPlayer() && mc->hitResult.isHit();
 		if (hasSelection) {
 			glColorMask(false, false, false, false);
 			markSelection(cameraEntity, a);
@@ -391,7 +402,7 @@ void GameRenderer::renderLevel(float a) {
 		//        glDisable2(GL_FOG);
 		setupFog(1);
 
-		if (zoom == 1) {
+		if (zoom == 1 && !isPicture) {
 			TIMER_POP_PUSH("hand");
 			glClear(GL_DEPTH_BUFFER_BIT);
 			renderItemInHand(a, i);
@@ -1044,15 +1055,12 @@ void GameRenderer::unZoomRegion() {
 }
 
 void GameRenderer::setupGuiScreen(bool clearColorBuffer) {
-	int screenWidth = (int)(mc->width * Gui::InvGuiScale);
-	int screenHeight = (int)(mc->height * Gui::InvGuiScale);
-
 	// Setup GUI render mode
 	GLbitfield clearBits = clearColorBuffer ? GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT : GL_DEPTH_BUFFER_BIT;
 	glClear(clearBits);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity2();
-	glOrthof(0, (GLfloat)screenWidth, (GLfloat)screenHeight, 0, 2000, 3000);
+	glOrthof(0, Gui::scale.toGui((float)mc->width), Gui::scale.toGui((float)mc->height), 0, 2000, 3000);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity2();
 	glTranslatef2(0, 0, -2000);
@@ -1077,7 +1085,7 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 			if (fov != _setupCameraFov) {
 				glMatrixMode(GL_PROJECTION);
 				glLoadIdentity();
-				gluPerspective(fov, mc->width / (float)mc->height, 0.05f, renderDistance);
+				gluPerspective(fov, viewWidth / (float)viewHeight, 0.05f, renderDistance);
 				glMatrixMode(GL_MODELVIEW);
 			}
 			itemInHandRenderer->render(a);
@@ -1120,7 +1128,7 @@ void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a)
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix2();
 	glLoadIdentity2();
-	gluPerspective(_setupCameraFov = getFov(a, true), mc->width / (float)mc->height, 2, renderDistance * 512);
+	gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 2, renderDistance * 512);
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix2();
 	setupFog(0);

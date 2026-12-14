@@ -1,28 +1,20 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__InBedScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__InBedScreen_H__
+#pragma once
 
 #include "../Screen.h"
-class Button;
+#include "../components/buttons/TextButton.h"
 
-class InBedScreen: public Screen
-{
-	typedef Screen super;
+class InBedScreen : public Screen {
 public:
 	InBedScreen();
 
-	virtual ~InBedScreen();
+	void setupPositions() override;
+	void render(int xm, int ym, float a) override;
 
-	void init();
-
-	void setupPositions();
-
-	void render(int xm, int ym, float a);
-
-	void keyPressed( int eventKey );
-	void buttonClicked(Button* button);
+protected:
+	void keyPressed(int key) override;
 
 private:
-	Button* bWakeUp;
-};
+	void standUp();
 
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__InBedScreen_H__*/
+	TextButton wakeUp;
+};

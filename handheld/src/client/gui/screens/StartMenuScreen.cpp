@@ -1,4 +1,5 @@
 #include "StartMenuScreen.h"
+#include "StartMenuLayout.h"
 #include "options/OptionsScreen.h"
 #include "options/LanguageScreen.h"
 #include "../../Minecraft.h"
@@ -106,14 +107,18 @@ const char* const splashes[] = {
 const char* titleTexture = "gui/title.png";
 }
 
-StartMenuScreen::StartMenuScreen() : play(2, ""), settings(4), language(5) {}
-StartMenuScreen::~StartMenuScreen() = default;
+StartMenuScreen::StartMenuScreen()
+:	settings(Icons::Settings),
+	language(Icons::Language)
+{
+	play.onClick = [this] { minecraft->screenChooser.setScreen(SCREEN_PLAY); };
+	settings.onClick = [this] { minecraft->setScreen(new OptionsScreen()); };
+	language.onClick = [this] { minecraft->setScreen(new LanguageScreen()); };
+	buttons = {&play, &settings, &language};
+	tabOrder = {&play, &language, &settings};
+}
 
 void StartMenuScreen::init() {
-	buttons = {&play, &settings, &language};
-	tabButtons = {&play, &language, &settings};
-	settings.init(minecraft, "gui/touchgui.png", IntRectangle(218, 0, 22, 21), 22, 21);
-	language.init(minecraft, "gui/touchgui.png", IntRectangle(222, 21, 22, 21), 22, 21);
 	play.msg = I18n::get("menu.play");
 	copyrightString = I18n::get("menu.copyright");
 	gameVersion = Common::getGameVersionString();
@@ -127,15 +132,9 @@ void StartMenuScreen::setupPositions() {
 	const TextureData* data = minecraft->textures->getTemporaryTextureData(id);
 	const auto layout = StartMenuLayout::calculate(width, height, data ? data->w : 0, data ? data->h : 0);
 	title = layout.title;
-	auto place = [](Button& button, StartMenuLayout::Rect r) {
-		button.x = r.x;
-		button.y = r.y;
-		button.width = r.w;
-		button.height = r.h;
-	};
-	place(play, layout.play);
-	place(settings, layout.settings);
-	place(language, layout.language);
+	play.setArea(layout.play);
+	settings.setArea(layout.settings);
+	language.setArea(layout.language);
 }
 
 void StartMenuScreen::render(int xm, int ym, float a) {
@@ -144,8 +143,8 @@ void StartMenuScreen::render(int xm, int ym, float a) {
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	minecraft->textures->loadAndBindTexture(titleTexture);
 	glColor4f2(1, 1, 1, 1);
-	const float left = (float)title.x, right = (float)(title.x + title.w);
-	const float top = (float)title.y, bottom = (float)(title.y + title.h);
+	const float left = (float)title.x, right = (float)title.right();
+	const float top = (float)title.y, bottom = (float)title.bottom();
 	Tesselator& t = Tesselator::instance;
 	t.begin();
 	t.vertexUV(left, bottom, blitOffset, 0, 1);
@@ -162,16 +161,6 @@ void StartMenuScreen::render(int xm, int ym, float a) {
 	const float scale = pulse * pulse * pulse * pulse * 0.06f + 1.3f;
 	font->drawTransformed(splash, right * 0.71f, bottom - 15, 0xffffff00, -20, scale, true, width * 0.3125f);
 	Screen::render(xm, ym, a);
-}
-
-void StartMenuScreen::buttonClicked(Button* button) {
-	if (button == &play) {
-		minecraft->screenChooser.setScreen(SCREEN_PLAY);
-	} else if (button == &settings) {
-		minecraft->setScreen(new OptionsScreen());
-	} else if (button == &language) {
-		minecraft->setScreen(new LanguageScreen());
-	}
 }
 
 bool StartMenuScreen::handleBackEvent(bool) {

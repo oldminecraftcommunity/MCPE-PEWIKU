@@ -28,7 +28,6 @@ ScrollingPane::ScrollingPane(
 		const IntRectangle& itemRect,
 		int columns,
 		int numItems,
-		float screenScale /* = 1.0f */,
 		const IntRectangle& itemBoundingRect /*= IntRectangle(0,0,0,0)*/ )
 :	flags(optionFlags),
 	bbox(boundingBox),
@@ -37,8 +36,6 @@ ScrollingPane::ScrollingPane(
 	bboxArea(area),
 	itemRect(itemRect),
 	numItems(numItems),
-	screenScale(screenScale),
-	invScreenScale(1.0f / screenScale),
 	//hasItemBounding(),
 	px(0), py(0), fpx(0), fpy(0),
 	dx(0), dy(0),
@@ -259,8 +256,8 @@ static const int PKTableViewMinTouchDurationForCellSelection = 150;
 void ScrollingPane::handleUserInput() {
 
 	bool isDown = Mouse::isButtonDown(MouseAction::ACTION_LEFT);
-	float x = Mouse::getX() * invScreenScale;
-	float y = Mouse::getY() * invScreenScale;
+	const float x = Gui::scale.toGui(Mouse::getX());
+	const float y = Gui::scale.toGui(Mouse::getY());
 	const int64_t t = getTimeMs();
 	bool isInside = area.isInside(x, y);
 	//LOGI("inside? %d\n", isInside);

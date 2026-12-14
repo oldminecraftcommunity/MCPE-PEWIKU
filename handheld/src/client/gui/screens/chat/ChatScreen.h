@@ -4,8 +4,8 @@
 #include "../../Screen.h"
 #include "ChatInput.h"
 #include "ChatMessageList.h"
-#include "../../components/buttons/IconButton.h"
 #include "../../components/buttons/HeaderButton.h"
+#include "../../components/buttons/IconButton.h"
 
 class Chat;
 
@@ -29,8 +29,6 @@ public:
 	bool closeOnPlayerHurt() override { return true; }
 
 protected:
-	void buttonClicked(Button* button) override;
-	void mouseScrolled(int x, int y, int scrollDelta) override;
 	void keyPressed(int key) override;
 	void keyboardNewChar(char c) override;
 
@@ -47,7 +45,7 @@ private:
 
 	HeaderButton back, hide;
 	IconButton action; // opens the system keyboard or sends the text
-	BlankButton inputArea;
+	Button inputArea;
 	ChatInput input;
 	ChatMessageList messages;
 

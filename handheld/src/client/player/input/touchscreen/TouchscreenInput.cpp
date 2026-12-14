@@ -160,7 +160,7 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	_model.addArea(AREA_DPAD_E, aRight = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
 
 	const float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
-	const float btnSize = Mth::Min(18 * Gui::GuiScale, maxPixels);
+	const float btnSize = Mth::Min(18.0f * Gui::scale.value, maxPixels);
 	_model.addArea(AREA_CHAT, aChat = new RectangleArea(w - 4 - btnSize, 4, w - 4, 4 + btnSize));
 #ifdef __APPLE__
 	const float pauseX = aChat->_x0 - 4 - btnSize;
@@ -367,10 +367,10 @@ static void drawRectangleArea(Tesselator& t, RectangleArea* a, int ux, int vy, f
 	const float sz = ssz * pm;
 	const float uu = (float)(ux) * pm;
 	const float vv = (float)(vy) * pm;
-	const float x0 = a->_x0 * Gui::InvGuiScale;
-	const float x1 = a->_x1 * Gui::InvGuiScale;
-	const float y0 = a->_y0 * Gui::InvGuiScale;
-	const float y1 = a->_y1 * Gui::InvGuiScale;
+	const float x0 = Gui::scale.toGui(a->_x0);
+	const float x1 = Gui::scale.toGui(a->_x1);
+	const float y0 = Gui::scale.toGui(a->_y0);
+	const float y1 = Gui::scale.toGui(a->_y1);
 
 	t.vertexUV(x0, y1, 0, uu,	vv+sz);
 	t.vertexUV(x1, y1, 0, uu+sz,vv+sz);
@@ -388,7 +388,7 @@ static void drawPolygonArea(Tesselator& t, PolygonArea* a, int x, int y) {
 	const int o = 0;
 
 	for (int j = 0; j < a->_numPoints; ++j) {
-		t.vertexUV(a->_x[j] * Gui::InvGuiScale, a->_y[j] * Gui::InvGuiScale, 0, uvs[(o+j+j)&7], uvs[(o+j+j+1)&7]);
+		t.vertexUV(Gui::scale.toGui(a->_x[j]), Gui::scale.toGui(a->_y[j]), 0, uvs[(o+j+j)&7], uvs[(o+j+j+1)&7]);
 	}
 }
 

@@ -8,7 +8,6 @@
 class InventoryPage;
 class InventoryTab;
 class ItemInstance;
-class NinePatchLayer;
 
 // A panel with tabs on its side, above the hotbar. A workbench opens it on the crafting tab.
 class InventoryScreen : public Screen {
@@ -25,11 +24,12 @@ public:
 	void removed() override;
 	bool closeOnPlayerHurt() override { return true; }
 protected:
-	void buttonClicked(Button* button) override;
 	void mouseClicked(int x, int y, int buttonNum) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 	void keyPressed(int key) override;
 private:
+	InventoryScreen(CraftingPlace place, bool startsWithCrafting);
+
 	struct Tab {
 		std::unique_ptr<InventoryTab> button;
 		std::unique_ptr<InventoryPage> page;
@@ -46,7 +46,6 @@ private:
 	std::vector<Tab> tabs; // from the bottom up
 	int chosenTab;
 	IntRectangle panel;
-	std::unique_ptr<NinePatchLayer> panelBackground;
 	IconButton closeButton;
 	NameTag nameTag;
 };

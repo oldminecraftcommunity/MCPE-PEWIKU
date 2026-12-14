@@ -160,6 +160,10 @@ std::vector<std::string> Font::wrapWords(const std::string& str, float w) {
 	return glyphs.wrap(str, int(w));
 }
 
+std::vector<std::string> Font::wrapWords(const std::string& str, float w, int maxLines) {
+	return glyphs.wrap(str, int(w), maxLines);
+}
+
 std::string Font::cutToWidth(const std::string& str, float w) {
 	return glyphs.cut(str, int(w));
 }

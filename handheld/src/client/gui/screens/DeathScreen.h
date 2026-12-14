@@ -1,30 +1,17 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__DeathScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__DeathScreen_H__
+#pragma once
 
 #include "../Screen.h"
-class Button;
+#include "../components/buttons/TextButton.h"
 
-class DeathScreen: public Screen
-{
+class DeathScreen : public Screen {
 public:
 	DeathScreen();
 
-	virtual ~DeathScreen();
-
-	void init();
-
-	void setupPositions();
-
-	void tick();
-	void render(int xm, int ym, float a);
-
-	void buttonClicked(Button* button);
+	void setupPositions() override;
+	void tick() override;
+	void render(int xm, int ym, float a) override;
 
 private:
-	Button* bRespawn;
-	Button* bTitle;
-	bool _hasChosen;
-	int _tick;
+	TextButton respawn, quit;
+	int ticks = 0;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__DeathScreen_H__*/

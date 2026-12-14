@@ -5,6 +5,7 @@
 
 #include "GuiComponent.h"
 #include "Font.h"
+#include "GuiScale.h"
 #include "state/Chat.h"
 #include "../player/input/touchscreen/TouchAreaModel.h"
 #include "../renderer/RenderChunk.h"
@@ -53,7 +54,7 @@ public:
 	void renderHearts();
 	void renderDebugInfo();
 
-	void renderProgressIndicator( const bool isTouchInterface, const int screenWidth, const int screenHeight, float a );
+	void renderProgressIndicator( const bool isTouchInterface, float a );
 
     void addMessage(const std::string& string);
 	void postError(int errCode);
@@ -63,7 +64,6 @@ public:
 
 	void setNowPlaying(const std::string& string);
 	void displayClientMessage(const std::string& messageId);
-	void renderSlotText(const ItemInstance* item, float x, float y, bool hasFinite, bool shadow);
 	void texturesLoaded( Textures* textures );
 
 	void onConfigChanged(const Config& config);
@@ -71,8 +71,6 @@ public:
 
 	void setScissorRect(const IntRectangle& rect);
 
-	static float floorAlignToScreenPixel(float);
-	static int itemCountItoa(char* buf, int count);
 private:
 	void renderVignette(float br, int w, int h);
 	void tickItemDrop();
@@ -81,8 +79,7 @@ public:
 	Chat chat;
 	float progress;
 	std::string selectedName;
-	static float InvGuiScale;
-	static float GuiScale;
+	static GuiScale scale;
 
 private:
 	//ItemRenderer itemRenderer;
