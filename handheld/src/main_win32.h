@@ -309,6 +309,26 @@ static void endModalLoop(HWND hWnd) {
 		KillTimer(hWnd, MODAL_FRAME_TIMER);
 }
 
+// While a button is held, the window also gets the movement and the release outside of it
+static void feedButton(HWND hWnd, char button, char state, short x, short y) {
+	Mouse::feed(button, state, x, y);
+	if (button == MouseAction::ACTION_LEFT)
+		Multitouch::feed(button, state, x, y, 0);
+
+	const bool isHeld = Mouse::isButtonDown(MouseAction::ACTION_LEFT) || Mouse::isButtonDown(MouseAction::ACTION_RIGHT);
+	if (isHeld != (GetCapture() == hWnd)) {
+		if (isHeld) SetCapture(hWnd);
+		else ReleaseCapture();
+	}
+}
+
+// Another window gets the mouse now, and the release too
+static void releaseButtons(HWND hWnd) {
+	for (char button : { MouseAction::ACTION_LEFT, MouseAction::ACTION_RIGHT })
+		if (Mouse::isButtonDown(button))
+			feedButton(hWnd, button, MouseAction::DATA_UP, Mouse::getX(), Mouse::getY());
+}
+
 LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	switch (uMsg)
 	{
@@ -396,30 +416,29 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		}
 		return 0;
 	}
-	case WM_LBUTTONDOWN: {
-		Mouse::feed(MouseAction::ACTION_LEFT, 1, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
-		Multitouch::feed(1, 1, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0);
-		return 0;
-	}
-	case WM_LBUTTONUP: {
-		Mouse::feed(MouseAction::ACTION_LEFT, 0, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
-		Multitouch::feed(1, 0, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0);
-		return 0;
-	}
-	case WM_RBUTTONDOWN: {
-		Mouse::feed(MouseAction::ACTION_RIGHT, 1, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
-		return 0;
-	}
+	case WM_LBUTTONDOWN:
+	case WM_LBUTTONUP:
+	case WM_RBUTTONDOWN:
 	case WM_RBUTTONUP: {
-		Mouse::feed(MouseAction::ACTION_RIGHT, 0, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+		const bool isLeft = uMsg == WM_LBUTTONDOWN || uMsg == WM_LBUTTONUP;
+		const bool isDown = uMsg == WM_LBUTTONDOWN || uMsg == WM_RBUTTONDOWN;
+		feedButton(hWnd, isLeft ? MouseAction::ACTION_LEFT : MouseAction::ACTION_RIGHT,
+			isDown ? MouseAction::DATA_DOWN : MouseAction::DATA_UP, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
 		return 0;
 	}
+	case WM_CAPTURECHANGED:
+		if ((HWND)lParam != hWnd)
+			releaseButtons(hWnd);
+		return 0;
+
 	case WM_ACTIVATE:
 		g_windowActive = LOWORD(wParam) != WA_INACTIVE;
-		if (!g_windowActive)
+		if (!g_windowActive) {
+			releaseButtons(hWnd);
 			ClipCursor(NULL);
-		else if (g_mouseGrabbed)
+		} else if (g_mouseGrabbed) {
 			lockCursor();
+		}
 		return 0;
 
 	case WM_MOUSEMOVE: {

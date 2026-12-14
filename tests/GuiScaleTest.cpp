@@ -73,6 +73,9 @@ TEST_CASE("Window pixels and pixels of the interface") {
     CHECK(three.pixelAt(0) == 0);
     CHECK(three.pixelAt(2) == 0);
     CHECK(three.pixelAt(3) == 1);
+    CHECK(three.pixelAt(-1) == -1);
+    CHECK(three.pixelAt(-3) == -1);
+    CHECK(three.pixelAt(-4) == -2);
     CHECK(three.toGui(604.f) == doctest::Approx(201.3333f));
 
     // A window pixel stays where it is, and the space between two goes to the left one
