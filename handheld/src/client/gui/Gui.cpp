@@ -458,7 +458,7 @@ void Gui::renderHearts() {
 		if (armor > 0) {
 		    int xo = xx + 80 + i * 8 + 4;
 		    if (ip2 < armor) blit(xo, yo, 16 + 2 * 9, 9 * 1, 9, 9);
-		    else if (ip2 == armor) blit(xo, yo, 16 + 4 * 9, 9 * 1, 9, 9);
+		    else if (ip2 == armor) blit(xo, yo, 16 + 1 * 9, 9 * 1, 9, 9);
 		    else if (ip2 > armor) blit(xo, yo, 16 + 0 * 9, 9 * 1, 9, 9);
 		}
 
