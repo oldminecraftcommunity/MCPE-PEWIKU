@@ -139,6 +139,7 @@ extern int _t_keepPic;
 void GameRenderer::render(float a) {
 	viewWidth = mc->width;
 	viewHeight = mc->height;
+	glViewport(0, 0, viewWidth, viewHeight);
 	TIMER_PUSH("mouse");
 	if (mc->player && mc->mouseGrabbed) {
 		mc->mouseHandler.poll();
@@ -203,7 +204,6 @@ void GameRenderer::render(float a) {
 		TIMER_POP();
 
 	} else {
-		glViewport(0, 0, mc->width, mc->height);
 		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity2();
 		glMatrixMode(GL_MODELVIEW);
