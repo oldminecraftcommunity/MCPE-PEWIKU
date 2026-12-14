@@ -1564,6 +1564,8 @@ void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
 		setSize(width, height);
 	} else if (option == &Options::Option::GRAPHICS && level) {
 		levelRenderer->allChanged();
+	} else if (option == &Options::Option::AUTO_JUMP) {
+		if (player) player->autoJumpEnabled = value;
 	}
 #endif
 	if(netCallback != NULL && !isOnlineClient() && option == &Options::Option::SERVER_VISIBLE) {

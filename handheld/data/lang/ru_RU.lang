@@ -752,6 +752,7 @@ options.ao=Мягкое освещение
 options.ao.max=Максимум
 options.ao.min=Минимум
 options.ao.off=Выкл.
+options.autojump=Автопрыжок
 options.category.audio=Звук
 options.category.game=Игра
 options.category.graphics=Графика

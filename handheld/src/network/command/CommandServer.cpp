@@ -629,7 +629,11 @@ std::string CommandServer::handleSetSetting( const std::string& setting, int val
 {
 	bool status = value != 0;
 
-	if (setting == "autojump") mc->player->autoJumpEnabled = status;
+	if (setting == "autojump") {
+		mc->options.autoJump = status;
+		mc->options.save();
+		if (mc->player) mc->player->autoJumpEnabled = status;
+	}
 
 	AdventureSettingsPacket::Flags flag = (AdventureSettingsPacket::Flags)0;
 	if (setting == "nametags_visible") flag = AdventureSettingsPacket::ShowNameTags;

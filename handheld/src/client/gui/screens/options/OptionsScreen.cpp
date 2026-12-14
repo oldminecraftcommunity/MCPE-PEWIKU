@@ -35,6 +35,7 @@ void OptionsScreen::init() {
 		.add(minecraft, &Option::USE_TOUCHSCREEN)
 		.add(minecraft, &Option::LEFT_HANDED)
 		.add(minecraft, &Option::USE_TOUCH_JOYPAD)
+		.add(minecraft, &Option::AUTO_JUMP)
 		.add(minecraft, &Option::DPAD_SCALE)
 		.add(minecraft, &Option::PIXELS_PER_MILLIMETER);
 	if (minecraft->platform()->supportsVibration())

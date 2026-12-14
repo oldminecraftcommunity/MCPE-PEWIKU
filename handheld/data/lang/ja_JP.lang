@@ -649,6 +649,7 @@ options.ao=スムースライティング
 options.ao.max=最大
 options.ao.min=最小
 options.ao.off=オフ
+options.autojump=自動ジャンプ
 options.blockAlternatives=代替ブロック
 options.category.audio=サウンド
 options.category.game=ゲーム

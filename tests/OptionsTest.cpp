@@ -46,6 +46,7 @@ void fill(Options& options, bool flag) {
     options.useTouchScreen = flag;
     options.isJoyTouchArea = flag;
     options.destroyVibration = flag;
+    options.autoJump = flag;
     options.major = flag ? 1 : 0;
     options.minor = flag ? 9 : 8;
     options.patch = flag ? 2 : 1;
@@ -75,6 +76,7 @@ TEST_CASE("Saved options come back after a restart") {
     CHECK(restarted.fov == 95);
     CHECK(restarted.music == 0.25f);
     CHECK(restarted.bobView);
+    CHECK(restarted.autoJump);
     CHECK(restarted.username == "Alex: 1");
 }
 

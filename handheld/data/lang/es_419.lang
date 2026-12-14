@@ -649,6 +649,7 @@ options.ao=Iluminación suave
 options.ao.max=Máximo
 options.ao.min=Mínimo
 options.ao.off=Apagado
+options.autojump=Salto automático
 options.blockAlternatives=Alternar Bloques
 options.category.audio=Sonido
 options.category.game=Juego

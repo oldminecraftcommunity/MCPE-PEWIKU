@@ -649,6 +649,7 @@ options.ao=平滑光照
 options.ao.max=最大
 options.ao.min=最小
 options.ao.off=关
+options.autojump=自动跳跃
 options.blockAlternatives=替选方块
 options.category.audio=声音
 options.category.game=游戏

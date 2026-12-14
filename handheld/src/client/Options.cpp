@@ -34,6 +34,7 @@ void Options::initDefaultValues() {
 	flySpeed = 1;
 	cameraSpeed = 1;
 	useMouseForDigging = false;
+	autoJump = true;
 	
 	destroyVibration = true;
 	fancySkies = true;
@@ -173,7 +174,8 @@ const Options::Option
 	Options::Option::FOV				 (23, "options.fov", true, false),
 	Options::Option::GAMMA				 (24, "options.gamma", true, false),
 	Options::Option::DPAD_SCALE			 (25, "options.dpadscale", true, false),
-	Options::Option::OUTLINE_SELECTION	 (26, "options.outlineselection", false, true);
+	Options::Option::OUTLINE_SELECTION	 (26, "options.outlineselection", false, true),
+	Options::Option::AUTO_JUMP			 (27, "options.autojump",	false, true);
 
 /*private*/
 const char* Options::RENDER_DISTANCE_NAMES[] = {
@@ -248,6 +250,8 @@ void Options::toggle(const Option* option, int dir) {
 		animateTextures = !animateTextures;
 	} else if (option == &Option::OUTLINE_SELECTION) {
 		outlineSelection = !outlineSelection;
+	} else if (option == &Option::AUTO_JUMP) {
+		autoJump = !autoJump;
 	} else if (option == &Option::LIMIT_FRAMERATE) {
 		limitFramerate = !limitFramerate;
 	} else if (option == &Option::DIFFICULTY) {
@@ -357,6 +361,8 @@ bool Options::getBooleanValue(const Option* item) {
 		return animateTextures;
 	if (item == &Option::OUTLINE_SELECTION)
 		return outlineSelection;
+	if (item == &Option::AUTO_JUMP)
+		return autoJump;
 	if (item == &Option::GRAPHICS)
 		return fancyGraphics;
 	return false;

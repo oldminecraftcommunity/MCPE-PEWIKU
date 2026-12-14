@@ -649,6 +649,7 @@ options.ao=Weiche Beleuchtung
 options.ao.max=Maximum
 options.ao.min=Minimum
 options.ao.off=Aus
+options.autojump=Automatisches Springen
 options.blockAlternatives=Alternierende Blocktexturen
 options.category.audio=Audio
 options.category.game=Spiel

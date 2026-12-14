@@ -777,6 +777,7 @@ options.ao=Smooth Lighting
 options.ao.max=Maximum
 options.ao.min=Minimum
 options.ao.off=OFF
+options.autojump=Auto-jump
 options.blockAlternatives=Alternate Blocks
 options.category.audio=Sound
 options.category.game=Game
