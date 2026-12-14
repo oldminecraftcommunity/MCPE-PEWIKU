@@ -51,11 +51,12 @@ LocalPlayer::LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dim
 	sentInventoryItemId(-1),
 	sentInventoryItemData(-1),
 	sentInventorySlot(Inventory::NO_SLOT),
-	autoJumpEnabled(true), // << best feature ever
+	autoJumpEnabled(false),
 	armorTypeHash(0)
 {
 	this->dimension = dimension;
 	_init();
+	autoJumpEnabled = minecraft->options.autoJump;
 
 	if (user != NULL) {
 		if (user->name.length() > 0)

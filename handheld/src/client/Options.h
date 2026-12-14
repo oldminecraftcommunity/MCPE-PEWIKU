@@ -55,6 +55,7 @@ public:
 		static const Option GAMMA;
 		static const Option DPAD_SCALE;
 		static const Option OUTLINE_SELECTION;
+		static const Option AUTO_JUMP;
 
 		/*
 		static Option* getItem(int id) {
@@ -122,6 +123,7 @@ public:
 	bool ambientOcclusion;
 	int fov;
 	bool useMouseForDigging;
+	bool autoJump;
 	bool isLeftHanded;
 	bool destroyVibration;
 	// std::string skin;

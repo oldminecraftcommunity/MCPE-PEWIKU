@@ -645,6 +645,7 @@ options.ao=부드러운 조명 효과
 options.ao.max=최대
 options.ao.min=최소
 options.ao.off=끔
+options.autojump=자동 점프
 options.blockAlternatives=대체 블록
 options.category.audio=사운드
 options.category.game=게임

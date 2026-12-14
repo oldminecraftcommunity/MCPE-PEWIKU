@@ -649,6 +649,7 @@ options.ao=柔和化照明效果
 options.ao.max=最大值
 options.ao.min=最小值
 options.ao.off=關閉
+options.autojump=自動跳躍
 options.blockAlternatives=方塊交替
 options.category.audio=聲音
 options.category.game=遊戲

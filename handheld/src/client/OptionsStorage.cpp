@@ -100,6 +100,7 @@ void Options::visitSaved(Visitor& visit) {
 	visit(OptionStrings::Controls_UseTouchScreen, useTouchScreen);
 	visit(OptionStrings::Controls_UseTouchJoypad, isJoyTouchArea);
 	visit(OptionStrings::Controls_FeedbackVibration, destroyVibration);
+	visit(OptionStrings::Controls_AutoJump, autoJump);
 
 	visit(OptionStrings::Last_Game_Version_Major, major, 0, 1000);
 	visit(OptionStrings::Last_Game_Version_Minor, minor, 0, 1000);

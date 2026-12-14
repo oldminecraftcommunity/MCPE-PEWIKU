@@ -649,6 +649,7 @@ options.ao=Luce soffusa
 options.ao.max=Massima
 options.ao.min=Minima
 options.ao.off=No
+options.autojump=Salto automatico
 options.blockAlternatives=Varianti di blocchi
 options.category.audio=Suoni
 options.category.game=Gioco
