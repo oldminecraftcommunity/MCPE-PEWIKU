@@ -374,8 +374,8 @@ public:
 	float friction;
 
 //protected:
-	float destroySpeed;
-	float explosionResistance;
+	float destroySpeed = 0;
+	float explosionResistance = 0;
 
 	int category;
 

@@ -6,6 +6,7 @@ add_executable(pewiku_tests
     CreativeItemsTest.cpp
     DifficultyTest.cpp
     DragScrollTest.cpp
+    ExplosionTest.cpp
     FillingContainerTest.cpp
     FontGlyphsTest.cpp
     GuestTest.cpp
@@ -55,3 +56,5 @@ if(MSVC)
 endif()
 
 add_test(NAME pewiku_tests COMMAND pewiku_tests)
+# glibc fills new memory with 0x7f: a member without a value becomes a huge number
+set_tests_properties(pewiku_tests PROPERTIES ENVIRONMENT "MALLOC_PERTURB_=128")
