@@ -170,18 +170,18 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
 	releaseControl();
 	GuiControl* control = controlAt(x, y);
+	if (list && !(control && control->takesDrags())) list->press(x, y);
 	if (!control) return;
 	pressed = control->getWeakPointer();
-	if (list) list->setScrolling(!control->takesDrags());
 	control->press(minecraft);
 }
 
 void Screen::mouseReleased( int x, int y, int buttonNum )
 {
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
-	const bool isScrolling = list && list->isDragged();
+	const bool wasDragged = list && list->release(y);
 	GuiControl* control = releaseControl();
-	if (control && !isScrolling && control == controlAt(x, y)) control->click(minecraft);
+	if (control && !wasDragged && control == controlAt(x, y)) control->click(minecraft);
 }
 
 void Screen::mouseScrolled( int x, int y, int scrollDelta )
@@ -197,7 +197,6 @@ GuiControl* Screen::releaseControl()
 	GuiControl* control = pressed.lock().get();
 	pressed.reset();
 	if (control) control->release(minecraft);
-	if (list) list->setScrolling(true);
 	return control;
 }
 
@@ -268,23 +267,7 @@ void Screen::hover(GuiControl* control)
 
 void Screen::renderBackground()
 {
-	if (minecraft->isLevelGenerated()) {
-		fillGradient(0, 0, width, height, 0xc0101010, 0xd0101010);
-		return;
-	}
-	const float texture = 32;
-	const float right = (float)width, bottom = (float)height;
-	glDisable2(GL_FOG);
-	minecraft->textures->loadAndBindTexture("gui/background.png");
-	glColor4f2(1, 1, 1, 1);
-	Tesselator& t = Tesselator::instance;
-	t.begin();
-	t.color(0x404040);
-	t.vertexUV(0, bottom, 0, 0, bottom / texture);
-	t.vertexUV(right, bottom, 0, right / texture, bottom / texture);
-	t.vertexUV(right, 0, 0, right / texture, 0);
-	t.vertexUV(0, 0, 0, 0, 0);
-	t.draw();
+	fillGradient(0, 0, width, height, 0xc0101010, 0xd0101010);
 }
 
 void Screen::renderMenuBackground()

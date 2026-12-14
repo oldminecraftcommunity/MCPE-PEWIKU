@@ -34,7 +34,6 @@ PlayScreen::PlayScreen()
 	buttons.push_back(&worldsTab);
 	buttons.push_back(&serversTab);
 
-	rows.barSpace = FormLayout::BarSpace;
 	rows.endSpace = FormLayout::EndSpace;
 	rows.gap = RowGap;
 	list = &rows;
@@ -73,11 +72,13 @@ bool PlayScreen::hasTabs() const {
 void PlayScreen::switchView() {
 	minecraft->options.playScreenTabs = !hasTabs();
 	minecraft->options.save();
+	rows.scrollToStart();
 	rebuild();
 }
 
 void PlayScreen::choose(Tab tab) {
 	chosenTab = tab;
+	rows.scrollToStart();
 	rebuild();
 }
 

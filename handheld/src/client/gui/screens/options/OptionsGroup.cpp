@@ -15,7 +15,7 @@ OptionsGroup& OptionsGroup::add(Minecraft* minecraft, const Options::Option* opt
 }
 
 void OptionsGroup::setupPositions() {
-	static const int TitleHeight = 10, Indent = 10, RightMargin = 10, Gap = 3;
+	static const int TitleHeight = 10, Indent = 10, RightMargin = 4, Gap = 3;
 	height = TitleHeight;
 	for (auto& child : children) {
 		child->x = x + Indent;

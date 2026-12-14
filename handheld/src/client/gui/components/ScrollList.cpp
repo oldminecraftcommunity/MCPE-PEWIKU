@@ -7,15 +7,20 @@
 #include "../../../platform/time.h"
 
 void ScrollList::setupPositions() {
+	measureRows(isFramed ? width : width - ScrollListLayout::BarSpace);
+	if (isFramed && contentHeight > height) measureRows(width - ScrollListLayout::BarSpace);
+	scroll.resize(height, contentHeight);
+	placeRows();
+}
+
+void ScrollList::measureRows(int rowWidth) {
 	contentHeight = 2 * endSpace - gap;
 	for (auto& child : children) {
 		if (!child->visible) continue;
-		child->width = width - barSpace;
+		child->width = rowWidth;
 		child->setupPositions();
 		contentHeight += child->height + gap;
 	}
-	scroll.resize(height, contentHeight);
-	placeRows();
 }
 
 void ScrollList::placeRows() {
@@ -48,21 +53,19 @@ void ScrollList::tick(Minecraft* minecraft) {
 	GuiElementContainer::tick(minecraft);
 }
 
-void ScrollList::followPointer() {
-	const bool isDown = Mouse::isButtonDown(MouseAction::ACTION_LEFT);
-	const float px = Gui::scale.toGui(Mouse::getX()), py = Gui::scale.toGui(Mouse::getY());
-	const int64_t now = getTimeMs();
-	if (isDown && !wasDown && canDrag && pointInside((int)px, (int)py)) scroll.press(py, now);
-	else if (isDown && scroll.isPressed()) scroll.drag(py, now);
-	else if (!isDown && scroll.isPressed()) scroll.release(now);
-	scroll.update(now);
-	wasDown = isDown;
+void ScrollList::press(int px, int py) {
+	if (pointInside(px, py)) scroll.press((float)py, getTimeMs());
+}
+
+bool ScrollList::release(int py) {
+	return scroll.release((float)py, getTimeMs());
 }
 
 void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 	if (width <= 0 || height <= 0) return;
-	followPointer();
-	if (scroll.canScroll()) placeRows();
+	const float offset = scroll.getOffset();
+	scroll.update(Gui::scale.toGui(Mouse::getY()), getTimeMs());
+	if (scroll.getOffset() != offset) placeRows();
 
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(getArea());
@@ -74,5 +77,6 @@ void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 	if (!scroll.canScroll()) return;
 	ScrollDecor decor;
 	if (hasShadedEdges) decor.drawEdges(getArea(), scroll.getOffset(), contentHeight - height - scroll.getOffset());
-	decor.drawBar(getArea(), contentHeight, scroll.getOffset(), scroll.getBrightness());
+	const int barRight = x + width - (isFramed ? ScrollListLayout::BarMargin : 0);
+	decor.drawBar(barRight, y, height, contentHeight, scroll.getOffset(), scroll.getBrightness());
 }

@@ -26,7 +26,7 @@ CraftingPage::CraftingPage(Minecraft* minecraft, CraftingPlace place)
 	chosenItem(nullptr),
 	chosenRow(nullptr)
 {
-	recipes.hasShadedEdges = true;
+	recipes.hasShadedEdges = recipes.isFramed = true;
 	for (Recipe* recipe : Recipes::getInstance()->getRecipes())
 		if (hasRecipe(place, *recipe)) items.emplace_back(new CraftableItem(recipe));
 	createCategories();
@@ -85,7 +85,13 @@ void CraftingPage::setupPositions(const IntRectangle& area)
 	craftButton.height = CraftButtonHeight;
 	craftButton.x = details.x;
 	craftButton.y = details.y + details.h - CraftButtonHeight;
-	choose(chosenCategory);
+
+	if (chosenRow) {
+		recipes.setupPositions();
+		layoutDetails();
+	} else {
+		choose(chosenCategory);
+	}
 }
 
 void CraftingPage::tick()
@@ -105,6 +111,7 @@ void CraftingPage::choose(int index)
 		return a->canCraft() != b->canCraft() ? a->canCraft() : a->order < b->order;
 	});
 	recipes.clearAll();
+	recipes.scrollToStart();
 	chosenRow = nullptr;
 	for (CraftableItem* item : category.items) {
 		Button& row = recipes.addChild(new RecipeRow(*item));
@@ -120,16 +127,20 @@ void CraftingPage::choose(Button& row, CraftableItem* item)
 	chosenRow = &row;
 	row.chosen = true;
 
-	Font* font = minecraft->font;
 	chosenItem = item;
 	craftButton.setResult(item->result);
 	craftButton.active = item->canCraft();
+	layoutDetails();
+}
 
-	nameLines = font->wrapWords(item->name, (float)details.w);
+void CraftingPage::layoutDetails()
+{
+	Font* font = minecraft->font;
+	nameLines = font->wrapWords(chosenItem->name, (float)details.w);
 	ingredientsWell = IntRectangle(details.x, details.y + (int)nameLines.size() * LineHeight + 1,
 		details.w, IngredientRows * IngredientHeight + 6);
 	const int descriptionHeight = craftButton.y - ingredientsWell.y - ingredientsWell.h - Gap;
-	descriptionLines = font->wrapWords(I18n::getDescriptionString(item->result), (float)details.w, descriptionHeight / LineHeight);
+	descriptionLines = font->wrapWords(I18n::getDescriptionString(chosenItem->result), (float)details.w, descriptionHeight / LineHeight);
 }
 
 void CraftingPage::countOwned()

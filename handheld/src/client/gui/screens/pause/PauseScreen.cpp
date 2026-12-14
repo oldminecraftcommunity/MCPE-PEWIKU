@@ -25,6 +25,7 @@ PauseScreen::PauseScreen()
 		minecraft->options.toggle(&Options::Option::THIRD_PERSON, 1);
 		thirdPerson.chosen = minecraft->options.thirdPersonView;
 	};
+	players.isFramed = true;
 	list = &players;
 }
 

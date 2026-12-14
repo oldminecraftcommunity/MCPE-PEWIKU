@@ -8,7 +8,6 @@ static const int ColumnWidth = 300, SideMargin = 10;
 FormScreen::FormScreen(const std::string& titleId)
 :	MenuScreen(titleId)
 {
-	rows.barSpace = FormLayout::BarSpace;
 	rows.endSpace = FormLayout::EndSpace;
 	rows.gap = FormLayout::RowGap;
 	list = &rows;

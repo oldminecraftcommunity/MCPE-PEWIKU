@@ -6,33 +6,30 @@
 
 ItemsPage::ItemsPage(Minecraft* minecraft, const std::vector<int>& slots)
 :	InventoryPage(minecraft),
-	slots(slots)
+	slots(slots),
+	pane(this)
 {
+	pane.setCount((int)slots.size());
 }
 
 void ItemsPage::setupPositions(const IntRectangle& area)
 {
-	pane.reset(new InventoryPane(this, minecraft, area, (int)slots.size()));
+	pane.setFrame(area);
 }
 
 void ItemsPage::tick()
 {
-	pane->tick();
+	pane.tick();
 }
 
 void ItemsPage::render(int xm, int ym, float a)
 {
-	pane->render(xm, ym);
-}
-
-void ItemsPage::scrollBy(float distance)
-{
-	pane->scrollBy(distance);
+	pane.render(minecraft, xm, ym);
 }
 
 HoveredItem ItemsPage::getHoveredItem()
 {
-	const int index = pane->getHoveredIndex();
+	const int index = pane.getHoveredIndex();
 	if (index < 0) return HoveredItem();
 	return HoveredItem(minecraft->player->inventory->getItem(slots[index]), slots[index]);
 }
@@ -42,8 +39,8 @@ bool ItemsPage::addItem(const InventoryPane* pane, int index)
 	Inventory* inventory = minecraft->player->inventory;
 	inventory->moveToHotbar(inventory->selected, slots[index]);
 	minecraft->soundEngine->playUI("random.pop2", 1.0f, 0.3f);
-	minecraft->gui.flashSlot(inventory->selected);
-	minecraft->gui.showSelectedItemName();
+	minecraft->gui.hotbar.flash(inventory->selected);
+	minecraft->gui.hotbar.showItemName();
 	return true;
 }
 

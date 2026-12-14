@@ -1,46 +1,28 @@
 #include "Gui.h"
 #include "Font.h"
 #include "IntRectangle.h"
-#include "style/SmallText.h"
+#include "style/Sheet.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
 #include "../renderer/Tesselator.h"
-#include "../renderer/TileRenderer.h"
-#include "../renderer/LevelRenderer.h"
-#include "../renderer/GameRenderer.h"
-#include "../renderer/entity/ItemRenderer.h"
 #include "../player/input/IInputHolder.h"
 #include "../gamemode/GameMode.h"
-#include "../gamemode/CreativeMode.h"
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
-#include "../../AppConstants.h"
 #include "../../locale/I18n.h"
 #include "../../world/entity/player/Inventory.h"
-#include "../../world/level/material/Material.h"
 #include "../../world/item/Item.h"
 #include "../../world/item/ItemInstance.h"
-#include "../../platform/input/Mouse.h"
 #include "../../world/level/Level.h"
 #include "../../world/PosTranslator.h"
+#include <set>
 
 GuiScale Gui::scale(1);
-const float Gui::DropTicks = 40.0f;
-
-//#include <android/log.h>
 
 Gui::Gui(Minecraft* minecraft)
-:	minecraft(minecraft),
-	tickCount(0),
-	progress(0),
-	overlayMessageTime(0),
-	animateOverlayMessageColor(false),
-	_flashSlotId(-1),
-	_flashSlotStartTime(-1),
-	_numSlots(4),
-	_currentDropTicks(-1),
-	_currentDropSlot(-1),
-	itemNameOverlayTime(2)
+:	hotbar(minecraft),
+	minecraft(minecraft),
+	status(minecraft)
 {
 	glGenBuffers2(1, &rcFeedbackInner.vboId);
 	glGenBuffers2(1, &rcFeedbackOuter.vboId);
@@ -52,38 +34,20 @@ Gui::~Gui()
 	glDeleteBuffers(1, &rcFeedbackOuter.vboId);
 }
 
-void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
-
+void Gui::render(float a) {
 	if (!minecraft->level || !minecraft->player)
 		return;
 
-	//minecraft->gameRenderer->setupGuiScreen();
-	Font* font = minecraft->font;
-
-	const bool isTouchInterface = minecraft->useTouchscreen();
 	const int screenWidth = scale.lengthOf(minecraft->width);
 	const int screenHeight = scale.lengthOf(minecraft->height);
 	blitOffset = -90;
 	if (!minecraft->screen)
-		renderProgressIndicator(isTouchInterface, a);
+		renderProgressIndicator(a);
 
 	glColor4f2(1, 1, 1, 1);
 
-	// H: 4
-    // T: 7
-    // L: 6
-    // F: 3
-	int ySlot = screenHeight - 16 - 3;
-
-	if (minecraft->gameMode->canHurtPlayer()) {
-		minecraft->textures->loadAndBindTexture("gui/icons.png");
-		Tesselator& t = Tesselator::instance;
-		t.beginOverride();
-		t.colorABGR(0xffffffff);
-		renderHearts();
-		renderBubbles();
-		t.endOverrideAndDraw();
-	}
+	if (minecraft->gameMode->canHurtPlayer())
+		status.render();
 
 	if(minecraft->player->getSleepTimer() > 0) {
 		glDisable(GL_DEPTH_TEST);
@@ -95,106 +59,21 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 		glEnable(GL_DEPTH_TEST);
 	}
 
-	if (!minecraft->screen) {
-		renderToolBar(a, 0.65f);
-	}
-
-
-	//font->drawShadow(APP_NAME, 2, 2, 0xffffffff);
-	glEnable(GL_BLEND);
-	renderChatMessages(screenWidth, font);
-#if !defined(RPI)
 	if (!minecraft->screen)
-		renderOnSelectItemNameText(screenWidth, font, ySlot);
-#endif
+		hotbar.render(a, 0.8f);
+
+	glEnable(GL_BLEND);
+	// Under a screen the messages would mix with its text; after death they tell the cause
+	if (!minecraft->screen || !minecraft->player->isAlive())
+		renderChatMessages(screenWidth);
+	if (!minecraft->screen)
+		hotbar.renderItemName();
 #if defined(DEBUG)
 	renderDebugInfo();
 #endif
 
-//        glPopMatrix2();
-//
-//        glEnable(GL_ALPHA_TEST);
-    glDisable(GL_BLEND);
+	glDisable(GL_BLEND);
 	glEnable2(GL_ALPHA_TEST);
-}
-
-int Gui::getSlotIdAt(int x, int y) {
-	const int screenWidth = scale.lengthOf(minecraft->width);
-	const int screenHeight = scale.lengthOf(minecraft->height);
-	x = scale.pixelAt(x);
-	y = scale.pixelAt(y);
-
-	if (y < (screenHeight - 16 - 3) || y > screenHeight)
-		return -1;
-
-	int xBase = 2 + screenWidth / 2 - getNumSlots() * 10;
-	int xRel  = (x - xBase);
-	if (xRel < 0)
-		return -1;
-
-	int slot = xRel / 20;
-	return (slot >= 0 && slot < getNumSlots())? slot : -1;
-}
-
-bool Gui::isInside(int x, int y) {
-	return getSlotIdAt(x, y) != -1;
-}
-
-int Gui::getNumSlots() {
-	return _numSlots;
-}
-
-int Gui::getNumItemSlots() {
-	return minecraft->useTouchscreen() ? _numSlots - 1 : _numSlots;
-}
-
-bool Gui::isItemSlot(int slot) {
-	return slot >= 0 && slot < getNumItemSlots();
-}
-
-void Gui::flashSlot(int slotId) {
-	_flashSlotId = slotId;
-	_flashSlotStartTime = getTimeS();
-}
-
-void Gui::getSlotPos(int slot, int& posX, int& posY) {
-	const int screenWidth = scale.lengthOf(minecraft->width);
-	const int screenHeight = scale.lengthOf(minecraft->height);
-	posX = screenWidth / 2 - getNumSlots() * 10 + slot * 20, 
-	posY = screenHeight - 22;
-}
-
-RectangleArea Gui::getRectangleArea(int extendSide) {
-	const int Spacing = 3;
-	const float pCenterX   = 2.0f + (float)(minecraft->width / 2);
-	const float pHalfWidth = (1.0f + (getNumSlots() * 10 + Spacing)) * scale.value;
-	const float pHeight    = (float)(22 + Spacing) * scale.value;
-
-	if (extendSide < 0)
-		return RectangleArea(0, (float)minecraft->height-pHeight, pCenterX+pHalfWidth+2, (float)minecraft->height);
-	if (extendSide > 0)
-		return RectangleArea(pCenterX-pHalfWidth, (float)minecraft->height-pHeight, (float)minecraft->width, (float)minecraft->height);
-	
-	return RectangleArea(pCenterX-pHalfWidth, (float)minecraft->height-pHeight, pCenterX+pHalfWidth+2, (float)minecraft->height);
-}
-
-void Gui::handleClick(int button, int x, int y) {
-	if (button != MouseAction::ACTION_LEFT)	return;
-
-	int slot = getSlotIdAt(x, y);
-	if (slot == -1) return;
-	if (isItemSlot(slot)) {
-		minecraft->player->inventory->selectSlot(slot);
-		showSelectedItemName();
-	} else if (minecraft->screen) {
-		minecraft->setScreen(NULL);
-	} else {
-		minecraft->screenChooser.setScreen(SCREEN_INVENTORY);
-	}
-}
-
-void Gui::showSelectedItemName() {
-	itemNameOverlayTime = 0;
 }
 
 void Gui::handleKeyPressed(int key)
@@ -208,36 +87,25 @@ void Gui::handleKeyPressed(int key)
 	}
 	else if (key == 4)
 	{
-		if (minecraft->player->inventory->selected < (getNumSlots() - 2))
+		if (minecraft->player->inventory->selected < hotbar.getItemSlots() - 1)
 		{
 			minecraft->player->inventory->selected++;
 		}
 	}
 	else if (key == minecraft->options.keyDrop.key) 
 	{
-		minecraft->player->inventory->dropSlot(minecraft->player->inventory->selected, false);
+		hotbar.drop(minecraft->player->inventory->selected);
 	}
 }
 
 void Gui::tick() {
-	if (overlayMessageTime > 0) overlayMessageTime--;
-	tickCount++;
-	if(itemNameOverlayTime < 2)
-		itemNameOverlayTime += 1.0f / SharedConstants::TicksPerSecond;
+	status.tick();
 	chat.tick();
-
-    if (!minecraft->isCreativeMode())
-        tickItemDrop();
+	hotbar.tick();
 }
 
 void Gui::addMessage(const std::string& string) {
 	chat.add(string);
-}
-
-void Gui::setNowPlaying(const std::string& string) {
-	overlayMessageString = I18n::format("record.nowPlaying", {string});
-	overlayMessageTime = 20 * 3;
-	animateOverlayMessageColor = true;
 }
 
 void Gui::displayClientMessage(const std::string& messageId) {
@@ -251,20 +119,15 @@ void Gui::onConfigChanged( const Config& c ) {
 	//
 	// Create outer feedback circle
 	//
-#ifdef ANDROID
 	const float mm = 12;
-#else
-	const float mm = 12;
-#endif
 	const float maxRadius = minecraft->pixelCalcUi.millimetersToPixels(mm);
 	const float radius = Mth::Min(80.0f/2, maxRadius);
-	//LOGI("radius, maxradius: %f, %f\n", radius, maxRadius);
 	const float radiusInner = radius * 0.95f;
 
 	const int steps = 24;
 	const float fstep = Mth::TWO_PI / steps;
 	for (int i = 0; i < steps; ++i) {
-		float a = i * fstep;;
+		float a = i * fstep;
 		float b = a + fstep;
 
 		float aCos = Mth::cos(a);
@@ -297,55 +160,10 @@ void Gui::onConfigChanged( const Config& c ) {
 		float xx = radiusInner * Mth::cos(a);
 		float yy = radiusInner * Mth::sin(a);
 		t.vertex(xx, yy, 0);
-		//LOGI("x,y: %f, %f\n", xx, yy);
 	}
 	rcFeedbackInner = t.end(true, rcFeedbackInner.vboId);
 
-	if (c.minecraft->useTouchscreen()) {
-		// I'll bump this up to 6.
-		int num = 6; // without "..." dots
-		if (!c.minecraft->options.isJoyTouchArea && c.width > 480) {
-			while (num < Inventory::MAX_SELECTION_SIZE - 1) {
-				int x0, x1, y;
-				getSlotPos(0, x0, y);
-				getSlotPos(num, x1, y);
-				int width = x1 - x0;
-				float leftoverPixels = (float)(c.width - scale.value * width);
-				if (c.pixelCalc.pixelsToMillimeters(leftoverPixels) < 80)
-					break;
-				num++;
-			}
-		}
-		_numSlots = Mth::Min(8, num);
-	} else {
-		_numSlots = Inventory::MAX_SELECTION_SIZE;
-	}
-}
-
-void Gui::tickItemDrop()
-{
-	// Handle item drop
-	static bool isCurrentlyActive = false;
-	isCurrentlyActive = false;
-	if (Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
-		int slot = getSlotIdAt(Mouse::getX(), Mouse::getY());
-		if (isItemSlot(slot)) {
-			if (slot != _currentDropSlot) {
-				_currentDropTicks = 0;
-				_currentDropSlot = slot;
-			}
-			isCurrentlyActive = true;
-			if ((_currentDropTicks += 1.0f) >= DropTicks) {
-				minecraft->player->inventory->dropSlot(slot, false);
-				minecraft->level->playSound(minecraft->player, "random.pop", 0.3f, 1);
-				isCurrentlyActive = false;
-			}
-		}
-	}
-	if (!isCurrentlyActive) {
-		_currentDropSlot = -1;
-		_currentDropTicks = -1;
-	}
+	hotbar.onConfigChanged(c);
 }
 
 void Gui::postError( int errCode )
@@ -365,18 +183,12 @@ void Gui::setScissorRect( const IntRectangle& bbox )
 		scale.value * Mth::Max(0, bbox.w), scale.value * Mth::Max(0, bbox.h));
 }
 
-float Gui::cubeSmoothStep(float percentage, float min, float max) {
-	//percentage = percentage * percentage;
-	//return (min * percentage) + (max * (1 - percentage));
-	return (percentage) * (percentage) * (3 - 2 * (percentage));
-}
-
-void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
+void Gui::renderProgressIndicator(float a) {
 	ItemInstance* currentItem = minecraft->player->inventory->getSelected();
 	bool bowEquipped = currentItem != NULL ? currentItem->getItem() == Item::bow : false;
 	bool itemInUse = currentItem != NULL ? currentItem->getItem() == minecraft->player->getUseItem()->getItem() : false;
-	if (!isTouchInterface || minecraft->options.isJoyTouchArea || (bowEquipped && itemInUse)) {
-		minecraft->textures->loadAndBindTexture("gui/icons.png");
+	if (!minecraft->useTouchscreen() || minecraft->options.isJoyTouchArea || (bowEquipped && itemInUse)) {
+		minecraft->textures->loadAndBindTexture(Sheets::Status.name);
 		glEnable(GL_BLEND);
 		glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
 		// The cross is in the middle of the first 15 pixels of the picture
@@ -387,7 +199,6 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 	} else if(!bowEquipped) {
 		const float tprogress = minecraft->gameMode->destroyProgress;
 		const float alpha = Mth::clamp(minecraft->inputHolder->alpha, 0.0f, 1.0f);
-		//LOGI("alpha: %f\n", alpha);
 
 		if (tprogress <= 0 && minecraft->inputHolder->alpha >= 0) {
 			glDisable2(GL_TEXTURE_2D);
@@ -398,7 +209,6 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 			else
 				glColor4f2(1, 1, 1, Mth::Min(0.4f, alpha*0.4f));
 
-			//LOGI("alpha2: %f\n", alpha);
 			const float x = scale.toGui(minecraft->inputHolder->mousex);
 			const float y = scale.toGui(minecraft->inputHolder->mousey);
 			glTranslatef2(x, y, 0);
@@ -411,9 +221,6 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 			const float oProgress = minecraft->gameMode->oDestroyProgress;
 			const float progress = 0.5f * (oProgress + (tprogress - oProgress) * a);
 
-			//static Stopwatch w;
-			//w.start();
-
 			glDisable2(GL_TEXTURE_2D);
 			glColor4f2(1, 1, 1, 0.8f * alpha);
 			glEnable(GL_BLEND);
@@ -425,7 +232,6 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 			glTranslatef2(x, y, 0);
 			drawArrayVT(rcFeedbackOuter.vboId, rcFeedbackOuter.vertexCount);
 			glScalef2(0.5f + progress, 0.5f + progress, 1);
-			//glDisable2(GL_CULL_FACE);
 			glColor4f2(1, 1, 1, 1);
 			glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
 			drawArrayVT(rcFeedbackInner.vboId, rcFeedbackInner.vertexCount, VertexSizeBytes, GL_TRIANGLE_FAN);
@@ -433,60 +239,6 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 
 			glDisable(GL_BLEND);
 			glEnable2(GL_TEXTURE_2D);
-
-			//w.stop();
-			//w.printEvery(100, "feedback-r ");
-		}
-	}
-}
-
-void Gui::renderHearts() {
-	bool blink = (minecraft->player->invulnerableTime / 3) % 2 == 1;
-	if (minecraft->player->invulnerableTime < 10) blink = false;
-	int h = minecraft->player->health;
-	int oh = minecraft->player->lastHealth;
-	// Unsigned: the product wraps around, which is undefined for signed types.
-	random.setSeed(static_cast<int>(tickCount * 312871u));
-
-	int xx = 2;//screenWidth / 2 - getNumSlots() * 10;
-
-	int armor = minecraft->player->getArmorValue();
-	for (int i = 0; i < Player::MAX_HEALTH / 2; i++) {
-		int yo = 2;
-		int ip2 = i + i + 1;
-
-		if (armor > 0) {
-		    int xo = xx + 80 + i * 8 + 4;
-		    if (ip2 < armor) blit(xo, yo, 16 + 2 * 9, 9 * 1, 9, 9);
-		    else if (ip2 == armor) blit(xo, yo, 16 + 1 * 9, 9 * 1, 9, 9);
-		    else if (ip2 > armor) blit(xo, yo, 16 + 0 * 9, 9 * 1, 9, 9);
-		}
-
-		int bg = 0;
-		if (blink) bg = 1;
-		int xo = xx + i * 8;
-		if (h <= 4) {
-			yo = yo + random.nextInt(2) - 1;
-		}
-		blit(xo, yo, 16 + bg * 9, 9 * 0, 9, 9);
-		if (blink) {
-			if (ip2 < oh) blit(xo, yo, 16 + 6 * 9, 9 * 0, 9, 9);
-			else if (ip2 == oh) blit(xo, yo, 16 + 7 * 9, 9 * 0, 9, 9);
-		}
-		if (ip2 < h) blit(xo, yo, 16 + 4 * 9, 9 * 0, 9, 9);
-		else if (ip2 == h) blit(xo, yo, 16 + 5 * 9, 9 * 0, 9, 9);
-	}
-}
-
-void Gui::renderBubbles() {
-	if (minecraft->player->isUnderLiquid(Material::water)) {
-		int yo = 12;
-		int count = (int) std::ceil((minecraft->player->airSupply - 2) * 10.0f / Player::TOTAL_AIR_SUPPLY);
-		int extra = (int) std::ceil((minecraft->player->airSupply) * 10.0f / Player::TOTAL_AIR_SUPPLY) - count;
-		for (int i = 0; i < count + extra; i++) {
-			int xo =  i * 8 + 2;
-			if (i < count) blit(xo, yo, 16, 9 * 2, 9, 9);
-			else blit(xo, yo, 16 + 9, 9 * 2, 9, 9);
 		}
 	}
 }
@@ -509,7 +261,7 @@ void Gui::renderDebugInfo() {
 	Tesselator& t = Tesselator::instance;
 	t.beginOverride();
 	t.scale2d(scale.toGui(1), scale.toGui(1));
-	minecraft->font->draw(buf, 2, 2, 0xffffff);
+	minecraft->font->draw(buf, 2, (float)minecraft->height - 10, 0xffffff);
 	t.resetScale();
 	t.endOverrideAndDraw();
 }
@@ -526,24 +278,6 @@ void Gui::renderSleepAnimation( const int screenWidth, const int screenHeight ) 
 	fill(0, 0, screenWidth, screenHeight, color);
 }
 
-void Gui::renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot ) {
-	if(itemNameOverlayTime < 1.0f) {
-		ItemInstance* item = minecraft->player->inventory->getSelected();
-		if(item != NULL) {
-			float x = float(screenWidth / 2 - font->width(item->getName()) / 2);
-			float y = float(ySlot - 22);
-			int alpha = 255;
-			if(itemNameOverlayTime > 0.75) {
-				float time = 0.25f - (itemNameOverlayTime - 0.75f);
-				float percentage = cubeSmoothStep(time *  4, 0.0f, 1.0f);
-				alpha = int(percentage * 255);
-			}
-			if(alpha != 0)
-				font->drawShadow(item->getName(), x, y, 0x00ffffff + (alpha << 24));
-		}
-	}
-}
-
 // Messages are solid most of the time and fade at the end
 static int getChatAlpha(int ticks) {
 	const float lifeTicks = 10.0f * SharedConstants::TicksPerSecond;
@@ -551,11 +285,12 @@ static int getChatAlpha(int ticks) {
 	return (int)(255 * t * t);
 }
 
-void Gui::renderChatMessages( const int screenWidth, Font* font ) {
+void Gui::renderChatMessages(int screenWidth) {
 	if (chat.isHidden() || chat.isOpen()) return;
 
 	const size_t maxLines = 10;
 	const float left = 2, top = 27, lineHeight = 9;
+	Font* font = minecraft->font;
 
 	std::vector<std::pair<std::string, int>> lines;
 	for (const ChatMessage& message : chat.getMessages()) {
@@ -574,95 +309,5 @@ void Gui::renderChatMessages( const int screenWidth, Font* font ) {
 		glEnable(GL_BLEND);
 		font->drawShadow(line.first, left, y, 0xffffff + (alpha << 24));
 		y += lineHeight;
-	}
-}
-
-void Gui::renderToolBar( float partialTicks, float alpha ) {
-	const int screenWidth = scale.lengthOf(minecraft->width);
-	const int screenHeight = scale.lengthOf(minecraft->height);
-	const int ySlot = screenHeight - 16 - 3;
-
-	glEnable2(GL_BLEND);
-	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glColor4f2(1, 1, 1, alpha);
-	minecraft->textures->loadAndBindTexture("gui/gui.png");
-
-	Inventory* inventory = minecraft->player->inventory;
-
-	int xBase, yBase;
-	getSlotPos(0, xBase, yBase);
-	const float baseItemX = (float)xBase + 3;
-	const int slotsWidth = 20 * getNumSlots();
-	// Left + right side of the selection bar
-	blit(xBase, yBase, 0, 0, slotsWidth, 22);
-	blit(xBase + slotsWidth, yBase, 180, 0, 2, 22);
-
-	if (_currentDropSlot >= 0 && inventory->getItem(_currentDropSlot)) {
-		int x = xBase + 3 +  _currentDropSlot * 20;
-		int color = 0x8000ff00;
-		int yy = (int)(17.0f * (_currentDropTicks + partialTicks) / DropTicks);
-
-		if (_currentDropTicks >= 3) {
-			glColor4f2(0, 1, 0, alpha * 0.5f);
-		}
-		fill(x, ySlot+16-yy, x+16, ySlot+16, color);
-	}
-	glColor4f2(1, 1, 1, 1);
-	blit(xBase-1 + 20*inventory->selected, yBase - 1, 0, 22, 24, 22);
-
-	// Flash a slot background
-	if (_flashSlotId >= 0) {
-		const float since = static_cast<float>(getTimeS() - _flashSlotStartTime);
-		if (since > 0.2f) _flashSlotId = -1;
-		else {
-			const float x = baseItemX + _flashSlotId * 20;
-			int color = 0xffffff + (((int)(/*0x80 * since +*/ 0x51 - 0x50 * Mth::cos(10 * 6.28f * since))) << 24);
-			//LOGI("Color: %.8x\n", color);
-			fill(x, (float)ySlot, x + 16, ySlot + 16.0f, color);
-		}
-	}
-	glColor4f2(1, 1, 1, 1);
-
-	//static Stopwatch w;
-	//w.start();
-
-	const int slots = getNumItemSlots();
-	std::vector<ItemRenderer::GuiItem> icons;
-	for (int i = 0; i < slots; i++)
-		icons.emplace_back(inventory->getItem(i), baseItemX + 20 * i, (float)ySlot);
-	ItemRenderer::renderGuiItems(minecraft->textures, icons);
-
-	//renderSlotWatch.stop();
-	//renderSlotWatch.printEvery(100, "Render slots:");
-
-
-	if (minecraft->useTouchscreen()) {
-		minecraft->textures->loadAndBindTexture("gui/gui.png");
-		blit(screenWidth / 2 + 10 * getNumSlots() - 20 + 4, ySlot + 6, 228, 248, 14, 4, 28, 8);
-	}
-
-	// Render damaged items (@todo: investigate if it's faster by drawing in same batch)
-	glDisable2(GL_DEPTH_TEST);
-	glDisable2(GL_TEXTURE_2D);
-	Tesselator& t = Tesselator::instance;
-	t.beginOverride();
-	float xItem = baseItemX;
-	for (int i = 0; i < slots; i++) {
-		ItemRenderer::renderGuiItemDecorations(minecraft->player->inventory->getItem(i), xItem, (float)ySlot);
-		xItem += 20;
-	}
-	t.endOverrideAndDraw();
-	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_TEXTURE_2D);
-
-	//w.stop();
-	//w.printEvery(100, "gui-slots");
-
-	if (minecraft->gameMode->isSurvivalType()) {
-		t.beginOverride();
-		for (int i = 0; i < slots; i++)
-			if (const ItemInstance* item = inventory->getItem(i))
-				SmallText::drawCount(*minecraft->font, item->count, baseItemX + 20 * i + 1, ySlot + 0.5f);
-		t.endOverrideAndDraw();
 	}
 }

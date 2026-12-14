@@ -1,6 +1,7 @@
 #include "FurnaceScreen.h"
 #include "../../style/ControlState.h"
 #include "../../style/Frames.h"
+#include "../../style/Icons.h"
 #include "../../style/SmallText.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
@@ -28,7 +29,8 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 	furnace(furnace),
 	ownFurnace(furnace->clientSideOnly ? furnace : nullptr),
 	header("furnaceScreen.header"),
-	chosenSlot(Ingredient)
+	chosenSlot(Ingredient),
+	pane(this)
 {
 	for (int slot = 0; slot < SlotCount; ++slot) {
 		slotButtons[slot].onClick = [this, slot] { clickSlot(slot); };
@@ -45,26 +47,22 @@ FurnaceScreen::~FurnaceScreen()
 void FurnaceScreen::init()
 {
 	super::init();
-	inventorySlots = findUsableItems();
+	findItems();
 }
 
 void FurnaceScreen::setupPositions()
 {
 	header.width = width;
 	header.layout(*font);
-	layout = FurnaceScreenLayout::calculate(width, height, HeaderBar::Height);
+	const int labelWidth = Mth::Max(font->width(I18n::get("furnaceScreen.input")), font->width(I18n::get("furnaceScreen.fuel")));
+	layout = FurnaceScreenLayout::calculate(width, height, HeaderBar::Height, labelWidth);
 	slotButtons[Ingredient].setArea(layout.ingredient);
 	slotButtons[Fuel].setArea(layout.fuel);
 	slotButtons[Result].setArea(layout.result);
-	createPane();
+	pane.setFrame(layout.items);
 }
 
-void FurnaceScreen::createPane()
-{
-	pane.reset(new InventoryPane(this, minecraft, layout.items, (int)inventorySlots.size()));
-}
-
-std::vector<int> FurnaceScreen::findUsableItems() const
+void FurnaceScreen::findItems()
 {
 	std::vector<int> found;
 	Inventory* inventory = player->inventory;
@@ -73,23 +71,20 @@ std::vector<int> FurnaceScreen::findUsableItems() const
 		if (item && (FurnaceTileEntity::isFuel(*item) || FurnaceRecipes::getInstance()->isFurnaceItem(item->id)))
 			found.push_back(slot);
 	}
-	return found;
+	if (found == inventorySlots) return;
+	inventorySlots = found;
+	pane.setCount((int)found.size());
 }
 
 void FurnaceScreen::tick()
 {
-	// A new pane would take a held button for a new press
-	const std::vector<int> found = findUsableItems();
-	if (found != inventorySlots && !Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
-		inventorySlots = found;
-		createPane();
-	}
+	findItems();
 	super::tick();
 }
 
 std::vector<InventoryPane*> FurnaceScreen::getPanes()
 {
-	return { pane.get() };
+	return { &pane };
 }
 
 std::vector<const ItemInstance*> FurnaceScreen::getItems(const InventoryPane* pane)
@@ -219,14 +214,16 @@ void FurnaceScreen::renderSlot(int slot)
 
 void FurnaceScreen::renderProgress()
 {
-	const int y = layout.result.y + 8;
-	const int flameX = layout.ingredient.x + 8, arrowX = layout.ingredient.right() + 8;
-	const int flame = furnace->getLitProgress(14) + 2;
-	const int arrow = furnace->getBurnProgress(24);
+	const IntRectangle& flames = Icons::Flames.rect;
+	const IntRectangle& arrow = Icons::Arrow.rect;
+	const float flamesX = layout.ingredient.x + (layout.ingredient.w - flames.w) / 2.0f;
+	const float flamesY = (layout.ingredient.bottom() + layout.fuel.y - flames.h) / 2.0f;
+	const float arrowX = (layout.ingredient.right() + layout.result.x - arrow.w) / 2.0f;
+	const float arrowY = layout.result.y + (layout.result.h - arrow.h) / 2.0f;
 
-	minecraft->textures->loadAndBindTexture("gui/spritesheet.png");
-	blit(flameX, y, 80, 40, 16, 16, 32, 32);
-	blit(flameX, y + 16 - flame, 112, 72 - 2 * flame, 16, flame, 32, 2 * flame);
-	blit(arrowX, y, 144, 40, 24, 16, 48, 32);
-	blit(arrowX, y, 144, 72, arrow, 16, 2 * arrow, 32);
+	const int left = furnace->getLitProgress(flames.h), done = furnace->getBurnProgress(arrow.w);
+	Icons::draw(minecraft, Icons::EmptyFlames, flamesX, flamesY);
+	Icons::drawPart(minecraft, Icons::Flames, flamesX, flamesY, IntRectangle(0, flames.h - left, flames.w, left));
+	Icons::draw(minecraft, Icons::EmptyArrow, arrowX, arrowY);
+	Icons::drawPart(minecraft, Icons::Arrow, arrowX, arrowY, IntRectangle(0, 0, done, arrow.h));
 }

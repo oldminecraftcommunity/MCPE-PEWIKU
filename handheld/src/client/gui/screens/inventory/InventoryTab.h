@@ -10,6 +10,8 @@ protected:
 	void renderBackground(Minecraft* minecraft, ControlState state) override;
 	void renderFace(Minecraft* minecraft, ControlState state) override;
 private:
+	bool isPressed(ControlState state) const;
+
 	const ItemInstance icon;
 	const bool isOnTheRight;
 };

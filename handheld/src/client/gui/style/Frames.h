@@ -25,12 +25,12 @@ namespace Frames {
 	constexpr FrameSprite Cell        = { Sheets::Controls, { 56, 0, 8, 8 }, Border };
 	constexpr FrameSprite Field       = { Sheets::Controls, { 64, 0, 8, 8 }, Border };
 	constexpr FrameSprite LockedField = { Sheets::Controls, { 72, 0, 8, 8 }, Border };
+	constexpr FrameSprite Chosen      = { Sheets::Controls, { 80, 0, 12, 12 }, 4 }; // around the one in use
 
 	constexpr FrameSprite Background  = { Sheets::Sprites, {  0,  0, 16, 16 }, 4 };
 	constexpr FrameSprite Panel       = { Sheets::Sprites, { 34, 43, 14, 14 }, 3 };
 	constexpr FrameSprite TabOnLeft   = { Sheets::Sprites, { 49, 43, 14, 14 }, 3 };
 	constexpr FrameSprite TabOnRight  = { Sheets::Sprites, { 65, 55, 14, 14 }, 3 };
-	constexpr FrameSprite Chosen      = { Sheets::Sprites, { 10, 42, 16, 16 }, 5 };
 
 	enum class Parts { All, WithoutMiddle, WithoutRightSide };
 

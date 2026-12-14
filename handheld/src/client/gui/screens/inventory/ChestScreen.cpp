@@ -20,8 +20,12 @@ ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
 	player(player),
 	chest(chest),
 	playerHeader("chestScreen.header.player"),
-	chestHeader(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small")
+	chestHeader(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small"),
+	playerPane(this),
+	chestPane(this)
 {
+	playerPane.setCount(player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots());
+	chestPane.setCount(chest->getContainerSize());
 	chestHeader.right = { &closeButton };
 	addHeader(playerHeader);
 	addHeader(chestHeader);
@@ -35,19 +39,18 @@ void ChestScreen::setupPositions()
 	playerHeader.layout(*font);
 	chestHeader.layout(*font);
 
-	const int playerSlots = player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots();
-	playerPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeFrame(0, half, height, HeaderBar::Height), playerSlots));
-	chestPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeFrame(half, width - half, height, HeaderBar::Height), chest->getContainerSize()));
+	playerPane.setFrame(ChestScreenLayout::placeFrame(0, half, height, HeaderBar::Height));
+	chestPane.setFrame(ChestScreenLayout::placeFrame(half, width - half, height, HeaderBar::Height));
 }
 
 std::vector<InventoryPane*> ChestScreen::getPanes()
 {
-	return { playerPane.get(), chestPane.get() };
+	return { &playerPane, &chestPane };
 }
 
 std::vector<const ItemInstance*> ChestScreen::getItems(const InventoryPane* pane)
 {
-	const bool isPlayer = pane == playerPane.get();
+	const bool isPlayer = pane == &playerPane;
 	FillingContainer* container = chest;
 	if (isPlayer) container = player->inventory;
 
@@ -60,11 +63,11 @@ std::vector<const ItemInstance*> ChestScreen::getItems(const InventoryPane* pane
 
 bool ChestScreen::moveItem(const InventoryPane* pane, int index, int count)
 {
-	const bool toChest = pane == playerPane.get();
+	const bool toChest = pane == &playerPane;
 	FillingContainer* from = chest;
 	FillingContainer* to = player->inventory;
-	InventoryPane* fromPane = chestPane.get();
-	InventoryPane* toPane = playerPane.get();
+	InventoryPane* fromPane = &chestPane;
+	InventoryPane* toPane = &playerPane;
 	if (toChest) {
 		std::swap(from, to);
 		std::swap(fromPane, toPane);
@@ -120,8 +123,8 @@ void ChestScreen::renderContent()
 	}), flyingItems.end());
 	if (flyingItems.empty()) return;
 
-	const IntRectangle& left = playerPane->frame;
-	const IntRectangle& right = chestPane->frame;
+	const IntRectangle& left = playerPane.getFrame();
+	const IntRectangle& right = chestPane.getFrame();
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(IntRectangle(left.x, left.y, right.x + right.w - left.x, left.h));
 	for (const FlyingItem& flying : flyingItems) {

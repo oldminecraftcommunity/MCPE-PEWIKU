@@ -27,35 +27,41 @@ void DragScroll::press(float y, int64_t timeMs) {
 	pressed = true;
 	dragged = flying = false;
 	offset = clamp(offset);
-	pressY = y;
+	pressY = lastY = y;
 	pressOffset = offset;
 	pressTime = lastDragTime = timeMs;
 }
 
 void DragScroll::drag(float y, int64_t timeMs) {
-	if (!pressed || !canScroll()) return;
 	if (!dragged) {
 		if (std::abs(y - pressY) < DragThreshold) return;
 		// The content starts from here without a jump
 		dragged = true;
 		pressY = y;
 	}
+	if (y == lastY) return;
+	lastY = y;
+	lastDragTime = timeMs;
 	const float wanted = pressOffset - (y - pressY);
 	// Behind an end the content moves two times slower
 	offset = clamp(wanted) + (wanted - clamp(wanted)) / 2;
-	lastDragTime = timeMs;
 }
 
-void DragScroll::release(int64_t timeMs) {
-	const bool isFlick = dragged && timeMs - lastDragTime <= FlickMs;
+bool DragScroll::release(float y, int64_t timeMs) {
+	if (!pressed) return false;
+	// A click inside one frame has not been seen by update
+	if (std::abs(y - lastY) >= 1) drag(y, timeMs);
+	const bool wasDragged = dragged, isFlick = dragged && timeMs - lastDragTime <= FlickMs;
 	pressed = dragged = false;
 	const float steps = (timeMs - pressTime) / (float)StepMs;
 	speed = isFlick ? (offset - pressOffset) / (steps > 1 ? steps : 1) : 0;
 	flying = std::abs(speed) > MinFlickSpeed || offset != clamp(offset);
 	lastStepTime = timeMs;
+	return wasDragged;
 }
 
-void DragScroll::update(int64_t timeMs) {
+void DragScroll::update(float y, int64_t timeMs) {
+	if (pressed) drag(y, timeMs);
 	for (; flying && timeMs - lastStepTime >= StepMs; lastStepTime += StepMs) step();
 }
 

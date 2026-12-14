@@ -1,5 +1,6 @@
 #include "ArmorPage.h"
 #include "../../style/ControlState.h"
+#include "../../style/Icons.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/Tesselator.h"
 #include "../../../renderer/Textures.h"
@@ -7,7 +8,6 @@
 #include "../../../renderer/EntityShading.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
 #include "../../../renderer/entity/ItemRenderer.h"
-#include "../../../../platform/input/Mouse.h"
 #include "../../../../util/Mth.h"
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/ArmorItem.h"
@@ -16,8 +16,10 @@ static const int BodySlots = ArmorPageLayout::Slots;
 
 ArmorPage::ArmorPage(Minecraft* minecraft)
 :	InventoryPage(minecraft),
-	slots(findArmor())
+	slots(findArmor()),
+	pane(this)
 {
+	pane.setCount((int)slots.size());
 	for (int i = 0; i < BodySlots; ++i) {
 		bodyButtons[i].onClick = [this, i] { takeOff(i); };
 		buttons.push_back(&bodyButtons[i]);
@@ -28,7 +30,7 @@ void ArmorPage::setupPositions(const IntRectangle& area)
 {
 	layout = ArmorPageLayout::calculate(area, Gap);
 	for (int i = 0; i < BodySlots; ++i) bodyButtons[i].setArea(layout.slot(i));
-	pane.reset(new InventoryPane(this, minecraft, layout.list, (int)slots.size()));
+	pane.setFrame(layout.list);
 }
 
 std::vector<int> ArmorPage::findArmor() const
@@ -42,20 +44,14 @@ std::vector<int> ArmorPage::findArmor() const
 
 void ArmorPage::tick()
 {
-	// A new pane would take a held button for a new press
 	const std::vector<int> found = findArmor();
-	if (found != slots && !Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
+	if (found != slots) {
 		slots = found;
-		pane.reset(new InventoryPane(this, minecraft, layout.list, (int)slots.size()));
+		pane.setCount((int)slots.size());
 	}
 	for (int i = 0; i < BodySlots; ++i)
 		bodyButtons[i].active = ItemInstance::isArmorItem(minecraft->player->getArmor(i));
-	pane->tick();
-}
-
-void ArmorPage::scrollBy(float distance)
-{
-	pane->scrollBy(distance);
+	pane.tick();
 }
 
 void ArmorPage::takeOff(int bodySlot)
@@ -99,14 +95,14 @@ HoveredItem ArmorPage::getHoveredItem()
 		if (button.selected && button.active)
 			return HoveredItem(minecraft->player->getArmor(i));
 	}
-	const int index = pane->getHoveredIndex();
+	const int index = pane.getHoveredIndex();
 	if (index < 0) return HoveredItem();
 	return HoveredItem(minecraft->player->inventory->getItem(slots[index]), slots[index]);
 }
 
 void ArmorPage::render(int xm, int ym, float a)
 {
-	pane->render(xm, ym);
+	pane.render(minecraft, xm, ym);
 
 	for (int i = 0; i < BodySlots; ++i) renderWornItem(i);
 
@@ -130,9 +126,7 @@ void ArmorPage::renderWornItem(int bodySlot)
 		ItemRenderer::renderGuiItemDecorations(item, x, y);
 		glEnable2(GL_TEXTURE_2D);
 	} else {
-		// The outline of the armor
-		minecraft->textures->loadAndBindTexture("gui/items.png");
-		blit(x, y, 15 * 16, bodySlot * 16, 16.0f, 16.0f, 16, 16);
+		Icons::draw(minecraft, Icons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
 	}
 }
 

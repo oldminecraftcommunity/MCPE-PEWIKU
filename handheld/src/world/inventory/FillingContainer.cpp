@@ -585,6 +585,12 @@ bool FillingContainer::linkEmptySlot( int inventorySlot )
 	return false;
 }
 
+void FillingContainer::unlinkSlot( int selectionSlot )
+{
+	if (selectionSlot >= 0 && selectionSlot < numLinkedSlots)
+		linkedSlots[selectionSlot] = LinkedSlot();
+}
+
 void FillingContainer::compressLinkedSlotList(int slot)
 {
 	int i = slot-1, j = 0;

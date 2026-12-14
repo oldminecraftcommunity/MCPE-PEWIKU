@@ -11,6 +11,7 @@
 #include "../../../renderer/Textures.h"
 #include "../../../../platform/input/Mouse.h"
 #include "../../../../platform/time.h"
+#include "../../../../util/Mth.h"
 #include "../../../../world/item/ItemInstance.h"
 
 using GridLayout::CellSize;
@@ -19,15 +20,34 @@ static const int TouchMargin = 6; // a drag can start this far above or below th
 static const float IconOffset = 5; // of a 16x16 icon in a cell
 static const int MovedTicks = 7;
 
-InventoryPane::InventoryPane(IInventoryPaneCallback* owner, Minecraft* minecraft, const IntRectangle& frame, int count)
-:	frame(frame),
-	owner(owner),
-	minecraft(minecraft),
-	count(count),
-	columns(GridLayout::placeCells(frame).w / CellSize),
-	area(GridLayout::placeCells(frame)),
-	scroll(area.h, (count + columns - 1) / columns * CellSize)
+InventoryPane::InventoryPane(IInventoryPaneCallback* owner)
+:	owner(owner)
 {
+}
+
+void InventoryPane::setFrame(const IntRectangle& value)
+{
+	frame = value;
+	layout();
+}
+
+void InventoryPane::setCount(int value)
+{
+	count = value;
+	layout();
+}
+
+void InventoryPane::layout()
+{
+	area = GridLayout::placeCells(frame);
+	columns = Mth::Max(1, area.w / CellSize);
+	heldIndex = -1;
+	scroll.resize(area.h, getContentHeight());
+}
+
+int InventoryPane::getContentHeight() const
+{
+	return (count + columns - 1) / columns * CellSize;
 }
 
 void InventoryPane::tick()
@@ -53,33 +73,31 @@ int InventoryPane::getHeldMs() const
 	return heldIndex < 0 ? 0 : (int)(getTimeMs() - heldSince);
 }
 
-void InventoryPane::followPointer()
+void InventoryPane::press(int x, int y)
 {
-	const bool isDown = Mouse::isButtonDown(MouseAction::ACTION_LEFT);
-	const int x = Gui::scale.pixelAt(Mouse::getX()), y = Gui::scale.pixelAt(Mouse::getY());
-	const float exactY = Gui::scale.toGui(Mouse::getY());
-	const int64_t now = getTimeMs();
-	const IntRectangle touched(area.x, area.y - TouchMargin, area.w, area.h + 2 * TouchMargin);
+	if (!IntRectangle(area.x, area.y - TouchMargin, area.w, area.h + 2 * TouchMargin).contains(x, y)) return;
+	heldSince = getTimeMs();
+	heldIndex = getIndexAt(x, y);
+	scroll.press((float)y, heldSince);
+}
 
-	if (isDown && !wasDown && touched.contains(x, y)) {
-		scroll.press(exactY, now);
-		heldIndex = getIndexAt(x, y);
-		heldSince = now;
-	} else if (isDown && scroll.isPressed()) {
-		scroll.drag(exactY, now);
-		// A drag or another cell under the pointer ends the hold
-		if (scroll.isDragged() || getIndexAt(x, y) != heldIndex) heldIndex = -1;
-	} else if (!isDown && scroll.isPressed()) {
-		scroll.release(now);
-		const int index = getIndexAt(x, y) == heldIndex ? heldIndex : -1;
-		if (index >= 0 && owner->isAllowed(index) && owner->addItem(this, index)) {
-			movedIndex = index;
-			movedTicks = MovedTicks;
-		}
-		heldIndex = -1;
+void InventoryPane::release(int x, int y)
+{
+	const bool wasDragged = scroll.release((float)y, getTimeMs());
+	const int index = !wasDragged && getIndexAt(x, y) == heldIndex ? heldIndex : -1;
+	heldIndex = -1;
+	if (index >= 0 && owner->isAllowed(index) && owner->addItem(this, index)) {
+		movedIndex = index;
+		movedTicks = MovedTicks;
 	}
-	scroll.update(now);
-	wasDown = isDown;
+}
+
+void InventoryPane::followPointer(int x, int y)
+{
+	scroll.update(Gui::scale.toGui(Mouse::getY()), getTimeMs());
+	hoveredIndex = scroll.isDragged() ? -1 : getIndexAt(x, y);
+	// A drag or another cell under the pointer ends the hold
+	if (hoveredIndex != heldIndex) heldIndex = -1;
 }
 
 InventoryPane::Cells InventoryPane::getVisibleCells() const
@@ -95,10 +113,9 @@ InventoryPane::Cells InventoryPane::getVisibleCells() const
 	return cells;
 }
 
-void InventoryPane::render(int xm, int ym)
+void InventoryPane::render(Minecraft* minecraft, int xm, int ym)
 {
-	followPointer();
-	hoveredIndex = scroll.isDragged() ? -1 : getIndexAt(xm, ym);
+	followPointer(xm, ym);
 
 	const IntRectangle inside = frame.inset(Frames::Border);
 	Frames::draw(minecraft, Frames::Well, frame);
@@ -108,22 +125,22 @@ void InventoryPane::render(int xm, int ym)
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(inside);
 	glDisable2(GL_ALPHA_TEST);
-	renderCells(cells);
+	renderCells(minecraft, cells);
 	glEnable2(GL_BLEND);
-	renderIcons(cells);
+	renderIcons(minecraft, cells);
 	renderMarker(cells);
-	if (!minecraft->isCreativeMode()) renderCounts(cells);
+	if (!minecraft->isCreativeMode()) renderCounts(minecraft, cells);
 	renderDamage(cells);
 	glDisable2(GL_SCISSOR_TEST);
 
 	if (!scroll.canScroll()) return;
 	ScrollDecor decor;
-	const int contentHeight = (count + columns - 1) / columns * CellSize;
-	decor.drawEdges(inside, scroll.getOffset(), contentHeight - area.h - scroll.getOffset());
-	decor.drawBar(inside, contentHeight + inside.h - area.h, scroll.getOffset(), scroll.getBrightness());
+	decor.drawEdges(inside, scroll.getOffset(), getContentHeight() - area.h - scroll.getOffset());
+	decor.drawBar(inside.right() - ScrollListLayout::BarMargin, inside.y, inside.h, getContentHeight() + inside.h - area.h,
+		scroll.getOffset(), scroll.getBrightness());
 }
 
-void InventoryPane::renderCells(const Cells& cells)
+void InventoryPane::renderCells(Minecraft* minecraft, const Cells& cells)
 {
 	const auto drawCell = [&](const Cell& cell) {
 		Frames::draw(minecraft, Frames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
@@ -139,7 +156,7 @@ void InventoryPane::renderCells(const Cells& cells)
 			drawInState(ControlState::Hovered, [&] { drawCell(cell); });
 }
 
-void InventoryPane::renderIcons(const Cells& cells)
+void InventoryPane::renderIcons(Minecraft* minecraft, const Cells& cells)
 {
 	std::vector<ItemRenderer::GuiItem> icons;
 	for (const Cell& cell : cells) {
@@ -160,7 +177,7 @@ void InventoryPane::renderMarker(const Cells& cells)
 	}
 }
 
-void InventoryPane::renderCounts(const Cells& cells)
+void InventoryPane::renderCounts(Minecraft* minecraft, const Cells& cells)
 {
 	Tesselator& t = Tesselator::instance;
 	t.beginOverride();

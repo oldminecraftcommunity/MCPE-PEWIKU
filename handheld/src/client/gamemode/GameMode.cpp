@@ -162,11 +162,9 @@ void GameMode::tick() {
 void GameMode::render( float a ) {
 #ifndef STANDALONE_SERVER
 	if (destroyProgress <= 0) {
-		minecraft->gui.progress = 0;
 		minecraft->levelRenderer->destroyProgress = 0;
 	} else {
 		float dp = oDestroyProgress + (destroyProgress - oDestroyProgress) * a;
-		minecraft->gui.progress = dp;
 		minecraft->levelRenderer->destroyProgress = dp;
 	}
 #endif

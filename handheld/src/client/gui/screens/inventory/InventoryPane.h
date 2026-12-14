@@ -21,11 +21,19 @@ public:
 // A scrolled grid of items in a frame
 class InventoryPane : public GuiComponent {
 public:
-	InventoryPane(IInventoryPaneCallback* owner, Minecraft* minecraft, const IntRectangle& frame, int count);
+	explicit InventoryPane(IInventoryPaneCallback* owner);
+
+	// Keeps the scroll position, but ends a hold: another item can be under the pointer now
+	void setFrame(const IntRectangle& frame);
+	void setCount(int count);
+	const IntRectangle& getFrame() const { return frame; }
 
 	void tick();
-	void render(int xm, int ym);
+	void render(Minecraft* minecraft, int xm, int ym);
 	void scrollBy(float pixels) { scroll.scrollBy(-pixels); }
+	// A click on a cell is for the owner
+	void press(int x, int y);
+	void release(int x, int y);
 
 	// The cell at a point of the screen, -1 outside the cells
 	int getIndexAt(int x, int y) const;
@@ -36,9 +44,7 @@ public:
 	int getHeldMs() const;
 	IntRectangle getCell(int index) const;
 
-	const IntRectangle frame;
-
-	// A bar over this item shows how much of it will be moved
+	// A bar over this item shows the share of it that will be moved
 	int markerIndex = -1;
 	float markerShare = 0;
 
@@ -51,21 +57,21 @@ private:
 	};
 	typedef std::vector<Cell> Cells;
 
-	void followPointer();
+	void layout();
+	int getContentHeight() const;
+	void followPointer(int x, int y);
 	Cells getVisibleCells() const;
-	void renderCells(const Cells& cells);
-	void renderIcons(const Cells& cells);
+	void renderCells(Minecraft* minecraft, const Cells& cells);
+	void renderIcons(Minecraft* minecraft, const Cells& cells);
 	void renderMarker(const Cells& cells);
-	void renderCounts(const Cells& cells);
+	void renderCounts(Minecraft* minecraft, const Cells& cells);
 	void renderDamage(const Cells& cells);
 
 	IInventoryPaneCallback* const owner;
-	Minecraft* const minecraft;
-	const int count, columns;
-	const IntRectangle area; // of the cells
+	IntRectangle frame, area; // the area is of the cells
+	int count = 0, columns = 1;
 
 	DragScroll scroll;
-	bool wasDown = true; // a press from before the grid does not count
 	int hoveredIndex = -1, heldIndex = -1;
 	int64_t heldSince = 0;
 

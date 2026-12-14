@@ -1,104 +1,55 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI__Gui_H__
 #define NET_MINECRAFT_CLIENT_GUI__Gui_H__
 
-//package net.minecraft.client.gui;
-
 #include "GuiComponent.h"
 #include "Font.h"
 #include "GuiScale.h"
+#include "hud/Hotbar.h"
+#include "hud/PlayerStatus.h"
 #include "state/Chat.h"
-#include "../player/input/touchscreen/TouchAreaModel.h"
 #include "../renderer/RenderChunk.h"
-#include "../../util/Random.h"
 #include "../IConfigListener.h"
 
 class Minecraft;
-class ItemInstance;
-class Textures;
-class Tesselator;
 struct IntRectangle;
 
+// What the player sees over the game
 class Gui: public GuiComponent, IConfigListener
 {
 public:
-    Gui(Minecraft* minecraft);
+	explicit Gui(Minecraft* minecraft);
 	~Gui();
 
-	int getSlotIdAt(int x, int y);
-	void flashSlot(int slotId);
-	bool isInside(int x, int y);
-	RectangleArea getRectangleArea(int extendSide);
-	void getSlotPos(int slot, int& posX, int& posY);
-	int getNumSlots();
-	// Without the button that opens the inventory
-	int getNumItemSlots();
-	bool isItemSlot(int slot);
-
-	void handleClick(int button, int x, int y);
-	void handleKeyPressed( int key );
+	void handleKeyPressed(int key);
 
 	void tick();
-	void render(float a, bool mouseFree, int xMouse, int yMouse);
+	void render(float a);
 
-	void renderToolBar( float partialTicks, float alpha );
-
-	// The latest messages in the corner of the game
-	void renderChatMessages( const int screenWidth, Font* font );
-
-	void showSelectedItemName();
-	void renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot );
-
-	void renderSleepAnimation( const int screenWidth, const int screenHeight );
-
-	void renderBubbles();
-	void renderHearts();
-	void renderDebugInfo();
-
-	void renderProgressIndicator( const bool isTouchInterface, float a );
-
-    void addMessage(const std::string& string);
-	void postError(int errCode);
-
-	void setNowPlaying(const std::string& string);
+	void addMessage(const std::string& string);
 	void displayClientMessage(const std::string& messageId);
+	void postError(int errCode);
 
 	void onConfigChanged(const Config& config);
 	void onLevelGenerated();
 
 	void setScissorRect(const IntRectangle& rect);
 
-private:
-	void tickItemDrop();
-	float cubeSmoothStep(float percentage, float min, float max);
-public:
 	Chat chat;
-	float progress;
-	std::string selectedName;
+	Hotbar hotbar;
 	static GuiScale scale;
 
 private:
-	//ItemRenderer itemRenderer;
-	Random random;
+	// The latest messages in the corner of the game
+	void renderChatMessages(int screenWidth);
+	void renderSleepAnimation(int screenWidth, int screenHeight);
+	void renderProgressIndicator(float a);
+	void renderDebugInfo();
 
 	Minecraft* minecraft;
-	int tickCount;
-	float itemNameOverlayTime;
-	std::string overlayMessageString;
-	int overlayMessageTime;
-	bool animateOverlayMessageColor;
-
-	int _flashSlotId;
-	double _flashSlotStartTime;
-
-	int _numSlots;
+	PlayerStatus status;
 
 	RenderChunk rcFeedbackOuter;
 	RenderChunk rcFeedbackInner;
-
-	// For dropping
-	static const float DropTicks;
-	float  _currentDropTicks;
-	int    _currentDropSlot;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__Gui_H__*/

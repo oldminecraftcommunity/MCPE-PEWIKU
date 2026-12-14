@@ -17,6 +17,9 @@ inline bool isDown(ControlState state) {
 	return state == ControlState::Pressed || state == ControlState::Chosen;
 }
 
+// A tab or a category gives way under the pointer instead of going down
+constexpr float PressedScale = 7 / 8.0f;
+
 // The ARGB colour of a flat part of a control: lighter under the pointer, darker while pressed
 inline int tintColor(int color, ControlState state) {
 	const int percent = state == ControlState::Hovered ? 130 : state == ControlState::Pressed ? 80 : 100;

@@ -4,6 +4,7 @@
 #include <vector>
 
 class Button;
+class InventoryPane;
 class ItemInstance;
 class ScrollList;
 
@@ -26,9 +27,9 @@ public:
 	// Also for a hidden page: the inventory can change behind it
 	virtual void tick() = 0;
 	virtual void render(int xm, int ym, float a) = 0;
-	// A page scrolls a grid itself, and its list of rows belongs to the screen
-	virtual void scrollBy(float distance) {}
+	// What the pointer can scroll, a list of rows or a grid of items
 	virtual ScrollList* getList() { return nullptr; }
+	virtual InventoryPane* getGrid() { return nullptr; }
 	virtual HoveredItem getHoveredItem() = 0;
 
 	const std::vector<Button*>& getButtons() const { return buttons; }

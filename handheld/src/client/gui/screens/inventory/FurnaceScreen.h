@@ -11,7 +11,7 @@ class FurnaceScreen : public ContainerScreen {
 	typedef ContainerScreen super;
 public:
 	FurnaceScreen(Player* player, FurnaceTileEntity* furnace);
-	~FurnaceScreen();
+	~FurnaceScreen() override;
 
 	void init() override;
 	void setupPositions() override;
@@ -26,8 +26,7 @@ private:
 	const ItemInstance* getHoveredItem() override;
 	void renderContent() override;
 
-	std::vector<int> findUsableItems() const;
-	void createPane();
+	void findItems();
 	void takeOut(int slot);
 	void sendSlot(int slot);
 	// What is in the result slot or will be there
@@ -49,5 +48,5 @@ private:
 	int chosenSlot;
 
 	std::vector<int> inventorySlots; // one for each cell
-	std::unique_ptr<InventoryPane> pane;
+	InventoryPane pane;
 };

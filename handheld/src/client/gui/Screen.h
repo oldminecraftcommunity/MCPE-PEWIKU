@@ -54,8 +54,9 @@ protected:
 	virtual void keyPressed(int eventKey);
 	virtual void keyboardNewChar(char inputChar) {}
 
-	// The game under a shade, or the dirt when there is no game
+	// A shade over the game
 	void renderBackground();
+	// The turning panorama
 	void renderMenuBackground();
 
 	// Highlights the control that the arrow keys start from

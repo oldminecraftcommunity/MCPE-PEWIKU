@@ -6,7 +6,6 @@
 #include "../../../util/Mth.h"
 
 static const int EdgeHeight = 20;
-static const int BarWidth = 2;
 static const float RestingBrightness = 0.4f;
 
 static int getShade(float hiddenHeight) {
@@ -19,10 +18,9 @@ void ScrollDecor::drawEdges(const IntRectangle& area, float hiddenAbove, float h
 	fillGradient(area.x, area.bottom() - EdgeHeight, area.right(), area.bottom(), 0, getShade(hiddenBelow));
 }
 
-void ScrollDecor::drawBar(const IntRectangle& area, int contentHeight, float hiddenAbove, float brightness) {
-	if (contentHeight <= area.h) return;
-	const auto bar = ScrollListLayout::placeBar(area.h, contentHeight, hiddenAbove);
+void ScrollDecor::drawBar(int right, int top, int height, int contentHeight, float hiddenAbove, float brightness) {
+	const auto bar = ScrollListLayout::placeBar(height, contentHeight, hiddenAbove);
 	const int alpha = (int)(255 * Mth::clamp(brightness, RestingBrightness, 1.0f));
-	const float right = (float)area.right(), top = Gui::scale.align(area.y + bar.y);
-	fill(right - BarWidth, top, right, top + bar.height, (alpha << 24) | 0xffffff);
+	const float y = Gui::scale.align(top + bar.y);
+	fill((float)(right - ScrollListLayout::BarWidth), y, (float)right, y + bar.height, (alpha << 24) | 0xffffff);
 }

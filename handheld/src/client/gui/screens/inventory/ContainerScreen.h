@@ -24,6 +24,7 @@ public:
 protected:
 	void keyPressed(int key) override;
 	void mouseClicked(int x, int y, int buttonNum) override;
+	void mouseReleased(int x, int y, int buttonNum) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 
 	virtual std::vector<InventoryPane*> getPanes() = 0;
@@ -42,5 +43,4 @@ private:
 
 	std::vector<HeaderBar*> headers;
 	NameTag nameTag;
-	float heldShare; // of the stack under the held pointer, from 0 to 1
 };

@@ -197,7 +197,7 @@ void GameRenderer::render(float a) {
 					TIMER_POP_PUSH("gui");
 					setupGuiScreen(false);
 					hasSetupGuiScreen = true;
-					mc->gui.render(a, mc->screen != NULL, xMouse, yMouse);
+					mc->gui.render(a);
 				}
 			}
 		}

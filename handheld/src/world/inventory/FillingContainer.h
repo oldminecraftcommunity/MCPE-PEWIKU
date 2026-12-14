@@ -92,6 +92,7 @@ public:
 	//
 	bool linkSlot(int selectionSlot, int inventorySlot, bool propagate);
 	bool linkEmptySlot(int inventorySlot);
+	void unlinkSlot(int selectionSlot);
 	ItemInstance* getLinked(int slot);
 	void compressLinkedSlotList(int slot);
 

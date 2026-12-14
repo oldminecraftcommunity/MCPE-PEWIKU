@@ -27,6 +27,7 @@ private:
 	void createCategories();
 	void choose(int category);
 	void choose(Button& row, CraftableItem* item);
+	void layoutDetails();
 	void countOwned();
 	IntRectangle getIngredientRect(int index) const;
 	void renderIngredients(int xm, int ym);

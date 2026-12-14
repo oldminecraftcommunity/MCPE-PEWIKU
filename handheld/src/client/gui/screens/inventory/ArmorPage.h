@@ -12,7 +12,7 @@ public:
 	void setupPositions(const IntRectangle& area) override;
 	void tick() override;
 	void render(int xm, int ym, float a) override;
-	void scrollBy(float distance) override;
+	InventoryPane* getGrid() override { return &pane; }
 	HoveredItem getHoveredItem() override;
 private:
 	bool addItem(const InventoryPane* pane, int index) override;
@@ -25,7 +25,7 @@ private:
 	void renderPlayer();
 
 	std::vector<int> slots; // with armor, one for each cell
-	std::unique_ptr<InventoryPane> pane;
+	InventoryPane pane;
 	ArmorPageLayout::Layout layout;
 	Button bodyButtons[ArmorPageLayout::Slots];
 };

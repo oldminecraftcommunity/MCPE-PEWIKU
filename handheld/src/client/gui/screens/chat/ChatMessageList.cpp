@@ -1,5 +1,6 @@
 #include "ChatMessageList.h"
 #include "../../Font.h"
+#include "../../components/ScrollListLayout.h"
 #include "../../../Minecraft.h"
 #include "../../state/Chat.h"
 #include <algorithm>
@@ -36,7 +37,7 @@ void ChatMessageList::show(Font* font, const std::deque<ChatMessage>& messages, 
 	clearAll();
 	int total = 0;
 	for (const ChatMessage& message : messages)
-		total += addChild(new ChatMessageItem(font, message.text, area.w)).height;
+		total += addChild(new ChatMessageItem(font, message.text, area.w - ScrollListLayout::BarSpace)).height;
 	height = (std::min)(total, area.h);
 	width = area.w;
 	x = area.x;

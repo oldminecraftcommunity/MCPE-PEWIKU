@@ -12,8 +12,6 @@
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/CreativeItems.h"
 
-static const float ScrollStep = 26;
-
 InventoryScreen::InventoryScreen()
 :	InventoryScreen(CraftingPlace::Hands, false)
 {
@@ -128,8 +126,8 @@ void InventoryScreen::render(int xm, int ym, float a)
 	page().render(xm, ym, a);
 
 	glEnable2(GL_BLEND);
-	minecraft->gui.renderToolBar(a, 1);
-	minecraft->gui.renderOnSelectItemNameText(width, font, height - 16 - 3);
+	minecraft->gui.hotbar.render(a, 1);
+	minecraft->gui.hotbar.renderItemName();
 
 	const HoveredItem hovered = page().getHoveredItem();
 	if (hovered.item && !hovered.item->isNull())
@@ -139,16 +137,29 @@ void InventoryScreen::render(int xm, int ym, float a)
 
 void InventoryScreen::mouseClicked(int x, int y, int buttonNum)
 {
+	Hotbar& hotbar = minecraft->gui.hotbar;
 	const int mouseX = Mouse::getX(), mouseY = Mouse::getY();
-	if (minecraft->gui.isInside(mouseX, mouseY))
-		minecraft->gui.handleClick(buttonNum, mouseX, mouseY);
-	else
-		super::mouseClicked(x, y, buttonNum);
+	const bool isLeft = buttonNum == MouseAction::ACTION_LEFT;
+	if (hotbar.isInside(mouseX, mouseY)) {
+		if (isLeft) hotbar.click(mouseX, mouseY);
+		return;
+	}
+	super::mouseClicked(x, y, buttonNum);
+	InventoryPane* grid = page().getGrid();
+	if (grid && isLeft) grid->press(x, y);
+}
+
+void InventoryScreen::mouseReleased(int x, int y, int buttonNum)
+{
+	InventoryPane* grid = page().getGrid();
+	if (grid && buttonNum == MouseAction::ACTION_LEFT) grid->release(x, y);
+	// A tab can open another page
+	super::mouseReleased(x, y, buttonNum);
 }
 
 void InventoryScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
-	page().scrollBy(ScrollStep * scrollDelta);
+	if (InventoryPane* grid = page().getGrid()) grid->scrollBy((float)(GridLayout::CellSize * scrollDelta));
 	super::mouseScrolled(x, y, scrollDelta);
 }
 
@@ -158,9 +169,9 @@ void InventoryScreen::keyPressed(int key)
 	const int slot = page().getHoveredItem().slot;
 	if (key == Keyboard::KEY_ESCAPE || key == Keyboard::KEY_E)
 		minecraft->setScreen(NULL);
-	else if (slot >= 0 && minecraft->gui.isItemSlot(hotbarSlot)) {
+	else if (slot >= 0 && minecraft->gui.hotbar.isItemSlot(hotbarSlot)) {
 		minecraft->player->inventory->moveToHotbar(hotbarSlot, slot);
-		minecraft->gui.flashSlot(hotbarSlot);
+		minecraft->gui.hotbar.flash(hotbarSlot);
 	}
 	else super::keyPressed(key);
 }

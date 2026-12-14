@@ -8,5 +8,5 @@ public:
 	// The edges get darker where something is hidden behind them, the heights say how much
 	void drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow);
 	// The bar is bright while the area is scrolled
-	void drawBar(const IntRectangle& area, int contentHeight, float hiddenAbove, float brightness);
+	void drawBar(int right, int top, int height, int contentHeight, float hiddenAbove, float brightness);
 };

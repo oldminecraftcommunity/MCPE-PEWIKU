@@ -436,7 +436,7 @@ public:
 #ifdef __APPLE__
 		_turnBuild.pauseArea = _move.getPauseRectangleArea();
 #endif
-		_turnBuild.inventoryArea = _mc->gui.getRectangleArea( _mc->options.isLeftHanded? 1 : -1 );
+		_turnBuild.inventoryArea = _mc->gui.hotbar.getTouchArea(_mc->options.isLeftHanded ? 1 : -1);
 		_turnBuild.setSensitivity(c.options->isJoyTouchArea? 1.8f : 1.0f);
 		((ITurnInput*)&_turnBuild)->onConfigChanged(c);
 	}

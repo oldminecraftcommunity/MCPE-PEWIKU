@@ -31,6 +31,6 @@ private:
 	Player* player;
 	ChestTileEntity* chest;
 	HeaderBar playerHeader, chestHeader;
-	std::unique_ptr<InventoryPane> playerPane, chestPane;
+	InventoryPane playerPane, chestPane;
 	std::vector<FlyingItem> flyingItems;
 };

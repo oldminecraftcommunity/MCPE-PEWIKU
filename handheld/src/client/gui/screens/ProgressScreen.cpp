@@ -21,7 +21,8 @@ void ProgressScreen::render(int xm, int ym, float a) {
 		return;
 	}
 	const int middle = width / 2;
-	renderBackground();
+	renderMenuBackground();
+	fill(0, 0, width, height, GuiColors::Dim);
 
 	const int percentage = minecraft->progressStagePercentage;
 	if (percentage >= 0) {

@@ -680,7 +680,7 @@ void Minecraft::tickInput() {
 	bool mouseDiggable;
 	bool allowGuiClicks;
 	if (useTouchscreen()) {
-		mouseDiggable = !gui.isInside(Mouse::getX(), Mouse::getY());
+		mouseDiggable = !gui.hotbar.isInside(Mouse::getX(), Mouse::getY());
 		allowGuiClicks = true;
 	} else {
 		mouseDiggable = true;
@@ -706,8 +706,8 @@ void Minecraft::tickInput() {
 	#endif
 
 		if (e.action == MouseAction::ACTION_LEFT && e.data == MouseAction::DATA_DOWN) {
-			if (allowGuiClicks && gui.isInside(Mouse::getX(), Mouse::getY())) {
-				gui.handleClick(MouseAction::ACTION_LEFT, Mouse::getX(), Mouse::getY());
+			if (allowGuiClicks && gui.hotbar.isInside(Mouse::getX(), Mouse::getY())) {
+				gui.hotbar.click(Mouse::getX(), Mouse::getY());
 			} else if (!screen && mouseDiggable && !useTouchscreen()) {
 				handleMouseClick(MouseAction::ACTION_LEFT);
 			}
@@ -721,7 +721,7 @@ void Minecraft::tickInput() {
 
 		if (e.action == MouseAction::ACTION_WHEEL) {
 			Inventory* v = player->inventory;
-			int numSlots = gui.getNumItemSlots();
+			int numSlots = gui.hotbar.getItemSlots();
 			int slot = (v->selected - e.dy + numSlots) % numSlots;
 			v->selectSlot(slot);
 		}
@@ -753,7 +753,7 @@ void Minecraft::tickInput() {
 					int digit = key - '0';
 					int slot = digit - 1;
 
-					if (gui.isItemSlot(slot))
+					if (gui.hotbar.isItemSlot(slot))
 						player->inventory->selectSlot(slot);
 
 					#if defined(WIN32) && defined(DEBUG)

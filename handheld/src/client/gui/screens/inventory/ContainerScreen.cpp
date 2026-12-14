@@ -13,8 +13,7 @@ static const int MinChargeMs = 200;
 
 ContainerScreen::ContainerScreen(BaseContainerMenu* menu)
 :	menu(menu),
-	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height),
-	heldShare(0)
+	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height)
 {
 	closeButton.onClick = [this] { minecraft->player->closeContainer(); };
 	buttons.push_back(&closeButton);
@@ -59,24 +58,23 @@ void ContainerScreen::render(int xm, int ym, float a)
 void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym)
 {
 	const int index = pane.getHeldIndex();
-	heldShare = 0;
 	pane.markerIndex = -1;
+	pane.markerShare = 0;
 	if (index >= 0 && isAllowed(index)) {
 		const ItemInstance* item = getItems(&pane)[index];
 		if (item && item->count > 1) {
-			heldShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
+			pane.markerShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
 			pane.markerIndex = index;
-			pane.markerShare = heldShare;
-			if (heldShare == 1) moveItem(&pane, index, item->count);
+			if (pane.markerShare == 1) moveItem(&pane, index, item->count);
 		}
 	}
-	pane.render(xm, ym);
+	pane.render(minecraft, xm, ym);
 }
 
 bool ContainerScreen::addItem(const InventoryPane* pane, int index)
 {
 	const ItemInstance* item = getItems(pane)[index];
-	return item && moveItem(pane, index, Mth::Max(1, (int)(item->count * heldShare)));
+	return item && moveItem(pane, index, Mth::Max(1, (int)(item->count * pane->markerShare)));
 }
 
 const ItemInstance* ContainerScreen::getHoveredItem()
@@ -91,6 +89,8 @@ const ItemInstance* ContainerScreen::getHoveredItem()
 void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 {
 	super::mouseClicked(x, y, buttonNum);
+	if (buttonNum == MouseAction::ACTION_LEFT)
+		for (InventoryPane* pane : getPanes()) pane->press(x, y);
 	if (buttonNum != MouseAction::ACTION_RIGHT) return;
 	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getIndexAt(x, y);
@@ -99,10 +99,17 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 	}
 }
 
+void ContainerScreen::mouseReleased(int x, int y, int buttonNum)
+{
+	super::mouseReleased(x, y, buttonNum);
+	if (buttonNum == MouseAction::ACTION_LEFT)
+		for (InventoryPane* pane : getPanes()) pane->release(x, y);
+}
+
 void ContainerScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
 	for (InventoryPane* pane : getPanes()) {
-		if (pane->frame.contains(x, y))
+		if (pane->getFrame().contains(x, y))
 			pane->scrollBy((float)(GridLayout::CellSize * scrollDelta));
 	}
 }

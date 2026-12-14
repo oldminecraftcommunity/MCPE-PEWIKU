@@ -1,8 +1,6 @@
 #ifndef NET_MINECRAFT_CLIENT_GUI__GuiComponent_H__
 #define NET_MINECRAFT_CLIENT_GUI__GuiComponent_H__
 
-//package net.minecraft.client.gui;
-
 #include <string>
 class Font;
 class Minecraft;
@@ -29,7 +27,6 @@ protected:
 	void fillGradient(float x0, float y0, float x1, float y1, int col1, int col2);
 
 	float blitOffset;
-	
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__GuiComponent_H__*/

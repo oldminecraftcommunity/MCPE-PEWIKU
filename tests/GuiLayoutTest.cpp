@@ -76,13 +76,13 @@ TEST_CASE("The armor page keeps the player in the frame") {
     });
 }
 
-TEST_CASE("The margins around the cells look equal") {
+TEST_CASE("Cells fill their frame with equal margins") {
     const IntRectangle frame(10, 20, GridLayout::fitWidth(300), 200);
-    const IntRectangle inside = frame.inset(Frames::Border), cells = GridLayout::placeCells(frame);
+    const IntRectangle cells = GridLayout::placeCells(frame);
     CHECK(frame.w <= 300);
     CHECK(cells.w % GridLayout::CellSize == 0);
-    CHECK(cells.x - inside.x + Frames::Border == inside.right() - cells.right());
-    CHECK(cells.y - inside.y == cells.x - inside.x);
+    CHECK(cells.x - frame.x == frame.right() - cells.right());
+    CHECK(cells.y - frame.y == cells.x - frame.x);
 }
 
 TEST_CASE("The sides of a chest fit every window") {
@@ -96,14 +96,18 @@ TEST_CASE("The sides of a chest fit every window") {
 
 TEST_CASE("The furnace fits every window") {
     forEachSize([](int width, int height) {
-        const auto layout = FurnaceScreenLayout::calculate(width, height, HeaderHeight);
-        const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
-        const int slot = FurnaceScreenLayout::SlotSize;
-        checkParts(body, {layout.items, layout.ingredient, layout.fuel, layout.result, layout.description,
-                          IntRectangle(layout.ingredient.x, layout.inputLabelY, slot, 8), IntRectangle(layout.fuel.x, layout.fuelLabelY, slot, 8),
-                          IntRectangle(layout.result.x, layout.resultLabelY, slot, 8)});
-        // The text under the result has the same middle
-        CHECK(layout.description.x + layout.description.w / 2 == layout.result.x + slot / 2);
+        // The widths of the labels in all languages
+        for (int labelWidth : {20, 42, 66}) {
+            const auto layout = FurnaceScreenLayout::calculate(width, height, HeaderHeight, labelWidth);
+            const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
+            const auto placeLabel = [=](const IntRectangle& slot, int y) {
+                return IntRectangle(slot.x + slot.w / 2 - labelWidth / 2, y, labelWidth, 8);
+            };
+            checkParts(body, {layout.items, layout.ingredient, layout.fuel, layout.result, layout.description,
+                              placeLabel(layout.ingredient, layout.inputLabelY), placeLabel(layout.fuel, layout.fuelLabelY)});
+            // The text under the result has the same middle
+            CHECK(layout.description.x + layout.description.w / 2 == layout.result.x + layout.result.w / 2);
+        }
     });
 }
 
@@ -137,7 +141,7 @@ TEST_CASE("Forms are centred columns that are not too wide") {
         for (int left : {0, SidebarLayout::Width}) {
             const auto list = FormLayout::placeList(left, width - left, HeaderHeight, height, 300, 10);
             checkParts(IntRectangle(left, HeaderHeight, width - left, height - HeaderHeight), {list});
-            const int column = list.w - FormLayout::BarSpace;
+            const int column = list.w - ScrollListLayout::BarSpace;
             CHECK(column <= 300);
             CHECK(column >= 180);
             CHECK(list.x - left == (width - left - column) / 2);
@@ -181,8 +185,12 @@ TEST_CASE("A list shows the chosen row and where it is") {
     CHECK(top.height == 50);
     const auto end = placeBar(104, 208, 104);
     CHECK(end.y + end.height == 102);
-    // Pulled over the end
-    CHECK(placeBar(104, 208, 150).y == end.y);
+    // Pulled over an end
     CHECK(placeBar(104, 208, -20).y == top.y);
+    CHECK(placeBar(104, 208, -20).height == 30);
+    const auto pulled = placeBar(104, 208, 124);
+    CHECK(pulled.height == 30);
+    CHECK(pulled.y + pulled.height == 102);
+    CHECK(placeBar(104, 208, 500).height == 2);
     CHECK(placeBar(104, 100000, 0).height == 12);
 }
