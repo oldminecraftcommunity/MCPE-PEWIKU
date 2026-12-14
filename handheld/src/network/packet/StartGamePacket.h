@@ -6,7 +6,7 @@
 class StartGamePacket : public Packet
 {
 public:
-	long levelSeed;
+	int levelSeed;
 	int levelGeneratorVersion;
 	int gameType;
 
@@ -18,7 +18,7 @@ public:
 	}
 
 	StartGamePacket(long seed, int levelGeneratorVersion, int gameType, int entityId, float x, float y, float z)
-	:	levelSeed(seed),
+	:	levelSeed((int)seed),
 		levelGeneratorVersion(levelGeneratorVersion),
 		gameType(gameType),
 		entityId(entityId),

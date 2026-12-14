@@ -91,6 +91,11 @@ TEST_CASE("packets have the bytes of 0.8.1") {
     CHECK(write(PlayerInputPacket(1, 2, true, true)) == "b9" "3f800000" "40000000" "c0");
 }
 
+TEST_CASE("the seed has 4 bytes on every system") {
+    CHECK(write(StartGamePacket(-2, 3, 1, 5, 1, 2, 3)) ==
+        "87" "fffffffe" "00000003" "00000001" "00000005" "3f800000" "40000000" "40400000");
+}
+
 TEST_CASE("the time has 4 bytes on every system") {
     LevelData level;
     CHECK(write(SetTimePacket(level, 0x1234)) == "86" "00001234" "80");
