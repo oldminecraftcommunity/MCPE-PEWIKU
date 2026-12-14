@@ -104,14 +104,15 @@ LevelData::~LevelData()
 	setPlayerTag(NULL);
 }
 
+// Numbers of v1 have 4 bytes
 void LevelData::v1_write( RakNet::BitStream& bitStream )
 {
-	bitStream.Write(seed);
+	bitStream.Write(static_cast<int>(seed));
 	bitStream.Write(xSpawn);
 	bitStream.Write(ySpawn);
 	bitStream.Write(zSpawn);
-	bitStream.Write(time);
-	bitStream.Write(sizeOnDisk);
+	bitStream.Write(static_cast<int>(time));
+	bitStream.Write(static_cast<int>(sizeOnDisk));
 	bitStream.Write(static_cast<int>(getEpochTimeS()));
 	RakNet::RakString rakName = levelName.c_str();
 	bitStream.Write(rakName);
@@ -121,14 +122,17 @@ void LevelData::v1_write( RakNet::BitStream& bitStream )
 void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
 {
 	this->storageVersion = storageVersion;
-	bitStream.Read(seed);
+	int seed32 = 0, time32 = 0, sizeOnDisk32 = 0, lastPlayed32 = 0;
+	bitStream.Read(seed32);
 	bitStream.Read(xSpawn);
 	bitStream.Read(ySpawn);
 	bitStream.Read(zSpawn);
-	bitStream.Read(time);
-	bitStream.Read(sizeOnDisk);
-	int lastPlayed32 = 0; // v1 stores 4 bytes
+	bitStream.Read(time32);
+	bitStream.Read(sizeOnDisk32);
 	bitStream.Read(lastPlayed32);
+	seed = seed32;
+	time = time32;
+	sizeOnDisk = sizeOnDisk32;
 	lastPlayed = lastPlayed32;
 	RakNet::RakString rakName;
 	bitStream.Read(rakName);
