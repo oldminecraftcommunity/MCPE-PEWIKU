@@ -702,7 +702,6 @@ options.group.graphics.experimental=試験的
 options.group.input=コントロール
 options.group.realms=Realms Alpha に招待されましたか?
 options.guiScale=GUIの大きさ
-options.guiScale.auto=自動
 options.guiScale.large=大きい
 options.guiScale.normal=普通
 options.guiScale.small=小さい

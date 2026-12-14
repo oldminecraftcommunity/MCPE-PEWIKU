@@ -698,7 +698,6 @@ options.group.graphics.experimental=실험
 options.group.input=컨트롤
 options.group.realms=Realms 알파 서버로 이동?
 options.guiScale=GUI 비율
-options.guiScale.auto=자동
 options.guiScale.large=넓게
 options.guiScale.normal=보통
 options.guiScale.small=작게

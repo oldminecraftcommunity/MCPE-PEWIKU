@@ -702,7 +702,6 @@ options.group.graphics.experimental=实验
 options.group.input=控制
 options.group.realms=邀请至Realms Alpha？
 options.guiScale=界面尺寸
-options.guiScale.auto=自动
 options.guiScale.large=大
 options.guiScale.normal=中
 options.guiScale.small=小

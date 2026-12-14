@@ -831,7 +831,6 @@ options.group.graphics.experimental=Experimental
 options.group.input=Controls
 options.group.realms=Invited to Realms Alpha?
 options.guiScale=GUI Scale
-options.guiScale.auto=Auto
 options.guiScale.large=Large
 options.guiScale.normal=Normal
 options.guiScale.small=Small

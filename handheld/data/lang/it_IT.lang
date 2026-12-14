@@ -702,7 +702,6 @@ options.group.graphics.experimental=Sperimentale
 options.group.input=Controlli
 options.group.realms=Invitato a Realms Alpha?
 options.guiScale=Dimensione GUI
-options.guiScale.auto=Automatica
 options.guiScale.large=Grande
 options.guiScale.normal=Normale
 options.guiScale.small=Piccola
