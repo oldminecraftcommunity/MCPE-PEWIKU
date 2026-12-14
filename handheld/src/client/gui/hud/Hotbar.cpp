@@ -1,6 +1,7 @@
 #include "Hotbar.h"
 #include "../Gui.h"
 #include "../IntRectangle.h"
+#include "../Screen.h"
 #include "../style/Frames.h"
 #include "../style/GuiColors.h"
 #include "../style/SmallText.h"
@@ -107,7 +108,8 @@ void Hotbar::drop(int slot) {
 void Hotbar::tick() {
 	if (nameSeconds < NameSeconds) nameSeconds += 1.0f / SharedConstants::TicksPerSecond;
 
-	int slot = Mouse::isButtonDown(MouseAction::ACTION_LEFT) ? getSlotAt(Mouse::getX(), Mouse::getY()) : -1;
+	const bool isShown = !minecraft->screen || minecraft->screen->hasHotbar();
+	int slot = isShown && Mouse::isButtonDown(MouseAction::ACTION_LEFT) ? getSlotAt(Mouse::getX(), Mouse::getY()) : -1;
 	if (!isItemSlot(slot) || !minecraft->player->inventory->getItem(slot)) slot = -1;
 	heldTicks = slot >= 0 && slot == heldSlot ? heldTicks + 1 : 0;
 	heldSlot = slot;

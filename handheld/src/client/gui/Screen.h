@@ -42,6 +42,9 @@ public:
 	virtual bool isInGameScreen() { return true; }
 	virtual bool closeOnPlayerHurt() { return false; }
 
+	// What the player still has of the game's interface
+	virtual bool hasHotbar() { return false; }
+
 	virtual void lostFocus();
 
 	int width, height;

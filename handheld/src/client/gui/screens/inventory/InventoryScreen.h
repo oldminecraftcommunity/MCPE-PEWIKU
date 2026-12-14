@@ -22,6 +22,7 @@ public:
 	void tick() override;
 	void render(int xm, int ym, float a) override;
 	bool closeOnPlayerHurt() override { return true; }
+	bool hasHotbar() override { return true; }
 protected:
 	void mouseClicked(int x, int y, int buttonNum) override;
 	void mouseReleased(int x, int y, int buttonNum) override;
