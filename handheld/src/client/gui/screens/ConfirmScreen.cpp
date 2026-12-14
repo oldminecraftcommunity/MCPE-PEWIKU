@@ -1,5 +1,5 @@
 #include "ConfirmScreen.h"
-#include "../components/Button.h"
+#include "../components/buttons/TextButton.h"
 #include "../Font.h"
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
@@ -33,8 +33,8 @@ ConfirmScreen::~ConfirmScreen() {
 
 void ConfirmScreen::init()
 {
-	yesButton = new Touch::TButton(0, 0, 0, yesButtonText);
-	noButton  = new Touch::TButton(1, 0, 0, noButtonText);
+	yesButton = new TextButton(0, 0, 0, yesButtonText);
+	noButton  = new TextButton(1, 0, 0, noButtonText);
 
 	buttons.push_back(yesButton);
 	buttons.push_back(noButton);

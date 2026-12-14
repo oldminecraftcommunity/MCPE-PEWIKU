@@ -1,9 +1,9 @@
 #include "RecipePane.h"
 #include "CraftableItem.h"
 #include "../../Gui.h"
-#include "../../components/ControlState.h"
-#include "../../components/FrameSprites.h"
-#include "../../components/NinePatch.h"
+#include "../../style/ControlState.h"
+#include "../../style/FrameSprites.h"
+#include "../../style/NinePatch.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
 static const int RowHeight = 22;

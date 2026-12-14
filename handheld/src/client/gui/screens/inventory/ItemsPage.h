@@ -2,7 +2,7 @@
 #include "InventoryPage.h"
 
 // A grid with items of the player. A click puts the item into the selected slot of the hotbar.
-class ItemsPage : public InventoryPage, private Touch::IInventoryPaneCallback {
+class ItemsPage : public InventoryPage, private IInventoryPaneCallback {
 public:
 	ItemsPage(Minecraft* minecraft, const std::vector<int>& slots);
 
@@ -12,11 +12,11 @@ public:
 	void scrollBy(float distance) override;
 	HoveredItem getHoveredItem() override;
 private:
-	bool addItem(const Touch::InventoryPane* pane, int index) override;
+	bool addItem(const InventoryPane* pane, int index) override;
 	bool isAllowed(int index) override;
-	std::vector<const ItemInstance*> getItems(const Touch::InventoryPane* pane) override;
+	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
 
 	const std::vector<int> slots; // of the inventory, one for each cell
 	IntRectangle well;
-	std::unique_ptr<Touch::InventoryPane> pane;
+	std::unique_ptr<InventoryPane> pane;
 };

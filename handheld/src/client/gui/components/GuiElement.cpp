@@ -1,5 +1,5 @@
 #include "GuiElement.h"
-#include "NinePatch.h"
+#include "../style/NinePatch.h"
 #include "../../renderer/states/EnableState.h"
 
 GuiElement::GuiElement( bool active/*=false*/, bool visible/*=true*/, int x /*= 0*/, int y /*= 0*/, int width/*=24*/, int height/*=24*/ )

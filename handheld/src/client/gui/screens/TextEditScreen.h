@@ -5,7 +5,7 @@
 
 #include "../Screen.h"
 #include <string>
-#include "../components/ImageButton.h"
+#include "../components/buttons/ImageButton.h"
 class SignTileEntity;
 class Button;
 class TextEditScreen: public Screen

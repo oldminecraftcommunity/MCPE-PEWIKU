@@ -1,8 +1,8 @@
 #pragma once
 #include "CraftingPlace.h"
 #include "../../Screen.h"
-#include "../../components/ImageWithBackground.h"
-#include "../../components/NameTag.h"
+#include "../../components/buttons/IconButton.h"
+#include "NameTag.h"
 #include <memory>
 
 class InventoryPage;
@@ -47,6 +47,6 @@ private:
 	int chosenTab;
 	IntRectangle panel;
 	std::unique_ptr<NinePatchLayer> panelBackground;
-	ImageWithBackground closeButton;
+	IconButton closeButton;
 	NameTag nameTag;
 };

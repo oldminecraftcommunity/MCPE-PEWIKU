@@ -1,6 +1,6 @@
 #pragma once
 #include "ContainerScreen.h"
-#include "../../components/Button.h"
+#include "../../components/HeaderBar.h"
 #include "../../../../world/item/ItemInstance.h"
 
 class FurnaceTileEntity;
@@ -20,10 +20,10 @@ protected:
 	void buttonClicked(Button* button) override;
 	void mouseClicked(int x, int y, int buttonNum) override;
 private:
-	std::vector<Touch::InventoryPane*> getPanes() override;
-	bool moveItem(const Touch::InventoryPane* pane, int index, int count) override;
+	std::vector<InventoryPane*> getPanes() override;
+	bool moveItem(const InventoryPane* pane, int index, int count) override;
 	bool isAllowed(int index) override;
-	std::vector<const ItemInstance*> getItems(const Touch::InventoryPane* pane) override;
+	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
 	const ItemInstance* getHoveredItem() override;
 	void renderContent() override;
 
@@ -42,12 +42,12 @@ private:
 	FurnaceTileEntity* furnace;
 	// A guest gets a furnace only for the screen
 	std::unique_ptr<FurnaceTileEntity> ownFurnace;
-	Touch::THeader header;
+	HeaderBar header;
 	BlankButton slotButtons[SlotCount];
 	BlankButton &ingredient, &fuel, &result;
 	int chosenSlot;
 
 	std::vector<int> inventorySlots; // one for each cell
-	std::unique_ptr<Touch::InventoryPane> pane;
+	std::unique_ptr<InventoryPane> pane;
 	std::unique_ptr<NinePatchLayer> slotBackground, chosenSlotFrame;
 };

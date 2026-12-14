@@ -7,7 +7,7 @@
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
 #include "../../world/phys/Vec3.h"
-#include "../gui/components/ImageButton.h"
+#include "../gui/IntRectangle.h"
 
 class Minecraft;
 class Entity;

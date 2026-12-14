@@ -1,5 +1,5 @@
 #include "TextBox.h"
-#include "ControlState.h"
+#include "../style/ControlState.h"
 #include "../../Minecraft.h"
 #include "../FontGlyphs.h"
 #include "../Screen.h"

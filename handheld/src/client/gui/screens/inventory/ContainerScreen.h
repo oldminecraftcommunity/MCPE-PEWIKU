@@ -1,8 +1,8 @@
 #pragma once
 #include "../../Screen.h"
-#include "../../components/ImageButton.h"
-#include "../../components/InventoryPane.h"
-#include "../../components/NameTag.h"
+#include "../../components/buttons/ImageButton.h"
+#include "InventoryPane.h"
+#include "NameTag.h"
 #include <memory>
 
 class BaseContainerMenu;
@@ -10,7 +10,7 @@ class NinePatchLayer;
 
 // Moves items between the player and a container. A click moves one item, a held press moves more the longer
 // it lasts, and the right mouse button moves the whole stack.
-class ContainerScreen : public Screen, protected Touch::IInventoryPaneCallback {
+class ContainerScreen : public Screen, protected IInventoryPaneCallback {
 	typedef Screen super;
 public:
 	explicit ContainerScreen(BaseContainerMenu* menu);
@@ -28,9 +28,9 @@ protected:
 	void mouseClicked(int x, int y, int buttonNum) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 
-	virtual std::vector<Touch::InventoryPane*> getPanes() = 0;
+	virtual std::vector<InventoryPane*> getPanes() = 0;
 	// Moves up to this many items from a cell to the other side
-	virtual bool moveItem(const Touch::InventoryPane* pane, int index, int count) = 0;
+	virtual bool moveItem(const InventoryPane* pane, int index, int count) = 0;
 	virtual void renderContent() {}
 	virtual const ItemInstance* getHoveredItem();
 
@@ -38,8 +38,8 @@ protected:
 
 	BaseContainerMenu* menu;
 private:
-	bool addItem(const Touch::InventoryPane* pane, int index) override;
-	void renderPane(Touch::InventoryPane& pane, int xm, int ym, float a);
+	bool addItem(const InventoryPane* pane, int index) override;
+	void renderPane(InventoryPane& pane, int xm, int ym, float a);
 
 	ImageButton closeButton;
 	std::unique_ptr<NinePatchLayer> background, paneFrame;

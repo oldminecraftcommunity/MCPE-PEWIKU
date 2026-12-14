@@ -2,7 +2,7 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__TextBox_H__
 
 #include "GuiElement.h"
-#include "touch/TButton.h"
+#include "buttons/TextButton.h"
 #include "../../Options.h"
 
 // One line of UTF-8 text. It is edited in place or, when the system keyboard covers a part of the
@@ -42,7 +42,7 @@ private:
 	const Options::Option* option = nullptr;
 	bool readOnly = false;
 	bool fullScreen = false;
-	Touch::TButton done;
+	TextButton done;
 	bool donePressed = false;
 	int maxLength;
 	std::string validChars;

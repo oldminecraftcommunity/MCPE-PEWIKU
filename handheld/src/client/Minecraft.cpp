@@ -26,7 +26,7 @@
 #include "particle/ParticleEngine.h"
 #include "gui/Screen.h"
 #include "gui/Font.h"
-#include "gui/screens/RenameMPLevelScreen.h"
+#include "gui/screens/play/CopyWorldScreen.h"
 #include "sound/SoundEngine.h"
 #endif
 #include "../platform/CThread.h"
@@ -90,7 +90,7 @@
 #include "renderer/entity/EntityRenderDispatcher.h"
 #include "gui/Screen.h"
 #include "gui/Font.h"
-#include "gui/screens/RenameMPLevelScreen.h"
+#include "gui/screens/play/CopyWorldScreen.h"
 #include "sound/SoundEngine.h"
 #endif
 
@@ -307,7 +307,7 @@ void Minecraft::leaveGame(bool renameLevel /*=false*/)
 	if (!closeLevel(renameLevel)) return;
 #ifndef STANDALONE_SERVER
 	if (renameLevel)
-		setScreen(new RenameMPLevelScreen(LevelStorageSource::getTempLevelId(getClientId().getCopyNumber())));
+		setScreen(new CopyWorldScreen(LevelStorageSource::getTempLevelId(getClientId().getCopyNumber())));
 	else
 		screenChooser.setScreen(SCREEN_STARTMENU);
 #endif

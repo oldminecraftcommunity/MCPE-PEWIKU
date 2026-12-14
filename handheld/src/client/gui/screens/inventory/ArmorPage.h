@@ -2,7 +2,7 @@
 #include "InventoryPage.h"
 
 // The armor of the player: what is in the inventory, what is worn, and how it looks
-class ArmorPage : public InventoryPage, private Touch::IInventoryPaneCallback {
+class ArmorPage : public InventoryPage, private IInventoryPaneCallback {
 public:
 	explicit ArmorPage(Minecraft* minecraft);
 	~ArmorPage();
@@ -14,9 +14,9 @@ public:
 	void buttonClicked(Button* button) override;
 	HoveredItem getHoveredItem() override;
 private:
-	bool addItem(const Touch::InventoryPane* pane, int index) override;
+	bool addItem(const InventoryPane* pane, int index) override;
 	bool isAllowed(int index) override;
-	std::vector<const ItemInstance*> getItems(const Touch::InventoryPane* pane) override;
+	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
 
 	std::vector<int> findArmor() const;
 	void takeOff(int bodySlot);
@@ -26,7 +26,7 @@ private:
 	static const int BodySlots = 4;
 
 	std::vector<int> slots; // with armor, one for each cell
-	std::unique_ptr<Touch::InventoryPane> pane;
+	std::unique_ptr<InventoryPane> pane;
 	IntRectangle listWell, playerWell;
 	BlankButton bodyButtons[BodySlots];
 	std::unique_ptr<NinePatchLayer> slotFrame;

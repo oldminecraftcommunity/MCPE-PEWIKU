@@ -1,6 +1,6 @@
 #include "StartMenuScreen.h"
-#include "OptionsScreen.h"
-#include "LanguageScreen.h"
+#include "options/OptionsScreen.h"
+#include "options/LanguageScreen.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"

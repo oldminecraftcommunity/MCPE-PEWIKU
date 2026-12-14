@@ -1,10 +1,10 @@
 #pragma once
 
 #include "../Screen.h"
-#include "../components/Button.h"
+#include "../components/buttons/Button.h"
 #include "StartMenuLayout.h"
-#include "../components/ImageWithBackground.h"
-#include "../components/touch/TButton.h"
+#include "../components/buttons/IconButton.h"
+#include "../components/buttons/TextButton.h"
 
 class StartMenuScreen : public Screen {
 public:
@@ -18,8 +18,8 @@ public:
 	bool isInGameScreen() override { return false; }
 
 private:
-	Touch::TButton play;
-	ImageWithBackground settings, language;
+	TextButton play;
+	IconButton settings, language;
 	StartMenuLayout::Rect title{};
 	std::string copyrightString, gameVersion;
 	double splashTimer = 0;

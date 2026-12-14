@@ -2,7 +2,7 @@
 
 #include "client/Options.h"
 #include "client/gui/components/SliderLayout.h"
-#include "client/gui/screens/OptionsScreenLayout.h"
+#include "client/gui/screens/options/OptionsScreenLayout.h"
 
 #include <set>
 

@@ -3,7 +3,7 @@
 #include "CraftingPage.h"
 #include "InventoryTab.h"
 #include "ItemsPage.h"
-#include "../../components/NinePatch.h"
+#include "../../style/NinePatch.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../platform/input/Keyboard.h"
 #include "../../../../platform/input/Mouse.h"

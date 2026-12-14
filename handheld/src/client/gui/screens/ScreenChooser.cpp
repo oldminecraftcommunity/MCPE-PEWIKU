@@ -1,7 +1,7 @@
 #include "ScreenChooser.h"
-#include "ChatScreen.h"
-#include "PauseScreen.h"
-#include "PlayScreen.h"
+#include "chat/ChatScreen.h"
+#include "pause/PauseScreen.h"
+#include "play/PlayScreen.h"
 #include "StartMenuScreen.h"
 #include "inventory/InventoryScreen.h"
 

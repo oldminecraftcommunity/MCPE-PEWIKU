@@ -1,6 +1,6 @@
 #include "InBedScreen.h"
 #include "ScreenChooser.h"
-#include "../components/Button.h"
+#include "../components/buttons/TextButton.h"
 #include "../../Minecraft.h"
 #include "../../player/LocalPlayer.h"
 #include "../../../platform/time.h"
@@ -18,7 +18,7 @@ InBedScreen::~InBedScreen() {
 }
 
 void InBedScreen::init() {
-	bWakeUp = new Touch::TButton(1, I18n::get("multiplayer.stopSleeping"));
+	bWakeUp = new TextButton(1, I18n::get("multiplayer.stopSleeping"));
 	buttons.push_back(bWakeUp);
 
 	tabButtons.push_back(bWakeUp);

@@ -29,7 +29,6 @@
 #include "../../world/level/tile/Tile.h"
 #include "../player/input/IInputHolder.h"
 #include "Textures.h"
-#include "../gui/components/ImageButton.h"
 #include "Tesselator.h"
 
 static int _shTicks = -1;

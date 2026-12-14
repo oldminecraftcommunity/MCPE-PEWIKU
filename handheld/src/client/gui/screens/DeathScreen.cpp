@@ -1,6 +1,6 @@
 #include "DeathScreen.h"
 #include "ScreenChooser.h"
-#include "../components/Button.h"
+#include "../components/buttons/TextButton.h"
 #include "../../Minecraft.h"
 #include "../../player/LocalPlayer.h"
 #include "../../../platform/time.h"
@@ -24,8 +24,8 @@ DeathScreen::~DeathScreen()
 
 void DeathScreen::init()
 {
-	bRespawn = new Touch::TButton(1, I18n::get("deathScreen.respawn"));
-	bTitle = new Touch::TButton(2, I18n::get("deathScreen.quit"));
+	bRespawn = new TextButton(1, I18n::get("deathScreen.respawn"));
+	bTitle = new TextButton(2, I18n::get("deathScreen.quit"));
 	buttons.push_back(bRespawn);
 	buttons.push_back(bTitle);
 

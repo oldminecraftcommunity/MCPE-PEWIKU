@@ -7,7 +7,7 @@
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"
 #include "../../renderer/GameRenderer.h"
-#include "../components/Button.h"
+#include "../components/buttons/Button.h"
 #include "../../../network/Packet.h"
 #include "../../../network/RakNetInstance.h"
 TextEditScreen::TextEditScreen( SignTileEntity* signEntity )

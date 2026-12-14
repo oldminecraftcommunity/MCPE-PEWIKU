@@ -1,7 +1,7 @@
 #include "FurnaceScreen.h"
-#include "../../components/ControlState.h"
-#include "../../components/FrameSprites.h"
-#include "../../components/NinePatch.h"
+#include "../../style/ControlState.h"
+#include "../../style/FrameSprites.h"
+#include "../../style/NinePatch.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/entity/ItemRenderer.h"
@@ -73,8 +73,8 @@ void FurnaceScreen::createPane()
 {
 	static const int Margin = 10;
 	const int top = HeaderHeight + 6;
-	const IntRectangle rect(Margin, top, Touch::InventoryPane::fitWidth(width / 2 - 2 * Margin), height - top - 8);
-	pane.reset(new Touch::InventoryPane(this, minecraft, rect, (int)inventorySlots.size()));
+	const IntRectangle rect(Margin, top, InventoryPane::fitWidth(width / 2 - 2 * Margin), height - top - 8);
+	pane.reset(new InventoryPane(this, minecraft, rect, (int)inventorySlots.size()));
 }
 
 std::vector<int> FurnaceScreen::findUsableItems() const
@@ -100,12 +100,12 @@ void FurnaceScreen::tick()
 	super::tick();
 }
 
-std::vector<Touch::InventoryPane*> FurnaceScreen::getPanes()
+std::vector<InventoryPane*> FurnaceScreen::getPanes()
 {
 	return { pane.get() };
 }
 
-std::vector<const ItemInstance*> FurnaceScreen::getItems(const Touch::InventoryPane* pane)
+std::vector<const ItemInstance*> FurnaceScreen::getItems(const InventoryPane* pane)
 {
 	std::vector<const ItemInstance*> items;
 	for (int slot : inventorySlots) items.push_back(player->inventory->getItem(slot));
@@ -119,7 +119,7 @@ bool FurnaceScreen::isAllowed(int index)
 	return chosenSlot == fuel.id ? FurnaceTileEntity::isFuel(*item) : FurnaceRecipes::getInstance()->isFurnaceItem(item->id);
 }
 
-bool FurnaceScreen::moveItem(const Touch::InventoryPane* pane, int index, int count)
+bool FurnaceScreen::moveItem(const InventoryPane* pane, int index, int count)
 {
 	const int inventorySlot = inventorySlots[index];
 	const ItemInstance* item = player->inventory->getItem(inventorySlot);

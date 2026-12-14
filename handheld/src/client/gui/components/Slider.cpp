@@ -1,5 +1,5 @@
 #include "Slider.h"
-#include "ControlState.h"
+#include "../style/ControlState.h"
 #include "SliderLayout.h"
 #include "../Screen.h"
 #include "../../Minecraft.h"

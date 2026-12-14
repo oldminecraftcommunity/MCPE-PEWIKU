@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "LanguageAssets.h"
-#include "client/gui/components/PlayListText.h"
+#include "client/gui/screens/play/PlayListText.h"
 #include "nbt/CompoundTag.h"
 #include "network/ExternalServerFile.h"
 #include "world/level/LevelSettings.h"

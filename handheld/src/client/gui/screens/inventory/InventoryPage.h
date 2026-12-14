@@ -1,6 +1,6 @@
 #pragma once
 #include "../../GuiComponent.h"
-#include "../../components/InventoryPane.h"
+#include "InventoryPane.h"
 #include <memory>
 #include <vector>
 
@@ -39,7 +39,7 @@ protected:
 
 	static IntRectangle getInside(const IntRectangle& well);
 	void renderWell(const IntRectangle& well);
-	std::unique_ptr<Touch::InventoryPane> createGrid(Touch::IInventoryPaneCallback* callback, const IntRectangle& well, int numItems);
+	std::unique_ptr<InventoryPane> createGrid(IInventoryPaneCallback* callback, const IntRectangle& well, int numItems);
 
 	Minecraft* minecraft;
 	std::vector<Button*> buttons; // the page owns and draws them, the screen finds the clicked one

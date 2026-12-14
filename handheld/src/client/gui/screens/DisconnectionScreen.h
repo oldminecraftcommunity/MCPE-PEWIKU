@@ -3,7 +3,7 @@
 
 #include "../Screen.h"
 #include "../Font.h"
-#include "../components/Button.h"
+#include "../components/buttons/TextButton.h"
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
 #include <string>
@@ -22,7 +22,7 @@ public:
 	}
 
 	void init() {
-		_back = new Touch::TButton(1, I18n::get("gui.ok"));
+		_back = new TextButton(1, I18n::get("gui.ok"));
 
 		buttons.push_back(_back);
 		tabButtons.push_back(_back);

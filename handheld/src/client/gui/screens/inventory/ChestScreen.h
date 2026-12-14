@@ -1,6 +1,6 @@
 #pragma once
 #include "ContainerScreen.h"
-#include "../../components/Button.h"
+#include "../../components/HeaderBar.h"
 #include "../../../../world/item/ItemInstance.h"
 
 class ChestTileEntity;
@@ -21,18 +21,18 @@ private:
 		float fromX, fromY, toX, toY;
 	};
 
-	std::vector<Touch::InventoryPane*> getPanes() override;
-	bool moveItem(const Touch::InventoryPane* pane, int index, int count) override;
+	std::vector<InventoryPane*> getPanes() override;
+	bool moveItem(const InventoryPane* pane, int index, int count) override;
 	bool isAllowed(int index) override { return true; }
-	std::vector<const ItemInstance*> getItems(const Touch::InventoryPane* pane) override;
+	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
 	void renderContent() override;
 
 	void sendChestSlot(int slot);
-	void addFlyingItem(const ItemInstance& item, Touch::InventoryPane& from, int fromIndex, Touch::InventoryPane& to, int toIndex);
+	void addFlyingItem(const ItemInstance& item, InventoryPane& from, int fromIndex, InventoryPane& to, int toIndex);
 
 	Player* player;
 	ChestTileEntity* chest;
-	Touch::THeader playerHeader, chestHeader;
-	std::unique_ptr<Touch::InventoryPane> playerPane, chestPane;
+	HeaderBar playerHeader, chestHeader;
+	std::unique_ptr<InventoryPane> playerPane, chestPane;
 	std::vector<FlyingItem> flyingItems;
 };

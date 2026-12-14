@@ -1,7 +1,7 @@
 #include "ArmorPage.h"
-#include "../../components/ControlState.h"
-#include "../../components/FrameSprites.h"
-#include "../../components/NinePatch.h"
+#include "../../style/ControlState.h"
+#include "../../style/FrameSprites.h"
+#include "../../style/NinePatch.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../renderer/EntityShading.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
@@ -84,7 +84,7 @@ void ArmorPage::takeOff(int bodySlot)
 	player->setArmor(bodySlot, NULL);
 }
 
-bool ArmorPage::addItem(const Touch::InventoryPane* pane, int index)
+bool ArmorPage::addItem(const InventoryPane* pane, int index)
 {
 	Player* player = minecraft->player;
 	const ItemInstance item = *player->inventory->getItem(slots[index]);
@@ -102,7 +102,7 @@ bool ArmorPage::isAllowed(int index)
 	return ItemInstance::isArmorItem(minecraft->player->inventory->getItem(slots[index]));
 }
 
-std::vector<const ItemInstance*> ArmorPage::getItems(const Touch::InventoryPane* pane)
+std::vector<const ItemInstance*> ArmorPage::getItems(const InventoryPane* pane)
 {
 	std::vector<const ItemInstance*> items;
 	for (int slot : slots) items.push_back(minecraft->player->inventory->getItem(slot));

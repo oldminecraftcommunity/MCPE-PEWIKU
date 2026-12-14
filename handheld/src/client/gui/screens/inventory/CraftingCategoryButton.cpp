@@ -1,5 +1,5 @@
 #include "CraftingCategoryButton.h"
-#include "../../components/FrameSprites.h"
+#include "../../style/FrameSprites.h"
 #include "../../components/ScrollingPane.h"
 
 static const int GapToList = 2;

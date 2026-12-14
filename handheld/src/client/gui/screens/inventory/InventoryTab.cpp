@@ -1,6 +1,6 @@
 #include "InventoryTab.h"
-#include "../../components/ControlState.h"
-#include "../../components/NinePatch.h"
+#include "../../style/ControlState.h"
+#include "../../style/NinePatch.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
 InventoryTab::InventoryTab(Minecraft* minecraft, const ItemInstance& icon, bool isOnTheRight)

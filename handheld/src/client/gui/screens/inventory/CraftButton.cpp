@@ -4,7 +4,7 @@
 #include "../../../../locale/I18n.h"
 #include <sstream>
 
-CraftButton::CraftButton() : Touch::TButton(-1, I18n::get("inventoryScreen.craft")) {}
+CraftButton::CraftButton() : TextButton(-1, I18n::get("inventoryScreen.craft")) {}
 
 void CraftButton::renderFace(Minecraft* minecraft, int xm, int ym)
 {
@@ -15,7 +15,7 @@ void CraftButton::renderFace(Minecraft* minecraft, int xm, int ym)
 	Font* font = minecraft->font;
 	const bool down = active && hovered(minecraft, xm, ym);
 	const ControlState state = getControlState(active, false, selected || down);
-	const int color = ButtonBackground::getTextColor(state);
+	const int color = ButtonSkin::getTextColor(state);
 	const int countX = font->width(msg) + Gap;
 	const int iconX = countX + font->width(count.str()) + 1;
 	const int left = x + (width - iconX - IconSize) / 2;

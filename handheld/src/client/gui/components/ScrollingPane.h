@@ -2,7 +2,7 @@
 #define NET_MINECRAFT_CLIENT_GUI_COMPONENTS__ScrollingPane_H__
 
 #include "../GuiComponent.h"
-#include "ImageButton.h"
+#include "buttons/ImageButton.h"
 #include "../../player/input/touchscreen/TouchAreaModel.h"
 #include "../../../world/phys/Vec3.h"
 #include "../../Timer.h"

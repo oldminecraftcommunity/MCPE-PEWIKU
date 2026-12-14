@@ -1,5 +1,5 @@
 #include "Screen.h"
-#include "components/Button.h"
+#include "components/buttons/Button.h"
 #include "components/TextBox.h"
 #include "../Minecraft.h"
 #include "../renderer/Tesselator.h"

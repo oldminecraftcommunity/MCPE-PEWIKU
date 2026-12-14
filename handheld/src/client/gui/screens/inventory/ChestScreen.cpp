@@ -39,20 +39,20 @@ void ChestScreen::setupPositions()
 	playerHeader.width = half;
 	chestHeader.width = width - half;
 
-	const int paneWidth = Touch::InventoryPane::fitWidth(half - 5), top = HeaderHeight + 4;
+	const int paneWidth = InventoryPane::fitWidth(half - 5), top = HeaderHeight + 4;
 	IntRectangle rect((half - paneWidth) / 2, top, paneWidth, height - top - 6);
 	const int playerSlots = player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots();
-	playerPane.reset(new Touch::InventoryPane(this, minecraft, rect, playerSlots));
+	playerPane.reset(new InventoryPane(this, minecraft, rect, playerSlots));
 	rect.x += half;
-	chestPane.reset(new Touch::InventoryPane(this, minecraft, rect, chest->getContainerSize()));
+	chestPane.reset(new InventoryPane(this, minecraft, rect, chest->getContainerSize()));
 }
 
-std::vector<Touch::InventoryPane*> ChestScreen::getPanes()
+std::vector<InventoryPane*> ChestScreen::getPanes()
 {
 	return { playerPane.get(), chestPane.get() };
 }
 
-std::vector<const ItemInstance*> ChestScreen::getItems(const Touch::InventoryPane* pane)
+std::vector<const ItemInstance*> ChestScreen::getItems(const InventoryPane* pane)
 {
 	const bool isPlayer = pane == playerPane.get();
 	FillingContainer* container = chest;
@@ -65,13 +65,13 @@ std::vector<const ItemInstance*> ChestScreen::getItems(const Touch::InventoryPan
 	return items;
 }
 
-bool ChestScreen::moveItem(const Touch::InventoryPane* pane, int index, int count)
+bool ChestScreen::moveItem(const InventoryPane* pane, int index, int count)
 {
 	const bool toChest = pane == playerPane.get();
 	FillingContainer* from = chest;
 	FillingContainer* to = player->inventory;
-	Touch::InventoryPane* fromPane = chestPane.get();
-	Touch::InventoryPane* toPane = playerPane.get();
+	InventoryPane* fromPane = chestPane.get();
+	InventoryPane* toPane = playerPane.get();
 	if (toChest) {
 		std::swap(from, to);
 		std::swap(fromPane, toPane);
@@ -113,7 +113,7 @@ void ChestScreen::sendChestSlot(int slot)
 	minecraft->raknetInstance->send(packet);
 }
 
-void ChestScreen::addFlyingItem(const ItemInstance& item, Touch::InventoryPane& from, int fromIndex, Touch::InventoryPane& to, int toIndex)
+void ChestScreen::addFlyingItem(const ItemInstance& item, InventoryPane& from, int fromIndex, InventoryPane& to, int toIndex)
 {
 	ScrollingPane::GridItem source, target;
 	from.getGridItemFor_slow(fromIndex, source);

@@ -1,6 +1,6 @@
 #pragma once
-#include "../../components/ButtonBackground.h"
-#include "../../components/ImageButton.h"
+#include "../../style/ButtonSkin.h"
+#include "../../components/buttons/ImageButton.h"
 
 // Opens a category of recipes. The chosen one sinks and has no border with the list to the right of it.
 class CraftingCategoryButton : public ImageButton {
@@ -12,5 +12,5 @@ public:
 protected:
 	void renderBg(Minecraft* minecraft, int xm, int ym) override;
 private:
-	ButtonBackground skin;
+	ButtonSkin skin;
 };

@@ -1,5 +1,5 @@
 #include "ContainerScreen.h"
-#include "../../components/NinePatch.h"
+#include "../../style/NinePatch.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../platform/input/Keyboard.h"
@@ -52,7 +52,7 @@ void ContainerScreen::setupPositions()
 
 void ContainerScreen::tick()
 {
-	for (Touch::InventoryPane* pane : getPanes()) pane->tick();
+	for (InventoryPane* pane : getPanes()) pane->tick();
 	if (!minecraft->player->isAlive() || minecraft->player->removed)
 		minecraft->player->closeContainer();
 }
@@ -64,7 +64,7 @@ void ContainerScreen::render(int xm, int ym, float a)
 	glEnable2(GL_ALPHA_TEST);
 	super::render(xm, ym, a);
 
-	for (Touch::InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym, a);
+	for (InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym, a);
 	glEnable2(GL_BLEND);
 	renderContent();
 
@@ -74,7 +74,7 @@ void ContainerScreen::render(int xm, int ym, float a)
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void ContainerScreen::renderPane(Touch::InventoryPane& pane, int xm, int ym, float a)
+void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym, float a)
 {
 	int index, heldMs;
 	heldShare = 0;
@@ -93,7 +93,7 @@ void ContainerScreen::renderPane(Touch::InventoryPane& pane, int xm, int ym, flo
 	paneFrame->draw(Tesselator::instance, pane.rect.x - 1.0f, pane.rect.y - 1.0f);
 }
 
-bool ContainerScreen::addItem(const Touch::InventoryPane* pane, int index)
+bool ContainerScreen::addItem(const InventoryPane* pane, int index)
 {
 	const ItemInstance* item = getItems(pane)[index];
 	return item && moveItem(pane, index, Mth::Max(1, (int)(item->count * heldShare)));
@@ -101,7 +101,7 @@ bool ContainerScreen::addItem(const Touch::InventoryPane* pane, int index)
 
 const ItemInstance* ContainerScreen::getHoveredItem()
 {
-	for (Touch::InventoryPane* pane : getPanes()) {
+	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getHoveredIndex();
 		if (index >= 0) return getItems(pane)[index];
 	}
@@ -112,7 +112,7 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 {
 	super::mouseClicked(x, y, buttonNum);
 	if (buttonNum != MouseAction::ACTION_RIGHT) return;
-	for (Touch::InventoryPane* pane : getPanes()) {
+	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getItemIndexAt((float)x, (float)y);
 		const ItemInstance* item = index >= 0 && isAllowed(index) ? getItems(pane)[index] : nullptr;
 		if (item) moveItem(pane, index, item->count);
@@ -121,10 +121,10 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 
 void ContainerScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
-	for (Touch::InventoryPane* pane : getPanes()) {
+	for (InventoryPane* pane : getPanes()) {
 		const IntRectangle& rect = pane->rect;
 		if (x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h)
-			pane->scrollBy(0, (float)(Touch::InventoryPane::CellSize * scrollDelta));
+			pane->scrollBy(0, (float)(InventoryPane::CellSize * scrollDelta));
 	}
 }
 

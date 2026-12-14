@@ -1,5 +1,5 @@
 #pragma once
-#include "../../components/Button.h"
+#include "../../components/buttons/Button.h"
 #include "../../../../world/item/ItemInstance.h"
 #include <memory>
 

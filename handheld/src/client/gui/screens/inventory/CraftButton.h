@@ -1,9 +1,9 @@
 #pragma once
-#include "../../components/Button.h"
+#include "../../components/buttons/TextButton.h"
 #include "../../../../world/item/ItemInstance.h"
 
 // "Create" with the count and the icon of the result
-class CraftButton : public Touch::TButton {
+class CraftButton : public TextButton {
 public:
 	CraftButton();
 	void setResult(const ItemInstance& item) { result = item; }

@@ -39,7 +39,7 @@ HoveredItem ItemsPage::getHoveredItem()
 	return HoveredItem(minecraft->player->inventory->getItem(slots[index]), slots[index]);
 }
 
-bool ItemsPage::addItem(const Touch::InventoryPane* pane, int index)
+bool ItemsPage::addItem(const InventoryPane* pane, int index)
 {
 	Inventory* inventory = minecraft->player->inventory;
 	inventory->moveToHotbar(inventory->selected, slots[index]);
@@ -54,7 +54,7 @@ bool ItemsPage::isAllowed(int index)
 	return minecraft->player->inventory->getItem(slots[index]) != nullptr;
 }
 
-std::vector<const ItemInstance*> ItemsPage::getItems(const Touch::InventoryPane* pane)
+std::vector<const ItemInstance*> ItemsPage::getItems(const InventoryPane* pane)
 {
 	std::vector<const ItemInstance*> items;
 	for (int slot : slots)

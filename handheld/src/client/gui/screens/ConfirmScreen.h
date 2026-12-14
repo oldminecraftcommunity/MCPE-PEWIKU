@@ -4,7 +4,7 @@
 //package net.minecraft.client.gui;
 
 #include "../Screen.h"
-#include "../components/Button.h"
+#include "../components/buttons/Button.h"
 #include <string>
 
 class ConfirmScreen: public Screen
