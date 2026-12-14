@@ -322,11 +322,17 @@ static void feedButton(HWND hWnd, char button, char state, short x, short y) {
 	}
 }
 
-// Another window gets the mouse now, and the release too
+// Another window gets the input now, and the releases too
 static void releaseButtons(HWND hWnd) {
 	for (char button : { MouseAction::ACTION_LEFT, MouseAction::ACTION_RIGHT })
 		if (Mouse::isButtonDown(button))
 			feedButton(hWnd, button, MouseAction::DATA_UP, Mouse::getX(), Mouse::getY());
+}
+
+static void releaseKeys() {
+	for (int key = 0; key < 256; ++key)
+		if (Keyboard::isKeyDown(key))
+			Keyboard::feed((unsigned char)key, KeyboardAction::KEYUP);
 }
 
 LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -435,6 +441,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		g_windowActive = LOWORD(wParam) != WA_INACTIVE;
 		if (!g_windowActive) {
 			releaseButtons(hWnd);
+			releaseKeys();
 			ClipCursor(NULL);
 		} else if (g_mouseGrabbed) {
 			lockCursor();
