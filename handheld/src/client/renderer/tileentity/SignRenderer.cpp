@@ -46,13 +46,8 @@ void SignRenderer::render( TileEntity* te, float x, float y, float z, float a )
     int col = 0;
 	float yy = (float)(SignTileEntity::NUM_LINES * -5);
     for (int i = 0; i < SignTileEntity::NUM_LINES; i++) {
-        std::string& msg = sign->messages[i];
-        if (i == sign->selectedLine) {
-            std::string s = "> " + msg + " <";
-            font->draw(s, (float)-font->width(s) / 2, yy, col);
-        } else {
-            font->draw(msg, (float)-font->width(msg) / 2, yy, col);
-        }
+        const std::string& msg = sign->messages[i];
+        font->draw(msg, (float)-font->width(msg) / 2, yy, col);
 		yy += 10;
     }
     glDepthMask(true);

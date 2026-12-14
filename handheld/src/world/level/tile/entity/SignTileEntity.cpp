@@ -4,7 +4,6 @@
 #include "../../../../util/StringUtils.h"
 SignTileEntity::SignTileEntity()
 :   super(TileEntityType::Sign),
-	selectedLine(-1),
 	editable(true)
 {
     rendererId = TR_SIGN_RENDERER;

@@ -1,36 +1,29 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__TextEditScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__TextEditScreen_H__
-
-//package net.minecraft.client.gui;
+#pragma once
 
 #include "../Screen.h"
-#include <string>
 #include "../components/buttons/IconButton.h"
+
 class SignTileEntity;
-class TextEditScreen: public Screen
-{
-    typedef Screen super;
+
+// The text of a sign
+class TextEditScreen : public Screen {
 public:
-	TextEditScreen(SignTileEntity* signEntity);
-	~TextEditScreen();
-    void init();
-	void tick();
-	bool handleBackEvent(bool isDown);
-	void render(int xm, int ym, float a);
-	virtual void lostFocus();
-	virtual void keyPressed(int eventKey);
-	virtual void keyboardNewChar(char inputChar);
-	void setupPositions();
-protected:
-	bool isShowingKeyboard;
-	int frame;
-	int line;
+	explicit TextEditScreen(SignTileEntity* sign);
+
+	void init() override;
+	void setupPositions() override;
+	void tick() override;
+	void render(int xm, int ym, float a) override;
+
+	bool handleBackEvent(bool isDown) override;
+	void keyPressed(int key) override;
+	void keyboardNewChar(char c) override;
+
 private:
 	// NULL if the sign was broken while the screen is open
 	SignTileEntity* findSign() const;
 
 	const int x, y, z;
+	int line = 0;
 	IconButton close;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__TextEditScreen_H__*/

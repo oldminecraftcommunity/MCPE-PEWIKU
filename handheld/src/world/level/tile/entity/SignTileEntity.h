@@ -34,7 +34,6 @@ public:
 	void onUpdatePacket(const CompoundTag& tag);
 
     std::string messages[NUM_LINES];
-    int selectedLine;
 private:
     void loadMessages(const CompoundTag& tag);
 
