@@ -21,7 +21,6 @@ public:
 	void setupPositions() override;
 	void tick() override;
 	void render(int xm, int ym, float a) override;
-	void removed() override;
 	bool closeOnPlayerHurt() override { return true; }
 protected:
 	void mouseClicked(int x, int y, int buttonNum) override;

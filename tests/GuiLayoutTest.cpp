@@ -76,12 +76,21 @@ TEST_CASE("The armor page keeps the player in the frame") {
     });
 }
 
+TEST_CASE("The margins around the cells look equal") {
+    const IntRectangle frame(10, 20, GridLayout::fitWidth(300), 200);
+    const IntRectangle inside = frame.inset(Frames::Border), cells = GridLayout::placeCells(frame);
+    CHECK(frame.w <= 300);
+    CHECK(cells.w % GridLayout::CellSize == 0);
+    CHECK(cells.x - inside.x + Frames::Border == inside.right() - cells.right());
+    CHECK(cells.y - inside.y == cells.x - inside.x);
+}
+
 TEST_CASE("The sides of a chest fit every window") {
     forEachSize([](int width, int height) {
         const int half = width / 2;
         const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
-        checkParts(body, {ChestScreenLayout::placeCells(0, half, height, HeaderHeight).inset(-2),
-                          ChestScreenLayout::placeCells(half, width - half, height, HeaderHeight).inset(-2)});
+        checkParts(body, {ChestScreenLayout::placeFrame(0, half, height, HeaderHeight),
+                          ChestScreenLayout::placeFrame(half, width - half, height, HeaderHeight)});
     });
 }
 
@@ -90,7 +99,7 @@ TEST_CASE("The furnace fits every window") {
         const auto layout = FurnaceScreenLayout::calculate(width, height, HeaderHeight);
         const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
         const int slot = FurnaceScreenLayout::SlotSize;
-        checkParts(body, {layout.cells.inset(-2), layout.ingredient, layout.fuel, layout.result, layout.description,
+        checkParts(body, {layout.items, layout.ingredient, layout.fuel, layout.result, layout.description,
                           IntRectangle(layout.ingredient.x, layout.inputLabelY, slot, 8), IntRectangle(layout.fuel.x, layout.fuelLabelY, slot, 8),
                           IntRectangle(layout.result.x, layout.resultLabelY, slot, 8)});
         // The text under the result has the same middle
@@ -138,7 +147,7 @@ TEST_CASE("Forms are centred columns that are not too wide") {
 
 TEST_CASE("The list of languages is as wide as its longest name") {
     const auto list = LanguageScreenLayout::placeList(320, 180, HeaderHeight, 144);
-    CHECK(name(list) == "83,26 154x154");
+    CHECK(name(list) == "83,26 160x154");
 }
 
 TEST_CASE("A title avoids the buttons of its bar") {

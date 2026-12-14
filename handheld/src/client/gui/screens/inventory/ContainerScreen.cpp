@@ -46,7 +46,7 @@ void ContainerScreen::render(int xm, int ym, float a)
 	for (HeaderBar* header : headers) header->render(minecraft, xm, ym);
 	super::render(xm, ym, a);
 
-	for (InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym, a);
+	for (InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym);
 	glEnable2(GL_BLEND);
 	renderContent();
 
@@ -56,22 +56,21 @@ void ContainerScreen::render(int xm, int ym, float a)
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym, float a)
+void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym)
 {
-	int index, heldMs;
+	const int index = pane.getHeldIndex();
 	heldShare = 0;
 	pane.markerIndex = -1;
-	if (pane.queryHoldTime(&index, &heldMs) && isAllowed(index)) {
+	if (index >= 0 && isAllowed(index)) {
 		const ItemInstance* item = getItems(&pane)[index];
 		if (item && item->count > 1) {
-			heldShare = Mth::clamp((heldMs - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
+			heldShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
 			pane.markerIndex = index;
 			pane.markerShare = heldShare;
 			if (heldShare == 1) moveItem(&pane, index, item->count);
 		}
 	}
-	Frames::draw(minecraft, Frames::Well, pane.rect.inset(-Frames::Border));
-	pane.render(xm, ym, a);
+	pane.render(xm, ym);
 }
 
 bool ContainerScreen::addItem(const InventoryPane* pane, int index)
@@ -94,7 +93,7 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 	super::mouseClicked(x, y, buttonNum);
 	if (buttonNum != MouseAction::ACTION_RIGHT) return;
 	for (InventoryPane* pane : getPanes()) {
-		const int index = pane->getItemIndexAt((float)x, (float)y);
+		const int index = pane->getIndexAt(x, y);
 		const ItemInstance* item = index >= 0 && isAllowed(index) ? getItems(pane)[index] : nullptr;
 		if (item) moveItem(pane, index, item->count);
 	}
@@ -103,8 +102,8 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 void ContainerScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
 	for (InventoryPane* pane : getPanes()) {
-		if (pane->rect.contains(x, y))
-			pane->scrollBy(0, (float)(GridLayout::CellSize * scrollDelta));
+		if (pane->frame.contains(x, y))
+			pane->scrollBy((float)(GridLayout::CellSize * scrollDelta));
 	}
 }
 

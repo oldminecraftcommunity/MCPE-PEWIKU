@@ -1,128 +1,183 @@
 #include "InventoryPane.h"
+#include "../../components/ScrollDecor.h"
 #include "../../style/ControlState.h"
 #include "../../style/Frames.h"
+#include "../../style/GuiColors.h"
 #include "../../style/SmallText.h"
 #include "../../Gui.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 #include "../../../renderer/Tesselator.h"
 #include "../../../renderer/Textures.h"
+#include "../../../../platform/input/Mouse.h"
+#include "../../../../platform/time.h"
 #include "../../../../world/item/ItemInstance.h"
 
-static const int TouchMargin = 6;       // a drag can start this far above or below the cells
-static const float IconOffset = 5;      // of a 16x16 icon in a cell
+using GridLayout::CellSize;
 
-InventoryPane::InventoryPane(IInventoryPaneCallback* screen, Minecraft* mc, const IntRectangle& area, int numItems, int margin)
-:	super(SF_LockX | SF_ShowScrollbar | SF_NoHoldSelect,
-		area.inset(margin), IntRectangle(0, 0, GridLayout::CellSize, GridLayout::CellSize), 0, numItems),
-	rect(area),
-	screen(screen),
-	mc(mc)
+static const int TouchMargin = 6; // a drag can start this far above or below the cells
+static const float IconOffset = 5; // of a 16x16 icon in a cell
+static const int MovedTicks = 7;
+
+InventoryPane::InventoryPane(IInventoryPaneCallback* owner, Minecraft* minecraft, const IntRectangle& frame, int count)
+:	frame(frame),
+	owner(owner),
+	minecraft(minecraft),
+	count(count),
+	columns(GridLayout::placeCells(frame).w / CellSize),
+	area(GridLayout::placeCells(frame)),
+	scroll(area.h, (count + columns - 1) / columns * CellSize)
 {
-	this->area._y0 -= TouchMargin;
-	this->area._y1 += TouchMargin;
-}
-
-void InventoryPane::renderBatch(std::vector<GridItem>& cells, float alpha)
-{
-	const ItemList items = screen->getItems(this);
-	fill(rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, BackgroundColor);
-
-	glEnable2(GL_SCISSOR_TEST);
-	mc->gui.setScissorRect(bbox);
-	glDisable2(GL_ALPHA_TEST);
-	renderCells(cells, items);
-	glEnable2(GL_BLEND);
-	renderItems(cells, items);
-	renderMarker(cells);
-	if (!mc->isCreativeMode()) renderCounts(cells, items);
-	renderDamage(cells, items);
-	glDisable2(GL_SCISSOR_TEST);
-
-	renderEdgeShade(rect, alwaysShaded);
-	renderScrollBar(rect);
-}
-
-void InventoryPane::renderCells(const std::vector<GridItem>& cells, const ItemList& items)
-{
-	const auto drawCell = [&](const GridItem& cell) {
-		Frames::draw(mc, Frames::Cell, Gui::scale.align(cell.xf), Gui::scale.align(cell.yf), (float)GridLayout::CellSize, (float)GridLayout::CellSize);
-	};
-	Tesselator& t = Tesselator::instance;
-	glColor4f2(1.0f, 1.0f, 1.0f, 1.0f);
-	t.beginOverride();
-	for (const GridItem& cell : cells) drawCell(cell);
-	t.endOverrideAndDraw();
-
-	for (const GridItem& cell : cells)
-		if (cell.id == getHoveredIndex() && items[cell.id] && screen->isAllowed(cell.id))
-			drawInState(ControlState::Hovered, [&] { drawCell(cell); });
-}
-
-void InventoryPane::renderItems(const std::vector<GridItem>& cells, const ItemList& items)
-{
-	std::vector<ItemRenderer::GuiItem> icons;
-	for (const GridItem& cell : cells) {
-		float light = 1;
-		if (!screen->isAllowed(cell.id)) light = 0.25f;
-		else if (lastItemTicks > 0 && lastItemIndex == cell.id) light -= lastItemTicks * 0.06f;
-		icons.emplace_back(items[cell.id],
-			Gui::scale.align(cell.xf + IconOffset),
-			Gui::scale.align(cell.yf + IconOffset), 16.0f, light);
-	}
-	ItemRenderer::renderGuiItems(mc->textures, icons);
-}
-
-void InventoryPane::renderMarker(const std::vector<GridItem>& cells)
-{
-	for (const GridItem& cell : cells) {
-		if (cell.id != markerIndex) continue;
-		const float x = Gui::scale.align(cell.xf + IconOffset);
-		const float y = Gui::scale.align(cell.yf);
-		fill(x, y, x + 16, y + 2, 0xff606060);
-		fill(x, y, x + 16 * markerShare, y + 2, 0xff00ff00);
-		glEnable2(GL_BLEND);
-	}
-}
-
-void InventoryPane::renderCounts(const std::vector<GridItem>& cells, const ItemList& items)
-{
-	Tesselator& t = Tesselator::instance;
-	t.beginOverride();
-	for (const GridItem& cell : cells)
-		if (const ItemInstance* item = items[cell.id])
-			SmallText::drawCount(*mc->font, item->count, cell.xf + IconOffset - 1, cell.yf + IconOffset - 1);
-	glEnable2(GL_BLEND);
-	t.endOverrideAndDraw();
-}
-
-void InventoryPane::renderDamage(const std::vector<GridItem>& cells, const ItemList& items)
-{
-	Tesselator& t = Tesselator::instance;
-	t.beginOverride();
-	for (const GridItem& cell : cells) {
-		const ItemInstance* item = items[cell.id];
-		if (item && !item->isNull())
-			ItemRenderer::renderGuiItemDecorations(item,
-				Gui::scale.align(cell.xf + IconOffset),
-				Gui::scale.align(cell.yf + IconOffset));
-	}
-	glDisable2(GL_TEXTURE_2D);
-	t.endOverrideAndDraw();
-	glEnable2(GL_TEXTURE_2D);
-}
-
-bool InventoryPane::onSelect(int gridId, bool selected)
-{
-	if (screen->isAllowed(gridId) && screen->addItem(this, gridId)) {
-		lastItemIndex = gridId;
-		lastItemTicks = 7;
-	}
-	return false;
 }
 
 void InventoryPane::tick()
 {
-	--lastItemTicks;
-	super::tick();
+	scroll.tick();
+	if (movedTicks > 0) --movedTicks;
+}
+
+IntRectangle InventoryPane::getCell(int index) const
+{
+	return IntRectangle(area.x + index % columns * CellSize, area.y + index / columns * CellSize - (int)scroll.getOffset(), CellSize, CellSize);
+}
+
+int InventoryPane::getIndexAt(int x, int y) const
+{
+	if (!area.contains(x, y)) return -1;
+	const int index = (y - area.y + (int)scroll.getOffset()) / CellSize * columns + (x - area.x) / CellSize;
+	return index >= 0 && index < count ? index : -1;
+}
+
+int InventoryPane::getHeldMs() const
+{
+	return heldIndex < 0 ? 0 : (int)(getTimeMs() - heldSince);
+}
+
+void InventoryPane::followPointer()
+{
+	const bool isDown = Mouse::isButtonDown(MouseAction::ACTION_LEFT);
+	const int x = Gui::scale.pixelAt(Mouse::getX()), y = Gui::scale.pixelAt(Mouse::getY());
+	const float exactY = Gui::scale.toGui(Mouse::getY());
+	const int64_t now = getTimeMs();
+	const IntRectangle touched(area.x, area.y - TouchMargin, area.w, area.h + 2 * TouchMargin);
+
+	if (isDown && !wasDown && touched.contains(x, y)) {
+		scroll.press(exactY, now);
+		heldIndex = getIndexAt(x, y);
+		heldSince = now;
+	} else if (isDown && scroll.isPressed()) {
+		scroll.drag(exactY, now);
+		// A drag or another cell under the pointer ends the hold
+		if (scroll.isDragged() || getIndexAt(x, y) != heldIndex) heldIndex = -1;
+	} else if (!isDown && scroll.isPressed()) {
+		scroll.release(now);
+		const int index = getIndexAt(x, y) == heldIndex ? heldIndex : -1;
+		if (index >= 0 && owner->isAllowed(index) && owner->addItem(this, index)) {
+			movedIndex = index;
+			movedTicks = MovedTicks;
+		}
+		heldIndex = -1;
+	}
+	scroll.update(now);
+	wasDown = isDown;
+}
+
+InventoryPane::Cells InventoryPane::getVisibleCells() const
+{
+	const std::vector<const ItemInstance*> items = owner->getItems(this);
+	Cells cells;
+	for (int index = 0; index < count && index < (int)items.size(); ++index) {
+		const float x = (float)(area.x + index % columns * CellSize);
+		const float y = Gui::scale.align(area.y + index / columns * CellSize - scroll.getOffset());
+		if (y + CellSize <= frame.y || y >= frame.bottom()) continue;
+		cells.push_back({ index, items[index], x, y, x + IconOffset, y + IconOffset, owner->isAllowed(index) });
+	}
+	return cells;
+}
+
+void InventoryPane::render(int xm, int ym)
+{
+	followPointer();
+	hoveredIndex = scroll.isDragged() ? -1 : getIndexAt(xm, ym);
+
+	const IntRectangle inside = frame.inset(Frames::Border);
+	Frames::draw(minecraft, Frames::Well, frame);
+	fill(inside.x, inside.y, inside.right(), inside.bottom(), GuiColors::ListBottom);
+
+	const Cells cells = getVisibleCells();
+	glEnable2(GL_SCISSOR_TEST);
+	minecraft->gui.setScissorRect(inside);
+	glDisable2(GL_ALPHA_TEST);
+	renderCells(cells);
+	glEnable2(GL_BLEND);
+	renderIcons(cells);
+	renderMarker(cells);
+	if (!minecraft->isCreativeMode()) renderCounts(cells);
+	renderDamage(cells);
+	glDisable2(GL_SCISSOR_TEST);
+
+	if (!scroll.canScroll()) return;
+	ScrollDecor decor;
+	const int contentHeight = (count + columns - 1) / columns * CellSize;
+	decor.drawEdges(inside, scroll.getOffset(), contentHeight - area.h - scroll.getOffset());
+	decor.drawBar(inside, contentHeight + inside.h - area.h, scroll.getOffset(), scroll.getBrightness());
+}
+
+void InventoryPane::renderCells(const Cells& cells)
+{
+	const auto drawCell = [&](const Cell& cell) {
+		Frames::draw(minecraft, Frames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
+	};
+	Tesselator& t = Tesselator::instance;
+	glColor4f2(1, 1, 1, 1);
+	t.beginOverride();
+	for (const Cell& cell : cells) drawCell(cell);
+	t.endOverrideAndDraw();
+
+	for (const Cell& cell : cells)
+		if (cell.index == hoveredIndex && cell.item && cell.isAllowed)
+			drawInState(ControlState::Hovered, [&] { drawCell(cell); });
+}
+
+void InventoryPane::renderIcons(const Cells& cells)
+{
+	std::vector<ItemRenderer::GuiItem> icons;
+	for (const Cell& cell : cells) {
+		float light = cell.isAllowed ? 1 : 0.25f;
+		if (cell.isAllowed && cell.index == movedIndex) light -= movedTicks * 0.06f;
+		icons.emplace_back(cell.item, cell.iconX, cell.iconY, 16.0f, light);
+	}
+	ItemRenderer::renderGuiItems(minecraft->textures, icons);
+}
+
+void InventoryPane::renderMarker(const Cells& cells)
+{
+	for (const Cell& cell : cells) {
+		if (cell.index != markerIndex) continue;
+		fill(cell.iconX, cell.y, cell.iconX + 16, cell.y + 2, 0xff606060);
+		fill(cell.iconX, cell.y, cell.iconX + 16 * markerShare, cell.y + 2, 0xff00ff00);
+		glEnable2(GL_BLEND);
+	}
+}
+
+void InventoryPane::renderCounts(const Cells& cells)
+{
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	for (const Cell& cell : cells)
+		if (cell.item) SmallText::drawCount(*minecraft->font, cell.item->count, cell.iconX - 1, cell.iconY - 1);
+	glEnable2(GL_BLEND);
+	t.endOverrideAndDraw();
+}
+
+void InventoryPane::renderDamage(const Cells& cells)
+{
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	for (const Cell& cell : cells)
+		if (cell.item && !cell.item->isNull())
+			ItemRenderer::renderGuiItemDecorations(cell.item, cell.iconX, cell.iconY);
+	glDisable2(GL_TEXTURE_2D);
+	t.endOverrideAndDraw();
+	glEnable2(GL_TEXTURE_2D);
 }

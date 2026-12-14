@@ -7,7 +7,6 @@
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
 #include "../../world/phys/Vec3.h"
-#include "../gui/IntRectangle.h"
 
 class Minecraft;
 class Entity;
@@ -134,10 +133,6 @@ private:
 	void saveMatrices();
 	float lastProjMatrix[16];
 	float lastModelMatrix[16];
-
-	// Scissor area that Minecraft::screen defines
-	bool useScreenScissor;
-	IntRectangle screenScissorArea;
 
 	int viewWidth, viewHeight; // in pixels of what is drawn to
 	bool isPicture;

@@ -52,6 +52,8 @@ void PlayScreen::init() {
 	minecraft->locateMultiplayer();
 	servers.reset(new ServerBrowser(*minecraft->raknetInstance, minecraft->externalServers.getServers()));
 	rebuild();
+	// The keys start from the last played world
+	tabIndex = firstWorldIndex;
 }
 
 void PlayScreen::removed() {
@@ -81,9 +83,9 @@ void PlayScreen::choose(Tab tab) {
 
 void PlayScreen::rebuild() {
 	const bool isWalking = isReachedByKeys();
-	forgetControls();
-	rows.clearAll();
+	tabOrder.clear();
 	lanRows.clear();
+	rows.clearAll();
 	shownLanServers = servers->getLanServers();
 
 	const bool showsWorlds = !hasTabs() || chosenTab == Worlds;
@@ -129,6 +131,7 @@ void PlayScreen::addServers() {
 
 void PlayScreen::addWorlds() {
 	if (!hasTabs()) rows.addChild(new TextRow(*font, I18n::get("playscreen.worlds"), GuiColors::Label));
+	firstWorldIndex = (int)tabOrder.size();
 	for (const LevelSummary& world : worlds)
 		addRow(new WorldRow(minecraft, world));
 	if (worlds.empty()) rows.addChild(new TextRow(*font, I18n::get("playscreen.noWorlds"), GuiColors::Hint));

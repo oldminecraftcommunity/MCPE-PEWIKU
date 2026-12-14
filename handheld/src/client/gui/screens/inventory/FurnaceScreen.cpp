@@ -61,7 +61,7 @@ void FurnaceScreen::setupPositions()
 
 void FurnaceScreen::createPane()
 {
-	pane.reset(new InventoryPane(this, minecraft, layout.cells, (int)inventorySlots.size()));
+	pane.reset(new InventoryPane(this, minecraft, layout.items, (int)inventorySlots.size()));
 }
 
 std::vector<int> FurnaceScreen::findUsableItems() const

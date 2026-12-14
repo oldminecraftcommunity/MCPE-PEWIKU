@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../../IntRectangle.h"
+#include "../../components/form/FormLayout.h"
 
 namespace LanguageScreenLayout {
 
 inline IntRectangle placeList(int width, int height, int headerHeight, int longestLabel) {
-	const int listWidth = longestLabel + 10;
-	return { (width - listWidth) / 2, headerHeight, listWidth, height - headerHeight };
+	const int column = longestLabel + 10;
+	return FormLayout::placeList(0, width, headerHeight, height, column, 0);
 }
 
 }

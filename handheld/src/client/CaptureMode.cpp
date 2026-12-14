@@ -17,7 +17,6 @@
 #include "renderer/gles.h"
 #include "../AppPlatform.h"
 #include "../util/Mth.h"
-#include "../world/Pos.h"
 #include "../world/entity/MobFactory.h"
 #include "../world/entity/item/ItemEntity.h"
 #include "../world/level/Level.h"
@@ -234,13 +233,12 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 	case Generating:
 		// ProgressScreen closes itself when the level is ready; the player comes with the next tick
 		if (mc.isLevelGenerated() && mc.player && mc.cameraTargetPlayer == mc.player && !mc.screen) {
+			log("world ready, the player is at %.1f %.1f %.1f", mc.player->x, mc.player->y, mc.player->z);
+			applyFills(mc);
 			if (_uiInWorld) {
 				_state = Ui;
 				break;
 			}
-			const Pos spawn = mc.level->getSharedSpawnPos();
-			log("world ready, spawn %d %d %d", spawn.x, spawn.y, spawn.z);
-			applyFills(mc);
 			if (_time >= 0)
 				mc.level->getLevelData()->setStopTime(_time);
 			if (_untextured)

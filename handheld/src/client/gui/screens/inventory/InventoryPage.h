@@ -1,11 +1,11 @@
 #pragma once
 #include "../../GuiComponent.h"
-#include "InventoryPane.h"
 #include <memory>
 #include <vector>
 
 class Button;
 class ItemInstance;
+class ScrollList;
 
 // What the pointer is over, if it is an item
 struct HoveredItem {
@@ -16,7 +16,7 @@ struct HoveredItem {
 	int slot; // in the inventory of the player, -1 for the other items
 };
 
-// The content of one tab of the inventory. Its parts lie in wells: sunken areas with a frame.
+// The content of one tab of the inventory
 class InventoryPage : public GuiComponent {
 public:
 	explicit InventoryPage(Minecraft* minecraft);
@@ -26,15 +26,14 @@ public:
 	// Also for a hidden page: the inventory can change behind it
 	virtual void tick() = 0;
 	virtual void render(int xm, int ym, float a) = 0;
-	virtual void scrollBy(float distance) = 0;
+	// A page scrolls a grid itself, and its list of rows belongs to the screen
+	virtual void scrollBy(float distance) {}
+	virtual ScrollList* getList() { return nullptr; }
 	virtual HoveredItem getHoveredItem() = 0;
 
 	const std::vector<Button*>& getButtons() const { return buttons; }
 protected:
-	static const int Gap = 6; // between the wells
-
-	void renderWell(const IntRectangle& well);
-	std::unique_ptr<InventoryPane> createGrid(IInventoryPaneCallback* callback, const IntRectangle& well, int numItems);
+	static const int Gap = 6; // between the parts
 
 	Minecraft* minecraft;
 	std::vector<Button*> buttons; // the page owns and draws them, the screen finds the clicked one

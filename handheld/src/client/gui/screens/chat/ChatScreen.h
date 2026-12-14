@@ -25,7 +25,6 @@ public:
 	void tick() override;
 	void render(int xm, int ym, float a) override;
 
-	bool isPauseScreen() override { return false; }
 	bool closeOnPlayerHurt() override { return true; }
 
 protected:

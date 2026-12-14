@@ -1,7 +1,7 @@
 #include "CraftingCategoryButton.h"
-#include "../../components/ScrollingPane.h"
 #include "../../style/ButtonSkin.h"
 #include "../../style/Frames.h"
+#include "../../style/GuiColors.h"
 
 static const float IconScale = 0.75f; // of the pictures, which are 32 pixels wide
 
@@ -19,7 +19,7 @@ void CraftingCategoryButton::renderBackground(Minecraft* minecraft, ControlState
 	// Without its right side the frame and the bottom of the list become one
 	const int border = Frames::Border;
 	Frames::draw(minecraft, Frames::Well, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide);
-	fill(x + border, y + border, x + width + border, y + height - border, ScrollingPane::BackgroundColor);
+	fill(x + border, y + border, x + width + border, y + height - border, GuiColors::ListBottom);
 }
 
 void CraftingCategoryButton::renderFace(Minecraft* minecraft, ControlState state)

@@ -19,7 +19,7 @@ struct Layout {
 inline Layout calculate(int width, int height, bool tabsOnTheRight) {
 	const int hotbarHeight = 22, screenMargin = 2, panelMargin = 6;
 	const int tabsWidth = TabSize - PanelBorder;
-	const int pageWidth = GridLayout::fitFramed(width - 2 * screenMargin - tabsWidth - 2 * panelMargin);
+	const int pageWidth = GridLayout::fitWidth(width - 2 * screenMargin - tabsWidth - 2 * panelMargin);
 	const int panelWidth = pageWidth + 2 * panelMargin;
 	const int left = (width - tabsWidth - panelWidth) / 2;
 

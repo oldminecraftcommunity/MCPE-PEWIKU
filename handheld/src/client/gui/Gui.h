@@ -59,12 +59,8 @@ public:
     void addMessage(const std::string& string);
 	void postError(int errCode);
 
-    void onGraphicsReset();
-	void inventoryUpdated();
-
 	void setNowPlaying(const std::string& string);
 	void displayClientMessage(const std::string& messageId);
-	void texturesLoaded( Textures* textures );
 
 	void onConfigChanged(const Config& config);
 	void onLevelGenerated();
@@ -72,7 +68,6 @@ public:
 	void setScissorRect(const IntRectangle& rect);
 
 private:
-	void renderVignette(float br, int w, int h);
 	void tickItemDrop();
 	float cubeSmoothStep(float percentage, float min, float max);
 public:
@@ -92,11 +87,6 @@ private:
 	int overlayMessageTime;
 	bool animateOverlayMessageColor;
 
-	float tbr;
-
-	RenderChunk _inventoryRc;
-	bool _inventoryNeedsUpdate;
-	
 	int _flashSlotId;
 	double _flashSlotStartTime;
 

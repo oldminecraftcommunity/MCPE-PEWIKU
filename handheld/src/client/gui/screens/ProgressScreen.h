@@ -1,19 +1,14 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__ProgressScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__ProgressScreen_H__
+#pragma once
 
 #include "../Screen.h"
 
-class ProgressScreen: public Screen
-{
+// While a world is loaded or a server is looked for
+class ProgressScreen : public Screen {
 public:
-	ProgressScreen();
+	void render(int xm, int ym, float a) override;
+	void tick() override;
+	bool isInGameScreen() override { return false; }
 
-	void render(int xm, int ym, float a);
-	bool isInGameScreen();
-
-	void tick();
 private:
-	int ticks;
+	int ticks = 0;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__ProgressScreen_H__*/

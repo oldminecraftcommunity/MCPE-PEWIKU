@@ -12,8 +12,7 @@ ItemsPage::ItemsPage(Minecraft* minecraft, const std::vector<int>& slots)
 
 void ItemsPage::setupPositions(const IntRectangle& area)
 {
-	well = area;
-	pane = createGrid(this, well, (int)slots.size());
+	pane.reset(new InventoryPane(this, minecraft, area, (int)slots.size()));
 }
 
 void ItemsPage::tick()
@@ -23,13 +22,12 @@ void ItemsPage::tick()
 
 void ItemsPage::render(int xm, int ym, float a)
 {
-	renderWell(well);
-	pane->render(xm, ym, a);
+	pane->render(xm, ym);
 }
 
 void ItemsPage::scrollBy(float distance)
 {
-	pane->scrollBy(0, distance);
+	pane->scrollBy(distance);
 }
 
 HoveredItem ItemsPage::getHoveredItem()

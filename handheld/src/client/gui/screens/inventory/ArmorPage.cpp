@@ -28,7 +28,7 @@ void ArmorPage::setupPositions(const IntRectangle& area)
 {
 	layout = ArmorPageLayout::calculate(area, Gap);
 	for (int i = 0; i < BodySlots; ++i) bodyButtons[i].setArea(layout.slot(i));
-	pane = createGrid(this, layout.list, (int)slots.size());
+	pane.reset(new InventoryPane(this, minecraft, layout.list, (int)slots.size()));
 }
 
 std::vector<int> ArmorPage::findArmor() const
@@ -46,7 +46,7 @@ void ArmorPage::tick()
 	const std::vector<int> found = findArmor();
 	if (found != slots && !Mouse::isButtonDown(MouseAction::ACTION_LEFT)) {
 		slots = found;
-		pane = createGrid(this, layout.list, (int)slots.size());
+		pane.reset(new InventoryPane(this, minecraft, layout.list, (int)slots.size()));
 	}
 	for (int i = 0; i < BodySlots; ++i)
 		bodyButtons[i].active = ItemInstance::isArmorItem(minecraft->player->getArmor(i));
@@ -55,7 +55,7 @@ void ArmorPage::tick()
 
 void ArmorPage::scrollBy(float distance)
 {
-	pane->scrollBy(0, distance);
+	pane->scrollBy(distance);
 }
 
 void ArmorPage::takeOff(int bodySlot)
@@ -106,12 +106,11 @@ HoveredItem ArmorPage::getHoveredItem()
 
 void ArmorPage::render(int xm, int ym, float a)
 {
-	renderWell(layout.list);
-	pane->render(xm, ym, a);
+	pane->render(xm, ym);
 
 	for (int i = 0; i < BodySlots; ++i) renderWornItem(i);
 
-	renderWell(layout.player);
+	Frames::draw(minecraft, Frames::Well, layout.player);
 	renderPlayer();
 }
 

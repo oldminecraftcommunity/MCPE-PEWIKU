@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GuiComponent.h"
+#include <memory>
 #include <vector>
 
 class Button;
@@ -9,7 +10,6 @@ class GuiControl;
 class Minecraft;
 class ScrollList;
 class TextBox;
-struct IntRectangle;
 
 class Screen: public GuiComponent
 {
@@ -38,10 +38,7 @@ public:
 	virtual void removed() {}
 
 	virtual bool renderGameBehind() { return true; }
-	virtual bool hasClippingArea(IntRectangle& out) { return false; }
 
-	virtual bool isPauseScreen() { return true; }
-	virtual bool isErrorScreen() { return false; }
 	virtual bool isInGameScreen() { return true; }
 	virtual bool closeOnPlayerHurt() { return false; }
 
@@ -63,10 +60,8 @@ protected:
 
 	// Highlights the control that the arrow keys start from
 	void selectFirstControl();
-	// Call before the controls of the screen are deleted
-	void forgetControls();
-	bool isReachedByKeys() const { return selected && !isSelectedByPointer; }
-	bool hasPress() const { return pressed != nullptr; }
+	bool isReachedByKeys() const { return !selected.expired() && !isSelectedByPointer; }
+	bool hasPress() const { return !pressed.expired(); }
 
 	Minecraft* minecraft;
 	Font* font;
@@ -84,13 +79,14 @@ private:
 	void keyboardTextEvent();
 
 	GuiControl* controlAt(int x, int y);
+	// Ends the press; null when there was none
 	GuiControl* releaseControl();
 	void select(GuiControl* control);
 	void hover(GuiControl* control);
 	void walk(int step);
 
-	GuiControl* pressed;
-	GuiControl* selected;
+	// A click can delete controls, so the screen does not hold plain pointers
+	std::weak_ptr<GuiControl> pressed, selected;
 	bool isSelectedByPointer;
 	TextBox* focusedTextBox;
 	int pointerX, pointerY; // in window pixels

@@ -1,5 +1,6 @@
 #include "Gui.h"
 #include "Font.h"
+#include "IntRectangle.h"
 #include "style/SmallText.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
@@ -34,8 +35,6 @@ Gui::Gui(Minecraft* minecraft)
 	progress(0),
 	overlayMessageTime(0),
 	animateOverlayMessageColor(false),
-	tbr(1),
-	_inventoryNeedsUpdate(true),
 	_flashSlotId(-1),
 	_flashSlotStartTime(-1),
 	_numSlots(4),
@@ -43,14 +42,14 @@ Gui::Gui(Minecraft* minecraft)
 	_currentDropSlot(-1),
 	itemNameOverlayTime(2)
 {
-	glGenBuffers2(1, &_inventoryRc.vboId);
 	glGenBuffers2(1, &rcFeedbackInner.vboId);
 	glGenBuffers2(1, &rcFeedbackOuter.vboId);
 }
 
 Gui::~Gui()
 {
-	glDeleteBuffers(1, &_inventoryRc.vboId);
+	glDeleteBuffers(1, &rcFeedbackInner.vboId);
+	glDeleteBuffers(1, &rcFeedbackOuter.vboId);
 }
 
 void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
@@ -245,42 +244,6 @@ void Gui::displayClientMessage(const std::string& messageId) {
 	addMessage(I18n::get(messageId));
 }
 
-void Gui::renderVignette(float br, int w, int h) {
-	br = 1 - br;
-	if (br < 0) br = 0;
-	if (br > 1) br = 1;
-	tbr += (br - tbr) * 0.01f;
-
-	glDisable(GL_DEPTH_TEST);
-	glDepthMask(false);
-	glBlendFunc2(GL_ZERO, GL_ONE_MINUS_SRC_COLOR);
-	glColor4f2(tbr, tbr, tbr, 1);
-	minecraft->textures->loadAndBindTexture("misc/vignette.png");
-
-	Tesselator& t = Tesselator::instance;
-	t.begin();
-	t.vertexUV(0, (float)h, -90, 0, 1);
-	t.vertexUV((float)w, (float)h, -90, 1, 1);
-	t.vertexUV((float)w, 0, -90, 1, 0);
-	t.vertexUV(0, 0, -90, 0, 0);
-	t.draw();
-	glDepthMask(true);
-	glEnable(GL_DEPTH_TEST);
-	glColor4f2(1, 1, 1, 1);
-	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-}
-
-void Gui::inventoryUpdated() {
-	_inventoryNeedsUpdate = true;
-}
-
-void Gui::onGraphicsReset() {
-    inventoryUpdated();
-}
-
-void Gui::texturesLoaded( Textures* textures ) {
-}
-
 void Gui::onConfigChanged( const Config& c ) {
 	Tesselator& t = Tesselator::instance;
 	t.begin();
@@ -416,9 +379,9 @@ void Gui::renderProgressIndicator( const bool isTouchInterface, float a ) {
 		minecraft->textures->loadAndBindTexture("gui/icons.png");
 		glEnable(GL_BLEND);
 		glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
-		// The middle of the window can be between two pixels of the interface
-		const float x = scale.align(scale.toGui(minecraft->width / 2.0f) - 8);
-		const float y = scale.align(scale.toGui(minecraft->height / 2.0f) - 8);
+		// The cross is in the middle of the first 15 pixels of the picture
+		const float x = scale.align(scale.toGui(minecraft->width / 2.0f) - 7.5f);
+		const float y = scale.align(scale.toGui(minecraft->height / 2.0f) - 7.5f);
 		blit(x, y, 0, 0, 16.0f, 16.0f);
 		glDisable(GL_BLEND);
 	} else if(!bowEquipped) {
@@ -668,10 +631,6 @@ void Gui::renderToolBar( float partialTicks, float alpha ) {
 	for (int i = 0; i < slots; i++)
 		icons.emplace_back(inventory->getItem(i), baseItemX + 20 * i, (float)ySlot);
 	ItemRenderer::renderGuiItems(minecraft->textures, icons);
-	_inventoryNeedsUpdate = false;
-	//_inventoryRc = t.end(_inventoryRc.vboId);
-
-	//drawArrayVTC(_inventoryRc.vboId, _inventoryRc.vertexCount);
 
 	//renderSlotWatch.stop();
 	//renderSlotWatch.printEvery(100, "Render slots:");

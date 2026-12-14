@@ -47,6 +47,7 @@ void LanguageScreen::init() {
 		if (row.chosen) chosenRow = index;
 		rows.push_back({ &row, entry.second });
 	}
+	languages.barSpace = FormLayout::BarSpace;
 	list = &languages;
 }
 

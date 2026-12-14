@@ -5,6 +5,7 @@ add_executable(pewiku_tests
     CraftingOrderTest.cpp
     CreativeItemsTest.cpp
     DifficultyTest.cpp
+    DragScrollTest.cpp
     FillingContainerTest.cpp
     FontGlyphsTest.cpp
     GuestTest.cpp
@@ -33,6 +34,7 @@ add_executable(pewiku_tests
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
     # Only the client has these.
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"

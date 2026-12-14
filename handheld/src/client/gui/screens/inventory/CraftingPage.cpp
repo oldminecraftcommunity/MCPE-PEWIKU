@@ -1,6 +1,7 @@
 #include "CraftingPage.h"
-#include "RecipePane.h"
+#include "RecipeRow.h"
 #include "../../style/Frames.h"
+#include "../../style/GuiColors.h"
 #include "../../style/SmallText.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
@@ -22,8 +23,10 @@ static const int CraftButtonHeight = 24;
 CraftingPage::CraftingPage(Minecraft* minecraft, CraftingPlace place)
 :	InventoryPage(minecraft),
 	chosenCategory(0),
-	chosenItem(nullptr)
+	chosenItem(nullptr),
+	chosenRow(nullptr)
 {
+	recipes.hasShadedEdges = true;
 	for (Recipe* recipe : Recipes::getInstance()->getRecipes())
 		if (hasRecipe(place, *recipe)) items.emplace_back(new CraftableItem(recipe));
 	createCategories();
@@ -76,6 +79,7 @@ void CraftingPage::setupPositions(const IntRectangle& area)
 	const int detailsWidth = Mth::clamp(area.w * 36 / 100, 88, 140);
 	details = IntRectangle(area.x + area.w - detailsWidth, area.y, detailsWidth, area.h);
 	listWell = IntRectangle(listX, area.y, details.x - Gap - listX, area.h);
+	recipes.setArea(listWell.inset(Frames::Border));
 
 	craftButton.width = details.w;
 	craftButton.height = CraftButtonHeight;
@@ -86,13 +90,7 @@ void CraftingPage::setupPositions(const IntRectangle& area)
 
 void CraftingPage::tick()
 {
-	pane->tick();
 	countOwned();
-}
-
-void CraftingPage::scrollBy(float distance)
-{
-	pane->scrollBy(0, distance);
 }
 
 void CraftingPage::choose(int index)
@@ -106,12 +104,22 @@ void CraftingPage::choose(int index)
 	std::stable_sort(category.items.begin(), category.items.end(), [](const CraftableItem* a, const CraftableItem* b) {
 		return a->canCraft() != b->canCraft() ? a->canCraft() : a->order < b->order;
 	});
-	pane.reset(new RecipePane(minecraft, listWell.inset(Frames::Border), category.items, [this](CraftableItem* item) { choose(item); }));
-	pane->choose(0);
+	recipes.clearAll();
+	chosenRow = nullptr;
+	for (CraftableItem* item : category.items) {
+		Button& row = recipes.addChild(new RecipeRow(*item));
+		row.onClick = [this, &row, item] { choose(row, item); };
+		if (!chosenRow) choose(row, item);
+	}
+	recipes.setupPositions();
 }
 
-void CraftingPage::choose(CraftableItem* item)
+void CraftingPage::choose(Button& row, CraftableItem* item)
 {
+	if (chosenRow) chosenRow->chosen = false;
+	chosenRow = &row;
+	row.chosen = true;
+
 	Font* font = minecraft->font;
 	chosenItem = item;
 	craftButton.setResult(item->result);
@@ -137,8 +145,9 @@ void CraftingPage::countOwned()
 
 void CraftingPage::render(int xm, int ym, float a)
 {
-	renderWell(listWell);
-	pane->render(xm, ym, a);
+	Frames::draw(minecraft, Frames::Well, listWell);
+	fill(recipes.x, recipes.y, recipes.x + recipes.width, recipes.y + recipes.height, GuiColors::ListBottom);
+	recipes.render(minecraft, xm, ym);
 
 	for (size_t i = 0; i < nameLines.size(); ++i)
 		drawString(minecraft->font, nameLines[i], details.x, details.y + (int)i * LineHeight, 0xffffffff);
@@ -156,7 +165,7 @@ IntRectangle CraftingPage::getIngredientRect(int index) const
 
 void CraftingPage::renderIngredients(int xm, int ym)
 {
-	renderWell(ingredientsWell);
+	Frames::draw(minecraft, Frames::Well, ingredientsWell);
 
 	hoveredIngredient = HoveredItem();
 	for (size_t i = 0; i < chosenItem->ingredients.size(); ++i) {

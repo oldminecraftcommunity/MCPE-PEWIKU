@@ -1,15 +1,11 @@
 #pragma once
 
+#include "DragScroll.h"
 #include "GuiElementContainer.h"
-
-class ScrollingPane;
 
 // A column of rows that scrolls when it is higher than the area. A row keeps its height and gets the width.
 class ScrollList : public GuiElementContainer {
 public:
-	ScrollList();
-	~ScrollList() override;
-
 	void setupPositions() override;
 	void tick(Minecraft* minecraft) override;
 	void render(Minecraft* minecraft, int xm, int ym) override;
@@ -18,19 +14,21 @@ public:
 	void scrollTo(const GuiElement& element);
 	void scrollBy(int pixels);
 	// The pointer moves the rows instead of pressing them
-	bool isDragged() const;
+	bool isDragged() const { return scroll.isDragged(); }
 	// Off while a control such as a slider follows the pointer
-	void setScrolling(bool isOn) { canScroll = isOn; }
+	void setScrolling(bool isOn) { canDrag = isOn; }
 
 	int barSpace = 0; // at the right of the rows, for the scroll bar
 	int gap = 0;      // between the rows
 	int endSpace = 0; // above the first row and under the last one
+	bool hasShadedEdges = false;
 
 private:
+	void followPointer();
 	void placeRows();
-	void renderBar();
 
-	std::unique_ptr<ScrollingPane> pane; // only when the rows do not fit
-	bool canScroll = true;
+	DragScroll scroll;
 	int contentHeight = 0;
+	bool canDrag = true;
+	bool wasDown = true; // a press from before the list does not count
 };

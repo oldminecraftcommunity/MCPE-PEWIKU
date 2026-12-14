@@ -4,8 +4,7 @@
 #include "CraftingCategoryButton.h"
 #include "CraftingPlace.h"
 #include "InventoryPage.h"
-
-class RecipePane;
+#include "../../components/ScrollList.h"
 
 // Categories, the list of things to craft, and what the chosen one needs
 class CraftingPage : public InventoryPage {
@@ -16,7 +15,7 @@ public:
 	void setupPositions(const IntRectangle& area) override;
 	void tick() override;
 	void render(int xm, int ym, float a) override;
-	void scrollBy(float distance) override;
+	ScrollList* getList() override { return &recipes; }
 	HoveredItem getHoveredItem() override;
 private:
 	struct Category {
@@ -27,7 +26,7 @@ private:
 	void createItems(CraftingPlace place);
 	void createCategories();
 	void choose(int category);
-	void choose(CraftableItem* item);
+	void choose(Button& row, CraftableItem* item);
 	void countOwned();
 	IntRectangle getIngredientRect(int index) const;
 	void renderIngredients(int xm, int ym);
@@ -37,9 +36,10 @@ private:
 	std::vector<Category> categories;
 	int chosenCategory;
 	IntRectangle listWell;
-	std::unique_ptr<RecipePane> pane;
+	ScrollList recipes;
 
 	CraftableItem* chosenItem;
+	Button* chosenRow; // owned by the list
 	std::vector<std::string> nameLines, descriptionLines;
 	IntRectangle details, ingredientsWell;
 	HoveredItem hoveredIngredient;

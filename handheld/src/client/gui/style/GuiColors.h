@@ -19,5 +19,6 @@ namespace GuiColors {
 	constexpr int Sidebar = 0xff958782; // behind the buttons of categories
 	constexpr int Row = 0x50000000;     // of a list over the dimmed background
 	constexpr int PressedRow = 0x90000000;
+	constexpr int ListBottom = 0xff333333; // in a frame
 	constexpr int Badge = 0xffb03a30;   // with a number on a button
 }

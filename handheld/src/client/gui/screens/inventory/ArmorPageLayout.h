@@ -21,7 +21,7 @@ inline Layout calculate(const IntRectangle& page, int gap) {
 	const int modelMargin = Frames::Border + 8;
 
 	Layout layout;
-	layout.list = { page.x, page.y, GridLayout::fitFramed((page.w - column) / 2), page.h };
+	layout.list = { page.x, page.y, GridLayout::fitWidth((page.w - column) / 2), page.h };
 	layout.firstSlot = { layout.list.right() + gap, page.y + (page.h - columnHeight) / 2, SlotSize, SlotSize };
 	const int playerX = layout.firstSlot.right() + gap;
 	layout.player = { playerX, page.y, page.right() - playerX, page.h };

@@ -36,8 +36,8 @@ void ChestScreen::setupPositions()
 	chestHeader.layout(*font);
 
 	const int playerSlots = player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots();
-	playerPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeCells(0, half, height, HeaderBar::Height), playerSlots));
-	chestPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeCells(half, width - half, height, HeaderBar::Height), chest->getContainerSize()));
+	playerPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeFrame(0, half, height, HeaderBar::Height), playerSlots));
+	chestPane.reset(new InventoryPane(this, minecraft, ChestScreenLayout::placeFrame(half, width - half, height, HeaderBar::Height), chest->getContainerSize()));
 }
 
 std::vector<InventoryPane*> ChestScreen::getPanes()
@@ -108,10 +108,8 @@ void ChestScreen::sendChestSlot(int slot)
 
 void ChestScreen::addFlyingItem(const ItemInstance& item, InventoryPane& from, int fromIndex, InventoryPane& to, int toIndex)
 {
-	ScrollingPane::GridItem source, target;
-	from.getGridItemFor_slow(fromIndex, source);
-	to.getGridItemFor_slow(toIndex, target);
-	flyingItems.push_back({ item, getTimeS(), source.xf, source.yf, target.xf, target.yf });
+	const IntRectangle source = from.getCell(fromIndex), target = to.getCell(toIndex);
+	flyingItems.push_back({ item, getTimeS(), (float)source.x, (float)source.y, (float)target.x, (float)target.y });
 }
 
 void ChestScreen::renderContent()
@@ -122,8 +120,8 @@ void ChestScreen::renderContent()
 	}), flyingItems.end());
 	if (flyingItems.empty()) return;
 
-	const IntRectangle& left = playerPane->rect;
-	const IntRectangle& right = chestPane->rect;
+	const IntRectangle& left = playerPane->frame;
+	const IntRectangle& right = chestPane->frame;
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(IntRectangle(left.x, left.y, right.x + right.w - left.x, left.h));
 	for (const FlyingItem& flying : flyingItems) {

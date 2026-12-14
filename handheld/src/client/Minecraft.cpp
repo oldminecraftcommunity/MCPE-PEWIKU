@@ -1117,8 +1117,6 @@ void Minecraft::setScreen( Screen* screen )
 		return;
 	}
 
-	if (screen != NULL && screen->isErrorScreen())
-		return;
 	if (screen == NULL && level == NULL)
 		screen = screenChooser.createScreen(SCREEN_STARTMENU);
 
@@ -1198,7 +1196,6 @@ void Minecraft::init()
 	textures = new Textures(&options, platform());
 	textures->addDynamicTexture(new WaterTexture());
 	textures->addDynamicTexture(new WaterSideTexture());
-	gui.texturesLoaded(textures);
 
 	levelRenderer = new LevelRenderer(this);
 	gameRenderer = new GameRenderer(this);
@@ -1458,7 +1455,6 @@ void Minecraft::onGraphicsReset()
 	textures->clear();
 	
 	font->onGraphicsReset();
-	gui.onGraphicsReset();
 
 	LightTexture::onGraphicsReset();
 	if (levelRenderer) levelRenderer->onGraphicsReset();

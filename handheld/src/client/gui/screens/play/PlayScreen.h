@@ -44,6 +44,7 @@ private:
 	Tab chosenTab = Worlds;
 
 	LevelSummaryList worlds;
+	int firstWorldIndex = 0; // in the order of the keys
 	std::unique_ptr<ServerBrowser> servers;
 	ScrollList rows;
 	std::vector<LanServerRow*> lanRows; // owned by the list

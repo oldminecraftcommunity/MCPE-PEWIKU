@@ -1,5 +1,6 @@
 #pragma once
 #include "InventoryPage.h"
+#include "InventoryPane.h"
 
 // A grid with items of the player. A click puts the item into the selected slot of the hotbar.
 class ItemsPage : public InventoryPage, private IInventoryPaneCallback {
@@ -17,6 +18,5 @@ private:
 	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
 
 	const std::vector<int> slots; // of the inventory, one for each cell
-	IntRectangle well;
 	std::unique_ptr<InventoryPane> pane;
 };

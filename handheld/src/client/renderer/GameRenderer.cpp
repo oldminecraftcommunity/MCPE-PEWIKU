@@ -33,6 +33,9 @@
 
 static int _shTicks = -1;
 
+// Narrow enough for things to be seen in a small picture
+static const float PictureFov = 45;
+
 // Share of the render distance where the fog begins
 static const float FogStart = 0.3f;
 // Blocks from the camera to the edge of the clouds, where they have faded out, at any render distance
@@ -82,8 +85,7 @@ GameRenderer::GameRenderer(Minecraft* mc)
 	  fogBr(0), fogBrO(0),
 
 	  fr(0), fg(0), fb(0), linearFog(false), radialFogOn(false), radialFogTexture(0),
-	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), useScreenScissor(false),
-	  viewWidth(1), viewHeight(1), isPicture(false) {
+	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), viewWidth(1), viewHeight(1), isPicture(false) {
 	saveMatrices();
 
 	itemInHandRenderer = new ItemInHandRenderer(mc);
@@ -95,26 +97,6 @@ GameRenderer::GameRenderer(Minecraft* mc)
 
 GameRenderer::~GameRenderer() {
 	delete itemInHandRenderer;
-}
-
-void renderCursor(float x, float y, Minecraft* minecraft) {
-	Tesselator& t = Tesselator::instance;
-
-	minecraft->textures->loadAndBindTexture("gui/cursor.png");
-	glEnable(GL_BLEND);
-
-	const float s = 32;
-	const float width = 16;
-	const float height = 16;
-	t.begin();
-	t.color(0xffffffff);
-	t.vertexUV(x, y + (float)height, 0, 0, 1);
-	t.vertexUV(x + (float)width, y + (float)height, 0, 1, 1);
-	t.vertexUV(x + (float)width, y, 0, 1, 0);
-	t.vertexUV(x, y, 0, 0, 0);
-	t.draw();
-
-	glDisable(GL_BLEND);
 }
 
 /*private*/
@@ -201,15 +183,11 @@ void GameRenderer::render(float a) {
 
 	bool hasClearedColorBuffer = false;
 	bool hasSetupGuiScreen = false;
-	useScreenScissor = false;
 	if (mc->isLevelGenerated()) {
 
 		TIMER_PUSH("level");
 		if (_t_keepPic < 0) {
 			if (!(mc->screen && !mc->screen->renderGameBehind())) {
-
-				if (mc->screen && mc->screen->hasClippingArea(screenScissorArea))
-					useScreenScissor = true;
 
 				renderLevel(a);
 				hasClearedColorBuffer = true;
@@ -246,16 +224,10 @@ void GameRenderer::render(float a) {
 	}
 
 	if (mc->screen != NULL) {
-		if (useScreenScissor)
-			glDisable2(GL_SCISSOR_TEST);
-
 		mc->screen->render(xMouse, yMouse, a);
 		// A finished ProgressScreen closes itself while it is drawn
 		if (mc->screen != NULL)
 			mc->screen->renderTextInput(xMouse, yMouse);
-#ifdef PLATFORM_DESKTOP
-		// renderCursor(xMouse, yMouse, mc);
-#endif
 	}
 }
 
@@ -302,11 +274,6 @@ void GameRenderer::renderLevel(float a) {
 		TIMER_POP_PUSH("camera");
 		setupCamera(a, i);
 		saveMatrices();
-
-		if (useScreenScissor) {
-			glEnable2(GL_SCISSOR_TEST);
-			glScissor(screenScissorArea.x, screenScissorArea.y, screenScissorArea.w, screenScissorArea.h);
-		}
 
 		//         if(mc->options.fancyGraphics) {
 		// 			setupFog(-1);
@@ -427,6 +394,7 @@ void GameRenderer::tickFov() {
 
 /*private*/
 float GameRenderer::getFov(float a, bool applyEffects) {
+	if (isPicture) return PictureFov;
 	Mob* player = mc->cameraTargetPlayer;
 	float fov = (float)mc->options.fov;
 

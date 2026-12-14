@@ -30,8 +30,6 @@ Screen::Screen()
 	font(NULL),
 	list(NULL),
 	tabIndex(0),
-	pressed(NULL),
-	selected(NULL),
 	isSelectedByPointer(false),
 	focusedTextBox(NULL),
 	pointerX(0),
@@ -69,7 +67,7 @@ void Screen::tick()
 {
 	if (!list) return;
 	list->tick(minecraft);
-	if (pressed && list->isDragged()) releaseControl();
+	if (list->isDragged()) releaseControl();
 }
 
 void Screen::updateEvents()
@@ -171,10 +169,11 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 {
 	if (buttonNum != MouseAction::ACTION_LEFT) return;
 	releaseControl();
-	pressed = controlAt(x, y);
-	if (!pressed) return;
-	if (list) list->setScrolling(!pressed->takesDrags());
-	pressed->press(minecraft);
+	GuiControl* control = controlAt(x, y);
+	if (!control) return;
+	pressed = control->getWeakPointer();
+	if (list) list->setScrolling(!control->takesDrags());
+	control->press(minecraft);
 }
 
 void Screen::mouseReleased( int x, int y, int buttonNum )
@@ -195,18 +194,11 @@ void Screen::mouseScrolled( int x, int y, int scrollDelta )
 
 GuiControl* Screen::releaseControl()
 {
-	GuiControl* control = pressed;
-	pressed = NULL;
+	GuiControl* control = pressed.lock().get();
+	pressed.reset();
 	if (control) control->release(minecraft);
 	if (list) list->setScrolling(true);
 	return control;
-}
-
-void Screen::forgetControls()
-{
-	releaseControl();
-	select(NULL);
-	tabOrder.clear();
 }
 
 void Screen::lostFocus()
@@ -257,9 +249,11 @@ void Screen::selectFirstControl()
 
 void Screen::select(GuiControl* control)
 {
-	if (selected) selected->selected = false;
-	selected = control;
-	if (control) control->selected = true;
+	if (GuiControl* last = selected.lock().get()) last->selected = false;
+	selected.reset();
+	if (!control) return;
+	selected = control->getWeakPointer();
+	control->selected = true;
 }
 
 void Screen::hover(GuiControl* control)

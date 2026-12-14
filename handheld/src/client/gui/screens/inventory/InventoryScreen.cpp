@@ -92,6 +92,7 @@ void InventoryScreen::choose(int tab)
 	}
 	const std::vector<Button*>& pageButtons = page().getButtons();
 	buttons.insert(buttons.end(), pageButtons.begin(), pageButtons.end());
+	list = page().getList();
 }
 
 void InventoryScreen::setupPositions()
@@ -107,6 +108,7 @@ void InventoryScreen::setupPositions()
 
 void InventoryScreen::tick()
 {
+	super::tick();
 	for (Tab& tab : tabs) tab.page->tick();
 }
 
@@ -135,11 +137,6 @@ void InventoryScreen::render(int xm, int ym, float a)
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void InventoryScreen::removed()
-{
-	minecraft->gui.inventoryUpdated();
-}
-
 void InventoryScreen::mouseClicked(int x, int y, int buttonNum)
 {
 	const int mouseX = Mouse::getX(), mouseY = Mouse::getY();
@@ -152,6 +149,7 @@ void InventoryScreen::mouseClicked(int x, int y, int buttonNum)
 void InventoryScreen::mouseScrolled(int x, int y, int scrollDelta)
 {
 	page().scrollBy(ScrollStep * scrollDelta);
+	super::mouseScrolled(x, y, scrollDelta);
 }
 
 void InventoryScreen::keyPressed(int key)

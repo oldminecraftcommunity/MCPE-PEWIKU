@@ -1,6 +1,7 @@
 #pragma once
 #include "ArmorPageLayout.h"
 #include "InventoryPage.h"
+#include "InventoryPane.h"
 #include "../../components/buttons/Button.h"
 
 // The armor of the player: what is in the inventory, what is worn, and how it looks
