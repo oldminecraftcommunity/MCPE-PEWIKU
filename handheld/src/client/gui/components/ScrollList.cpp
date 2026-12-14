@@ -24,7 +24,8 @@ void ScrollList::measureRows(int rowWidth) {
 }
 
 void ScrollList::placeRows() {
-	int top = y + endSpace - (int)scroll.getOffset();
+	placedOffset = scroll.getOffset();
+	int top = y + endSpace - (int)placedOffset;
 	for (auto& child : children) {
 		if (!child->visible) continue;
 		child->x = x;
@@ -63,9 +64,8 @@ bool ScrollList::release(int py) {
 
 void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 	if (width <= 0 || height <= 0) return;
-	const float offset = scroll.getOffset();
 	scroll.update(Gui::scale.toGui(Mouse::getY()), getTimeMs());
-	if (scroll.getOffset() != offset) placeRows();
+	if (scroll.getOffset() != placedOffset) placeRows();
 
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(getArea());

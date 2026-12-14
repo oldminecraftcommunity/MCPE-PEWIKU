@@ -31,4 +31,5 @@ private:
 
 	DragScroll scroll;
 	int contentHeight = 0;
+	float placedOffset = 0; // of the rows as they stand; a press moves the content between frames
 };
