@@ -91,6 +91,7 @@ void InventoryScreen::choose(int tab)
 	const std::vector<Button*>& pageButtons = page().getButtons();
 	buttons.insert(buttons.end(), pageButtons.begin(), pageButtons.end());
 	list = page().getList();
+	page().tick();
 }
 
 void InventoryScreen::setupPositions()
@@ -107,7 +108,7 @@ void InventoryScreen::setupPositions()
 void InventoryScreen::tick()
 {
 	super::tick();
-	for (Tab& tab : tabs) tab.page->tick();
+	page().tick();
 }
 
 void InventoryScreen::render(int xm, int ym, float a)

@@ -24,7 +24,7 @@ public:
 	virtual ~InventoryPage() {}
 
 	virtual void setupPositions(const IntRectangle& area) = 0;
-	// Also for a hidden page: the inventory can change behind it
+	// Once when the page opens, then only while it is shown
 	virtual void tick() = 0;
 	virtual void render(int xm, int ym, float a) = 0;
 	// What the pointer can scroll, a list of rows or a grid of items

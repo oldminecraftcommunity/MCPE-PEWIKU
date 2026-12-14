@@ -22,7 +22,7 @@ private:
 	std::vector<InventoryPane*> getPanes() override;
 	bool moveItem(const InventoryPane* pane, int index, int count) override;
 	bool isAllowed(int index) override { return true; }
-	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
+	const ItemInstance* getItem(const InventoryPane* pane, int index) override;
 	void renderContent() override;
 
 	void sendChestSlot(int slot);

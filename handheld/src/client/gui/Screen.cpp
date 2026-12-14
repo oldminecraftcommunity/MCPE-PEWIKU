@@ -277,9 +277,6 @@ void Screen::renderMenuBackground()
 	panoramaTimer += dt * 30.0;
 	float pitch = (float)(std::sin(panoramaTimer / 400.0) * 25.0) + 20.0f;
 	float yaw = (float)std::fmod(-panoramaTimer * 0.1, 360.0);
-	for(int i = 0; i < 6; ++i) {
-		minecraft->textures->loadTexture(panorama_images[i]);
-	}
 
 	glDisable2(GL_FOG);
 	glDisable2(GL_CULL_FACE);
@@ -317,11 +314,7 @@ void Screen::renderMenuBackground()
 		if (i == 4) glRotatef2(90.0f, 1.0f, 0.0f, 0.0f);
 		if (i == 5) glRotatef2(-90.0f, 1.0f, 0.0f, 0.0f);
 
-		minecraft->textures->loadAndBindTexture(panorama_images[i]);
-		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		minecraft->textures->bind(minecraft->textures->loadTexture(panorama_images[i], true, true));
 		
 		Tesselator& t = Tesselator::instance;
 		t.begin(GL_QUADS);

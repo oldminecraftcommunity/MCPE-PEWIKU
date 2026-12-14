@@ -102,13 +102,12 @@ void InventoryPane::followPointer(int x, int y)
 
 InventoryPane::Cells InventoryPane::getVisibleCells() const
 {
-	const std::vector<const ItemInstance*> items = owner->getItems(this);
 	Cells cells;
-	for (int index = 0; index < count && index < (int)items.size(); ++index) {
+	for (int index = 0; index < count; ++index) {
 		const float x = (float)(area.x + index % columns * CellSize);
 		const float y = Gui::scale.align(area.y + index / columns * CellSize - scroll.getOffset());
 		if (y + CellSize <= frame.y || y >= frame.bottom()) continue;
-		cells.push_back({ index, items[index], x, y, x + IconOffset, y + IconOffset, owner->isAllowed(index) });
+		cells.push_back({ index, owner->getItem(this, index), x, y, x + IconOffset, y + IconOffset, owner->isAllowed(index) });
 	}
 	return cells;
 }

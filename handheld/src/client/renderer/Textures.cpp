@@ -11,9 +11,7 @@
 /*static*/ const TextureId Textures::InvalidId;
 
 Textures::Textures( Options* options_, AppPlatform* platform_ )
-:	clamp(false),
-	blur(false),
-	options(options_),
+:	options(options_),
 	platform(platform_),
 	lastBoundTexture(Textures::InvalidId)
 {
@@ -58,7 +56,7 @@ TextureId Textures::loadAndBindTexture( const std::string& resourceName )
 	return id;
 }
 
-TextureId Textures::loadTexture( const std::string& resourceName, bool inTextureFolder /* = true */ )
+TextureId Textures::loadTexture( const std::string& resourceName, bool inTextureFolder, bool isSmooth )
 {
 	TextureMap::iterator it = idMap.find(resourceName);
 	if (it != idMap.end())
@@ -66,7 +64,7 @@ TextureId Textures::loadTexture( const std::string& resourceName, bool inTexture
 
 	TextureData texdata = platform->loadTexture(resourceName, inTextureFolder);
 	if (texdata.data)
-		return assignTexture(resourceName, texdata);
+		return assignTexture(resourceName, texdata, isSmooth);
     else if (texdata.identifier != InvalidId) {
         //LOGI("Adding id: %d for %s\n", texdata.identifier, resourceName.c_str());
 		idMap.insert(std::make_pair(resourceName, texdata.identifier));
@@ -78,7 +76,7 @@ TextureId Textures::loadTexture( const std::string& resourceName, bool inTexture
 	return Textures::InvalidId;
 }
 
-TextureId Textures::assignTexture( const std::string& resourceName, const TextureData& img )
+TextureId Textures::assignTexture( const std::string& resourceName, const TextureData& img, bool isSmooth )
 {
 	TextureId id;
 	glGenTextures(1, &id);
@@ -92,12 +90,9 @@ TextureId Textures::assignTexture( const std::string& resourceName, const Textur
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	}
-	if (blur) {
+	if (isSmooth) {
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	}
-
-	if (clamp) {
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	} else {

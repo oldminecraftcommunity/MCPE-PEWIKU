@@ -87,11 +87,9 @@ std::vector<InventoryPane*> FurnaceScreen::getPanes()
 	return { &pane };
 }
 
-std::vector<const ItemInstance*> FurnaceScreen::getItems(const InventoryPane* pane)
+const ItemInstance* FurnaceScreen::getItem(const InventoryPane* pane, int index)
 {
-	std::vector<const ItemInstance*> items;
-	for (int slot : inventorySlots) items.push_back(player->inventory->getItem(slot));
-	return items;
+	return player->inventory->getItem(inventorySlots[index]);
 }
 
 bool FurnaceScreen::isAllowed(int index)

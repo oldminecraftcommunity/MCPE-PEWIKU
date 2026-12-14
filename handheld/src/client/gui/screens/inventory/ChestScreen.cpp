@@ -48,17 +48,11 @@ std::vector<InventoryPane*> ChestScreen::getPanes()
 	return { &playerPane, &chestPane };
 }
 
-std::vector<const ItemInstance*> ChestScreen::getItems(const InventoryPane* pane)
+const ItemInstance* ChestScreen::getItem(const InventoryPane* pane, int index)
 {
-	const bool isPlayer = pane == &playerPane;
 	FillingContainer* container = chest;
-	if (isPlayer) container = player->inventory;
-
-	std::vector<const ItemInstance*> items;
-	const int cells = isPlayer ? container->getContainerSize() - container->getNumLinkedSlots() : chest->getContainerSize();
-	for (int i = 0; i < cells; ++i)
-		items.push_back(container->getItem(i + container->getNumLinkedSlots()));
-	return items;
+	if (pane == &playerPane) container = player->inventory;
+	return container->getItem(index + container->getNumLinkedSlots());
 }
 
 bool ChestScreen::moveItem(const InventoryPane* pane, int index, int count)
@@ -78,8 +72,10 @@ bool ChestScreen::moveItem(const InventoryPane* pane, int index, int count)
 	if (!item || item->isNull()) return false;
 
 	std::vector<ItemInstance> before;
-	for (const ItemInstance* target : getItems(toPane))
+	for (int i = 0; i < toPane->getCount(); ++i) {
+		const ItemInstance* target = getItem(toPane, i);
 		before.push_back(target ? *target : ItemInstance());
+	}
 
 	const int wanted = Mth::Min(count, item->count);
 	ItemInstance moving(*item);
@@ -92,9 +88,8 @@ bool ChestScreen::moveItem(const InventoryPane* pane, int index, int count)
 	from->removeItem(slot, moved);
 	if (!toChest) sendChestSlot(slot);
 
-	const std::vector<const ItemInstance*> after = getItems(toPane);
-	for (int i = 0; i < (int)after.size(); ++i) {
-		if (ItemInstance::matchesNulls(&before[i], after[i])) continue;
+	for (int i = 0; i < toPane->getCount(); ++i) {
+		if (ItemInstance::matchesNulls(&before[i], getItem(toPane, i))) continue;
 		addFlyingItem(icon, *fromPane, index, *toPane, i);
 		if (toChest) sendChestSlot(i);
 	}

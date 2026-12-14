@@ -1117,7 +1117,7 @@ void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a)
 		// The alpha test would cut the fading clouds off where their alpha drops to 0.1
 		const bool alphaTest = glIsEnabled(GL_ALPHA_TEST) != 0;
 		glDisable2(GL_ALPHA_TEST);
-		levelRenderer->renderClouds(a, CloudRadius);
+		levelRenderer->renderClouds(a, CloudRadius, 2 * CloudRadius);
 		if (alphaTest)
 			glEnable2(GL_ALPHA_TEST);
 		endRadialFog();
@@ -1125,7 +1125,7 @@ void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a)
 		glEnable2(GL_FOG);
 		glFogf(GL_FOG_START, renderDistance * 4.2f * 0.6f);
 		glFogf(GL_FOG_END, renderDistance * 4.2f);
-		levelRenderer->renderClouds(a, 256);
+		levelRenderer->renderClouds(a, 256, 32);
 		glDisable2(GL_FOG);
 	}
 	glDepthMask(true);

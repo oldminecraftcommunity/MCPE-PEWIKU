@@ -61,7 +61,7 @@ void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym)
 	pane.markerIndex = -1;
 	pane.markerShare = 0;
 	if (index >= 0 && isAllowed(index)) {
-		const ItemInstance* item = getItems(&pane)[index];
+		const ItemInstance* item = getItem(&pane, index);
 		if (item && item->count > 1) {
 			pane.markerShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
 			pane.markerIndex = index;
@@ -73,7 +73,7 @@ void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym)
 
 bool ContainerScreen::addItem(const InventoryPane* pane, int index)
 {
-	const ItemInstance* item = getItems(pane)[index];
+	const ItemInstance* item = getItem(pane, index);
 	return item && moveItem(pane, index, Mth::Max(1, (int)(item->count * pane->markerShare)));
 }
 
@@ -81,7 +81,7 @@ const ItemInstance* ContainerScreen::getHoveredItem()
 {
 	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getHoveredIndex();
-		if (index >= 0) return getItems(pane)[index];
+		if (index >= 0) return getItem(pane, index);
 	}
 	return nullptr;
 }
@@ -94,7 +94,7 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 	if (buttonNum != MouseAction::ACTION_RIGHT) return;
 	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getIndexAt(x, y);
-		const ItemInstance* item = index >= 0 && isAllowed(index) ? getItems(pane)[index] : nullptr;
+		const ItemInstance* item = index >= 0 && isAllowed(index) ? getItem(pane, index) : nullptr;
 		if (item) moveItem(pane, index, item->count);
 	}
 }

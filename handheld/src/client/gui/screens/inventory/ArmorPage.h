@@ -17,7 +17,7 @@ public:
 private:
 	bool addItem(const InventoryPane* pane, int index) override;
 	bool isAllowed(int index) override;
-	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
+	const ItemInstance* getItem(const InventoryPane* pane, int index) override;
 
 	std::vector<int> findArmor() const;
 	void takeOff(int bodySlot);

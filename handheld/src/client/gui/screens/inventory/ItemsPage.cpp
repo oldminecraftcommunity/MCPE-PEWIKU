@@ -49,10 +49,7 @@ bool ItemsPage::isAllowed(int index)
 	return minecraft->player->inventory->getItem(slots[index]) != nullptr;
 }
 
-std::vector<const ItemInstance*> ItemsPage::getItems(const InventoryPane* pane)
+const ItemInstance* ItemsPage::getItem(const InventoryPane* pane, int index)
 {
-	std::vector<const ItemInstance*> items;
-	for (int slot : slots)
-		items.push_back(minecraft->player->inventory->getItem(slot));
-	return items;
+	return minecraft->player->inventory->getItem(slots[index]);
 }

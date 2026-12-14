@@ -563,7 +563,7 @@ void Minecraft::tick(int nTick, int maxTick) {
 	tickInput();
 #ifndef STANDALONE_SERVER
 	TIMER_POP_PUSH("gui");
-	gui.tick();
+	if (player) gui.tick();
 #endif
 	//
 	// Ongoing level generation in a (perhaps) different thread. When it's
@@ -605,11 +605,12 @@ void Minecraft::tick(int nTick, int maxTick) {
 			if (player) {
 				level->animateTick(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
 			}
+			TIMER_POP_PUSH("particles");
+			particleEngine->tick();
 #endif
 		}
 	}
 #ifndef STANDALONE_SERVER
-	textures->loadAndBindTexture("terrain.png");
 	if (!pause && !(screen && !screen->renderGameBehind())) {
 		#if !defined(RPI)
 			#ifdef __APPLE__
@@ -623,8 +624,6 @@ void Minecraft::tick(int nTick, int maxTick) {
 			}
 		#endif
 	}
-	TIMER_POP_PUSH("particles");
-	particleEngine->tick();
 	if (screen) {
 		screenMutex = true;
 		screen->tick();

@@ -15,7 +15,7 @@ public:
 	// The cell was pressed and released. True when the item has moved.
 	virtual bool addItem(const InventoryPane* pane, int index) = 0;
 	virtual bool isAllowed(int index) = 0;
-	virtual std::vector<const ItemInstance*> getItems(const InventoryPane* pane) = 0;
+	virtual const ItemInstance* getItem(const InventoryPane* pane, int index) = 0;
 };
 
 // A scrolled grid of items in a frame
@@ -27,6 +27,7 @@ public:
 	void setFrame(const IntRectangle& frame);
 	void setCount(int count);
 	const IntRectangle& getFrame() const { return frame; }
+	int getCount() const { return count; }
 
 	void tick();
 	void render(Minecraft* minecraft, int xm, int ym);

@@ -1058,13 +1058,11 @@ void LevelRenderer::renderSky(float alpha) {
 	glEnable2(GL_TEXTURE_2D);
 }
 
-void LevelRenderer::renderClouds( float alpha, float radius ) {
+void LevelRenderer::renderClouds( float alpha, float radius, float squareSize ) {
 	//if (!mc->level->dimension->isNaturalDimension()) return;
 	glEnable2(GL_TEXTURE_2D);
 	glDisable(GL_CULL_FACE);
 	float yOffs = (float) (mc->player->yOld + (mc->player->y - mc->player->yOld) * alpha);
-	int s = 32;
-	int d = (int)std::ceil(radius / s);
 	Tesselator& t = Tesselator::instance;
 
 	//glBindTexture(GL_TEXTURE_2D, texturesloadTexture("/environment/clouds.png"));
@@ -1094,15 +1092,17 @@ void LevelRenderer::renderClouds( float alpha, float radius ) {
 	t.begin();
 
 	t.color(cr, cg, cb, 0.8f);
-	for (int xx = -s * d; xx < +s * d; xx += s) {
-		for (int zz = -s * d; zz < +s * d; zz += s) {
-			t.vertexUV((float)xx, yy, (float)zz + s, xx * scale + uo, (zz + s) * scale + vo);
-			t.vertexUV((float)xx + s, yy, (float)zz + s, (xx + s) * scale + uo, (zz + s) * scale + vo);
-			t.vertexUV((float)xx + s, yy, (float)zz, (xx + s) * scale + uo, zz * scale + vo);
-			t.vertexUV((float)xx, yy, (float)zz, xx * scale + uo, zz * scale + vo);
+	for (float x0 = -radius; x0 < radius; x0 += squareSize) {
+		const float x1 = x0 + squareSize;
+		for (float z0 = -radius; z0 < radius; z0 += squareSize) {
+			const float z1 = z0 + squareSize;
+			t.vertexUV(x0, yy, z1, x0 * scale + uo, z1 * scale + vo);
+			t.vertexUV(x1, yy, z1, x1 * scale + uo, z1 * scale + vo);
+			t.vertexUV(x1, yy, z0, x1 * scale + uo, z0 * scale + vo);
+			t.vertexUV(x0, yy, z0, x0 * scale + uo, z0 * scale + vo);
 		}
 	}
-	t.endOverrideAndDraw();
+	t.draw();
 	glColor4f(1, 1, 1, 1.0f);
 	glDisable(GL_BLEND);
 	glEnable(GL_CULL_FACE);

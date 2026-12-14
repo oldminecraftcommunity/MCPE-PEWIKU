@@ -81,11 +81,9 @@ bool ArmorPage::isAllowed(int index)
 	return ItemInstance::isArmorItem(minecraft->player->inventory->getItem(slots[index]));
 }
 
-std::vector<const ItemInstance*> ArmorPage::getItems(const InventoryPane* pane)
+const ItemInstance* ArmorPage::getItem(const InventoryPane* pane, int index)
 {
-	std::vector<const ItemInstance*> items;
-	for (int slot : slots) items.push_back(minecraft->player->inventory->getItem(slot));
-	return items;
+	return minecraft->player->inventory->getItem(slots[index]);
 }
 
 HoveredItem ArmorPage::getHoveredItem()

@@ -15,7 +15,7 @@ public:
 private:
 	bool addItem(const InventoryPane* pane, int index) override;
 	bool isAllowed(int index) override;
-	std::vector<const ItemInstance*> getItems(const InventoryPane* pane) override;
+	const ItemInstance* getItem(const InventoryPane* pane, int index) override;
 
 	const std::vector<int> slots; // of the inventory, one for each cell
 	InventoryPane pane;

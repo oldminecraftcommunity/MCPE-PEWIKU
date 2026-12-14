@@ -21,9 +21,12 @@ static bool isChest(const ItemInstance& item) {
 	return item.id < 256 && Tile::tiles[item.id]->getRenderShape() == Tile::SHAPE_ENTITYTILE_ANIMATED;
 }
 
-static std::string getIconTexture(const ItemInstance& item) {
-	if (item.id >= 256) return "gui/items.png";
-	return isChest(item) ? ChestRenderer::Texture : "terrain.png";
+static const char* const TileTexture = "terrain.png";
+static const char* const ItemTexture = "gui/items.png";
+
+static const char* getIconTexture(const ItemInstance& item) {
+	if (item.id >= 256) return ItemTexture;
+	return isChest(item) ? ChestRenderer::Texture : TileTexture;
 }
 
 /*static*/
@@ -135,10 +138,15 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 void ItemRenderer::renderGuiItems(Textures* textures, const std::vector<GuiItem>& items) {
 	Tesselator& t = Tesselator::instance;
 	glEnable2(GL_BLEND);
-	for (const std::string texture : { "terrain.png", ChestRenderer::Texture, "gui/items.png" }) {
-		t.begin();
-		for (const GuiItem& gui : items)
-			if (gui.item && Item::items[gui.item->id] && getIconTexture(*gui.item) == texture) addGuiItem(gui);
+	for (const char* texture : { TileTexture, ChestRenderer::Texture, ItemTexture }) {
+		bool isUsed = false;
+		for (const GuiItem& gui : items) {
+			if (!gui.item || !Item::items[gui.item->id] || getIconTexture(*gui.item) != texture) continue;
+			if (!isUsed) t.begin();
+			isUsed = true;
+			addGuiItem(gui);
+		}
+		if (!isUsed) continue;
 		textures->loadAndBindTexture(texture);
 		t.draw();
 	}

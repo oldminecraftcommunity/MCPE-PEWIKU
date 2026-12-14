@@ -38,10 +38,11 @@ public:
             LOGI("invalidId!\n");
         }
 	}
-	TextureId loadTexture(const std::string& resourceName, bool inTextureFolder = true);
+	// A smooth texture is blurred when it is stretched and does not repeat; the first load decides
+	TextureId loadTexture(const std::string& resourceName, bool inTextureFolder = true, bool isSmooth = false);
 	TextureId loadAndBindTexture(const std::string& resourceName);
 
-    TextureId assignTexture(const std::string& resourceName, const TextureData& img);
+	TextureId assignTexture(const std::string& resourceName, const TextureData& img, bool isSmooth = false);
 	// Deletes a texture that is not needed any more
 	void release(const std::string& resourceName);
 	const TextureData* getTemporaryTextureData(TextureId id);
@@ -68,9 +69,6 @@ private:
 
 	Options* options;
 	AppPlatform* platform;
-
-	bool clamp;
-	bool blur;
 
 	int lastBoundTexture;
 	std::vector<DynamicTexture*> dynamicTextures;
