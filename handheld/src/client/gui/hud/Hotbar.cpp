@@ -18,7 +18,8 @@
 #include "../../../world/entity/player/Inventory.h"
 #include "../../../world/level/Level.h"
 
-static const int SlotStep = 20, SlotBorder = 3; // the border is between the edge of the bar and an icon
+using HotbarLayout::SlotStep;
+static const int SlotBorder = 3; // the border is between the edge of the bar and an icon
 static const int IconSize = 16;
 static const int DropTicks = 40, DropDelayTicks = 3; // a click shows no progress
 static const int DropColor = 0xa06cc24a;
@@ -52,16 +53,8 @@ void Hotbar::onConfigChanged(const Config& config) {
 	}
 }
 
-int Hotbar::getWidth() const {
-	return SlotStep * slots + 2;
-}
-
-int Hotbar::getLeft() const {
-	return Gui::scale.lengthOf(minecraft->width) / 2 - SlotStep / 2 * slots;
-}
-
-int Hotbar::getTop() const {
-	return Gui::scale.lengthOf(minecraft->height) - Height;
+IntRectangle Hotbar::getBounds() const {
+	return HotbarLayout::place(minecraft->width, minecraft->height, Gui::scale, slots);
 }
 
 int Hotbar::getItemSlots() const {
@@ -69,16 +62,13 @@ int Hotbar::getItemSlots() const {
 }
 
 int Hotbar::getSlotAt(int x, int y) const {
-	const IntRectangle area(getLeft() + 1, getTop(), SlotStep * slots, Height);
-	const int column = Gui::scale.pixelAt(x);
-	return area.contains(column, Gui::scale.pixelAt(y)) ? (column - area.x) / SlotStep : -1;
+	return HotbarLayout::slotAt(getBounds(), Gui::scale, x, y);
 }
 
 RectangleArea Hotbar::getTouchArea(int edge) const {
-	const int margin = 3;
-	const float scale = (float)Gui::scale.value;
-	const float left = (getLeft() - margin) * scale, right = (getLeft() + getWidth() + margin) * scale;
-	return RectangleArea(edge < 0 ? 0 : left, (getTop() - margin) * scale, edge > 0 ? (float)minecraft->width : right, (float)minecraft->height);
+	const IntRectangle area = getBounds().inset(-3 * Gui::scale.value);
+	return RectangleArea(edge < 0 ? 0 : (float)area.x, (float)area.y,
+		edge > 0 ? (float)minecraft->width : (float)area.right(), (float)minecraft->height);
 }
 
 void Hotbar::click(int x, int y) {
@@ -127,16 +117,20 @@ bool Hotbar::isHeldToDrop() const {
 void Hotbar::render(float a, float alpha) {
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	const IntRectangle bar = getBounds();
+	glPushMatrix2();
+	glTranslatef2(Gui::scale.toGui((float)bar.x), Gui::scale.toGui((float)bar.y), 0);
 	renderSlots(alpha);
 	if (isHeldToDrop()) renderDropProgress(a);
 	if (flashedSlot >= 0) renderFlash();
 	renderChosenFrame();
 	renderItems();
+	glPopMatrix2();
 }
 
 void Hotbar::renderSlots(float alpha) {
 	const float texel = 1.0f / SlotSheet.size;
-	const float left = (float)getLeft(), top = (float)getTop(), bottom = top + Height;
+	const float bottom = Height;
 	const float v0 = SlotSprite.y * texel, v1 = SlotSprite.bottom() * texel;
 
 	minecraft->textures->loadAndBindTexture(SlotSheet.name);
@@ -148,18 +142,18 @@ void Hotbar::renderSlots(float alpha) {
 		const float right = x + (to - from), u0 = (SlotSprite.x + from) * texel, u1 = (SlotSprite.x + to) * texel;
 		t.vertexUV(x, bottom, 0, u0, v1);
 		t.vertexUV(right, bottom, 0, u1, v1);
-		t.vertexUV(right, top, 0, u1, v0);
-		t.vertexUV(x, top, 0, u0, v0);
+		t.vertexUV(right, 0, 0, u1, v0);
+		t.vertexUV(x, 0, 0, u0, v0);
 	};
-	draw(left, 0, 1);
-	for (int slot = 0; slot < slots; ++slot) draw(left + 1 + SlotStep * slot, 1, 1 + SlotStep);
-	draw(left + 1 + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
+	draw(0, 0, 1);
+	for (int slot = 0; slot < slots; ++slot) draw(1 + SlotStep * slot, 1, 1 + SlotStep);
+	draw(1 + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
 	t.draw();
 	glColor4f2(1, 1, 1, 1);
 
 	if (!minecraft->useTouchscreen()) return;
 	// Three dots for the inventory
-	const float dotsX = left + SlotBorder + SlotStep * (slots - 1) + 2, dotsY = top + SlotBorder + 7;
+	const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2, dotsY = SlotBorder + 7;
 	for (int dot = 0; dot < 3; ++dot)
 		fill(dotsX + 5 * dot, dotsY, dotsX + 5 * dot + 2, dotsY + 2, GuiColors::White);
 	glEnable2(GL_BLEND);
@@ -167,7 +161,7 @@ void Hotbar::renderSlots(float alpha) {
 
 void Hotbar::renderDropProgress(float a) {
 	const float share = Mth::Min(1.0f, (heldTicks + a) / DropTicks);
-	const float x = (float)(getLeft() + SlotBorder + SlotStep * heldSlot), bottom = (float)(getTop() + SlotBorder + IconSize);
+	const float x = (float)(SlotBorder + SlotStep * heldSlot), bottom = SlotBorder + IconSize;
 	fill(x, bottom - IconSize * share, x + IconSize, bottom, DropColor);
 	glEnable2(GL_BLEND);
 }
@@ -179,14 +173,14 @@ void Hotbar::renderFlash() {
 		return;
 	}
 	const int alpha = (int)(0x51 - 0x50 * Mth::cos(10 * Mth::TWO_PI * since));
-	const int x = getLeft() + SlotBorder + SlotStep * flashedSlot, y = getTop() + SlotBorder;
+	const int x = SlotBorder + SlotStep * flashedSlot, y = SlotBorder;
 	fill(x, y, x + IconSize, y + IconSize, (alpha << 24) | 0xffffff);
 	glEnable2(GL_BLEND);
 }
 
 void Hotbar::renderChosenFrame() {
 	const int slot = minecraft->player->inventory->selected;
-	const IntRectangle area(getLeft() + SlotStep * slot, getTop(), SlotStep + 2, Height);
+	const IntRectangle area(SlotStep * slot, 0, SlotStep + 2, Height);
 	if (isHeldToDrop() && slot == heldSlot) glColor4f2(0.45f, 1, 0.35f, 1);
 	Frames::draw(minecraft, Frames::Chosen, area.inset(-1));
 	glColor4f2(1, 1, 1, 1);
@@ -194,7 +188,7 @@ void Hotbar::renderChosenFrame() {
 
 void Hotbar::renderItems() {
 	Inventory* inventory = minecraft->player->inventory;
-	const float left = (float)(getLeft() + SlotBorder), top = (float)(getTop() + SlotBorder);
+	const float left = SlotBorder, top = SlotBorder;
 	const int count = getItemSlots();
 
 	std::vector<ItemRenderer::GuiItem> icons;
@@ -232,5 +226,5 @@ void Hotbar::renderItemName() {
 	const std::string name = item->getName();
 	const int x = (Gui::scale.lengthOf(minecraft->width) - font->width(name)) / 2;
 	glEnable2(GL_BLEND);
-	font->drawShadow(name, (float)x, (float)(getTop() - 19), 0xffffff | (alpha << 24));
+	font->drawShadow(name, (float)x, Gui::scale.toGui((float)getBounds().y) - 19, 0xffffff | (alpha << 24));
 }

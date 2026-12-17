@@ -51,6 +51,21 @@ IntRectangle screen(int width, int height) { return IntRectangle(0, 0, width, he
 
 } // namespace
 
+TEST_CASE("The hotbar ends at the last window pixel") {
+    for (int s = 1; s <= 10; ++s) {
+        const GuiScale scale(s);
+        for (int h = 200 * s; h < 201 * s; ++h) {
+            const auto bar = HotbarLayout::place(320 * s, h, scale, 9);
+            CHECK(bar.y == h - 22 * s);
+            CHECK(bar.bottom() == h);
+            CHECK(HotbarLayout::slotAt(bar, scale, bar.x + s, bar.y - 1) == -1);
+            CHECK(HotbarLayout::slotAt(bar, scale, bar.x + s, bar.y) == 0);
+            CHECK(HotbarLayout::slotAt(bar, scale, bar.x + s, h - 1) == 0);
+            CHECK(HotbarLayout::slotAt(bar, scale, bar.x + s, h) == -1);
+        }
+    }
+}
+
 TEST_CASE("The parts of the inventory fit every window") {
     forEachSize([](int width, int height) {
         for (bool isOnTheRight : {false, true}) {

@@ -96,7 +96,7 @@ void InventoryScreen::choose(int tab)
 
 void InventoryScreen::setupPositions()
 {
-	const auto layout = InventoryScreenLayout::calculate(width, height, minecraft->options.isLeftHanded);
+	const auto layout = InventoryScreenLayout::calculate(width, minecraft->height / Gui::scale.value, minecraft->options.isLeftHanded);
 	panel = layout.panel;
 	closeButton.setArea(layout.close);
 	for (int i = 0; i < (int)tabs.size(); ++i) {

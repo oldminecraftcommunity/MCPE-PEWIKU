@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../GuiComponent.h"
+#include "HotbarLayout.h"
 #include "../../player/input/touchscreen/TouchAreaModel.h"
 
 class Config;
@@ -9,7 +10,7 @@ class Minecraft;
 // The items at hand at the bottom of the screen. With a touchscreen the last slot opens the inventory.
 class Hotbar : public GuiComponent {
 public:
-	static const int Height = 22;
+	static const int Height = HotbarLayout::Height;
 
 	explicit Hotbar(Minecraft* minecraft);
 
@@ -34,9 +35,7 @@ public:
 	void drop(int slot);
 
 private:
-	int getLeft() const;
-	int getTop() const;
-	int getWidth() const;
+	IntRectangle getBounds() const;
 	bool isHeldToDrop() const;
 
 	void renderSlots(float alpha);
