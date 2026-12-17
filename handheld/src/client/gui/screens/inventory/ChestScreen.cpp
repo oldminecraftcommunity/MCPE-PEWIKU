@@ -106,8 +106,8 @@ void ChestScreen::sendChestSlot(int slot)
 
 void ChestScreen::addFlyingItem(const ItemInstance& item, InventoryPane& from, int fromIndex, InventoryPane& to, int toIndex)
 {
-	const IntRectangle source = from.getCell(fromIndex), target = to.getCell(toIndex);
-	flyingItems.push_back({ item, getTimeS(), (float)source.x, (float)source.y, (float)target.x, (float)target.y });
+	const auto source = from.getCell(fromIndex), target = to.getCell(toIndex);
+	flyingItems.push_back({ item, getTimeS(), source.x, source.y, target.x, target.y });
 }
 
 void ChestScreen::renderContent()

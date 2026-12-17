@@ -33,6 +33,8 @@ public:
 	void onLevelGenerated();
 
 	void setScissorRect(const IntRectangle& rect);
+	// Vertical position in the interface, including the fraction within a pixel
+	float pointerY() const;
 
 	Chat chat;
 	Hotbar hotbar;

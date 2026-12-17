@@ -11,6 +11,8 @@
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
 #include "../../locale/I18n.h"
+#include "../../platform/input/Mouse.h"
+#include "../../platform/input/Multitouch.h"
 #include "../../world/entity/player/Inventory.h"
 #include "../../world/item/Item.h"
 #include "../../world/item/ItemInstance.h"
@@ -176,6 +178,12 @@ void Gui::postError( int errCode )
 	posted.insert(errCode);
 
 	addMessage(I18n::format("gui.error", {std::to_string(errCode)}));
+}
+
+float Gui::pointerY() const {
+	if (minecraft->supportNonTouchScreen()) return scale.toGui(Mouse::getY());
+	const int id = Multitouch::getFirstActivePointerIdEx();
+	return id < 0 ? -9999.0f : scale.toGui(Multitouch::getY(id));
 }
 
 void Gui::setScissorRect( const IntRectangle& bbox )

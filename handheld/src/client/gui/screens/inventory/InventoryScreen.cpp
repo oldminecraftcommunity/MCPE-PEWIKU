@@ -138,7 +138,7 @@ void InventoryScreen::render(int xm, int ym, float a)
 
 void InventoryScreen::mouseClicked(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const float x = Gui::scale.toGui(event.x), y = Gui::scale.toGui(event.y);
 	Hotbar& hotbar = minecraft->gui.hotbar;
 	const bool isLeft = event.action == MouseAction::ACTION_LEFT;
 	if (hotbar.isInside(event.x, event.y)) {
@@ -152,7 +152,7 @@ void InventoryScreen::mouseClicked(const MouseAction& event)
 
 void InventoryScreen::mouseReleased(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const float x = Gui::scale.toGui(event.x), y = Gui::scale.toGui(event.y);
 	InventoryPane* grid = page().getGrid();
 	if (grid && event.action == MouseAction::ACTION_LEFT) grid->release(x, y);
 	// A tab can open another page

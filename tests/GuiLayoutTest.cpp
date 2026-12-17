@@ -111,6 +111,30 @@ TEST_CASE("The armor page keeps the player in the frame") {
     });
 }
 
+TEST_CASE("Cell hits follow the drawn row down to one window pixel") {
+    const IntRectangle area(10, 20, 52, 78);
+    for (int s = 1; s <= 10; ++s) {
+        const GuiScale scale(s);
+        for (int pixels = -s * 2; pixels <= s * 2; ++pixels) {
+            const float offset = scale.toGui((float)pixels);
+            const auto hit = [&](int x, int y) {
+                return GridLayout::indexAt(area, 2, 5, offset, scale, scale.toGui((float)x), scale.toGui((float)y));
+            };
+            const int second = (area.y + 26) * s - pixels;
+            CHECK(hit(10 * s, second - 1) == 0);
+            CHECK(hit(10 * s, second) == 2);
+            CHECK(hit(36 * s - 1, second) == 2);
+            CHECK(hit(36 * s, second) == 3);
+            CHECK(hit(36 * s, second + 26 * s) == -1);
+            if (pixels < 0) {
+                CHECK(hit(10 * s, area.y * s - pixels - 1) == -1);
+                CHECK(hit(10 * s, area.y * s - pixels) == 0);
+            }
+        }
+        CHECK(GridLayout::indexAt(area, 2, 5, 0.51f, scale, 10.f, scale.align(46.f - 0.51f)) == 2);
+    }
+}
+
 TEST_CASE("Cells fill their frame with equal margins") {
     const IntRectangle frame(10, 20, GridLayout::fitWidth(300), 200);
     const IntRectangle cells = GridLayout::placeCells(frame);

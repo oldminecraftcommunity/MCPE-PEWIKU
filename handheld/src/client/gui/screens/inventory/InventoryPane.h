@@ -33,17 +33,17 @@ public:
 	void render(Minecraft* minecraft, int xm, int ym);
 	void scrollBy(float pixels) { scroll.scrollBy(-pixels); }
 	// A click on a cell is for the owner
-	void press(int x, int y);
-	void release(int x, int y);
+	void press(float x, float y);
+	void release(float x, float y);
 
 	// The cell at a point of the screen, -1 outside the cells
-	int getIndexAt(int x, int y) const;
+	int getIndexAt(float x, float y) const;
 	// The cell that the pointer was over in the last frame, or -1
 	int getHoveredIndex() const { return hoveredIndex; }
 	// The cell that has been held since a press on it, or -1
 	int getHeldIndex() const { return heldIndex; }
 	int getHeldMs() const;
-	IntRectangle getCell(int index) const;
+	GridLayout::CellPosition getCell(int index) const;
 
 	// A bar over this item shows the share of it that will be moved
 	int markerIndex = -1;
@@ -60,7 +60,7 @@ private:
 
 	void layout();
 	int getContentHeight() const;
-	void followPointer(int x, int y);
+	void followPointer(float x, float y);
 	Cells getVisibleCells() const;
 	void renderCells(Minecraft* minecraft, const Cells& cells);
 	void renderIcons(Minecraft* minecraft, const Cells& cells);

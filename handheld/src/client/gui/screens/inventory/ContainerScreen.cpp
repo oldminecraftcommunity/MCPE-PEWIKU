@@ -88,7 +88,7 @@ const ItemInstance* ContainerScreen::getHoveredItem()
 
 void ContainerScreen::mouseClicked(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const float x = Gui::scale.toGui(event.x), y = Gui::scale.toGui(event.y);
 	super::mouseClicked(event);
 	if (event.action == MouseAction::ACTION_LEFT)
 		for (InventoryPane* pane : getPanes()) pane->press(x, y);
@@ -102,7 +102,7 @@ void ContainerScreen::mouseClicked(const MouseAction& event)
 
 void ContainerScreen::mouseReleased(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const float x = Gui::scale.toGui(event.x), y = Gui::scale.toGui(event.y);
 	super::mouseReleased(event);
 	if (event.action == MouseAction::ACTION_LEFT)
 		for (InventoryPane* pane : getPanes()) pane->release(x, y);

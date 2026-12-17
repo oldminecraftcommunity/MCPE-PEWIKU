@@ -2,6 +2,7 @@
 
 #include "../../components/ScrollListLayout.h"
 #include "../../style/Frames.h"
+#include "../../GuiScale.h"
 
 // A framed list with cells for items
 namespace GridLayout {
@@ -16,6 +17,21 @@ constexpr int fitWidth(int available) {
 
 constexpr IntRectangle placeCells(const IntRectangle& frame) {
 	return frame.inset(Frames::Border + Margin);
+}
+
+struct CellPosition {
+	float x, y;
+};
+
+inline int indexAt(const IntRectangle& area, int columns, int count, float offset, GuiScale scale, float x, float y) {
+	if (x < area.x || x >= area.right() || y < area.y || y >= area.bottom()) return -1;
+	// Both the pointer and the top of the first row lie on window pixels.
+	const float top = scale.align(area.y - offset);
+	if (y < top) return -1;
+	const int row = (int)scale.align(y - top) / CellSize;
+	const int column = (int)(x - area.x) / CellSize;
+	const int index = row * columns + column;
+	return column < columns && index < count ? index : -1;
 }
 
 }
