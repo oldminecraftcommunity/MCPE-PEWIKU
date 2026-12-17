@@ -45,7 +45,7 @@ void ContainerScreen::render(int xm, int ym, float a)
 	for (HeaderBar* header : headers) header->render(minecraft, xm, ym);
 	super::render(xm, ym, a);
 
-	for (InventoryPane* pane : getPanes()) renderPane(*pane, xm, ym);
+	for (InventoryPane* pane : getPanes()) pane->render(minecraft, xm, ym);
 	glEnable2(GL_BLEND);
 	renderContent();
 
@@ -55,20 +55,13 @@ void ContainerScreen::render(int xm, int ym, float a)
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void ContainerScreen::renderPane(InventoryPane& pane, int xm, int ym)
+void ContainerScreen::onHold(InventoryPane& pane, int index)
 {
-	const int index = pane.getHeldIndex();
-	pane.markerIndex = -1;
-	pane.markerShare = 0;
-	if (index >= 0 && isAllowed(index)) {
-		const ItemInstance* item = getItem(&pane, index);
-		if (item && item->count > 1) {
-			pane.markerShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
-			pane.markerIndex = index;
-			if (pane.markerShare == 1) moveItem(&pane, index, item->count);
-		}
-	}
-	pane.render(minecraft, xm, ym);
+	const ItemInstance* item = getItem(&pane, index);
+	if (!item || item->count <= 1) return;
+	pane.markerShare = Mth::clamp((pane.getHeldMs() - MinChargeMs) / (700.0f + 10 * item->count), 0.0f, 1.0f);
+	pane.markerIndex = index;
+	if (pane.markerShare == 1) moveItem(&pane, index, item->count);
 }
 
 bool ContainerScreen::addItem(const InventoryPane* pane, int index)

@@ -15,6 +15,7 @@ public:
 	// The cell was pressed and released. True when the item has moved.
 	virtual bool addItem(const InventoryPane* pane, int index) = 0;
 	virtual bool isAllowed(int index) = 0;
+	virtual void onHold(InventoryPane& pane, int index) {}
 	virtual const ItemInstance* getItem(const InventoryPane* pane, int index) = 0;
 };
 
@@ -40,8 +41,6 @@ public:
 	int getIndexAt(float x, float y) const;
 	// The cell that the pointer was over in the last frame, or -1
 	int getHoveredIndex() const { return hoveredIndex; }
-	// The cell that has been held since a press on it, or -1
-	int getHeldIndex() const { return heldIndex; }
 	int getHeldMs() const;
 	GridLayout::CellPosition getCell(int index) const;
 

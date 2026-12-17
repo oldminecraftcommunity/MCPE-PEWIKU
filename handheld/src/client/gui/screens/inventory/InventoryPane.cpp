@@ -74,6 +74,7 @@ int InventoryPane::getHeldMs() const
 void InventoryPane::press(float x, float y)
 {
 	if (x < area.x || x >= area.right() || y < area.y - TouchMargin || y >= area.bottom() + TouchMargin) return;
+	markerShare = 0;
 	heldSince = getTimeMs();
 	heldIndex = getIndexAt(x, y);
 	scroll.press(y, heldSince);
@@ -96,6 +97,9 @@ void InventoryPane::followPointer(float x, float y)
 	hoveredIndex = scroll.isDragged() ? -1 : getIndexAt(x, y);
 	// A drag or another cell under the pointer ends the hold
 	if (hoveredIndex != heldIndex) heldIndex = -1;
+	markerIndex = -1;
+	markerShare = 0;
+	if (heldIndex >= 0 && owner->isAllowed(heldIndex)) owner->onHold(*this, heldIndex);
 }
 
 InventoryPane::Cells InventoryPane::getVisibleCells() const

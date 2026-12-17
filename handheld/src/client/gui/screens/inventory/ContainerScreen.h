@@ -39,7 +39,7 @@ protected:
 	BaseContainerMenu* menu;
 private:
 	bool addItem(const InventoryPane* pane, int index) override;
-	void renderPane(InventoryPane& pane, int xm, int ym);
+	void onHold(InventoryPane& pane, int index) override;
 
 	std::vector<HeaderBar*> headers;
 	NameTag nameTag;
