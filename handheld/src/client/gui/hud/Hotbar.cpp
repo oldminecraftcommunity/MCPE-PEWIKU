@@ -141,7 +141,7 @@ void Hotbar::render(float a, float alpha) {
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	const IntRectangle bar = getBounds();
 	glPushMatrix2();
-	glTranslatef2(Gui::scale.toGui((float)bar.x), Gui::scale.toGui((float)bar.y), 0);
+	glTranslatef2(Gui::scale.toGui((float)bar.x), Gui::scale.toGui((float)bar.y), 0.f);
 	renderSlots(alpha);
 	if (isHeldToDrop()) renderDropProgress(a);
 	if (flashedSlot >= 0) renderFlash();
@@ -156,7 +156,7 @@ void Hotbar::renderSlots(float alpha) {
 	const float v0 = SlotSprite.y * texel, v1 = SlotSprite.bottom() * texel;
 
 	minecraft->textures->loadAndBindTexture(SlotSheet.name);
-	glColor4f2(1, 1, 1, alpha);
+	glColor4f2(1.f, 1.f, 1.f, alpha);
 	Tesselator& t = Tesselator::instance;
 	t.begin();
 	// From one column of the picture to another
@@ -168,14 +168,14 @@ void Hotbar::renderSlots(float alpha) {
 		t.vertexUV(x, 0, 0, u0, v0);
 	};
 	draw(0, 0, 1);
-	for (int slot = 0; slot < slots; ++slot) draw(1 + SlotStep * slot, 1, 1 + SlotStep);
-	draw(1 + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
+	for (int slot = 0; slot < slots; ++slot) draw(1.f + SlotStep * slot, 1, 1 + SlotStep);
+	draw(1.f + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
 	t.draw();
-	glColor4f2(1, 1, 1, 1);
+	glColor4f2(1.f, 1.f, 1.f, 1.f);
 
 	if (!minecraft->useTouchscreen()) return;
 	// Three dots for the inventory
-	const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2, dotsY = SlotBorder + 7;
+	const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2.f, dotsY = SlotBorder + 7;
 	for (int dot = 0; dot < 3; ++dot)
 		fill(dotsX + 5 * dot, dotsY, dotsX + 5 * dot + 2, dotsY + 2, GuiColors::White);
 	glEnable2(GL_BLEND);
@@ -203,9 +203,9 @@ void Hotbar::renderFlash() {
 void Hotbar::renderChosenFrame() {
 	const int slot = minecraft->player->inventory->selected;
 	const IntRectangle area(SlotStep * slot, 0, SlotStep + 2, Height);
-	if (isHeldToDrop() && slot == heldSlot) glColor4f2(0.45f, 1, 0.35f, 1);
+	if (isHeldToDrop() && slot == heldSlot) glColor4f2(0.45f, 1.f, 0.35f, 1.f);
 	Frames::draw(minecraft, Frames::Chosen, area.inset(-1));
-	glColor4f2(1, 1, 1, 1);
+	glColor4f2(1.f, 1.f, 1.f, 1.f);
 }
 
 void Hotbar::renderItems() {

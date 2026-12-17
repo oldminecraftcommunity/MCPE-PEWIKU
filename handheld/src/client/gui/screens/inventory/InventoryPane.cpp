@@ -147,7 +147,7 @@ void InventoryPane::renderCells(Minecraft* minecraft, const Cells& cells)
 		Frames::draw(minecraft, Frames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
 	};
 	Tesselator& t = Tesselator::instance;
-	glColor4f2(1, 1, 1, 1);
+	glColor4f2(1.f, 1.f, 1.f, 1.f);
 	t.beginOverride();
 	for (const Cell& cell : cells) drawCell(cell);
 	t.endOverrideAndDraw();
