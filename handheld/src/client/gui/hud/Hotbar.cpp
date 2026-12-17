@@ -38,19 +38,28 @@ Hotbar::Hotbar(Minecraft* minecraft)
 }
 
 void Hotbar::onConfigChanged(const Config& config) {
-	slots = Inventory::MAX_SELECTION_SIZE;
-	if (!minecraft->useTouchscreen()) return;
+	if (!minecraft->useTouchscreen()) {
+		slots = Inventory::MAX_SELECTION_SIZE;
+		return;
+	}
 
 	// The thumbs need this much of the width
 	const float freeMillimeters = 80;
 	const int fewest = 6, most = 8;
 	slots = fewest;
-	if (minecraft->options.isJoyTouchArea || config.width <= 480) return;
-	while (slots < most) {
-		const float space = (float)(config.width - Gui::scale.value * SlotStep * slots);
-		if (config.pixelCalc.pixelsToMillimeters(space) < freeMillimeters) break;
-		++slots;
+	if (!minecraft->options.isJoyTouchArea && config.width > 480) {
+		while (slots < most) {
+			const float space = (float)(config.width - Gui::scale.value * SlotStep * slots);
+			if (config.pixelCalc.pixelsToMillimeters(space) < freeMillimeters) break;
+			++slots;
+		}
 	}
+
+	if (minecraft->player) {
+		Inventory* inventory = minecraft->player->inventory;
+		if (!isItemSlot(inventory->selected)) inventory->selectSlot(getItemSlots() - 1);
+	}
+	if (!isItemSlot(flashedSlot)) flashedSlot = -1;
 }
 
 IntRectangle Hotbar::getBounds() const {
