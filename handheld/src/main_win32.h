@@ -219,15 +219,14 @@ static void toggleFullscreen(HWND hwnd) {
 		g_isFullscreen = true;
 	}
 	else {
-		SetWindowLongPtr(hwnd, GWL_STYLE, g_windowedStyle);
+		// Let Windows maximize the framed window directly, even when fullscreen was maximized.
+		SetWindowLongPtr(hwnd, GWL_STYLE, g_windowedStyle & ~WS_MAXIMIZE);
 		SetWindowLongPtr(hwnd, GWL_EXSTYLE, g_windowedExStyle);
-		// A window that is already maximized keeps its size, so it leaves that state first
-		const UINT show = g_windowPlacement.showCmd;
-		g_windowPlacement.showCmd = SW_SHOWNORMAL;
+		ShowWindow(hwnd, SW_MAXIMIZE);
+		g_windowPlacement.showCmd = SW_SHOWMAXIMIZED;
 		SetWindowPlacement(hwnd, &g_windowPlacement);
 		SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
 			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
-		ShowWindow(hwnd, show);
 		g_isFullscreen = false;
 	}
 }
@@ -388,7 +387,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 	case WM_KEYDOWN: {
 		if (wParam == VK_F11) {
-			toggleFullscreen(hWnd);
+			if (!(lParam & (1L << 30))) toggleFullscreen(hWnd);
 			return 0;
 		}
 		if (wParam == 33) toggleResolutions(hWnd, -1);
