@@ -24,8 +24,8 @@ public:
 	bool closeOnPlayerHurt() override { return true; }
 	bool hasHotbar() override { return true; }
 protected:
-	void mouseClicked(int x, int y, int buttonNum) override;
-	void mouseReleased(int x, int y, int buttonNum) override;
+	void mouseClicked(const MouseAction& event) override;
+	void mouseReleased(const MouseAction& event) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 	void keyPressed(int key) override;
 private:

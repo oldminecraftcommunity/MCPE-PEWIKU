@@ -23,8 +23,8 @@ public:
 	bool closeOnPlayerHurt() override { return true; }
 protected:
 	void keyPressed(int key) override;
-	void mouseClicked(int x, int y, int buttonNum) override;
-	void mouseReleased(int x, int y, int buttonNum) override;
+	void mouseClicked(const MouseAction& event) override;
+	void mouseReleased(const MouseAction& event) override;
 	void mouseScrolled(int x, int y, int scrollDelta) override;
 
 	virtual std::vector<InventoryPane*> getPanes() = 0;

@@ -694,7 +694,7 @@ void Minecraft::tickInput() {
         	if (passedTime > 200) continue; // @note: As long Mouse::clear CLEARS the whole buffer, it's safe to break here
 		// But since it might be rewritten anyway (and hopefully there aren't a lot of messages, we just continue.
 
-		const MouseAction& e = Mouse::getEvent();
+		const MouseAction e = Mouse::getEvent();
 
 	#ifdef PLATFORM_DESKTOP // If clicked when not having focus, get focus @keyboard
 		if (!mouseGrabbed) {
@@ -705,8 +705,8 @@ void Minecraft::tickInput() {
 	#endif
 
 		if (e.action == MouseAction::ACTION_LEFT && e.data == MouseAction::DATA_DOWN) {
-			if (allowGuiClicks && gui.hotbar.isInside(Mouse::getX(), Mouse::getY())) {
-				gui.hotbar.click(Mouse::getX(), Mouse::getY());
+			if (allowGuiClicks && gui.hotbar.isInside(e.x, e.y)) {
+				gui.hotbar.click(e.x, e.y);
 			} else if (!screen && mouseDiggable && !useTouchscreen()) {
 				handleMouseClick(MouseAction::ACTION_LEFT);
 			}

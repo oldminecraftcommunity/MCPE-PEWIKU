@@ -8,6 +8,7 @@ class Button;
 class Font;
 class GuiControl;
 class Minecraft;
+class MouseAction;
 class ScrollList;
 class TextBox;
 
@@ -52,8 +53,8 @@ public:
 	bool passEvents;
 
 protected:
-	virtual void mouseClicked(int x, int y, int buttonNum);
-	virtual void mouseReleased(int x, int y, int buttonNum);
+	virtual void mouseClicked(const MouseAction& event);
+	virtual void mouseReleased(const MouseAction& event);
 	virtual void mouseScrolled(int x, int y, int scrollDelta);
 	virtual void keyPressed(int eventKey);
 	virtual void keyboardNewChar(char inputChar) {}

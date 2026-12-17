@@ -146,10 +146,11 @@ void FurnaceScreen::clickSlot(int slot)
 	else chosenSlot = slot;
 }
 
-void FurnaceScreen::mouseClicked(int x, int y, int buttonNum)
+void FurnaceScreen::mouseClicked(const MouseAction& event)
 {
-	super::mouseClicked(x, y, buttonNum);
-	if (buttonNum != MouseAction::ACTION_RIGHT) return;
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	super::mouseClicked(event);
+	if (event.action != MouseAction::ACTION_RIGHT) return;
 	for (int slot = 0; slot < SlotCount; ++slot)
 		if (slotButtons[slot].pointInside(x, y)) takeOut(slot);
 }

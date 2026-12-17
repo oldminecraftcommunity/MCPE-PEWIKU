@@ -86,12 +86,13 @@ const ItemInstance* ContainerScreen::getHoveredItem()
 	return nullptr;
 }
 
-void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
+void ContainerScreen::mouseClicked(const MouseAction& event)
 {
-	super::mouseClicked(x, y, buttonNum);
-	if (buttonNum == MouseAction::ACTION_LEFT)
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	super::mouseClicked(event);
+	if (event.action == MouseAction::ACTION_LEFT)
 		for (InventoryPane* pane : getPanes()) pane->press(x, y);
-	if (buttonNum != MouseAction::ACTION_RIGHT) return;
+	if (event.action != MouseAction::ACTION_RIGHT) return;
 	for (InventoryPane* pane : getPanes()) {
 		const int index = pane->getIndexAt(x, y);
 		const ItemInstance* item = index >= 0 && isAllowed(index) ? getItem(pane, index) : nullptr;
@@ -99,10 +100,11 @@ void ContainerScreen::mouseClicked(int x, int y, int buttonNum)
 	}
 }
 
-void ContainerScreen::mouseReleased(int x, int y, int buttonNum)
+void ContainerScreen::mouseReleased(const MouseAction& event)
 {
-	super::mouseReleased(x, y, buttonNum);
-	if (buttonNum == MouseAction::ACTION_LEFT)
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	super::mouseReleased(event);
+	if (event.action == MouseAction::ACTION_LEFT)
 		for (InventoryPane* pane : getPanes()) pane->release(x, y);
 }
 

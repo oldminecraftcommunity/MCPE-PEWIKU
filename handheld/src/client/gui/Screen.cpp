@@ -86,7 +86,7 @@ void Screen::updateEvents()
 
 void Screen::mouseEvent()
 {
-	const MouseAction& e = Mouse::getEvent();
+	const MouseAction e = Mouse::getEvent();
 	const int xm = Gui::scale.pixelAt(e.x);
 	const int ym = Gui::scale.pixelAt(e.y);
 	const bool isDown = Mouse::getEventButtonState();
@@ -109,9 +109,9 @@ void Screen::mouseEvent()
 	} else if (e.isButton() && isDown) {
 		if (focusedTextBox && !focusedTextBox->pointInside(xm, ym))
 			blurTextBox();
-		mouseClicked(xm, ym, Mouse::getEventButton());
+		mouseClicked(e);
 	} else if (e.isButton()) {
-		mouseReleased(xm, ym, Mouse::getEventButton());
+		mouseReleased(e);
 	}
 }
 
@@ -165,9 +165,10 @@ GuiControl* Screen::controlAt(int x, int y)
 	return list ? list->controlAt(x, y) : NULL;
 }
 
-void Screen::mouseClicked( int x, int y, int buttonNum )
+void Screen::mouseClicked(const MouseAction& event)
 {
-	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	if (event.action != MouseAction::ACTION_LEFT) return;
 	releaseControl();
 	GuiControl* control = controlAt(x, y);
 	if (list && !(control && control->takesDrags())) list->press(x, y);
@@ -176,9 +177,10 @@ void Screen::mouseClicked( int x, int y, int buttonNum )
 	control->press(minecraft);
 }
 
-void Screen::mouseReleased( int x, int y, int buttonNum )
+void Screen::mouseReleased(const MouseAction& event)
 {
-	if (buttonNum != MouseAction::ACTION_LEFT) return;
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	if (event.action != MouseAction::ACTION_LEFT) return;
 	const bool wasDragged = list && list->release(y);
 	GuiControl* control = releaseControl();
 	if (control && !wasDragged && control == controlAt(x, y)) control->click(minecraft);

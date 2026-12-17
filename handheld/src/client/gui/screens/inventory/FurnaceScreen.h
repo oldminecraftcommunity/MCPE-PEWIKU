@@ -17,7 +17,7 @@ public:
 	void setupPositions() override;
 	void tick() override;
 protected:
-	void mouseClicked(int x, int y, int buttonNum) override;
+	void mouseClicked(const MouseAction& event) override;
 private:
 	std::vector<InventoryPane*> getPanes() override;
 	bool moveItem(const InventoryPane* pane, int index, int count) override;

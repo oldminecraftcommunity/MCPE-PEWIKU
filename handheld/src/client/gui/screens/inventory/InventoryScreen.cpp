@@ -136,26 +136,27 @@ void InventoryScreen::render(int xm, int ym, float a)
 	glEnable2(GL_DEPTH_TEST);
 }
 
-void InventoryScreen::mouseClicked(int x, int y, int buttonNum)
+void InventoryScreen::mouseClicked(const MouseAction& event)
 {
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
 	Hotbar& hotbar = minecraft->gui.hotbar;
-	const int mouseX = Mouse::getX(), mouseY = Mouse::getY();
-	const bool isLeft = buttonNum == MouseAction::ACTION_LEFT;
-	if (hotbar.isInside(mouseX, mouseY)) {
-		if (isLeft) hotbar.click(mouseX, mouseY);
+	const bool isLeft = event.action == MouseAction::ACTION_LEFT;
+	if (hotbar.isInside(event.x, event.y)) {
+		if (isLeft) hotbar.click(event.x, event.y);
 		return;
 	}
-	super::mouseClicked(x, y, buttonNum);
+	super::mouseClicked(event);
 	InventoryPane* grid = page().getGrid();
 	if (grid && isLeft) grid->press(x, y);
 }
 
-void InventoryScreen::mouseReleased(int x, int y, int buttonNum)
+void InventoryScreen::mouseReleased(const MouseAction& event)
 {
+	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
 	InventoryPane* grid = page().getGrid();
-	if (grid && buttonNum == MouseAction::ACTION_LEFT) grid->release(x, y);
+	if (grid && event.action == MouseAction::ACTION_LEFT) grid->release(x, y);
 	// A tab can open another page
-	super::mouseReleased(x, y, buttonNum);
+	super::mouseReleased(event);
 }
 
 void InventoryScreen::mouseScrolled(int x, int y, int scrollDelta)
