@@ -224,7 +224,7 @@ void Hotbar::renderItemName() {
 
 	Font* font = minecraft->font;
 	const std::string name = item->getName();
-	const int x = (Gui::scale.lengthOf(minecraft->width) - font->width(name)) / 2;
+	const int x = (minecraft->width - Gui::scale.value * font->width(name)) / 2;
 	glEnable2(GL_BLEND);
-	font->drawShadow(name, (float)x, Gui::scale.toGui((float)getBounds().y) - 19, 0xffffff | (alpha << 24));
+	font->drawShadow(name, Gui::scale.toGui((float)x), Gui::scale.toGui((float)getBounds().y) - 19, 0xffffff | (alpha << 24));
 }

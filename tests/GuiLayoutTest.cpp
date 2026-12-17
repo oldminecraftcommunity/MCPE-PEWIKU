@@ -66,6 +66,26 @@ TEST_CASE("The hotbar ends at the last window pixel") {
     }
 }
 
+TEST_CASE("The whole hotbar is centered, including both edges") {
+    for (int s = 1; s <= 10; ++s) {
+        const GuiScale scale(s);
+        for (int slots = 6; slots <= 9; ++slots) {
+            for (int w = 320 * s; w <= 322 * s; ++w) {
+                const auto bar = HotbarLayout::place(w, 200 * s, scale, slots);
+                CHECK(bar.w == (20 * slots + 2) * s);
+                CHECK(w - bar.right() - bar.x == w % 2);
+                CHECK(HotbarLayout::slotAt(bar, scale, bar.x + s - 1, bar.y) == -1);
+                CHECK(HotbarLayout::slotAt(bar, scale, bar.right() - s, bar.y) == -1);
+                for (int i = 0; i < slots; ++i) {
+                    const int x = bar.x + (1 + 20 * i) * s;
+                    CHECK(HotbarLayout::slotAt(bar, scale, x, bar.y) == i);
+                    CHECK(HotbarLayout::slotAt(bar, scale, x + 20 * s - 1, bar.y) == i);
+                }
+            }
+        }
+    }
+}
+
 TEST_CASE("The parts of the inventory fit every window") {
     forEachSize([](int width, int height) {
         for (bool isOnTheRight : {false, true}) {
