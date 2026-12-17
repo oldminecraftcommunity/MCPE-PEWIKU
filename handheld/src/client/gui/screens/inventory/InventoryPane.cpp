@@ -68,21 +68,21 @@ int InventoryPane::getIndexAt(float x, float y) const
 
 int InventoryPane::getHeldMs() const
 {
-	return heldIndex < 0 ? 0 : (int)(getTimeMs() - heldSince);
+	return heldIndex < 0 ? 0 : (int)(getTimeS() * 1000 - heldSince);
 }
 
 void InventoryPane::press(float x, float y)
 {
 	if (x < area.x || x >= area.right() || y < area.y - TouchMargin || y >= area.bottom() + TouchMargin) return;
 	markerShare = 0;
-	heldSince = getTimeMs();
+	heldSince = getTimeS() * 1000;
 	heldIndex = getIndexAt(x, y);
 	scroll.press(y, heldSince);
 }
 
 void InventoryPane::release(float x, float y)
 {
-	const bool wasDragged = scroll.release(y, getTimeMs());
+	const bool wasDragged = scroll.release(y, getTimeS() * 1000);
 	const int index = !wasDragged && getIndexAt(x, y) == heldIndex ? heldIndex : -1;
 	heldIndex = -1;
 	if (index >= 0 && owner->isAllowed(index) && owner->addItem(this, index)) {
@@ -93,7 +93,7 @@ void InventoryPane::release(float x, float y)
 
 void InventoryPane::followPointer(float x, float y)
 {
-	scroll.update(y, getTimeMs());
+	scroll.update(y, getTimeS() * 1000);
 	hoveredIndex = scroll.isDragged() ? -1 : getIndexAt(x, y);
 	// A drag or another cell under the pointer ends the hold
 	if (hoveredIndex != heldIndex) heldIndex = -1;

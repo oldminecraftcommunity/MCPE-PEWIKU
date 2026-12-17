@@ -10,7 +10,7 @@ namespace {
 // The area is 100 high and the content 300
 DragScroll makeScroll() { return DragScroll(100, 300); }
 
-void letFly(DragScroll& scroll, int64_t from, int milliseconds) {
+void letFly(DragScroll& scroll, double from, int milliseconds) {
     for (int ms = 0; ms <= milliseconds; ms += 16) scroll.update(0, from + ms);
 }
 
@@ -142,4 +142,39 @@ TEST_CASE("A quick drag travels the same distance with or without intermediate f
     for (int i = 1; i <= 65; ++i) slow.update(float(85 - i), i);
     CHECK(quick.getOffset() == slow.getOffset());
     CHECK(quick.getOffset() == 60);
+}
+
+TEST_CASE("A fast flick moves on every frame at high refresh rates") {
+    DragScroll scroll(100, 2000);
+    scroll.press(150, 0);
+    scroll.update(45, 50);
+    REQUIRE(scroll.release(45, 50));
+    float previous = scroll.getOffset();
+    for (int i = 1; i <= 30; ++i) {
+        scroll.update(0, 50 + i * 1000.0 / 144);
+        const float delta = scroll.getOffset() - previous;
+        CHECK(delta > 6);
+        CHECK(delta < 14);
+        previous = scroll.getOffset();
+    }
+}
+
+TEST_CASE("A flick and its return follow the same path across frame rates") {
+    for (int height : {100, 300, 2000}) {
+        DragScroll start(100, height);
+        start.press(150, 0);
+        start.update(45, 50);
+        start.release(45, 50);
+        for (int fps : {30, 60, 90, 144, 240}) {
+            auto scroll = start;
+            for (int frame = 1; frame <= fps * 5; ++frame) {
+                const double time = 50 + frame * 1000.0 / fps;
+                scroll.update(0, time);
+                auto single = start;
+                single.update(0, time);
+                CHECK(scroll.getOffset() == doctest::Approx(single.getOffset()).epsilon(0.0001));
+            }
+            CHECK(scroll.getOffset() == (height == 2000 ? 700 : height - 100));
+        }
+    }
 }

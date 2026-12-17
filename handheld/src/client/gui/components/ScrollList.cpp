@@ -54,17 +54,17 @@ void ScrollList::tick(Minecraft* minecraft) {
 }
 
 void ScrollList::press(int px, float py) {
-	if (pointInside(px, Mth::floor(py))) scroll.press(py, getTimeMs());
+	if (pointInside(px, Mth::floor(py))) scroll.press(py, getTimeS() * 1000);
 }
 
 bool ScrollList::release(float py) {
-	return scroll.release(py, getTimeMs());
+	return scroll.release(py, getTimeS() * 1000);
 }
 
 void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 	if (width <= 0 || height <= 0) return;
 	const float pointerY = minecraft->gui.pointerY();
-	scroll.update(pointerY, getTimeMs());
+	scroll.update(pointerY, getTimeS() * 1000);
 	const auto offset = ScrollListLayout::rows(scroll.getOffset(), Gui::scale);
 	if (offset.whole != placed.whole) placeRows();
 	else placed = offset;

@@ -73,7 +73,7 @@ private:
 
 	DragScroll scroll;
 	int hoveredIndex = -1, heldIndex = -1;
-	int64_t heldSince = 0;
+	double heldSince = 0;
 
 	// The last moved item is dark for a moment
 	int movedIndex = -1, movedTicks = 0;
