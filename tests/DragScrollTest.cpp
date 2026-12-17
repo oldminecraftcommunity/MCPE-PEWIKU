@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "client/gui/components/DragScroll.h"
+#include "client/gui/components/ScrollListLayout.h"
 
 #include <initializer_list>
 
@@ -104,4 +105,30 @@ TEST_CASE("The wheel and a new size keep the content inside the area") {
     CHECK(scroll.getOffset() == 80);
     scroll.resize(100, 50);
     CHECK(scroll.getOffset() == 0);
+}
+
+TEST_CASE("A drag keeps every window pixel, including the release") {
+    DragScroll scroll = makeScroll();
+    scroll.press(80.4f, 0);
+    scroll.update(75.4f, 16);
+    CHECK(scroll.isDragged());
+    for (int i = 1; i < 50; ++i) {
+        scroll.update(75.4f - i / 5.f, 16 + i);
+        CHECK(scroll.getOffset() == doctest::Approx(i / 5.f));
+    }
+    CHECK(scroll.release(65.4f, 70));
+    CHECK(scroll.getOffset() == doctest::Approx(10.f));
+}
+
+TEST_CASE("List controls move and receive clicks on the same pixel") {
+    for (int s = 1; s <= 10; ++s) {
+        const GuiScale scale(s);
+        for (int i = -10 * s; i <= 10 * s; ++i) {
+            const auto rows = ScrollListLayout::rows(scale.toGui((float)i), scale);
+            const int top = 50 - rows.whole;
+            CHECK((top + rows.shift) * s == doctest::Approx(float(50 * s - i)));
+            CHECK(rows.localY(scale.toGui(float(50 * s - i)), scale) == top);
+            CHECK(rows.localY(scale.toGui(float(50 * s - i - 1)), scale) == top - 1);
+        }
+    }
 }

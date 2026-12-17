@@ -1,9 +1,7 @@
 #include "ScrollList.h"
 #include "ScrollDecor.h"
-#include "ScrollListLayout.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
-#include "../../../platform/input/Mouse.h"
 #include "../../../platform/time.h"
 
 void ScrollList::setupPositions() {
@@ -24,8 +22,8 @@ void ScrollList::measureRows(int rowWidth) {
 }
 
 void ScrollList::placeRows() {
-	placedOffset = scroll.getOffset();
-	int top = y + endSpace - (int)placedOffset;
+	placed = ScrollListLayout::rows(scroll.getOffset(), Gui::scale);
+	int top = y + endSpace - placed.whole;
 	for (auto& child : children) {
 		if (!child->visible) continue;
 		child->x = x;
@@ -35,8 +33,9 @@ void ScrollList::placeRows() {
 	}
 }
 
-GuiControl* ScrollList::controlAt(int px, int py) {
-	return pointInside(px, py) ? GuiElementContainer::controlAt(px, py) : nullptr;
+GuiControl* ScrollList::rowControlAt(int px, float py) {
+	if (!pointInside(px, Mth::floor(py))) return nullptr;
+	return GuiElementContainer::controlAt(px, placed.localY(py, Gui::scale));
 }
 
 void ScrollList::scrollTo(const GuiElement& element) {
@@ -54,24 +53,33 @@ void ScrollList::tick(Minecraft* minecraft) {
 	GuiElementContainer::tick(minecraft);
 }
 
-void ScrollList::press(int px, int py) {
-	if (pointInside(px, py)) scroll.press((float)py, getTimeMs());
+void ScrollList::press(int px, float py) {
+	if (pointInside(px, Mth::floor(py))) scroll.press(py, getTimeMs());
 }
 
-bool ScrollList::release(int py) {
-	return scroll.release((float)py, getTimeMs());
+bool ScrollList::release(float py) {
+	return scroll.release(py, getTimeMs());
 }
 
 void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 	if (width <= 0 || height <= 0) return;
-	scroll.update(Gui::scale.toGui(Mouse::getY()), getTimeMs());
-	if (scroll.getOffset() != placedOffset) placeRows();
+	const float pointerY = minecraft->gui.pointerY();
+	scroll.update(pointerY, getTimeMs());
+	const auto offset = ScrollListLayout::rows(scroll.getOffset(), Gui::scale);
+	if (offset.whole != placed.whole) placeRows();
+	else placed = offset;
 
 	glEnable2(GL_SCISSOR_TEST);
 	minecraft->gui.setScissorRect(getArea());
-	for (auto& child : children)
-		if (child->visible && child->y < y + height && child->y + child->height > y)
-			child->render(minecraft, xm, ym);
+	glPushMatrix2();
+	glTranslatef2(0.f, placed.shift, 0.f);
+	const int localY = placed.localY(pointerY, Gui::scale);
+	for (auto& child : children) {
+		const float top = child->y + placed.shift;
+		if (child->visible && top < y + height && top + child->height > y)
+			child->render(minecraft, xm, localY);
+	}
+	glPopMatrix2();
 	glDisable2(GL_SCISSOR_TEST);
 
 	if (!scroll.canScroll()) return;

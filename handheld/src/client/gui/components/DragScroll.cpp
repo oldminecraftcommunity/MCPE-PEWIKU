@@ -50,7 +50,7 @@ void DragScroll::drag(float y, int64_t timeMs) {
 bool DragScroll::release(float y, int64_t timeMs) {
 	if (!pressed) return false;
 	// A click inside one frame has not been seen by update
-	if (std::abs(y - lastY) >= 1) drag(y, timeMs);
+	if (y != lastY) drag(y, timeMs);
 	const bool wasDragged = dragged, isFlick = dragged && timeMs - lastDragTime <= FlickMs;
 	pressed = dragged = false;
 	const float steps = (timeMs - pressTime) / (float)StepMs;

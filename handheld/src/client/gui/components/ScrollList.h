@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DragScroll.h"
+#include "ScrollListLayout.h"
 #include "GuiElementContainer.h"
 
 // A column of rows that scrolls when it is higher than the area. A row keeps its height and gets the width without
@@ -10,14 +11,15 @@ public:
 	void setupPositions() override;
 	void tick(Minecraft* minecraft) override;
 	void render(Minecraft* minecraft, int xm, int ym) override;
-	GuiControl* controlAt(int x, int y) override;
+	GuiControl* controlAt(int x, int y) override { return rowControlAt(x, (float)y); }
+	GuiControl* rowControlAt(int x, float y);
 
 	void scrollToStart() { scroll = DragScroll(); }
 	void scrollTo(const GuiElement& element);
 	void scrollBy(int pixels);
 	// The pointer can move the rows until the release, which tells whether it has
-	void press(int x, int y);
-	bool release(int y);
+	void press(int x, float y);
+	bool release(float y);
 	bool isDragged() const { return scroll.isDragged(); }
 
 	int gap = 0;      // between the rows
@@ -31,5 +33,5 @@ private:
 
 	DragScroll scroll;
 	int contentHeight = 0;
-	float placedOffset = 0; // of the rows as they stand; a press moves the content between frames
+	ScrollListLayout::RowOffset placed = {};
 };

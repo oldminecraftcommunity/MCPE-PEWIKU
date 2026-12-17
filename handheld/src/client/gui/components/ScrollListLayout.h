@@ -1,10 +1,27 @@
 #pragma once
 
+#include "../GuiScale.h"
+
 namespace ScrollListLayout {
 
 // The bar has its own place at the right of the content
 constexpr int BarWidth = 2, BarMargin = 2;
 constexpr int BarSpace = BarWidth + 2 * BarMargin;
+
+// Rows have integer coordinates. Translate the whole list by the remaining window pixels.
+struct RowOffset {
+	int whole;
+	float shift;
+
+	int localY(float pointerY, GuiScale scale) const {
+		return Mth::floor(scale.align(pointerY - shift));
+	}
+};
+
+inline RowOffset rows(float offset, GuiScale scale) {
+	const int whole = (int)offset;
+	return { whole, scale.align(whole - offset) };
+}
 
 // How far the content has to move to show a row, before it stops at the ends
 inline int reveal(int top, int height, int childTop, int childHeight) {

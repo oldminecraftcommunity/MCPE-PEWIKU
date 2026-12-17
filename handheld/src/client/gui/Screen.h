@@ -84,7 +84,7 @@ private:
 	void keyboardEvent();
 	void keyboardTextEvent();
 
-	GuiControl* controlAt(int x, int y);
+	GuiControl* controlAt(int x, float y);
 	// Ends the press; null when there was none
 	GuiControl* releaseControl();
 	void select(GuiControl* control);

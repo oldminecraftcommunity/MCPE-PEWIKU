@@ -104,7 +104,7 @@ void Screen::mouseEvent()
 		if (e.x == pointerX && e.y == pointerY) return;
 		pointerX = e.x;
 		pointerY = e.y;
-		hover(controlAt(xm, ym));
+		hover(controlAt(xm, Gui::scale.toGui(e.y)));
 	} else if (e.action == MouseAction::ACTION_WHEEL) {
 		mouseScrolled(xm, ym, e.dy);
 	} else if (e.isButton() && isDown) {
@@ -159,16 +159,17 @@ void Screen::renderTextInput(int xm, int ym)
 		focusedTextBox->renderFullScreen(minecraft, xm, ym);
 }
 
-GuiControl* Screen::controlAt(int x, int y)
+GuiControl* Screen::controlAt(int x, float y)
 {
 	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
-		if (GuiControl* control = (*it)->controlAt(x, y)) return control;
-	return list ? list->controlAt(x, y) : NULL;
+		if (GuiControl* control = (*it)->controlAt(x, Mth::floor(y))) return control;
+	return list ? list->rowControlAt(x, y) : NULL;
 }
 
 void Screen::mouseClicked(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const int x = Gui::scale.pixelAt(event.x);
+	const float y = Gui::scale.toGui(event.y);
 	if (event.action != MouseAction::ACTION_LEFT) return;
 	releaseControl();
 	GuiControl* control = controlAt(x, y);
@@ -180,7 +181,8 @@ void Screen::mouseClicked(const MouseAction& event)
 
 void Screen::mouseReleased(const MouseAction& event)
 {
-	const int x = Gui::scale.pixelAt(event.x), y = Gui::scale.pixelAt(event.y);
+	const int x = Gui::scale.pixelAt(event.x);
+	const float y = Gui::scale.toGui(event.y);
 	if (event.action != MouseAction::ACTION_LEFT) return;
 	const bool wasDragged = list && list->release(y);
 	GuiControl* control = releaseControl();
