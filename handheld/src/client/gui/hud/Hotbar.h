@@ -6,6 +6,7 @@
 
 class Config;
 class Minecraft;
+class MouseAction;
 
 // The items at hand at the bottom of the screen. With a touchscreen the last slot opens the inventory.
 class Hotbar : public GuiComponent {
@@ -29,6 +30,8 @@ public:
 	RectangleArea getTouchArea(int edge) const;
 
 	void click(int x, int y);
+	void cancelHold() { heldSlot = -1; }
+	void trackHold(const MouseAction& event);
 	void flash(int slot);
 	void showItemName() { nameSeconds = 0; }
 	// Throws the items of a slot. Creative has no items of its own: there the slot only becomes empty.

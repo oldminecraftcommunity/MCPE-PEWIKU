@@ -690,11 +690,12 @@ void Minecraft::tickInput() {
 	while (Mouse::next()) {
 		//if (Mouse::getButtonState(MouseAction::ACTION_LEFT))
 		//	LOGI("mouse-down-at: %d, %d\n", Mouse::getX(), Mouse::getY());
-        	const int64_t passedTime = getTimeMs() - lastTickTime;
+		const MouseAction e = Mouse::getEvent();
+		gui.hotbar.trackHold(e);
+		const int64_t passedTime = getTimeMs() - lastTickTime;
         	if (passedTime > 200) continue; // @note: As long Mouse::clear CLEARS the whole buffer, it's safe to break here
 		// But since it might be rewritten anyway (and hopefully there aren't a lot of messages, we just continue.
 
-		const MouseAction e = Mouse::getEvent();
 
 	#ifdef PLATFORM_DESKTOP // If clicked when not having focus, get focus @keyboard
 		if (!mouseGrabbed) {
@@ -1106,6 +1107,7 @@ void Minecraft::gameLostFocus() {
 void Minecraft::setScreen( Screen* screen )
 {
 #ifndef	STANDALONE_SERVER
+	gui.hotbar.cancelHold();
 	Mouse::reset();
 	Multitouch::reset();
 	Multitouch::resetThisUpdate();

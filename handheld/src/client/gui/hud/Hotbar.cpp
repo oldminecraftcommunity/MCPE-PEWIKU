@@ -38,6 +38,7 @@ Hotbar::Hotbar(Minecraft* minecraft)
 }
 
 void Hotbar::onConfigChanged(const Config& config) {
+	cancelHold();
 	if (!minecraft->useTouchscreen()) {
 		slots = Inventory::MAX_SELECTION_SIZE;
 		return;
@@ -84,13 +85,23 @@ void Hotbar::click(int x, int y) {
 	const int slot = getSlotAt(x, y);
 	if (slot < 0) return;
 	if (isItemSlot(slot)) {
-		minecraft->player->inventory->selectSlot(slot);
+		Inventory* inventory = minecraft->player->inventory;
+		inventory->selectSlot(slot);
+		heldSlot = inventory->getItem(slot) ? slot : -1;
+		heldTicks = 0;
 		showItemName();
 	} else if (minecraft->screen) {
 		minecraft->setScreen(NULL);
 	} else {
 		minecraft->screenChooser.setScreen(SCREEN_INVENTORY);
 	}
+}
+
+void Hotbar::trackHold(const MouseAction& event) {
+	if (heldSlot < 0) return;
+	if (event.action == MouseAction::ACTION_LEFT ||
+		(event.action == MouseAction::ACTION_MOVE && getSlotAt(event.x, event.y) != heldSlot))
+		cancelHold();
 }
 
 void Hotbar::flash(int slot) {
@@ -107,16 +118,18 @@ void Hotbar::drop(int slot) {
 void Hotbar::tick() {
 	if (nameSeconds < NameSeconds) nameSeconds += 1.0f / SharedConstants::TicksPerSecond;
 
-	const bool isShown = !minecraft->screen || minecraft->screen->hasHotbar();
-	int slot = isShown && Mouse::isButtonDown(MouseAction::ACTION_LEFT) ? getSlotAt(Mouse::getX(), Mouse::getY()) : -1;
-	if (!isItemSlot(slot) || !minecraft->player->inventory->getItem(slot)) slot = -1;
-	heldTicks = slot >= 0 && slot == heldSlot ? heldTicks + 1 : 0;
-	heldSlot = slot;
-	if (heldTicks < DropTicks) return;
+	if (heldSlot < 0) return;
+	const bool isShown = minecraft->screen ? minecraft->screen->hasHotbar() : !minecraft->options.hideGui;
+	if (!isShown || !Mouse::isButtonDown(MouseAction::ACTION_LEFT) ||
+		getSlotAt(Mouse::getX(), Mouse::getY()) != heldSlot || !minecraft->player->inventory->getItem(heldSlot)) {
+		cancelHold();
+		return;
+	}
+	if (++heldTicks < DropTicks) return;
 
-	drop(slot);
+	drop(heldSlot);
 	minecraft->level->playSound(minecraft->player, "random.pop", 0.3f, 1);
-	heldSlot = -1;
+	cancelHold();
 }
 
 bool Hotbar::isHeldToDrop() const {

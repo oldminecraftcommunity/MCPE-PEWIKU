@@ -90,6 +90,7 @@ void Screen::mouseEvent()
 	const int xm = Gui::scale.pixelAt(e.x);
 	const int ym = Gui::scale.pixelAt(e.y);
 	const bool isDown = Mouse::getEventButtonState();
+	if (hasHotbar()) minecraft->gui.hotbar.trackHold(e);
 
 	if (focusedTextBox && focusedTextBox->isFullScreen()) {
 		if (e.action != MouseAction::ACTION_LEFT) return;
