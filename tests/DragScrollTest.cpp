@@ -25,7 +25,7 @@ TEST_CASE("Content that fits gives way to a drag and comes back") {
     scroll.update(40, 20);
     scroll.update(20, 50);
     CHECK(scroll.isDragged());
-    CHECK(scroll.getOffset() == 10);
+    CHECK(scroll.getOffset() == 12.5f);
     CHECK(scroll.release(20, 1000));
     letFly(scroll, 1000, 5000);
     CHECK(scroll.getOffset() == 0);
@@ -39,15 +39,15 @@ TEST_CASE("Content follows a drag and stands still under a tap") {
     CHECK(scroll.getOffset() == 0);
     scroll.update(70, 40);
     CHECK(scroll.isDragged());
-    CHECK(scroll.getOffset() == 0);
+    CHECK(scroll.getOffset() == 5);
     scroll.update(30, 60);
-    CHECK(scroll.getOffset() == 40);
+    CHECK(scroll.getOffset() == 45);
     // The pointer rested before the release
     scroll.update(30, 900);
     CHECK(scroll.release(30, 1000));
     CHECK_FALSE(scroll.isDragged());
     letFly(scroll, 1000, 2000);
-    CHECK(scroll.getOffset() == 40);
+    CHECK(scroll.getOffset() == 45);
 }
 
 TEST_CASE("A press and a release between two frames") {
@@ -58,6 +58,7 @@ TEST_CASE("A press and a release between two frames") {
     DragScroll drag = makeScroll();
     drag.press(80, 0);
     CHECK(drag.release(60, 0));
+    CHECK(drag.getOffset() == 15);
     CHECK_FALSE(drag.release(60, 0));
 }
 
@@ -88,7 +89,7 @@ TEST_CASE("Content pulled over an end comes back to it") {
         scroll.update(50 + 10 * direction, 20);
         scroll.update(50 + 50 * direction, 40);
         // It moves two times slower there
-        CHECK(scroll.getOffset() == end - 20 * direction);
+        CHECK(scroll.getOffset() == end - 22.5f * direction);
         scroll.release(50 + 50 * direction, 1000);
         letFly(scroll, 1000, 5000);
         CHECK(scroll.getOffset() == end);
@@ -131,4 +132,14 @@ TEST_CASE("List controls move and receive clicks on the same pixel") {
             CHECK(rows.localY(scale.toGui(float(50 * s - i - 1)), scale) == top - 1);
         }
     }
+}
+
+TEST_CASE("A quick drag travels the same distance with or without intermediate frames") {
+    DragScroll quick = makeScroll(), slow = makeScroll();
+    quick.press(85, 0);
+    slow.press(85, 0);
+    quick.update(20, 65);
+    for (int i = 1; i <= 65; ++i) slow.update(float(85 - i), i);
+    CHECK(quick.getOffset() == slow.getOffset());
+    CHECK(quick.getOffset() == 60);
 }

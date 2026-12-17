@@ -35,9 +35,9 @@ void DragScroll::press(float y, int64_t timeMs) {
 void DragScroll::drag(float y, int64_t timeMs) {
 	if (!dragged) {
 		if (std::abs(y - pressY) < DragThreshold) return;
-		// The content starts from here without a jump
+		// Keep the part of the movement past the threshold, even on a long frame.
 		dragged = true;
-		pressY = y;
+		pressY += y > pressY ? DragThreshold : -DragThreshold;
 	}
 	if (y == lastY) return;
 	lastY = y;
