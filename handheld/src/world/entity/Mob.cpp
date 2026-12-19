@@ -229,6 +229,9 @@ void Mob::baseTick()
 			}
 		}
 
+		// A guest sends the motion of its player itself; what the host does to it goes in onPushed
+		if (!isMovedHere()) return;
+
 		float ddx = std::abs(xd - sentXd);
 		float ddy = std::abs(yd - sentYd);
 		float ddz = std::abs(zd - sentZd);
@@ -523,6 +526,7 @@ void Mob::knockback( Entity* source, int dmg, float xd, float zd )
 	this->zd -= zd * dd * pow;
 
 	if (this->yd > 0.4f) this->yd = 0.4f;
+	onPushed();
 }
 
 void Mob::die( Entity* source )

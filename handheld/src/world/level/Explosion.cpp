@@ -91,6 +91,7 @@ void Explosion::explode()
 			e->xd += xa * push;
 			e->yd += ya * push;
 			e->zd += za * push;
+			e->onPushed();
 		}
 	}
 	r = org;

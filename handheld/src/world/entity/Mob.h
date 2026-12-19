@@ -68,6 +68,8 @@ public:
 		return item->getIcon();	
 	}
     virtual void lerpTo(float x, float y, float z, float yRot, float xRot, int steps);
+	// False for the player of a guest on the host: the guest moves it and sends where it is
+	virtual bool isMovedHere() const { return true; }
 
 	void	setYya( float yya );
 	float	getSpeed();

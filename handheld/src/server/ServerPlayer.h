@@ -24,6 +24,8 @@ public:
 	void take(Entity* e, int orgCount);
 
 	void hurtArmor(int dmg);
+	bool isMovedHere() const { return false; }
+	void onPushed();
 
 	void displayClientMessage(const std::string& messageId);
 

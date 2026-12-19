@@ -9,6 +9,7 @@
 #include "../network/packet/ChatPacket.h"
 #include "../network/packet/EntityEventPacket.h"
 #include "../network/packet/SetHealthPacket.h"
+#include "../network/packet/SetEntityMotionPacket.h"
 #include "../network/packet/TakeItemEntityPacket.h"
 #include "../client/Minecraft.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
@@ -72,6 +73,13 @@ void ServerPlayer::tick() {
 		SetHealthPacket packet(health);
 		_mc->raknetInstance->send(owner, packet);
 	}
+}
+
+// The guest moves its player itself and gets only what the host does to it: one packet, so it must not get lost
+void ServerPlayer::onPushed() {
+	SetEntityMotionPacket packet(this);
+	packet.reliability = RELIABLE;
+	_mc->raknetInstance->send(packet);
 }
 
 void ServerPlayer::take( Entity* e, int orgCount ) {

@@ -86,6 +86,8 @@ public:
 
     virtual void push(Entity* e);
     virtual void push(float xa, float ya, float za);
+	// On the host: a hit or an explosion changed the motion
+	virtual void onPushed() {}
     
     virtual bool isPickable();
     virtual bool isPushable();
