@@ -233,8 +233,5 @@ if(PEWIKU_UNITY_BUILD)
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
         "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
         "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
-        # `using namespace RakNet`: RakNet::Packet would clash with the game's Packet in the batch.
-        "${SRC_DIR}/network/NATPunchHandler.cpp"
-        "${SRC_DIR}/network/PHPDirectoryServer2.cpp"
         PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 endif()
