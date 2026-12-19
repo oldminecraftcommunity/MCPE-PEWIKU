@@ -5,6 +5,8 @@
 
 #include "packet/PacketInclude.h"
 
+const char Packet::MovementChannel;
+
 Packet::Packet(PacketReliability reliability, char channel)
 :	priority(HIGH_PRIORITY),
 	reliability(reliability),
