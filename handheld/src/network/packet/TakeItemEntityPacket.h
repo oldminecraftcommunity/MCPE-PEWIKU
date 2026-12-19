@@ -8,11 +8,12 @@
 class TakeItemEntityPacket: public Packet
 {
 public:
-    TakeItemEntityPacket() {
+    TakeItemEntityPacket() : Packet(RELIABLE_ORDERED) {
     }
 
     TakeItemEntityPacket(int itemId, int playerId)
-	:	itemId(itemId),
+	:	Packet(RELIABLE_ORDERED),
+		itemId(itemId),
 		playerId(playerId)
 	{
     }

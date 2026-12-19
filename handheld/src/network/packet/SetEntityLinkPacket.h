@@ -15,11 +15,13 @@ public:
 	int type;
 
 	SetEntityLinkPacket()
+	:	Packet(RELIABLE_ORDERED)
 	{
 	}
 
 	SetEntityLinkPacket(int type, int riderId, int riddenId)
-	:	riderId(riderId),
+	:	Packet(RELIABLE_ORDERED),
+		riderId(riderId),
 		riddenId(riddenId),
 		type(type)
 	{

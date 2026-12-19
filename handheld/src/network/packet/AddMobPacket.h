@@ -9,7 +9,8 @@ class AddMobPacket : public Packet
 {
 public:
 	AddMobPacket()
-	:	_entityData(NULL)
+	:	Packet(RELIABLE_ORDERED),
+		_entityData(NULL)
 	{
 	}
 
@@ -19,7 +20,8 @@ public:
 	}
 
 	AddMobPacket(const Mob* mob)
-	:	entityId(mob->entityId),
+	:	Packet(RELIABLE_ORDERED),
+		entityId(mob->entityId),
 		type(mob->getEntityTypeId()),
 		x(mob->x),
 		y(mob->y),

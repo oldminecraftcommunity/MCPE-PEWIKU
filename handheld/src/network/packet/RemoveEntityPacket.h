@@ -10,11 +10,13 @@ public:
 	int entityId;
 
 	RemoveEntityPacket()
+	:	Packet(RELIABLE_ORDERED)
 	{
 	}
 
 	RemoveEntityPacket(int entityId)
-	:	entityId(entityId)
+	:	Packet(RELIABLE_ORDERED),
+		entityId(entityId)
 	{
 	}
 

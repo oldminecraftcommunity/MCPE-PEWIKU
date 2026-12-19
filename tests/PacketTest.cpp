@@ -118,6 +118,19 @@ TEST_CASE("movement is not sent again and goes on its own channel") {
     CHECK(block->channel == 0);
 }
 
+TEST_CASE("entities come and go in the order of the block changes") {
+    const MinecraftPacketIds ids[] = {PACKET_ADDENTITY, PACKET_ADDITEMENTITY, PACKET_ADDMOB, PACKET_ADDPAINTING,
+        PACKET_ADDPLAYER, PACKET_REMOVEENTITY, PACKET_REMOVEPLAYER, PACKET_TAKEITEMENTITY, PACKET_SETENTITYDATA,
+        PACKET_SETENTITYLINK, PACKET_EXPLODE};
+    for (MinecraftPacketIds id : ids) {
+        std::unique_ptr<Packet> packet(MinecraftPackets::createPacket(packetId(id)));
+        CHECK(packet->reliability == RELIABLE_ORDERED);
+        CHECK(packet->channel == 0);
+    }
+    CHECK(RemoveEntityPacket(1).reliability == RELIABLE_ORDERED);
+    CHECK(TakeItemEntityPacket(1, 2).reliability == RELIABLE_ORDERED);
+}
+
 TEST_CASE("a count from the network stops where the data ends") {
     RakNet::BitStream noBlocks;
     noBlocks.Write(1.0f); noBlocks.Write(2.0f); noBlocks.Write(3.0f); noBlocks.Write(4.0f);

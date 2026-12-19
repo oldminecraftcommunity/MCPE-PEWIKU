@@ -9,11 +9,13 @@ class AddPlayerPacket : public Packet
 {
 public:
 	AddPlayerPacket()
-	:	_entityData(NULL)
+	:	Packet(RELIABLE_ORDERED),
+		_entityData(NULL)
 	{}
 
 	AddPlayerPacket(const Player* p)
-	:	owner(p->owner),
+	:	Packet(RELIABLE_ORDERED),
+		owner(p->owner),
 		name(RakNet::RakString::NonVariadic(p->name.c_str())),
 		entityId(p->entityId),
 		x(p->x),

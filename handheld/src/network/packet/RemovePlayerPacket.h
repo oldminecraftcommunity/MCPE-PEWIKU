@@ -7,10 +7,11 @@
 class RemovePlayerPacket : public Packet
 {
 public:
-	RemovePlayerPacket() {}
+	RemovePlayerPacket() : Packet(RELIABLE_ORDERED) {}
 
 	RemovePlayerPacket(const Player* p)
-	:  entityId(p->entityId),
+	:  Packet(RELIABLE_ORDERED),
+	   entityId(p->entityId),
 	   owner(p->owner)
 	{
 	}

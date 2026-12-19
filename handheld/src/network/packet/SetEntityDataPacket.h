@@ -12,11 +12,13 @@ class SetEntityDataPacket: public Packet
 {
 public:
     SetEntityDataPacket()
-	:	deletePackedItems(false)
+	:	Packet(RELIABLE_ORDERED),
+		deletePackedItems(false)
 	{}
 
     SetEntityDataPacket(int id, SynchedEntityData& entityData)
-	:	id(id),
+	:	Packet(RELIABLE_ORDERED),
+		id(id),
 		deletePackedItems(false),
 		packedItems(entityData.packDirty())
 	{

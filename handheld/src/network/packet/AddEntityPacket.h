@@ -7,10 +7,11 @@
 class AddEntityPacket : public Packet
 {
 public:
-	AddEntityPacket() {}
+	AddEntityPacket() : Packet(RELIABLE_ORDERED) {}
 
 	AddEntityPacket(const Entity* e, int data = 0)
-	:	entityId(e->entityId),
+	:	Packet(RELIABLE_ORDERED),
+		entityId(e->entityId),
 		type(e->getEntityTypeId()),
 		x(e->x),
 		y(e->y),

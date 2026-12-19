@@ -13,10 +13,11 @@ public:
     float r;
 	std::vector<TilePos> toBlow;
 
-    ExplodePacket() {}
+    ExplodePacket() : Packet(RELIABLE_ORDERED) {}
 
     ExplodePacket(float x, float y, float z, float r, const TilePosSet& tiles)
-	:	x(x),
+	:	Packet(RELIABLE_ORDERED),
+		x(x),
 		y(y),
 		z(z),
 		r(r),

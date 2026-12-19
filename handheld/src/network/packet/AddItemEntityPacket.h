@@ -10,11 +10,12 @@
 
 class AddItemEntityPacket: public Packet {
 public:
-    AddItemEntityPacket() {
+    AddItemEntityPacket() : Packet(RELIABLE_ORDERED) {
     }
 
     AddItemEntityPacket(const ItemEntity* itemEntity)
-    :	id(itemEntity->entityId),
+    :	Packet(RELIABLE_ORDERED),
+        id(itemEntity->entityId),
         itemId(itemEntity->item.id),
         itemCount(itemEntity->item.count),
         auxValue(itemEntity->item.getAuxValue()),

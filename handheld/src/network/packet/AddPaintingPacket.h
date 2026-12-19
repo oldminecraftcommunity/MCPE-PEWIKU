@@ -4,10 +4,10 @@
 #include "../../world/entity/Painting.h"
 class AddPaintingPacket : public Packet {
 public:
-	AddPaintingPacket() : entityId(0), xTile(0), yTile(0), zTile(0), dir(-1) {
+	AddPaintingPacket() : Packet(RELIABLE_ORDERED), entityId(0), xTile(0), yTile(0), zTile(0), dir(-1) {
 	
 	}
-	AddPaintingPacket(Painting* painting) {
+	AddPaintingPacket(Painting* painting) : Packet(RELIABLE_ORDERED) {
 		entityId = painting->entityId;
 		xTile = painting->xTile;
 		yTile = painting->yTile;
