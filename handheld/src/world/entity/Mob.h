@@ -7,6 +7,7 @@
 #include "Entity.h"
 #include "EntityTypes.h"
 #include "SynchedEntityData.h"
+#include "MovementBuffer.h"
 
 
 class CompoundTag;
@@ -221,8 +222,12 @@ protected:
 	float bobStrength;
 	float renderOffset;
 
+	// Catches up with a place over `steps` ticks; for an entity moved here
+	void lerpSteps(float x, float y, float z, float yRot, float xRot, int steps);
+
 	int lSteps;
 	float lx, ly, lz, lyr, lxr;
+	MovementBuffer movement;
 	int lastHurt;
     int dmgSpill;
 

@@ -26,6 +26,8 @@ public:
 
 	void tick();
     void move(float xa, float ya, float za);
+	// The host moves this player only to put it somewhere, which it catches up with at once
+	void lerpTo(float x, float y, float z, float yRot, float xRot, int steps) { lerpSteps(x, y, z, yRot, xRot, steps); }
 
     void aiStep();
     void updateAi();

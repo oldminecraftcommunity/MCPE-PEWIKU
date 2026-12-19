@@ -10,6 +10,7 @@
 #include "../level/tile/Tile.h"
 #include "../../util/Random.h"
 #include "../../util/PerfTimer.h"
+#include "../../platform/time.h"
 
 #include "../../nbt/CompoundTag.h"
 
@@ -261,7 +262,7 @@ void Mob::spawnAnim()
 	*/
 }
 
-// Guests spread each move over 3 ticks, so every other tick is smooth for a mob near a player
+// Guests show a mob between its moves, so every other tick is smooth for a mob near a player
 int Mob::getSendInterval()
 {
 	return level->getNearestPlayer(this, NearPlayerDistance) ? 2 : 4;
@@ -269,7 +270,17 @@ int Mob::getSendInterval()
 
 void Mob::lerpTo( float x, float y, float z, float yRot, float xRot, int steps )
 {
-	//heightOffset = 0;
+	MovementBuffer::State state;
+	state.x = x;
+	state.y = y + heightOffset;
+	state.z = z;
+	state.yRot = yRot;
+	state.xRot = xRot;
+	if (!movement.add(getTimeS(), state)) moveTo(x, y, z, yRot, xRot);
+}
+
+void Mob::lerpSteps( float x, float y, float z, float yRot, float xRot, int steps )
+{
 	lx = x;
 	ly = y + heightOffset;
 	lz = z;
@@ -317,7 +328,20 @@ void Mob::tick()
 		this->setRot(yRot, xRot);
 	}
 
+	MovementBuffer::State shown;
+	const bool moved = movement.get(getTimeS(), shown);
+	if (moved) {
+		float turn = shown.yRot - yRot;
+		while (turn < -180) turn += 360;
+		while (turn >= 180) turn -= 360;
+		yRot += turn;
+		xRot = shown.xRot;
+	}
+
 	aiStep();
+
+	// Its own physics would only move it away from where the other instance says it is
+	if (moved) setPos(shown.x, shown.y, shown.z);
 
 	updateWalkAnim();
 
