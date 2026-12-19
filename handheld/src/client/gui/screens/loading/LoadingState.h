@@ -21,7 +21,7 @@ struct State {
 };
 
 // Without a world from the server by then, joining has failed
-constexpr double ConnectTimeout = 10;
+constexpr double ConnectTimeout = 20;
 // Without a new chunk for so long the player goes in, the rest of the chunks come in the world
 constexpr double ChunkStallTimeout = 10;
 // The time shows once the loading takes this long
