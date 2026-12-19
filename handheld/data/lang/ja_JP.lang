@@ -613,6 +613,7 @@ key.use=アイテムの使用/ブロックの設置
 loadingScreen.building=地形を構築中
 loadingScreen.connecting=接続中
 loadingScreen.create=ワールドを作成中
+loadingScreen.done=完了!
 loadingScreen.join=サーバーに参加中
 loadingScreen.load=ワールドを読み込み中
 loadingScreen.loadingTerrain=地形を読み込み中
@@ -840,12 +841,6 @@ playscreen.remoteWorld=ワールドを遠隔操作:
 playscreen.servers=サーバー
 playscreen.worlds=ワールド
 
-progressScreen.cantConnect=サーバーに接続できませんでした。もう一度お試しください
-progressScreen.generating=ワールドを生成中
-progressScreen.message.building=地形を構築中
-progressScreen.message.done=完了!
-progressScreen.message.locating=サーバーを検索中
-progressScreen.message.waitingForRealms=minecraftApp Realms を待機中
 
 record.nowPlaying=再生中: %s
 

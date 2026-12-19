@@ -609,6 +609,7 @@ key.use=아이템 사용 / 블록 놓기
 loadingScreen.building=지형 생성 중
 loadingScreen.connecting=연결 중
 loadingScreen.create=세계 만드는 중
+loadingScreen.done=완료!
 loadingScreen.join=서버에 접속하는 중
 loadingScreen.load=세계 불러오는 중
 loadingScreen.loadingTerrain=지형 불러오는 중
@@ -836,12 +837,6 @@ playscreen.remoteWorld=월드가 떨어져 있는 곳:
 playscreen.servers=서버
 playscreen.worlds=세계
 
-progressScreen.cantConnect=서버에 연결할 수 없습니다. 다시 시도하십시오.
-progressScreen.generating=월드 만드는 중
-progressScreen.message.building=지형 구축 중
-progressScreen.message.done=완료!
-progressScreen.message.locating=서버 위치 확인 중
-progressScreen.message.waitingForRealms=Minecraft 앱 Realms 대기 중
 
 record.nowPlaying=지금 재생 중: %s
 

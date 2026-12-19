@@ -613,6 +613,7 @@ key.use=Benutzen/Platzieren
 loadingScreen.building=Gelände wird gebaut
 loadingScreen.connecting=Verbindung wird hergestellt
 loadingScreen.create=Welt wird erstellt
+loadingScreen.done=Fertig!
 loadingScreen.join=Server wird betreten
 loadingScreen.load=Welt wird geladen
 loadingScreen.loadingTerrain=Gelände wird geladen
@@ -840,12 +841,6 @@ playscreen.remoteWorld=Remote-Welt auf:
 playscreen.servers=Server
 playscreen.worlds=Welten
 
-progressScreen.cantConnect=Keine Verbindung zum Server. Erneut versuchen.
-progressScreen.generating=Welt wird erstellt
-progressScreen.message.building=Gelände wird gebaut
-progressScreen.message.done=Fertig!
-progressScreen.message.locating=Server wird gesucht.
-progressScreen.message.waitingForRealms=Warte auf minecraftApp Realms
 
 record.nowPlaying=Jetzt spielt: %s
 

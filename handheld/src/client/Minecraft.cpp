@@ -106,14 +106,6 @@ static void checkGlError(const char* tag) {
 #endif /*GLDEBUG*/
 }
 
-/*static*/
-const char* Minecraft::progressMessages[] = {
-	"Locating server",
-	"Building terrain",
-	"Preparing",
-	"Saving chunks"
-};
-
 int Minecraft::customDebugId = Minecraft::CDI_NONE;
 
 #if defined(_MSC_VER)
@@ -1469,11 +1461,6 @@ void Minecraft::onGraphicsReset()
 
 int Minecraft::getProgressStatusId() {
 	return progressStageStatusId;
-}
-
-const char* Minecraft::getProgressMessage()
-{
-	return progressMessages[progressStageStatusId];
 }
 
 bool Minecraft::isLevelGenerated()

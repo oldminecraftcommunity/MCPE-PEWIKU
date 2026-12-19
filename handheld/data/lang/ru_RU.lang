@@ -715,6 +715,7 @@ key.use=Использовать предмет/Поставить блок
 loadingScreen.building=Генерация ландшафта
 loadingScreen.connecting=Подключение
 loadingScreen.create=Создание мира
+loadingScreen.done=Готово!
 loadingScreen.join=Вход на сервер
 loadingScreen.load=Загрузка мира
 loadingScreen.loadingTerrain=Загрузка ландшафта
@@ -947,14 +948,6 @@ playscreen.size.gigabytes=%1 ГБ
 playscreen.size.megabytes=%1 МБ
 playscreen.worlds=Миры
 
-progressScreen.cantConnect=Не удалось подключиться к серверу. Попробуйте ещё раз.
-progressScreen.generating=Загрузка мира
-progressScreen.message.building=Генерация ландшафта
-progressScreen.message.done=Готово!
-progressScreen.message.locating=Поиск сервера
-progressScreen.message.preparing=Подготовка
-progressScreen.message.saving=Сохранение мира
-progressScreen.message.waitingForRealms=Ожидание приложения Minecraft Realms
 
 record.nowPlaying=Сейчас играет: %s
 

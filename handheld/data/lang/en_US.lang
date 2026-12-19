@@ -739,6 +739,7 @@ key.use=Use Item/Place Block
 loadingScreen.building=Building terrain
 loadingScreen.connecting=Connecting
 loadingScreen.create=Creating the world
+loadingScreen.done=Done!
 loadingScreen.join=Joining the server
 loadingScreen.load=Loading the world
 loadingScreen.loadingTerrain=Loading terrain
@@ -976,14 +977,6 @@ playscreen.size.gigabytes=%1 GB
 playscreen.size.megabytes=%1 MB
 playscreen.worlds=Worlds
 
-progressScreen.cantConnect=Could not connect to server. Try again.
-progressScreen.generating=Generating world
-progressScreen.message.building=Building terrain
-progressScreen.message.done=Done!
-progressScreen.message.locating=Locating server
-progressScreen.message.preparing=Preparing
-progressScreen.message.saving=Saving chunks
-progressScreen.message.waitingForRealms=Waiting for minecraftApp Realms
 
 record.nowPlaying=Now playing: %s
 

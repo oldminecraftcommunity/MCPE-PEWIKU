@@ -613,6 +613,7 @@ key.use=Usar Item/Colocar Bloco
 loadingScreen.building=Construindo o terreno
 loadingScreen.connecting=Conectando
 loadingScreen.create=Criando o mundo
+loadingScreen.done=Pronto!
 loadingScreen.join=Entrando no servidor
 loadingScreen.load=Carregando o mundo
 loadingScreen.loadingTerrain=Carregando o terreno
@@ -840,12 +841,6 @@ playscreen.remoteWorld=Mundo remoto em:
 playscreen.servers=Servidores
 playscreen.worlds=Mundos
 
-progressScreen.cantConnect=Não foi possível se conectar ao servidor. Tente novamente.
-progressScreen.generating=Gerando mundo
-progressScreen.message.building=Construindo terreno
-progressScreen.message.done=Pronto!
-progressScreen.message.locating=Localizando servidor
-progressScreen.message.waitingForRealms=Aguardando o aplicativo Realms do Minecraft
 
 record.nowPlaying=Agora tocando: %s
 

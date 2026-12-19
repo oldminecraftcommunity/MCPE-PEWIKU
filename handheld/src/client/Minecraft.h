@@ -116,7 +116,6 @@ public:
 	const ClientId& getClientId();
 
 	int getProgressStatusId();
-	const char* getProgressMessage();
 
 	ICreator* getCreator();
 
@@ -238,7 +237,6 @@ protected:
 
 private:
 	volatile int progressStageStatusId;
-	static const char* progressMessages[];
 
 	int missTime;
 	int ticks;

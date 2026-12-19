@@ -16,7 +16,7 @@ static const char* getStageKey(Stage stage, Purpose purpose) {
 	case Stage::Saving: return isServer ? "loadingScreen.preparing" : "loadingScreen.saving";
 	case Stage::Preparing: return "loadingScreen.preparing";
 	case Stage::ReceivingWorld: return "loadingScreen.receiving";
-	default: return "progressScreen.message.done";
+	default: return "loadingScreen.done";
 	}
 }
 

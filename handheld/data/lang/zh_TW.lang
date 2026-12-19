@@ -613,6 +613,7 @@ key.use=使用物品/放置方塊
 loadingScreen.building=正在產生地形
 loadingScreen.connecting=正在連線
 loadingScreen.create=正在建立世界
+loadingScreen.done=完成！
 loadingScreen.join=正在加入伺服器
 loadingScreen.load=正在載入世界
 loadingScreen.loadingTerrain=正在載入地形
@@ -840,12 +841,6 @@ playscreen.remoteWorld=遠端操控世界：
 playscreen.servers=伺服器
 playscreen.worlds=世界
 
-progressScreen.cantConnect=無法連接到伺服器。請重試。
-progressScreen.generating=正在生成世界
-progressScreen.message.building=正在建構地形
-progressScreen.message.done=完成！
-progressScreen.message.locating=定位伺服器
-progressScreen.message.waitingForRealms=正在等待minecraftApp Realms
 
 record.nowPlaying=正在播放: %s
 
