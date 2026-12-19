@@ -27,10 +27,10 @@ public:
 private:
 	float offs(int w);
 public:
-	int dir;
-	int xTile, yTile, zTile;
+	int dir = 0;
+	int xTile = 0, yTile = 0, zTile = 0;
 private:
-	int checkInterval;
+	int checkInterval = 0;
 };
 
 #endif /* NET_MINECRAFT_WORLD_ENTITY__HangingEntity_H__ */

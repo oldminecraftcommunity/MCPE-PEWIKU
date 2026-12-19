@@ -42,7 +42,8 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 }
 
 LevelData::LevelData( CompoundTag* tag )
-:	loadedPlayerTag(NULL)
+:	playerDataVersion(-1),
+	loadedPlayerTag(NULL)
 {
 	//LOGI("ctor 3: %p (%p)\n", this, tag);
 	getTagData(tag);

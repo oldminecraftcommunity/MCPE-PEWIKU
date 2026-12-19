@@ -54,21 +54,21 @@ public:
 
 	static float xOff, yOff, zOff;
 
-	Textures* textures;
-	Level* level;
-	Minecraft* minecraft;
-	Mob* cameraEntity;
+	Textures* textures = NULL;
+	Level* level = NULL;
+	Minecraft* minecraft = NULL;
+	Mob* cameraEntity = NULL;
 
-	float playerRotY;
-	float playerRotX;
-	Options* options;
+	float playerRotY = 0;
+	float playerRotX = 0;
+	Options* options = NULL;
 
-	float xPlayer, yPlayer, zPlayer;
+	float xPlayer = 0, yPlayer = 0, zPlayer = 0;
 
 private:
 	static EntityRenderDispatcher* instance;
 
-	Font* _font;
+	Font* _font = NULL;
 	// For onGraphicsReset etc
 	RendererMap _renderers;
 };

@@ -20,7 +20,7 @@ public:
 
     void poll();
 
-    float xd, yd;
+    float xd = 0, yd = 0;
 private:
 	ITurnInput* _turnInput;
 	bool _grabbed = false;

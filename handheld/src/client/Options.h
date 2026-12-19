@@ -107,23 +107,23 @@ private:
 public:
 	static bool debugGl;
 
-	float music;
-	float sound;
+	float music = 0;
+	float sound = 0;
 	// note: sensitivity is transformed in Options::update
-	float sensitivity;
-	bool invertYMouse;
-	int viewDistance;
-	bool bobView;
-	bool outlineSelection; // an outline around the block in reach instead of a highlight
-	bool isSplitControls;	
-	bool anaglyph3d;
-	bool limitFramerate;
-	bool fancyGraphics;
-	bool ambientOcclusion;
-	int fov;
-	bool useMouseForDigging;
-	bool isLeftHanded;
-	bool destroyVibration;
+	float sensitivity = 0;
+	bool invertYMouse = false;
+	int viewDistance = 0;
+	bool bobView = false;
+	bool outlineSelection = false; // an outline around the block in reach instead of a highlight
+	bool isSplitControls = false;	
+	bool anaglyph3d = false;
+	bool limitFramerate = false;
+	bool fancyGraphics = false;
+	bool ambientOcclusion = false;
+	int fov = 0;
+	bool useMouseForDigging = false;
+	bool isLeftHanded = false;
+	bool destroyVibration = false;
 	// std::string skin;
 
 	KeyMapping keyUp;
@@ -153,35 +153,35 @@ public:
 	/*protected*/ Minecraft* minecraft;
 	///*private*/ File optionsFile;
 
-	int difficulty;
-	bool hideGui;
-	bool thirdPersonView;
-	float brightness; // 0: as the light is, 1: dark places are the brightest
-	bool renderDebug;
+	int difficulty = 0;
+	bool hideGui = false;
+	bool thirdPersonView = false;
+	float brightness = 0; // 0: as the light is, 1: dark places are the brightest
+	bool renderDebug = false;
 
-	bool isFlying;
-	bool fixedCamera;
-	float flySpeed;
-	float cameraSpeed;
-	int guiSize; // -1 is smaller than what suits the window, 1 is larger
+	bool isFlying = false;
+	bool fixedCamera = false;
+	float flySpeed = 0;
+	float cameraSpeed = 0;
+	int guiSize = 0; // -1 is smaller than what suits the window, 1 is larger
 	std::string username;
 	std::string language;
 
-	bool serverVisible;
-	bool isJoyTouchArea;
-	bool useTouchScreen;
-	float pixelsPerMillimeter;
-	float dpadScale;
+	bool serverVisible = false;
+	bool isJoyTouchArea = false;
+	bool useTouchScreen = false;
+	float pixelsPerMillimeter = 0;
+	float dpadScale = 0;
 
-	bool fancySkies;
-	bool animateTextures;
+	bool fancySkies = false;
+	bool animateTextures = false;
 
-	bool playScreenTabs; // worlds and servers apart; the button on the screen itself changes it
+	bool playScreenTabs = false; // worlds and servers apart; the button on the screen itself changes it
 
-	int major;
-	int minor;
-	int patch;
-	int beta;
+	int major = 0;
+	int minor = 0;
+	int patch = 0;
+	int beta = 0;
 
 	std::vector<const Option*> hiddenOptions;
 

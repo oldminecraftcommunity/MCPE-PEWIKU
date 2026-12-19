@@ -8,7 +8,7 @@ class KeyMapping
 {
 public:
     std::string name;
-    int key;
+    int key = 0;
     
 	KeyMapping() {}
 

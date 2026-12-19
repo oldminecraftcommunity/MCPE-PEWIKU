@@ -10,7 +10,7 @@ class TickNextTickData
 
 public:
     int x, y, z, tileId;
-    long delay;
+    long delay = 0;
 
 	TickNextTickData(int x_, int y_, int z_, int tileId_);
 

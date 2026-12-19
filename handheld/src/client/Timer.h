@@ -108,8 +108,8 @@ public:
 
 public:
 	float ticksPerSecond;
-	int ticks;
-	float a;
+	int ticks = 0;
+	float a = 0;
 	float timeScale;
 	float passedTime;
 private:

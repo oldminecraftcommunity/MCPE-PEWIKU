@@ -109,7 +109,7 @@ public:
 
 	int blocksLength; // ? needed or not? (i.e. are all chunks the same size?)
 
-	bool loaded;
+	bool loaded = false;
     Level* level;
     DataLayer data;
     DataLayer skyLight;

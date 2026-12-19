@@ -54,7 +54,7 @@ private:
 	bool _pressedJump;
 	bool _forward;
 	bool _northJump;
-	bool _renderFlightImage;
+	bool _renderFlightImage = false;
 	TouchAreaModel _model;
 	Minecraft* _minecraft;
 

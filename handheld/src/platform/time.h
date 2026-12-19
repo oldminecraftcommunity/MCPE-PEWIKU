@@ -39,7 +39,7 @@ public:
 private:
     double _st;
     float _tt;
-	float _last;
+	float _last = 0;
 	float _max;
 	int _count;
 	int _printcounter;
