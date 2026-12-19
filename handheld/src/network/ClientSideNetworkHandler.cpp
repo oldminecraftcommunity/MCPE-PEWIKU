@@ -574,27 +574,35 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 	if (recalcHeight) chunk->unsaved = true;
 
 	chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z] = true;
+	applyBufferedBlockUpdates(packet->x, packet->z);
 
 	if (areAllChunksLoaded())
 	{
 		ReadyPacket packet(ReadyPacket::READY_REQUESTEDCHUNKS);
 		raknetInstance->send(packet);
-
-		for (unsigned int i = 0; i < bufferedBlockUpdates.size(); i++)
-		{
-			const SBufferedBlockUpdate& update = bufferedBlockUpdates[i];
-			int tileId = Tile::transformToValidBlockId( update.blockId, update.x, update.y, update.z );
-			if (update.setData)
-				level->setTileAndData(update.x, update.y, update.z, tileId, update.blockData);
-			else
-				level->setTile(update.x, update.y, update.z, tileId);
-		}
-		bufferedBlockUpdates.clear();
 	}
 	else
 	{
 		requestNextChunk();
 	}
+}
+
+// The updates came before their chunk and are older than it. Applied later, they would undo newer updates
+void ClientSideNetworkHandler::applyBufferedBlockUpdates(int chunkX, int chunkZ)
+{
+	BlockUpdateList otherChunks;
+	for (const SBufferedBlockUpdate& update : bufferedBlockUpdates) {
+		if ((update.x >> 4) != chunkX || (update.z >> 4) != chunkZ) {
+			otherChunks.push_back(update);
+			continue;
+		}
+		int tileId = Tile::transformToValidBlockId(update.blockId, update.x, update.y, update.z);
+		if (update.setData)
+			level->setTileAndData(update.x, update.y, update.z, tileId, update.blockData);
+		else
+			level->setTile(update.x, update.y, update.z, tileId);
+	}
+	bufferedBlockUpdates.swap(otherChunks);
 }
 
 class _ChunkSorter

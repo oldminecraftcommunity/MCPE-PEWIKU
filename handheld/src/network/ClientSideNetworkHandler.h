@@ -85,6 +85,7 @@ private:
 	bool isChunkLoaded(int x, int z);
 	bool areAllChunksLoaded();
 	void clearChunksLoaded();
+	void applyBufferedBlockUpdates(int chunkX, int chunkZ);
 private:
 
 	Minecraft* minecraft;
