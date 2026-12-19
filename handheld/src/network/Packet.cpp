@@ -5,9 +5,10 @@
 
 #include "packet/PacketInclude.h"
 
-Packet::Packet(PacketReliability reliability)
+Packet::Packet(PacketReliability reliability, char channel)
 :	priority(HIGH_PRIORITY),
-	reliability(reliability)
+	reliability(reliability),
+	channel(channel)
 {}
 
 Packet* MinecraftPackets::createPacket(int id)

@@ -144,7 +144,7 @@ class Packet
 {
 public:
 	// Ordered packets keep their order among themselves and with the changes of blocks
-	explicit Packet(PacketReliability reliability = RELIABLE);
+	explicit Packet(PacketReliability reliability = RELIABLE, char channel = 0);
 	virtual ~Packet() {}
 
 	virtual void write(RakNet::BitStream* bitStream) = 0;
@@ -152,8 +152,13 @@ public:
 
 	virtual void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) = 0;
 
+	// A position is out of date at once: movement is not sent again, a late older one is dropped,
+	// and lost ordered packets do not hold it back
+	static const char MovementChannel = 1;
+
 	PacketPriority priority;
 	PacketReliability reliability;
+	char channel;
 };
 
 

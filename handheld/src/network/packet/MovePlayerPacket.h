@@ -11,11 +11,13 @@ public:
 	float x, y, z, xRot, yRot, yHeadRot;
 
 	MovePlayerPacket()
+	:	Packet(UNRELIABLE_SEQUENCED, MovementChannel)
 	{
 	}
 
 	MovePlayerPacket(int entityId, float x, float y, float z, float xRot, float yRot, float yHeadRot)
-	:	entityId(entityId),
+	:	Packet(UNRELIABLE_SEQUENCED, MovementChannel),
+		entityId(entityId),
 		x(x),
 		y(y),
 		z(z),

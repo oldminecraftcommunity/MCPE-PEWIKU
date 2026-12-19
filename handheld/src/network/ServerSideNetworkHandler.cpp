@@ -133,7 +133,7 @@ void ServerSideNetworkHandler::redistributePacket(Packet* packet, const RakNet::
 	// broadcast the new player to all other players
 	RakNet::BitStream bitStream;
 	packet->write(&bitStream);
-	rakPeer->Send(&bitStream, packet->priority, packet->reliability, 0, fromPlayer, true);
+	rakPeer->Send(&bitStream, packet->priority, packet->reliability, packet->channel, fromPlayer, true);
 }
 
 void ServerSideNetworkHandler::displayGameMessage(const std::string& source, const std::string& message)

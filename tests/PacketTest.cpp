@@ -101,6 +101,21 @@ TEST_CASE("the time has 4 bytes on every system") {
     CHECK(write(SetTimePacket(level, 0x1234)) == "86" "00001234" "80");
 }
 
+TEST_CASE("movement is not sent again and goes on its own channel") {
+    std::unique_ptr<Packet> received(MinecraftPackets::createPacket(packetId(PACKET_MOVEPLAYER)));
+    MovePlayerPacket player(1, 0, 0, 0, 0, 0, 0);
+    MoveEntityPacket_PosRot mob;
+    SetEntityMotionPacket motion(1, 0, 0, 0);
+    const Packet* movement[] = {received.get(), &player, &mob, &motion};
+    for (const Packet* packet : movement) {
+        CHECK(packet->reliability == UNRELIABLE_SEQUENCED);
+        CHECK(packet->channel == Packet::MovementChannel);
+    }
+
+    std::unique_ptr<Packet> block(MinecraftPackets::createPacket(packetId(PACKET_UPDATEBLOCK)));
+    CHECK(block->channel == 0);
+}
+
 TEST_CASE("the difficulty goes with the adventure settings") {
     AdventureSettings settings;
     settings.noPvP = true;

@@ -9,13 +9,13 @@
 class SetEntityMotionPacket: public Packet
 {
 public:
-	SetEntityMotionPacket() {}
+	SetEntityMotionPacket() : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {}
 
-	SetEntityMotionPacket(Entity* e) {
+	SetEntityMotionPacket(Entity* e) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
 		init(e->entityId, e->xd, e->yd, e->zd);
 	}
 
-	SetEntityMotionPacket(int id, float xd, float yd, float zd) {
+	SetEntityMotionPacket(int id, float xd, float yd, float zd) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
 		init(id, xd, yd, zd);
 	}
 

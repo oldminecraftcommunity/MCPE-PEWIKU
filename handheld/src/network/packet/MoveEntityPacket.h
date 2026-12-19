@@ -7,7 +7,8 @@ class MoveEntityPacket: public Packet
 {
 public:
 	MoveEntityPacket()
-	:	hasRot(false)
+	:	Packet(UNRELIABLE_SEQUENCED, MovementChannel),
+		hasRot(false)
 	{}
 
 	// PACKET_MOVEENTITY is unknown and undefined (and not used)
