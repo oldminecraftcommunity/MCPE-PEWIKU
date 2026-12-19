@@ -1,58 +1,50 @@
 #include "MessageScreen.h"
-#include "../Font.h"
+#include "MessageScreenLayout.h"
 #include "../style/GuiColors.h"
 #include "../../Minecraft.h"
 #include "../../../platform/input/Keyboard.h"
-#include "../../../util/Mth.h"
 
-static const int ColumnWidth = 260;
-static const int ButtonGap = 8, TextGap = 6, AnswerGap = 16;
-
-MessageScreen::MessageScreen(const std::string& title, const std::string& text)
-:	title(title),
-	text(text)
-{
+MessageScreen::MessageScreen(const std::string& title, const std::string& text) {
+	message.add(title, GuiColors::Label);
+	message.add(text, GuiColors::Hint);
 }
 
-void MessageScreen::addAnswer(const std::string& label, ButtonColor color, std::function<void(Minecraft&)> action) {
+void MessageScreen::addText(const std::string& text, int color) {
+	message.add(text, color);
+}
+
+TextButton& MessageScreen::addAnswer(const std::string& label, ButtonColor color, std::function<void(Minecraft&)> action) {
 	answers.emplace_back(new TextButton(label, color));
 	TextButton* button = answers.back().get();
 	button->onClick = [this, action] { action(*minecraft); };
 	buttons.push_back(button);
 	tabOrder.push_back(button);
 	tabIndex = (int)tabOrder.size() - 1;
+	return *button;
 }
 
 void MessageScreen::setupPositions() {
-	const int column = Mth::Min(ColumnWidth, width - 20);
-	titleLines = font->wrapWords(title, (float)column);
-	textLines = font->wrapWords(text, (float)column);
+	using namespace MessageScreenLayout;
+	message.width = column(width);
+	message.wrap(*font);
 
-	const int textHeight = (int)(titleLines.size() + textLines.size()) * font->lineHeight + TextGap;
-	top = (height - textHeight - AnswerGap - TextButton::DefaultHeight) / 2;
-
-	const int count = (int)answers.size();
-	const int buttonWidth = Mth::Min(126, (column - ButtonGap * (count - 1)) / count);
-	int x = (width - count * buttonWidth - ButtonGap * (count - 1)) / 2;
-	for (auto& button : answers) {
-		button->setArea(IntRectangle(x, top + textHeight + AnswerGap, buttonWidth, TextButton::DefaultHeight));
-		x += buttonWidth + ButtonGap;
+	const int bodyHeight = body ? body->height : 0;
+	const Layout layout = calculate(width, height, message.height, bodyHeight, (int)answers.size(), TextButton::DefaultHeight);
+	message.x = layout.text.x;
+	message.y = layout.text.y;
+	if (body) {
+		body->setArea(layout.body);
+		body->setupPositions();
 	}
+	for (std::size_t i = 0; i < answers.size(); ++i)
+		answers[i]->setArea(layout.answer((int)i));
 }
 
 void MessageScreen::render(int xm, int ym, float a) {
 	renderMenuBackground();
 	fill(0, 0, width, height, GuiColors::Dim);
-	int y = top;
-	for (const std::string& line : titleLines) {
-		drawCenteredString(font, line, width / 2, y, GuiColors::Label);
-		y += font->lineHeight;
-	}
-	y += TextGap;
-	for (const std::string& line : textLines) {
-		drawCenteredString(font, line, width / 2, y, GuiColors::Hint);
-		y += font->lineHeight;
-	}
+	message.render(minecraft, xm, ym);
+	if (body) body->render(minecraft, xm, ym);
 	Screen::render(xm, ym, a);
 }
 
@@ -62,6 +54,6 @@ void MessageScreen::keyPressed(int key) {
 }
 
 bool MessageScreen::handleBackEvent(bool isDown) {
-	if (!isDown) answers.back()->onClick();
+	if (!isDown && !answers.empty() && answers.back()->active) answers.back()->onClick();
 	return true;
 }

@@ -4,6 +4,7 @@
 #include "client/gui/components/HeaderBarLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
 #include "client/gui/components/form/FormLayout.h"
+#include "client/gui/screens/MessageScreenLayout.h"
 #include "client/gui/screens/SidebarLayout.h"
 #include "client/gui/screens/inventory/ArmorPageLayout.h"
 #include "client/gui/screens/inventory/ContainerLayouts.h"
@@ -252,4 +253,30 @@ TEST_CASE("A list shows the chosen row and where it is") {
     CHECK(pulled.y + pulled.height == 102);
     CHECK(placeBar(104, 208, 500).height == 2);
     CHECK(placeBar(104, 100000, 0).height == 12);
+}
+
+TEST_CASE("A message, what is under it and its answers fit every window") {
+    forEachSize([](int width, int height) {
+        for (int answers = 0; answers <= 3; ++answers) {
+            for (int body : {0, 36}) {
+                const int text = 50;
+                const auto layout = MessageScreenLayout::calculate(width, height, text, body, answers, 26);
+                std::vector<IntRectangle> parts = {layout.text};
+                if (body > 0) parts.push_back(layout.body);
+                for (int i = 0; i < answers; ++i) parts.push_back(layout.answer(i));
+                checkParts(screen(width, height), parts);
+                CHECK(layout.text.w == MessageScreenLayout::column(width));
+                CHECK(layout.text.x - (width - layout.text.right()) <= 1);
+                if (answers > 0) {
+                    CHECK(layout.answer(0).x - (width - layout.answer(answers - 1).right()) <= 1);
+                    CHECK(layout.answer(0).y >= layout.body.bottom() + MessageScreenLayout::AnswerGap);
+                }
+            }
+        }
+    });
+    // A question at 1280x720, scale 4
+    const auto layout = MessageScreenLayout::calculate(320, 180, 26, 0, 2, 26);
+    CHECK(name(layout.text) == "30,56 260x26");
+    CHECK(name(layout.answer(0)) == "30,98 126x26");
+    CHECK(name(layout.answer(1)) == "164,98 126x26");
 }
