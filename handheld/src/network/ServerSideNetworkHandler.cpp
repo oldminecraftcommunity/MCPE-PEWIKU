@@ -6,6 +6,7 @@
 #include "../world/entity/player/Player.h"
 #include "../world/entity/player/Inventory.h"
 #include "../world/Container.h"
+#include "../world/Facing.h"
 #include "../world/entity/EntityEvent.h"
 #include "../world/inventory/BaseContainerMenu.h"
 #include "../world/level/storage/LevelStorage.h"
@@ -526,6 +527,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
 		minecraft->gameMode->useItem(player, level, item);
 		return;
 	}
+	// Items index tables by the face
+	if (packet->face < Facing::DOWN || packet->face > Facing::EAST) return;
 
 	Tile* t = Tile::tiles[level->getTile(x, y, z)];
 	if (t == Tile::invisible_bedrock) return;
