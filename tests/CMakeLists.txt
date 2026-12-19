@@ -21,6 +21,7 @@ add_executable(pewiku_tests
     PlayerStepAsideTest.cpp
     LightColorsTest.cpp
     LightTest.cpp
+    LoadingScreenTest.cpp
     SideLightTest.cpp
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp

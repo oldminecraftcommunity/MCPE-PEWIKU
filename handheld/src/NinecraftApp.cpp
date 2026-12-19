@@ -32,7 +32,10 @@
 #include <raknet/GetTime.h>
 #include "network/RakNetInstance.h"
 #include "network/ClientSideNetworkHandler.h"
+#include "client/gui/Screen.h"
+#ifndef STANDALONE_SERVER
 #include "client/gui/screens/ProgressScreen.h"
+#endif
 
 //#include "world/entity/player/Inventory2.h"
 
@@ -377,7 +380,7 @@ void NinecraftApp::testJoiningAndDestruction()
 			if (s.name.GetLength() > 0) {
 				joinMultiplayer(s);
 #ifndef STANDALONE_SERVER
-				setScreen(new ProgressScreen());
+				setScreen(new ProgressScreen(Loading::Purpose::Server));
 #endif
 				_state = 2;
 				_stateTicksLeft = 80;//1000;

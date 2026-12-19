@@ -46,5 +46,5 @@ void WorldRow::play(Minecraft* minecraft) {
 	minecraft->cancelLocateMultiplayer();
 	minecraft->selectLevel(world.id, world.name, LevelSettings::None());
 	minecraft->hostMultiplayer();
-	minecraft->setScreen(new ProgressScreen());
+	minecraft->setScreen(new ProgressScreen(Loading::Purpose::SavedWorld, world.name));
 }

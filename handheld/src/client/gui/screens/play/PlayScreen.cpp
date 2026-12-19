@@ -14,13 +14,14 @@
 
 static const int ColumnWidth = 340, SideMargin = 8, RowGap = 3;
 
-PlayScreen::PlayScreen()
+PlayScreen::PlayScreen(Tab tab)
 :	MenuScreen("playscreen.header.local"),
 	create("playscreen.create", ButtonColor::Green),
 	addServer("playscreen.add", ButtonColor::Green),
 	viewButton(Icons::Tabs, HeaderButton::Height, HeaderButton::Height),
 	worldsTab(Icons::Worlds),
-	serversTab(Icons::Antenna)
+	serversTab(Icons::Antenna),
+	chosenTab(tab)
 {
 	create.onClick = [this] { minecraft->setScreen(new CreateWorldScreen()); };
 	addServer.onClick = [this] { minecraft->setScreen(new AddServerScreen()); };

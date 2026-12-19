@@ -85,6 +85,8 @@ public:
 	void locateMultiplayer();
 	void cancelLocateMultiplayer();
 	bool joinMultiplayer(const PingedCompatibleServer& server);
+	/// The server of the last joinMultiplayer(); null before the first one
+	const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
 	/// @return False when the port is busy
 	bool hostMultiplayer(int port = 19132, int maxGuests = 4);
 	/// Shows the text in the chat, the dedicated server writes it to the console
@@ -107,6 +109,8 @@ public:
 	void prepareLevel(const std::string& message);
 
 	void leaveGame(bool renameLevel = false);
+	/// Ends the game and the connection without choosing the next screen; false while the level is generating
+	bool closeLevel(bool save);
 	/// The guest has no server any more: closes the world and shows the reason
 	void onDisconnected(const std::string& reason);
 	const ClientId& getClientId();
@@ -144,8 +148,6 @@ protected:
 private:
 	static void* prepareLevel_tspawn(void *p_param);
 
-	/// @return False while the level is generating
-	bool closeLevel(bool save);
 	void showDisconnection();
 
 	void handleMouseClick(int button);
@@ -257,6 +259,7 @@ private:
 	std::string disconnectionReason;
 	// Taken when the game joins a server
 	std::unique_ptr<ClientId> clientId;
+	std::unique_ptr<PingedCompatibleServer> joinedServer;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__Minecraft_H__*/

@@ -13,7 +13,10 @@ class PlayRow;
 // The worlds of the player and the servers: in one list with two sections, or on two tabs
 class PlayScreen : public MenuScreen {
 public:
-	PlayScreen();
+	enum Tab { Worlds, Servers, TabCount };
+
+	// The tab is chosen when the screen has tabs
+	explicit PlayScreen(Tab tab = Worlds);
 
 	void init() override;
 	void setupPositions() override;
@@ -25,8 +28,6 @@ protected:
 	void renderBackdrop() override;
 
 private:
-	enum Tab { Worlds, Servers, TabCount };
-
 	bool hasTabs() const;
 	void switchView();
 	void choose(Tab tab);
@@ -41,7 +42,7 @@ private:
 	HeaderButton create, addServer;
 	IconButton viewButton;
 	PlayTabButton worldsTab, serversTab;
-	Tab chosenTab = Worlds;
+	Tab chosenTab;
 
 	LevelSummaryList worlds;
 	int firstWorldIndex = 0; // in the order of the keys

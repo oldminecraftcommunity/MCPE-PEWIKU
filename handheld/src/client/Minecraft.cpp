@@ -1309,6 +1309,7 @@ void Minecraft::cancelLocateMultiplayer() {
 
 bool Minecraft::joinMultiplayer( const PingedCompatibleServer& server )
 {
+	joinedServer.reset(new PingedCompatibleServer(server));
 	if (isLookingForMultiplayer && netCallback) {
 		isLookingForMultiplayer = false;
 		return raknetInstance->connect(server.address.ToString(false), server.address.GetPort());

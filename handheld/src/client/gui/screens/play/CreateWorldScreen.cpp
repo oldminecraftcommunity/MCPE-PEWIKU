@@ -46,5 +46,5 @@ void CreateWorldScreen::create() {
 	const std::string id = minecraft->getLevelSource()->createUniqueLevelId(name);
 	minecraft->selectLevel(id, name, LevelSettings(LevelSettings::parseSeed(seedBox->text), gameType));
 	minecraft->hostMultiplayer();
-	minecraft->setScreen(new ProgressScreen());
+	minecraft->setScreen(new ProgressScreen(Loading::Purpose::NewWorld, name));
 }

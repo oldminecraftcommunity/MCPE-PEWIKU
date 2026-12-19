@@ -8,7 +8,6 @@ public:
 	void tick(Minecraft* minecraft) override { ++ticks; }
 
 protected:
-	void join(Minecraft* minecraft, const PingedCompatibleServer& server);
 	// The waves of the antenna run while the server answers
 	void renderAntenna(Minecraft* minecraft, bool isOnline);
 	static std::string getStatus(const PingedCompatibleServer& server);

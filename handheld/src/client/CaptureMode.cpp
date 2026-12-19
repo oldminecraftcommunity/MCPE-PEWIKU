@@ -231,7 +231,7 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
 		break;
 
 	case Generating:
-		// ProgressScreen closes itself when the level is ready; the player comes with the next tick
+		// ProgressScreen closes itself in a tick after the level is ready and the player is there
 		if (mc.isLevelGenerated() && mc.player && mc.cameraTargetPlayer == mc.player && !mc.screen) {
 			log("world ready, the player is at %.1f %.1f %.1f", mc.player->x, mc.player->y, mc.player->z);
 			applyFills(mc);

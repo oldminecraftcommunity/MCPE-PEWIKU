@@ -1,55 +1,90 @@
 #include "ProgressScreen.h"
 #include "DisconnectionScreen.h"
-#include "../Gui.h"
-#include "../Font.h"
-#include "../style/GuiColors.h"
+#include "loading/LoadingProbe.h"
+#include "loading/ServerJoin.h"
 #include "../../Minecraft.h"
-#include "../../../SharedConstants.h"
 #include "../../../locale/I18n.h"
+#include "../../../platform/time.h"
 
-// By Minecraft::getProgressStatusId
-static const char* const STATUS_KEYS[] = {
-	"progressScreen.message.locating",
-	"progressScreen.message.building",
-	"progressScreen.message.preparing",
-	"progressScreen.message.saving",
-};
+using Loading::Purpose;
+using Loading::Stage;
 
-void ProgressScreen::render(int xm, int ym, float a) {
-	if (minecraft->isLevelGenerated()) {
-		minecraft->setScreen(NULL);
-		return;
+static const char* getTitleKey(Purpose purpose) {
+	switch (purpose) {
+	case Purpose::NewWorld: return "loadingScreen.create";
+	case Purpose::Server: return "loadingScreen.join";
+	default: return "loadingScreen.load";
 	}
-	const int middle = width / 2;
-	renderMenuBackground();
-	fill(0, 0, width, height, GuiColors::Dim);
+}
 
-	const int percentage = minecraft->progressStagePercentage;
-	if (percentage >= 0) {
-		const int barWidth = 100, barHeight = 2;
-		const int left = middle - barWidth / 2, top = height / 2 + 16;
-		fill(left, top, left + barWidth, top + barHeight, 0xff808080);
-		fill(left, top, left + percentage * barWidth / 100, top + barHeight, 0xff80ff80);
-	}
+ProgressScreen::ProgressScreen(Purpose purpose, const std::string& subject)
+:	MessageScreen(I18n::get(getTitleKey(purpose)), subject),
+	purpose(purpose),
+	progress(purpose)
+{
+	setBody(progress);
+	if (purpose == Purpose::Server)
+		cancelButton = &addAnswer(I18n::get("gui.cancel"), ButtonColor::Grey, [this](Minecraft&) { cancel(); });
+}
 
-	glEnable2(GL_BLEND);
-	drawCenteredString(font, I18n::get("progressScreen.generating"), middle, height / 2 - 20, GuiColors::White);
+void ProgressScreen::init() {
+	startTime = getTimeS();
+	refresh();
+}
 
-	const std::string status = I18n::get(STATUS_KEYS[minecraft->getProgressStatusId()]);
-	const int statusY = height / 2 + 4;
-	drawCenteredString(font, status, middle, statusY, GuiColors::White);
-	const bool isLocating = minecraft->getProgressStatusId() == 0;
-	if (isLocating) {
-		static const char* const spinner[] = { "-", "\\", "|", "/" };
-		drawCenteredString(font, spinner[(int)(5.5f * getTimeS()) % 4], middle + font->width(status) / 2 + 6, statusY, GuiColors::White);
-	}
-	glDisable2(GL_BLEND);
-	sleepMs(50);
+void ProgressScreen::refresh() {
+	if (isLeaving) return;
+	state = Loading::advance(state, LoadingProbe::read(*minecraft));
+	progress.show(state, (int)(getTimeS() - startTime));
+}
+
+void ProgressScreen::cancel() {
+	isCancelled = true;
+	cancelButton->active = false;
+}
+
+void ProgressScreen::leaveFor(Screen* next) {
+	isLeaving = true;
+	minecraft->setScreen(next);
 }
 
 void ProgressScreen::tick() {
-	// After 10 seconds of not connecting -> write an error message and go back
-	if (++ticks == 10 * SharedConstants::TicksPerSecond && minecraft->getProgressStatusId() == 0) {
-		minecraft->setScreen( new DisconnectionScreen(I18n::get("progressScreen.cantConnect")) );
+	refresh();
+	if (isLeaving) return;
+	if (isCancelled) {
+		if (ServerJoin::leave(*minecraft)) {
+			isLeaving = true;
+			ServerJoin::showServers(*minecraft);
+		}
+		return;
 	}
+	if (state.stage == Stage::Done) {
+		leaveFor(nullptr);
+		return;
+	}
+	if (purpose != Purpose::Server) return;
+
+	if (state.stage <= Stage::LoggingIn && getTimeS() - startTime > Loading::ConnectTimeout) {
+		ServerJoin::leave(*minecraft);
+		leaveFor(new DisconnectionScreen(I18n::get("disconnectionScreen.cantConnect")));
+	} else if (state.stage == Stage::ReceivingWorld) {
+		watchChunks();
+	}
+}
+
+void ProgressScreen::watchChunks() {
+	const double now = getTimeS();
+	if (state.done != lastChunks) {
+		lastChunks = state.done;
+		lastChunkTime = now;
+	} else if (now - lastChunkTime > Loading::ChunkStallTimeout) {
+		leaveFor(nullptr);
+	}
+}
+
+void ProgressScreen::render(int xm, int ym, float a) {
+	refresh();
+	MessageScreen::render(xm, ym, a);
+	// Nothing here needs more frames, and the world may be built in another thread
+	sleepMs(30);
 }

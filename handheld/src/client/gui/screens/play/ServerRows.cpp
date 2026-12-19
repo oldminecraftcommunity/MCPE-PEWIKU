@@ -1,15 +1,10 @@
 #include "ServerRows.h"
 #include "DeleteScreens.h"
 #include "PlayListText.h"
-#include "../ProgressScreen.h"
+#include "../loading/ServerJoin.h"
 #include "../../style/GuiColors.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/Textures.h"
-
-void ServerRow::join(Minecraft* minecraft, const PingedCompatibleServer& server) {
-	minecraft->joinMultiplayer(server);
-	minecraft->setScreen(new ProgressScreen());
-}
 
 void ServerRow::renderAntenna(Minecraft* minecraft, bool isOnline) {
 	const int frame = isOnline ? 2 - ticks / 4 % 3 : 0;
@@ -31,7 +26,7 @@ std::string ServerRow::getStatus(const PingedCompatibleServer& server) {
 LanServerRow::LanServerRow(Minecraft* minecraft, const PingedCompatibleServer& server)
 :	server(server)
 {
-	onClick = [this, minecraft] { join(minecraft, this->server); };
+	onClick = [this, minecraft] { ServerJoin::start(*minecraft, this->server); };
 }
 
 void LanServerRow::renderFace(Minecraft* minecraft, ControlState state) {
@@ -49,8 +44,9 @@ SavedServerRow::SavedServerRow(Minecraft* minecraft, const ServerBrowser& browse
 		const RakNet::SystemAddress* address = this->saved.lookup.getAddress();
 		if (!address) return;
 		PingedCompatibleServer server;
+		server.name = this->saved.server.name.c_str();
 		server.address = *address;
-		join(minecraft, server);
+		ServerJoin::start(*minecraft, server);
 	};
 	addDetail(Icons::Delete, [this, minecraft] { minecraft->setScreen(new DeleteServerScreen(this->saved.server)); });
 }
