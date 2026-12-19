@@ -27,6 +27,7 @@ add_executable(pewiku_tests
     StringUtilsTest.cpp
     SurfaceTest.cpp
     NbtTest.cpp
+    NearChunksTest.cpp
     RandomTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp

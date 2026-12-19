@@ -67,8 +67,9 @@ class NetEventCallback
 {
 public:
 	virtual void levelGenerated(Level* level) {}
-	// The chunks of the world a guest has got from the host; false where the world is not loaded from a host
-	virtual bool getChunkProgress(int& received, int& total) const { return false; }
+	// The chunks around the player that a guest waits for (NearChunks), and how many have come; false where the
+	// world is not loaded from a host
+	virtual bool getNearChunkProgress(int& received, int& total) const { return false; }
 	virtual ~NetEventCallback() {}
 
 	virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};

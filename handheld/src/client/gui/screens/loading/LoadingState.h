@@ -28,7 +28,7 @@ constexpr double ChunkStallTimeout = 10;
 constexpr int ShowTimeAfter = 3;
 
 // The parts of the bar. A world is built, saved and prepared. For a server, the game connects and logs in, builds
-// its own world from the seed in one step, then takes the chunks of the server.
+// its own world from the seed in one step, then takes the chunks of the server around the player.
 inline int stepCount(Purpose purpose) {
 	return purpose == Purpose::Server ? 4 : 3;
 }

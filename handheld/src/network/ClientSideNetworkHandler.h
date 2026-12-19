@@ -78,7 +78,7 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet);
 
-	virtual bool getChunkProgress(int& received, int& total) const;
+	virtual bool getNearChunkProgress(int& received, int& total) const;
 private:
 
 	void requestChunks();

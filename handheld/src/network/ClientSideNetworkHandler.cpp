@@ -1,5 +1,6 @@
 
 #include "ClientSideNetworkHandler.h"
+#include "NearChunks.h"
 #include "packet/PacketInclude.h"
 #include "RakNetInstance.h"
 #include "ChatText.h"
@@ -69,10 +70,16 @@ bool ClientSideNetworkHandler::areAllChunksLoaded()
 	return chunksReceived >= NumRequestChunks;
 }
 
-bool ClientSideNetworkHandler::getChunkProgress(int& received, int& total) const
+bool ClientSideNetworkHandler::getNearChunkProgress(int& received, int& total) const
 {
-	received = chunksReceived;
-	total = NumRequestChunks;
+	int x = CHUNK_CACHE_WIDTH / 2, z = CHUNK_CACHE_WIDTH / 2;
+	if (const Player* player = minecraft ? minecraft->player : NULL) {
+		x = Mth::floor(player->x / (float)CHUNK_WIDTH);
+		z = Mth::floor(player->z / (float)CHUNK_DEPTH);
+	}
+	const NearChunks::Count around = NearChunks::count(chunksLoaded, CHUNK_CACHE_WIDTH, x, z);
+	received = around.received;
+	total = around.total;
 	return true;
 }
 

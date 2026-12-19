@@ -27,7 +27,7 @@ State LoadingProbe::read(Minecraft& minecraft) {
 	if (!minecraft.isLevelGenerated()) return readGeneration(minecraft);
 
 	int received = 0, total = 0;
-	if (minecraft.netCallback && minecraft.netCallback->getChunkProgress(received, total) && received < total)
+	if (minecraft.netCallback && minecraft.netCallback->getNearChunkProgress(received, total) && received < total)
 		return { Stage::ReceivingWorld, received, total };
 	return { Stage::Done };
 }
