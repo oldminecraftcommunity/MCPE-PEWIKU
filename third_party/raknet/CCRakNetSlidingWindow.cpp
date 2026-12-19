@@ -10,6 +10,9 @@ static const CCTimeType SYN=10;
 static const CCTimeType SYN=10000;
 #endif
 
+// Slow start after a loss goes back to at least this many datagrams, or a loss at a small window keeps it small
+static const double MIN_SLOW_START_DATAGRAMS=32;
+
 #include "MTUSize.h"
 #include <stdio.h>
 #include <math.h>
@@ -156,8 +159,8 @@ void CCRakNetSlidingWindow::OnResend(CCTimeType curTime)
 	if (_isContinuousSend && backoffThisBlock==false && cwnd>MAXIMUM_MTU_INCLUDING_UDP_HEADER*2)
 	{
 		ssThresh=cwnd/2;
-		if (ssThresh<MAXIMUM_MTU_INCLUDING_UDP_HEADER)
-			ssThresh=MAXIMUM_MTU_INCLUDING_UDP_HEADER;
+		if (ssThresh<MAXIMUM_MTU_INCLUDING_UDP_HEADER*MIN_SLOW_START_DATAGRAMS)
+			ssThresh=MAXIMUM_MTU_INCLUDING_UDP_HEADER*MIN_SLOW_START_DATAGRAMS;
 		cwnd=MAXIMUM_MTU_INCLUDING_UDP_HEADER;
 
 		// Only backoff once per period
@@ -200,19 +203,12 @@ void CCRakNetSlidingWindow::OnAck(CCTimeType curTime, CCTimeType rtt, bool hasBA
 
 	if (IsInSlowStart())
 	{
-		//	if (isNewCongestionControlPeriod)
-		{
-			// Keep the number in range to avoid overflow
-			if (cwnd<10000000)
-			{
-				cwnd*=2;
-				if (cwnd>ssThresh && ssThresh!=0)
-				{
-					cwnd=ssThresh;
-					cwnd+=MAXIMUM_MTU_INCLUDING_UDP_HEADER*MAXIMUM_MTU_INCLUDING_UDP_HEADER/cwnd;
-				}
-			}
-		}
+		// One datagram more per acknowledged one: the window doubles once a round trip.
+		// Keep the number in range to avoid overflow
+		if (cwnd<10000000)
+			cwnd+=MAXIMUM_MTU_INCLUDING_UDP_HEADER;
+		if (cwnd>ssThresh && ssThresh!=0)
+			cwnd=ssThresh+MAXIMUM_MTU_INCLUDING_UDP_HEADER*MAXIMUM_MTU_INCLUDING_UDP_HEADER/cwnd;
 	}
 	else
 	{

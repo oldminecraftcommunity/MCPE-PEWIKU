@@ -30,6 +30,7 @@ add_executable(pewiku_tests
     MovementBufferTest.cpp
     NearChunksTest.cpp
     RandomTest.cpp
+    RakNetWindowTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
     WindowStateTest.cpp
