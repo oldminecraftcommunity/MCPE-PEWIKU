@@ -42,7 +42,7 @@ ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNet
 :	minecraft(minecraft),
 	raknetInstance(raknetInstance),
 	level(NULL),
-	requestNextChunkPosition(0),
+	chunksReceived(0),
     requestNextChunkIndex(0),
 	isHealthReceived(false)
 {
@@ -53,25 +53,27 @@ ClientSideNetworkHandler::~ClientSideNetworkHandler()
 {
 }
 
-void ClientSideNetworkHandler::requestNextChunk()
+void ClientSideNetworkHandler::requestChunks()
 {
-	if (requestNextChunkIndex < NumRequestChunks)
+	while (requestNextChunkIndex < NumRequestChunks && requestNextChunkIndex - chunksReceived < MaxChunkRequestsInFlight)
 	{
-        IntPair& chunk = requestNextChunkIndexList[requestNextChunkIndex];
+		const IntPair& chunk = requestNextChunkIndexList[requestNextChunkIndex];
 		RequestChunkPacket packet(chunk.x, chunk.y);
-        raknetInstance->send(packet);
-
-        //LOGI("requesting chunks @ (%d, %d)\n", chunk.x, chunk.y);
-        
-		//raknetInstance->send(new RequestChunkPacket(requestNextChunkPosition % CHUNK_CACHE_WIDTH, requestNextChunkPosition / CHUNK_CACHE_WIDTH));
+		raknetInstance->send(packet);
 		requestNextChunkIndex++;
-        requestNextChunkPosition++;
 	}
 }
 
 bool ClientSideNetworkHandler::areAllChunksLoaded()
 {
-	return (requestNextChunkPosition >= (CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH));
+	return chunksReceived >= NumRequestChunks;
+}
+
+bool ClientSideNetworkHandler::getChunkProgress(int& received, int& total) const
+{
+	received = chunksReceived;
+	total = NumRequestChunks;
+	return true;
 }
 
 bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
@@ -448,7 +450,10 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 		LOGI("level @ handle ChunkDataPacket is 0\n");
 		return;
 	}
-	//LOGI("ChunkDataPacket\n");
+	if (packet->x < 0 || packet->x >= CHUNK_CACHE_WIDTH || packet->z < 0 || packet->z >= CHUNK_CACHE_WIDTH) {
+		LOGE("Chunk (%d, %d) is outside the world\n", packet->x, packet->z);
+		return;
+	}
 
 	LevelChunk* chunk = level->getChunkSource()->create(packet->x, packet->z);
 	if (!chunk || chunk->isEmpty())
@@ -573,17 +578,22 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 	//chunk->terrainPopulated = true;
 	if (recalcHeight) chunk->unsaved = true;
 
-	chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z] = true;
+	bool& loaded = chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z];
+	const bool isNew = !loaded;
+	if (isNew) {
+		loaded = true;
+		chunksReceived++;
+	}
 	applyBufferedBlockUpdates(packet->x, packet->z);
 
-	if (areAllChunksLoaded())
+	if (!areAllChunksLoaded())
+	{
+		requestChunks();
+	}
+	else if (isNew)
 	{
 		ReadyPacket packet(ReadyPacket::READY_REQUESTEDCHUNKS);
 		raknetInstance->send(packet);
-	}
-	else
-	{
-		requestNextChunk();
 	}
 }
 
@@ -650,7 +660,7 @@ void ClientSideNetworkHandler::levelGenerated(Level* level)
 	raknetInstance->send(packet);
 
     arrangeRequestChunkOrder();
-	requestNextChunk();
+	requestChunks();
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerEquipmentPacket* packet)

@@ -77,9 +77,11 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, ChatPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet);
+
+	virtual bool getChunkProgress(int& received, int& total) const;
 private:
 
-	void requestNextChunk();
+	void requestChunks();
     void arrangeRequestChunkOrder();
 
 	bool isChunkLoaded(int x, int z);
@@ -96,10 +98,12 @@ private:
 	RakNet::RakNetGUID serverGuid;
 
 	BlockUpdateList	bufferedBlockUpdates;
-	int	requestNextChunkPosition;
+	int	chunksReceived;
 
     static const int NumRequestChunks = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
-    
+    // One request at a time costs a round trip per chunk
+    static const int MaxChunkRequestsInFlight = 32;
+
     int requestNextChunkIndex;
     IntPair requestNextChunkIndexList[NumRequestChunks];
 	bool chunksLoaded[NumRequestChunks];
