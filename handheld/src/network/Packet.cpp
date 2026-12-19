@@ -221,6 +221,12 @@ namespace PacketUtil
 		return makeItemInstance(id, count, aux);
 	}
 
+	int countThatFits(int count, RakNet::BitStream* stream, int bytes) {
+		const int fits = static_cast<int>(stream->GetNumberOfUnreadBits() / 8 / bytes);
+		if (count < 0) return 0;
+		return count < fits ? count : fits;
+	}
+
 	ItemInstance makeItemInstance(int id, int count, int aux) {
 		const bool known = id > 0 && id < Item::MAX_ITEMS && Item::items[id];
 		return known ? ItemInstance(id, count, aux) : ItemInstance();

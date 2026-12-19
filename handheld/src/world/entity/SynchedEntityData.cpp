@@ -54,9 +54,11 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 {
 	DataList result;
 
-	int currentHeader = input->readByte();
+	// Data without the end marker ends where the input ends
+	while (input->bytesLeft() > 0) {
+		const int currentHeader = input->readByte();
+		if (currentHeader == EOF_MARKER) break;
 
-	while (currentHeader != EOF_MARKER) {
 		// split type and id
 		int itemType = (currentHeader & TYPE_MASK) >> TYPE_SHIFT;
 		int itemId = (currentHeader & MAX_ID_VALUE);
@@ -95,9 +97,9 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 			}
 			break;
 		}
+		// The size of an unknown type is unknown too, so nothing after it can be read
+		if (!item) break;
 		result.push_back(item);
-
-		currentHeader = input->readByte();
 	}
 
 	return result;

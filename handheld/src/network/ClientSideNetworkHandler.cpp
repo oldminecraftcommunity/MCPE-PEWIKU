@@ -472,7 +472,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 	unsigned char readBlockBuffer[setSize];
 	unsigned char readDataBuffer[setSize / 2];
 
-	for (int i = 0; i < CHUNK_COLUMNS; i++)
+	bool broken = false;
+	for (int i = 0; i < CHUNK_COLUMNS && !broken; i++)
 	{
 		unsigned char updateBits = 0;
 		packet->chunkData.Read(updateBits);
@@ -491,8 +492,14 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 			{
 				if ((updateBits & (1 << set)) != 0) 
 				{
-					packet->chunkData.Read((char*)readBlockBuffer, setSize);
-					packet->chunkData.Read((char*)readDataBuffer, setSize / 2);
+					// Otherwise a short packet fills the chunk with what the buffers held before
+					if (!packet->chunkData.Read((char*)readBlockBuffer, setSize) ||
+						!packet->chunkData.Read((char*)readDataBuffer, setSize / 2))
+					{
+						LOGW("Broken data of chunk %d, %d\n", packet->x, packet->z);
+						broken = true;
+						break;
+					}
 
 					for (int part = 0; part < setSize; part++)
 					{

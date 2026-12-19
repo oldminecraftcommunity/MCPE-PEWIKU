@@ -31,9 +31,10 @@ public:
 
 	void read(RakNet::BitStream* bitStream) {
         bitStream->Read(containerId);
-        short numItems;
+        short numItems = 0;
         bitStream->Read(numItems);
-        for (int i = 0; i < numItems; ++i)
+        const int itemCount = PacketUtil::countThatFits(numItems, bitStream, PacketUtil::ItemBytes);
+        for (int i = 0; i < itemCount; ++i)
             items.push_back( PacketUtil::readItemInstance(bitStream) );
         short hotbarSize = 0;
         bitStream->Read(hotbarSize);

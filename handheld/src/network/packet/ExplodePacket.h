@@ -55,8 +55,9 @@ public:
 		int zp = (int)z;
 
 		// Write the tileset for the exploded tiles
-		int count;
+		int count = 0;
 		bitStream->Read(count);
+		count = PacketUtil::countThatFits(count, bitStream, 3);
 		toBlow.reserve(count);
 		for (int i = 0; i < count; ++i) {
 			signed char xx,yy,zz;

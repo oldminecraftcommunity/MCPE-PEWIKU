@@ -8,6 +8,8 @@
 #include "SharedConstants.h"
 #include "TestWorld.h"
 #include "network/packet/PacketInclude.h"
+#include "util/RakDataIO.h"
+#include "world/entity/SynchedEntityData.h"
 #include "world/level/tile/entity/SignTileEntity.h"
 
 // The expected bytes are those of MCPE 0.8.1 (protocol 14)
@@ -114,6 +116,49 @@ TEST_CASE("movement is not sent again and goes on its own channel") {
 
     std::unique_ptr<Packet> block(MinecraftPackets::createPacket(packetId(PACKET_UPDATEBLOCK)));
     CHECK(block->channel == 0);
+}
+
+TEST_CASE("a count from the network stops where the data ends") {
+    RakNet::BitStream noBlocks;
+    noBlocks.Write(1.0f); noBlocks.Write(2.0f); noBlocks.Write(3.0f); noBlocks.Write(4.0f);
+    noBlocks.Write(-1);
+    ExplodePacket explode;
+    explode.read(&noBlocks);
+    CHECK(explode.toBlow.empty());
+
+    RakNet::BitStream oneBlock;
+    oneBlock.Write(1.0f); oneBlock.Write(2.0f); oneBlock.Write(3.0f); oneBlock.Write(4.0f);
+    oneBlock.Write(0x7fffffff);
+    oneBlock.Write((signed char)1); oneBlock.Write((signed char)0); oneBlock.Write((signed char)-1);
+    ExplodePacket one;
+    one.read(&oneBlock);
+    CHECK(one.toBlow.size() == 1);
+
+    RakNet::BitStream oneItem;
+    oneItem.Write((unsigned char)0); oneItem.Write((short)30000);
+    PacketUtil::writeItemInstance(ItemInstance(1, 1, 0), &oneItem);
+    oneItem.Write((short)0);
+    ContainerSetContentPacket content;
+    content.read(&oneItem);
+    CHECK(content.items.size() == 1);
+}
+
+static int unpackedCount(RakNet::BitStream& stream) {
+    RakDataInput input(stream);
+    SynchedEntityData::DataList items = SynchedEntityData::unpack(&input);
+    for (DataItem* item : items) delete item;
+    return (int)items.size();
+}
+
+TEST_CASE("entity data ends with its input") {
+    RakNet::BitStream noEnd;
+    noEnd.Write((char)0x00); noEnd.Write((char)5);
+    CHECK(unpackedCount(noEnd) == 1);
+
+    // Type 7 does not exist
+    RakNet::BitStream unknownType;
+    unknownType.Write((char)0xe0); unknownType.Write((char)0x7f);
+    CHECK(unpackedCount(unknownType) == 0);
 }
 
 TEST_CASE("the difficulty goes with the adventure settings") {

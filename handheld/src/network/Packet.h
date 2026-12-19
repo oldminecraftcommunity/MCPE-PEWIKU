@@ -176,8 +176,12 @@ namespace PacketUtil {
 	void Rot_entityToChar(const Entity* e, signed char& yRot, signed char& xRot);
 	void Rot_charToEntity(Entity* e, signed char yRot, signed char xRot);
 
+	// An item takes 5 bytes: id, count, aux value
+	const int ItemBytes = 5;
 	void writeItemInstance(const ItemInstance& item, RakNet::BitStream* stream);
 	ItemInstance readItemInstance(RakNet::BitStream* stream);
+	// A count read from the network, cut to the entries of `bytes` each that the rest of the stream holds
+	int countThatFits(int count, RakNet::BitStream* stream, int bytes);
 	// An item that this version does not have becomes an empty one
 	ItemInstance makeItemInstance(int id, int count, int aux);
 }
