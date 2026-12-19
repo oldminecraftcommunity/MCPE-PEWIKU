@@ -137,7 +137,6 @@ private:
 
 	bool tesselating;
 
-	bool vboMode;
 	int vboCounts;
 	int vboId;
 	GLuint* vboIds;

@@ -211,7 +211,6 @@ void LevelRenderer::allChanged()
 				Chunk* chunk = new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, chunkLists + id, &chunkBuffers[id]);
 
 				if (occlusionCheck) {
-					chunk->occlusion_id = 0;//occlusionCheckIds.get(count);
 				}
 				chunk->occlusion_querying = false;
 				chunk->occlusion_visible = true;

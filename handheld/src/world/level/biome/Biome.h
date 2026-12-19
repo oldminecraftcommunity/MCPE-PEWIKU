@@ -51,7 +51,6 @@ protected:
 
 	Biome* setName(const std::string& name);
 	Biome* setLeafColor(int leafColor);
-	Biome* setColor(int color);
 	Biome* setSnowCovered();
 	Biome* clearMobs(bool friendlies = true, bool waterFriendlies = true, bool enemies = true);
 
@@ -84,7 +83,6 @@ public:
 	virtual float getCreatureProbability();
 
 	std::string name;
-	int color;
 	char topMaterial;
 	char material;
 	int leafColor;

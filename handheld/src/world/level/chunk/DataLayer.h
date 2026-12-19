@@ -17,7 +17,6 @@ public:
 		this->length = length >> 1;
 		data = new unsigned char[this->length];
 		setAll(0);
-		slotMax = this->length;
     }
 
     DataLayer(unsigned char* data, int length) {
@@ -69,7 +68,6 @@ public:
 
 	unsigned char* data;
 	int length;
-	int slotMax;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_CHUNK__DataLayer_H__*/

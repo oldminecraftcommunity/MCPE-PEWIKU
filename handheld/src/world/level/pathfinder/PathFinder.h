@@ -18,36 +18,6 @@ static int __created;
 static int __maxCreated = 0;
 static const int MAX_NODES = 2048;
 
-class FreeCache {
-public:
-	FreeCache()
-	:	cache(w * w * h)
-	{}
-	void setCenterPos(int x, int y, int z) {
-		bx = x - w/2;
-		by = y - h/2;
-		bz = z - w/2;
-	}
-	int getValue(int x, int y, int z) {
-		return cache.get(_index(x, y, z));
-	}
-	void setValue(int x, int y, int z, int value) {
-		cache.set(_index(x, y, z), value);
-	}
-	void clear() {
-		cache.setAll(0);
-	}
-	__inline int _index(int x, int y, int z) {
-		return (x-bz) | ((z-bz) << ShiftZ) | ((y-by) << ShiftY);
-	}
-private:
-	int bx, by, bz;
-	DataLayer cache;
-
-	static const int w = 64, h = 32;
-	static const int ShiftY = 10, ShiftZ = 5;
-};
-
 class PathFinder
 {
 	typedef std::map<int, TNode> NodeMap;

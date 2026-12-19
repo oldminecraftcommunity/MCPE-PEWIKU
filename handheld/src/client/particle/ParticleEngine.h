@@ -43,7 +43,6 @@ protected:
 	void clear();
 
 	Level* level;
-	GLuint textureIds[4];
 
 private:
     ParticleList particles[4];

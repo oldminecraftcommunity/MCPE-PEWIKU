@@ -73,12 +73,6 @@ Biome* Biome::setLeafColor( int leafColor )
 	return this;
 }
 
-Biome* Biome::setColor( int color )
-{
-	this->color = color;
-	return this;
-}
-
 Biome* Biome::setSnowCovered()
 {
 	return this;
@@ -108,17 +102,17 @@ void Biome::recalc()
 
 /*static*/
 void Biome::initBiomes() {
-	rainForest		= (new RainforestBiome())->setColor(0x08FA36)->setName("Rainforest")->setLeafColor(0x1FF458);
-	swampland		= (new SwampBiome())->setColor(0x07F9B2)->setName("Swampland")->setLeafColor(0x8BAF48);
-	seasonalForest	= (new Biome())->setColor(0x9BE023)->setName("Seasonal Forest");
-	forest			= (new ForestBiome())->setColor(0x056621)->setName("Forest")->setLeafColor(0x4EBA31);
-	savanna			= (new FlatBiome())->setColor(0xD9E023)->setName("Savanna");
-	shrubland		= (new Biome())->setColor(0xA1AD20)->setName("Shrubland");
-	taiga			= (new TaigaBiome())->setColor(0x2EB153)->setName("Taiga")->setSnowCovered()->setLeafColor(0x7BB731);
-	desert			= (new FlatBiome())->setColor(0xFA9418)->clearMobs(true, true, false)->setName("Desert");
-	plains			= (new FlatBiome())->setColor(0xFFD910)->setName("Plains");
-	iceDesert		= (new FlatBiome())->setColor(0xFFED93)->clearMobs(true, false, false)->setName("Ice Desert")->setSnowCovered()->setLeafColor(0xC4D339);
-	tundra			= (new Biome())->setColor(0x57EBF9)->setName("Tundra")->setSnowCovered()->setLeafColor(0xC4D339);
+	rainForest		= (new RainforestBiome())->setName("Rainforest")->setLeafColor(0x1FF458);
+	swampland		= (new SwampBiome())->setName("Swampland")->setLeafColor(0x8BAF48);
+	seasonalForest	= (new Biome())->setName("Seasonal Forest");
+	forest			= (new ForestBiome())->setName("Forest")->setLeafColor(0x4EBA31);
+	savanna			= (new FlatBiome())->setName("Savanna");
+	shrubland		= (new Biome())->setName("Shrubland");
+	taiga			= (new TaigaBiome())->setName("Taiga")->setSnowCovered()->setLeafColor(0x7BB731);
+	desert			= (new FlatBiome())->clearMobs(true, true, false)->setName("Desert");
+	plains			= (new FlatBiome())->setName("Plains");
+	iceDesert		= (new FlatBiome())->clearMobs(true, false, false)->setName("Ice Desert")->setSnowCovered()->setLeafColor(0xC4D339);
+	tundra			= (new Biome())->setName("Tundra")->setSnowCovered()->setLeafColor(0xC4D339);
 	
 	recalc();
 }

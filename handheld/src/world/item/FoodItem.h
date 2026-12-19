@@ -74,15 +74,10 @@ public:
     }
 	*/
 
-    FoodItem* setCanAlwaysEat() {
-        canAlwaysEat = true;
-        return this;
-    }
 private:
     const int nutrition;
     const float saturationModifier;
     const bool _isMeat;
-    bool canAlwaysEat;
 	/*
 
     int effectId;

@@ -125,7 +125,6 @@ int LevelChunk::getData(int x, int y, int z) {
 
 /*public*/
 void LevelChunk::recalcHeightmapOnly() {
-    int min = Level::DEPTH - 1;
     for (int x = 0; x < 16; x++)
         for (int z = 0; z < 16; z++) {
             int y = Level::DEPTH - 1;
@@ -133,10 +132,8 @@ void LevelChunk::recalcHeightmapOnly() {
             while (y > 0 && Tile::lightBlock[blocks[p + y - 1] & 0xff] == 0)
                 y--;
             heightmap[z << 4 | x] = (char) y;
-            if (y < min) min = y;
         }
 
-    this->minHeight = min;
     //this->unsaved = true;
 }
 
@@ -198,17 +195,6 @@ void LevelChunk::recalcHeight(int x, int yStart, int z) {
     const int zOffs = zt + z;
     level->lightColumnChanged(xOffs, zOffs, y, yOld);
     heightmap[z << 4 | x] = (char) y;
-
-    if (y < minHeight) {
-        minHeight = y;
-    } else {
-        int min = Level::DEPTH - 1;
-        for (int _x = 0; _x < 16; _x++)
-            for (int _z = 0; _z < 16; _z++) {
-                if ((heightmap[_z << 4 | _x] & 0xff) < min) min = (heightmap[_z << 4 | _x] & 0xff);
-            }
-        this->minHeight = min;
-    }
 
     LightEngine& engine = level->lightEngine;
     for (int yy = y; yy < yOld; yy++)

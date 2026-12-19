@@ -359,7 +359,6 @@ public:
 	}
 
 	bool allowPicking;
-	float alpha;
 	SmoothFloat smoothAlpha;
 	
 	RectangleArea screenArea;
@@ -373,14 +372,11 @@ private:
 	IInputHolder* _holder;
 
 	// Turn
-	int cid;
 	float cxO, cyO;
 	bool wasActive;
 
 	TouchAreaModel _model;
 	IncludeExcludeArea _area;
-
-	bool _decidedTurnMode;
 
 	double _startTurnTime;
 	float _totalMoveDelta;

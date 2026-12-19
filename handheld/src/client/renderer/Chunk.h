@@ -58,7 +58,6 @@ public:
 	bool visible;
 	bool occlusion_visible;
 	bool occlusion_querying;
-	int occlusion_id;
 
 	RenderChunk renderChunk[NumLayers];
 private:

@@ -29,7 +29,6 @@ public:
 
     int hashCode();
 
-	float scale;
 	float xo, yo, zo;
 private:
 	int p[512];

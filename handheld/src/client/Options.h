@@ -131,7 +131,6 @@ public:
 	KeyMapping keyDown;
 	KeyMapping keyRight;
 	KeyMapping keyJump;
-	KeyMapping keyBuild;
 	KeyMapping keyDrop;
 	KeyMapping keyChat;
 	KeyMapping keyFog;
