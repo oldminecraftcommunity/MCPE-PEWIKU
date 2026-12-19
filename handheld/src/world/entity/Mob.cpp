@@ -211,8 +211,12 @@ void Mob::baseTick()
 
 	if (!level->isClientSide) {
 		// Movement packets are unreliable, so the state of a still mob is repeated once a second.
+		const int sendInterval = autoSendPosRot ? getSendInterval() : 1;
 		if (autoSendPosRot) {
-			if (++sentPosAge >= SharedConstants::TicksPerSecond || std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1) {
+			const bool changed = std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f
+				|| std::abs(sentRotX - xRot) > MinSentTurn || std::abs(sentRotY - yRot) > MinSentTurn;
+			++sentPosAge;
+			if (sentPosAge >= SharedConstants::TicksPerSecond || (changed && sentPosAge >= sendInterval)) {
 				MoveEntityPacket_PosRot packet(this);
 				level->raknetInstance->send(packet);
 				sentX = x;
@@ -230,7 +234,8 @@ void Mob::baseTick()
 		const float max = 0.02f;
 		const float diff = ddx*ddx + ddy*ddy + ddz*ddz;
 		const bool repeat = autoSendPosRot && ++sentMotionAge >= SharedConstants::TicksPerSecond;
-		if (repeat || diff > max*max || (diff > 0 && xd == 0 && yd == 0 && zd == 0)) {
+		const bool due = !autoSendPosRot || sentMotionAge >= sendInterval || diff > MinSentKnock * MinSentKnock;
+		if (repeat || (due && diff > max*max) || (diff > 0 && xd == 0 && yd == 0 && zd == 0)) {
 			sentXd = xd;
 			sentYd = yd;
 			sentZd = zd;
@@ -254,6 +259,12 @@ void Mob::spawnAnim()
 	* dd, xa, ya, za);
 	}
 	*/
+}
+
+// Guests spread each move over 3 ticks, so every other tick is smooth for a mob near a player
+int Mob::getSendInterval()
+{
+	return level->getNearestPlayer(this, NearPlayerDistance) ? 2 : 4;
 }
 
 void Mob::lerpTo( float x, float y, float z, float yRot, float xRot, int steps )

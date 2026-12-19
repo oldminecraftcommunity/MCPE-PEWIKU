@@ -226,6 +226,12 @@ protected:
 	int lastHurt;
     int dmgSpill;
 
+	// A turn under MinSentTurn degrees is not sent; a speed change over MinSentKnock, such as a hit, is sent at once
+	static constexpr float MinSentTurn = 4;
+	static constexpr float MinSentKnock = .1f;
+	static constexpr float NearPlayerDistance = 32;
+	int getSendInterval();
+
 	float sentX, sentY, sentZ, sentRotX, sentRotY;
 	float sentXd, sentYd, sentZd;
 	int sentPosAge, sentMotionAge;
