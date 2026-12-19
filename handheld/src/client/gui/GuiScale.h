@@ -21,6 +21,8 @@ struct GuiScale {
 
 	// The size of the window in pixels of the interface. The edge of the window can cut the last one.
 	int lengthOf(int windowLength) const { return (windowLength + value - 1) / value; }
+	// Only the pixels of the interface that the window shows whole
+	int wholeLengthOf(int windowLength) const { return windowLength / value; }
 	// The pixel of the interface at a point of the window; negative to the left of the window and above it
 	int pixelAt(int windowPosition) const { return Mth::floor(toGui((float)windowPosition)); }
 	float toGui(float windowLength) const { return windowLength / value; }

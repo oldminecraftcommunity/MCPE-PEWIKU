@@ -70,6 +70,9 @@ TEST_CASE("Window pixels and pixels of the interface") {
     CHECK(three.lengthOf(1208) == 403);
     CHECK(three.lengthOf(1209) == 403);
     CHECK(three.lengthOf(1210) == 404);
+    CHECK(three.wholeLengthOf(1209) == 403);
+    CHECK(three.wholeLengthOf(1210) == 403);
+    CHECK(three.wholeLengthOf(1212) == 404);
     CHECK(three.pixelAt(0) == 0);
     CHECK(three.pixelAt(2) == 0);
     CHECK(three.pixelAt(3) == 1);

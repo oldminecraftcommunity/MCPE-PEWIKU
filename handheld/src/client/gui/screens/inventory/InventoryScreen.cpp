@@ -96,7 +96,9 @@ void InventoryScreen::choose(int tab)
 
 void InventoryScreen::setupPositions()
 {
-	const auto layout = InventoryScreenLayout::calculate(width, minecraft->height / Gui::scale.value, minecraft->options.isLeftHanded);
+	// The hotbar stands on the last window pixel: with a pixel cut by the edge the panel would cover it
+	const int wholeHeight = Gui::scale.wholeLengthOf(minecraft->height);
+	const auto layout = InventoryScreenLayout::calculate(width, wholeHeight, minecraft->options.isLeftHanded);
 	panel = layout.panel;
 	closeButton.setArea(layout.close);
 	for (int i = 0; i < (int)tabs.size(); ++i) {
