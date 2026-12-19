@@ -4463,14 +4463,18 @@ bool ProcessOfflineNetworkPacket( SystemAddress systemAddress, const char *data,
 			RakNetGUID guid;
 			bs.Read(guid);
 			SystemAddress bindingAddress;
-			bool b = bs.Read(bindingAddress);
-			RakAssert(b);
-			uint16_t mtu;
-			b=bs.Read(mtu);
-			RakAssert(b);
+			uint16_t mtu=0;
 			bool doSecurity=false;
-			b=bs.Read(doSecurity);
-			RakAssert(b);
+			const BitSize_t addressOffset=bs.GetReadOffset();
+			if (!bs.Read(bindingAddress) || !bs.Read(mtu) || !bs.Read(doSecurity))
+			{
+				// Old RakLib servers send only the client's port in place of the address
+				bs.SetReadOffset(addressOffset);
+				uint16_t clientPort;
+				if (!bs.Read(clientPort) || !bs.Read(mtu) || !bs.Read(doSecurity))
+					return true;
+				bindingAddress=rakNetSocket->boundAddress;
+			}
 
 #if LIBCAT_SECURITY==1
 			char answer[cat::EasyHandshake::ANSWER_BYTES];
