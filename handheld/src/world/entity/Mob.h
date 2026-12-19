@@ -228,6 +228,7 @@ protected:
 
 	float sentX, sentY, sentZ, sentRotX, sentRotY;
 	float sentXd, sentYd, sentZd;
+	int sentPosAge, sentMotionAge;
 
 	//bool hasHair;
 	bool allowAlpha;

@@ -118,7 +118,7 @@ void LocalPlayer::tick() {
 	}
 	if (minecraft->isOnline())
 	{
-		if (std::abs(x - sentX) > .1f || std::abs(y - sentY) > .01f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1)
+		if (++sentPosAge >= SharedConstants::TicksPerSecond || std::abs(x - sentX) > .1f || std::abs(y - sentY) > .01f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1)
 		{
 			MovePlayerPacket packet(entityId, x, y - heightOffset, z, xRot, yRot, yRot);
 			minecraft->raknetInstance->send(packet);
@@ -127,6 +127,7 @@ void LocalPlayer::tick() {
 			sentZ = z;
 			sentRotX = xRot;
 			sentRotY = yRot;
+			sentPosAge = 0;
 		}
 
 		inventoryMirror.tick();

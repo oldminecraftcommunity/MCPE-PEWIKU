@@ -52,6 +52,8 @@ Mob::Mob(Level* level)
 	sentX(0), sentY(0), sentZ(0),
 	sentRotX(0), sentRotY(0),
 	sentXd(0), sentYd(0), sentZd(0),
+	sentPosAge(entityId % SharedConstants::TicksPerSecond),
+	sentMotionAge(entityId % SharedConstants::TicksPerSecond),
 	arrowCount(0),
 	removeArrowTime(0),
 	speed(0),
@@ -208,8 +210,9 @@ void Mob::baseTick()
 	TIMER_POP();
 
 	if (!level->isClientSide) {
+		// Movement packets are unreliable, so the state of a still mob is repeated once a second.
 		if (autoSendPosRot) {
-			if (autoSendPosRot && (std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1)) {
+			if (++sentPosAge >= SharedConstants::TicksPerSecond || std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1) {
 				MoveEntityPacket_PosRot packet(this);
 				level->raknetInstance->send(packet);
 				sentX = x;
@@ -217,6 +220,7 @@ void Mob::baseTick()
 				sentZ = z;
 				sentRotX = xRot;
 				sentRotY = yRot;
+				sentPosAge = 0;
 			}
 		}
 
@@ -225,10 +229,12 @@ void Mob::baseTick()
 		float ddz = std::abs(zd - sentZd);
 		const float max = 0.02f;
 		const float diff = ddx*ddx + ddy*ddy + ddz*ddz;
-		if (diff > max*max || (diff > 0 && xd == 0 && yd == 0 && zd == 0)) {
+		const bool repeat = autoSendPosRot && ++sentMotionAge >= SharedConstants::TicksPerSecond;
+		if (repeat || diff > max*max || (diff > 0 && xd == 0 && yd == 0 && zd == 0)) {
 			sentXd = xd;
 			sentYd = yd;
 			sentZd = zd;
+			sentMotionAge = 0;
 			SetEntityMotionPacket packet(this);
 			level->raknetInstance->send(packet);
 			//LOGI("Motion-packet: %d\n", entityId);
