@@ -34,9 +34,11 @@ double Ceil(double d) {if (((double)((int)d))==d) return d; return (int) (d+1.0)
 #if CC_TIME_TYPE_BYTES==4
 static const CCTimeType MAX_TIME_BETWEEN_PACKETS= 350; // 350 milliseconds
 static const CCTimeType HISTOGRAM_RESTART_CYCLE=10000; // Every 10 seconds reset the histogram
+static const CCTimeType NAK_DELAY=50; // 50 milliseconds
 #else
 static const CCTimeType MAX_TIME_BETWEEN_PACKETS= 350000; // 350 milliseconds
 //static const CCTimeType HISTOGRAM_RESTART_CYCLE=10000000; // Every 10 seconds reset the histogram
+static const CCTimeType NAK_DELAY=50000; // 50 milliseconds
 #endif
 static const int DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE=512;
 static const CCTimeType STARTING_TIME_BETWEEN_PACKETS=MAX_TIME_BETWEEN_PACKETS;
@@ -604,6 +606,7 @@ void ReliabilityLayer::FreeThreadSafeMemory( void )
 
 	acknowlegements.Clear();
 	NAKs.Clear();
+	missingDatagrams.Clear(false, _FILE_AND_LINE_);
 
 	unreliableLinkedListHead=0;
 }
@@ -854,10 +857,21 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer(
 
 		DatagramHeaderFormat dhfNAK;
 		dhfNAK.isNAK=true;
+		for (unsigned int missingIndex=0; missingIndex < missingDatagrams.Size(); missingIndex++)
+		{
+			if (missingDatagrams[missingIndex].number==dhf.datagramNumber)
+			{
+				missingDatagrams.RemoveAtIndexFast(missingIndex);
+				break;
+			}
+		}
 		uint32_t skippedMessageOffset;
 		for (skippedMessageOffset=skippedMessageCount; skippedMessageOffset > 0; skippedMessageOffset--)
 		{
-			NAKs.Insert(dhf.datagramNumber-skippedMessageOffset);
+			MissingDatagram missing;
+			missing.number=dhf.datagramNumber-skippedMessageOffset;
+			missing.time=timeRead;
+			missingDatagrams.Push(missing, _FILE_AND_LINE_);
 		}
 		remoteSystemNeedsBAndAS=dhf.needsBAndAs;
 
@@ -1699,6 +1713,17 @@ void ReliabilityLayer::Update( SOCKET s, SystemAddress &systemAddress, int MTUSi
 	if (congestionManager.ShouldSendACKs(time,timeSinceLastTick))
 	{
 		SendACKs(s, systemAddress, time, rnr, remotePortRakNetWasStartedOn_PS3, extraSocketOptions, updateBitStream);
+	}
+
+	for (unsigned int missingIndex=0; missingIndex < missingDatagrams.Size();)
+	{
+		if (missingDatagrams[missingIndex].time+NAK_DELAY <= time)
+		{
+			NAKs.Insert(missingDatagrams[missingIndex].number);
+			missingDatagrams.RemoveAtIndexFast(missingIndex);
+		}
+		else
+			missingIndex++;
 	}
 
 	if (NAKs.Size()>0)

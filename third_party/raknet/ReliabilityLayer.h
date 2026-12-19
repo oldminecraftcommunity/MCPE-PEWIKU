@@ -565,6 +565,9 @@ private:
 
 	DataStructures::RangeList<DatagramSequenceNumberType> acknowlegements;
 	DataStructures::RangeList<DatagramSequenceNumberType> NAKs;
+	// A gap in datagram numbers is NAKed only if no late datagram fills it within NAK_DELAY, so reordering is not taken for loss
+	struct MissingDatagram { DatagramSequenceNumberType number; CCTimeType time; };
+	DataStructures::List<MissingDatagram> missingDatagrams;
 	bool remoteSystemNeedsBAndAS;
 
 	unsigned int GetMaxDatagramSizeExcludingMessageHeaderBytes(void);
