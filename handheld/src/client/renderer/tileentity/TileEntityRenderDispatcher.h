@@ -44,9 +44,9 @@ private:
 public:
     static float xOff, yOff, zOff;
 
-    Textures* textures = NULL;
-    Level* level = NULL;
-    Mob* cameraEntity = NULL;
+    Textures* textures = nullptr;
+    Level* level = nullptr;
+    Mob* cameraEntity = nullptr;
     float playerRotY = 0;
     float playerRotX = 0;
 
@@ -54,7 +54,7 @@ public:
 private:
 	static TileEntityRenderDispatcher* instance;
 
-	Font* _font = NULL;
+	Font* _font = nullptr;
 	RendererMap _renderers;
 };
 

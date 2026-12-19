@@ -21,7 +21,7 @@ public:
 	int getEntityTypeId() const;
 	bool isPickable();
 public:
-	const Motive* motive = NULL;
+	const Motive* motive = nullptr;
 };
 
 #endif /* NET_MINECRAFT_WORLD_ENTITY__Painting_H__ */
