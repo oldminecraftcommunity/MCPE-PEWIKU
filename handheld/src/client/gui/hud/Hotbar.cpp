@@ -168,14 +168,14 @@ void Hotbar::renderSlots(float alpha) {
 		t.vertexUV(x, 0, 0, u0, v0);
 	};
 	draw(0, 0, 1);
-	for (int slot = 0; slot < slots; ++slot) draw(1.f + SlotStep * slot, 1, 1 + SlotStep);
-	draw(1.f + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
+	for (int slot = 0; slot < slots; ++slot) draw(1 + SlotStep * slot, 1, 1 + SlotStep);
+	draw(1 + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
 	t.draw();
 	glColor4f2(1.f, 1.f, 1.f, 1.f);
 
 	if (!minecraft->useTouchscreen()) return;
 	// Three dots for the inventory
-	const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2.f, dotsY = SlotBorder + 7;
+	const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2, dotsY = SlotBorder + 7;
 	for (int dot = 0; dot < 3; ++dot)
 		fill(dotsX + 5 * dot, dotsY, dotsX + 5 * dot + 2, dotsY + 2, GuiColors::White);
 	glEnable2(GL_BLEND);
