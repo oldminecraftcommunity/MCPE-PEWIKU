@@ -45,10 +45,10 @@ public:
 		callback->handle(source, (ContainerOpenPacket*)this);
 	}
 
-    unsigned char containerId;
-    unsigned char type;
-    unsigned char size;
-    int x, y, z;
+    unsigned char containerId = 0;
+    unsigned char type = 0;
+    unsigned char size = 0;
+    int x = 0, y = 0, z = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerOpenPacket_H__*/

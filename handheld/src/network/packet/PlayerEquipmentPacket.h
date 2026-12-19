@@ -6,11 +6,11 @@
 class PlayerEquipmentPacket : public Packet
 {
 public:
-	int entityId;
-	unsigned short itemId;
-	unsigned short itemAuxValue;
+	int entityId = 0;
+	unsigned short itemId = 0;
+	unsigned short itemAuxValue = 0;
 	// The inventory slot of the item, NO_SLOT for an empty hand
-	unsigned char slot;
+	unsigned char slot = 0;
 
 	static const int NO_SLOT = 255;
 

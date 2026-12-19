@@ -34,7 +34,7 @@ public:
 		callback->handle(source, (SetTimePacket*)this);
 	}
 	
-	int time;
+	int time = 0;
 	bool dayCycleActive = true;
 };
 

@@ -57,7 +57,7 @@ public:
         return packedItems;
     }
 public:
-    int id;
+    int id = 0;
 private:
 	bool deletePackedItems;
     SynchedEntityData::DataList packedItems;

@@ -41,9 +41,9 @@ public:
 		callback->handle(source, (LevelEventPacket*)this);
 	}
 
-    short eventId;
-    short x, y, z;
-    int data;
+    short eventId = 0;
+    short x = 0, y = 0, z = 0;
+    int data = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__LevelEventPacket_H__*/

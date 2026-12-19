@@ -57,10 +57,10 @@ public:
 		callback->handle(source, (SendInventoryPacket*)this);
 	}
 
-    int entityId;
+    int entityId = 0;
 	std::vector<ItemInstance> items;
-	short numItems;
-	unsigned char extra;
+	short numItems = 0;
+	unsigned char extra = 0;
 
 	static const int ExtraDrop = 1;
     static const int NumArmorItems = 4;

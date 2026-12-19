@@ -82,11 +82,11 @@ public:
 
 	RakNet::RakNetGUID owner;
 	RakNet::RakString name;
-	int entityId;
-	float x, y, z;
-	float xRot, yRot;
-	short carriedItemId;
-	short carriedItemAuxValue;
+	int entityId = 0;
+	float x = 0, y = 0, z = 0;
+	float xRot = 0, yRot = 0;
+	short carriedItemId = 0;
+	short carriedItemAuxValue = 0;
 	SynchedEntityData::DataList unpack;
 private:
 	const SynchedEntityData* _entityData;

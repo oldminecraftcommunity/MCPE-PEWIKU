@@ -34,7 +34,7 @@ public:
 		callback->handle(source, (LoginStatusPacket*)this);
 	}
 
-	int status;
+	int status = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__LoginStatusPacket_H__*/

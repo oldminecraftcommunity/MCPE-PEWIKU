@@ -23,10 +23,10 @@ public:
 		callback->handle(source, (MoveEntityPacket*)this);
 	}
 
-	int entityId;
-	float x, y, z;
-	float xRot;
-	float yRot;
+	int entityId = 0;
+	float x = 0, y = 0, z = 0;
+	float xRot = 0;
+	float yRot = 0;
 	bool hasRot;
 };
 

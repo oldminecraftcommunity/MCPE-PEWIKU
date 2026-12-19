@@ -26,7 +26,7 @@ public:
 		callback->handle(source, (HurtArmorPacket*)this);
 	}
 
-    signed char dmg;
+    signed char dmg = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__HurtArmorPacket_H__*/

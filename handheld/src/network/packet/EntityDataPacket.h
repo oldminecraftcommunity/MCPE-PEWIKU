@@ -12,7 +12,7 @@ public:
 	// More than a tile entity needs. Nothing limits the nesting of tags, and a big packet could overflow the stack
 	static const int MAX_DATA_BYTES = 1024;
 
-	int x, y, z;
+	int x = 0, y = 0, z = 0;
 	// Empty when the packet is broken or too big
 	CompoundTag data;
 

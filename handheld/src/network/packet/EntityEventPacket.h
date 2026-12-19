@@ -33,8 +33,8 @@ public:
 		callback->handle(source, (EntityEventPacket*)this);
 	}
 
-    int entityId;
-    unsigned char eventId;
+    int entityId = 0;
+    unsigned char eventId = 0;
 
 };
 

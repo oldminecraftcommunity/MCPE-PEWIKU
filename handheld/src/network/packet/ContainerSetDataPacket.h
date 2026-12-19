@@ -36,9 +36,9 @@ public:
 		callback->handle(source, (ContainerSetDataPacket*)this);
 	}
 
-    short id;
-    short value;
-    unsigned char containerId;
+    short id = 0;
+    short value = 0;
+    unsigned char containerId = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerSetDataPacket_H__*/

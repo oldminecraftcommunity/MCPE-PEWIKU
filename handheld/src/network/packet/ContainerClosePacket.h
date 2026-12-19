@@ -30,7 +30,7 @@ public:
 		callback->handle(source, (ContainerClosePacket*)this);
 	}
 
-    unsigned char containerId;
+    unsigned char containerId = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerClosePacket_H__*/

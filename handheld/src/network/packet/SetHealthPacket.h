@@ -36,7 +36,7 @@ public:
 		callback->handle(source, (SetHealthPacket*)this);
 	}
 
-	int health;
+	int health = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__SetHealthPacket_H__*/

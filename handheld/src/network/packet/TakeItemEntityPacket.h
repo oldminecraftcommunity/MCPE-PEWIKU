@@ -36,8 +36,8 @@ public:
 		callback->handle(source, (TakeItemEntityPacket*)this);
 	}
 
-    int itemId;
-    int playerId;
+    int itemId = 0;
+    int playerId = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__TakeItemEntityPacket_H__*/

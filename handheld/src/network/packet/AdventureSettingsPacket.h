@@ -66,7 +66,7 @@ public:
 	bool hasDifficulty() const { return getDifficultyBits() > 0 && getDifficultyBits() <= Difficulty::HARD + 1; }
 	int getDifficulty() const { return getDifficultyBits() - 1; }
 
-	unsigned int flags;
+	unsigned int flags = 0;
 
 	void   set(Flags flag, bool status) { status? set(flag) : clear(flag); }
 	void   set(Flags flag) { flags |= flag; }

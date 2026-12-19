@@ -9,8 +9,8 @@ public:
     static const int Swing = 1;
 	static const int WAKE_UP = 3;
 
-    int entityId;
-    char action;
+    int entityId = 0;
+    char action = 0;
 
     AnimatePacket() {}
 

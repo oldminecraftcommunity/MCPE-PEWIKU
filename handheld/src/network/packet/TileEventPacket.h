@@ -42,8 +42,8 @@ public:
 		callback->handle(source, (TileEventPacket*)this);
 	}
 
-    int x, y, z;
-    int b0, b1;
+    int x = 0, y = 0, z = 0;
+    int b0 = 0, b1 = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__TileEventPacket_H__*/

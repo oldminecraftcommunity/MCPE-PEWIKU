@@ -83,12 +83,12 @@ public:
 	}
 
 public:
-	int entityId;
-	float x, y, z;
-	float xd, yd, zd;
-	int type;
+	int entityId = 0;
+	float x = 0, y = 0, z = 0;
+	float xd = 0, yd = 0, zd = 0;
+	int type = 0;
 private:
-	int _data;
+	int _data = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__AddEntityPacket_H__*/

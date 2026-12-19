@@ -66,14 +66,14 @@ public:
 	float ya() { return (float)(_ya) / 128.0f; }
 	float za() { return (float)(_za) / 128.0f; }
 
-    int id;
-    float x, y, z;
+    int id = 0;
+    float x = 0, y = 0, z = 0;
 
-    short itemId;
-	short auxValue;
-    unsigned char itemCount;
+    short itemId = 0;
+	short auxValue = 0;
+    unsigned char itemCount = 0;
 private:
-	signed char _xa, _ya, _za;
+	signed char _xa = 0, _ya = 0, _za = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__AddItemEntityPacket_H__*/

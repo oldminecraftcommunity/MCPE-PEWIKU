@@ -7,8 +7,8 @@ class MovePlayerPacket : public Packet
 {
 public:
 
-	int entityId;
-	float x, y, z, xRot, yRot, yHeadRot;
+	int entityId = 0;
+	float x = 0, y = 0, z = 0, xRot = 0, yRot = 0, yHeadRot = 0;
 
 	MovePlayerPacket()
 	:	Packet(UNRELIABLE_SEQUENCED, MovementChannel)

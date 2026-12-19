@@ -8,9 +8,9 @@ class PlaceBlockPacket : public Packet
 public:
 
 	// the id of the player who is placing the block, used to animate the player
-	int entityId;
-	int x, z;
-	unsigned char y, facing, blockId, blockData;
+	int entityId = 0;
+	int x = 0, z = 0;
+	unsigned char y = 0, facing = 0, blockId = 0, blockData = 0;
 
 	PlaceBlockPacket()
 	{

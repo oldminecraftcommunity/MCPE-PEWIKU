@@ -57,9 +57,9 @@ public:
 		callback->handle(source, (ContainerSetSlotPacket*)this);
 	}
 
-	unsigned char setType;
-    unsigned char containerId;
-    short slot;
+	unsigned char setType = 0;
+    unsigned char containerId = 0;
+    short slot = 0;
     ItemInstance item;
 };
 

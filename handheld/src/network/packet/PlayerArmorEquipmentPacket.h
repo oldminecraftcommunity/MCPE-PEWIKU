@@ -10,11 +10,11 @@
 class PlayerArmorEquipmentPacket : public Packet
 {
 public:
-	int entityId;
-	signed char head;
-	signed char torso;
-	signed char legs;
-	signed char feet;
+	int entityId = 0;
+	signed char head = 0;
+	signed char torso = 0;
+	signed char legs = 0;
+	signed char feet = 0;
 
 	PlayerArmorEquipmentPacket() {
 	}

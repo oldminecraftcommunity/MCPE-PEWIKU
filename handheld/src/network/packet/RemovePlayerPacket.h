@@ -35,7 +35,7 @@ public:
 		callback->handle(source, (RemovePlayerPacket*)this);
 	}
 
-	int entityId;
+	int entityId = 0;
 	RakNet::RakNetGUID owner;
 };
 

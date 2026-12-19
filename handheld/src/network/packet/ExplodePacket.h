@@ -9,8 +9,8 @@
 class ExplodePacket: public Packet
 {
 public:
-    float x, y, z;
-    float r;
+    float x = 0, y = 0, z = 0;
+    float r = 0;
 	std::vector<TilePos> toBlow;
 
     ExplodePacket() : Packet(RELIABLE_ORDERED) {}

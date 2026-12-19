@@ -7,10 +7,10 @@ class UpdateBlockPacket : public Packet
 {
 public:
 
-	int x, z;
-	unsigned char y;
-	unsigned char blockId;
-	unsigned char blockData;
+	int x = 0, z = 0;
+	unsigned char y = 0;
+	unsigned char blockId = 0;
+	unsigned char blockData = 0;
 
 	UpdateBlockPacket()
 	{

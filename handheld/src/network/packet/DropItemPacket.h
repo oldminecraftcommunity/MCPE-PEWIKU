@@ -38,8 +38,8 @@ public:
 		callback->handle(source, (DropItemPacket*)this);
 	}
 
-    int entityId;
-	unsigned char dropType;
+    int entityId = 0;
+	unsigned char dropType = 0;
     ItemInstance item;
 };
 

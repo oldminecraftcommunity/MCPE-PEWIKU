@@ -7,8 +7,8 @@
 class PlayerInputPacket : public Packet
 {
 public:
-	float moveStrafe;
-	float moveForward;
+	float moveStrafe = 0;
+	float moveForward = 0;
 	bool isJumping;
 	bool isSneaking;
 

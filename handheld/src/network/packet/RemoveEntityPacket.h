@@ -7,7 +7,7 @@ class RemoveEntityPacket : public Packet
 {
 public:
 
-	int entityId;
+	int entityId = 0;
 
 	RemoveEntityPacket()
 	:	Packet(RELIABLE_ORDERED)

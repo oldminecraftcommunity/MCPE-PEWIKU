@@ -49,7 +49,7 @@ public:
 		callback->handle(source, (ContainerSetContentPacket*)this);
 	}
 
-    unsigned char containerId;
+    unsigned char containerId = 0;
     std::vector<ItemInstance> items;
     // The inventory slots of the hotbar, only for the inventory of a player
     std::vector<int> hotbar;

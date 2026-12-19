@@ -60,8 +60,8 @@ private:
 	}
 
 public:
-	int id;
-	float xd, yd, zd;
+	int id = 0;
+	float xd = 0, yd = 0, zd = 0;
 
 };
 

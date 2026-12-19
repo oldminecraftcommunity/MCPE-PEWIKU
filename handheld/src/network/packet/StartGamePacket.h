@@ -6,12 +6,12 @@
 class StartGamePacket : public Packet
 {
 public:
-	int levelSeed;
-	int levelGeneratorVersion;
-	int gameType;
+	int levelSeed = 0;
+	int levelGeneratorVersion = 0;
+	int gameType = 0;
 
-	int entityId;
-	float x, y, z;
+	int entityId = 0;
+	float x = 0, y = 0, z = 0;
 
 	StartGamePacket()
 	{

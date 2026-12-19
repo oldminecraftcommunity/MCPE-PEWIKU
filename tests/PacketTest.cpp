@@ -156,6 +156,17 @@ TEST_CASE("a count from the network stops where the data ends") {
     CHECK(content.items.size() == 1);
 }
 
+TEST_CASE("a packet cut short keeps zeros") {
+    RakNet::BitStream empty;
+    MovePlayerPacket move;
+    move.read(&empty);
+    CHECK(move.entityId == 0);
+    CHECK(move.x == 0);
+    UpdateBlockPacket block;
+    block.read(&empty);
+    CHECK(block.blockId == 0);
+}
+
 static int unpackedCount(RakNet::BitStream& stream) {
     RakDataInput input(stream);
     SynchedEntityData::DataList items = SynchedEntityData::unpack(&input);

@@ -7,7 +7,7 @@ class RequestChunkPacket : public Packet
 {
 public:
 
-	int x, z;
+	int x = 0, z = 0;
 
 	RequestChunkPacket()
 	{

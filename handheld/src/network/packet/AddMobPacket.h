@@ -68,10 +68,10 @@ public:
 	}
 
 public:
-	int entityId;
-	int type;
-	float x, y, z;
-	float xRot, yRot;
+	int entityId = 0;
+	int type = 0;
+	float x = 0, y = 0, z = 0;
+	float xRot = 0, yRot = 0;
 	SynchedEntityData::DataList unpack;
 private:
 	const SynchedEntityData* _entityData;

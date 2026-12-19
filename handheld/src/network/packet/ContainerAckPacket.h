@@ -35,9 +35,9 @@ public:
 		callback->handle(source, (ContainerAckPacket*)this);
 	}
 
-    short uid;
-    unsigned char containerId;
-    bool accepted;
+    short uid = 0;
+    unsigned char containerId = 0;
+    bool accepted = false;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ContainerAckPacket_H__*/

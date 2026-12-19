@@ -9,10 +9,10 @@ class SetEntityLinkPacket : public Packet
 public:
 	static const int RIDING = 0;
 
-	int riderId;
+	int riderId = 0;
 	// 0 when the rider gets off
-	int riddenId;
-	int type;
+	int riddenId = 0;
+	int type = 0;
 
 	SetEntityLinkPacket()
 	:	Packet(RELIABLE_ORDERED)

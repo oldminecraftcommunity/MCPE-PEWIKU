@@ -14,13 +14,13 @@ public:
 	// The face of an item that is not used on a block; x, y, z are the direction then
 	static const int NO_FACE = 255;
 
-    int x, y, z, face;
-	float clickX, clickY, clickZ;
+    int x = 0, y = 0, z = 0, face = 0;
+	float clickX = 0, clickY = 0, clickZ = 0;
 	// Where the player stands
-	float playerX, playerY, playerZ;
-	int entityId;
-    short		  itemId;
-	unsigned char itemData;
+	float playerX = 0, playerY = 0, playerZ = 0;
+	int entityId = 0;
+    short		  itemId = 0;
+	unsigned char itemData = 0;
     ItemInstance item;
 
     UseItemPacket() {}

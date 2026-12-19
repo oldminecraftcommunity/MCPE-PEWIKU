@@ -7,8 +7,8 @@
 class RotateHeadPacket : public Packet
 {
 public:
-	int entityId;
-	signed char yHeadRot;
+	int entityId = 0;
+	signed char yHeadRot = 0;
 
 	RotateHeadPacket()
 	{

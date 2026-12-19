@@ -9,9 +9,9 @@ public:
     static const int Interact = 1;
     static const int Attack = 2;
 
-    char action;
-    int sourceId;
-    int targetId;
+    char action = 0;
+    int sourceId = 0;
+    int targetId = 0;
 
 	InteractPacket() {
     }

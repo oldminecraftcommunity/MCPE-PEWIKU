@@ -39,10 +39,10 @@ public:
 		callback->handle(source, (RespawnPacket*)this);
 	}
 
-	float x;
-	float y;
-	float z;
-	int entityId;
+	float x = 0;
+	float y = 0;
+	float z = 0;
+	int entityId = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__RespawnPacket_H__*/

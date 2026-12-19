@@ -6,9 +6,9 @@
 class SetSpawnPositionPacket : public Packet
 {
 public:
-	int entityId;
-	int x, z;
-	unsigned char y;
+	int entityId = 0;
+	int x = 0, z = 0;
+	unsigned char y = 0;
 
 	SetSpawnPositionPacket()
 	{
