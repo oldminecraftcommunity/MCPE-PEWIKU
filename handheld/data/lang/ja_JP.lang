@@ -178,12 +178,18 @@ disconnect.timeout=タイムアウトしました
 
 disconnectionScreen.cantConnect=ワールドに接続できませんでした
 disconnectionScreen.disconnected=サーバーとの接続が切断されました
+disconnectionScreen.hint.lost=サーバーが停止したか、ネットワーク接続が切れました。
+disconnectionScreen.hint.newerServer=サーバーのゲームのバージョンの方が新しいです。
+disconnectionScreen.hint.noAnswer=アドレスとポート、サーバーが起動しているかを確認してください。インターネット上のサーバーはポートを開放する必要があります。
+disconnectionScreen.hint.olderServer=サーバーのゲームのバージョンの方が古いです。
 disconnectionScreen.invalidSkin=無効なスキンです!
 disconnectionScreen.noReason=接続が切断されました
 disconnectionScreen.noWIFI=外部サーバーでプレイするには WiFi を通して接続している必要があります
 disconnectionScreen.outdatedClient=接続できませんでした:クライアントが期限切れです!
 disconnectionScreen.outdatedServer=接続できませんでした:サーバ－が期限切れです!
+disconnectionScreen.retry=再試行
 disconnectionScreen.serverFull=サーバーが満員です!
+disconnectionScreen.toServers=サーバー一覧へ
 
 entity.ArmorStand.name=防具立て
 entity.Arrow.name=矢
@@ -603,6 +609,18 @@ key.streamStartStop=配信 開始/停止
 key.streamToggleMic=プッシュ トゥ トーク/ミュート
 key.togglePerspective=視点の切り替え
 key.use=アイテムの使用/ブロックの設置
+
+loadingScreen.building=地形を構築中
+loadingScreen.connecting=接続中
+loadingScreen.create=ワールドを作成中
+loadingScreen.join=サーバーに参加中
+loadingScreen.load=ワールドを読み込み中
+loadingScreen.loadingTerrain=地形を読み込み中
+loadingScreen.loggingIn=ログイン中
+loadingScreen.percent=%1%%
+loadingScreen.preparing=準備中
+loadingScreen.receiving=ワールドを受信中
+loadingScreen.saving=ワールドを保存中
 
 menu.convertingLevel=ワールドを変換中
 menu.disconnect=切断する

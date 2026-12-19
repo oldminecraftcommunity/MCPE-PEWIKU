@@ -174,12 +174,18 @@ disconnect.timeout=시간 초과
 
 disconnectionScreen.cantConnect=월드에 연결할 수 없습니다.
 disconnectionScreen.disconnected=서버와의 연결이 끊겼습니다
+disconnectionScreen.hint.lost=서버가 중지되었거나 네트워크 연결이 끊겼습니다.
+disconnectionScreen.hint.newerServer=서버의 게임 버전이 더 최신입니다.
+disconnectionScreen.hint.noAnswer=주소와 포트, 서버가 실행 중인지 확인하세요. 인터넷의 서버는 포트가 열려 있어야 합니다.
+disconnectionScreen.hint.olderServer=서버의 게임 버전이 더 오래되었습니다.
 disconnectionScreen.invalidSkin=유효하지 않은 스킨!
 disconnectionScreen.noReason=연결이 끊겼습니다
 disconnectionScreen.noWIFI=외부 서버에서 플레이하려면 Wifi 연결이 필요합니다
 disconnectionScreen.outdatedClient=연결할 수 없습니다: 오래된 클라이언트!
 disconnectionScreen.outdatedServer=연결할 수 없습니다: 오래된 서버!
+disconnectionScreen.retry=다시 시도
 disconnectionScreen.serverFull=서버가 모두 찼습니다!
+disconnectionScreen.toServers=서버 목록으로
 
 entity.ArmorStand.name=갑옷 거치대
 entity.Arrow.name=화살
@@ -599,6 +605,18 @@ key.streamStartStop=스트리밍 시작하기/멈추기
 key.streamToggleMic=눌러서 말하기/음소거하기
 key.togglePerspective=시야 전환
 key.use=아이템 사용 / 블록 놓기
+
+loadingScreen.building=지형 생성 중
+loadingScreen.connecting=연결 중
+loadingScreen.create=세계 만드는 중
+loadingScreen.join=서버에 접속하는 중
+loadingScreen.load=세계 불러오는 중
+loadingScreen.loadingTerrain=지형 불러오는 중
+loadingScreen.loggingIn=로그인 중
+loadingScreen.percent=%1%%
+loadingScreen.preparing=준비 중
+loadingScreen.receiving=세계 받는 중
+loadingScreen.saving=세계 저장 중
 
 menu.convertingLevel=세계 변환 중...
 menu.disconnect=연결 끊기

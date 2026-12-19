@@ -177,12 +177,18 @@ disconnect.timeout=Превышено время ожидания
 
 disconnectionScreen.cantConnect=Не удалось подключиться к миру.
 disconnectionScreen.disconnected=Утеряно соединение с сервером
+disconnectionScreen.hint.lost=Сервер остановлен, или пропало подключение к сети.
+disconnectionScreen.hint.newerServer=На сервере более новая версия игры.
+disconnectionScreen.hint.noAnswer=Проверьте адрес и порт, а также запущен ли сервер. У сервера в интернете должен быть открыт порт.
+disconnectionScreen.hint.olderServer=На сервере более старая версия игры.
 disconnectionScreen.invalidSkin=Неверный скин!
 disconnectionScreen.noReason=Вы отключены
 disconnectionScreen.noWIFI=Для игры на внешних серверах необходимо подключение к Интернету через сеть Wi-Fi.
 disconnectionScreen.outdatedClient=Не удалось подключиться: устаревший клиент!
 disconnectionScreen.outdatedServer=Не удалось подключиться: устаревший сервер!
+disconnectionScreen.retry=Повторить
 disconnectionScreen.serverFull=Сервер заполнен!
+disconnectionScreen.toServers=К серверам
 
 entity.Arrow.name=стрела
 entity.Bat.name=Летучая мышь
@@ -705,6 +711,18 @@ key.streamStartStop=Запуск/остановка трансляции
 key.streamToggleMic=Включить/отключить микрофон
 key.togglePerspective=Переключить перспективу
 key.use=Использовать предмет/Поставить блок
+
+loadingScreen.building=Генерация ландшафта
+loadingScreen.connecting=Подключение
+loadingScreen.create=Создание мира
+loadingScreen.join=Вход на сервер
+loadingScreen.load=Загрузка мира
+loadingScreen.loadingTerrain=Загрузка ландшафта
+loadingScreen.loggingIn=Вход в игру
+loadingScreen.percent=%1 %%
+loadingScreen.preparing=Подготовка
+loadingScreen.receiving=Получение мира
+loadingScreen.saving=Сохранение мира
 
 menu.convertingLevel=Преобразование мира
 menu.disconnect=Отключиться

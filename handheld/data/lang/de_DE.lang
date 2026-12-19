@@ -178,12 +178,18 @@ disconnect.timeout=Zeitüberschreitung
 
 disconnectionScreen.cantConnect=Keine Verbindung zur Welt.
 disconnectionScreen.disconnected=Verbindung zum Server getrennt
+disconnectionScreen.hint.lost=Der Server wurde beendet oder die Netzwerkverbindung ist abgebrochen.
+disconnectionScreen.hint.newerServer=Auf dem Server läuft eine neuere Version des Spiels.
+disconnectionScreen.hint.noAnswer=Prüfe Adresse und Port und ob der Server läuft. Ein Server im Internet braucht einen offenen Port.
+disconnectionScreen.hint.olderServer=Auf dem Server läuft eine ältere Version des Spiels.
 disconnectionScreen.invalidSkin=Ungültiges Skin!
 disconnectionScreen.noReason=Deine Verbindung wurde getrennt.
 disconnectionScreen.noWIFI=Du musst über WLAN verbunden sein, um auf externen Servern zu spielen.
 disconnectionScreen.outdatedClient=Keine Verbindung: Client veraltet!
 disconnectionScreen.outdatedServer=Keine Verbindung: Server veraltet!
+disconnectionScreen.retry=Erneut versuchen
 disconnectionScreen.serverFull=Server ist voll!
+disconnectionScreen.toServers=Zu den Servern
 
 entity.ArmorStand.name=Rüstungsständer
 entity.Arrow.name=Pfeil
@@ -603,6 +609,18 @@ key.streamStartStop=Stream starten/beenden
 key.streamToggleMic=Sprechen / Stummschalten
 key.togglePerspective=Perspektive umschalten
 key.use=Benutzen/Platzieren
+
+loadingScreen.building=Gelände wird gebaut
+loadingScreen.connecting=Verbindung wird hergestellt
+loadingScreen.create=Welt wird erstellt
+loadingScreen.join=Server wird betreten
+loadingScreen.load=Welt wird geladen
+loadingScreen.loadingTerrain=Gelände wird geladen
+loadingScreen.loggingIn=Anmeldung
+loadingScreen.percent=%1 %%
+loadingScreen.preparing=Vorbereitung
+loadingScreen.receiving=Welt wird empfangen
+loadingScreen.saving=Welt wird gespeichert
 
 menu.convertingLevel=Welt wird konvertiert
 menu.disconnect=Verbindung trennen

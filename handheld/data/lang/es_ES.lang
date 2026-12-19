@@ -178,12 +178,18 @@ disconnect.timeout=Tiempo de espera agotado
 
 disconnectionScreen.cantConnect=No se ha podido conectar con el mundo.
 disconnectionScreen.disconnected=Desconexión del servidor
+disconnectionScreen.hint.lost=El servidor se ha detenido o se ha perdido la conexión de red.
+disconnectionScreen.hint.newerServer=El servidor usa una versión más reciente del juego.
+disconnectionScreen.hint.noAnswer=Comprueba la dirección y el puerto, y que el servidor esté en marcha. Un servidor en internet necesita el puerto abierto.
+disconnectionScreen.hint.olderServer=El servidor usa una versión más antigua del juego.
 disconnectionScreen.invalidSkin=¡Aspecto no válido!
 disconnectionScreen.noReason=Te has desconectado.
 disconnectionScreen.noWIFI=Necesitas conectarte por wifi para jugar en servidores externos.
 disconnectionScreen.outdatedClient=No se ha podido conectar: ¡cliente desactualizado!
 disconnectionScreen.outdatedServer=No se ha podido conectar: ¡servidor desactualizado!
+disconnectionScreen.retry=Reintentar
 disconnectionScreen.serverFull=¡El servidor está lleno!
+disconnectionScreen.toServers=Volver a servidores
 
 entity.ArmorStand.name=Soporte para armadura
 entity.Arrow.name=flecha
@@ -603,6 +609,18 @@ key.streamStartStop=Iniciar/Detener retransmisión
 key.streamToggleMic=Activar/Desactivar micrófono
 key.togglePerspective=Cambiar cámara
 key.use=Interactuar/Colocar bloque
+
+loadingScreen.building=Construyendo el terreno
+loadingScreen.connecting=Conectando
+loadingScreen.create=Creando el mundo
+loadingScreen.join=Entrando en el servidor
+loadingScreen.load=Cargando el mundo
+loadingScreen.loadingTerrain=Cargando el terreno
+loadingScreen.loggingIn=Iniciando sesión
+loadingScreen.percent=%1 %%
+loadingScreen.preparing=Preparando
+loadingScreen.receiving=Recibiendo el mundo
+loadingScreen.saving=Guardando el mundo
 
 menu.convertingLevel=Convirtiendo mundo
 menu.disconnect=Desconectarse

@@ -184,6 +184,10 @@ disconnect.timeout=Timed out
 
 disconnectionScreen.cantConnect=Unable to connect to world.
 disconnectionScreen.disconnected=Disconnected from Server
+disconnectionScreen.hint.lost=The server has stopped, or the network connection was lost.
+disconnectionScreen.hint.newerServer=The server runs a newer version of the game.
+disconnectionScreen.hint.noAnswer=Check the address and the port, and that the server is running. A server on the internet needs its port open.
+disconnectionScreen.hint.olderServer=The server runs an older version of the game.
 disconnectionScreen.invalidName=Invalid name!
 disconnectionScreen.invalidSkin=Invalid or corrupt skin!
 disconnectionScreen.loggedinOtherLocation=Logged in from other location
@@ -191,7 +195,9 @@ disconnectionScreen.noReason=You have been disconnected
 disconnectionScreen.noWIFI=You need to be connected through Wifi to play on External servers
 disconnectionScreen.outdatedClient=Could not connect: Outdated client!
 disconnectionScreen.outdatedServer=Could not connect: Outdated server!
+disconnectionScreen.retry=Try again
 disconnectionScreen.serverFull=Server is full!
+disconnectionScreen.toServers=Back to servers
 
 entity.ArmorStand.name=Armor Stand
 entity.Arrow.name=Arrow
@@ -729,6 +735,18 @@ key.streamStartStop=Start/Stop Stream
 key.streamToggleMic=Push To Talk/Mute
 key.togglePerspective=Toggle Perspective
 key.use=Use Item/Place Block
+
+loadingScreen.building=Building terrain
+loadingScreen.connecting=Connecting
+loadingScreen.create=Creating the world
+loadingScreen.join=Joining the server
+loadingScreen.load=Loading the world
+loadingScreen.loadingTerrain=Loading terrain
+loadingScreen.loggingIn=Logging in
+loadingScreen.percent=%1%%
+loadingScreen.preparing=Preparing
+loadingScreen.receiving=Receiving the world
+loadingScreen.saving=Saving the world
 
 menu.convertingLevel=Converting world
 menu.copyright=©Mojang AB

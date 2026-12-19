@@ -178,12 +178,18 @@ disconnect.timeout=連線逾時
 
 disconnectionScreen.cantConnect=無法連接至世界。
 disconnectionScreen.disconnected=與伺服器失去連線
+disconnectionScreen.hint.lost=伺服器已停止，或網路連線已中斷。
+disconnectionScreen.hint.newerServer=伺服器使用的遊戲版本較新。
+disconnectionScreen.hint.noAnswer=請檢查位址和連接埠，以及伺服器是否已啟動。 網際網路上的伺服器需要開放連接埠。
+disconnectionScreen.hint.olderServer=伺服器使用的遊戲版本較舊。
 disconnectionScreen.invalidSkin=無效皮膚！
 disconnectionScreen.noReason=你已失去連線
 disconnectionScreen.noWIFI=你需要透過Wifi連線在外部伺服器上進行遊戲
 disconnectionScreen.outdatedClient=無法連接：過時用戶端！
 disconnectionScreen.outdatedServer=無法連接：過時伺服器！
+disconnectionScreen.retry=重試
 disconnectionScreen.serverFull=伺服器已滿！
+disconnectionScreen.toServers=返回伺服器清單
 
 entity.ArmorStand.name=盔甲座
 entity.Arrow.name=箭矢
@@ -603,6 +609,18 @@ key.streamStartStop=啟動/停止影音串流
 key.streamToggleMic=按下以說話/靜音
 key.togglePerspective=切換視角
 key.use=使用物品/放置方塊
+
+loadingScreen.building=正在產生地形
+loadingScreen.connecting=正在連線
+loadingScreen.create=正在建立世界
+loadingScreen.join=正在加入伺服器
+loadingScreen.load=正在載入世界
+loadingScreen.loadingTerrain=正在載入地形
+loadingScreen.loggingIn=正在登入
+loadingScreen.percent=%1%%
+loadingScreen.preparing=正在準備
+loadingScreen.receiving=正在接收世界
+loadingScreen.saving=正在儲存世界
 
 menu.convertingLevel=轉換世界中
 menu.disconnect=中斷連線
