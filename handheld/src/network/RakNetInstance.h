@@ -113,9 +113,9 @@ private:
 	RakNet::RakNetGUID			serverGuid;
 
 	ServerList		availableServers;
-	bool			isPingingForServers;
-	int				pingPort;
-	RakNet::TimeMS	lastPingTime;
+	bool			isPingingForServers = false;
+	int				pingPort = 0;
+	RakNet::TimeMS	lastPingTime = 0;
 
 	bool _isServer;
 	bool _isLoggedIn;
