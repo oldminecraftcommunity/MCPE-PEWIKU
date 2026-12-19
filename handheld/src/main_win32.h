@@ -219,7 +219,8 @@ static void toggleFullscreen(HWND hwnd) {
 		g_isFullscreen = true;
 	}
 	else {
-		// Let Windows maximize the framed window directly, even when fullscreen was maximized.
+		// The window leaves fullscreen maximized. With WS_MAXIMIZE from the saved style Windows would take it for
+		// maximized already and keep the size of the monitor.
 		SetWindowLongPtr(hwnd, GWL_STYLE, g_windowedStyle & ~WS_MAXIMIZE);
 		SetWindowLongPtr(hwnd, GWL_EXSTYLE, g_windowedExStyle);
 		ShowWindow(hwnd, SW_MAXIMIZE);

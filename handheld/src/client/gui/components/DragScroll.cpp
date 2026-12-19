@@ -2,9 +2,11 @@
 #include <cmath>
 
 static const float DragThreshold = 5;
-static const int FlickMs = 100;
+static const int FlickMs = 100; // a pointer that rested longer before the release does not throw the content
+// A thrown content slows down e times in CoastMs and passes speed * CoastMs in all. The spring back to an end
+// takes SpringMs for the same.
 static const float CoastMs = 300, SpringMs = 50;
-static const float MinFlickSpeed = 0.02f;
+static const float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
 
 DragScroll::DragScroll(int areaHeight, int contentHeight) {
 	resize(areaHeight, contentHeight);
@@ -32,7 +34,7 @@ void DragScroll::press(float y, double timeMs) {
 void DragScroll::drag(float y, double timeMs) {
 	if (!dragged) {
 		if (std::abs(y - pressY) < DragThreshold) return;
-		// Keep the part of the movement past the threshold, even on a long frame.
+		// The movement past the threshold counts too, even when one long frame holds all of it
 		dragged = true;
 		pressY += y > pressY ? DragThreshold : -DragThreshold;
 	}
@@ -62,7 +64,7 @@ bool DragScroll::release(float y, double timeMs) {
 		edgeTime = 0;
 	} else if (speed != 0) {
 		edge = speed > 0 ? limit : 0;
-		// Invert the exponential glide to start the spring at the exact crossing.
+		// The time when the glide reaches the end, from the inverse of its exponent; -1 when it stops short
 		const float fraction = (edge - offset) / (speed * CoastMs);
 		edgeTime = fraction < 1 ? -CoastMs * std::log1p(-fraction) : -1;
 	}
@@ -74,7 +76,7 @@ void DragScroll::update(float y, double timeMs) {
 	if (flying) fly((float)(timeMs - releaseTime));
 }
 
-// Evaluate from release, so a late frame neither skips a step nor changes the path.
+// Counted from the release: a late frame neither skips a step nor changes the path
 void DragScroll::fly(float elapsedMs) {
 	if (edgeTime < 0 || elapsedMs < edgeTime) {
 		const float travel = -std::expm1(-elapsedMs / CoastMs);
@@ -86,7 +88,7 @@ void DragScroll::fly(float elapsedMs) {
 		return;
 	}
 
-	// Critically damped return, starting with the speed at the edge.
+	// A critically damped spring back to the end, which starts with the speed that the glide had there
 	const float t = elapsedMs - edgeTime;
 	const float distance = releaseOffset - clamp(releaseOffset);
 	const float velocity = speed * std::exp(-edgeTime / CoastMs);

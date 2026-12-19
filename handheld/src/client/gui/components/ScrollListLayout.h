@@ -8,11 +8,12 @@ namespace ScrollListLayout {
 constexpr int BarWidth = 2, BarMargin = 2;
 constexpr int BarSpace = BarWidth + 2 * BarMargin;
 
-// Rows have integer coordinates. Translate the whole list by the remaining window pixels.
+// Rows stand on whole pixels of the interface. The rest of the offset, rounded to window pixels, moves the whole list.
 struct RowOffset {
 	int whole;
 	float shift;
 
+	// The coordinate of the rows under the pointer
 	int localY(float pointerY, GuiScale scale) const {
 		return Mth::floor(scale.align(pointerY - shift));
 	}

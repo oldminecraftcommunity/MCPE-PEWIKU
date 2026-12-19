@@ -181,9 +181,10 @@ void Gui::postError( int errCode )
 }
 
 float Gui::pointerY() const {
+	const float AboveScreen = -10000;
 	if (minecraft->supportNonTouchScreen()) return scale.toGui(Mouse::getY());
 	const int id = Multitouch::getFirstActivePointerIdEx();
-	return id < 0 ? -9999.0f : scale.toGui(Multitouch::getY(id));
+	return id < 0 ? AboveScreen : scale.toGui(Multitouch::getY(id));
 }
 
 void Gui::setScissorRect( const IntRectangle& bbox )

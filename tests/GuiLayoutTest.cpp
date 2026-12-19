@@ -255,6 +255,19 @@ TEST_CASE("A list shows the chosen row and where it is") {
     CHECK(placeBar(104, 100000, 0).height == 12);
 }
 
+TEST_CASE("List controls move and receive clicks on the same pixel") {
+    for (int s = 1; s <= 10; ++s) {
+        const GuiScale scale(s);
+        for (int i = -10 * s; i <= 10 * s; ++i) {
+            const auto rows = ScrollListLayout::rows(scale.toGui((float)i), scale);
+            const int top = 50 - rows.whole;
+            CHECK((top + rows.shift) * s == doctest::Approx(float(50 * s - i)));
+            CHECK(rows.localY(scale.toGui(float(50 * s - i)), scale) == top);
+            CHECK(rows.localY(scale.toGui(float(50 * s - i - 1)), scale) == top - 1);
+        }
+    }
+}
+
 TEST_CASE("A message, what is under it and its answers fit every window") {
     forEachSize([](int width, int height) {
         for (int answers = 0; answers <= 3; ++answers) {

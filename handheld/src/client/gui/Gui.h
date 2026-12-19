@@ -33,7 +33,8 @@ public:
 	void onLevelGenerated();
 
 	void setScissorRect(const IntRectangle& rect);
-	// Vertical position in the interface, including the fraction within a pixel
+	// Vertical position in the interface, including the fraction within a pixel. Without a finger on the screen it
+	// is far above it, where nothing is hovered.
 	float pointerY() const;
 
 	Chat chat;

@@ -23,9 +23,10 @@ struct CellPosition {
 	float x, y;
 };
 
+// The cell at a point of the screen, -1 outside the cells
 inline int indexAt(const IntRectangle& area, int columns, int count, float offset, GuiScale scale, float x, float y) {
 	if (x < area.x || x >= area.right() || y < area.y || y >= area.bottom()) return -1;
-	// Both the pointer and the top of the first row lie on window pixels.
+	// The pointer and the top of the first row both lie on window pixels
 	const float top = scale.align(area.y - offset);
 	if (y < top) return -1;
 	const int row = (int)scale.align(y - top) / CellSize;

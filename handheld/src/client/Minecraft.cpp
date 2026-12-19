@@ -685,9 +685,8 @@ void Minecraft::tickInput() {
 		const MouseAction e = Mouse::getEvent();
 		gui.hotbar.trackHold(e);
 		const int64_t passedTime = getTimeMs() - lastTickTime;
-        	if (passedTime > 200) continue; // @note: As long Mouse::clear CLEARS the whole buffer, it's safe to break here
+		if (passedTime > 200) continue; // @note: As long Mouse::clear CLEARS the whole buffer, it's safe to break here
 		// But since it might be rewritten anyway (and hopefully there aren't a lot of messages, we just continue.
-
 
 	#ifdef PLATFORM_DESKTOP // If clicked when not having focus, get focus @keyboard
 		if (!mouseGrabbed) {
