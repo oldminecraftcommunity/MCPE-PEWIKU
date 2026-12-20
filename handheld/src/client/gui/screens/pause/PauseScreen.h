@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../IntRectangle.h"
 #include "../../Screen.h"
 #include "../../components/ScrollList.h"
 #include "../../components/buttons/IconButton.h"
@@ -29,4 +30,7 @@ private:
 	ScrollList players;
 	int titleY = 0;
 	bool playersChanged = true;
+	// Under the player list: the router's answer about the port of this world
+	bool showsForwarding = false;
+	IntRectangle forwardingArea;
 };

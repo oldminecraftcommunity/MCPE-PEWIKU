@@ -16,6 +16,12 @@ struct Layout {
 		const IntRectangle whole = button(row);
 		return { whole.x, whole.y, thirdPerson.x - 2 - whole.x, whole.h };
 	}
+	// Shortens the player list to free lines of text under it
+	IntRectangle takeLinesUnderPlayers(int lines, int lineHeight) {
+		const int gap = 4, linesHeight = lines * lineHeight;
+		players.h -= linesHeight + gap;
+		return { players.x, players.y + players.h + gap, players.w, linesHeight };
+	}
 };
 
 // The title and the buttons are one block in the middle of the height

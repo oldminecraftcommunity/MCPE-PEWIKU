@@ -42,6 +42,7 @@ public:
 		static const Option THIRD_PERSON;
 		static const Option HIDE_GUI;
 		static const Option SERVER_VISIBLE;
+		static const Option UPNP;
 		static const Option LEFT_HANDED;
 		static const Option USE_TOUCHSCREEN;
 		static const Option USE_TOUCH_JOYPAD;
@@ -167,6 +168,8 @@ public:
 	std::string language;
 
 	bool serverVisible = false;
+	// Asks the router to open the port of the hosted world to the internet
+	bool upnp = false;
 	bool isJoyTouchArea = false;
 	bool useTouchScreen = false;
 	float pixelsPerMillimeter = 0;

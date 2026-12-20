@@ -78,6 +78,7 @@ bool runServer(const ArgumentsSettings& arguments, const ServerSettings& setting
 	g_app->init(context);
 
 	server->options.difficulty = settings.difficulty;
+	server->options.upnp = settings.upnp;
 	// The server lists show this name
 	server->user->name = settings.levelName;
 

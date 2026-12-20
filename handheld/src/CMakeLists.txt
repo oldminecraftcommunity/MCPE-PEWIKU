@@ -62,7 +62,9 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/network/ExternalServerFile.cpp"
     "${SRC_DIR}/network/NetEventCallback.cpp"
     "${SRC_DIR}/network/Packet.cpp"
+    "${SRC_DIR}/network/PortForwarding.cpp"
     "${SRC_DIR}/network/RakNetInstance.cpp"
+    "${SRC_DIR}/network/UpnpRouter.cpp"
     "${SRC_DIR}/platform/CThread.cpp"
     "${SRC_DIR}/platform/LockedFile.cpp"
     "${SRC_DIR}/platform/input/Controller.cpp"
@@ -75,7 +77,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
 add_library(pewiku_common STATIC ${PEWIKU_COMMON_SOURCES})
 target_include_directories(pewiku_common PUBLIC "${SRC_DIR}")
 # Headers of the library include RakNet's (LevelData.h, RegionFile.h) and pthread.h (CThread.h).
-target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads)
+target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads PRIVATE miniupnpc)
 pewiku_set_warnings(pewiku_common)
 if(WIN32)
     target_compile_definitions(pewiku_common PRIVATE _CRT_SECURE_NO_WARNINGS)

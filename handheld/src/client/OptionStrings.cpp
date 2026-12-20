@@ -5,6 +5,7 @@ const char* OptionStrings::Audio_Sound               = "audio_sound";
 
 const char* OptionStrings::Multiplayer_Username        = "mp_username";
 const char* OptionStrings::Multiplayer_ServerVisible   = "mp_server_visible_default";
+const char* OptionStrings::Multiplayer_Upnp            = "mp_upnp";
 
 const char* OptionStrings::Graphics_LowQuality         = "gfx_lowquality";
 const char* OptionStrings::Graphics_Fov                = "gfx_fov";

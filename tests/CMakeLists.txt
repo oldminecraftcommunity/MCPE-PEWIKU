@@ -29,6 +29,7 @@ add_executable(pewiku_tests
     NbtTest.cpp
     MovementBufferTest.cpp
     NearChunksTest.cpp
+    PortForwardingTest.cpp
     RandomTest.cpp
     RakNetWindowTest.cpp
     ServerSettingsTest.cpp

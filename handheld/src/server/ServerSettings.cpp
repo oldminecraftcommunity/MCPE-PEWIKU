@@ -10,6 +10,7 @@ namespace {
 typedef std::vector<std::string> Names;
 const Names GameTypes = { "survival", "creative" };
 const Names Difficulties = { "peaceful", "easy", "normal", "hard" };
+const Names Booleans = { "false", "true" };
 
 // Puts a property into the setting with its name
 class Reader {
@@ -40,6 +41,12 @@ public:
 		isRead = true;
 	}
 
+	void operator()(const char* name, bool& value) {
+		int index = value;
+		(*this)(name, index, Booleans);
+		value = index != 0;
+	}
+
 	bool isRead = false;
 
 private:
@@ -59,6 +66,9 @@ public:
 		for (const std::string& choice : names)
 			choices += (choices.empty() ? "" : ", ") + choice;
 		add(name, names[value], choices);
+	}
+	void operator()(const char* name, bool value) {
+		(*this)(name, (int)value, Booleans);
 	}
 
 	std::vector<ServerSettings::Setting> settings;
@@ -84,6 +94,7 @@ void ServerSettings::visit(Settings& settings, Visitor& visitor) {
 	visitor("gametype", settings.gameType, GameTypes);
 	visitor("difficulty", settings.difficulty, Difficulties);
 	visitor("seed", settings.seed, 0);
+	visitor("upnp", settings.upnp);
 }
 
 Properties ServerSettings::read(const Properties& properties) {

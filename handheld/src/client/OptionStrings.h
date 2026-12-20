@@ -8,6 +8,7 @@ public:
 
     static const char* Multiplayer_Username;
     static const char* Multiplayer_ServerVisible;
+    static const char* Multiplayer_Upnp;
     
     static const char* Graphics_LowQuality;
     static const char* Graphics_Fov;

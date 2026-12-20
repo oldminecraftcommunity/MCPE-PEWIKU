@@ -40,6 +40,7 @@ class IRakNetInstance;
 class NetEventCallback;
 class CommandServer;
 class ClientId;
+class PortForwarding;
 struct PingedCompatibleServer;
 //class ExternalFileLevelStorageSource;
 
@@ -89,6 +90,8 @@ public:
 	const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
 	/// @return False when the port is busy
 	bool hostMultiplayer(int port = 19132, int maxGuests = 4);
+	/// Opens or closes the router's port to match the options while this game hosts
+	void updatePortForwarding();
 	/// Shows the text in the chat, the dedicated server writes it to the console
 	void showMessage(const std::string& text);
 	Player* respawnPlayer(int playerId);
@@ -183,6 +186,7 @@ public:
 #endif
 	IRakNetInstance*  raknetInstance;
 	NetEventCallback* netCallback;
+	std::unique_ptr<PortForwarding> portForwarding;
 
 	int64_t lastTime;
 	int64_t lastTickTime;

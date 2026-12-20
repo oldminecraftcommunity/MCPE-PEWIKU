@@ -26,7 +26,8 @@ void OptionsScreen::init() {
 		.add(minecraft, &Option::MUSIC)
 		.add(minecraft, &Option::DIFFICULTY)
 		.add(minecraft, &Option::THIRD_PERSON)
-		.add(minecraft, &Option::SERVER_VISIBLE);
+		.add(minecraft, &Option::SERVER_VISIBLE)
+		.add(minecraft, &Option::UPNP);
 
 	ScrollList& controls = addCategory(Icons::ControlOptions);
 	controls.addChild(new OptionsGroup("options.group.input"))

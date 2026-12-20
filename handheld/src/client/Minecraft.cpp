@@ -5,6 +5,9 @@
 #endif
 
 #include "../network/RakNetInstance.h"
+#include "../network/PortForwarding.h"
+#include "../network/UpnpRouter.h"
+#include <raknet/RakPeerInterface.h>
 #include "../network/ClientSideNetworkHandler.h"
 #include "../network/ServerSideNetworkHandler.h"
 #include "../SharedConstants.h"
@@ -180,6 +183,7 @@ Minecraft::Minecraft()
 //#ifdef ANDROID
 
 	raknetInstance = new RakNetInstance();
+	portForwarding.reset(new PortForwarding(makeUpnpRouter));
 #ifndef STANDALONE_SERVER
 	soundEngine = new SoundEngine((float)SoundEngine::SOUND_DISTANCE);
 	soundEngine->init(this, &options);
@@ -337,6 +341,7 @@ bool Minecraft::closeLevel(bool save)
 	bool saveLevel = level && (!level->isClientSide || save);
 
 	raknetInstance->disconnect();
+	portForwarding->close();
 	if (saveLevel) {
 		takeWorldSnapshot();
 		level->saveGame();
@@ -544,6 +549,13 @@ void Minecraft::tick(int nTick, int maxTick) {
 	TIMER_PUSH("gameMode");
 	if (level && !pause) {
 		gameMode->tick();
+	}
+
+	PortForwardingStatus forwarding;
+	// The opening is in the pause screen, the chat tells the answer of the router
+	if (isLevelGenerated() && portForwarding->takeChange(forwarding) && forwarding.state != PortForwardingStatus::Opening) {
+		const std::string text = describePortForwarding(forwarding);
+		if (!text.empty()) showMessage(text);
 	}
 
 	TIMER_POP_PUSH("commandServer");
@@ -1317,7 +1329,23 @@ bool Minecraft::hostMultiplayer(int port, int maxGuests) {
 	netCallback = new ServerSideNetworkHandler(this, raknetInstance);
 	hostPort = port;
 	hostMaxGuests = maxGuests;
-	return raknetInstance->host(user->name, port, maxGuests);
+	const bool isHosting = raknetInstance->host(user->name, port, maxGuests);
+	updatePortForwarding();
+	return isHosting;
+}
+
+void Minecraft::updatePortForwarding() {
+	const RakNet::RakPeerInterface* peer = raknetInstance->getPeer();
+	const bool isHosting = netCallback && raknetInstance->isServer() && peer && peer->IsActive();
+#ifdef STANDALONE_SERVER
+	const bool isWanted = options.upnp;
+#else
+	const bool isWanted = options.upnp && options.serverVisible;
+#endif
+	if (isHosting && isWanted)
+		portForwarding->open(hostPort);
+	else
+		portForwarding->close();
 }
 
 void Minecraft::showMessage(const std::string& text) {
@@ -1559,6 +1587,7 @@ void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
 		ServerSideNetworkHandler* ss = (ServerSideNetworkHandler*) netCallback;
 		ss->allowIncomingConnections(value);
 	}
+	if (option == &Options::Option::SERVER_VISIBLE || option == &Options::Option::UPNP) updatePortForwarding();
 }
 
 void Minecraft::optionUpdated( const Options::Option* option, float value ) {

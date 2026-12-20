@@ -24,6 +24,7 @@ void fill(Options& options, bool flag) {
     options.sound = flag ? 0.75f : 0.125f;
     options.username = flag ? "Alex: 1" : "Steve";
     options.serverVisible = flag;
+    options.upnp = flag;
     options.difficulty = flag ? 3 : 2;
     options.language = flag ? "ru_RU" : "en_US";
     options.playScreenTabs = flag;

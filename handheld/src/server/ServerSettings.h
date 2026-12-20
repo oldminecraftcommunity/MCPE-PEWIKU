@@ -28,6 +28,8 @@ public:
 	int gameType = GameType::Creative;
 	int difficulty = Difficulty::NORMAL;
 	std::string seed;
+	// Asks the router to open the port to the internet
+	bool upnp = false;
 
 private:
 	template<class Settings, class Visitor>

@@ -6,9 +6,11 @@
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../locale/I18n.h"
+#include "../../../../network/PortForwarding.h"
 #include "../../../../world/level/Level.h"
 
 static const int OptionsRow = 1;
+static const int ForwardingLines = 2;
 
 PauseScreen::PauseScreen()
 :	back(I18n::get("pauseScreen.back")),
@@ -49,7 +51,9 @@ void PauseScreen::init() {
 }
 
 void PauseScreen::setupPositions() {
-	const auto layout = PauseScreenLayout::calculate(width, height, (int)rows.size(), OptionsRow);
+	auto layout = PauseScreenLayout::calculate(width, height, (int)rows.size(), OptionsRow);
+	showsForwarding = minecraft->portForwarding->getStatus().state != PortForwardingStatus::Off;
+	if (showsForwarding) forwardingArea = layout.takeLinesUnderPlayers(ForwardingLines, font->lineHeight);
 	for (int row = 0; row < (int)rows.size(); ++row)
 		rows[row]->setArea(row == OptionsRow ? layout.options(row) : layout.button(row));
 	thirdPerson.setArea(layout.thirdPerson);
@@ -75,6 +79,7 @@ void PauseScreen::entityRemoved(Entity* entity) {
 
 void PauseScreen::tick() {
 	super::tick();
+	if ((minecraft->portForwarding->getStatus().state != PortForwardingStatus::Off) != showsForwarding) setupPositions();
 	if (!playersChanged || !minecraft->level) return;
 	playersChanged = false;
 	rebuildPlayerList();
@@ -85,4 +90,8 @@ void PauseScreen::render(int xm, int ym, float a) {
 	fill(players.x, players.y, players.x + players.width, players.y + players.height, GuiColors::Row);
 	super::render(xm, ym, a);
 	drawCenteredString(font, I18n::get("pauseScreen.header"), back.x + back.width / 2, titleY + 4, GuiColors::White);
+	if (showsForwarding) {
+		font->drawWordWrap(describePortForwarding(minecraft->portForwarding->getStatus()),
+			(float)forwardingArea.x, (float)forwardingArea.y, (float)forwardingArea.w, GuiColors::Hint);
+	}
 }

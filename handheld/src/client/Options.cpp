@@ -173,7 +173,8 @@ const Options::Option
 	Options::Option::FOV				 (23, "options.fov", true, false),
 	Options::Option::GAMMA				 (24, "options.gamma", true, false),
 	Options::Option::DPAD_SCALE			 (25, "options.dpadscale", true, false),
-	Options::Option::OUTLINE_SELECTION	 (26, "options.outlineselection", false, true);
+	Options::Option::OUTLINE_SELECTION	 (26, "options.outlineselection", false, true),
+	Options::Option::UPNP				 (27, "options.upnp", false, true);
 
 /*private*/
 const char* Options::RENDER_DISTANCE_NAMES[] = {
@@ -232,6 +233,8 @@ void Options::toggle(const Option* option, int dir) {
 		hideGui = !hideGui;
 	} else if (option == &Option::SERVER_VISIBLE) {
 		serverVisible = !serverVisible;
+	} else if (option == &Option::UPNP) {
+		upnp = !upnp;
 	} else if (option == &Option::LEFT_HANDED) {
 		isLeftHanded = !isLeftHanded;
 	} else if (option == &Option::USE_TOUCHSCREEN) {
@@ -343,6 +346,8 @@ bool Options::getBooleanValue(const Option* item) {
 		return hideGui;
 	if (item == &Option::SERVER_VISIBLE)
 		return serverVisible;
+	if (item == &Option::UPNP)
+		return upnp;
 	if (item == &Option::LEFT_HANDED)
 		return isLeftHanded;
 	if (item == &Option::USE_TOUCHSCREEN)

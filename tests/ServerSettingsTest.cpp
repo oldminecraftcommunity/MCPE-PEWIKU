@@ -71,19 +71,21 @@ TEST_CASE("A properties file keeps the text of its owner") {
 TEST_CASE("Server settings take only the values that fit") {
     ServerSettings settings;
     CHECK(settings.read({ { "levelname", "\xd0\x9c\xd0\xb8\xd1\x80" }, { "port", "19133" }, { "maxplayers", "100" },
-        { "gametype", "survival" }, { "difficulty", "hard" }, { "seed", "" } }).empty());
+        { "gametype", "survival" }, { "difficulty", "hard" }, { "seed", "" }, { "upnp", "true" } }).empty());
     CHECK(settings.levelName == "\xd0\x9c\xd0\xb8\xd1\x80");
     CHECK(settings.port == 19133);
     CHECK(settings.maxPlayers == 100);
     CHECK(settings.gameType == GameType::Survival);
     CHECK(settings.difficulty == Difficulty::HARD);
+    CHECK(settings.upnp);
 
     const Properties wrong = { { "levelname", "" }, { "port", "0" }, { "port", "65536" }, { "port", "99999999999" },
         { "port", "1x" }, { "port", "" }, { "maxplayers", "-1" }, { "gametype", "1" }, { "difficulty", "Hard" },
-        { "prot", "1" }, { "", "" } };
+        { "upnp", "1" }, { "upnp", "yes" }, { "prot", "1" }, { "", "" } };
     CHECK(join(settings.read(wrong)) == join(wrong));
     CHECK(settings.port == 19133);
     CHECK(settings.levelName == "\xd0\x9c\xd0\xb8\xd1\x80");
+    CHECK(settings.upnp);
 }
 
 TEST_CASE("Server settings read what they write") {
@@ -97,6 +99,7 @@ TEST_CASE("Server settings read what they write") {
     settings.gameType = GameType::Survival;
     settings.difficulty = Difficulty::PEACEFUL;
     settings.seed = "seed";
+    settings.upnp = true;
 
     Properties written;
     for (const ServerSettings::Setting& setting : settings.getAll()) {
@@ -110,7 +113,7 @@ TEST_CASE("Server settings read what they write") {
     for (const ServerSettings::Setting& setting : read.getAll()) again.push_back(setting.property);
     CHECK(join(again) == join(written));
     CHECK(join(written) == "language=ru_RU;levelname=level;leveldir=level;port=5;maxplayers=16;"
-        "gametype=survival;difficulty=peaceful;seed=seed;");
+        "gametype=survival;difficulty=peaceful;seed=seed;upnp=true;");
 }
 
 TEST_CASE("The command line of the server") {
