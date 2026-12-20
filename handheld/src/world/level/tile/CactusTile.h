@@ -104,7 +104,7 @@ public:
     }
 
     void entityInside(Level* level, int x, int y, int z, Entity* entity) {
-        entity->hurt(NULL/*DamageSource.cactus*/, 1);
+        entity->hurt(DamageSource(DamageCause::Contact), 1);
     }
 };
 

@@ -15,6 +15,7 @@ class Particle: public Entity {
 
 public:
 	static float xOff, yOff, zOff;
+	static Vec3 viewDir;
 
     Particle(Level* level, float x, float y, float z, float xa, float ya, float za);
 
@@ -28,12 +29,17 @@ public:
 
     virtual int getParticleTexture();
 
+    int getLifetime() const { return lifetime; }
+    void setLifetime(int lifetime) { this->lifetime = lifetime; }
+
     virtual void addAdditonalSaveData(CompoundTag* entityTag) {}
     virtual void readAdditionalSaveData(CompoundTag* tag) {}
 
 	virtual int getEntityTypeId() const { return 0; }
 
 protected:
+    void renderQuad(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0, float v1);
+
     int tex;
     float uo, vo;
     int age;
@@ -41,6 +47,8 @@ protected:
     float size;
     float gravity;
     float rCol, gCol, bCol;
+    // How far the quad is moved along the view direction; negative is towards the camera
+    float viewOffset;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PARTICLE__Particle_H__*/

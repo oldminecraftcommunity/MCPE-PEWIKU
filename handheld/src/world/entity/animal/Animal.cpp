@@ -12,7 +12,7 @@ Animal::Animal( Level* level )
 	//entityData.define(DATA_AGE_ID, (SynchedEntityData::TypeInt)0);
 }
 
-bool Animal::hurt( Entity* source, int dmg )
+bool Animal::hurt( const DamageSource& source, int dmg )
 {
 	fleeTime = 3 * SharedConstants::TicksPerSecond;
 	attackTargetId = 0;

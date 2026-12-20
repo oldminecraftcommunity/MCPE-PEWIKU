@@ -6,6 +6,10 @@
 #include "../../../world/entity/Entity.h"
 #include "../../../world/phys/AABB.h"
 #include "EntityRenderDispatcher.h"
+#include "../LevelRenderer.h"
+#include "../../Minecraft.h"
+#include "../../particle/MobFlameParticle.h"
+#include "../../../util/Random.h"
 
 EntityRenderDispatcher* EntityRenderer::entityRenderDispatcher = NULL;
 
@@ -120,48 +124,31 @@ Font* EntityRenderer::getFont() {
 	return entityRenderDispatcher->getFont();
 }
 
-//void renderFlame(Entity e, float x, float y, float z, float a) {
-//	glDisable2(GL_LIGHTING);
-//	int tex = Tile.fire.tex;
+static Random particleRandom;
 
-//	int xt = (tex & 0xf) << 4;
-//	int yt = tex & 0xf0;
+static bool oneIn(int n) {
+	return particleRandom.nextFloat() < 1.0f / n;
+}
 
-//	float u0 = (xt) / 256.0f;
-//	float u1 = (xt + 15.99f) / 256.0f;
-//	float v0 = (yt) / 256.0f;
-//	float v1 = (yt + 15.99f) / 256.0f;
+void EntityRenderer::postRender(Entity* entity) {
+	if (!entity->isOnFire()) return;
+	// 0.12 rolls once a frame; three rolls a tick
+	const int rolls = entityRenderDispatcher->minecraft->getTicksThisFrame() * 3;
+	for (int i = 0; i < rolls; ++i) {
+		if (oneIn(30)) emitFlame(entity);
+		else if (oneIn(6)) emitSmoke(entity);
+	}
+}
 
-//	glPushMatrix2();
-//	glTranslatef2((float) x, (float) y, (float) z);
+void EntityRenderer::emitFlame(Entity* entity) {
+	const Vec3 p = entity->getRandomPointInAABB(particleRandom);
+	Particle* flame = entityRenderDispatcher->minecraft->levelRenderer->createParticle("mobFlame", p.x, entity->bb.y0, p.z, 0, 0, 0, 0);
+	if (flame) ((MobFlameParticle*) flame)->setEntity(entity);
+}
 
-//	float s = e.bbWidth * 1.4f;
-//	glScalef2(s, s, s);
-//	bindTexture("terrain.png");
-//	Tesselator t = Tesselator.instance;
-
-//	float r = 1.0f;
-//	float xo = 0.5f;
-//	float yo = 0.0f;
-
-//	float h = e.bbHeight / e.bbWidth;
-
-//	glRotatef2(-entityRenderDispatcher.playerRotY, 0, 1, 0);
-//	glTranslatef2(0, 0, -0.4f + ((int) h) * 0.02f);
-//	glColor4f2(1, 1, 1, 1);
-//	// glRotatef2(-playerRotX, 1, 0, 0);
-//	t.begin();
-//	while (h > 0) {
-//		t.vertexUV(r - xo, 0 - yo, 0, u1, v1);
-//		t.vertexUV(0 - xo, 0 - yo, 0, u0, v1);
-//		t.vertexUV(0 - xo, 1.4f - yo, 0, u0, v0);
-//		t.vertexUV(r - xo, 1.4f - yo, 0, u1, v0);
-//		h -= 1;
-//		yo -= 1;
-//		r *= 0.9f;
-//		glTranslatef2(0, 0, -0.04f);
-//	}
-//	t.end();
-//	glPopMatrix2();
-//	glEnable2(GL_LIGHTING);
-//}
+void EntityRenderer::emitSmoke(Entity* entity) {
+	Vec3 p = entity->getRandomPointInAABB(particleRandom);
+	if (p.y < entity->y) p.y += 1;
+	Particle* smoke = entityRenderDispatcher->minecraft->levelRenderer->createParticle("largesmoke", p.x, p.y, p.z, entity->xd * 0.5f, 0, entity->zd * 0.5f, 0);
+	if (smoke) smoke->setLifetime(smoke->getLifetime() / 2);
+}

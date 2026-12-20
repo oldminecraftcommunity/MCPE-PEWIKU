@@ -86,6 +86,9 @@
 #endif
 
 #ifndef STANDALONE_SERVER
+#include "renderer/ptexture/FireTexture.h"
+#include "renderer/ptexture/LavaSideTexture.h"
+#include "renderer/ptexture/LavaTexture.h"
 #include "renderer/ptexture/WaterSideTexture.h"
 #include "renderer/ptexture/WaterTexture.h"
 #include "renderer/GameRenderer.h"
@@ -1047,7 +1050,6 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
 				return;
 
 			//LOGI("tile: %s - %d, %d, %d. b: %f - %f\n", oldTile->getDescriptionId().c_str(), x, y, z, oldTile->getBrightness(level, x, y, z), oldTile->getBrightness(level, x, y+1, z));
-            level->extinguishFire(x, y, z, hitResult.f);
 			gameMode->startDestroyBlock(x, y, z, hitResult.f);
         }
 		else {
@@ -1201,6 +1203,9 @@ void Minecraft::init()
 	textures = new Textures(&options, platform());
 	textures->addDynamicTexture(new WaterTexture());
 	textures->addDynamicTexture(new WaterSideTexture());
+	textures->addDynamicTexture(new LavaTexture());
+	textures->addDynamicTexture(new LavaSideTexture());
+	textures->addDynamicTexture(new FireTexture());
 
 	levelRenderer = new LevelRenderer(this);
 	gameRenderer = new GameRenderer(this);
@@ -1494,6 +1499,10 @@ int Minecraft::getProgressStatusId() {
 bool Minecraft::isLevelGenerated()
 {
 	return level != NULL && !isGeneratingLevel;
+}
+
+int Minecraft::getTicksThisFrame() const {
+	return pause ? 0 : timer.ticks;
 }
 
 LevelStorageSource* Minecraft::getLevelSource()

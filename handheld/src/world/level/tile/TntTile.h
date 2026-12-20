@@ -12,8 +12,9 @@
 class TntTile: public Tile
 {
 	typedef Tile super;
-	static const int EXPLODE_BIT = 1;
 public:
+	static const int EXPLODE_BIT = 1;
+
 	TntTile(int id, int tex)
 	:	super(id, tex, Material::explosive)
 	{

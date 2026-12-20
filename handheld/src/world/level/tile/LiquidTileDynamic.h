@@ -24,6 +24,7 @@ private:
     bool isWaterBlocking(Level* level, int x, int y, int z);
     bool* getSpread(Level* level, int x, int y, int z);
     void trySpreadTo(Level* level, int x, int y, int z, int neighbor);
+    void spread(Level* level, int x, int y, int z, int depth);
     int getSlopeDistance(Level* level, int x, int y, int z, int pass, int from);
 
     int maxCount;

@@ -23,7 +23,7 @@ bool FlintAndSteelItem::useOn(ItemInstance* instance, Player* player, Level* lev
     int targetType = level->getTile(x, y, z);
     if (targetType == 0) {
         level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "fire.ignite", 1.0f, level->random.nextFloat() * 0.4f + 0.8f);
-        level->setTile(x, y, z, Tile::fire->id);
+        if (!level->isClientSide) level->setTile(x, y, z, Tile::fire->id);
     }
 
     instance->hurtAndBreak(1, player);

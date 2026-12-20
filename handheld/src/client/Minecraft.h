@@ -127,6 +127,9 @@ public:
 
 	bool isLevelGenerated();
 
+	// Game ticks run before the frame that is being drawn; none while paused
+	int getTicksThisFrame() const;
+
     void audioEngineOn();
     void audioEngineOff();
     

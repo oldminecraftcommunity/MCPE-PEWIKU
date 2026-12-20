@@ -4,20 +4,19 @@
 //package net.minecraft.client.particle;
 
 #include "WaterDropParticle.h"
-#include "../../world/level/Level.h"
 
 class SplashParticle: public WaterDropParticle
 {
 	typedef WaterDropParticle super;
 public:
     SplashParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
-	:	super(level, x, y, z)
+	:	super(level, x, y, z, xa, ya, za)
 	{
         gravity = 0.04f;
-        tex += 1;
+        tex = 16 + 4 + sharedRandom.nextInt(4);
         if (ya == 0 && (xa != 0 || za != 0)) {
             xd = xa;
-            yd = ya + 0.1;
+            yd = 0.1f;
             zd = za;
         }
     }

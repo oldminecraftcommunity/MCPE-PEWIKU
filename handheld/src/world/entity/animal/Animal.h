@@ -19,7 +19,7 @@ public:
     Animal(Level* level);
 
 	//@Override
-	bool hurt(Entity* source, int dmg);
+	bool hurt(const DamageSource& source, int dmg);
 
     bool canSpawn();
 

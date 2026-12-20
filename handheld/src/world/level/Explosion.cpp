@@ -85,7 +85,7 @@ void Explosion::explode()
 
 			float sp = level->getSeenPercent(center, e->bb);
 			float pow = (1 - dist) * sp;
-			e->hurt(source, (int) ((pow * pow + pow) / 2 * 8 * r + 1));
+			e->hurt(DamageSource(source ? DamageCause::EntityExplosion : DamageCause::BlockExplosion, source), (int) ((pow * pow + pow) / 2 * 8 * r + 1));
 
 			float push = pow;
 			e->xd += xa * push;

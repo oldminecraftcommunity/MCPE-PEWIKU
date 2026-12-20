@@ -20,7 +20,7 @@ public:
     void tick();
 
     //bool hurt(DamageSource* source, int dmg) {
-	bool hurt(Entity* sourceEntity, int dmg);
+	bool hurt(const DamageSource& source, int dmg);
 
     /*@Override*/
     bool canSpawn();

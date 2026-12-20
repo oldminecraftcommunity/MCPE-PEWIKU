@@ -7,8 +7,6 @@
 
 class FireTile: public Tile
 {
-    int flameOdds[256];
-    int burnOdds[256];
 public:
     static const int FLAME_INSTANT = 60;
     static const int FLAME_EASY = 30;
@@ -28,6 +26,7 @@ public:
     bool isSolidRender();
     bool isCubeShaped();
     int getRenderShape();
+    int getRenderLayer();
     int getResourceCount(Random* random);
     int getTickDelay();
 
@@ -35,20 +34,20 @@ public:
 
     bool mayPick();
     bool canBurn(LevelSource* level, int x, int y, int z);
-    int getFlammability(Level* level, int x, int y, int z, int odds);
     bool mayPlace(Level* level, int x, int y, int z, unsigned char face);
     void neighborChanged(Level* level, int x, int y, int z, int type);
     void onPlace(Level* level, int x, int y, int z);
-    bool isFlammable(int tile);
-    void ignite(Level* level, int x, int y, int z);
     void animateTick(Level* level, int x, int y, int z, Random* random);
 
 private:
-    void setFlammable(int id, int flame, int burn);
-    void checkBurn(Level* level, int x, int y, int z, int chance, Random* random);
+    void setFlammable(Tile* tile, int flame, int burn);
+    void checkBurn(Level* level, int x, int y, int z, int chance, Random* random, int age);
     bool isValidFireLocation(Level* level, int x, int y, int z);
     int getFireOdds(Level* level, int x, int y, int z);
-    bool tryIgnite(Level* level, int x, int y, int z);
+    int getFlammability(Level* level, int x, int y, int z, int odds);
+
+    int flameOdds[256];
+    int burnOdds[256];
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__FireTile_H__*/

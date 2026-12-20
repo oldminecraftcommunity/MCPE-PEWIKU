@@ -100,7 +100,7 @@ bool ItemEntity::isInWater()
 	return level->checkAndHandleWater(bb, Material::water, this);
 }
 
-bool ItemEntity::hurt( Entity* source, int damage )
+bool ItemEntity::hurt( const DamageSource& source, int damage )
 {
 	markHurt();
 	health -= damage;
@@ -125,7 +125,7 @@ void ItemEntity::playerTouch( Player* player )
 
 void ItemEntity::burn( int dmg )
 {
-	hurt(NULL, dmg);
+	hurt(DamageSource(DamageCause::FireTick), dmg);
 }
 
 bool ItemEntity::checkInTile( float x, float y, float z )

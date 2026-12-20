@@ -1,4 +1,5 @@
 #include "Entity.h"
+
 #include "EntityPos.h"
 #include "../level/Level.h"
 #include "../level/material/Material.h"
@@ -105,6 +106,11 @@ void Entity::resetPos(bool clearMore) {
 
 bool Entity::isInWater() {
     return level->checkAndHandleWater(bb.grow(0, -0.4f, 0), Material::water, this);
+}
+
+bool Entity::isInWaterOrRain() {
+	// Rain in 0.12: || Weather::isRainingAt(TilePos(x, y + bbHeight, z))
+	return wasInWater;
 }
 
 bool Entity::isInLava() {
@@ -344,23 +350,6 @@ void Entity::checkTileCollisions()
                 }
     }
 
-    bool water = this->isInWater();
-    if (level->containsFireTile(bb)) {
-        burn(1);
-        if (!water) {
-            onFire++;
-            if (onFire == 0) onFire = 20 * 15;
-        }
-    } else {
-        if (onFire <= 0) {
-            onFire = -flameTime;
-        }
-    }
-
-    if (water && onFire > 0) {
-        //level.playSound(this-> "random.fizz", 0.7f, 1.6f + (random.nextFloat() - random.nextFloat()) * 0.4f);
-        onFire = -flameTime;
-    }
 }
 
 void Entity::makeStuckInWeb() {
@@ -500,11 +489,11 @@ void Entity::baseTick()
 		        float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
 		        level->addParticle(PARTICLETYPE(bubble), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
 		    }
-		    //for (int i = 0; i < 1 + bbWidth * 20; i++) {
-		    //    float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		    //    float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		    //    level->addParticle(PARTICLETYPE(splash), x + xo, yt + 1, z + zo, xd, yd, zd);
-		    //}
+		    for (int i = 0; i < 1 + bbWidth * 20; i++) {
+		        float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		        float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		        level->addParticle(PARTICLETYPE(splash), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
+		    }
 		}
 		fallDistance = 0;
 		wasInWater = true;
@@ -513,33 +502,46 @@ void Entity::baseTick()
 		wasInWater = false;
 	}
 
+	if (!fireImmune) {
+		const bool wet = isInWaterOrRain();
+		if (level->containsFireTile(bb)) {
+			burn(1);
+			if (!wet && ++onFire == 0) setOnFire(15);
+		} else if (onFire <= 0) {
+			onFire = -flameTime;
+		}
+
+		if (wet && isOnFire() && !isInLava()) {
+			//level->playSound(this, "random.fizz", 0.7f, 1.6f + (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.4f);
+			onFire = -flameTime;
+			for (int i = 0; i < 5; i++) {
+				Vec3 p = getRandomPointInAABB(level->random);
+				level->addParticle(PARTICLETYPE(explode), p.x, p.y, p.z, 0, 0, 0);
+			}
+		}
+	}
+
 	if (level->isClientSide) {
-	    onFire = 0;
-	} else {
-	    if (onFire > 0) {
-	        if (fireImmune) {
-	            onFire -= 4;
-	            if (onFire < 0) onFire = 0;
-	        } else {
-	            if (onFire % 20 == 0) {
-	                hurt(NULL, 1);
-	            }
-	            onFire--;
-	        }
-	    }
+		onFire = 0;
+	} else if (onFire > 0) {
+		if (fireImmune) {
+			onFire = Mth::Max(onFire - 4, 0);
+		} else {
+			if (onFire % 20 == 0) {
+				hurt(DamageSource(DamageCause::FireTick), 1);
+			}
+			onFire--;
+		}
 	}
 
 	if (isInLava()) {
-	    lavaHurt();
+		lavaHurt();
+		fallDistance *= 0.5f;
 	}
 
 	if (y < -64) {
 		outOfWorld();
 	}
-
-	//if (!level->isOnline) {
-	//    setSharedFlag(FLAG_ONFIRE, onFire > 0);
-	//}
 
 	firstTick = false;
 	TIMER_POP();
@@ -692,7 +694,7 @@ void Entity::markHurt()
 	this->hurtMarked = true;
 }
 
-bool Entity::hurt( Entity* source, int damage )
+bool Entity::hurt( const DamageSource& source, int damage )
 {
 	markHurt();
 	return false;
@@ -811,11 +813,23 @@ bool Entity::isPlayer()
 
 
 void Entity::lavaHurt() {
-    if (fireImmune) {
-    } else {
-        hurt(NULL, 4);
-        onFire = 30 * SharedConstants::TicksPerSecond;
+    if (!fireImmune) {
+        hurt(DamageSource(DamageCause::Lava), 4);
+        setOnFire(30);
     }
+}
+
+void Entity::setOnFire(int seconds) {
+	if (!isInWaterOrRain()) {
+		onFire = Mth::Max(onFire, seconds * SharedConstants::TicksPerSecond);
+	}
+}
+
+Vec3 Entity::getRandomPointInAABB(Random& random) {
+	const float xr = random.nextFloat();
+	const float yr = random.nextFloat();
+	const float zr = random.nextFloat();
+	return Vec3(bb.x0 + xr * (bb.x1 - bb.x0), bb.y0 + yr * (bb.y1 - bb.y0), bb.z0 + zr * (bb.z1 - bb.z0));
 }
 
 //   AABB getCollideBox() {
@@ -824,7 +838,7 @@ void Entity::lavaHurt() {
 
 void Entity::burn(int dmg) {
     if (!fireImmune) {
-        hurt(NULL, dmg);
+        hurt(DamageSource(DamageCause::Fire), dmg);
     }
 }
 
@@ -930,7 +944,7 @@ ItemEntity* Entity::spawnAtLocation(ItemInstance* itemInstance, float yOffs) {
 }
 
 bool Entity::isOnFire() {
-	return onFire > 0;// || getSharedFlag(FLAG_ONFIRE);
+	return onFire > 0;
 }
 
 bool Entity::interactPreventDefault() {

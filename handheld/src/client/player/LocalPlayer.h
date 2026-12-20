@@ -51,7 +51,7 @@ public:
 
     bool isSneaking();
 
-    void actuallyHurt(int dmg);
+    void actuallyHurt(const DamageSource& source, int dmg);
     void hurtTo(int newHealth);
 
 	bool isLocalPlayer() const { return true; }

@@ -213,11 +213,11 @@ bool HangingEntity::findLightCell( int& xTile, int& yTile, int& zTile ) {
 	return level->hasChunkAt(xTile, 0, zTile);
 }
 
-bool HangingEntity::hurt( Entity* source, int damage ) {
+bool HangingEntity::hurt( const DamageSource& source, int damage ) {
 	if(!removed && !level->isClientSide) {
 		remove();
 		markHurt();
-		Player* player = Player::asPlayer(source);
+		Player* player = Player::asPlayer(source.getEntity());
 		if(player != NULL && player->abilities.instabuild) {
 			return true;
 		}

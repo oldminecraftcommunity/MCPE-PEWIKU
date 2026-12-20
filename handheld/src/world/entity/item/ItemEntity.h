@@ -22,7 +22,7 @@ public:
 
     void tick();
     bool isInWater();
-    bool hurt(Entity* source, int damage);
+    bool hurt(const DamageSource& source, int damage);
     void playerTouch(Player* player);
 	bool isItemEntity();
 	int getEntityTypeId() const;

@@ -13,7 +13,7 @@ public:
 	bool canSpawn();
 	void addAdditonalSaveData(CompoundTag* entityTag);
 	void readAdditionalSaveData(CompoundTag* tag);
-	bool hurt(Entity* sourceEntity, int dmg);
+	bool hurt(const DamageSource& source, int dmg);
 	bool interact(Player* player);
 	int getEntityTypeId() const;
 	virtual int getAttackTime();

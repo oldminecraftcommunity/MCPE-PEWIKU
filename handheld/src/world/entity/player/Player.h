@@ -109,7 +109,7 @@ public:
 	int getMaxHealth();
 	bool isHurt();
 
-	bool hurt(Entity* source, int dmg);
+	bool hurt(const DamageSource& source, int dmg);
 	void hurtArmor(int dmg);
 	void setArmor(int slot, const ItemInstance* item);
 	ItemInstance* getArmor(int slot);

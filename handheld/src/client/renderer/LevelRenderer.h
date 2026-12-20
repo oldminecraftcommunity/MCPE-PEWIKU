@@ -17,6 +17,7 @@ class Chunk;
 class TileRenderer;
 class Level;
 class Mob;
+class Particle;
 class Player;
 class HitResult;
 class AABB;
@@ -64,6 +65,8 @@ public:
 
 	//void addParticle(ParticleType::Id name, float x, float y, float z, float xa, float ya, float za, int data);
 	void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);
+	// Adds the particle if it is near the camera; NULL when it is not
+	Particle* createParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);
 	void playSound(const std::string& name, float x, float y, float z, float volume, float pitch);
 	void takePicture(TripodCamera* cam, Entity* entity);
 

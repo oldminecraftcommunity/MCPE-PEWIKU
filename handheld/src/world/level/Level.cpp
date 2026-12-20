@@ -1,4 +1,7 @@
 #include "Level.h"
+
+#include <cmath>
+
 #include "LevelListener.h"
 #include "tile/entity/TileEntity.h"
 #include "../entity/player/Player.h"
@@ -16,7 +19,10 @@
 #include "../Facing.h"
 #include "../../util/PerfTimer.h"
 
+#include "tile/FireTile.h"
 #include "tile/LiquidTile.h"
+#include "tile/StairTile.h"
+#include "tile/StoneSlabTile.h"
 
 #include "biome/Biome.h"
 #include "MobSpawner.h"
@@ -1579,24 +1585,19 @@ bool Level::containsAnyLiquid(const AABB& box) {
 }
 
 bool Level::containsFireTile(const AABB& box) {
-    int x0 = Mth::floor(box.x0);
-    int x1 = Mth::floor(box.x1 + 1);
-    int y0 = Mth::floor(box.y0);
-    int y1 = Mth::floor(box.y1 + 1);
-    int z0 = Mth::floor(box.z0);
-    int z1 = Mth::floor(box.z1 + 1);
+    const int x0 = Mth::floor(box.x0);
+    const int x1 = (int) std::ceil(box.x1);
+    const int y0 = Mth::floor(box.y0);
+    const int y1 = (int) std::ceil(box.y1);
+    const int z0 = Mth::floor(box.z0);
+    const int z1 = (int) std::ceil(box.z1);
 
     if (hasChunksAt(x0, y0, z0, x1, y1, z1)) {
         for (int x = x0; x < x1; x++)
             for (int y = y0; y < y1; y++)
                 for (int z = z0; z < z1; z++) {
-                    int t = getTile(x, y, z);
-
-                    if (/*t == ((Tile*)(Tile::fire))->id
-					 ||*/ t == Tile::lava->id
-					 || t == Tile::calmLava->id) {
- 						 return true;
-					}
+                    const int t = getTile(x, y, z);
+                    if (t == Tile::fire->id || t == Tile::lava->id || t == Tile::calmLava->id) return true;
                 }
     }
     return false;
@@ -1690,13 +1691,25 @@ bool Level::isSolidBlockingTile(int x, int y, int z)
     return tile->material->isSolidBlocking() && tile->isCubeShaped();
 }
 
+bool Level::isTopSolidBlocking(int x, int y, int z)
+{
+    Tile* tile = Tile::tiles[getTile(x, y, z)];
+    if (tile == NULL) return false;
+    if (tile->material->isSolidBlocking() && Tile::solid[tile->id]) return true;
+
+    const int data = getData(x, y, z);
+    if (StairTile::isStairs(tile->id)) return (data & StairTile::UPSIDEDOWN_BIT) != 0;
+    if (tile == Tile::stoneSlabHalf) return (data & StoneSlabTile::TOP_SLOT_BIT) != 0;
+    return false;
+}
+
 bool Level::isSolidRenderTile(int x, int y, int z) {
 	Tile* tile = Tile::tiles[getTile(x, y, z)];
 	if (tile == NULL) return false;
 	return tile->isSolidRender();
 }
 
-void Level::extinguishFire(int x, int y, int z, int face) {
+bool Level::extinguishFire(int x, int y, int z, int face) {
 	switch (face) {
 		case Facing::DOWN : y--; break;
 		case Facing::UP   : y++; break;
@@ -1706,10 +1719,11 @@ void Level::extinguishFire(int x, int y, int z, int face) {
 		case Facing::EAST : x++; break;
 	}
 
-    if (getTile(x, y, z) == ((Tile*)Tile::fire)->id) {
-        //playSound(x + 0.5f, y + 0.5f, z + 0.5f, "random.fizz", 0.5f, 2.6f + (random.nextFloat() - random.nextFloat()) * 0.8f);
-        setTile(x, y, z, 0);
-    }
+    if (getTile(x, y, z) != Tile::fire->id) return false;
+
+    //playSound(x + 0.5f, y + 0.5f, z + 0.5f, "random.fizz", 0.5f, 2.6f + (random.nextFloat() - random.nextFloat()) * 0.8f);
+    setTile(x, y, z, 0);
+    return true;
 }
 //    String gatherStats() {
 //        return "All: " + this.entities.size();

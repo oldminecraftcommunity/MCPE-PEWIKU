@@ -63,7 +63,8 @@ Entity* PigZombie::findAttackTarget() {
 	return super::findAttackTarget();
 }
 
-bool PigZombie::hurt( Entity* sourceEntity, int dmg ) {
+bool PigZombie::hurt( const DamageSource& source, int dmg ) {
+	Entity* sourceEntity = source.getEntity();
 	Entity* attacker = NULL;
 	if(sourceEntity != NULL) {
 		if(sourceEntity->isPlayer()) {
@@ -88,7 +89,7 @@ bool PigZombie::hurt( Entity* sourceEntity, int dmg ) {
 			}
 		}
 	}
-	return super::hurt(sourceEntity, dmg);
+	return super::hurt(source, dmg);
 }
 
 void PigZombie::alert( Entity* target ) {

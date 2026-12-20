@@ -39,7 +39,7 @@ public:
 protected:
 	void onHit(const HitResult& res) {
         if (res.type == ENTITY)
-            res.entity->hurt(this, 0);
+            res.entity->hurt(DamageSource(DamageCause::Projectile, this), 0);
 
 		if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {
             int count = 1;

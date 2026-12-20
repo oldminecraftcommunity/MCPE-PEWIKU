@@ -560,7 +560,9 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerAc
 	Player* player = getPlayer(source);
 	if (!player) return;
 
-	if (packet->action == PlayerActionPacket::RELEASE_USE_ITEM)
+	if (packet->action == PlayerActionPacket::START_DESTROY_BLOCK)
+		level->extinguishFire(packet->x, packet->y, packet->z, packet->face);
+	else if (packet->action == PlayerActionPacket::RELEASE_USE_ITEM)
 		minecraft->gameMode->releaseUsingItem(player);
 	else if (packet->action == PlayerActionPacket::STOP_SLEEPING)
 		player->stopSleepInBed(true, true, true);
@@ -627,7 +629,7 @@ void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SetHeal
 	if (!player || packet->health > -32) return;
 
 	const int damage = packet->health - SetHealthPacket::HEALTH_MODIFY_OFFSET;
-	if (damage > 0) player->hurt(NULL, damage);
+	if (damage > 0) player->hurt(DamageSource(DamageCause::Fall), damage);
 	else if (damage < 0) player->heal(-damage);
 }
 

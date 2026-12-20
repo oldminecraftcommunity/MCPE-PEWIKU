@@ -20,14 +20,12 @@ Tesselator::Tesselator( int size )
 	hasColor(false),
 	hasLight(false),
 	hasTexture(false),
-	hasNormal(false),
 	p(0),
 	count(0),
 	_noColor(false),
 	_useNormals(false),
 	mode(0),
 	xo(0), yo(0), zo(0),
-	_normal(0),
 	_sx(1), _sy(1),
 	_tiltX(0), _tiltY(0), _tiltSize(1),
 	_tilted(false),
@@ -113,10 +111,6 @@ RenderChunk Tesselator::end( bool useMine, int bufferId )
 			glColorPointer2(4, GL_UNSIGNED_BYTE, VertexSizeBytes, (GLvoid*) (5 * 4));
 			glEnableClientState2(GL_COLOR_ARRAY);
 		}
-		if (hasNormal) {
-			glNormalPointer(GL_BYTE, VertexSizeBytes, (GLvoid*) (6 * 4));
-			glEnableClientState2(GL_NORMAL_ARRAY);
-		}
 		glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, 0);
 		glEnableClientState2(GL_VERTEX_ARRAY);
 
@@ -125,11 +119,9 @@ RenderChunk Tesselator::end( bool useMine, int bufferId )
 		} else {
 			glDrawArrays2(mode, 0, vertices);
 		}
-		//printf("drawing %d tris, size %d (%d,%d,%d)\n", vertices, p, hasTexture, hasColor, hasNormal);
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		if (hasTexture) glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		if (hasColor) glDisableClientState2(GL_COLOR_ARRAY);
-		if (hasNormal) glDisableClientState2(GL_NORMAL_ARRAY);
 #endif /*!USE_VBO*/
 	}
 
@@ -157,7 +149,6 @@ void Tesselator::begin( int mode )
 
 	clear();
 	this->mode = mode;
-	hasNormal = false;
 	hasColor = false;
 	hasLight = false;
 	hasTexture = false;
@@ -323,10 +314,6 @@ void Tesselator::vertex( float x, float y, float z )
 		vertex.light[0] = _light[0];
 		vertex.light[1] = _light[1];
 	}
-	//if (hasNormal) {
-	//	vertex.normal = _normal;
-	//}
-
 	x += xo;
 	y += yo;
 	z += zo;
@@ -363,15 +350,6 @@ void Tesselator::normal( float x, float y, float z )
 	static int _warn_t = 0;
 	if ((++_warn_t & 32767) == 1)
 		LOGI("WARNING: Can't use normals (Tesselator::normal)\n");
-	return;
-
-	if (!tesselating) printf("But..");
-	hasNormal = true;
-	char xx = (char) (x * 128);
-	char yy = (char) (y * 127);
-	char zz = (char) (z * 127);
-
-	_normal = xx | (yy << 8) | (zz << 16);
 }
 
 void Tesselator::useNormals( bool on )
@@ -447,10 +425,6 @@ void Tesselator::draw()
 			//glColorPointer2(4, GL_UNSIGNED_BYTE, VertexSizeBytes, (GLvoid*) &_varray->color);
 			glEnableClientState2(GL_COLOR_ARRAY);
 		}
-		//if (hasNormal) {
-		//	glNormalPointer(GL_BYTE, VertexSizeBytes, (GLvoid*) (6 * 4));
-		//	glEnableClientState2(GL_NORMAL_ARRAY);
-		//}
 		if (hasLight) {
 			LightTexture::enable();
 			LightTexture::setPointer(VertexSizeBytes, LightOffset);
@@ -472,7 +446,6 @@ void Tesselator::draw()
 		if (hasColor) glDisableClientState2(GL_COLOR_ARRAY);
 		if (hasLight) LightTexture::disable();
 		if (_useNormals) EntityShading::disableNormals();
-		//if (hasNormal) glDisableClientState2(GL_NORMAL_ARRAY);
 	}
 
 	clear();

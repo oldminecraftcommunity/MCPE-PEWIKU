@@ -12,6 +12,7 @@
 #include "../../world/entity/player/Player.h"
 #include "../../world/item/Item.h"
 #include "../../world/level/material/Material.h"
+#include "../../world/level/tile/FireTile.h"
 #include "../../world/level/tile/Tile.h"
 #include "../../world/level/Level.h"
 #include "../../util/Mth.h"
@@ -497,18 +498,17 @@ void ItemInHandRenderer::renderFire( float a )
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	const int tex = Tile::fire->tex;
+	const int xt = (tex & 0xf) << 4;
+	const int yt = tex & 0xf0;
+	const float u0 = (xt) / 256.0f;
+	const float u1 = (xt + 15.99f) / 256.0f;
+	const float v0 = (yt) / 256.0f;
+	const float v1 = (yt + 15.99f) / 256.0f;
+
 	float size = 1;
 	for (int i = 0; i < 2; i++) {
 		glPushMatrix2();
-		int tex = ((Tile*)Tile::fire)->tex + i * 16;
-		int xt = (tex & 0xf) << 4;
-		int yt = tex & 0xf0;
-
-		float u0 = (xt) / 256.0f;
-		float u1 = (xt + 15.99f) / 256.0f;
-		float v0 = (yt) / 256.0f;
-		float v1 = (yt + 15.99f) / 256.0f;
-
 		float x0 = (0 - size) / 2;
 		float x1 = x0 + size;
 		float y0 = 0 - size / 2;

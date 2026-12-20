@@ -1,9 +1,7 @@
 #include "LiquidTileStatic.h"
 
-#include "../../../util/Random.h"
 #include "../material/Material.h"
 #include "../Level.h"
-#include "FireTile.h"
 
 LiquidTileStatic::LiquidTileStatic(int id, const Material* material)
 :	super(id, material)
@@ -20,31 +18,7 @@ void LiquidTileStatic::neighborChanged(Level* level, int x, int y, int z, int ty
 }
 
 void LiquidTileStatic::tick(Level* level, int x, int y, int z, Random* random) {
-	//@fire
-	return;
-
-	if (material == Material::lava) {
-        int h = random->nextInt(3);
-        for (int i = 0; i < h; i++) {
-            x += random->nextInt(3) - 1;
-            y++;
-            z += random->nextInt(3) - 1;
-            int t = level->getTile(x, y, z);
-            if (t == 0) {
-                if (isFlammable(level, x - 1, y, z) || isFlammable(level, x + 1, y, z) || isFlammable(level, x, y, z - 1) || isFlammable(level, x, y, z + 1) || isFlammable(level, x, y - 1, z) || isFlammable(level, x, y + 1, z)) {
-                    level->setTile(x, y, z, Tile::fire->id);
-                    return;
-                }
-            } else if (Tile::tiles[t]->material->blocksMotion()) {
-                return;
-            }
-
-        }
-    }
-}
-
-bool LiquidTileStatic::isFlammable(Level* level, int x, int y, int z) {
-    return level->getMaterial(x, y, z)->isFlammable();
+    if (material == Material::lava) trySpreadFire(level, x, y, z, random);
 }
 
 void LiquidTileStatic::setDynamic(Level* level, int x, int y, int z) {

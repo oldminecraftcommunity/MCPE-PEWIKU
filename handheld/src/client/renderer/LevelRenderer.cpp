@@ -1117,7 +1117,7 @@ void LevelRenderer::playSound(const std::string& name, float x, float y, float z
     }
 }
 
-void LevelRenderer::addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) {
+Particle* LevelRenderer::createParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) {
 
 	float xd = mc->cameraTargetPlayer->x - x;
     float yd = mc->cameraTargetPlayer->y - y;
@@ -1136,30 +1136,43 @@ void LevelRenderer::addParticle(const std::string& name, float x, float y, float
 	//}
 
     const float particleDistance = 16;
-    if (distanceSquared > particleDistance * particleDistance) return;
+    if (distanceSquared > particleDistance * particleDistance) return NULL;
 
 	//static Stopwatch sw;
 	//sw.start();
 
-    if (name == "bubble") mc->particleEngine->add(new BubbleParticle(level, x, y, z, xa, ya, za));
-	else if (name == "crit") mc->particleEngine->add(new CritParticle2(level, x, y, z, xa, ya, za));
-	else if (name == "smoke") mc->particleEngine->add(new SmokeParticle(level, x, y, z, xa, ya, za));
+    Particle* p = NULL;
+    if (name == "bubble") p = new BubbleParticle(level, x, y, z, xa, ya, za);
+	else if (name == "crit") p = new CritParticle2(level, x, y, z, xa, ya, za);
+	else if (name == "smoke") p = new SmokeParticle(level, x, y, z, xa, ya, za);
     //else if (name == "note") mc->particleEngine->add(new NoteParticle(level, x, y, z, xa, ya, za));
-    else if (name == "explode") mc->particleEngine->add(new ExplodeParticle(level, x, y, z, xa, ya, za));
-    else if (name == "flame") mc->particleEngine->add(new FlameParticle(level, x, y, z, xa, ya, za));
-    else if (name == "lava") mc->particleEngine->add(new LavaParticle(level, x, y, z));
-    //else if (name == "splash") mc->particleEngine->add(new SplashParticle(level, x, y, z, xa, ya, za));
-	else if (name == "largesmoke") mc->particleEngine->add(new SmokeParticle(level, x, y, z, xa, ya, za, 2.5f));
-    else if (name == "reddust") mc->particleEngine->add(new RedDustParticle(level, x, y, z, xa, ya, za));
-	else if (name == "iconcrack") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, xa, ya, za, Item::items[data]));
-	else if (name == "snowballpoof") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::snowBall));
+    else if (name == "explode") p = new ExplodeParticle(level, x, y, z, xa, ya, za);
+    else if (name == "flame") p = new FlameParticle(level, x, y, z, xa, ya, za);
+    else if (name == "lava") p = new LavaParticle(level, x, y, z);
+    else if (name == "splash") p = new SplashParticle(level, x, y, z, xa, ya, za);
+    else if (name == "dripWater") p = new DripParticle(level, x, y, z, Material::water);
+    else if (name == "dripLava") p = new DripParticle(level, x, y, z, Material::lava);
+    else if (name == "mobFlame") p = new MobFlameParticle(level, x, y, z);
+	else if (name == "largesmoke") p = new SmokeParticle(level, x, y, z, xa, ya, za, 2.5f);
+    else if (name == "reddust") p = new RedDustParticle(level, x, y, z, xa, ya, za);
+	else if (name == "iconcrack") p = new BreakingItemParticle(level, x, y, z, xa, ya, za, Item::items[data]);
+	else if (name == "snowballpoof") p = new BreakingItemParticle(level, x, y, z, Item::snowBall);
     //else if (name == "snowballpoof") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::snowBall));
     //else if (name == "slime") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::slimeBall));
     //else if (name == "heart") mc->particleEngine->add(new HeartParticle(level, x, y, z, xa, ya, za));
 
 	//sw.stop();
 	//sw.printEvery(50, "add-particle-string");
+
+	if (p) mc->particleEngine->add(p);
+	return p;
 }
+
+void LevelRenderer::addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) {
+	createParticle(name, x, y, z, xa, ya, za, data);
+}
+
+
 
 /*
 void LevelRenderer::addParticle(ParticleType::Id name, float x, float y, float z, float xa, float ya, float za, int data) {

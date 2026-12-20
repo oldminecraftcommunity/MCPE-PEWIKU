@@ -39,9 +39,13 @@ protected:
 	void fizz(Level* level, int x, int y, int z);
     int getDepth(Level* level, int x, int y, int z);
     int getRenderedDepth(LevelSource* level, int x, int y, int z);
+	// Lava sets fire to the air next to a flammable tile around it
+	void trySpreadFire(Level* level, int x, int y, int z, Random* random);
 
 private:
-    void updateLiquid(Level* level, int x, int y, int z);
+	// Lava next to water above or beside it turns into obsidian or cobblestone
+	bool solidify(Level* level, int x, int y, int z, int xn, int yn, int zn);
+	void solidifyNextToWater(Level* level, int x, int y, int z);
 	Vec3 getFlow(LevelSource* level, int x, int y, int z);
 };
 

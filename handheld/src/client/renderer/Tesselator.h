@@ -119,7 +119,6 @@ private:
 	float u, v;
 	unsigned int _color;
 	GLshort _light[2];
-	int _normal;
 	float _sx, _sy;
 	float _tiltX, _tiltY, _tiltSize;
 	bool _tilted;
@@ -127,7 +126,6 @@ private:
 	bool hasColor;
 	bool hasLight;
 	bool hasTexture;
-	bool hasNormal;
 	bool _noColor;
 	bool _useNormals;
 	bool _voidBeginEnd;

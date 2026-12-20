@@ -67,8 +67,7 @@ Mob::Mob(Level* level)
 	swinging(false),
 	swingTime(0),
 	lastHurt(0),
-	dmgSpill(0),
-	bypassArmor(false)
+	dmgSpill(0)
 {
 	entityData.define(SharedFlagsInformation::DATA_SHARED_FLAGS_ID, (SynchedEntityData::TypeChar) 0);
 	entityData.define(DATA_AIR_SUPPLY_ID, (SynchedEntityData::TypeShort) TOTAL_AIR_SUPPLY);
@@ -150,6 +149,10 @@ void Mob::playAmbientSound()
 
 void Mob::baseTick()
 {
+	if (!level->isClientSide) {
+		setSharedFlag(SharedFlagsInformation::FLAG_ONFIRE, onFire > 0);
+	}
+
 	oAttackAnim = attackAnim;
 	super::baseTick();
 
@@ -161,10 +164,8 @@ void Mob::baseTick()
 	}
 
 	if (isAlive() && isInWall()) {
-		hurt(NULL, 1);
+		hurt(DamageSource(DamageCause::Suffocation), 1);
 	}
-
-	//if (fireImmune || level.isOnline) onFire = 0;
 
 	if (isAlive() && isUnderLiquid(Material::water) && !isWaterMob()) {
 		airSupply--;
@@ -176,9 +177,8 @@ void Mob::baseTick()
 				float zo = random.nextFloat() - random.nextFloat();
 				level->addParticle(PARTICLETYPE(bubble), x + xo, y + yo, z + zo, xd, yd, zd);
 			}
-			hurt(NULL, 2);
+			hurt(DamageSource(DamageCause::Drowning), 2);
 		}
-		//onFire = 0;
 	} else {
 		airSupply = airCapacity;
 	}
@@ -432,7 +432,7 @@ void Mob::heal( int heal )
 	invulnerableTime = invulnerableDuration / 2;
 }
 
-bool Mob::hurt( Entity* source, int dmg )
+bool Mob::hurt( const DamageSource& source, int dmg )
 {
 	if (level->isClientSide) return false;
 	noActionTime = 0;
@@ -443,14 +443,14 @@ bool Mob::hurt( Entity* source, int dmg )
 	bool sound = true;
 	if (invulnerableTime > invulnerableDuration / 2.0f) {
 		if (dmg <= lastHurt) return false;
-		actuallyHurt(dmg - lastHurt);
+		actuallyHurt(source, dmg - lastHurt);
 		lastHurt = dmg;
 		sound = false;
 	} else {
 		lastHurt = dmg;
 		lastHealth = health;
 		invulnerableTime = invulnerableDuration;
-		actuallyHurt(dmg);
+		actuallyHurt(source, dmg);
 		hurtTime = hurtDuration = 10;
 		hurtDuration = 10;
 	}
@@ -460,15 +460,16 @@ bool Mob::hurt( Entity* source, int dmg )
 	if (sound) {
 		level->broadcastEntityEvent(this, EntityEvent::HURT);
 		markHurt();
-		if (source != NULL) {
-			float xd = source->x - x;
-			float zd = source->z - z;
+		Entity* sourceEntity = source.getEntity();
+		if (sourceEntity != NULL) {
+			float xd = sourceEntity->x - x;
+			float zd = sourceEntity->z - z;
 			while (xd * xd + zd * zd < 0.0001) {
 				xd = (Mth::random() - Mth::random()) * 0.01f;
 				zd = (Mth::random() - Mth::random()) * 0.01f;
 			}
 			hurtDir = (float) (std::atan2(zd, xd) * Mth::RADDEG) - yRot;
-			knockback(source, dmg, xd, zd);
+			knockback(sourceEntity, dmg, xd, zd);
 		} else {
 			hurtDir = (int) (Mth::random() * 2.0f) * 180.0f;
 		}
@@ -476,7 +477,7 @@ bool Mob::hurt( Entity* source, int dmg )
 
 	if (health <= 0) {
 		if (sound) level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
-		die(source);
+		die(source.getEntity());
 	} else {
 		if (sound) level->playSound(this, getHurtSound(), getSoundVolume(), getVoicePitch());
 	}
@@ -484,9 +485,9 @@ bool Mob::hurt( Entity* source, int dmg )
 	return true;
 }
 
-void Mob::actuallyHurt( int dmg )
+void Mob::actuallyHurt( const DamageSource& source, int dmg )
 {
-    if (!bypassArmor) {
+    if (!source.bypassesArmor()) {
 	    dmg = getDamageAfterArmorAbsorb(dmg);
     }
 	health -= dmg;
@@ -590,7 +591,7 @@ void Mob::causeFallDamage( float distance )
 	if (dmg > 0) {
 		level->playSound(this, (dmg > 4)?"damage.fallbig":"damage.fallsmall", 0.75f, 1);
 
-		hurt(NULL, dmg);
+		hurt(DamageSource(DamageCause::Fall), dmg);
 
 		int t = level->getTile(Mth::floor(x), Mth::floor(y - 0.2f - this->heightOffset), Mth::floor(z));
 		if (t > 0) {
@@ -960,9 +961,10 @@ bool Mob::canSpawn()
 void Mob::outOfWorld()
 {
 	int oldHealth = health;
-	hurt(NULL, 4);
+	DamageSource source(DamageCause::Void);
+	hurt(source, 4);
 	if (health >= oldHealth)
-		actuallyHurt(4);
+		actuallyHurt(source, 4);
 }
 
 float Mob::getAttackAnim( float a )
@@ -1039,7 +1041,7 @@ void Mob::handleEntityEvent(char id) {
         hurtDir = 0;
 
         level->playSound(this, getHurtSound(), getSoundVolume(), getVoicePitch());
-        hurt(NULL, 0);
+        hurt(DamageSource(DamageCause::Override), 0);
     } else if (id == EntityEvent::DEATH) {
         level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
         health = 0;
@@ -1110,6 +1112,15 @@ void Mob::checkDespawn(Mob* nearestBlocking) {
 			noActionTime = 0;
 	}
 }
+bool Mob::isOnFire() {
+	return super::isOnFire() || getSharedFlag(SharedFlagsInformation::FLAG_ONFIRE);
+}
+
+// Unlike Entity::setOnFire, water does not stop it
+void Mob::setOnFire(int seconds) {
+	onFire = Mth::Max(onFire, seconds * SharedConstants::TicksPerSecond);
+}
+
 bool Mob::getSharedFlag(int flag) {
 	return entityData.getFlag<SharedFlagsInformation::SharedFlagsInformationType> (SharedFlagsInformation::DATA_SHARED_FLAGS_ID, flag);
 }

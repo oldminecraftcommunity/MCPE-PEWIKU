@@ -30,7 +30,8 @@ Biome* Biome::map[64*64];
 Biome::Biome()
 :	topMaterial(((Tile*)Tile::grass)->id),
 	material(((Tile*)Tile::dirt)->id),
-	leafColor(0x4EE031)
+	leafColor(0x4EE031),
+	humid(false)
 {
     _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Sheep, 12, 2, 3));
     _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Pig, 10, 1, 3));
@@ -78,6 +79,12 @@ Biome* Biome::setSnowCovered()
 	return this;
 }
 
+Biome* Biome::setHumid()
+{
+	humid = true;
+	return this;
+}
+
 Biome* Biome::clearMobs( bool friendlies /*= true*/, bool waterFriendlies /*= true*/, bool enemies /*= true*/ )
 {
 	if (friendlies) _friendlies.clear();
@@ -102,8 +109,8 @@ void Biome::recalc()
 
 /*static*/
 void Biome::initBiomes() {
-	rainForest		= (new RainforestBiome())->setName("Rainforest")->setLeafColor(0x1FF458);
-	swampland		= (new SwampBiome())->setName("Swampland")->setLeafColor(0x8BAF48);
+	rainForest		= (new RainforestBiome())->setName("Rainforest")->setLeafColor(0x1FF458)->setHumid();
+	swampland		= (new SwampBiome())->setName("Swampland")->setLeafColor(0x8BAF48)->setHumid();
 	seasonalForest	= (new Biome())->setName("Seasonal Forest");
 	forest			= (new ForestBiome())->setName("Forest")->setLeafColor(0x4EBA31);
 	savanna			= (new FlatBiome())->setName("Savanna");

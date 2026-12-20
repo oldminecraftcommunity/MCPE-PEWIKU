@@ -6,6 +6,7 @@
 #include "../../../util/Random.h"
 #include "../material/Material.h"
 #include "../Level.h"
+#include "FireTile.h"
 
 float LiquidTile::getHeight(int d) {
     //        if (d == 0) d++; // NM
@@ -88,10 +89,21 @@ int LiquidTile::getRenderLayer() {
 }
 
 void LiquidTile::animateTick(Level* level, int x, int y, int z, Random* random) {
-    if (material == Material::water && random->nextInt(64) == 0) {
+    if (material == Material::water && random->nextInt(16) == 0) {
         int d = level->getData(x, y, z);
         if (d > 0 && d < 8) {
-            //level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", random.nextFloat() * 0.25f + 0.75f, random.nextFloat() * 1.0f + 0.5f);
+            //level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.water", random->nextFloat() * 0.25f + 0.75f, random->nextFloat() + 0.5f);
+        }
+    }
+    if (material == Material::lava && level->getTile(x, y + 1, z) == 0) {
+        if (random->nextInt(100) == 0) {
+            float xx = x + random->nextFloat();
+            float zz = z + random->nextFloat();
+            level->addParticle(PARTICLETYPE(lava), xx, y + 0.5f, zz, 0, 0, 0);
+            //level->playSound(xx, y + 0.5f, zz, "liquid.lavapop", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
+        }
+        if (random->nextInt(100) == 0) {
+            //level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "liquid.lava", 0.2f + random->nextFloat() * 0.2f, 0.9f + random->nextFloat() * 0.15f);
         }
     }
     if (material == Material::lava) {
@@ -102,6 +114,16 @@ void LiquidTile::animateTick(Level* level, int x, int y, int z, Random* random) 
                 float zz = z + random->nextFloat();
                 level->addParticle(PARTICLETYPE(lava), xx, yy, zz, 0, 0, 0);
             }
+        }
+    }
+    if (random->nextInt(10) == 0 && level->isTopSolidBlocking(x, y - 1, z) && !level->getMaterial(x, y - 2, z)->blocksMotion()) {
+        float xx = x + random->nextFloat();
+        float yy = y - 1.05f;
+        float zz = z + random->nextFloat();
+        if (material == Material::water) {
+            level->addParticle(PARTICLETYPE(dripWater), xx, yy, zz, 0, 0, 0);
+        } else {
+            level->addParticle(PARTICLETYPE(dripLava), xx, yy, zz, 0, 0, 0);
         }
     }
 }
@@ -115,11 +137,11 @@ float LiquidTile::getSlopeAngle(LevelSource* level, int x, int y, int z, const M
 }
 
 void LiquidTile::onPlace(Level* level, int x, int y, int z) {
-    updateLiquid(level, x, y, z);
+    solidifyNextToWater(level, x, y, z);
 }
 
 void LiquidTile::neighborChanged(Level* level, int x, int y, int z, int type) {
-    updateLiquid(level, x, y, z);
+    solidifyNextToWater(level, x, y, z);
 }
 
 LiquidTile::LiquidTile(int id, const Material* material)
@@ -139,6 +161,28 @@ void LiquidTile::fizz(Level* level, int x, int y, int z) {
     }
 }
 
+void LiquidTile::trySpreadFire(Level* level, int x, int y, int z, Random* random) {
+    if (level->instaTick) return;
+
+    static const int sides[6][3] = { {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1} };
+    for (int i = 0; i < 10; i++) {
+        const int xt = x + random->nextInt(3) - 1;
+        const int yt = y + random->nextInt(3) - 1;
+        const int zt = z + random->nextInt(3) - 1;
+        if (!level->getMaterial(xt, yt, zt)->isFlammable()) continue;
+
+        for (int s = 0; s < 6; s++) {
+            const int xs = xt + sides[s][0];
+            const int ys = yt + sides[s][1];
+            const int zs = zt + sides[s][2];
+            if (level->getTile(xs, ys, zs) == 0) {
+                level->setTile(xs, ys, zs, Tile::fire->id);
+                return;
+            }
+        }
+    }
+}
+
 int LiquidTile::getDepth(Level* level, int x, int y, int z) {
     if (level->getMaterial(x, y, z) != material) return -1;
     else return level->getData(x, y, z);
@@ -151,26 +195,28 @@ int LiquidTile::getRenderedDepth(LevelSource* level, int x, int y, int z) {
     return d;
 }
 
-void LiquidTile::updateLiquid(Level* level, int x, int y, int z) {
-    if (level->getTile(x, y, z) != id) return;
-    if (material == Material::lava) {
-        bool water = false;
-        if (water || level->getMaterial(x, y, z - 1) == Material::water) water = true;
-        if (water || level->getMaterial(x, y, z + 1) == Material::water) water = true;
-        if (water || level->getMaterial(x - 1, y, z) == Material::water) water = true;
-        if (water || level->getMaterial(x + 1, y, z) == Material::water) water = true;
-        //            if (water || level->getMaterial(x, y - 1, z) == Material::water) water = true; // NM
-        if (water || level->getMaterial(x, y + 1, z) == Material::water) water = true;
-        if (water) {
-            int data = level->getData(x, y, z);
-            if (data == 0) {
-                level->setTile(x, y, z, Tile::obsidian->id);
-            } else if (data <= 4) {
-                level->setTile(x, y, z, Tile::stoneBrick->id);
-            }
-            fizz(level, x, y, z);
-        }
+bool LiquidTile::solidify(Level* level, int x, int y, int z, int xn, int yn, int zn) {
+    if (material != Material::lava) return false;
+    if (level->getMaterial(xn, yn, zn) != Material::water || yn < y) return false;
+
+    const int data = level->getData(x, y, z);
+    if (data == 0) {
+        level->setTile(x, y, z, Tile::obsidian->id);
+    } else if (data <= 4) {
+        level->setTile(x, y, z, Tile::stoneBrick->id);
+    } else {
+        return false;
     }
+    if (!level->instaTick) fizz(level, x, y, z);
+    return true;
+}
+
+void LiquidTile::solidifyNextToWater(Level* level, int x, int y, int z) {
+    if (solidify(level, x, y, z, x, y, z + 1)) return;
+    if (solidify(level, x, y, z, x, y, z - 1)) return;
+    if (solidify(level, x, y, z, x + 1, y, z)) return;
+    if (solidify(level, x, y, z, x - 1, y, z)) return;
+    solidify(level, x, y, z, x, y + 1, z);
 }
 
 Vec3 LiquidTile::getFlow(LevelSource* level, int x, int y, int z) {

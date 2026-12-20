@@ -27,6 +27,9 @@ public:
 
 	Font* getFont();
 
+	// Flames and smoke over a burning entity, at the rate of 0.12 at 60 frames whatever the frame rate
+	void postRender(Entity* entity);
+
 	// Zero when there is no shadow under the entity
 	virtual float getShadowRadius(Entity* entity);
 
@@ -38,6 +41,10 @@ protected:
 	// The radius of the shadow in widths of the entity
 	float shadowScale;
 	static EntityRenderDispatcher* entityRenderDispatcher;
+
+private:
+	void emitFlame(Entity* entity);
+	void emitSmoke(Entity* entity);
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__EntityRenderer_H__*/

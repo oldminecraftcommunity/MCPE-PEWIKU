@@ -2,6 +2,7 @@
 #include "Particle.h"
 #include "TerrainParticle.h"
 #include "../renderer/Textures.h"
+#include "../../world/entity/Mob.h"
 #include "../../world/level/Level.h"
 #include "../../NinecraftApp.h"
 
@@ -48,8 +49,9 @@ void ParticleEngine::render(Entity* player, float a) {
     Particle::xOff = (player->xOld+(player->x-player->xOld)*a);
     Particle::yOff = (player->yOld+(player->y-player->yOld)*a);
     Particle::zOff = (player->zOld+(player->z-player->zOld)*a);
-    for (int tt = 0; tt < 3; tt++) {
-        if (particles[tt].size() == 0) continue;
+    if (player->isMob()) Particle::viewDir = ((Mob*) player)->getViewVector(a);
+    for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
+        if (tt == ENTITY_PARTICLE_TEXTURE || particles[tt].size() == 0) continue;
 
         if (tt == MISC_TEXTURE)
 			textures->loadAndBindTexture("particles.png");
@@ -57,6 +59,8 @@ void ParticleEngine::render(Entity* player, float a) {
 			textures->loadAndBindTexture("terrain.png");
         else if (tt == ITEM_TEXTURE)
 			textures->loadAndBindTexture("gui/items.png");
+        else if (tt == FLAME_TEXTURE)
+			textures->loadAndBindTexture("fire_atlas.png");
 
         Tesselator& t = Tesselator::instance;
         t.begin();

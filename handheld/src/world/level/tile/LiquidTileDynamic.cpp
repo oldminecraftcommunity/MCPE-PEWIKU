@@ -11,72 +11,66 @@ LiquidTileDynamic::LiquidTileDynamic(int id, const Material* material)
 {}
 
 void LiquidTileDynamic::tick(Level* level, int x, int y, int z, Random* random) {
-    //printf("liquid-tick\n");
-	int depth = getDepth(level, x, y, z);
+    int depth = getDepth(level, x, y, z);
 
     int dropOff = 1;
     if (material == Material::lava && !level->dimension->ultraWarm) dropOff = 2;
+    if (material == Material::lava) trySpreadFire(level, x, y, z, random);
 
-    bool becomeStatic = true;
+    int tickDelay = getTickDelay();
     if (depth > 0) {
         int highest = -100;
         maxCount = 0;
         highest = getHighest(level, x - 1, y, z, highest);
         highest = getHighest(level, x + 1, y, z, highest);
-        highest = getHighest(level, x, y, z - 1, highest);
         highest = getHighest(level, x, y, z + 1, highest);
+        highest = getHighest(level, x, y, z - 1, highest);
 
         int newDepth = highest + dropOff;
         if (newDepth >= 8 || highest < 0) {
             newDepth = -1;
         }
-        if (getDepth(level, x, y + 1, z) >= 0) {
-            int above = getDepth(level, x, y + 1, z);
-            if (above >= 8) newDepth = above;
-            else newDepth = above + 8;
+        const int above = getDepth(level, x, y + 1, z);
+        if (above >= 0) {
+            newDepth = above >= 8 ? above : above + 8;
         }
         if (maxCount >= 2 && material == Material::water) {
-            // Only spread spring if it's on top of an existing spring, or on top of solid ground.
-            if (level->isSolidBlockingTile(x, y - 1, z)) {
-                newDepth = 0;
-            } else if (level->getMaterial(x, y - 1, z) == material && level->getData(x, y, z) == 0) {
+            // A new spring forms over solid ground or over another spring
+            const Material* below = level->getMaterial(x, y - 1, z);
+            if (below->isSolid() || (below == material && level->getData(x, y - 1, z) == 0)) {
                 newDepth = 0;
             }
         }
-        if (material == Material::lava) {
-            if (depth < 8 && newDepth < 8) {
-                if (newDepth > depth) {
-                    if (random->nextInt(4) != 0) {
-                        newDepth = depth;
-                        becomeStatic = false;
-                    }
-                }
-            }
+        if (material == Material::lava && depth < 8 && newDepth < 8 && newDepth > depth && random->nextInt(4) != 0) {
+            tickDelay *= 4;
         }
-        if (newDepth != depth) {
+        if (newDepth == depth) {
+            setStatic(level, x, y, z);
+        } else {
             depth = newDepth;
             if (depth < 0) {
                 level->setTile(x, y, z, 0);
+                if (!canSpreadTo(level, x, y - 1, z)) return;
             } else {
-                level->setData(x, y, z, depth);
-                level->addToTickNextTick(x, y, z, id, getTickDelay());
+                level->setTileAndData(x, y, z, id, depth);
                 level->updateNeighborsAt(x, y, z, id);
+                level->addToTickNextTick(x, y, z, id, tickDelay);
             }
-        } else {
-            if (becomeStatic) setStatic(level, x, y, z);
         }
     } else {
         setStatic(level, x, y, z);
     }
+
     if (canSpreadTo(level, x, y - 1, z)) {
-        if (depth >= 8) level->setTileAndData(x, y - 1, z, id, depth);
-        else level->setTileAndData(x, y - 1, z, id, depth + 8);
-    } else if (depth >= 0 && (depth == 0 || isWaterBlocking(level, x, y - 1, z))) {
-        bool* spreads = getSpread(level, x, y, z);
-        int neighbor = depth + dropOff;
-        if (depth >= 8) {
-            neighbor = 1;
+        if (material == Material::lava && level->getMaterial(x, y - 1, z) == Material::water) {
+            level->setTile(x, y - 1, z, Tile::rock->id);
+            fizz(level, x, y - 1, z);
+            return;
         }
+        spread(level, x, y - 1, z, depth >= 8 ? depth : depth + 8);
+    } else if (depth == 0 || isWaterBlocking(level, x, y - 1, z)) {
+        bool* spreads = getSpread(level, x, y, z);
+        const int neighbor = depth >= 8 ? 1 : depth + dropOff;
         if (neighbor >= 8) return;
         if (spreads[0]) trySpreadTo(level, x - 1, y, z, neighbor);
         if (spreads[1]) trySpreadTo(level, x + 1, y, z, neighbor);
@@ -110,6 +104,7 @@ void LiquidTileDynamic::setStatic(Level* level, int x, int y, int z) {
 }
 
 bool LiquidTileDynamic::canSpreadTo(Level* level, int x, int y, int z) {
+    if (y < 0 || !level->hasChunkAt(x, y, z)) return false;
     const Material* target = level->getMaterial(x, y, z);
     if (target == material) return false;
     if (target == Material::lava) return false;
@@ -164,16 +159,25 @@ bool* LiquidTileDynamic::getSpread(Level* level, int x, int y, int z) {
 }
 
 void LiquidTileDynamic::trySpreadTo(Level* level, int x, int y, int z, int neighbor) {
-	if (canSpreadTo(level, x, y, z)) {
-        int old = level->getTile(x, y, z);
-        if (old > 0) {
-            if (material == Material::lava) {
-                fizz(level, x, y, z);
-            } else {
-                Tile::tiles[old]->spawnResources(level, x, y, z, level->getData(x, y, z));
-            }
+    if (!canSpreadTo(level, x, y, z)) return;
+
+    const int old = level->getTile(x, y, z);
+    if (!level->instaTick && old > 0) {
+        if (material == Material::lava) {
+            fizz(level, x, y, z);
+        } else if (old != Tile::topSnow->id && old != Tile::snow->id) {
+            Tile::tiles[old]->spawnResources(level, x, y, z, level->getData(x, y, z), 1.0f);
         }
-        level->setTileAndData(x, y, z, id, neighbor);
+    }
+    spread(level, x, y, z, neighbor);
+}
+
+void LiquidTileDynamic::spread(Level* level, int x, int y, int z, int depth) {
+    level->setTileAndData(x, y, z, id, depth);
+    if (level->instaTick) {
+        level->updateNeighborsAt(x, y, z, id);
+    } else {
+        level->addToTickNextTick(x, y, z, id, getTickDelay());
     }
 }
 

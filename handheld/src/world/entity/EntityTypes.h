@@ -67,7 +67,10 @@ struct ParticleType {
 		iconcrack,
 		snowballpoof,
 		largeexplode,
-		hugeexplosion
+		hugeexplosion,
+		splash,
+		dripWater,
+		dripLava
 	};
 };
 

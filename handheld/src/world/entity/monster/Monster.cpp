@@ -33,9 +33,10 @@ void Monster::tick()
 	if (!level->isClientSide && level->difficulty == Difficulty::PEACEFUL) remove();
 }
 
-bool Monster::hurt( Entity* sourceEntity, int dmg )
+bool Monster::hurt( const DamageSource& source, int dmg )
 {
-	if (super::hurt(sourceEntity, dmg)) {
+	if (super::hurt(source, dmg)) {
+		Entity* sourceEntity = source.getEntity();
 		if (sourceEntity != this) {
 			attackTargetId = 0;
 			if (sourceEntity != NULL) {
@@ -98,7 +99,7 @@ bool Monster::doHurtTarget( Entity* target )
 	//    dmg -= (2 << getEffect(MobEffect.weakness).getAmplifier());
 	//}
 
-	return target->hurt(this, dmg);
+	return target->hurt(DamageSource(DamageCause::EntityAttack, this), dmg);
 }
 
 void Monster::checkHurtTarget( Entity* target, float distance ) {

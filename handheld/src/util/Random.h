@@ -143,6 +143,7 @@ private:
 		_mt[0] = 0x80000000UL; /* MSB is 1; assuring non-zero initial array */ 
 	}
 
+public:
 	/* generates a random number on [0,0xffffffff]-interval */
 	unsigned long genrand_int32(void)
 	{
@@ -184,6 +185,7 @@ private:
 
 		return y;
 	}
+private:
 
 	/* generates a random number on [0,0x7fffffff]-interval */
 	long genrand_int31(void)

@@ -82,10 +82,13 @@ public:
 
     virtual void heal(int heal);
     virtual int  getMaxHealth() { return 10; }
-	virtual bool hurt(Entity* source, int dmg);
-    virtual void actuallyHurt(int dmg);
+	virtual bool hurt(const DamageSource& source, int dmg);
+    virtual void actuallyHurt(const DamageSource& source, int dmg);
     virtual void animateHurt();
     virtual int getArmorValue();
+
+	virtual bool isOnFire();
+	virtual void setOnFire(int seconds);
 
 	virtual HitResult pick(float range, float a);
 
@@ -197,12 +200,6 @@ public:
 
 	Random random;
 	Sensing* sensing;
-
-	//@note: This is a temporary fix for DamageSource that bypasses armor
-	//       or creating two functions, that does virtually the same
-	//       except one bypasses armor. It's enough virtual calls and chains
-	//       of super-calls for me to think this is safer.
-	bool bypassArmor;
 protected:
 	SynchedEntityData entityData;
 	bool swinging;

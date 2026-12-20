@@ -333,15 +333,13 @@ void LocalPlayer::hurtTo( int newHealth )
 		lastHealth = health;
 		invulnerableTime = invulnerableDuration;
 
-		minecraft->player->bypassArmor = true;
-		actuallyHurt(dmg);
-		minecraft->player->bypassArmor = false;
+		actuallyHurt(DamageSource(DamageCause::Override), dmg);
 
 		hurtTime = hurtDuration = 10;
 	}
 }
 
-void LocalPlayer::actuallyHurt( int dmg )
+void LocalPlayer::actuallyHurt( const DamageSource& source, int dmg )
 {
 #ifndef STANDALONE_SERVER
     if (minecraft->screen && minecraft->screen->closeOnPlayerHurt()) {
@@ -349,7 +347,7 @@ void LocalPlayer::actuallyHurt( int dmg )
         else minecraft->setScreen(NULL);
 	}
 #endif
-    super::actuallyHurt(dmg);
+    super::actuallyHurt(source, dmg);
 }
 
 void LocalPlayer::respawn()

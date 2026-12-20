@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "../Minecraft.h"
 #include "SurfaceTint.h"
@@ -13,6 +14,7 @@
 #include "../../world/level/tile/LiquidTile.h"
 #include "../../world/level/tile/FenceTile.h"
 #include "../../world/level/tile/FenceGateTile.h"
+#include "../../world/level/tile/FireTile.h"
 #include "../../world/level/tile/ThinFenceTile.h"
 #include "../../world/level/tile/BedTile.h"
 #include "../../world/level/tile/StemTile.h"
@@ -218,8 +220,8 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
         return tesselateRowInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_TORCH) {
 		return tesselateTorchInWorld(tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_FIRE) {
-    //    return tesselateFireInWorld(tt, x, y, z);
+	} else if (shape == Tile::SHAPE_FIRE) {
+		return tesselateFireInWorld(tt, x, y, z);
     //} else if (shape == Tile::SHAPE_RED_DUST) {
     //    return tesselateDustInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_LADDER) {
@@ -254,6 +256,167 @@ void TileRenderer::tesselateInWorldNoCulling( Tile* tile, int x, int y, int z )
 	noCulling = true;
 	tesselateInWorld(tile, x, y, z);
 	noCulling = false;
+}
+
+bool TileRenderer::tesselateFireInWorld( Tile* tt, int x, int y, int z )
+{
+	struct Uv { float u0, u1, v0, v1; };
+	const auto uvOf = [](int tex) {
+		const int xt = (tex & 0xf) << 4;
+		const int yt = tex & 0xf0;
+		return Uv{ xt / 256.0f, (xt + 15.99f) / 256.0f, yt / 256.0f, (yt + 15.99f) / 256.0f };
+	};
+
+	Tesselator& t = Tesselator::instance;
+
+	lightTile(tt, x, y, z);
+
+	// Two textures for the two layers of flames, the same one for FireTile
+	const int texA = fixedTexture >= 0 ? fixedTexture : tt->getTexture(0);
+	const int texB = fixedTexture >= 0 ? fixedTexture : tt->getTexture(1);
+	const Uv a = uvOf(texA);
+	const Uv b = texB == texA ? a : uvOf(texB);
+
+	float h = 1.4f;
+	if (level->isSolidBlockingTile(x, y - 1, z) || Tile::fire->canBurn(level, x, y - 1, z)) {
+		// Standing on the ground: two crossed pairs of slanted sheets
+		float x0 = x + 0.5f + 0.2f;
+		float x1 = x + 0.5f - 0.2f;
+		float z0 = z + 0.5f + 0.2f;
+		float z1 = z + 0.5f - 0.2f;
+		float x0_ = x + 0.5f - 0.3f;
+		float x1_ = x + 0.5f + 0.3f;
+		float z0_ = z + 0.5f - 0.3f;
+		float z1_ = z + 0.5f + 0.3f;
+
+		t.vertexUV(x0_, y + h, z + 1.0f, a.u1, a.v0);
+		t.vertexUV(x0, y + 0.0f, z + 1.0f, a.u1, a.v1);
+		t.vertexUV(x0, y + 0.0f, z + 0.0f, a.u0, a.v1);
+		t.vertexUV(x0_, y + h, z + 0.0f, a.u0, a.v0);
+
+		t.vertexUV(x1_, y + h, z + 0.0f, a.u1, a.v0);
+		t.vertexUV(x1, y + 0.0f, z + 0.0f, a.u1, a.v1);
+		t.vertexUV(x1, y + 0.0f, z + 1.0f, a.u0, a.v1);
+		t.vertexUV(x1_, y + h, z + 1.0f, a.u0, a.v0);
+
+		t.vertexUV(x + 1.0f, y + h, z1_, b.u1, b.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f, z1, b.u1, b.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f, z1, b.u0, b.v1);
+		t.vertexUV(x + 0.0f, y + h, z1_, b.u0, b.v0);
+
+		t.vertexUV(x + 0.0f, y + h, z0_, b.u1, b.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f, z0, b.u1, b.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f, z0, b.u0, b.v1);
+		t.vertexUV(x + 1.0f, y + h, z0_, b.u0, b.v0);
+
+		x0 = x + 0.5f - 0.5f;
+		x1 = x + 0.5f + 0.5f;
+		z0 = z + 0.5f - 0.5f;
+		z1 = z + 0.5f + 0.5f;
+		x0_ = x + 0.5f - 0.4f;
+		x1_ = x + 0.5f + 0.4f;
+		z0_ = z + 0.5f - 0.4f;
+		z1_ = z + 0.5f + 0.4f;
+
+		t.vertexUV(x0_, y + h, z + 0.0f, b.u0, b.v0);
+		t.vertexUV(x0, y + 0.0f, z + 0.0f, b.u0, b.v1);
+		t.vertexUV(x0, y + 0.0f, z + 1.0f, b.u1, b.v1);
+		t.vertexUV(x0_, y + h, z + 1.0f, b.u1, b.v0);
+
+		t.vertexUV(x1_, y + h, z + 1.0f, b.u0, b.v0);
+		t.vertexUV(x1, y + 0.0f, z + 1.0f, b.u0, b.v1);
+		t.vertexUV(x1, y + 0.0f, z + 0.0f, b.u1, b.v1);
+		t.vertexUV(x1_, y + h, z + 0.0f, b.u1, b.v0);
+
+		t.vertexUV(x + 0.0f, y + h, z1_, a.u0, a.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f, z1, a.u0, a.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f, z1, a.u1, a.v1);
+		t.vertexUV(x + 1.0f, y + h, z1_, a.u1, a.v0);
+
+		t.vertexUV(x + 1.0f, y + h, z0_, a.u0, a.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f, z0, a.u0, a.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f, z0, a.u1, a.v1);
+		t.vertexUV(x + 0.0f, y + h, z0_, a.u1, a.v0);
+		return true;
+	}
+
+	// Next to burning tiles: a sheet leaning on each of them, seen from both sides
+	const float r = 0.2f;
+	const float yo = 1 / 16.0f;
+	Uv s = ((x + y + z) & 1) ? b : a;
+	if (((x / 2 + y / 2 + z / 2) & 1) == 0) std::swap(s.u0, s.u1);
+
+	if (Tile::fire->canBurn(level, x - 1, y, z)) {
+		t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
+
+		t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
+	}
+	if (Tile::fire->canBurn(level, x + 1, y, z)) {
+		t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
+
+		t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
+	}
+	if (Tile::fire->canBurn(level, x, y, z - 1)) {
+		t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
+
+		t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
+		t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
+	}
+	if (Tile::fire->canBurn(level, x, y, z + 1)) {
+		t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
+
+		t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
+		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
+		t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
+	}
+	if (Tile::fire->canBurn(level, x, y + 1, z)) {
+		// Under a burning ceiling: two sheets slanting down from it
+		y++;
+		h = -0.2f;
+		if (((x + y + z) & 1) == 0) {
+			t.vertexUV(x + 0.0f, y + h, z + 0.0f, a.u1, a.v0);
+			t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
+			t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, a.u0, a.v1);
+			t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u0, a.v0);
+
+			t.vertexUV(x + 1.0f, y + h, z + 1.0f, b.u1, b.v0);
+			t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
+			t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, b.u0, b.v1);
+			t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u0, b.v0);
+		} else {
+			t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u1, a.v0);
+			t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
+			t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u0, a.v1);
+			t.vertexUV(x + 1.0f, y + h, z + 1.0f, a.u0, a.v0);
+
+			t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u1, b.v0);
+			t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
+			t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u0, b.v1);
+			t.vertexUV(x + 0.0f, y + h, z + 0.0f, b.u0, b.v0);
+		}
+	}
+	return true;
 }
 
 bool TileRenderer::tesselateTorchInWorld( Tile* tt, int x, int y, int z )

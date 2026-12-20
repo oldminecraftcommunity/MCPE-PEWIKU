@@ -126,6 +126,8 @@ void EntityRenderDispatcher::render( Entity* entity, float a )
 	LightTexture::setGlColor(entity->getLight());
 
 	render(entity, x - xOff, y - yOff, z - zOff, r, a);
+	EntityRenderer* renderer = getRenderer(entity);
+	if (renderer) renderer->postRender(entity);
 }
 
 void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, float rot, float a )
@@ -133,7 +135,6 @@ void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, 
 	EntityRenderer* renderer = getRenderer(entity);
 	if (renderer != NULL) {
 		renderer->render(entity, x, y, z, rot, a);
-		//renderer->postRender(entity, x, y, z, rot, a);
 	}
 }
 

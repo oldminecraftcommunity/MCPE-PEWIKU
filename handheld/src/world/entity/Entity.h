@@ -11,6 +11,7 @@ class ItemEntity;
 class ItemInstance;
 class CompoundTag;
 
+#include "DamageSource.h"
 #include "EntityRendererId.h"
 #include "../level/CellLight.h"
 #include "../phys/AABB.h"
@@ -42,7 +43,7 @@ public:
 
     virtual void setPos(float x, float y, float z);
 	virtual void move(float xa, float ya, float za);
-	// The tiles that the entity touches and the fire around it act on it
+	// The tiles that the entity touches act on it
 	void checkTileCollisions();
 	virtual void moveTo(float x, float y, float z, float yRot, float xRot);
 	virtual void moveRelative(float xa, float za, float speed);
@@ -61,6 +62,7 @@ public:
     virtual bool isFree(float xa, float ya, float za);
 	virtual bool isInWall();
     virtual bool isInWater();
+	bool isInWaterOrRain();
 	virtual bool isInLava();
     virtual bool isUnderLiquid(const Material* material);
 
@@ -104,7 +106,7 @@ public:
     virtual bool shouldRender(Vec3& c);
     virtual bool shouldRenderAtSqrDistance(float distance);
 
-	virtual bool hurt(Entity* source, int damage);
+	virtual bool hurt(const DamageSource& source, int damage);
     virtual void animateHurt();
 
     virtual void handleEntityEvent(char eventId) {}
@@ -139,6 +141,8 @@ public:
 
 	virtual int getAuxData();
 
+	Vec3 getRandomPointInAABB(Random& random);
+
 protected:
 	virtual void setRot(float yRot, float xRot);
 	virtual void setSize(float w, float h);
@@ -153,6 +157,7 @@ protected:
 
 	virtual void burn(int dmg);
 	virtual void lavaHurt();
+	virtual void setOnFire(int seconds);
 
 	virtual void readAdditionalSaveData(CompoundTag* tag) = 0;
 	virtual void addAdditonalSaveData(CompoundTag* tag) = 0;

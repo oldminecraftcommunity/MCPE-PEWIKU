@@ -6,6 +6,8 @@
 #include "../sound/SoundEngine.h"
 #endif
 #include "../../world/level/Level.h"
+#include "../../network/RakNetInstance.h"
+#include "../../network/packet/PlayerActionPacket.h"
 #include "../../world/entity/player/Abilities.h"
 
 SurvivalMode::SurvivalMode( Minecraft* minecraft )
@@ -90,8 +92,17 @@ void SurvivalMode::startDestroyBlock( int x, int y, int z, int face ) {
 	if(minecraft->player->getCarriedItem() != NULL && minecraft->player->getCarriedItem()->id == Item::bow->id)
 		return;
 
-	int t = minecraft->level->getTile(x, y, z);
-	if (t > 0 && destroyProgress == 0) Tile::tiles[t]->attack(minecraft->level, x, y, z, minecraft->player);
+	Level* level = minecraft->level;
+	level->extinguishFire(x, y, z, face);
+
+	int t = level->getTile(x, y, z);
+	if (t > 0 && destroyProgress == 0) {
+		if (level->isClientSide) {
+			PlayerActionPacket packet(PlayerActionPacket::START_DESTROY_BLOCK, x, y, z, face, minecraft->player->entityId);
+			minecraft->raknetInstance->send(packet);
+		}
+		Tile::tiles[t]->attack(level, x, y, z, minecraft->player);
+	}
 	if (t > 0 && Tile::tiles[t]->getDestroyProgress(minecraft->player) >= 1)
 		destroyBlock(x, y, z, face);
 }

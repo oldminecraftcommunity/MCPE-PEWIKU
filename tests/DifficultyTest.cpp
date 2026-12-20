@@ -40,7 +40,7 @@ struct SurvivalWorld {
         level.difficulty = difficulty;
         player->invulnerableTime = 0;
         player->health = Player::MAX_HEALTH;
-        player->hurt(&zombie, damage);
+        player->hurt(DamageSource(DamageCause::EntityAttack, &zombie), damage);
         return Player::MAX_HEALTH - player->health;
     }
 

@@ -212,7 +212,7 @@ void Arrow::tick()
 			//if (res.entity->hurt(damageSource, dmg)) {
 			//    if (res.entity instanceof Mob) {
 
-			if (res.entity->hurt(this, dmg)) {
+			if (res.entity->hurt(DamageSource(DamageCause::Projectile, this), dmg)) {
 				if (res.entity->isMob()) {
 					((Mob*) res.entity)->arrowCount++;
 				}

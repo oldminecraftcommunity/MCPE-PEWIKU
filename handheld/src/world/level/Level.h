@@ -94,6 +94,8 @@ public:
 	bool isEmptyTile(int x, int y, int z);
 	bool isSolidRenderTile(int x, int y, int z);
 	bool isSolidBlockingTile(int x, int y, int z);
+	// Something can rest on top: a solid tile, upside-down stairs or a top slab
+	bool isTopSolidBlocking(int x, int y, int z);
 
 	int getTile(int x, int y, int z);
     bool setTile(int x, int y, int z, int tile);
@@ -201,7 +203,8 @@ public:
     bool containsLiquid(const AABB& box, const Material* material);
 
 	bool checkAndHandleWater(const AABB& box, const Material* material, Entity* e);
-    void extinguishFire(int x, int y, int z, int face);
+    // Puts out the fire on the given face of the tile; true if there was one
+    bool extinguishFire(int x, int y, int z, int face);
 
 	//void addEntities(const EntityList& list);
 	//void removeEntities(const EntityList& list);

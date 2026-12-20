@@ -724,7 +724,7 @@ bool Player::isHurt() {
 	return health > 0 && health < getMaxHealth();
 }
 
-bool Player::hurt(Entity* source, int dmg) {
+bool Player::hurt(const DamageSource& source, int dmg) {
 	if (abilities.invulnerable) return false;
 
 	noActionTime = 0;
@@ -733,10 +733,11 @@ bool Player::hurt(Entity* source, int dmg) {
 		stopSleepInBed(true, true, false);
 	}
 
-    if (source != NULL && (source->getCreatureBaseType() == MobTypes::BaseEnemy
-						|| source->getEntityTypeId() == EntityTypes::IdArrow)) {
+    Entity* sourceEntity = source.getEntity();
+    if (sourceEntity != NULL && (sourceEntity->getCreatureBaseType() == MobTypes::BaseEnemy
+						|| sourceEntity->getEntityTypeId() == EntityTypes::IdArrow)) {
 
-		if (source->isMob() && level->adventureSettings.noMvP)
+		if (sourceEntity->isMob() && level->adventureSettings.noMvP)
 			return false;
 
         if (level->difficulty == Difficulty::PEACEFUL) dmg = 0;
@@ -786,7 +787,7 @@ void Player::interact(Entity* entity) {
 void Player::attack(Entity* entity) {
 	int dmg = inventory->getAttackDamage(entity);
     if (dmg > 0) {
-        entity->hurt(this, dmg);
+        entity->hurt(DamageSource(DamageCause::EntityAttack, this), dmg);
         ItemInstance* item = inventory->getSelected();
         if (item != NULL && entity->isMob() && abilities.instabuild != true) {
             item->hurtEnemy((Mob*) entity, this);

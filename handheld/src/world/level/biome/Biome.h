@@ -52,6 +52,7 @@ protected:
 	Biome* setName(const std::string& name);
 	Biome* setLeafColor(int leafColor);
 	Biome* setSnowCovered();
+	Biome* setHumid();
 	Biome* clearMobs(bool friendlies = true, bool waterFriendlies = true, bool enemies = true);
 
 	MobList _enemies;
@@ -79,6 +80,9 @@ public:
 
     virtual int getSkyColor(float temp);
 
+	// Fire burns slower here
+	bool isHumid() const { return humid; }
+
 	virtual MobList& getMobs(const MobCategory& category);
 	virtual float getCreatureProbability();
 
@@ -87,6 +91,7 @@ public:
 	char material;
 	int leafColor;
 private:
+	bool humid;
 	static Biome* map[64*64];
 };
 
