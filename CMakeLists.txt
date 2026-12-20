@@ -23,6 +23,7 @@ include(cmake/Warnings.cmake)
 include(cmake/Sanitizers.cmake)
 
 add_subdirectory(third_party/raknet)
+add_subdirectory(third_party/miniupnpc)
 add_subdirectory(handheld/src)
 
 if(PEWIKU_TESTS)
