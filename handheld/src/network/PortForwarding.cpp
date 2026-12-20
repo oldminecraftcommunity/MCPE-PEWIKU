@@ -12,6 +12,8 @@
 namespace {
 
 // UPnP error codes
+// Some routers answer it for a port forwarded by hand, others for any failure
+const int ActionFailed = 501;
 const int ConflictInMappingEntry = 718;
 const int OnlyPermanentLeasesSupported = 725;
 
@@ -50,6 +52,7 @@ std::string describePortForwarding(const PortForwardingStatus& status) {
 	case PortForwardingStatus::PortTaken:
 		return I18n::format("multiplayer.upnp.portTaken", { port });
 	case PortForwardingStatus::Failed:
+		if (status.error == ActionFailed) return I18n::format("multiplayer.upnp.maybeTaken", { port });
 		return I18n::format("multiplayer.upnp.failed", { std::to_string(status.error) });
 	}
 	return "";

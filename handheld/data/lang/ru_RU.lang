@@ -763,6 +763,7 @@ multiplayer.texturePrompt.line2=Загрузить и установить ег�
 multiplayer.title=Сетевая игра
 
 multiplayer.upnp.failed=Роутер не открыл порт, ошибка UPnP %s
+multiplayer.upnp.maybeTaken=Роутер не открыл порт %s: возможно, он уже проброшен вручную или занят
 multiplayer.upnp.noRouter=Роутер не открыл порт: UPnP выключен или не поддерживается
 multiplayer.upnp.notConnected=Роутер не открыл порт: он не подключён к интернету
 multiplayer.upnp.open=Адрес для друзей из интернета: %s

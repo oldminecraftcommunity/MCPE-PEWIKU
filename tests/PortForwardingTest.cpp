@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include "LanguageAssets.h"
+#include "locale/I18n.h"
 #include "network/PortForwarding.h"
 #include <chrono>
 #include <map>
@@ -232,4 +234,18 @@ TEST_CASE("PortForwarding does not delete a port that it did not open") {
 		CHECK(network->getCalls().empty());
 	}
 	CHECK(network->countMappings() == 1);
+}
+
+TEST_CASE("PortForwarding hints at a rule made by hand when the router refuses the port") {
+	LanguageAssets assets;
+	assets.files["lang/en_US.lang"] = "multiplayer.upnp.failed=Error %s\nmultiplayer.upnp.maybeTaken=Port %s may be taken\n";
+	I18n::loadLanguage(&assets, "en_US");
+
+	PortForwardingStatus status;
+	status.state = PortForwardingStatus::Failed;
+	status.port = 19132;
+	status.error = 501;
+	CHECK(describePortForwarding(status) == "Port 19132 may be taken");
+	status.error = 402;
+	CHECK(describePortForwarding(status) == "Error 402");
 }

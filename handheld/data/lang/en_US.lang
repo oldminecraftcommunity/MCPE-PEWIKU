@@ -788,6 +788,7 @@ multiplayer.texturePrompt.line2=Would you like to download and install it automa
 multiplayer.title=Play Multiplayer
 
 multiplayer.upnp.failed=The router did not open the port, UPnP error %s
+multiplayer.upnp.maybeTaken=The router did not open port %s: it may already be forwarded by hand or taken
 multiplayer.upnp.noRouter=The router did not open the port: UPnP is off or not supported
 multiplayer.upnp.notConnected=The router did not open the port: it has no internet connection
 multiplayer.upnp.open=Address for friends from the internet: %s
