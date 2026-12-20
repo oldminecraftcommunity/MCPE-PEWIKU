@@ -6,6 +6,7 @@
 #include "Tile.h"
 /* import net.minecraft.world.level->* */
 #include "../material/Material.h"
+#include "../Level.h"
 #include "../../phys/AABB.h"
 
 class FenceTile: public Tile

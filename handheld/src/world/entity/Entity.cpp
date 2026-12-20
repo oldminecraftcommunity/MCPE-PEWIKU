@@ -1,6 +1,7 @@
 #include "Entity.h"
 #include "EntityPos.h"
 #include "../level/Level.h"
+#include "../level/material/Material.h"
 #include "../level/tile/LiquidTile.h"
 #include "item/ItemEntity.h"
 #include "../item/ItemInstance.h"

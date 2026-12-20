@@ -86,7 +86,8 @@
 #endif
 
 #ifndef STANDALONE_SERVER
-#include "renderer/ptexture/DynamicTexture.h"
+#include "renderer/ptexture/WaterSideTexture.h"
+#include "renderer/ptexture/WaterTexture.h"
 #include "renderer/GameRenderer.h"
 #include "renderer/ItemInHandRenderer.h"
 #include "renderer/LevelRenderer.h"

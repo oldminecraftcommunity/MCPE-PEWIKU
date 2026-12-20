@@ -1,0 +1,24 @@
+#ifndef NET_MINECRAFT_CLIENT_RENDERER_PTEXTURE__WaterTexture_H__
+#define NET_MINECRAFT_CLIENT_RENDERER_PTEXTURE__WaterTexture_H__
+
+#include "DynamicTexture.h"
+
+class WaterTexture: public DynamicTexture
+{
+    typedef DynamicTexture super;
+    int _tick;
+	int _frame;
+
+	float* current;
+	float* next;
+	float* heat;
+	float* heata;
+
+public:
+    WaterTexture();
+	~WaterTexture();
+
+    void tick();
+};
+
+#endif /*NET_MINECRAFT_CLIENT_RENDERER_PTEXTURE__WaterTexture_H__*/
