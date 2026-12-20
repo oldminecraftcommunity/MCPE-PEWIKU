@@ -221,6 +221,9 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 	level->isGeneratingTerrain = true;
 
     HeavyTile::instaFall = true;
+    // As in 0.12, the ticks that the decoration schedules run before the chunk is done
+    TickDataSet decorationTicks;
+    TickDataSet* const levelTicks = level->setTickQueue(&decorationTicks);
     int xo = xt * 16;
     int zo = zt * 16;
 
@@ -471,6 +474,9 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
             }
         }
     //LOGI("Reading temp: 0 END\n");
+
+    level->tickAllPendingTicks(decorationTicks);
+    level->setTickQueue(levelTicks);
 
     const double et = getTimeS();
     totalTime += static_cast<float>(et-st);

@@ -188,6 +188,11 @@ public:
     void tick(Entity* e);
     void tick(Entity* e, bool actual);
 	bool tickPendingTicks(bool force);
+	// Ticks scheduled from now on go to this queue instead of the level's own, NULL gives them back to it.
+	// Returns the queue used before
+	TickDataSet* setTickQueue(TickDataSet* queue);
+	// Runs the ticks of the queue, and those they schedule there, whatever their delays
+	void tickAllPendingTicks(TickDataSet& queue);
 	void animateTick(int xt, int yt, int zt);
     void addToTickNextTick(int x, int y, int z, int tileId, int tickDelay);
 
@@ -334,6 +339,7 @@ private:
 	EntityList  _es;
 	//EntityList  _entitiesToRemove;
 	TickDataSet _tickNextTickSet;
+	TickDataSet* _tickQueue = NULL;
 	ChunkPosSet _chunksToPoll;
 	EntityMap _pendingEntityData;
 	bool _isNew;

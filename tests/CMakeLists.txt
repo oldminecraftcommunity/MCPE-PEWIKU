@@ -8,6 +8,7 @@ add_executable(pewiku_tests
     DragScrollTest.cpp
     ExplosionTest.cpp
     FillingContainerTest.cpp
+    FireTest.cpp
     FontGlyphsTest.cpp
     GuestTest.cpp
     GuiLayoutTest.cpp

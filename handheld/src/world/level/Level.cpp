@@ -364,6 +364,27 @@ bool Level::tickPendingTicks(bool force) {
     return _tickNextTickSet.size() != 0;
 }
 
+TickDataSet* Level::setTickQueue(TickDataSet* queue) {
+	TickDataSet* previous = _tickQueue;
+	_tickQueue = queue;
+	return previous;
+}
+
+void Level::tickAllPendingTicks(TickDataSet& queue) {
+	while (!queue.empty()) {
+		const TickNextTickData td = *queue.begin();
+		queue.erase(queue.begin());
+
+		const int r = 8;
+		if (hasChunksAt(td.x - r, td.y - r, td.z - r, td.x + r, td.y + r, td.z + r)) {
+			const int id = getTile(td.x, td.y, td.z);
+			if (id == td.tileId && id > 0) {
+				Tile::tiles[id]->tick(this, td.x, td.y, td.z, &random);
+			}
+		}
+	}
+}
+
 /*public*/
 void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 	if (player) {
@@ -1320,8 +1341,9 @@ void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
         if (tileId > 0) {
             td.setDelay(tickDelay + levelData.getTime());
         }
-		if (_tickNextTickSet.find(td) == _tickNextTickSet.end()) {
-			_tickNextTickSet.insert(td);
+		TickDataSet& queue = _tickQueue ? *_tickQueue : _tickNextTickSet;
+		if (queue.find(td) == queue.end()) {
+			queue.insert(td);
         }
     }
 }
