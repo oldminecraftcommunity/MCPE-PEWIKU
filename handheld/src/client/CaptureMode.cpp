@@ -23,6 +23,7 @@
 #include "../world/level/LevelConstants.h"
 #include "../world/level/LevelSettings.h"
 #include "../world/level/storage/LevelStorageSource.h"
+#include "../world/level/tile/FireTile.h"
 
 namespace {
 	const char* const WorldId = "_capture";
@@ -340,8 +341,7 @@ void CaptureMode::applyFills(Minecraft& mc) {
 	if (_fills.empty())
 		return;
 	Level* level = mc.level;
-	for (size_t i = 0; i < _fills.size(); ++i) {
-		const Fill& f = _fills[i];
+	const auto place = [level](const Fill& f) {
 		for (int x = Mth::Min(f.x1, f.x2); x <= Mth::Max(f.x1, f.x2); ++x)
 			for (int y = Mth::Min(f.y1, f.y2); y <= Mth::Max(f.y1, f.y2); ++y)
 				for (int z = Mth::Min(f.z1, f.z2); z <= Mth::Max(f.z1, f.z2); ++z) {
@@ -350,10 +350,17 @@ void CaptureMode::applyFills(Minecraft& mc) {
 					else
 						level->setTileAndData(x, y, z, f.tile, f.data);
 				}
-	}
+	};
+	for (size_t i = 0; i < _fills.size(); ++i)
+		if (_fills[i].tile != Tile::fire->id)
+			place(_fills[i]);
 	// Water runs until it stands
 	for (int i = 0; i < 1000 && level->tickPendingTicks(true); ++i)
 		;
+	// Fire goes in afterwards, or the forced ticks would burn everything before the first shot
+	for (size_t i = 0; i < _fills.size(); ++i)
+		if (_fills[i].tile == Tile::fire->id)
+			place(_fills[i]);
 	// Ambient occlusion reads the light of the blocks around a face, so it has to settle first
 	level->updateLights();
 	log("%d fills applied", (int)_fills.size());
