@@ -20,6 +20,7 @@ public:
 	AABB* getAABB(Level* level, int x, int y, int z);
 	void updateShape(LevelSource* level, int x, int y, int z);
 	void updateDefaultShape();
+	using Tile::setShape;
 	void setShape(int data);
 	void attack(Level* level, int x, int y, int z, Player* player);
 	bool use(Level* level, int x, int y, int z, Player* player);

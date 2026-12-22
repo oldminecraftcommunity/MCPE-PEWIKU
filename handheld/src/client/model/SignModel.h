@@ -20,6 +20,7 @@ public:
 		cube2.setModel(this);
     }
 
+	using Model::render;
     void render() {
         cube.render(1 / 16.0f);
         cube2.render(1 / 16.0f);

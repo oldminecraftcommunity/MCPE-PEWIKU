@@ -110,6 +110,7 @@ public:
 	bool hurt(const DamageSource& source, int dmg);
 	int getArmorTypeHash();
 
+	using Entity::interact;
     void interact(Entity* entity);
     void attack(Entity* entity);
 	virtual ItemInstance* getCarriedItem();

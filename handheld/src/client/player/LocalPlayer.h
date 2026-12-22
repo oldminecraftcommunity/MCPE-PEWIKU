@@ -40,6 +40,7 @@ public:
 
     void closeContainer();
 
+	using Player::drop;
 	void drop(ItemInstance* item, bool randomly);
     void take(Entity* e, int orgCount);
 

@@ -37,6 +37,7 @@ public:
     AABB* getAABB(Level* level, int x, int y, int z);
 
     void updateShape(LevelSource* level, int x, int y, int z);
+	using Tile::setShape;
     void setShape(int compositeData);
 
     void attack(Level* level, int x, int y, int z, Player* player);

@@ -24,6 +24,7 @@ public:
 	bool isSolidRender();
 
 	void updateShape(LevelSource* level, int x, int y, int z);
+	using Tile::setShape;
 	void setShape();
 
 	void neighborChanged(Level* level, int x, int y, int z, int type);

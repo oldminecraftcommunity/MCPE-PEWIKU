@@ -36,6 +36,7 @@ public:
         bottom.z = 1.0f;
     }
 
+	using Model::render;
     void render() {
         lock.xRot = lid.xRot;
 

@@ -19,6 +19,7 @@ public:
     void neighborChanged(Level* level, int x, int y, int z, int type);
 
     void tick(Level* level, int x, int y, int z, Random* random);
+	using Tile::getTickDelay;
     int getTickDelay(Level* level);
 
     static bool isFree(Level* level, int x, int y, int z);
