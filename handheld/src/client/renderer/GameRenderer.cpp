@@ -859,7 +859,7 @@ void GameRenderer::pick(float a) {
 	const float g = 1;
 	AABB aabb = mc->cameraTargetPlayer->bb.expand(pv.x, pv.y, pv.z).grow(g, g, g);
 	EntityList& objects = mc->level->getEntities(mc->cameraTargetPlayer, aabb);
-	float nearest = 0;
+	float nearest = dist;
 	for (unsigned int i = 0; i < objects.size(); i++) {
 		Entity* e = objects[i];
 		if (!e->isPickable())
@@ -871,14 +871,11 @@ void GameRenderer::pick(float a) {
 		// printf("Clip Hitresult %d (%d)\n", p.type, p.isHit());
 
 		if (bb.contains(from)) {
-			//@todo: hovered = e; break; ?
-			if (nearest >= 0) {
-				hovered = e;
-				nearest = 0;
-			}
+			hovered = e;
+			nearest = 0;
 		} else if (p.isHit()) {
 			float dd = from.distanceTo(p.pos);
-			if (dd < nearest || nearest == 0) {
+			if (dd < nearest) {
 				hovered = e;
 				nearest = dd;
 			}
@@ -886,9 +883,7 @@ void GameRenderer::pick(float a) {
 	}
 
 	if (hovered != NULL) {
-		if (nearest < dist) {
-			mc->hitResult = HitResult(hovered);
-		}
+		mc->hitResult = HitResult(hovered);
 	} else if (isPicking && !mc->hitResult.isHit()) {
 		// if we don't have a hit result, attempt to hit the edge of the block we are standing on
 		// (this is an pocket edition simplification to help building floors)
