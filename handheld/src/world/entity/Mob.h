@@ -303,6 +303,8 @@ private:
 	float getFriction();
 	void forgetLastHurtByMob();
 	void rememberAttacker(const DamageSource& source);
+	bool isBlowOfPlayer(const DamageSource& source);
+	void pushFrom(Entity* source, int dmg);
 	// Fire goes over from a burning attacker or its projectile
 	void catchFireFrom(const DamageSource& source);
 	void pushEntities();
@@ -319,6 +321,8 @@ private:
 	int lastHurtByMobId;
 	int lastHurtByMobTime;
 	int hurtByPlayerTime;
+	// Until a blow of a player can push again
+	int playerPushTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Mob_H__*/

@@ -167,13 +167,50 @@ TEST_CASE("Mobs know who threw a snowball or an egg at them") {
 
 TEST_CASE("A hit that comes too soon does no damage but angers") {
     MobArena arena;
-    Player* player = arena.addPlayer(100.5f, 100.5f);
+    Pig* attacker = arena.add(new Pig(&arena.level), 100.5f, 100.5f);
     Zombie* zombie = arena.add(new Zombie(&arena.level), 130.5f, 128.5f);
     zombie->hurt(DamageSource(DamageCause::Fall), 5);
     const int health = zombie->health;
-    CHECK_FALSE(zombie->hurt(hitBy(player), 1));
+    CHECK_FALSE(zombie->hurt(hitBy(attacker), 1));
     CHECK(zombie->health == health);
-    CHECK(zombie->getLastHurtByMob() == player);
+    CHECK(zombie->getLastHurtByMob() == attacker);
+}
+
+TEST_CASE("The blow of a player pushes a mob that fire or another mob hurt a moment ago") {
+    MobArena arena;
+    Player* player = arena.addPlayer(128.5f, 128.5f);
+    Pig* other = arena.add(new Pig(&arena.level), 128.5f, 130.5f);
+    const DamageSource fire(DamageCause::FireTick);
+    for (const DamageSource& before : {fire, hitBy(other)}) {
+        Pig* pig = arena.add(new Pig(&arena.level), 130.5f, 128.5f);
+        arena.tick(2);
+        pig->hurt(before, 1);
+        const int health = pig->health;
+        pig->xd = pig->zd = 0;
+        CHECK(pig->hurt(hitBy(player), 4));
+        CHECK(pig->xd > 0.3f);
+        // The difference only
+        CHECK(pig->health == health - 3);
+
+        // Too soon after the last blow of the player
+        pig->xd = 0;
+        arena.level.tickEntities();
+        pig->xd = 0;
+        CHECK_FALSE(pig->hurt(hitBy(player), 4));
+        CHECK(pig->xd == 0);
+        pig->remove();
+    }
+}
+
+TEST_CASE("The blow of a mob does not push one that fire hurt a moment ago") {
+    MobArena arena;
+    Pig* attacker = arena.add(new Pig(&arena.level), 128.5f, 128.5f);
+    Pig* pig = arena.add(new Pig(&arena.level), 130.5f, 128.5f);
+    arena.tick(2);
+    pig->hurt(DamageSource(DamageCause::FireTick), 1);
+    pig->xd = 0;
+    pig->hurt(hitBy(attacker), 4);
+    CHECK(pig->xd == 0);
 }
 
 TEST_CASE("Mobs forgive after three seconds") {

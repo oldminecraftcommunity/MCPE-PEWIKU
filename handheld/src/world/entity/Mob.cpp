@@ -67,6 +67,7 @@ Mob::Mob(Level* level)
 	lastHurtByMobId(0),
 	lastHurtByMobTime(0),
 	hurtByPlayerTime(0),
+	playerPushTime(0),
 	swinging(false),
 	swingTime(0),
 	lastHurt(0),
@@ -228,6 +229,7 @@ void Mob::baseTick()
 	if (hurtTime > 0) hurtTime--;
 	if (invulnerableTime > 0) invulnerableTime--;
 	if (hurtByPlayerTime > 0) hurtByPlayerTime--;
+	if (playerPushTime > 0) playerPushTime--;
 
 	if (health <= 0) {
 	    deathTime++;
@@ -490,51 +492,64 @@ bool Mob::hurt( const DamageSource& source, int dmg )
 	// Also of a hit that does nothing because it comes too soon after another
 	rememberAttacker(source);
 
-	bool sound = true;
-	if (invulnerableTime > invulnerableDuration / 2.0f) {
-		if (dmg <= lastHurt) return false;
-		actuallyHurt(source, dmg - lastHurt);
-		lastHurt = dmg;
-		sound = false;
-	} else {
+	const bool isProtected = invulnerableTime > invulnerableDuration / 2.0f;
+	const bool isPlayerBlow = isBlowOfPlayer(source);
+	const bool canPush = !isPlayerBlow || playerPushTime == 0;
+	// A blow of a player is felt whatever hurt the mob before: fire, an arrow or another mob
+	const bool isFelt = !isProtected || (isPlayerBlow && canPush);
+	if (!isProtected) {
 		lastHurt = dmg;
 		lastHealth = health;
 		invulnerableTime = invulnerableDuration;
 		actuallyHurt(source, dmg);
-		hurtTime = hurtDuration = 10;
-		hurtDuration = 10;
+	} else if (dmg > lastHurt) {
+		actuallyHurt(source, dmg - lastHurt);
+		lastHurt = dmg;
+	} else if (!isFelt) {
+		return false;
 	}
+	if (isFelt) hurtTime = hurtDuration = 10;
 
 	hurtDir = 0;
 
 	catchFireFrom(source);
 
-	if (sound) {
+	if (isFelt) {
 		level->broadcastEntityEvent(this, EntityEvent::HURT);
 		markHurt();
-		Entity* sourceEntity = source.getEntity();
-		if (sourceEntity != NULL) {
-			float xd = sourceEntity->x - x;
-			float zd = sourceEntity->z - z;
-			while (xd * xd + zd * zd < 0.0001) {
-				xd = (Mth::random() - Mth::random()) * 0.01f;
-				zd = (Mth::random() - Mth::random()) * 0.01f;
-			}
-			hurtDir = (float) (std::atan2(zd, xd) * Mth::RADDEG) - yRot;
-			knockback(sourceEntity, dmg, xd, zd);
-		} else {
-			hurtDir = (int) (Mth::random() * 2.0f) * 180.0f;
-		}
+		if (source.getEntity() == NULL) hurtDir = (int) (Mth::random() * 2.0f) * 180.0f;
+		else if (canPush) pushFrom(source.getEntity(), dmg);
+		if (isPlayerBlow && canPush) playerPushTime = invulnerableDuration / 2;
 	}
 
 	if (health <= 0) {
-		if (sound) level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
+		if (isFelt) level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
 		die(source.getEntity());
 	} else {
-		if (sound) level->playSound(this, getHurtSound(), getSoundVolume(), getVoicePitch());
+		if (isFelt) level->playSound(this, getHurtSound(), getSoundVolume(), getVoicePitch());
 	}
 
 	return true;
+}
+
+// By hand or with an arrow; blows between players keep the common protection
+bool Mob::isBlowOfPlayer( const DamageSource& source )
+{
+	const DamageCause cause = source.getCause();
+	return !isPlayer() && (cause == DamageCause::EntityAttack || cause == DamageCause::Projectile)
+		&& source.getAttacker() != NULL && source.getAttacker()->isPlayer();
+}
+
+void Mob::pushFrom( Entity* source, int dmg )
+{
+	float xd = source->x - x;
+	float zd = source->z - z;
+	while (xd * xd + zd * zd < 0.0001) {
+		xd = (Mth::random() - Mth::random()) * 0.01f;
+		zd = (Mth::random() - Mth::random()) * 0.01f;
+	}
+	hurtDir = (float) (std::atan2(zd, xd) * Mth::RADDEG) - yRot;
+	knockback(source, dmg, xd, zd);
 }
 
 void Mob::rememberAttacker( const DamageSource& source )
