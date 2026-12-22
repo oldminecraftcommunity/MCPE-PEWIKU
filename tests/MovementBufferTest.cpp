@@ -75,9 +75,9 @@ TEST_CASE("MovementBuffer turns the short way round") {
 }
 
 TEST_CASE("MovementBuffer waits longer for moves that come less often") {
-	MovementBuffer near = walk(5);
-	MovementBuffer far;
-	for (int i = 0; i < 5; i++) far.add(i * 0.2, at((float)i));
-	CHECK(far.getDelay() > near.getDelay());
-	CHECK(far.getDelay() <= MovementBuffer::MaxDelay);
+	MovementBuffer frequent = walk(5);
+	MovementBuffer rare;
+	for (int i = 0; i < 5; i++) rare.add(i * 0.2, at((float)i));
+	CHECK(rare.getDelay() > frequent.getDelay());
+	CHECK(rare.getDelay() <= MovementBuffer::MaxDelay);
 }

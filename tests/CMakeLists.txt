@@ -72,11 +72,17 @@ target_link_libraries(pewiku_tests PRIVATE pewiku_common doctest)
 target_compile_definitions(pewiku_tests PRIVATE PEWIKU_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
 pewiku_set_warnings(pewiku_tests)
 if(WIN32)
-    target_compile_definitions(pewiku_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_compile_definitions(pewiku_tests PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
 endif()
 if(MSVC)
     # Some tests have Russian text in their sources
     target_compile_options(pewiku_tests PRIVATE /utf-8)
+endif()
+
+if(PEWIKU_PCH)
+    target_precompile_headers(pewiku_tests PRIVATE "${PROJECT_SOURCE_DIR}/handheld/src/pch.h" <doctest/doctest.h>)
+    # It asks doctest.h for the implementation, and the precompiled one is without it.
+    set_source_files_properties(main.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 endif()
 
 add_test(NAME pewiku_tests COMMAND pewiku_tests)
