@@ -1006,7 +1006,7 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
 			    player->swing();
 			#ifdef PLATFORM_DESKTOP
 				} else if (item && item->id == ((Item*)Item::sword_iron)->id) {
-					LOGI("player swing (??) Minecraft:1008\n");
+					LOGI("player swing (?\?) Minecraft:1008\n");
 					player->swing();
 			#endif
 			}

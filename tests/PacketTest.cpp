@@ -422,7 +422,7 @@ TEST_CASE("entity data ends with its input") {
 
     // Type 7 does not exist
     RakNet::BitStream unknownType;
-    unknownType.Write((char)0xe0); unknownType.Write((char)0x7f);
+    unknownType.Write('\xe0'); unknownType.Write((char)0x7f);
     CHECK(unpackedCount(unknownType) == 0);
 }
 
