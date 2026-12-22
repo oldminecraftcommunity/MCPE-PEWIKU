@@ -22,9 +22,7 @@ Slider::Slider(Minecraft* minecraft, const Options::Option* option, const std::v
 	option(option),
 	steps(steps)
 {
-	const auto current = std::find(steps.begin(), steps.end(), minecraft->options.getIntValue(option));
-	if (current != steps.end())
-		percentage = float(current - steps.begin()) / (steps.size() - 1);
+	showStep(minecraft);
 }
 
 void Slider::render(Minecraft* minecraft, int, int) {
@@ -58,6 +56,14 @@ void Slider::release(Minecraft* minecraft) {
 
 void Slider::tick(Minecraft* minecraft) {
 	if (held) followPointer(minecraft);
+	// The host can change it too
+	else if (!steps.empty()) showStep(minecraft);
+}
+
+void Slider::showStep(Minecraft* minecraft) {
+	const auto current = std::find(steps.begin(), steps.end(), minecraft->options.getIntValue(option));
+	if (current != steps.end())
+		percentage = float(current - steps.begin()) / (steps.size() - 1);
 }
 
 void Slider::followPointer(Minecraft* minecraft) {

@@ -19,6 +19,7 @@ public:
 private:
 	void followPointer(Minecraft* minecraft);
 	void snapToStep(Minecraft* minecraft);
+	void showStep(Minecraft* minecraft);
 
 	const Options::Option* option;
 	std::vector<int> steps; // empty for a continuous option
