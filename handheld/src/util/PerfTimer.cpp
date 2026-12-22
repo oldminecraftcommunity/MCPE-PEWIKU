@@ -80,7 +80,7 @@ std::vector<PerfTimer::ResultField> PerfTimer::getLog(const std::string& rawPath
 	float globalTime = (itRoot != times.end())? itRoot->second : 0;
 
 	TimeMap::const_iterator itPath = times.find(path);
-	float totalTime2 = (itRoot != times.end())? itRoot->second : -1;
+	float totalTime2 = (itPath != times.end()) ? itPath->second : -1;
 
 	std::vector<ResultField> result;
 
