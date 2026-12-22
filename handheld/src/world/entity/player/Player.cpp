@@ -743,6 +743,7 @@ bool Player::hurt(const DamageSource& source, int dmg) {
         if (level->difficulty == Difficulty::PEACEFUL) dmg = 0;
         else if (level->difficulty == Difficulty::EASY) dmg = dmg / 3 + 1;
         else if (level->difficulty == Difficulty::HARD) dmg = dmg * 3 / 2;
+        else if (level->difficulty == Difficulty::NIGHTMARE) dmg *= 2;
     }
 
    if (dmg == 0) return false;

@@ -693,6 +693,7 @@ options.difficulty=难度
 options.difficulty.easy=简单
 options.difficulty.hard=困难
 options.difficulty.hardcore=极限
+options.difficulty.nightmare=噩梦
 options.difficulty.normal=普通
 options.difficulty.peaceful=和平
 options.dpadscale=方向键大小

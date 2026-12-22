@@ -70,4 +70,5 @@ TEST_CASE("Difficulty decides on enemies and their damage") {
     CHECK(world.damageFromZombie(Difficulty::EASY, 6) == 3);
     CHECK(world.damageFromZombie(Difficulty::NORMAL, 6) == 6);
     CHECK(world.damageFromZombie(Difficulty::HARD, 6) == 9);
+    CHECK(world.damageFromZombie(Difficulty::NIGHTMARE, 6) == 12);
 }

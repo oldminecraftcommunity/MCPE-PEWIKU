@@ -693,6 +693,7 @@ options.difficulty=Dificuldade
 options.difficulty.easy=Fácil
 options.difficulty.hard=Difícil
 options.difficulty.hardcore=Hardcore
+options.difficulty.nightmare=Pesadelo
 options.difficulty.normal=Normal
 options.difficulty.peaceful=Pacífico
 options.dpadscale=Tamanho dos botões direcionais

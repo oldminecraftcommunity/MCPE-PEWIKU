@@ -63,7 +63,7 @@ public:
 	}
 
 	// Pewiku only: MCPE 0.8.1 does not send the difficulty and skips these bits
-	bool hasDifficulty() const { return getDifficultyBits() > 0 && getDifficultyBits() <= Difficulty::HARD + 1; }
+	bool hasDifficulty() const { return getDifficultyBits() > 0 && getDifficultyBits() <= Difficulty::NIGHTMARE + 1; }
 	int getDifficulty() const { return getDifficultyBits() - 1; }
 
 	unsigned int flags = 0;

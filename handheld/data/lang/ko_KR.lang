@@ -689,6 +689,7 @@ options.difficulty=난이도
 options.difficulty.easy=쉬움
 options.difficulty.hard=어려움
 options.difficulty.hardcore=하드코어
+options.difficulty.nightmare=악몽
 options.difficulty.normal=보통
 options.difficulty.peaceful=평화로움
 options.dpadscale=방향키 사이즈

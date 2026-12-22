@@ -693,6 +693,7 @@ options.difficulty=Schwierigkeit
 options.difficulty.easy=Einfach
 options.difficulty.hard=Schwer
 options.difficulty.hardcore=Hardcore
+options.difficulty.nightmare=Albtraum
 options.difficulty.normal=Normal
 options.difficulty.peaceful=Friedlich
 options.dpadscale=Steuerkreuzgröße

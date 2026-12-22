@@ -141,7 +141,7 @@ void Options::initDefaultValues() {
 }
 
 std::vector<int> Options::DIFFICULTY_LEVELS = 
-	{ Difficulty::PEACEFUL, Difficulty::EASY, Difficulty::NORMAL, Difficulty::HARD };
+	{ Difficulty::PEACEFUL, Difficulty::EASY, Difficulty::NORMAL, Difficulty::HARD, Difficulty::NIGHTMARE };
 std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
 std::vector<int> Options::GUI_SIZE_LEVELS = {-1, 0, 1};
 
@@ -189,7 +189,8 @@ const char* Options::DIFFICULTY_NAMES[] = {
 	"options.difficulty.peaceful",
 	"options.difficulty.easy",
 	"options.difficulty.normal",
-	"options.difficulty.hard"
+	"options.difficulty.hard",
+	"options.difficulty.nightmare"
 };
 
 /*private*/
@@ -254,7 +255,7 @@ void Options::toggle(const Option* option, int dir) {
 	} else if (option == &Option::LIMIT_FRAMERATE) {
 		limitFramerate = !limitFramerate;
 	} else if (option == &Option::DIFFICULTY) {
-		difficulty = (difficulty + dir) & 3;
+		difficulty = (difficulty + dir + Difficulty::NIGHTMARE + 1) % (Difficulty::NIGHTMARE + 1);
 	}
 	
 	notifyOptionUpdate(option, getBooleanValue(option));

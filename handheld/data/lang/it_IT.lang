@@ -693,6 +693,7 @@ options.difficulty=Difficoltà
 options.difficulty.easy=Facile
 options.difficulty.hard=Difficile
 options.difficulty.hardcore=Estrema
+options.difficulty.nightmare=Incubo
 options.difficulty.normal=Normale
 options.difficulty.peaceful=Pacifica
 options.dpadscale=Dimensione tasto direzionale

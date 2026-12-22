@@ -76,7 +76,7 @@ void Options::visitSaved(Visitor& visit) {
 	visit(OptionStrings::Multiplayer_Username, username);
 	visit(OptionStrings::Multiplayer_ServerVisible, serverVisible);
 	visit(OptionStrings::Multiplayer_Upnp, upnp);
-	visit(OptionStrings::Game_DifficultyLevel, difficulty, (int)Difficulty::PEACEFUL, (int)Difficulty::HARD);
+	visit(OptionStrings::Game_DifficultyLevel, difficulty, (int)Difficulty::PEACEFUL, (int)Difficulty::NIGHTMARE);
 	visit(OptionStrings::Game_Language, language);
 	visit(OptionStrings::Game_PlayScreenTabs, playScreenTabs);
 	visit(OptionStrings::Game_ThirdPerson, thirdPersonView);

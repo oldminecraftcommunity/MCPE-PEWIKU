@@ -693,6 +693,7 @@ options.difficulty=難易度
 options.difficulty.easy=イージー
 options.difficulty.hard=ハード
 options.difficulty.hardcore=ハードコア
+options.difficulty.nightmare=ナイトメア
 options.difficulty.normal=ノーマル
 options.difficulty.peaceful=ピースフル
 options.dpadscale=方向キーサイズ

@@ -9,7 +9,7 @@ namespace {
 // The value of a setting is the index of its name
 typedef std::vector<std::string> Names;
 const Names GameTypes = { "survival", "creative" };
-const Names Difficulties = { "peaceful", "easy", "normal", "hard" };
+const Names Difficulties = { "peaceful", "easy", "normal", "hard", "nightmare" };
 const Names Booleans = { "false", "true" };
 
 // Puts a property into the setting with its name

@@ -830,6 +830,7 @@ options.difficulty=Difficulty
 options.difficulty.easy=Easy
 options.difficulty.hard=Hard
 options.difficulty.hardcore=Hardcore
+options.difficulty.nightmare=Nightmare
 options.difficulty.normal=Normal
 options.difficulty.peaceful=Peaceful
 options.dpadscale=D-Pad Size

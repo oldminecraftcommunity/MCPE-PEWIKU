@@ -804,6 +804,7 @@ options.difficulty=Сложность
 options.difficulty.easy=Лёгкая
 options.difficulty.hard=Сложная
 options.difficulty.hardcore=Хардкор
+options.difficulty.nightmare=Кошмар
 options.difficulty.normal=Нормальная
 options.difficulty.peaceful=Мирная
 options.dpadscale=Размер крестовины

@@ -693,6 +693,7 @@ options.difficulty=Difficulté
 options.difficulty.easy=Facile
 options.difficulty.hard=Difficile
 options.difficulty.hardcore=Hardcore
+options.difficulty.nightmare=Cauchemar
 options.difficulty.normal=Normale
 options.difficulty.peaceful=Paisible
 options.dpadscale=Taille du pavé directionnel

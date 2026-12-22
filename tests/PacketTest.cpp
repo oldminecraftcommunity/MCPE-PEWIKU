@@ -193,7 +193,7 @@ TEST_CASE("the difficulty goes with the adventure settings") {
     send(AdventureSettingsPacket(settings), received);
     CHECK_FALSE(received.hasDifficulty());
 
-    for (int difficulty = Difficulty::PEACEFUL; difficulty <= Difficulty::HARD; ++difficulty) {
+    for (int difficulty = Difficulty::PEACEFUL; difficulty <= Difficulty::NIGHTMARE; ++difficulty) {
         send(AdventureSettingsPacket(settings, difficulty), received);
         REQUIRE(received.hasDifficulty());
         CHECK(received.getDifficulty() == difficulty);
