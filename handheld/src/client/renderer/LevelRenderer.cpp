@@ -1317,18 +1317,19 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 
 void LevelRenderer::onGraphicsReset()
 {
-	generateSky();
 	shadows.onGraphicsReset();
 
 	// Get new buffers
 #ifdef OPENGL_ES
 	glGenBuffers2(numListsOrBuffers, chunkBuffers);
+	glGenBuffers2(1, &skyBuffer);
 #else
 	chunkLists = glGenLists(numListsOrBuffers);
 #endif
+	generateSky();
 
 	// Rebuild
-	allChanged();
+	if (level) allChanged();
 }
 
 void LevelRenderer::entityAdded( Entity* entity )
