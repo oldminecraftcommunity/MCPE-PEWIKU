@@ -22,7 +22,9 @@ static const float ArmorDropChance = 0.8f;
 static const float IntactArmorShare = 0.5f;
 
 static const float ArrowSpeed = 1.6f;
-static const float ArrowSpread = 32;
+// Of a skeleton, as in 0.11; 0.12 spreads its arrows eight times less
+static const float BornArcherSpread = 32;
+static const float ArrowSpread = 8;
 static const int ArrowDamage = 4;
 
 HumanoidMonster::HumanoidMonster(Level* level)
@@ -244,7 +246,7 @@ bool HumanoidMonster::fightsWithBow()
 	return weapon != NULL && weapon->id == Item::bow->id && getBowValue() > getDamageWith(NULL);
 }
 
-// Aims and spreads the arrow as the skeleton of 0.11 does; 0.12 spreads it eight times less
+// Aims as the skeleton of 0.11 does
 void HumanoidMonster::shootAt(Mob* target)
 {
 	Arrow* arrow = new Arrow(level, this, 1);
@@ -252,7 +254,7 @@ void HumanoidMonster::shootAt(Mob* target)
 	const float zd = target->z - z;
 	const float yd = target->y + target->getHeadHeight() - 0.7f - arrow->y;
 	const float lift = Mth::sqrt(xd * xd + zd * zd) * 0.2f;
-	arrow->shoot(xd, yd + lift, zd, ArrowSpeed, ArrowSpread);
+	arrow->shoot(xd, yd + lift, zd, ArrowSpeed, isBornArcher() ? BornArcherSpread : ArrowSpread);
 	// Out of the pack, so a player can pick it up
 	arrow->playerArrow = !isBornArcher();
 

@@ -1,6 +1,8 @@
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <set>
+#include <vector>
 
 #include "MobArena.h"
 #include "TestWorld.h"
@@ -14,6 +16,7 @@
 #include "world/item/ArmorItem.h"
 #include "world/item/Item.h"
 #include "world/level/tile/Tile.h"
+#include "world/phys/Vec3.h"
 
 namespace {
 
@@ -46,6 +49,26 @@ bool isArmoured(Mob& mob) {
     for (int slot = 0; slot < Mob::NUM_ARMOR; ++slot)
         if (mob.getArmor(slot)) return true;
     return false;
+}
+
+// How far 256 arrows stray from their average direction
+float getArrowSpread(GearWorld& world, HumanoidMonster* shooter, Mob* target) {
+    for (int i = 0; i < 256; ++i) {
+        if (!shooter->fightsWithBow()) REQUIRE(world.offer(shooter, ItemInstance(Item::arrow, 64)));
+        shooter->shootAt(target);
+    }
+    std::vector<Vec3> shots;
+    Vec3 sum(0, 0, 0);
+    for (Entity* e : world.level.getAllEntities()) {
+        if (e->removed || e->getEntityTypeId() != EntityTypes::IdArrow) continue;
+        shots.push_back(Vec3(e->xd, e->yd, e->zd));
+        sum = sum.add(e->xd, e->yd, e->zd);
+        e->remove();
+    }
+    REQUIRE(shots.size() == 256);
+    float squares = 0;
+    for (Vec3& shot : shots) squares += shot.distanceToSqr(Vec3(sum.x / 256, sum.y / 256, sum.z / 256));
+    return std::sqrt(squares / 256);
 }
 
 // The next hit breaks the weapon
@@ -260,6 +283,17 @@ TEST_CASE("A skeleton gives its bow up for a sword that is twice as good") {
     wearOut(skeleton);
     CHECK(skeleton->doHurtTarget(victim));
     CHECK(skeleton->fightsWithBow());
+}
+
+TEST_CASE("A zombie shoots four times as straight as a skeleton") {
+    GearWorld world;
+    Zombie* target = world.spawn<Zombie>(140.5f);
+    Zombie* zombie = world.spawn<Zombie>();
+    CHECK(world.offer(zombie, ItemInstance(Item::bow, 1)));
+    const float zombieSpread = getArrowSpread(world, zombie, target);
+    zombie->remove();
+    const float skeletonSpread = getArrowSpread(world, world.spawn<Skeleton>(), target);
+    CHECK(skeletonSpread / zombieSpread == doctest::Approx(4).epsilon(0.2));
 }
 
 TEST_CASE("One skeleton in twenty spawns with a sword") {
