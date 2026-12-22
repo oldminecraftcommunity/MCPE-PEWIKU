@@ -221,6 +221,8 @@ if(PEWIKU_PCH)
     foreach(target pewiku_common pewiku pewiku_server)
         target_precompile_headers(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${SRC_DIR}/pch.h>")
     endforeach()
+    # client/renderer/gles.h brings it to most files of the client.
+    target_precompile_headers(pewiku PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<GL/glew.h$<ANGLE-R>>")
 endif()
 
 if(PEWIKU_UNITY_BUILD)
