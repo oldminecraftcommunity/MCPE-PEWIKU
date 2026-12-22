@@ -98,8 +98,6 @@ private:
     int renderedEntities;
     int culledEntities;
 
-	std::vector<Chunk*> _renderChunks;
-
     int cullStep;
 	//static const int renderListsLength = 4;
     RenderList renderList;//[renderListsLength];
