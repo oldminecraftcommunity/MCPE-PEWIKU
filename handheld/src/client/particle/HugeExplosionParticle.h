@@ -9,7 +9,7 @@
 
 class HugeExplosionParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
 		: super(level, x, y, z, 0, 0, 0),

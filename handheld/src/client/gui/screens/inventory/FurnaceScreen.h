@@ -8,7 +8,7 @@ class Player;
 
 // Things to smelt and to burn on the left, the furnace on the right. Items go to the chosen slot of the furnace.
 class FurnaceScreen : public ContainerScreen {
-	typedef ContainerScreen super;
+	using super = ContainerScreen;
 public:
 	FurnaceScreen(Player* player, FurnaceTileEntity* furnace);
 	~FurnaceScreen() override;

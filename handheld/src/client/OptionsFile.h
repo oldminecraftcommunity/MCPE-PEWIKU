@@ -4,7 +4,7 @@
 //package net.minecraft.client;
 #include <string>
 #include <vector>
-typedef std::vector<std::string> StringVector;
+using StringVector = std::vector<std::string>;
 class OptionsFile
 {
 public:

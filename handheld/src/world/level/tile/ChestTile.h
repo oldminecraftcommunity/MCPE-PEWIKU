@@ -13,7 +13,7 @@ class Mob;
 // The data is the side with the lock
 class ChestTile: public EntityTile
 {
-	typedef EntityTile super;
+	using super = EntityTile;
 public:
 	static const int EVENT_SET_OPEN_COUNT = 1;
 

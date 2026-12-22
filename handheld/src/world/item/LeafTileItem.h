@@ -8,7 +8,7 @@
 
 class LeafTileItem: public TileItem
 {
-    typedef TileItem super;
+    using super = TileItem;
 public:
     LeafTileItem(int id)
     :   super(id)

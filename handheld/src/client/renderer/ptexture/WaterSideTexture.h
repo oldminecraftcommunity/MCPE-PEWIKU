@@ -5,7 +5,7 @@
 
 class WaterSideTexture: public DynamicTexture
 {
-	typedef DynamicTexture super;
+	using super = DynamicTexture;
 	int _tick;
 	int _frame;
 	int _tickCount;

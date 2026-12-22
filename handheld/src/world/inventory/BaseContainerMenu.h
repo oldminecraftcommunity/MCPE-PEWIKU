@@ -20,7 +20,7 @@ class TileEntity;
 
 class BaseContainerMenu {
 public:
-	typedef std::vector<ItemInstance> ItemList;
+	using ItemList = std::vector<ItemInstance>;
 
     BaseContainerMenu(int containerType);
     virtual ~BaseContainerMenu() {}

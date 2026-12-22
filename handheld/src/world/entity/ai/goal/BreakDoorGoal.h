@@ -8,7 +8,7 @@
 // Bangs on a closed wooden door in the way; on hard difficulty breaks it after 12 seconds
 class BreakDoorGoal: public DoorInteractGoal
 {
-	typedef DoorInteractGoal super;
+	using super = DoorInteractGoal;
 public:
 	BreakDoorGoal(Mob* mob);
 

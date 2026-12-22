@@ -3,7 +3,7 @@
 #include "Motive.h"
 #include "HangingEntity.h"
 class Painting : public HangingEntity {
-	typedef HangingEntity super;
+	using super = HangingEntity;
 public:
 	Painting(Level* level);
 	Painting(Level* level, int xTile, int yTile, int zTile, int dir);

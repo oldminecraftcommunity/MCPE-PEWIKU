@@ -9,7 +9,7 @@ class TileRenderer;
 
 class FallingTileRenderer: public EntityRenderer
 {
-    typedef EntityRenderer super;
+    using super = EntityRenderer;
 public:
     FallingTileRenderer();
     ~FallingTileRenderer() override;

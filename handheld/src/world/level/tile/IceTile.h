@@ -10,7 +10,7 @@
 
 class IceTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     IceTile(int id, int tex)
 	:	super(id, tex, Material::ice)

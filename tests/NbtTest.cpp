@@ -15,7 +15,7 @@
 
 namespace {
 
-typedef std::vector<unsigned char> Bytes;
+using Bytes = std::vector<unsigned char>;
 
 // A tag frees its children only in deleteChildren().
 struct DeleteTag {

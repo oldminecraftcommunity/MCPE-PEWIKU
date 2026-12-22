@@ -12,7 +12,7 @@ class Material;
 
 class HatchetItem: public DiggerItem
 {
-    typedef DiggerItem super;
+    using super = DiggerItem;
 public:
     HatchetItem(int id, const Tier& tier);
 

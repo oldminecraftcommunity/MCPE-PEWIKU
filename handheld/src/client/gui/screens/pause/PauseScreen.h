@@ -8,7 +8,7 @@
 #include "../../../../world/level/LevelListener.h"
 
 class PauseScreen : public Screen, private LevelListener {
-	typedef Screen super;
+	using super = Screen;
 public:
 	PauseScreen();
 	~PauseScreen() override;

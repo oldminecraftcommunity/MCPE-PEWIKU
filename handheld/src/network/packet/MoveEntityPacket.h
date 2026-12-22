@@ -32,7 +32,7 @@ public:
 
 class MoveEntityPacket_PosRot: public MoveEntityPacket
 {
-	typedef MoveEntityPacket super;
+	using super = MoveEntityPacket;
 public:
 	MoveEntityPacket_PosRot() {
 		hasRot = true;

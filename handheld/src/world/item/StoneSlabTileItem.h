@@ -12,7 +12,7 @@
 
 class StoneSlabTileItem: public TileItem
 {
-	typedef TileItem super;
+	using super = TileItem;
 public:
     StoneSlabTileItem(int id)
 	:	super(id)

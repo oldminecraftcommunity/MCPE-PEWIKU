@@ -10,7 +10,7 @@
 // A drop of water or lava that hangs under a ceiling and falls
 class DripParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	DripParticle(Level* level, float x, float y, float z, const Material* material)
 	:	super(level, x, y, z, 0, 0, 0),

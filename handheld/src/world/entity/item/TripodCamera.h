@@ -5,7 +5,7 @@
 
 class TripodCamera: public Mob
 {
-	typedef Mob super;
+	using super = Mob;
 public:
     TripodCamera(Level* level, Player* owner_, float x, float y, float z);
 

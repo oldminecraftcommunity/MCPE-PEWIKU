@@ -15,9 +15,9 @@ class Mob;
 
 class TileEntityRenderDispatcher
 {
-	typedef std::map<TileEntityRendererId, TileEntityRenderer*> RendererMap;
-	typedef RendererMap::iterator RendererIterator;
-	typedef RendererMap::const_iterator RendererCIterator;
+	using RendererMap = std::map<TileEntityRendererId, TileEntityRenderer*>;
+	using RendererIterator = RendererMap::iterator;
+	using RendererCIterator = RendererMap::const_iterator;
 
 public:
 	~TileEntityRenderDispatcher();

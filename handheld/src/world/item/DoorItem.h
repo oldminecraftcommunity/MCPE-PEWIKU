@@ -14,7 +14,7 @@
 
 class DoorItem: public Item
 {
-	typedef Item super;
+	using super = Item;
     const Material* material;
 public:
     DoorItem(int id, const Material* material)

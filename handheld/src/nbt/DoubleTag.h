@@ -9,7 +9,7 @@
 #include <sstream>
 
 class DoubleTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     double data;
 

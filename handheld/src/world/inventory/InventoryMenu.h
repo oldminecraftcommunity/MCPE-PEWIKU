@@ -10,7 +10,7 @@ class Player;
 // The inventory of a player without the hotbar. The packets about it have a fixed container id.
 class InventoryMenu: public BaseContainerMenu
 {
-	typedef BaseContainerMenu super;
+	using super = BaseContainerMenu;
 public:
 	static const int CONTAINER_ID = 0;
 

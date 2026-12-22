@@ -9,7 +9,7 @@
 
 class ShapelessRecipe: public Recipe
 {
-	typedef std::vector<ItemInstance> Ingredients;
+	using Ingredients = std::vector<ItemInstance>;
 public:
     ShapelessRecipe(ItemInstance result, const Ingredients& ingredients)
 	:	result(result),

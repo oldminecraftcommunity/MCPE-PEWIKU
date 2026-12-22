@@ -8,18 +8,18 @@
 #include "Tag.h"
 #include <string>
 
-typedef struct TagMemoryChunk {
+struct TagMemoryChunk {
 	TagMemoryChunk()
 	:	data(nullptr),
 		len(0)
 	{}
 	void* data;
 	int len;
-} TagMemoryChunk;
+};
 
 class ByteArrayTag: public Tag
 {
-	typedef Tag super;
+	using super = Tag;
 public:
     // The tag owns these bytes.
     TagMemoryChunk data;

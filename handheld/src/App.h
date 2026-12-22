@@ -17,7 +17,7 @@
 #endif
 #include "platform/log.h"
 
-typedef struct AppContext {
+struct AppContext {
 #ifndef NO_EGL
 	EGLDisplay display;
 	EGLContext context;
@@ -25,7 +25,7 @@ typedef struct AppContext {
 #endif
 	AppPlatform* platform;
 	bool doRender;
-} AppContext;
+};
 
 
 class App

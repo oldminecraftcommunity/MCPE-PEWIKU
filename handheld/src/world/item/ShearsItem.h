@@ -11,7 +11,7 @@
 // @todo: web and perhaps mineBlock
 class ShearsItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     ShearsItem(int itemId)
     :   super(itemId)

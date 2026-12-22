@@ -16,7 +16,7 @@ class Player;
 class ChestTileEntity:	public TileEntity,
 						public FillingContainer
 {
-	typedef TileEntity super;
+	using super = TileEntity;
 public:
 	ChestTileEntity();
 

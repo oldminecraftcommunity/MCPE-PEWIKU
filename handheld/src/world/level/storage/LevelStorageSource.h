@@ -23,7 +23,7 @@ struct LevelSummary
 		return lastPlayed > rhs.lastPlayed;
 	}
 };
-typedef std::vector<LevelSummary> LevelSummaryList;
+using LevelSummaryList = std::vector<LevelSummary>;
 
 class LevelStorageSource
 {

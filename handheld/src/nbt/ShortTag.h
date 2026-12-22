@@ -9,7 +9,7 @@
 #include <sstream>
 
 class ShortTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     short data;
 

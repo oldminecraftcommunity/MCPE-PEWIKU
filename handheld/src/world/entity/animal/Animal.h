@@ -17,7 +17,7 @@ class ItemInstance;
 class Animal:   public AgableMob,
                 public Creature
 {
-	typedef AgableMob super;
+	using super = AgableMob;
 
 public:
     Animal(Level* level);

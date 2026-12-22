@@ -18,7 +18,7 @@
 
 class PerfTimer
 {
-	typedef std::map<std::string, float> TimeMap;
+	using TimeMap = std::map<std::string, float>;
 public:
     class ResultField {
 	public:

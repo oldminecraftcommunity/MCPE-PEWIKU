@@ -6,7 +6,7 @@
 // Beetroots, from 0.8: planted from seeds; a ripe one gives up to two seeds and one or two beetroots
 class BeetrootTile : public VegetableTile
 {
-	typedef VegetableTile super;
+	using super = VegetableTile;
 public:
 	BeetrootTile(int id, int tex);
 

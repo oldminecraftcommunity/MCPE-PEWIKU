@@ -11,7 +11,7 @@
 
 class SpruceFeature: public Feature
 {
-	typedef Feature super;
+	using super = Feature;
 public:
 	SpruceFeature(bool doUpdate = false)
 	:	super(doUpdate)

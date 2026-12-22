@@ -10,7 +10,7 @@ class Player;
 // The armor that a player wears. The packets about it have a fixed container id.
 class ArmorMenu: public BaseContainerMenu
 {
-	typedef BaseContainerMenu super;
+	using super = BaseContainerMenu;
 public:
 	static const int CONTAINER_ID = 120;
 

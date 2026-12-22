@@ -13,7 +13,7 @@
 
 class SandStoneTile: public MultiTextureTile
 {
-	typedef MultiTextureTile super;
+	using super = MultiTextureTile;
 public:
 	SandStoneTile(int id, const int* textures, int texCount)
 	:	super(id, textures, texCount, Material::stone)

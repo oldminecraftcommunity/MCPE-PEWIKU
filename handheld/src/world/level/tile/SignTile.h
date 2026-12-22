@@ -11,7 +11,7 @@
 
 class SignTile: public EntityTile
 {
-	typedef EntityTile super;
+	using super = EntityTile;
 public:
     SignTile(int id, int tileEntityClassId, bool onGround)
 	:	super(id, Material::wood),

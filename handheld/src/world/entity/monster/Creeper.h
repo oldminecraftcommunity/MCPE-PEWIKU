@@ -8,7 +8,7 @@
 
 class Creeper: public Monster
 {
-	typedef Monster super;
+	using super = Monster;
 public:
 	Creeper(Level* level);
 

@@ -11,7 +11,7 @@
 class Level;
 class Entity;
 
-typedef std::set<TilePos> TilePosSet;
+using TilePosSet = std::set<TilePos>;
 
 class Explosion
 {

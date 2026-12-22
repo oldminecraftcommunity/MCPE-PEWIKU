@@ -8,7 +8,7 @@
 
 class TreeTileItem: public TileItem
 {
-	typedef TileItem super;
+	using super = TileItem;
 
 public:
     TreeTileItem(int id)

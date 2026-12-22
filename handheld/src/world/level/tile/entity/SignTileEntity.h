@@ -11,7 +11,7 @@
 
 class SignTileEntity: public TileEntity
 {
-	typedef TileEntity super;
+	using super = TileEntity;
 public:
 	static const int MAX_LINE_LENGTH = 15;
 	// Cuts a line to MAX_LINE_LENGTH characters

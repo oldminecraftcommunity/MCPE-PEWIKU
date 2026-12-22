@@ -10,7 +10,7 @@
 
 class Snowball: public Throwable
 {
-	typedef Throwable super;
+	using super = Throwable;
 public:
     Snowball(Level* level)
 	:	super(level)

@@ -8,7 +8,7 @@
 
 class LavaParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
     float oSize;
 public:
     LavaParticle(Level* level, float x, float y, float z)

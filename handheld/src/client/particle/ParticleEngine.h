@@ -11,7 +11,7 @@
 class Textures;
 class Level;
 class Particle;
-typedef std::vector<Particle*> ParticleList;
+using ParticleList = std::vector<Particle*>;
 
 class ParticleEngine
 {

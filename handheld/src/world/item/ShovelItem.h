@@ -11,7 +11,7 @@ class Tier;
 
 class ShovelItem: public DiggerItem
 {
-    typedef DiggerItem super;
+    using super = DiggerItem;
 public:
     ShovelItem(int id, const Tier& tier);
 

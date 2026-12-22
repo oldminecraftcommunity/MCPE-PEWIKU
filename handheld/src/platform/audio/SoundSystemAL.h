@@ -4,24 +4,24 @@
 #include "SoundSystem.h"
 
 #if defined(_WIN32)
-    typedef char ALchar;
-    typedef unsigned char ALboolean;
-    typedef int ALenum;
-    typedef int ALint;
-    typedef int ALsizei;
-    typedef float ALfloat;
-    typedef void ALvoid;
-    typedef unsigned int ALuint;
+    using ALchar = char;
+    using ALboolean = unsigned char;
+    using ALenum = int;
+    using ALint = int;
+    using ALsizei = int;
+    using ALfloat = float;
+    using ALvoid = void;
+    using ALuint = unsigned int;
 
-    typedef char ALCchar;
-    typedef unsigned char ALCboolean;
-    typedef int ALCenum;
-    typedef int ALCint;
+    using ALCchar = char;
+    using ALCboolean = unsigned char;
+    using ALCenum = int;
+    using ALCint = int;
 
     struct ALCdevice_struct;
     struct ALCcontext_struct;
-    typedef ALCdevice_struct ALCdevice;
-    typedef ALCcontext_struct ALCcontext;
+    using ALCdevice = ALCdevice_struct;
+    using ALCcontext = ALCcontext_struct;
 #elif defined(__APPLE__)
     #include <OpenAL/al.h>
     #include <OpenAL/alc.h>

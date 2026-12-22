@@ -7,7 +7,7 @@
 
 class CreativeMode: public GameMode
 {
-	typedef GameMode super;
+	using super = GameMode;
 public:
     CreativeMode(Minecraft* minecraft);
 

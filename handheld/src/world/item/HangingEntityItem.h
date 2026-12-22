@@ -3,7 +3,7 @@
 #include "Item.h"
 class HangingEntity;
 class HangingEntityItem : public Item {
-	typedef Item super;
+	using super = Item;
 public:
 	HangingEntityItem(int id, int type);
 	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override;

@@ -9,7 +9,7 @@
 
 class ThinFenceTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 public:
     ThinFenceTile(int id, int tex, int edgeTex, const Material* material, bool dropsResources)
     :   super(id, tex, material),

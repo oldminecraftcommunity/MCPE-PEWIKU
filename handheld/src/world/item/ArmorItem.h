@@ -7,7 +7,7 @@
 
 class ArmorItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 public:
     static const int SLOT_HEAD = 0;
     static const int SLOT_TORSO = 1;

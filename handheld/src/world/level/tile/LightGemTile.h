@@ -2,7 +2,7 @@
 #define NET_MINECRAFT_WORLD_LEVEL_TILE__LightGemTile_H__
 #include "Tile.h"
 class LightGemTile : public Tile {
-	typedef Tile super;
+	using super = Tile;
 public:
 	LightGemTile(int id, int tex, const Material* material);
 	int getResourceCount(Random* random) override;

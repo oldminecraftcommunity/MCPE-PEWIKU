@@ -11,7 +11,7 @@ class BaseContainerMenu;
 // Moves items between the player and a container. A click moves one item, a held press moves more the longer
 // it lasts, and the right mouse button moves the whole stack.
 class ContainerScreen : public Screen, protected IInventoryPaneCallback {
-	typedef Screen super;
+	using super = Screen;
 public:
 	explicit ContainerScreen(BaseContainerMenu* menu);
 	~ContainerScreen() override;

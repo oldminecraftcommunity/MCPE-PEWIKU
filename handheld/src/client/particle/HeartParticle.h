@@ -8,7 +8,7 @@
 // A heart that floats up from an animal in love
 class HeartParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	HeartParticle(Level* level, float x, float y, float z, float xa, float ya, float za);
 

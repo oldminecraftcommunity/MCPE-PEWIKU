@@ -10,7 +10,7 @@
 
 class ByteTag: public Tag
 {
-	typedef Tag super;
+	using super = Tag;
 public:
     char data;
 

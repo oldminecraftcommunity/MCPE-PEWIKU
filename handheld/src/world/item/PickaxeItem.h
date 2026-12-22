@@ -11,7 +11,7 @@ class ItemInstance;
 
 class PickaxeItem: public DiggerItem
 {
-    typedef DiggerItem super;
+    using super = DiggerItem;
 public:
     PickaxeItem(int id, const Tier& tier);
 

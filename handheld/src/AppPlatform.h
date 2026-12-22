@@ -7,10 +7,10 @@
 #include <cstring>
 #include "client/renderer/TextureData.h"
 
-typedef std::vector<std::string> StringVector;
+using StringVector = std::vector<std::string>;
 
 /*
-typedef struct UserInput
+struct UserInput
 {
     static const int STATUS_INVALID = -1;
     static const int STATUS_NOTINITED = -2;
@@ -30,7 +30,7 @@ typedef struct UserInput
     int status;
 private:
     int _id;
-} UserInput;
+};
 
 
 class UserInputStatus {

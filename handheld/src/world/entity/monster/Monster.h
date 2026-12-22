@@ -11,7 +11,7 @@ class Entity;
 
 class Monster: public PathfinderMob
 {
-	typedef PathfinderMob super;
+	using super = PathfinderMob;
 public:
 	// Monsters spawn at this raw brightness or darker
 	static const int MaxSpawnBrightness = 8;

@@ -10,7 +10,7 @@
 
 class BubbleParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 
 public:
     BubbleParticle(Level* level, float x, float y, float z, float xa, float ya, float za)

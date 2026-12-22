@@ -11,7 +11,7 @@
 
 class SpiderRenderer: public MobRenderer
 {
-    typedef MobRenderer super;
+    using super = MobRenderer;
 public:
     SpiderRenderer()
     :   super(new SpiderModel(), 0.7f)

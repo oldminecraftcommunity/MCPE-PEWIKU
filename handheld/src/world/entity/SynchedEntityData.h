@@ -57,7 +57,7 @@ public:
 
 template <class T>
 class DataItem2: public DataItem {
-	typedef DataItem super;
+	using super = DataItem;
 public:
 	DataItem2(int type, int id, const T& data)
 	:	super(type, id),
@@ -78,7 +78,7 @@ public:
 /*
 #define DataItemClassFactory2(Postfix, TypeName)		\
 class DataItem_ ## Postfix : public DataItem {				\
-	typedef DataItem super;								\
+	using super = DataItem;								\
 public:													\
 	DataItem_ ## Postfix(int type, int id, #Typename data)	\
 	:	super(type),									\
@@ -106,10 +106,10 @@ public:
 	static const int MAX_STRING_DATA_LENGTH = 64;
 	static const int EOF_MARKER = 0x7f;
 
-	typedef signed char TypeChar;
-	typedef short		TypeShort;
-	typedef int			TypeInt;
-	typedef float		TypeFloat;
+	using TypeChar = signed char;
+	using TypeShort = short;
+	using TypeInt = int;
+	using TypeFloat = float;
 private:
     static const int TYPE_BYTE = 0;
     static const int TYPE_SHORT = 1;
@@ -127,9 +127,9 @@ private:
     // the id value must fit in the remaining bits
     static constexpr int MAX_ID_VALUE = ~TYPE_MASK & 0xff;
 
-	typedef std::map<int, DataItem*> Map;
+	using Map = std::map<int, DataItem*>;
 public:
-	typedef std::vector<DataItem*> DataList;
+	using DataList = std::vector<DataItem*>;
 
     SynchedEntityData();
 

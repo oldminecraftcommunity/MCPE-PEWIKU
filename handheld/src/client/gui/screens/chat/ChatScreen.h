@@ -12,7 +12,7 @@ class Chat;
 // The messages of the world and the line where the player types
 class ChatScreen: public Screen
 {
-	typedef Screen super;
+	using super = Screen;
 public:
 	ChatScreen();
 

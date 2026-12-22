@@ -9,7 +9,7 @@ class Vec3;
 // Spawn eggs, from 0.12: the aux value is the type of the mob
 class MonsterPlacerItem : public Item
 {
-	typedef Item super;
+	using super = Item;
 public:
 	struct Egg {
 		int mobType;

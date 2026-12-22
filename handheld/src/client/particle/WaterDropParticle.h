@@ -9,7 +9,7 @@
 
 class WaterDropParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	WaterDropParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
 	:	super(level, x, y, z, xa, ya, za)

@@ -28,7 +28,7 @@ class Sensing;
 
 class Mob: public Entity
 {
-	typedef Entity super;
+	using super = Entity;
 public:
     static const int ATTACK_DURATION = 5;
 	static const int SWING_DURATION = 6;

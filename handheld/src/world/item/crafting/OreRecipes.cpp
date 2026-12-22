@@ -6,7 +6,7 @@
 
 void OreRecipes::addRecipes(Recipes* r)
 {
-	typedef std::pair<Tile*, ItemInstance> Pair;
+	using Pair = std::pair<Tile*, ItemInstance>;
 	Pair map[] = {
 		std::make_pair(Tile::goldBlock,    ItemInstance(Item::goldIngot, 9)),
 		std::make_pair(Tile::ironBlock,    ItemInstance(Item::ironIngot, 9)),

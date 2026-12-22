@@ -12,7 +12,7 @@
 
 class PineFeature: public Feature
 {
-	typedef Feature super;
+	using super = Feature;
 public:
 	PineFeature(bool doUpdate = false)
 	:	super(doUpdate)

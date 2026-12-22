@@ -4,7 +4,7 @@
 #include "Mouse.h"
 #include "../log.h"
 
-typedef MouseDevice TouchPointer;
+using TouchPointer = MouseDevice;
 
 class Multitouch
 {

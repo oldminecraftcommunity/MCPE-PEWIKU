@@ -12,7 +12,7 @@
 
 class CreeperRenderer: public MobRenderer
 {
-	typedef MobRenderer super;
+	using super = MobRenderer;
 public:
     CreeperRenderer()
 	:	super(new CreeperModel(), 1)

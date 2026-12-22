@@ -5,7 +5,7 @@
 
 class PlayerRenderer : public HumanoidMobRenderer
 {
-	typedef HumanoidMobRenderer super;
+	using super = HumanoidMobRenderer;
 public:
 	PlayerRenderer(HumanoidModel* humanoidModel, float shadow);
 

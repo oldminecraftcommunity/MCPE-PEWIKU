@@ -11,7 +11,7 @@
 
 class SnowTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     SnowTile(int id, int tex)
     :   super(id, tex, Material::snow)

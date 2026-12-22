@@ -12,7 +12,7 @@
 
 class QuartzBlockTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
 
 	static const int TYPE_DEFAULT = 0;

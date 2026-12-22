@@ -22,8 +22,8 @@
 
 class CompoundTag: public Tag
 {
-	typedef Tag super;
-	typedef std::map<std::string, Tag*> TagMap;
+	using super = Tag;
+	using TagMap = std::map<std::string, Tag*>;
 public:
     CompoundTag()
 	:	super("")

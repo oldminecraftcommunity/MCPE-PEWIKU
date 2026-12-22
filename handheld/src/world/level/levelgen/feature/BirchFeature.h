@@ -16,7 +16,7 @@
  */
 class BirchFeature: public Feature
 {
-	typedef Feature super;
+	using super = Feature;
 public:
 	BirchFeature(bool doUpdate = false)
 	:	super(doUpdate)

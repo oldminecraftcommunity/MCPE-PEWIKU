@@ -5,7 +5,7 @@
 
 class ServerLevel: public Level
 {
-	typedef Level super;
+	using super = Level;
 public:
 	ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
 

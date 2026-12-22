@@ -9,7 +9,7 @@ class Entity;
 
 class TntTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
 	static const int EXPLODE_BIT = 1;
 

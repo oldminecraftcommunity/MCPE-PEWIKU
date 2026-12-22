@@ -10,7 +10,7 @@
 
 class GravelTile: public HeavyTile
 {
-    typedef HeavyTile super;
+    using super = HeavyTile;
 public:
     GravelTile(int type, int tex)
 	:	super(type, tex)

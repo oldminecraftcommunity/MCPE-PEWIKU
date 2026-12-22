@@ -186,7 +186,7 @@ bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
 }
 
 void TileRenderer::renderFace(Tile* tt, float x, float y, float z, int face, int tex) {
-	typedef void (TileRenderer::*RenderFace)(Tile*, float, float, float, int);
+	using RenderFace = void (TileRenderer::*)(Tile*, float, float, float, int);
 	static const RenderFace renderFaces[6] = {
 		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
 		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast

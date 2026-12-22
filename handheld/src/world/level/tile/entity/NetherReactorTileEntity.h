@@ -3,7 +3,7 @@
 #include "../../../Pos.h"
 #include "TileEntity.h"
 class NetherReactorTileEntity : public  TileEntity {
-	typedef TileEntity super;
+	using super = TileEntity;
 	static const int NUM_PIG_ZOMBIE_SLOTS = 3;
 public:
 	NetherReactorTileEntity();

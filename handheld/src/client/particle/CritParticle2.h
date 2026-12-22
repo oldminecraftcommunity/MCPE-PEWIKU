@@ -10,7 +10,7 @@
 
 class CritParticle2: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	CritParticle2(Level* level, float x, float y, float z, float xa, float ya, float za, float scale = 1.0f)
 	:	super(level, x, y, z, 0, 0, 0),

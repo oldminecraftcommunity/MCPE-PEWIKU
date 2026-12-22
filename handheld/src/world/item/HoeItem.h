@@ -4,7 +4,7 @@
 #include "Item.h"
 class HoeItem : public Item
 {
-	typedef Item super;
+	using super = Item;
 public:
 	HoeItem(int id, Tier tier);
 	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override;

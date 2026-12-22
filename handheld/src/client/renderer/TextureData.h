@@ -12,7 +12,7 @@ enum TextureFormat
     TEXF_COMPRESSED_PVRTC_4444
 };
 
-typedef struct TextureData {
+struct TextureData {
 	TextureData()
 	:	w(0),
 		h(0),
@@ -32,6 +32,6 @@ typedef struct TextureData {
 
     TextureFormat format;
     int identifier; 
-} TextureData;
+};
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__Textures_H__*/

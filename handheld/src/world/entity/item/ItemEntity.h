@@ -12,7 +12,7 @@ class ItemInstance;
 
 class ItemEntity: public Entity
 {
-	typedef Entity super;
+	using super = Entity;
 
     static const int LIFETIME;
 public:

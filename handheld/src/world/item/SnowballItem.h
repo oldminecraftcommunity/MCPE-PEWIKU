@@ -9,7 +9,7 @@
 #include "../level/Level.h"
 
 class SnowballItem: public Item {
-    typedef Item super;
+    using super = Item;
 public:
     SnowballItem(int id)
     :   super(id)

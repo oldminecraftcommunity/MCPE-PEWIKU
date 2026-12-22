@@ -33,7 +33,7 @@ static int Writeline(ConnectedClient* client, const std::string& in, int maxlen)
 
 class CameraEntity: public Mob
 {
-	typedef Mob super;
+	using super = Mob;
 public:
 	CameraEntity(Level* level)
 	:	super(level),

@@ -6,7 +6,7 @@
 
 // Food that is also planted, as carrots and potatoes are
 class SeedFoodItem : public FoodItem {
-	typedef FoodItem super;
+	using super = FoodItem;
 public:
 	SeedFoodItem(int id, int nutrition, int crop, int land)
 	:	super(id, nutrition, false),

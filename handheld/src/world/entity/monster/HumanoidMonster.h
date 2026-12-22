@@ -9,7 +9,7 @@
 // and fights with the best weapon it has
 class HumanoidMonster: public Monster
 {
-	typedef Monster super;
+	using super = Monster;
 public:
 	HumanoidMonster(Level* level);
 

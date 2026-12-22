@@ -7,7 +7,7 @@
 // Goes on with the target that the mob had when the world was saved
 class SavedTargetGoal: public TargetGoal
 {
-	typedef TargetGoal super;
+	using super = TargetGoal;
 public:
 	SavedTargetGoal(PathfinderMob* mob, SavedTarget& saved);
 

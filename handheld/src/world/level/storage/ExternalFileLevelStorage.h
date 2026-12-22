@@ -16,14 +16,14 @@ class Dimension;
 class RegionFile;
 
 
-typedef struct UnsavedLevelChunk
+struct UnsavedLevelChunk
 {
 	int				pos;
 	RakNet::TimeMS	addedToList;
 	LevelChunk*		chunk;
-} UnsavedLevelChunk;
+};
 
-typedef std::list<UnsavedLevelChunk> UnsavedChunkList;
+using UnsavedChunkList = std::list<UnsavedLevelChunk>;
 
 /*public*/
 class ExternalFileLevelStorage:

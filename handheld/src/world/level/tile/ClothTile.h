@@ -7,7 +7,7 @@
 
 class ClothTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 	static const int COLOR_TEX_POS = 7 * 16 + 1;
 public:
     ClothTile(int id)

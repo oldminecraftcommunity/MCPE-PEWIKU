@@ -12,7 +12,7 @@ class CraftingContainer;
 
 class ItemPack {
 public:
-	typedef std::map<int, int> Map;
+	using Map = std::map<int, int>;
 	//typedef std::vector<std::pair<int, int> > TypeCountList;
 
 	void add(int id, int count = 1);

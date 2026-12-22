@@ -7,7 +7,7 @@
 // Flames rising from a hot bottom row hidden below the image
 class FireTexture: public DynamicTexture
 {
-	typedef DynamicTexture super;
+	using super = DynamicTexture;
 public:
 	FireTexture();
 	~FireTexture() override;

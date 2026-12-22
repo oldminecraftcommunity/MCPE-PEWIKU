@@ -11,7 +11,7 @@
 
 class FenceTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     FenceTile(int id, int tex)
     :   super(id, tex, Material::wood)

@@ -5,7 +5,7 @@ class ChestTileEntity;
 
 // Closes when either half of a large chest is gone
 class ChestMenu : public ContainerMenu {
-	typedef ContainerMenu super;
+	using super = ContainerMenu;
 public:
 	explicit ChestMenu(ChestTileEntity* chest);
 

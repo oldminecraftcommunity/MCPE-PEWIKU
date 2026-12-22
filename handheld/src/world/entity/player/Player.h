@@ -33,8 +33,8 @@ public:
 
 class Player: public Mob
 {
-	typedef Mob super;
-	typedef SynchedEntityData::TypeChar PlayerFlagIDType;
+	using super = Mob;
+	using PlayerFlagIDType = SynchedEntityData::TypeChar;
 
 	static const int DATA_PLAYER_FLAGS_ID = 16;
 	static const int DATA_BED_POSITION_ID = 17;

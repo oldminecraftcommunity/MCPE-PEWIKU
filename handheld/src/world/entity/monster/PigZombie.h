@@ -8,7 +8,7 @@
 // Attacks players on sight; a hit on one rouses the pig zombies around
 class PigZombie: public Zombie
 {
-	typedef Zombie super;
+	using super = Zombie;
 public:
 	PigZombie(Level* level);
 

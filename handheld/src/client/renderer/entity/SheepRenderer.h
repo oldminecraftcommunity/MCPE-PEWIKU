@@ -8,7 +8,7 @@ class Mob;
 
 class SheepRenderer: public MobRenderer
 {
-    typedef MobRenderer super;
+    using super = MobRenderer;
 
 public:
     SheepRenderer(Model* model, Model* armor, float shadow);

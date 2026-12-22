@@ -3,7 +3,7 @@
 
 #include "Entity.h"
 class HangingEntity : public Entity {
-	typedef Entity super;
+	using super = Entity;
 public:
 	HangingEntity(Level* level);
 	HangingEntity(Level* level, int xTile, int yTile, int zTile, int dir);

@@ -12,7 +12,7 @@
 
 class TreeFeature: public Feature
 {
-	typedef Feature super;
+	using super = Feature;
 public:
 	TreeFeature(bool doUpdate, int trunkType = TreeTile::NORMAL_TRUNK)
 	:	super(doUpdate),

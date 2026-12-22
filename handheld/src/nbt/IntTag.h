@@ -8,7 +8,7 @@
 /* import java.io.* */
 
 class IntTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     int data;
 

@@ -8,7 +8,7 @@
 
 class SkeletonModel: public ZombieModel
 {
-    typedef ZombieModel super;
+    using super = ZombieModel;
 public:
     SkeletonModel()
 	{

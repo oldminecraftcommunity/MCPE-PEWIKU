@@ -11,7 +11,7 @@ class ItemInstance;
 
 // A panel with tabs on its side, above the hotbar. A workbench opens it on the crafting tab.
 class InventoryScreen : public Screen {
-	typedef Screen super;
+	using super = Screen;
 public:
 	InventoryScreen();
 	explicit InventoryScreen(CraftingPlace place);

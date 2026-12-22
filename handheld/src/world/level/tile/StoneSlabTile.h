@@ -10,7 +10,7 @@ class LevelSource;
 
 class StoneSlabTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     static const int STONE_SLAB = 0;
     static const int SAND_SLAB  = 1;

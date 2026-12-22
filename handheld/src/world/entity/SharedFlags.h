@@ -12,7 +12,7 @@ public:
 		FLAG_SPRINTING = 3,
 		FLAG_USINGITEM = 4
 	};
-	typedef SynchedEntityData::TypeChar SharedFlagsInformationType;
+	using SharedFlagsInformationType = SynchedEntityData::TypeChar;
 	
 	static const unsigned int DATA_SHARED_FLAGS_ID = 0;
 };

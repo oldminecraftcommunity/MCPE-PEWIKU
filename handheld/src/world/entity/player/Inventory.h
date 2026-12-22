@@ -14,7 +14,7 @@ class CompoundTag;
 
 class Inventory: public FillingContainer
 {
-	typedef FillingContainer super;
+	using super = FillingContainer;
 public:
 	static const int INVENTORY_SIZE_DEMO = 27;
 	static const int MAX_SELECTION_SIZE = 9; // Including "More..." right now for Android.

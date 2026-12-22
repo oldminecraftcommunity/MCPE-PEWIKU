@@ -8,7 +8,7 @@ class Entity;
 
 class ChickenModel: public Model
 {
-    typedef Model super;
+    using super = Model;
 public:
     ModelPart head, hair, body, leg0, leg1, wing0, wing1, beak, redThing;
 

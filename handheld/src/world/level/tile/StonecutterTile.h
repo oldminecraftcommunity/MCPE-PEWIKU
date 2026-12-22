@@ -8,7 +8,7 @@
 
 class StonecutterTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     StonecutterTile(int id)
 	:	super(id, Material::stone)

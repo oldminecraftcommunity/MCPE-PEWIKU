@@ -13,7 +13,7 @@ class Player;
 
 class DyePowderItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     static const std::string COLOR_DESCS[];
     static const int COLOR_RGB[];

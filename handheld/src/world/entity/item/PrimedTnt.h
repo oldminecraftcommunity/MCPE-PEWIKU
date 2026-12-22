@@ -11,7 +11,7 @@ class CompoundTag;
 // Lit TNT. Its explosion counts as the deed of its owner
 class PrimedTnt: public Entity
 {
-	typedef Entity super;
+	using super = Entity;
 public:
     PrimedTnt(Level* level);
 	// The igniter becomes the owner, or passes its own one on, as an arrow or other TNT does

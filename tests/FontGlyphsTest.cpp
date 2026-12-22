@@ -89,7 +89,7 @@ TEST_CASE("Text wraps between words and breaks only words wider than a line") {
 TEST_CASE("The last of too many lines ends with dots instead of its last words") {
 	FontGlyphs font;
 	for (int cell = 0; cell < FontGlyphs::CELLS; ++cell) font.setWidth(cell, 6);
-	typedef std::vector<std::string> Lines;
+	using Lines = std::vector<std::string>;
 	CHECK(font.wrap("Мы строим дом", 6 * 6, 3) == Lines{"Мы", "строим", "дом"});
 	CHECK(font.wrap("Мы и вы строим дом", 6 * 7 + 4, 1) == Lines{"Мы и..."});
 	CHECK(font.wrap("Мы строим дом", 6 * 6, 2) == Lines{"Мы", "стр..."});

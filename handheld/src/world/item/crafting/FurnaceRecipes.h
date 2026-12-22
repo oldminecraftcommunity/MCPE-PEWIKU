@@ -9,7 +9,7 @@
 class FurnaceRecipes
 {
 public:
-    typedef std::map<int, ItemInstance> Map;
+    using Map = std::map<int, ItemInstance>;
 
 	static void teardownFurnaceRecipes();
     static const FurnaceRecipes* getInstance();

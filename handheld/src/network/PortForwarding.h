@@ -78,7 +78,7 @@ namespace PortForwardingSteps {
 // takes seconds
 class PortForwarding {
 public:
-	typedef std::function<std::unique_ptr<PortRouter>()> RouterFactory;
+	using RouterFactory = std::function<std::unique_ptr<PortRouter>()>;
 
 	explicit PortForwarding(RouterFactory makeRouter);
 	// Waits a few seconds for the port to close

@@ -12,7 +12,7 @@
 
 class WeaponItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 public:
     WeaponItem(int id, const Item::Tier& tier)
 	:	super(id),

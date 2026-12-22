@@ -16,7 +16,7 @@ class CompoundTag;
 
 class LocalPlayer: public Player
 {
-	typedef Player super;
+	using super = Player;
 public:
 	LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dimension, bool isCreative);
 	~LocalPlayer() override;

@@ -100,7 +100,7 @@ class Creator;
 
 class CreatorMode: public GameMode
 {
-	typedef GameMode super;
+	using super = GameMode;
 public:
     CreatorMode(Minecraft* minecraft);
 	~CreatorMode() override;

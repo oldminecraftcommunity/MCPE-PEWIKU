@@ -10,8 +10,8 @@ class Level;
 
 class Spider: public Monster
 {
-	typedef Monster super;
-	typedef SynchedEntityData::TypeChar DataFlagIdType;
+	using super = Monster;
+	using DataFlagIdType = SynchedEntityData::TypeChar;
 	static const int DATA_FLAGS_ID = 16;
 public:
 	Spider(Level* level);

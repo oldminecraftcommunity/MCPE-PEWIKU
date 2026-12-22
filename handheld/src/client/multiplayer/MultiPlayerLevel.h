@@ -16,9 +16,9 @@
 
 class MultiPlayerLevel: public Level
 {
-    typedef Level super;
-    typedef std::map<int, Entity*> EntityIdMap;
-	typedef std::set<Entity*> EntitySet;
+    using super = Level;
+    using EntityIdMap = std::map<int, Entity*>;
+	using EntitySet = std::set<Entity*>;
 
     static const int TICKS_BEFORE_RESET = SharedConstants::TicksPerSecond * 4;
 
@@ -35,7 +35,7 @@ class MultiPlayerLevel: public Level
             data(data)
         {}
     };
-	typedef std::list<ResetInfo> ResetInfoList;
+	using ResetInfoList = std::list<ResetInfo>;
 
 public:
 	MultiPlayerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int levelVersion)

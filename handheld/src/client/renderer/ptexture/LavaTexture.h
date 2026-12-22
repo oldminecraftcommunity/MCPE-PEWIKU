@@ -6,7 +6,7 @@
 // Still lava: hot spots that flare up and spread out
 class LavaTexture: public DynamicTexture
 {
-	typedef DynamicTexture super;
+	using super = DynamicTexture;
 public:
 	LavaTexture();
 	~LavaTexture() override;

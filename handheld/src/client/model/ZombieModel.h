@@ -10,7 +10,7 @@
 
 class ZombieModel: public HumanoidModel
 {
-    typedef HumanoidModel super;
+    using super = HumanoidModel;
 public:
 	ZombieModel()
 	:	holdsBow(false)

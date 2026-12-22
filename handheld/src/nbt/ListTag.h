@@ -9,9 +9,9 @@
 //template <class T>
 class ListTag: public Tag
 {
-	typedef Tag super;
-	typedef Tag* T;
-	typedef std::vector<T> List;
+	using super = Tag;
+	using T = Tag*;
+	using List = std::vector<T>;
 
 public:
     ListTag()

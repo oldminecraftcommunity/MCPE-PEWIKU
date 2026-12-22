@@ -9,7 +9,7 @@ class Level;
 
 class RemotePlayer: public Player
 {
-	typedef Player super;
+	using super = Player;
 public:
 	RemotePlayer(Level* level, bool isCreative);
 	void aiStep() override;

@@ -12,7 +12,7 @@
 
 class BreakingItemParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
     BreakingItemParticle(Level* level, float x, float y, float z, Item* item)
 	:	super(level, x, y, z, 0, 0, 0)

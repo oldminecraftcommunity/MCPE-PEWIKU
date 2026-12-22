@@ -17,7 +17,7 @@ struct DeleteTag {
         delete tag;
     }
 };
-typedef std::unique_ptr<ListTag, DeleteTag> OwnedList;
+using OwnedList = std::unique_ptr<ListTag, DeleteTag>;
 
 class TestContainer : public FillingContainer {
 public:

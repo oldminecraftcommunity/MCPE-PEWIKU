@@ -10,7 +10,7 @@
 
 class WorkbenchTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     WorkbenchTile(int id)
 	:	super(id, Material::wood)

@@ -6,7 +6,7 @@
 struct Property {
 	std::string name, value;
 };
-typedef std::vector<Property> Properties;
+using Properties = std::vector<Property>;
 
 // A text file with lines `name=value`. Lines that begin with # are comments
 class PropertiesFile {

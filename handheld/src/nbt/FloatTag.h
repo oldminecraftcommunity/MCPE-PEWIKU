@@ -9,7 +9,7 @@
 #include <sstream>
 
 class FloatTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     float data;
 

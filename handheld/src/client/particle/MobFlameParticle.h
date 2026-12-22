@@ -6,7 +6,7 @@
 // A flame that rises over a burning entity, drawn from the frames of fire_atlas.png
 class MobFlameParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
 	MobFlameParticle(Level* level, float x, float y, float z);
 

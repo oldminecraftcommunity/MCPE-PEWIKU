@@ -11,7 +11,7 @@ class ItemInstance;
 
 class ContainerMenu: public BaseContainerMenu
 {
-	typedef BaseContainerMenu super;
+	using super = BaseContainerMenu;
 public:
     ContainerMenu(Container* container, int tileEntityId = -1);
 

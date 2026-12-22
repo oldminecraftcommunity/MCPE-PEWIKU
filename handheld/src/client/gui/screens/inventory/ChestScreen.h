@@ -7,7 +7,7 @@ class Player;
 
 // The inventory on the left, the chest on the right
 class ChestScreen : public ContainerScreen {
-	typedef ContainerScreen super;
+	using super = ContainerScreen;
 public:
 	ChestScreen(Player* player, ChestTileEntity* chest);
 

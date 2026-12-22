@@ -10,7 +10,7 @@ class Level;
 
 class FlyingMob: public Mob
 {
-    typedef Mob super;
+    using super = Mob;
 public:
     FlyingMob(Level* level);
 

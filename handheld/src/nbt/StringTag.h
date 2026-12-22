@@ -8,7 +8,7 @@
 
 class StringTag: public Tag
 {
-	typedef Tag super;
+	using super = Tag;
 public:
     std::string data;
 

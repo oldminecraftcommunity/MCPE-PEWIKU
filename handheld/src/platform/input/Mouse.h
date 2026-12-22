@@ -30,9 +30,9 @@ public:
 };
 
 /* Iterators */
-typedef std::vector<MouseAction> MouseActionVec;
-typedef MouseActionVec::iterator MouseActionIt;
-typedef MouseActionVec::const_iterator MouseActionCIt;
+using MouseActionVec = std::vector<MouseAction>;
+using MouseActionIt = MouseActionVec::iterator;
+using MouseActionCIt = MouseActionVec::const_iterator;
 
 
 class MouseDevice

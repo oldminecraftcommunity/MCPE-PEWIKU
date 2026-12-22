@@ -11,7 +11,7 @@
 
 class ThrownEgg: public Throwable
 {
-	typedef Throwable super;
+	using super = Throwable;
 public:
     ThrownEgg(Level* level)
 	:	super(level)

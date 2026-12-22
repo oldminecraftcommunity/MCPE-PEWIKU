@@ -6,7 +6,7 @@
 /* import java.io.* */
 
 class EndTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     EndTag()
     :	super("")

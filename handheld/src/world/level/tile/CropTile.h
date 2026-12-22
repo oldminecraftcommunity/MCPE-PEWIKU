@@ -9,7 +9,7 @@ class ItemInstance;
 // Wheat: grows on farmland in eight stages, from seeds
 class CropTile : public Bush
 {
-	typedef Bush super;
+	using super = Bush;
 public:
 	CropTile(int id, int tex);
 	bool mayPlaceOn(int tile) override;

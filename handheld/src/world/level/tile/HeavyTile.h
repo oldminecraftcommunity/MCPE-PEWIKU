@@ -8,7 +8,7 @@
 class FallingTile;
 
 class HeavyTile: public Tile {
-    typedef Tile super;
+    using super = Tile;
 public:
     static bool instaFall;
 

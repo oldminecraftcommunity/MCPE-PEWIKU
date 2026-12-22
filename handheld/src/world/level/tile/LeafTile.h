@@ -14,7 +14,7 @@ class Entity;
 
 class LeafTile: public TransparentTile
 {
-	typedef TransparentTile super;
+	using super = TransparentTile;
 
 public:
 	static const int LEAF_TYPE_MASK = 3;

@@ -20,11 +20,11 @@ struct SBufferedBlockUpdate
 	unsigned char blockData;
 	bool setData;
 };
-typedef std::vector<SBufferedBlockUpdate> BlockUpdateList;
+using BlockUpdateList = std::vector<SBufferedBlockUpdate>;
 
-typedef struct IntPair {
+struct IntPair {
     int x, y;
-} IntPair;
+};
 
 class ClientSideNetworkHandler : public NetEventCallback
 {

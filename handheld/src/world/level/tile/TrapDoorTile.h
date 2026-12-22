@@ -3,7 +3,7 @@
 
 #include "Tile.h"
 class TrapDoorTile : public Tile {
-	typedef Tile super;
+	using super = Tile;
 
 public:
 	TrapDoorTile(int id, const Material* material);

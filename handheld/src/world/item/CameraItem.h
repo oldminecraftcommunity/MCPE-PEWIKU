@@ -9,7 +9,7 @@
 
 class CameraItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 
 public:
     CameraItem(int id)

@@ -4,7 +4,7 @@
 #include "Item.h"
 
 class SeedItem : public Item {
-	typedef Item super;
+	using super = Item;
 public:
 	SeedItem(int id, int resultId, int targetLand)
 	:	super(id),

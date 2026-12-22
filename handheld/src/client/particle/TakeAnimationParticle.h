@@ -15,7 +15,7 @@
 
 class TakeAnimationParticle: public Particle
 {
-    typedef Particle super;
+    using super = Particle;
 
 public:
 	//@todo:itementity

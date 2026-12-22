@@ -6,7 +6,7 @@
 // Carrots and potatoes, from 0.8: planted from the vegetable itself, drawn in four stages
 class VegetableTile : public CropTile
 {
-	typedef CropTile super;
+	using super = CropTile;
 public:
 	// The item is read when needed, since tiles are made before items
 	VegetableTile(int id, int tex, Item** vegetable);

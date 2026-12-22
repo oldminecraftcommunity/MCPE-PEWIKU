@@ -20,9 +20,9 @@ class Mob;
 
 class EntityRenderDispatcher
 {
-	typedef std::map<EntityRendererId, EntityRenderer*> RendererMap;
-	typedef RendererMap::iterator RendererIterator;
-	typedef RendererMap::const_iterator RendererCIterator;
+	using RendererMap = std::map<EntityRendererId, EntityRenderer*>;
+	using RendererIterator = RendererMap::iterator;
+	using RendererCIterator = RendererMap::const_iterator;
 
 public:
 	EntityRenderDispatcher();

@@ -6,7 +6,7 @@
 // Flowing lava: the still lava image sliding down
 class LavaSideTexture: public LavaTexture
 {
-	typedef LavaTexture super;
+	using super = LavaTexture;
 public:
 	LavaSideTexture();
 

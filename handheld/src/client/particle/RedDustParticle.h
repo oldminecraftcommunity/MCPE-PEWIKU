@@ -9,7 +9,7 @@
 
 class RedDustParticle: public Particle
 {
-	typedef Particle super;
+	using super = Particle;
 public:
     float oSize;
 

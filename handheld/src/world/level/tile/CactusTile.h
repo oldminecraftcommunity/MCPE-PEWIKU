@@ -14,7 +14,7 @@ class Random;
 
 class CactusTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 
 public:
     CactusTile(int id, int tex)

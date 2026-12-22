@@ -5,7 +5,7 @@
 
 class InvisibleTile : public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
 	InvisibleTile(int id, int tex, const Material* material)
 	:	super(id, tex, material)

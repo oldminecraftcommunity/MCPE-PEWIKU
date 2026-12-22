@@ -13,7 +13,7 @@
 
 class FoodItem: public Item
 {
-	typedef Item super;
+	using super = Item;
     static const int EAT_DURATION = (int) (20 * 1.6);
 public:
     FoodItem(int id, int nutrition, bool isMeat, float saturationMod = 0.6f)

@@ -11,7 +11,7 @@
 	#include <windows.h>
 #endif
 
-typedef void *( * pthread_fn )( void * );
+using pthread_fn = void *( *  )( void * );
 
 #if defined(__linux__) || defined(ANDROID) || defined(__APPLE__)
 	#include <pthread.h>

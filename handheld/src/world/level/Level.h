@@ -36,22 +36,22 @@ class LevelListener;
 class IRakNetInstance;
 class TileEntity;
 
-typedef std::vector<Entity*> EntityList;
-typedef std::map<int, Entity*> EntityMap;
-typedef std::vector<TileEntity*> TileEntityList;
-typedef std::vector<Player*> PlayerList;
-typedef std::vector<LevelListener*> ListenerList;
-typedef std::set<ChunkPos> ChunkPosSet;
-typedef std::set<TickNextTickData> TickDataSet;
+using EntityList = std::vector<Entity*>;
+using EntityMap = std::map<int, Entity*>;
+using TileEntityList = std::vector<TileEntity*>;
+using PlayerList = std::vector<Player*>;
+using ListenerList = std::vector<LevelListener*>;
+using ChunkPosSet = std::set<ChunkPos>;
+using TickDataSet = std::set<TickNextTickData>;
 
-typedef struct PRInfo {
+struct PRInfo {
  	PRInfo(Entity* e, int ticks): e(e), ticks(ticks) {}
 	Entity* e;
 	int ticks;
-} PRInfo;
-typedef std::vector<PRInfo> PendingList;
+};
+using PendingList = std::vector<PRInfo>;
 
-typedef struct AdventureSettings {
+struct AdventureSettings {
     AdventureSettings();
 
     bool doTickTime;
@@ -60,7 +60,7 @@ typedef struct AdventureSettings {
 	bool noMvP;
     bool immutableWorld;
 	bool showNameTags;
-} AdventureSettings;
+};
 
 class Level: public LevelSource
 {

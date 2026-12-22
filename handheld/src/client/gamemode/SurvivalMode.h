@@ -8,7 +8,7 @@ class Minecraft;
 
 class SurvivalMode: public GameMode
 {
-	typedef GameMode super;
+	using super = GameMode;
 public:
 	SurvivalMode(Minecraft* minecraft);
 

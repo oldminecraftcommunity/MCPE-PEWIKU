@@ -12,7 +12,7 @@
 
 class BowItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     static const int MAX_DRAW_DURATION = 20 * 1;
 

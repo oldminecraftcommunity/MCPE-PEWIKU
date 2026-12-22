@@ -7,7 +7,7 @@
 
 class PigModel: public QuadrupedModel
 {
-	typedef QuadrupedModel super;
+	using super = QuadrupedModel;
 public:
     PigModel(float g = 0);
 };

@@ -10,7 +10,7 @@
 
 class CraftingContainer: public Container
 {
-	typedef Container super;
+	using super = Container;
 public:
     CraftingContainer(/*AbstractContainerMenu* menu,*/ int w, int h)
 	:	super(ContainerType::WORKBENCH),

@@ -11,7 +11,7 @@ class Level;
 // A mob run by goals that walks by paths
 class PathfinderMob: public Mob
 {
-	typedef Mob super;
+	using super = Mob;
 public:
 	PathfinderMob(Level* level);
 	~PathfinderMob() override;

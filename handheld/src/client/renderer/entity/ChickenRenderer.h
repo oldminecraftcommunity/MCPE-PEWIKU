@@ -9,7 +9,7 @@ class Mob;
 
 class ChickenRenderer: public MobRenderer
 {
-    typedef MobRenderer super;
+    using super = MobRenderer;
 public:
     ChickenRenderer(Model* model, float shadow);
 

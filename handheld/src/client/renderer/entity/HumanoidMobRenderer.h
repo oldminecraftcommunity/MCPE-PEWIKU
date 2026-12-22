@@ -10,7 +10,7 @@ class Mob;
 
 class HumanoidMobRenderer: public MobRenderer
 {
-	typedef MobRenderer super;
+	using super = MobRenderer;
 public:
     HumanoidMobRenderer(HumanoidModel* humanoidModel, float shadow);
 	~HumanoidMobRenderer() override;

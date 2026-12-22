@@ -12,7 +12,7 @@
 
 class GrassTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
 	static const int MIN_BRIGHTNESS = 4;
 

@@ -21,7 +21,7 @@ class CompoundTag;
  */
 class WaterAnimal: public PathfinderMob, public Creature
 {
-    typedef PathfinderMob super;
+    using super = PathfinderMob;
 public:
     WaterAnimal(Level* level);
 

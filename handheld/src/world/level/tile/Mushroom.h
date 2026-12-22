@@ -5,7 +5,7 @@
 
 class Mushroom : public Bush
 {
-	typedef Bush super;
+	using super = Bush;
 public:
 	Mushroom(int id, int tex);
 

@@ -8,7 +8,7 @@
 // A mob that is born young and grows up
 class AgableMob: public PathfinderMob
 {
-    typedef PathfinderMob super;
+    using super = PathfinderMob;
 public:
     AgableMob(Level* level);
 

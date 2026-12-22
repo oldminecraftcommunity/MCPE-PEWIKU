@@ -11,7 +11,7 @@ class Spider;
 // Bites from farther than its size gives; in light it now and then loses interest
 class SpiderAttackGoal: public MeleeAttackGoal
 {
-	typedef MeleeAttackGoal super;
+	using super = MeleeAttackGoal;
 public:
 	SpiderAttackGoal(Spider* spider);
 
@@ -24,7 +24,7 @@ protected:
 // Looks for a player only in the dark
 class SpiderTargetGoal: public NearestAttackableTargetGoal
 {
-	typedef NearestAttackableTargetGoal super;
+	using super = NearestAttackableTargetGoal;
 public:
 	SpiderTargetGoal(Spider* spider);
 

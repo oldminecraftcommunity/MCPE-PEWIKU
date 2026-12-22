@@ -17,13 +17,13 @@ class Entity;
 class LightLayer;
 class AABB;
 class TileEntity;
-typedef std::vector<Entity*> EntityList;
+using EntityList = std::vector<Entity*>;
 
 class LevelChunk
 {
 public:
-	typedef std::map<TilePos, TileEntity*> TEMap;
-    typedef TEMap::const_iterator TEMapCIterator;
+	using TEMap = std::map<TilePos, TileEntity*>;
+    using TEMapCIterator = TEMap::const_iterator;
 
     LevelChunk(Level* level, int x, int z);
     LevelChunk(Level* level, unsigned char* blocks, int x, int z);

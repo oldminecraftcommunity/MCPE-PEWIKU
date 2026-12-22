@@ -74,7 +74,7 @@ private:
 };
 
 class StopwatchHandler {
-typedef std::map<std::string, Stopwatch*> Map;
+using Map = std::map<std::string, Stopwatch*>;
 public:
     StopwatchHandler()
 	:	_printcounter(0)

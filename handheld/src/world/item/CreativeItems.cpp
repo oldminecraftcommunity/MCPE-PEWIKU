@@ -13,7 +13,7 @@
 #include "../level/tile/TallGrass.h"
 #include "../level/tile/TreeTile.h"
 
-typedef std::vector<ListedItem> ItemList;
+using ItemList = std::vector<ListedItem>;
 
 static const int DyeColors[] = {
 	DyePowderItem::WHITE, DyePowderItem::SILVER, DyePowderItem::GRAY, DyePowderItem::BLACK,

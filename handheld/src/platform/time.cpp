@@ -12,7 +12,7 @@
 
 namespace {
 
-typedef std::chrono::steady_clock Clock;
+using Clock = std::chrono::steady_clock;
 
 // Time since the first call. The start is set on that call, so it is ready even for static
 // initialisers in other files.

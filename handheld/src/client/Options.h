@@ -13,7 +13,7 @@
 #include "OptionsFile.h"
 
 class Minecraft;
-typedef std::vector<std::string> StringVector;
+using StringVector = std::vector<std::string>;
 
 class Options
 {

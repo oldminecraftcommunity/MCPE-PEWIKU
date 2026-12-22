@@ -11,7 +11,7 @@ class CompoundTag;
 
 class Cow: public Animal
 {
-	typedef Animal super;
+	using super = Animal;
 public:
     Cow(Level* level);
 

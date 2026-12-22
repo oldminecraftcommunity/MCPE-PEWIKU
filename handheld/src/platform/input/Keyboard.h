@@ -20,9 +20,9 @@ public:
 };
 
 /* Iterators */
-typedef std::vector<KeyboardAction> KeyboardActionVec;
-typedef KeyboardActionVec::iterator KeyboardActionIt;
-typedef KeyboardActionVec::const_iterator KeyboardActionCIt;
+using KeyboardActionVec = std::vector<KeyboardAction>;
+using KeyboardActionIt = KeyboardActionVec::iterator;
+using KeyboardActionCIt = KeyboardActionVec::const_iterator;
 
 /** A static keyboard class, written to resemble the one in lwjgl somewhat */
 class Keyboard

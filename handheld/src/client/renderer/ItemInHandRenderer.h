@@ -10,12 +10,12 @@
 
 class Minecraft;
 
-typedef struct RenderCall {
+struct RenderCall {
 	int itemId;
 	RenderChunk chunk;
 	std::string	texture;
 	bool		isFlat;
-} RenderCall;
+};
 
 
 class ItemInHandRenderer

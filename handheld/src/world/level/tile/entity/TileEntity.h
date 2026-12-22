@@ -29,8 +29,8 @@ public:
 
 class TileEntity
 {
-    typedef std::map<std::string, int> MapIdType;
-    typedef std::map<int, std::string> MapTypeId;
+    using MapIdType = std::map<std::string, int>;
+    using MapTypeId = std::map<int, std::string>;
 
 	static int _runningId;
 public:

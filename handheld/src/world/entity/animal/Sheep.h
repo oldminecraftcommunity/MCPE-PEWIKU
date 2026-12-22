@@ -21,7 +21,7 @@ class EatTileGoal;
 
 class Sheep: public Animal
 {
-	typedef Animal super;
+	using super = Animal;
 
 	static const int EAT_ANIMATION_TICKS = SharedConstants::TicksPerSecond * 2;
     static const int DATA_WOOL_ID = 16;

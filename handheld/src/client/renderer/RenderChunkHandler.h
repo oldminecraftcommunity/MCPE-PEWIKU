@@ -4,7 +4,7 @@
 #include <vector>
 #include "RenderChunk.h"
 
-typedef std::vector<RenderChunk> ChunkList;
+using ChunkList = std::vector<RenderChunk>;
 
 class RenderChunkHandler
 {

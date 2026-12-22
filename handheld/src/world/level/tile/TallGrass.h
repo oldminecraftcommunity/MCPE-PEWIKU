@@ -4,7 +4,7 @@
 class Pos;
 class TallGrass : public Bush {
 public:
-	typedef Bush super;
+	using super = Bush;
 
 public:
 	static const int DEAD_SHRUB = 0;

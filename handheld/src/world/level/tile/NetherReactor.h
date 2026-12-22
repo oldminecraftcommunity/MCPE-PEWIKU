@@ -5,7 +5,7 @@
 
 class Material;
 class NetherReactor : public EntityTile {
-	typedef EntityTile super;
+	using super = EntityTile;
 public:
 	int getTexture(int face, int data) override;
 	NetherReactor(int id, int tex, const Material* material);

@@ -13,7 +13,7 @@ class ChestTileEntity;
 class ServerPlayer: public Player,
 					public IContainerListener
 {
-    typedef Player super;
+    using super = Player;
 public:
     ServerPlayer(Minecraft* minecraft, Level* level);
 

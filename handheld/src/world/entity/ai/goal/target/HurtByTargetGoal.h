@@ -8,7 +8,7 @@
 // Turns on whoever hurt the mob, and may call the same kind of mobs nearby to help
 class HurtByTargetGoal: public TargetGoal
 {
-	typedef TargetGoal super;
+	using super = TargetGoal;
 public:
 	HurtByTargetGoal(PathfinderMob* mob, bool alertSameType);
 

@@ -11,7 +11,7 @@
 
 class Sapling: public Bush
 {
-    typedef Bush super;
+    using super = Bush;
 
     static const int TYPE_MASK = 3;
     static const int AGE_BIT = 8;

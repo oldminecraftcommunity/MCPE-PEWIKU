@@ -11,7 +11,7 @@
 class CompoundTag;
 
 class Particle: public Entity {
-	typedef Entity super;
+	using super = Entity;
 
 public:
 	static float xOff, yOff, zOff;

@@ -28,7 +28,7 @@ public:
 
     class MobSpawnerData: public WeighedRandom::WeighedRandomItem
 	{
-		typedef WeighedRandom::WeighedRandomItem super;
+		using super = WeighedRandom::WeighedRandomItem;
 	public:
         int mobClassId;
         int minCount;
@@ -44,7 +44,7 @@ public:
             maxCount(maxCount)
 		{}
     };
-	typedef std::vector<MobSpawnerData> MobList;
+	using MobList = std::vector<MobSpawnerData>;
 
 protected:
 	Biome();

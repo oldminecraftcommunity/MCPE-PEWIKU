@@ -36,7 +36,7 @@ struct DeleteTag {
         delete tag;
     }
 };
-typedef std::unique_ptr<CompoundTag, DeleteTag> OwnedTag;
+using OwnedTag = std::unique_ptr<CompoundTag, DeleteTag>;
 
 struct World {
     explicit World(int gameType = GameType::Survival)

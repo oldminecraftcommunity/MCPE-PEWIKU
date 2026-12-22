@@ -5,7 +5,7 @@
 
 class CoalItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     static const int STONE_COAL = 0;
     static const int CHAR_COAL = 1;

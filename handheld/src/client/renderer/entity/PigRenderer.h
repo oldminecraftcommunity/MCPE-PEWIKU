@@ -8,7 +8,7 @@
 
 class PigRenderer: public MobRenderer
 {
-	typedef MobRenderer super;
+	using super = MobRenderer;
 public:
     PigRenderer(Model* model, Model* armor, float shadow)
 	:	super(model, shadow)

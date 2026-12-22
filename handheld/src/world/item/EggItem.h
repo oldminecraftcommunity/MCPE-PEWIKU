@@ -11,7 +11,7 @@
 
 class EggItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     EggItem(int id)
 	:	super(id)

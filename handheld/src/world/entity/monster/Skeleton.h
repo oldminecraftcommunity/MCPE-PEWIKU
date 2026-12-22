@@ -10,7 +10,7 @@ class Level;
 
 class Skeleton: public HumanoidMonster
 {
-	typedef HumanoidMonster super;
+	using super = HumanoidMonster;
 public:
 	Skeleton(Level* level);
 

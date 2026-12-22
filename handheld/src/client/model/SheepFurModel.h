@@ -7,7 +7,7 @@
 
 class SheepFurModel: public QuadrupedModel
 {
-    typedef QuadrupedModel super;
+    using super = QuadrupedModel;
 
 public:
     SheepFurModel();

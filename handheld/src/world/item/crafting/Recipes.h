@@ -9,8 +9,8 @@
 
 #include "Recipe.h"
 
-typedef std::vector<std::string> RowList;
-typedef std::vector<Recipe*> RecipeList;
+using RowList = std::vector<std::string>;
+using RecipeList = std::vector<Recipe*>;
 
 class Recipes
 {
@@ -34,7 +34,7 @@ public:
 		char c;
 	} ;//Type;
 
-	typedef std::vector<Type> TypeList;
+	using TypeList = std::vector<Type>;
 
 	static RowList Shape(const std::string& r0);
 	static RowList Shape(const std::string& r0, const std::string& r1);

@@ -10,7 +10,7 @@
 // it walks straight at the target and climbs whatever is in the way
 class WallClimberPathNavigation: public PathNavigation
 {
-	typedef PathNavigation super;
+	using super = PathNavigation;
 public:
 	WallClimberPathNavigation(Mob* mob, Level* level);
 

@@ -5,7 +5,7 @@
 #include <string>
 #include <raknet/BitStream.h>
 
-typedef std::map<int, bool> FreeSectorMap;
+using FreeSectorMap = std::map<int, bool>;
 
 class RegionFile
 {

@@ -13,9 +13,9 @@ class DynamicTexture;
 class Options;
 class AppPlatform;
 
-typedef GLuint TextureId;
-typedef std::map<std::string, TextureId> TextureMap;
-typedef std::map<TextureId, TextureData> TextureImageMap;
+using TextureId = GLuint;
+using TextureMap = std::map<std::string, TextureId>;
+using TextureImageMap = std::map<TextureId, TextureData>;
 
 //@todo: Should probably delete the data buffers with image data
 //       after we've created an OpenGL-texture, and rewrite the

@@ -12,7 +12,7 @@ class Level;
 class LightTexture
 {
 public:
-	typedef LightColors::Color Color;
+	using Color = LightColors::Color;
 	// A light level in the coordinates of a vertex
 	static const int UnitsPerLevel = 256;
 

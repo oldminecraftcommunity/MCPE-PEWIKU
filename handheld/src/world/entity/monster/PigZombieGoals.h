@@ -10,7 +10,7 @@ class PigZombie;
 // Turns on a player who hurt it and calls the pig zombies around to join in
 class PigZombieHurtByOtherGoal: public HurtByTargetGoal
 {
-	typedef HurtByTargetGoal super;
+	using super = HurtByTargetGoal;
 public:
 	PigZombieHurtByOtherGoal(PigZombie* pigZombie);
 

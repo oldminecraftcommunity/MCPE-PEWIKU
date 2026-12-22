@@ -12,8 +12,8 @@
 
 extern const int VertexSizeBytes;
 
-typedef VertexDeclPTC VERTEX;
-typedef std::map<GLuint, GLsizei> IntGLMap;
+using VERTEX = VertexDeclPTC;
+using IntGLMap = std::map<GLuint, GLsizei>;
 
 
 class Tesselator

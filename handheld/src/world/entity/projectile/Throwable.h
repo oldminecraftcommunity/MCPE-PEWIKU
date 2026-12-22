@@ -15,7 +15,7 @@ class HitResult;
 /*abstract*/
 class Throwable: public Entity
 {
-	typedef Entity super;
+	using super = Entity;
 public:
     Throwable(Level* level);
 	Throwable(Level* level, Mob* mob);

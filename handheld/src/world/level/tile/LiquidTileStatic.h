@@ -7,7 +7,7 @@
 
 class LiquidTileStatic: public LiquidTile
 {
-	typedef LiquidTile super;
+	using super = LiquidTile;
 public:
     LiquidTileStatic(int id, const Material* material);
 

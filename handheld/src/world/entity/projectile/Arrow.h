@@ -11,7 +11,7 @@ class CompoundTag;
 
 class Arrow: public Entity
 {
-    typedef Entity super;
+    using super = Entity;
     // base damage, multiplied with velocity
     static const float ARROW_BASE_DAMAGE;
 

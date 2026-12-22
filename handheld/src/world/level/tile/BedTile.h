@@ -7,7 +7,7 @@
 class Pos;
 class BedTile : public DirectionalTile
 {
-	typedef DirectionalTile super;
+	using super = DirectionalTile;
 public:
 	static const int HEAD_PIECE_DATA = 0x8;
 	static const int OCCUPIED_DATA = 0x4;

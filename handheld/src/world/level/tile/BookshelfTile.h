@@ -8,7 +8,7 @@
 
 class BookshelfTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     BookshelfTile(int id, int tex)
     :   super(id, tex, Material::wood)

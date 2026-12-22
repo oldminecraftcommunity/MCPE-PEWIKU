@@ -2,7 +2,7 @@
 #define NET_MINECRAFT_WORLD_LEVEL_TILE__StemTile_H__
 #include "Bush.h"
 class StemTile : public Bush {
-	typedef Bush super;
+	using super = Bush;
 public:
 	StemTile(int id, Tile* fruit);
 	bool mayPlaceOn(int tile) override;

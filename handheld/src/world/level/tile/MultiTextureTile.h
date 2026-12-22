@@ -7,7 +7,7 @@
 
 class MultiTextureTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
     MultiTextureTile(int id, const int* textures, int texCount, const Material* material)
 	:	super(id, textures[0], material),

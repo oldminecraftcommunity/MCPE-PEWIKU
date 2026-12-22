@@ -9,7 +9,7 @@ class Player;
 
 class Pig: public Animal
 {
-	typedef Animal super;
+	using super = Animal;
     static const int DATA_SADDLE_ID = 16;
 
 public:

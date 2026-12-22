@@ -7,7 +7,7 @@
 #include "../../../Minecraft.h"
 #include "../../../../AppPlatform.h"
 
-typedef Options::Option Option;
+using Option = Options::Option;
 
 OptionsScreen::OptionsScreen(bool fromPause)
 :	MenuScreen("options.title"),

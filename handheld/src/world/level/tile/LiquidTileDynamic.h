@@ -7,7 +7,7 @@
 
 class LiquidTileDynamic: public LiquidTile
 {
-	typedef LiquidTile super;
+	using super = LiquidTile;
 public:
 	LiquidTileDynamic(int id, const Material* material);
 

@@ -10,9 +10,9 @@
 
 class DiggerItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 protected:
-	typedef std::vector<Tile*> TileList;
+	using TileList = std::vector<Tile*>;
 public:
     float getDestroySpeed(ItemInstance* itemInstance, Tile* tile) override {
 		if (hasTile(tile))

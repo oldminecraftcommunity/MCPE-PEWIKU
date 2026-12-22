@@ -8,7 +8,7 @@
 // @note: This is just copy-pasted from KeyboardInput right now.
 class XperiaPlayInput: public KeyboardInput
 {
-	typedef KeyboardInput super;
+	using super = KeyboardInput;
 public:
 	XperiaPlayInput(Options* options)
 	:	super(options),

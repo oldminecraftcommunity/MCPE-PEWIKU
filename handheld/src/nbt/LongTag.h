@@ -6,7 +6,7 @@
 #include <sstream>
 
 class LongTag: public Tag {
-	typedef Tag super;
+	using super = Tag;
 public:
     long long data;
 

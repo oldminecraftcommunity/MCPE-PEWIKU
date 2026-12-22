@@ -12,7 +12,7 @@ class Material;
 /*abstract*/
 class EntityTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 public:
     virtual TileEntity* newTileEntity() = 0;
 

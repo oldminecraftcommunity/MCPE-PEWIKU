@@ -7,7 +7,7 @@
 
 class TallgrassFeature : public Feature
 {
-	typedef Feature super;
+	using super = Feature;
 public:
 	TallgrassFeature(int tile, int type)
 	:	super(false), tile(tile), type(type)

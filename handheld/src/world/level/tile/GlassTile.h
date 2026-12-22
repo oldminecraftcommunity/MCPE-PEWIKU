@@ -9,7 +9,7 @@
 
 class GlassTile: public HalfTransparentTile
 {
-	typedef HalfTransparentTile super;
+	using super = HalfTransparentTile;
 public:
     GlassTile(int id, int tex, const Material* material, bool allowSame)
     :	super(id, tex, material, allowSame)

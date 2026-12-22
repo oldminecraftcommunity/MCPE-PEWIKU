@@ -11,7 +11,7 @@
 
 class TorchTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 
 public:
     TorchTile(int id, int tex)

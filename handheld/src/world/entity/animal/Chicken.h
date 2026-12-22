@@ -10,7 +10,7 @@ class Level;
 
 class Chicken: public Animal
 {
-    typedef Animal super;
+    using super = Animal;
 public:
     Chicken(Level* level);
 

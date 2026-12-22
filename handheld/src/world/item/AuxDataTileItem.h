@@ -8,7 +8,7 @@
 
 class AuxDataTileItem: public TileItem
 {
-    typedef TileItem super;
+    using super = TileItem;
 public:
     AuxDataTileItem(int id, Tile* parentTile)
     :   super(id),

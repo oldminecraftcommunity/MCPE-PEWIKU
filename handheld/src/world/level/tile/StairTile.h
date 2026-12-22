@@ -12,7 +12,7 @@
 
 class StairTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
     Tile* base;
 
 	bool isClipping;

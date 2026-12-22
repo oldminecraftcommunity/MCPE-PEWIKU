@@ -5,7 +5,7 @@
 
 class FlintAndSteelItem: public Item
 {
-    typedef Item super;
+    using super = Item;
 public:
     FlintAndSteelItem(int id);
 

@@ -10,7 +10,7 @@
 
 class SignItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 public:
     SignItem(int id)
     :   super(id)

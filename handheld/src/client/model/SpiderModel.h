@@ -11,7 +11,7 @@
 
 class SpiderModel: public Model
 {
-    typedef Model super;
+    using super = Model;
 public:
     ModelPart head, body0, body1, leg0, leg1, leg2, leg3, leg4, leg5, leg6, leg7;
 

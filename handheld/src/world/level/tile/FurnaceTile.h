@@ -13,7 +13,7 @@ class LevelSource;
 
 class FurnaceTile: public EntityTile
 {
-    typedef EntityTile super;
+    using super = EntityTile;
 public:
     FurnaceTile(int id, bool lit);
 

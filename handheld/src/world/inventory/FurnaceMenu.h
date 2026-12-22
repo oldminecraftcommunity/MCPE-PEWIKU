@@ -11,7 +11,7 @@ class ItemInstance;
 
 class FurnaceMenu: public BaseContainerMenu
 {
-	typedef BaseContainerMenu super;
+	using super = BaseContainerMenu;
 public:
     FurnaceMenu(FurnaceTileEntity* furnace);
 

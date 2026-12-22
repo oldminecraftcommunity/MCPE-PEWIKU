@@ -484,7 +484,7 @@ void Recipes::addShapedRecipe( const ItemInstance& result, const RowList& rows, 
 	for (unsigned int i = 0; i < rows.size(); ++i)
 		map += rows[i];
 
-	typedef std::map<char, ItemInstance> Map;
+	using Map = std::map<char, ItemInstance>;
 	Map mappings;
 	for (unsigned int i = 0; i < types.size(); i++) {
 		const Type& type = types[i];

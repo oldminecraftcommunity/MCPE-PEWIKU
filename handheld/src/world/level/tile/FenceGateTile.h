@@ -13,7 +13,7 @@
 
 class FenceGateTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 
     static const int DIRECTION_MASK = 3;
     static const int OPEN_BIT = 4;

@@ -17,7 +17,7 @@
 
 class TileItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 
 	int tileId;
 	std::vector<std::string> variantNames;

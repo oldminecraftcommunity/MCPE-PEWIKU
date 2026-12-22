@@ -11,7 +11,7 @@
 
 class TilePlanterItem: public Item
 {
-	typedef Item super;
+	using super = Item;
 
 	int tileId;
 public:

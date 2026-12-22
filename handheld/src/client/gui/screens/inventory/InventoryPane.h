@@ -55,7 +55,7 @@ private:
 		float x, y, iconX, iconY; // on window pixels
 		bool isAllowed;
 	};
-	typedef std::vector<Cell> Cells;
+	using Cells = std::vector<Cell>;
 
 	void layout();
 	int getContentHeight() const;

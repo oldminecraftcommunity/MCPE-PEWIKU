@@ -9,7 +9,7 @@ class LevelChunk;
 
 #if 1 || USE_MAP
 	#include <map>
-	typedef std::map<int, LevelChunk*> ChunkMap;
+	using ChunkMap = std::map<int, LevelChunk*>;
 #else
 	#if defined(__APPLE__)
 		#include <ext/hash_map>
@@ -19,7 +19,7 @@ class LevelChunk;
 	#else
 		#include <hash_map>
 	#endif
-	typedef std::hash_map<int, LevelChunk*> ChunkMap;
+	using ChunkMap = std::hash_map<int, LevelChunk*>;
 #endif
 
 

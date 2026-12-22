@@ -10,7 +10,7 @@ class Player;
 // Goes for the nearest player in range; with an interval, looks for one only now and then
 class NearestAttackableTargetGoal: public TargetGoal
 {
-	typedef TargetGoal super;
+	using super = TargetGoal;
 public:
 	NearestAttackableTargetGoal(PathfinderMob* mob, int randomInterval, bool mustSee, bool mustReach = false);
 

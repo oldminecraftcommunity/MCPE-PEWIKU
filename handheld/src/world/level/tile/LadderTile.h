@@ -11,7 +11,7 @@
 
 class LadderTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 
 public:
     LadderTile(int id, int tex)

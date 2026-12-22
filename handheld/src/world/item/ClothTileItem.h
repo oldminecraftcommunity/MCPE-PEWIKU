@@ -9,7 +9,7 @@
 
 class ClothTileItem: public TileItem
 {
-    typedef TileItem super;
+    using super = TileItem;
 public:
     ClothTileItem(int id)
     :   super(id)

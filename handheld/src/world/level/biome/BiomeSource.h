@@ -6,7 +6,7 @@
 #include "../../../util/Random.h"
 #include "../levelgen/synth/PerlinNoise.h"
 
-typedef PerlinNoise PerlinSimplexNoise;
+using PerlinSimplexNoise = PerlinNoise;
 class Level;
 class Biome;
 class ChunkPos;

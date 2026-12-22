@@ -9,8 +9,8 @@
 
 class SoundRepository
 {
-	typedef std::vector<SoundDesc> SoundList;
-	typedef std::map<std::string, SoundList> SoundMap;
+	using SoundList = std::vector<SoundDesc>;
+	using SoundMap = std::map<std::string, SoundList>;
 
 public:
     ~SoundRepository() {

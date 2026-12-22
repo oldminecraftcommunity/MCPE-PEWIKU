@@ -7,7 +7,7 @@
 
 class SplashParticle: public WaterDropParticle
 {
-	typedef WaterDropParticle super;
+	using super = WaterDropParticle;
 public:
     SplashParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
 	:	super(level, x, y, z, xa, ya, za)

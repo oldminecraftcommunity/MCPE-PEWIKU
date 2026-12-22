@@ -11,9 +11,9 @@ class CompoundTag;
 
 class FillingContainer: public Container
 {
-	typedef Container super;
+	using super = Container;
 protected:
-	typedef std::vector<ItemInstance*> ItemList;
+	using ItemList = std::vector<ItemInstance*>;
 public:
 	static const int MAX_INVENTORY_STACK_SIZE = 254;
 
@@ -96,7 +96,7 @@ public:
 	ItemInstance* getLinked(int slot);
 	void compressLinkedSlotList(int slot);
 
-	typedef struct LinkedSlot {
+	struct LinkedSlot {
 		LinkedSlot()
 			:	inventorySlot(-1)
 		{}
@@ -105,7 +105,7 @@ public:
 		{}
 
 		int inventorySlot;
-	} LinkedSlot;
+	};
 	LinkedSlot* linkedSlots = nullptr;
 
 	int numTotalSlots;

@@ -11,7 +11,7 @@
 
 class WebTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 public:
     WebTile(int id, int tex)
 	:	super(id, tex, Material::web)

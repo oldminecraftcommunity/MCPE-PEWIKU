@@ -7,7 +7,7 @@
 
 class BowlFoodItem: public FoodItem
 {
-	typedef FoodItem super;
+	using super = FoodItem;
 public:
 	BowlFoodItem(int id, int nutrition)
 	:   super(id, nutrition, false)

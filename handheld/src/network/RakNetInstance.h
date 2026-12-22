@@ -14,7 +14,7 @@ namespace RakNet
 class Packet;
 class NetEventCallback;
 
-typedef struct PingedCompatibleServer
+struct PingedCompatibleServer
 {
 	RakNet::RakString name;
 	RakNet::SystemAddress address;
@@ -24,8 +24,8 @@ typedef struct PingedCompatibleServer
 	// -1 when the server does not tell them
 	int players = -1;
 	int maxPlayers = -1;
-} PingedCompatibleServer;
-typedef std::vector<PingedCompatibleServer> ServerList;
+};
+using ServerList = std::vector<PingedCompatibleServer>;
 
 class IRakNetInstance
 {

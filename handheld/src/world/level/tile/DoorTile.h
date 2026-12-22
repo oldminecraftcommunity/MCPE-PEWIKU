@@ -15,7 +15,7 @@ class Player;
 
 class DoorTile: public Tile
 {
-	typedef Tile super;
+	using super = Tile;
 public:
 	static const int UPPER_BIT = 8;
 	static const int C_DIR_MASK = 3;

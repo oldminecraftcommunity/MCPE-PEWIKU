@@ -10,7 +10,7 @@
 
 class CarriedTile: public Tile
 {
-    typedef Tile super;
+    using super = Tile;
 public:
     CarriedTile(int id, int texDefault, int texTop = -1)
 	:	super(id, texDefault, Material::dirt),
