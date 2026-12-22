@@ -1,6 +1,6 @@
 BasedOnStyle: LLVM
 
-UseTab: Always
+UseTab: ForIndentation
 IndentWidth: 4
 TabWidth: 4
 
@@ -19,14 +19,16 @@ SpaceBeforeParensOptions:
   AfterFunctionDefinitionName: false
   AfterOverloadedOperator: false
 
-AllowShortFunctionsOnASingleLine: None
-AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
 
-PackConstructorInitializers: Never
+PackConstructorInitializers: NextLine
 BreakConstructorInitializers: BeforeColon
 
 PointerAlignment: Left
 ReferenceAlignment: Left
+
+AlignAfterOpenBracket: BlockIndent
 
 AccessModifierOffset: -4
 IndentAccessModifiers: false
