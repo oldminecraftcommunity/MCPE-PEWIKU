@@ -138,7 +138,7 @@ public:
 		}
 		else
 		{
-			LOGI("Couldn't find file: %s\n", filename.c_str());
+			LOGI("Couldn't find file: {}\n", filename);
 			return out;
 		}
     }

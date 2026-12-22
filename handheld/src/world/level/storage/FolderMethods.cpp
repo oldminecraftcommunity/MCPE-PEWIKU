@@ -1,10 +1,10 @@
 #include "FolderMethods.h"
+#include <cerrno>
 #include <string>
 
 #ifndef WIN32
 
 #include <unistd.h>
-#include <errno.h>
 #include <sys/stat.h>
 
 int _mkdir( const char* name ) {
@@ -35,11 +35,11 @@ bool createFolderIfNotExists( const char* name ) {
 
     int errorCode = 0;
 	if ((errorCode = _mkdir(name)) != 0) {
-        LOGI("FAILED to create folder %s, %d! Escape plan?\n", name, _errno());
+        LOGI("FAILED to create folder {}, {}! Escape plan?\n", name, errno);
         return false;
     }
 
-    LOGI("Created folder %s\n", name);
+    LOGI("Created folder {}\n", name);
     return true;
 }
 

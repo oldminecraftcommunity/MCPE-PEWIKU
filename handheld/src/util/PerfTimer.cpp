@@ -58,7 +58,7 @@ void PerfTimer::pop()
 
 	//if (paths.size() == 0) {
 	//	for (TimeMap::iterator it = times.begin(); it != times.end(); ++it) {
-	//		LOGI("p: %s t: %f\n", it->first.c_str(), it->second);
+	//		LOGI("p: {} t: {:f}\n", it->first, it->second);
 	//	}
 	//}
 }

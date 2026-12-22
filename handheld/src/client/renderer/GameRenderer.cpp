@@ -409,7 +409,7 @@ void GameRenderer::moveCameraToPlayer(float a) {
 	// printf("rot: %f %f\n", cameraRollO, cameraRoll);
 	modelView.rotateZ(cameraRollO + (cameraRoll - cameraRollO) * a);
 
-	// LOGI("player. alive, removed: %d, %d\n", player->isAlive(), player->removed);
+	// LOGI("player. alive, removed: {}, {}\n", player->isAlive(), player->removed);
 	if (player->isPlayer() && ((Player*)player)->isSleeping()) {
 		heightOffset += 1.0;
 		modelView.translate(0.0f, 0.3f, 0);
@@ -872,7 +872,7 @@ void GameRenderer::pick(float a) {
 	} else if (isPicking && !mc->hitResult.isHit()) {
 		// if we don't have a hit result, attempt to hit the edge of the block we are standing on
 		// (this is an pocket edition simplification to help building floors)
-		// LOGI("hovered : %d (%f)\n", mc->hitResult.type, viewVec.y);
+		// LOGI("hovered : {} ({:f})\n", mc->hitResult.type, viewVec.y);
 		if (pickDirection.y < -.7f) {
 			// looking down by more than roughly 45 degrees, fetch a hit to the block standing on
 			Vec3 to = from.add(0, -2.0f, 0);
@@ -905,7 +905,7 @@ void GameRenderer::tick(int nTick, int maxTick) {
 	//_rotXlast = _rotX;
 	//_rotYlast = _rotY;
 
-	// LOGI("x: %f\n", _rotX);
+	// LOGI("x: {:f}\n", _rotX);
 
 	if (nTick == maxTick) {
 		const float tickMult = 1.0f / (float)(1 + maxTick);

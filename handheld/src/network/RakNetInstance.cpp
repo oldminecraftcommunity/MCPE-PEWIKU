@@ -196,7 +196,7 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 		if (callback) {
 			if (packetId < ID_USER_PACKET_ENUM)
 			{
-				//LOGI("Received event: %s\n", getPacketName(packetId));
+				//LOGI("Received event: {}\n", getPacketName(packetId));
 				switch (packetId)
 				{
 				case ID_NEW_INCOMING_CONNECTION:
@@ -738,7 +738,7 @@ int RakNetInstance::handleUnconnectedPong(const RakNet::RakString& data, const R
 			else {
 				availableServers[i].name = data.SubStr(idLength, length - idLength);
 			}
-			//LOGI("Swapping name: %s\n", availableServers[i].name.C_String());
+			//LOGI("Swapping name: {}\n", availableServers[i].name.C_String());
 			return i;
 		}
 	}

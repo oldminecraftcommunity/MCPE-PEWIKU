@@ -8,7 +8,7 @@
 class MobFactory {
 public:
     static Mob* CreateMob(int mobType, Level* level) {
-		//LOGI("Trying to create a mob with type: %d!\n", mobType);
+		//LOGI("Trying to create a mob with type: {}!\n", mobType);
 
 		Mob* mob = NULL;
 		switch(mobType) {
@@ -43,7 +43,7 @@ public:
 				mob = new PigZombie(level);
 				break;
 			default:
-                LOGE("Unknown mob type requested: %d\n", mobType);
+                LOGE("Unknown mob type requested: {}\n", mobType);
                 break;
         }
 

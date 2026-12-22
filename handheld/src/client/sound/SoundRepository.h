@@ -27,7 +27,7 @@ public:
     bool get(const std::string& name, SoundDesc& sound) {
 		SoundMap::iterator it = map.find(name);
 		if (it == map.end()) {
-			LOGI("Couldn't find a sound with id: %s\n", name.c_str());
+			LOGI("Couldn't find a sound with id: {}\n", name);
 			return false;
 		}
 		sound = it->second[Mth::random(static_cast<int>(it->second.size()))];

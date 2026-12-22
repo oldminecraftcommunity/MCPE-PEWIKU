@@ -229,7 +229,7 @@ GLuint compile(GLenum type, const char* text) {
 
 	char log[1024] = {};
 	glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
-	LOGE("Shader: %s\n", log);
+	LOGE("Shader: {}\n", log);
 	glDeleteShader(shader);
 	return 0;
 }
@@ -251,7 +251,7 @@ GLuint link(GLuint vertex, GLuint fragment) {
 
 	char log[1024] = {};
 	glGetProgramInfoLog(program, sizeof(log), nullptr, log);
-	LOGE("Program: %s\n", log);
+	LOGE("Program: {}\n", log);
 	glDeleteProgram(program);
 	return 0;
 }
@@ -292,7 +292,8 @@ bool FixedFunction::initialize() {
 	state.set(GL_ALPHA_TEST, false);
 	FixedFunction::endRadialFog();
 	glVertexAttrib4fv(Color, state.color);
-	LOGI("Renderer: %s (%s)\n", glGetString(GL_RENDERER), glGetString(GL_VERSION));
+	LOGI("Renderer: {} ({})\n", reinterpret_cast<const char*>(glGetString(GL_RENDERER)),
+		 reinterpret_cast<const char*>(glGetString(GL_VERSION)));
 	return true;
 }
 

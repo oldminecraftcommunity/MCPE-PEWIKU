@@ -15,7 +15,7 @@ LevelData::LevelData()
 	storageVersion(0),
 	generatorVersion(SharedConstants::GeneratorVersion)
 {
-	//LOGI("ctor 1: %p\n", this);
+	//LOGI("ctor 1: {}\n", static_cast<const void*>(this));
 	spawnMobs = (gameType == GameType::Survival);
 }
 
@@ -32,7 +32,7 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 	dimension(Dimension::NORMAL),
 	gameType(settings.getGameType())
 {
-	//LOGI("ctor 2: %p\n", this);
+	//LOGI("ctor 2: {}\n", static_cast<const void*>(this));
 
 	if (generatorVersion < 0)
 		generatorVersion = SharedConstants::GeneratorVersion;
@@ -45,7 +45,7 @@ LevelData::LevelData( CompoundTag* tag )
 :	playerDataVersion(-1),
 	loadedPlayerTag(NULL)
 {
-	//LOGI("ctor 3: %p (%p)\n", this, tag);
+	//LOGI("ctor 3: {} ({})\n", static_cast<const void*>(this), static_cast<const void*>(tag));
 	getTagData(tag);
 }
 
@@ -68,14 +68,14 @@ LevelData::LevelData( const LevelData& rhs )
 	spawnMobs(rhs.spawnMobs),
 	generatorVersion(rhs.generatorVersion)
 {
-	//LOGI("c-ctor: %p (%p)\n", this, &rhs);
+	//LOGI("c-ctor: {} ({})\n", static_cast<const void*>(this), static_cast<const void*>(&rhs));
 	setPlayerTag(rhs.loadedPlayerTag);
 	//PlayerData playerData;
 }
 
 LevelData& LevelData::operator=( const LevelData& rhs )
 {
-	//LOGI("as-op: %p (%p)\n", this, &rhs);
+	//LOGI("as-op: {} ({})\n", static_cast<const void*>(this), static_cast<const void*>(&rhs));
 	if (this != &rhs) {
 		seed		= rhs.seed;
 		gameType	= rhs.gameType;
@@ -101,7 +101,7 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 
 LevelData::~LevelData()
 {
-	//LOGI("dtor: %p\n", this);
+	//LOGI("dtor: {}\n", static_cast<const void*>(this));
 	setPlayerTag(NULL);
 }
 
@@ -117,7 +117,7 @@ void LevelData::v1_write( RakNet::BitStream& bitStream )
 	bitStream.Write(static_cast<int>(getEpochTimeS()));
 	RakNet::RakString rakName = levelName.c_str();
 	bitStream.Write(rakName);
-	//LOGI("WBS: %d, %d, %d, %d, %d, %d\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
+	//LOGI("WBS: {}, {}, {}, {}, {}, {}\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
 }
 
 void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
@@ -138,7 +138,7 @@ void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
 	RakNet::RakString rakName;
 	bitStream.Read(rakName);
 	levelName = rakName.C_String();
-	//LOGI("RBS: %d, %d, %d, %d, %d, %d\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
+	//LOGI("RBS: {}, {}, {}, {}, {}, {}\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
 }
 
 // Caller's responsibility to destroy this Tag
@@ -299,7 +299,8 @@ void LevelData::setSizeOnDisk( long sizeOnDisk )
 
 void LevelData::setLoadedPlayerTag( CompoundTag* playerTag )
 {
-	LOGI("set-p: %p (%p <- %p)\n", this, loadedPlayerTag, playerTag);
+	LOGI("set-p: {} ({} <- {})\n", static_cast<const void*>(this), static_cast<const void*>(loadedPlayerTag),
+		 static_cast<const void*>(playerTag));
 	if (loadedPlayerTag) {
 		loadedPlayerTag->deleteChildren();
 		delete loadedPlayerTag;

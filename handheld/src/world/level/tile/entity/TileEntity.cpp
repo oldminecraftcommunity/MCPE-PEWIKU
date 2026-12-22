@@ -25,7 +25,7 @@ TileEntity* TileEntityFactory::createTileEntity( int type )
     case TileEntityType::Sign:		return new SignTileEntity();
     case TileEntityType::NetherReactor:	return new NetherReactorTileEntity();
 	default:
-		LOGE("Can't find TileEntity of type: %d\n", type);
+		LOGE("Can't find TileEntity of type: {}\n", type);
 		return NULL;
 	}
 }
@@ -66,14 +66,14 @@ void TileEntity::load( CompoundTag* tag )
 	x = tag->getInt("x");
 	y = tag->getInt("y");
 	z = tag->getInt("z");
-	LOGI("Loaded tile entity @ %d, %d, %d\n", x, y, z);
+	LOGI("Loaded tile entity @ {}, {}, {}\n", x, y, z);
 }
 
 bool TileEntity::save( CompoundTag* tag )
 {
 	MapTypeId::const_iterator it = classIdMap.find(type);
 	if (it == classIdMap.end()) {
-		LOGE("TileEntityType %d is missing a mapping! This is a bug!\n", type);
+		LOGE("TileEntityType {} is missing a mapping! This is a bug!\n", type);
 		return false;
 	}
 	tag->putString("id", it->second);
@@ -90,16 +90,16 @@ TileEntity* TileEntity::loadStatic( CompoundTag* tag )
 	std::string id = tag->getString("id");
 	MapIdType::const_iterator cit = idClassMap.find(id);
 	if (cit != idClassMap.end()) {
-		//LOGI("Loading Tile Entity @ %d,%d,%d\n", ));
+		//LOGI("Loading Tile Entity @ {},{},{}\n", tag->getInt("x"), tag->getInt("y"), tag->getInt("z"));
 		entity = TileEntityFactory::createTileEntity(cit->second);
 		if (entity) {
-			//LOGI("Loading TileEntity: %d\n", entity->type);
+			//LOGI("Loading TileEntity: {}\n", entity->type);
 			entity->load(tag);
 		}
 		else
-			LOGE("Couldn't create TileEntity of type: '%d'\n", cit->second);
+			LOGE("Couldn't create TileEntity of type: '{}'\n", cit->second);
 	} else {
-		LOGE("Couldn't find TileEntity type: '%s'\n", id.c_str());
+		LOGE("Couldn't find TileEntity type: '{}'\n", id);
 	}
 	return entity;
 }
@@ -161,7 +161,7 @@ void TileEntity::setId( int type, const std::string& id )
 {
 	MapIdType::const_iterator cit = idClassMap.find(id);
 	if (cit != idClassMap.end()) {
-		LOGE("Duplicate id: %s\n", id.c_str());
+		LOGE("Duplicate id: {}\n", id);
 		return;
 	}
 

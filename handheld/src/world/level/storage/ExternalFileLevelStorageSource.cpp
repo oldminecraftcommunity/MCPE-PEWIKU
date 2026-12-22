@@ -86,7 +86,7 @@ void ExternalFileLevelStorageSource::getLevelList(LevelSummaryList& dest)
 	DIR *dp;
 	struct dirent *dirp;
 	if((dp  = opendir(basePath.c_str())) == NULL) {
-		LOGI("Error listing base folder %s: %d", basePath.c_str(), _errno());
+		LOGI("Error listing base folder {}: {}", basePath, _errno());
 		return;
 	}
 
@@ -121,7 +121,7 @@ void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_
     std::string oldFolder = getLevelFolder(oldLevelId_);
 
 	if (_access(oldFolder.c_str(), 0) != 0) {
-		LOGI("Couldn't access %s\n", oldFolder.c_str());
+		LOGI("Couldn't access {}\n", oldFolder);
 		return;
 	}
 

@@ -61,7 +61,7 @@ Mob::Mob(Level* level)
 }
 
 Mob::~Mob() {
-	//LOGI("destroying an entity! %p\n", this);
+	//LOGI("destroying an entity! {}\n", static_cast<const void*>(this));
 }
 
 float Mob::getWalkingSpeedModifier() {
@@ -258,7 +258,7 @@ void Mob::baseTick()
 			sentMotionAge = 0;
 			SetEntityMotionPacket packet(this);
 			level->raknetInstance->send(packet);
-			//LOGI("Motion-packet: %d\n", entityId);
+			//LOGI("Motion-packet: {}\n", entityId);
 		}
 	}
 }
@@ -786,7 +786,7 @@ void Mob::addAdditonalSaveData( CompoundTag* entityTag )
 		break;
 	}
 
-	//if (isPlayer()) LOGI("Saving %d, %d, %d, %d\n", health, hurtTime, deathTime, attackTime);
+	//if (isPlayer()) LOGI("Saving {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }
 
 void Mob::readAdditionalSaveData( CompoundTag* tag )
@@ -801,7 +801,7 @@ void Mob::readAdditionalSaveData( CompoundTag* tag )
 	persistent = tag->getBoolean("Persistent");
 	if (tag->contains("Armor", Tag::TAG_List)) ItemInstance::loadList(tag->getList("Armor"), armor, NUM_ARMOR);
 
-	//if (isPlayer()) LOGI("Reading %d, %d, %d, %d\n", health, hurtTime, deathTime, attackTime);
+	//if (isPlayer()) LOGI("Reading {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }
 
 void Mob::animateHurt()
@@ -1172,7 +1172,7 @@ void Mob::updateAttackAnim() {
 		if (++swingTime >= SWING_DURATION) {
 			swingTime = 0;
 			swinging = false;
-			//LOGI("Swinging! %d/%d (%f)\n", swingTime, SWING_DURATION, attackAnim);
+			//LOGI("Swinging! {}/{} ({:f})\n", swingTime, SWING_DURATION, attackAnim);
 		}
 	} else {
 		swingTime = 0;

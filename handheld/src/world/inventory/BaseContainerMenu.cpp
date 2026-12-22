@@ -19,7 +19,7 @@ void BaseContainerMenu::setListener( IContainerListener* listener )
 
 void BaseContainerMenu::broadcastChanges()
 {
-	//LOGI("broadcast: Base. Listener: %p\n", listener);
+	//LOGI("broadcast: Base. Listener: {}\n", static_cast<const void*>(listener));
 	if (!listener)
 		return;
 

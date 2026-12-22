@@ -279,7 +279,7 @@ void checkError() {
         ALenum err = alGetError();
         if(err == AL_NO_ERROR) return;
 
-        LOGI("### SoundSystemAL error: %d ####: %s\n", err, errIdString==0?"(none)":errIdString);
+        LOGI("### SoundSystemAL error: {} ####: {}\n", err, errIdString==0?"(none)":errIdString);
     }
 }
 
@@ -377,7 +377,7 @@ void SoundSystemAL::init()
 
 void SoundSystemAL::enable(bool status) {
     if (!available) return;
-    LOGI("Enabling? audio: %d (context %p)\n", status, context);
+    LOGI("Enabling? audio: {} (context {})\n", static_cast<int>(status), static_cast<const void*>(context));
     if (status) {
         alcMakeContextCurrent(context);
         errIdString = "Enable audio";
@@ -405,7 +405,7 @@ void SoundSystemAL::setListenerPos( float x, float y, float z )
         static int _n = 0;
         if (++_n == 20) {
             _n = 0;
-            LOGI("Setting position for listener: %f, %f, %f\n", _listenerPos.x, _listenerPos.y, _listenerPos.z);
+            LOGI("Setting position for listener: {:f}, {:f}, {:f}\n", _listenerPos.x, _listenerPos.y, _listenerPos.z);
         }
     }
   */
@@ -431,7 +431,7 @@ void SoundSystemAL::playAt( const SoundDesc& sound, float x, float y, float z, f
     if (!available) return;
     if (pitch < 0.01f) pitch = 1;
 
-    //LOGI("playing sound '%s' with volume/pitch: %f, %f @ %f, %f, %f\n", sound.name.c_str(), volume, pitch, x, y, z);
+    //LOGI("playing sound '{}' with volume/pitch: {:f}, {:f} @ {:f}, {:f}, {:f}\n", sound.name, volume, pitch, x, y, z);
     
     ALuint bufferID;
     if (!getBufferId(sound, &bufferID)) {
@@ -442,7 +442,7 @@ void SoundSystemAL::playAt( const SoundDesc& sound, float x, float y, float z, f
     }
     errIdString = "Get buffer";
     checkError();
-    //LOGI("playing sound %d - '%s' with volume/pitch: %f, %f @ %f, %f, %f\n", bufferID, sound.name.c_str(), volume, pitch, x, y, z);
+    //LOGI("playing sound {} - '{}' with volume/pitch: {:f}, {:f} @ {:f}, {:f}, {:f}\n", bufferID, sound.name, volume, pitch, x, y, z);
 
     int sourceIndex;
     errIdString = "Get free index";
@@ -570,14 +570,14 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
     for (int i = 0; i < (int)_buffers.size(); ++i) {
         // Points to the same data buffer -> sounds equal
         if (_buffers[i].framePtr == sound.frames) {
-            //LOGI("Found %p for %s!\n", sound.frames, sound.name.c_str());
+            //LOGI("Found {} for {}!\n", static_cast<const void*>(sound.frames), sound.name);
             *buf = _buffers[i].bufferID;
             return true;
         }
     }
 
     if (!sound.isValid()) {
-        LOGE("Err: sound is invalid @ getBufferId! %s\n", sound.name.c_str());
+        LOGE("Err: sound is invalid @ getBufferId! {}\n", sound.name);
         return false;
     }
     
@@ -591,12 +591,12 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
     :   (sound.channels==2? AL_FORMAT_STEREO8  : AL_FORMAT_MONO8);
     
     alBufferData(bufferID, format, sound.frames, sound.size, sound.frameRate);
-    //LOGI("Creating %d (%p) from sound: '%s'\n", bufferID, sound.frames, sound.name.c_str());
+    //LOGI("Creating {} ({}) from sound: '{}'\n", bufferID, static_cast<const void*>(sound.frames), sound.name);
     errIdString = "Buffer data";
-    //LOGI("Creating buffer with data: %d (%d), %p, %d, %d\n", format, sound.byteWidth, sound.frames, sound.size, sound.frameRate);
+    //LOGI("Creating buffer with data: {} ({}), {}, {}, {}\n", format, sound.byteWidth, static_cast<const void*>(sound.frames), sound.size, sound.frameRate);
     checkError();
 
-    //LOGI("Sound ch: %d, fmt: %d, frames: %p, len: %f, fr: %d, sz: %d, numfr: %d\n", sound.channels, format, sound.frames, sound.length(), sound.frameRate, sound.size, sound.numFrames);
+    //LOGI("Sound ch: {}, fmt: {}, frames: {}, len: {:f}, fr: {}, sz: {}, numfr: {}\n", sound.channels, format, static_cast<const void*>(sound.frames), sound.length(), sound.frameRate, sound.size, sound.numFrames);
     
     
     Buffer buffer;

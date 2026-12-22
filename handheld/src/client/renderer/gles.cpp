@@ -79,7 +79,7 @@ void drawArrayVT_NoState(int bufferId, int vertices, int vertexSize /* = VertexS
 
 void drawArrayVTC(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */) {
 	//if (Options::debugGl) LOGI("drawArray\n");
-	//LOGI("draw-vtc: %d, %d, %d\n", bufferId, vertices, vertexSize);
+	//LOGI("draw-vtc: {}, {}, {}\n", bufferId, vertices, vertexSize);
 	glEnableClientState2(GL_VERTEX_ARRAY);
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
 	glEnableClientState2(GL_COLOR_ARRAY);

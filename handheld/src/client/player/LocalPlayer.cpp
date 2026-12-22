@@ -148,7 +148,7 @@ void LocalPlayer::tick() {
 		}
 	}
 #endif
-	//LOGI("biome: %s\n", level->getBiomeSource()->getBiome((int)x >> 4, (int)z >> 4)->name.c_str());
+	//LOGI("biome: {}\n", level->getBiomeSource()->getBiome((int)x >> 4, (int)z >> 4)->name);
 }
 
 /*public*/

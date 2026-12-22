@@ -68,7 +68,7 @@ public:
 		if (result == oboe::Result::OK)
 			result = stream->requestStart();
 		if (result != oboe::Result::OK) {
-			LOGW("No sound: %s\n", oboe::convertToText(result));
+			LOGW("No sound: {}\n", oboe::convertToText(result));
 			stop();
 		}
 	}

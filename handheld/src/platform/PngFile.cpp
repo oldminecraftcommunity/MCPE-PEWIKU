@@ -30,6 +30,6 @@ bool PngFile::write(const std::string& path, const Picture& picture) {
 	image.height = picture.height;
 	image.format = PNG_FORMAT_RGB;
 	if (png_image_write_to_file(&image, path.c_str(), 0, picture.pixels.data(), 0, NULL)) return true;
-	LOGI("Couldn't write the picture %s: %s\n", path.c_str(), image.message);
+	LOGI("Couldn't write the picture {}: {}\n", path, image.message);
 	return false;
 }

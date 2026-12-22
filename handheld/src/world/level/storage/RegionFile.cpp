@@ -9,7 +9,7 @@ static const char* const REGION_DAT_NAME = "chunks.dat";
 
 static void logAssert(size_t actual, size_t expected) {
 	if (actual != expected) {
-		LOGI("ERROR: I/O operation failed (%d vs %d)\n", actual, expected);
+		LOGI("ERROR: I/O operation failed ({} vs {})\n", actual, expected);
 	}
 }
 
@@ -71,7 +71,7 @@ bool RegionFile::open()
 		file = fopen(filename.c_str(), "w+b");
 		if (!file)
 		{
-			LOGI("Failed to create chunk file %s\n", filename.c_str());
+			LOGI("Failed to create chunk file {}\n", filename);
 			return false;
 		}
 
@@ -207,7 +207,7 @@ bool RegionFile::writeChunk(int x, int z, RakNet::BitStream& chunkData)
 bool RegionFile::write(int sector, RakNet::BitStream& chunkData)
 {
 	fseek(file, sector * SECTOR_BYTES, SEEK_SET);
-	//LOGI("writing %d B to sector %d\n", chunkData.GetNumberOfBytesUsed(), sector);
+	//LOGI("writing {} B to sector {}\n", chunkData.GetNumberOfBytesUsed(), sector);
 	int size = chunkData.GetNumberOfBytesUsed() + sizeof(int);
 	logAssert(fwrite(&size, sizeof(int), 1, file), 1);
 	logAssert(fwrite(chunkData.GetData(), 1, chunkData.GetNumberOfBytesUsed(), file), chunkData.GetNumberOfBytesUsed());

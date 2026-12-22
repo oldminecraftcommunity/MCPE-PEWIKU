@@ -108,7 +108,7 @@ static void checkGlError(const char* tag) {
         const int errCode = glGetError();
         if (errCode == GL_NO_ERROR) break;
 
-		LOGE("################\nOpenGL-error @ %s : #%d\n", tag, errCode);
+		LOGE("################\nOpenGL-error @ {} : #{}\n", tag, errCode);
 	}
 #endif /*GLDEBUG*/
 }
@@ -205,7 +205,7 @@ void Minecraft::selectLevel( const std::string& levelId, const std::string& leve
 
 void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, LocalPlayer* forceInsertPlayer /* = NULL */) {
 	cameraTargetPlayer = NULL;
-	LOGI("Seed is %ld\n", level->getSeed());
+	LOGI("Seed is {}\n", level->getSeed());
 
 	if (level != NULL) {
 		level->raknetInstance = raknetInstance;
@@ -420,11 +420,11 @@ void Minecraft::update() {
 	TIMER_PUSH("root");
 
 	//if (level) {
-	//	LOGI("numplayers: %d\n", level->players.size());
+	//	LOGI("numplayers: {}\n", level->players.size());
 	//	for (int i = 0; i < level->players.size(); ++i) {
 	//		Player* p = level->players[i];
 	//		bool inEnt = std::find(level->entities.begin(), level->entities.end(), p) != level->entities.end();
-	//		LOGI("  %p, %d, %d - in? %d\n", p, p->entityId, p->owner.ToUint32(p->owner), inEnt);
+	//		LOGI("  {}, {}, {} - in? {}\n", static_cast<const void*>(p), p->entityId, p->owner.ToUint32(p->owner), inEnt);
 	//	}
 	//}
 
@@ -642,7 +642,7 @@ void Minecraft::tickInput() {
 	TIMER_PUSH("mouse");
 	while (Mouse::next()) {
 		//if (Mouse::getButtonState(MouseAction::ACTION_LEFT))
-		//	LOGI("mouse-down-at: %d, %d\n", Mouse::getX(), Mouse::getY());
+		//	LOGI("mouse-down-at: {}, {}\n", Mouse::getX(), Mouse::getY());
 		const MouseAction e = Mouse::getEvent();
 		gui.hotbar.trackHold(e);
 		const int64_t passedTime = getTimeMs() - lastTickTime;
@@ -857,7 +857,7 @@ void Minecraft::tickInput() {
 		}
 
 
-		//if (!isPressed) LOGI("Key released: %d\n", key);
+		//if (!isPressed) LOGI("Key released: {}\n", key);
 
 		if (useTouchscreen() && !options.useMouseForDigging) {
 			const int64_t passedTime = getTimeMs() - lastTickTime;
@@ -996,7 +996,7 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
 			if (!oldTile)
 				return;
 
-			//LOGI("tile: %s - %d, %d, %d. b: %f - %f\n", oldTile->getDescriptionId().c_str(), x, y, z, oldTile->getBrightness(level, x, y, z), oldTile->getBrightness(level, x, y+1, z));
+			//LOGI("tile: {} - {}, {}, {}. b: {:f} - {:f}\n", oldTile->getDescriptionId(), x, y, z, oldTile->getBrightness(level, x, y, z), oldTile->getBrightness(level, x, y+1, z));
 			gameMode->startDestroyBlock(x, y, z, hitResult.f);
         }
 		else {
@@ -1145,7 +1145,7 @@ void Minecraft::init()
 	externalServers.load(externalStoragePath + "/external_servers.txt");
 	checkGlError("Init enter");
 
-	LOGI("IS TOUCHSCREEN? %d\n", options.useTouchScreen);
+	LOGI("IS TOUCHSCREEN? {}\n", static_cast<int>(options.useTouchScreen));
 
 	textures = new Textures(&options, platform());
 	textures->addDynamicTexture(new WaterTexture());
@@ -1305,7 +1305,7 @@ void Minecraft::showMessage(const std::string& text) {
 #ifndef STANDALONE_SERVER
 	gui.addMessage(text);
 #else
-	LOGI("%s\n", text.c_str());
+	LOGI("{}\n", text);
 #endif
 }
 
@@ -1414,7 +1414,7 @@ void Minecraft::respawnPlayer() {
 	//for (int i = 0; i < level->entities.size(); ++i)
 	//	if (level->entities[i] == player) slowCheck = true;
 	//
-	//LOGI("Has entity? %d, %d\n", level->getEntity(player->entityId), slowCheck);
+	//LOGI("Has entity? {}, {}\n", static_cast<const void*>(level->getEntity(player->entityId)), slowCheck);
 
 	resetPlayer(player);
 

@@ -308,7 +308,7 @@ void Item::initItems() {
 
 	for (int i = 256; i < MAX_ITEMS; ++i) {
 		if (items[i] && items[i]->category == -1)
-			LOGE("Error: Missing category for item %d: %s\n", items[i]->id, items[i]->getDescriptionId().c_str());
+			LOGE("Error: Missing category for item {}: {}\n", items[i]->id, items[i]->getDescriptionId());
 	}
 }
 

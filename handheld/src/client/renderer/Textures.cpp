@@ -66,7 +66,7 @@ TextureId Textures::loadTexture( const std::string& resourceName, bool inTexture
 	if (texdata.data)
 		return assignTexture(resourceName, texdata, isSmooth);
     else if (static_cast<TextureId>(texdata.identifier) != InvalidId) {
-        //LOGI("Adding id: %d for %s\n", texdata.identifier, resourceName.c_str());
+        //LOGI("Adding id: {} for {}\n", texdata.identifier, resourceName);
 		idMap.insert(std::make_pair(resourceName, texdata.identifier));
     }
 	else {
@@ -131,7 +131,7 @@ TextureId Textures::assignTexture( const std::string& resourceName, const Textur
             break;
     }
 
-    //LOGI("Adding id: %d to map\n", id);
+    //LOGI("Adding id: {} to map\n", id);
 	idMap.insert(std::make_pair(resourceName, id));
 	loadedImages.insert(std::make_pair(id, img));
 

@@ -134,7 +134,7 @@ public:
         float c2 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 1 / 4.0f) * 0.4f) * r;
         float c3 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 3 / 4.0f) * 0.4f) * r;
 
-		//LOGI("spider: %f, %f, %f, %f\n", c0, c1, c2, c3);
+		//LOGI("spider: {:f}, {:f}, {:f}, {:f}\n", c0, c1, c2, c3);
 
         float s0 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 0 / 4.0f) * 0.4f) * r;
         float s1 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 2 / 4.0f) * 0.4f) * r;
@@ -144,7 +144,7 @@ public:
 		//w.stop();
 		//w.printEvery(100);
 
-		//LOGI("spiddy: %f, %f, %f, %f\n", s0, s1, s2, s3);
+		//LOGI("spiddy: {:f}, {:f}, {:f}, {:f}\n", s0, s1, s2, s3);
 
         leg0.yRot += c0;
         leg1.yRot -= c0;

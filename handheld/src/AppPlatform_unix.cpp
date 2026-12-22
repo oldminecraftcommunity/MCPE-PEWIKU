@@ -82,7 +82,7 @@ TextureData AppPlatform_unix::loadTexture(const std::string& filename_, bool tex
         source.close();
         return out;
     } else {
-        LOGI("Couldn't find file: %s\n", filename.c_str());
+        LOGI("Couldn't find file: {}\n", filename);
         return out;
     }
 }

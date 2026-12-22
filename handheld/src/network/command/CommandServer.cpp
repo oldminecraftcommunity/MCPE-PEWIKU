@@ -157,7 +157,7 @@ bool CommandServer::init(short port) {
 		return false;
 	}
 
-	LOGI("Listening on port %d\n", port);
+	LOGI("Listening on port {}\n", port);
 	inited = true;
 	return true;
 }
@@ -516,10 +516,10 @@ bool CommandServer::handleCheckpoint(bool doRestore ) {
 		if (!c) continue;
 
 		if (doRestore) {
-			//LOGI("restoring: %d, %d\n", x, z);
+			//LOGI("restoring: {}, {}\n", x, z);
 			c->setBlocksAndData(restoreBuffer, 0, y0, 0, CSize, y1, CSize, offset);
 		} else {
-			//LOGI("saving: %d, %d\n", x, z);
+			//LOGI("saving: {}, {}\n", x, z);
 			c->getBlocksAndData(restoreBuffer, 0, y0, 0, CSize, y1, CSize, offset);
 		}
 		offset += numChunkBytes;
@@ -545,7 +545,7 @@ void CommandServer::_updateAccept() {
 	if (fd == InvalidSocket) {
 		int err = getSocketError();
 		if (err != SERR(EWOULDBLOCK)) {
-			LOGE("Error when trying to accept connections. Error ID: %d\n", err);
+			LOGE("Error when trying to accept connections. Error ID: {}\n", err);
 		}
 		return;
 	}

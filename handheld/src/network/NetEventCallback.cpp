@@ -17,7 +17,7 @@ void NetEventCallback::handle( const RakNet::RakNetGUID& source, AnimatePacket* 
 			player->swing();
 			break;
 		default:
-			LOGW("Unknown Animate action: %d\n", packet->action);
+			LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action));
 			break;
 		}
 	}
@@ -29,7 +29,8 @@ Player* NetEventCallback::findPlayer(Level* level, int entityId) {
 	Entity* e = level->getEntity(entityId);
 	if (e) {
 		if (e->isPlayer()) return (Player*) e;
-		LOGE("Entity: %p is supposed to be a player but is not (type %d)!\n", e, e->getEntityTypeId());
+		LOGE("Entity: {} is supposed to be a player but is not (type {})!\n", static_cast<const void*>(e),
+			 e->getEntityTypeId());
 	}
 	return NULL;
 }

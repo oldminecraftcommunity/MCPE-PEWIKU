@@ -81,7 +81,7 @@ bool ClientSideNetworkHandler::getNearChunkProgress(int& received, int& total) c
 bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
 {
 	if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH) {
-		LOGE("Error: Tried to request chunk (%d, %d)\n", x, z);
+		LOGE("Error: Tried to request chunk ({}, {})\n", x, z);
 		return true;
 	}
 	return chunksLoaded[x * CHUNK_CACHE_WIDTH + z];
@@ -90,7 +90,7 @@ bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
 
 void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid)
 {
-	LOGI("onConnect, server guid: %s, local guid: %s\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
+	LOGI("onConnect, server guid: {}, local guid: {}\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
 	serverGuid = hostGuid;
 
 	clearChunksLoaded();
@@ -156,7 +156,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 	player->entityId = packet->entityId;
 	player->moveTo(packet->x, packet->y, packet->z, player->yRot, player->xRot);
 
-	LOGI("new pos: %f, %f [%f - %f]\n", player->x, player->z, player->bb.y0, player->bb.y1);
+	LOGI("new pos: {:f}, {:f} [{:f} - {:f}]\n", player->x, player->z, player->bb.y0, player->bb.y1);
 
 	minecraft->setLevel(level, "ClientSideNetworkHandler -> setLevel", player);
 	minecraft->setIsCreativeMode(isCreative);
@@ -217,7 +217,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntit
 		e->zd = packet->zd;
 		*/
 		e->lerpMotion(packet->xd, packet->yd, packet->zd);
-		//LOGI("Client: reading entity with %f, %f, %f\n", e->xd, e->yd, e->zd);
+		//LOGI("Client: reading entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
 	}
 
 	mpcast(level)->putEntity(packet->entityId, e);
@@ -231,7 +231,7 @@ void ClientSideNetworkHandler::handle( const RakNet::RakNetGUID& source, AddPain
 }
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPacket* packet)
 {
-	LOGI("AddMobPacket (%p)\n", level);
+	LOGI("AddMobPacket ({})\n", static_cast<const void*>(level));
 
 	if (!level) {
 		LOGW("Trying to add a mob with no level!\n");
@@ -245,7 +245,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPa
 
 	Mob* mob = MobFactory::CreateMob(packet->type, level);
 	if (!mob) {
-		LOGE("Server tried to add an unknown mob type! :%d\n", packet->type);
+		LOGE("Server tried to add an unknown mob type! :{}\n", packet->type);
 		return;
 	}
 
@@ -313,7 +313,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveEn
 	if (!level) return;
 
 	Entity* entity = level->getEntity(packet->entityId);
-	LOGI("RemoveEntityPacket %p %p, %d\n", entity, minecraft->player, entity?(int)(entity->isPlayer()): -1);
+	LOGI("RemoveEntityPacket {} {}, {}\n", static_cast<const void*>(entity),
+		 static_cast<const void*>(minecraft->player), entity ? (int)(entity->isPlayer()) : -1);
 	if (!entity) return;
 
 	level->removeEntity(entity);
@@ -327,7 +328,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemE
 	entity->xd = packet->xa();
 	entity->yd = packet->ya();
 	entity->zd = packet->za();
-	//LOGI("item-entity @ client: %f, %f, %f\n", entity->xd, entity->yd, entity->zd);
+	//LOGI("item-entity @ client: {:f}, {:f}, {:f}\n", entity->xd, entity->yd, entity->zd);
 
 	mpcast(level)->putEntity(packet->id, entity);
 }
@@ -394,13 +395,13 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UpdateBl
 {
 	if (!level) return;
 
-	//LOGI("UpdateBlockPacket @ %d, %d, %d\n", packet->x, packet->y, packet->z);
+	//LOGI("UpdateBlockPacket @ {}, {}, {}\n", packet->x, packet->y, packet->z);
 
 	int x = packet->x, z = packet->z;
 
 	if (isChunkLoaded(x >> 4, z >> 4))
 	{
-		//LOGI("chunk is loaded - UPDATE @ %d, %d, %d -- %d, %d\n", x, packet->y, z, packet->blockId, packet->blockData);
+		//LOGI("chunk is loaded - UPDATE @ {}, {}, {} -- {}, {}\n", x, packet->y, z, packet->blockId, packet->blockData);
 
 		int y = packet->y;
 		int tileId = Tile::transformToValidBlockId(packet->blockId, x, y, z);
@@ -463,7 +464,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 		return;
 	}
 	if (packet->x < 0 || packet->x >= CHUNK_CACHE_WIDTH || packet->z < 0 || packet->z >= CHUNK_CACHE_WIDTH) {
-		LOGE("Chunk (%d, %d) is outside the world\n", packet->x, packet->z);
+		LOGE("Chunk ({}, {}) is outside the world\n", packet->x, packet->z);
 		return;
 	}
 
@@ -513,7 +514,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 					if (!packet->chunkData.Read((char*)readBlockBuffer, setSize) ||
 						!packet->chunkData.Read((char*)readDataBuffer, setSize / 2))
 					{
-						LOGW("Broken data of chunk %d, %d\n", packet->x, packet->z);
+						LOGW("Broken data of chunk {}, {}\n", packet->x, packet->z);
 						broken = true;
 						break;
 					}
@@ -801,7 +802,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimateP
 		player->stopSleepInBed(false, false, false);
 		break;
 	default:
-		LOGW("Unknown Animate action: %d\n", packet->action);
+		LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action));
 		break;
 	}
 }
@@ -842,7 +843,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, HurtArmo
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RespawnPacket* packet)
 {
 	if (level) {
-		//LOGI("RespawnPacket! %d\n", findPlayer(level, packet->entityId, NULL));
+		//LOGI("RespawnPacket! {}\n", static_cast<const void*>(findPlayer(level, packet->entityId, NULL)));
 		NetEventCallback::handle(level, source, packet );
 	}
 }
@@ -908,7 +909,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 {
 	//LOGI("ContainerSetData\n");
 	if (minecraft->player && minecraft->player->containerMenu && minecraft->player->containerMenu->containerId == packet->containerId) {
-		//LOGI("client: SetData2 %d, %d\n", packet->id, packet->value);
+		//LOGI("client: SetData2 {}, {}\n", packet->id, packet->value);
 		minecraft->player->containerMenu->setData(packet->id, packet->value);
 	}
 }

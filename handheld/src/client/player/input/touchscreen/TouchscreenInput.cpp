@@ -58,7 +58,7 @@ static void Transformed(int n, float* x, float* y, float* dx, float* dy, float x
 	Translate(n, dx, dy, xt, yt);
 
 	//for (int i = 0; i < n; ++i) {
-	//	LOGI("%d. (%f, %f)\n", i, dx[i], dy[i]);
+	//	LOGI("{}. ({:f}, {:f})\n", i, dx[i], dy[i]);
 	//}
 }
 
@@ -156,7 +156,7 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 
 void TouchscreenInput_TestFps::setKey( int key, bool state )
 {
-	LOGI("setKey: %d, %d\n", key, state);
+	LOGI("setKey: {}, {}\n", key, static_cast<int>(state));
 	int id = -1;
 	if (key == _options->keyUp.key) id = KEY_UP;
 	if (key == _options->keyDown.key) id = KEY_DOWN;
@@ -422,7 +422,7 @@ void TouchscreenInput_TestFps::rebuild() {
 		return;
     
 	Tesselator& t = Tesselator::instance;
-	//LOGI("instance is: %p, %p, %p, %p, %p FOR %d\n", &t, aLeft, aRight, aUp, aDown, aJump, _bufferId);
+	//LOGI("instance is: {}, {}, {}, {}, {}, {} FOR {}\n", static_cast<const void*>(&t), static_cast<const void*>(aLeft), static_cast<const void*>(aRight), static_cast<const void*>(aUp), static_cast<const void*>(aDown), static_cast<const void*>(aJump), _bufferId);
 	//t.setAccessMode(Tesselator::ACCESS_DYNAMIC);
 	t.begin();
 

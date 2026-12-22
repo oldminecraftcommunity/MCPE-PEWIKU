@@ -32,7 +32,7 @@ Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
 	Entity* e = NULL;
 
 	if (id < 0) {
-		LOGE("Negative ItemId: %d at MobFactory::loadEntity\n", id);
+		LOGE("Negative ItemId: {} at MobFactory::loadEntity\n", id);
 	} else if (id < 64) {
 		e = MobFactory::CreateMob(id, level);
 	} else {

@@ -53,7 +53,7 @@ ServerSideNetworkHandler::~ServerSideNetworkHandler()
 
 void ServerSideNetworkHandler::tileChanged(int x, int y, int z)
 {
-	//LOGI("tileChanged(%d, %d, %d)\n", x, y, z);
+	//LOGI("tileChanged({}, {}, {})\n", x, y, z);
 
 	// broadcast change event
 	UpdateBlockPacket packet(x, y, z, level->getTile(x, y, z), level->getData(x, y, z));
@@ -78,7 +78,7 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity( Entity* entity ) {
 		entity->xd = packet->xa();
 		entity->yd = packet->ya();
 		entity->zd = packet->za();
-		//LOGI("item-entity @ server: %f, %f, %f\n", e->xd, e->yd, e->zd);
+		//LOGI("item-entity @ server: {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
 		return packet;
 	} else if(entity->isHangingEntity()) {
 		return new AddPaintingPacket((Painting*) entity);
@@ -91,7 +91,7 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity( Entity* entity ) {
             data = -(ft->tile | (ft->data << 16));
         }
 
-		//LOGI("Server: adding entity with %f, %f, %f\n", e->xd, e->yd, e->zd);
+		//LOGI("Server: adding entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
 		AddEntityPacket* packet = new AddEntityPacket(entity, data);
 		/*
 		entity->xd = packet->xd;
@@ -144,7 +144,7 @@ void ServerSideNetworkHandler::displayGameMessage(const std::string& source, con
 
 void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid)
 {
-	LOGI("onNewClient, client guid: %s\n", clientGuid.ToString());
+	LOGI("onNewClient, client guid: {}\n", clientGuid.ToString());
 }
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
@@ -427,8 +427,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RequestC
 	RakNet::BitStream bitStream;
 	cpacket.write(&bitStream);
 	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
-    //LOGI("RequestChunkPacket @ (%d, %d). %d bytes\n", packet->x, packet->z, cpacket.chunkData.GetNumberOfBytesUsed());
-	//LOGI("size: %d\n", bitStream.GetNumberOfBytesUsed());
+    //LOGI("RequestChunkPacket @ ({}, {}). {} bytes\n", packet->x, packet->z, cpacket.chunkData.GetNumberOfBytesUsed());
+	//LOGI("size: {}\n", bitStream.GetNumberOfBytesUsed());
 
     const LevelChunk::TEMap& teMap = chunk->getTileEntityMap();
     for (LevelChunk::TEMapCIterator cit = teMap.begin(); cit != teMap.end(); ++cit) {
@@ -509,7 +509,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimateP
 		player->swing();
 		break;
 	default:
-		LOGW("Unknown Animate action: %d\n", packet->action);
+		LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action));
 		break;
 	}
 	packet->entityId = player->entityId;
@@ -623,7 +623,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 	if (BaseContainerMenu* menu = p->getMenu(packet->containerId))
 		menu->setSlot(packet->slot, &packet->item);
 	else
-		LOGW("The player has no container %d\n", packet->containerId);
+		LOGW("The player has no container {}\n", packet->containerId);
 }
 
 void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SetHealthPacket* packet )

@@ -240,7 +240,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 //        int z = zo + random.nextInt(16) + 8;
 //        LakeFeature feature(Tile::calmWater->id);
 //		feature.place(level, &random, x, y, z);
-//        LOGI("Adding underground lake @ (%d,%d,%d)\n", x, y, z);
+//        LOGI("Adding underground lake @ ({},{},{})\n", x, y, z);
 //    }
 
 	////@todo: hide those chunks if they are aren't visible
@@ -433,7 +433,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         CactusFeature feature;
-        //LOGI("Tried creating a cactus at %d, %d, %d\n", x, y, z);
+        //LOGI("Tried creating a cactus at {}, {}, {}\n", x, y, z);
         feature.place(level, &random, x, y, z);
     }
 
@@ -519,7 +519,7 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 float* RandomLevelSource::getHeights(float* buffer, int x, int y, int z, int xSize, int ySize, int zSize) {
 	const int size = xSize * ySize * zSize;
 	if (size > MAX_BUFFER_SIZE) {
-		LOGI("RandomLevelSource::getHeights: TOO LARGE BUFFER REQUESTED: %d (max %d)\n", size, MAX_BUFFER_SIZE);
+		LOGI("RandomLevelSource::getHeights: TOO LARGE BUFFER REQUESTED: {} (max {})\n", size, MAX_BUFFER_SIZE);
 	}
 
     float s = 1 * 684.412f;

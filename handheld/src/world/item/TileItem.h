@@ -72,7 +72,7 @@ public:
 
 /*
 				PlaceBlockPacket packet(player->entityId, x, y, z, face, tileId, instance->getAuxValue());
-				//LOGI("Place block at @ %d, %d, %d\n", x, y, z);
+				//LOGI("Place block at @ {}, {}, {}\n", x, y, z);
 				level->raknetInstance->send(packet);
 */
                 instance->count--;

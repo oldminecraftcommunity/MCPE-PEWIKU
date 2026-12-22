@@ -163,7 +163,7 @@ void PerfRenderer::renderFpsMeter( float tickTime )
 			float xx = Mth::sin(dir) * r;
 			float yy = Mth::cos(dir) * r * 0.5f;
 			t.vertex(x + xx, y - yy, 0);
-			//LOGI("xy: %f, %f\n", x+xx, y - yy);
+			//LOGI("xy: {:f}, {:f}\n", x+xx, y - yy);
 		}
 		t.draw();
 		t.begin(GL_TRIANGLE_STRIP);
@@ -212,7 +212,7 @@ void PerfRenderer::renderFpsMeter( float tickTime )
 		float yy = (float)(y + r/2 + i * 8 + 20);
 		_font->drawShadow(msg.str(), xx, yy, result.getColor());
 		std::string msg2 = toPercentString(result.percentage);
-		//LOGI("name: %s: perc: %f == %s @ %d, %d\n", msg.str().c_str(), result.percentage, msg2.c_str(), xx, yy);
+		//LOGI("name: {}: perc: {:f} == {} @ {}, {}\n", msg.str(), result.percentage, msg2, xx, yy);
 		_font->drawShadow(msg2, xx - 50 - _font->width(msg2), yy, result.getColor());
 		msg2 = toPercentString(result.globalPercentage);
 		_font->drawShadow(msg2, xx - _font->width(msg2), yy, result.getColor());

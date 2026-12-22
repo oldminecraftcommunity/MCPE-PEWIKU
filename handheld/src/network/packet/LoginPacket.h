@@ -44,7 +44,7 @@ public:
 	{
 		bitStream->Read(clientName);
 		// First versions didn't send the client version
-		//LOGI("unread: %d\n", bitStream->GetNumberOfUnreadBits());
+		//LOGI("unread: {}\n", bitStream->GetNumberOfUnreadBits());
 		if (bitStream->GetNumberOfUnreadBits() > 0) {
 			bitStream->Read(clientNetworkVersion);
 			bitStream->Read(clientNetworkLowestSupportedVersion);

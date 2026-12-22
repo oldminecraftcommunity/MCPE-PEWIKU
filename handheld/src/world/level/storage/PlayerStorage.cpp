@@ -47,7 +47,7 @@ void PlayerStorage::save(Player& player) const
 		&& fwrite(&size, sizeof(size), 1, file) == 1
 		&& fwrite(stream.GetData(), size, 1, file) == 1;
 	if (fclose(file) != 0 || !written) {
-		LOGE("Could not save the player %s\n", player.name.c_str());
+		LOGE("Could not save the player {}\n", player.name);
 		return;
 	}
 	remove(fileName.c_str());

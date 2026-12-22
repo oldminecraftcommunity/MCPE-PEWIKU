@@ -86,6 +86,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/platform/input/Keyboard.cpp"
     "${SRC_DIR}/platform/input/Mouse.cpp"
     "${SRC_DIR}/platform/input/Multitouch.cpp"
+    "${SRC_DIR}/platform/log.cpp"
     "${SRC_DIR}/platform/time.cpp"
     "${SRC_DIR}/server/ServerLevel.cpp"
 )

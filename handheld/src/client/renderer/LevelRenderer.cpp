@@ -45,7 +45,7 @@ LevelRenderer::LevelRenderer(Minecraft* mc)
 	numListsOrBuffers = maxChunksWidth * maxChunksWidth * (128/CHUNK_SIZE) * 3;
 	chunkBuffers = new GLuint[numListsOrBuffers];
 	glGenBuffers2(numListsOrBuffers, chunkBuffers);
-	LOGI("numBuffers: %d\n", numListsOrBuffers);
+	LOGI("numBuffers: {}\n", numListsOrBuffers);
 	//for (int i = 0; i < numListsOrBuffers; ++i) printf("bufId %d: %d\t", i, chunkBuffers[i]);
 
 	glGenBuffers2(1, &skyBuffer);
@@ -99,13 +99,13 @@ void LevelRenderer::generateSky() {
 			t.vertex((float)(xx + s), yy, (float) zz + 0);
 			t.vertex((float)(xx + s), yy, (float)(zz + s));
 			t.vertex((float) xx + 0,  yy, (float)(zz + s));
-			//LOGI("x, z: %d, %d\n", xx, zz);
+			//LOGI("x, z: {}, {}\n", xx, zz);
 			skyVertexCount += 4;
 		}
 	}
 
 	t.end(true, skyBuffer);
-	//LOGI("skyvertexcount: %d\n", skyVertexCount);
+	//LOGI("skyvertexcount: {}\n", skyVertexCount);
 	//glEndList();
 }
 
@@ -143,7 +143,7 @@ void LevelRenderer::allChanged()
 	int dist = (512 >> 3) << (3 - lastViewDistance);
 	if (lastViewDistance <= 2 && mc->isPowerVR())
 		dist = (int)((float)dist * 0.8f);
-	LOGI("last: %d, power: %d\n", lastViewDistance, mc->isPowerVR());
+	LOGI("last: {}, power: {}\n", lastViewDistance, static_cast<int>(mc->isPowerVR()));
 
 	#if defined(RPI)
 		dist *= 0.6f;
@@ -157,7 +157,7 @@ void LevelRenderer::allChanged()
 	yChunks = (128 /  LevelRenderer::CHUNK_SIZE);
 	zChunks = (dist / LevelRenderer::CHUNK_SIZE) + 1;
 	chunksLength = xChunks * yChunks * zChunks;
-	LOGI("chunksLength: %d. Distance: %d\n", chunksLength, dist);
+	LOGI("chunksLength: {}. Distance: {}\n", chunksLength, dist);
 
 	chunks = new Chunk*[chunksLength];
 	sortedChunks = new Chunk*[chunksLength];
@@ -1185,7 +1185,7 @@ void LevelRenderer::addParticle(ParticleType::Id name, float x, float y, float z
 	//	//case ParticleType::slime: p = new BreakingItemParticle(level, x, y, z, Item::slimeBall); break;
 	//	//case ParticleType::heart: p = new HeartParticle(level, x, y, z, xa, ya, za); break;
 	//	default:
-	//		LOGW("Couldn't find particle of type: %d\n", name);
+	//		LOGW("Couldn't find particle of type: {}\n", name);
 	//		break;
 	//}
 	//if (p) {
@@ -1233,7 +1233,7 @@ void LevelRenderer::renderHitOutlineBold(Player* player, const HitResult& h, int
 
 void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a )
 {
-	//if (h.type == TILE) LOGI("type: %s @ (%d, %d, %d)\n", Tile::tiles[level->getTile(h.x, h.y, h.z)]->getDescriptionId().c_str(), h.x, h.y, h.z);
+	//if (h.type == TILE) LOGI("type: {} @ ({}, {}, {})\n", Tile::tiles[level->getTile(h.x, h.y, h.z)]->getDescriptionId(), h.x, h.y, h.z);
 
 	if (mode == 0) {
 
@@ -1250,7 +1250,7 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 		Tile* tile = tileId > 0 ? Tile::tiles[tileId] : NULL;
 		glDisable2(GL_ALPHA_TEST);
 
-		//LOGI("block: %d - %d (%s)\n", tileId, level->getData(h.x, h.y, h.z), tile==NULL?"null" : tile->getDescriptionId().c_str() );
+		//LOGI("block: {} - {} ({})\n", tileId, level->getData(h.x, h.y, h.z), tile==NULL?"null" : tile->getDescriptionId().c_str() );
 
 		const float br = 0.65f;
 		glColor4f2(br * 1.0f, br * 1.0f, br * 1.0f, br * 1.0f);

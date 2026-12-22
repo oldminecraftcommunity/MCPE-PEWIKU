@@ -2,6 +2,7 @@
 #define _MINECRAFT_FOLDERMETHODS_H_
 
 #include "../../../platform/log.h"
+#include <cstdio>
 
 #ifdef WIN32
 	#include <io.h>

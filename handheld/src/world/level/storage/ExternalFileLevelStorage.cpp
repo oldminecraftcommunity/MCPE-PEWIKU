@@ -62,7 +62,7 @@ public:
 		}
 
 		//int et = getTimeMs();
-		//LOGI("time: %d\n", et - st);
+		//LOGI("time: {}\n", et - st);
 		return changed;
 	}
 
@@ -187,17 +187,17 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 			RakNet::BitStream bitStream(data, size, false);
 			levelData.v1_read(bitStream, version);
 		} else if (version >= 2) {
-			//LOGI("---> Trying to load level with version %d\n", version);
+			//LOGI("---> Trying to load level with version {}\n", version);
 			RakNet::BitStream bitStream(data, size, false);
 			RakDataInput stream(bitStream);
-			//LOGI("dat: %s\n", datFileName.c_str());
+			//LOGI("dat: {}\n", datFileName);
 			CompoundTag* tag = NbtIo::read(&stream);
 			if (tag) {
 				levelData.getTagData(tag);
 				tag->deleteChildren();
 				delete tag;
 			}
-			//LOGI("<--- Finished reading level tag: %p\n", tag);
+			//LOGI("<--- Finished reading level tag: {}\n", static_cast<const void*>(tag));
 		}
 	} while (false);
 
@@ -209,7 +209,7 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 
 bool ExternalFileLevelStorage::writeLevelData(const std::string& datFileName, LevelData& levelData, const std::vector<Player*>* players)
 {
-	LOGI("Writing down level seed as: %ld\n", levelData.getSeed());
+	LOGI("Writing down level seed as: {}\n", levelData.getSeed());
 	//return true;
 
 	// Write level info
@@ -223,7 +223,7 @@ bool ExternalFileLevelStorage::writeLevelData(const std::string& datFileName, Le
 		levelData.v1_write(data);
 	else {
 		RakDataOutput buf(data);
-		//LOGI("---> Trying to write level with version %d\n", version);
+		//LOGI("---> Trying to write level with version {}\n", version);
 		CompoundTag* tag = NULL;
 		if (players && !players->empty())
 			tag = levelData.createTag(*players);
@@ -233,7 +233,7 @@ bool ExternalFileLevelStorage::writeLevelData(const std::string& datFileName, Le
 		NbtIo::write(tag, &buf);
 		tag->deleteChildren();
 		delete tag;
-		//LOGI("<--- Finished writing level data. Size: %d\n", fdout.bytesWritten);
+		//LOGI("<--- Finished writing level data. Size: {}\n", fdout.bytesWritten);
 	}
 
 	int version = levelData.getStorageVersion(); // 1
@@ -353,7 +353,7 @@ void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk)
 
 	// Write entities
 
-	//LOGI("Saved chunk (%d, %d)\n", levelChunk->x, levelChunk->z);
+	//LOGI("Saved chunk ({}, {})\n", levelChunk->x, levelChunk->z);
 
 }
 
@@ -373,7 +373,7 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 	RakNet::BitStream* chunkData = NULL;
 	if (!regionFile->readChunk(x, z, &chunkData))
 	{
-		//LOGI("Failed to read data for %d, %d\n", x, z);
+		//LOGI("Failed to read data for {}, {}\n", x, z);
 		return NULL;
 	}
 
@@ -416,10 +416,10 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 	//	int xx = x * 16 + i%16;
 	//	int zz = z * 16 + i/16;
 	//	if (dbg && xx == 125 && zz == 152) {
-	//		LOGI("xz: %d, %d: %d\n", xx, zz, bits);
+	//		LOGI("xz: {}, {}: {}\n", xx, zz, bits);
 	//		for (int j = 0; j < 8; ++j) {
 	//			if (bits & (1 << j)) {
-	//				LOGI("%d - %d\n", j << 4, ((j+1) << 4) - 1);
+	//				LOGI("{} - {}\n", j << 4, ((j+1) << 4) - 1);
 	//			}
 	//		}
 	//	}
@@ -428,7 +428,7 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 	//
 	// Convert LevelChunks here if necessary
 	//
-	//LOGI("level version: %d: upd: %d - (%d, %d)\n", loadedStorageVersion, t, x, z);
+	//LOGI("level version: {}: upd: {} - ({}, {})\n", loadedStorageVersion, t, x, z);
 	bool changed = false;
 
 	// Loaded level has old Cloth types (one Tile* per color)
@@ -543,7 +543,8 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 				for (int i = 0; i < entityTags->size(); ++i) {
 					Tag* _et = entityTags->get(i);
 					if (!_et || _et->getId() != Tag::TAG_Compound) {
-						LOGE("Entity tag is either NULL or not a compoundTag: %p : %d!\n", _et, _et?_et->getId() : -1);
+						LOGE("Entity tag is either NULL or not a compoundTag: {} : {}!\n",
+							 static_cast<const void*>(_et), _et ? _et->getId() : -1);
 						continue;
 					}
 					addLoadedEntity(level, (CompoundTag*)_et);
@@ -557,7 +558,8 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 				for (int i = 0; i < tileEntityTags->size(); ++i) {
 					Tag* _et = tileEntityTags->get(i);
 					if (!_et || _et->getId() != Tag::TAG_Compound) {
-						LOGE("TileEntity tag is either NULL or not a compoundTag: %p : %d!\n", _et, _et?_et->getId() : -1);
+						LOGE("TileEntity tag is either NULL or not a compoundTag: {} : {}!\n",
+							 static_cast<const void*>(_et), _et ? _et->getId() : -1);
 						continue;
 					}
 					CompoundTag* et = (CompoundTag*)_et;
@@ -565,13 +567,13 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 						
 						LevelChunk* chunk = level->getChunkAt(e->x, e->z);
 						if (chunk && !chunk->hasTileEntityAt(e)) {
-							LOGI("Adding TileEntity %d to %d, %d, %d\n", e->type, e->x, e->y, e->z);
+							LOGI("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
 							chunk->addTileEntity(e);
 						} else {
 							if (!chunk)
-								LOGE("Couldn't find chunk at %d, %d to add %d\n", e->x, e->z, e->type);
+								LOGE("Couldn't find chunk at {}, {} to add {}\n", e->x, e->z, e->type);
 							else
-								LOGE("Already have TileEntity at %d, %d to add %d\n", e->x, e->z, e->type);
+								LOGE("Already have TileEntity at {}, {} to add {}\n", e->x, e->z, e->type);
 							delete e;
 						}
 					}
@@ -583,7 +585,7 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 
 			delete[] buf;
 		}
-		LOGI("header: %s, version: %d, bytes: %d (remaining: %d)\n", header, version, numBytes, left);
+		LOGI("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
 
 		//fread(stream.GetData(), 1, numBytes, fp);
 		fclose(fp);
@@ -622,5 +624,5 @@ int ExternalFileLevelStorage::savePendingUnsavedChunks( int maxCount ) {
 void ExternalFileLevelStorage::saveAll( Level* level, std::vector<LevelChunk*>& levelChunks ) {
     ChunkStorage::saveAll(level, levelChunks);
 	int numChunks = savePendingUnsavedChunks(-1);
-    LOGI("Saving %d additional chunks.\n", numChunks);
+    LOGI("Saving {} additional chunks.\n", numChunks);
 }

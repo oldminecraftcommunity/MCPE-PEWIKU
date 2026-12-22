@@ -31,7 +31,8 @@ public:
 
     ChunkStorage* createChunkStorage(Dimension* dimension) {
 		if (_storage) {
-			LOGW(">WARNING< Creating a MemoryChunkStorage over another (#%p). A memory leak will occur.\n", _storage);
+			LOGW(">WARNING< Creating a MemoryChunkStorage over another (#{}). A memory leak will occur.\n",
+				 static_cast<const void*>(_storage));
 		}
 
 		return _storage = new MemoryChunkStorage();

@@ -137,7 +137,7 @@ void AndroidGame::drawFrame() {
 		return;
 
 	const EGLint error = eglGetError();
-	LOGW("eglSwapBuffers: 0x%x\n", error);
+	LOGW("eglSwapBuffers: 0x{:x}\n", error);
 	if (error == EGL_CONTEXT_LOST) {
 		window.release();
 		attachWindow();
@@ -161,7 +161,7 @@ void AndroidGame::attachWindow() {
 		isAttached = window.attach(app.window);
 	}
 	if (!isAttached || !startGraphics(isNewContext)) {
-		LOGE("No graphics, EGL error 0x%x\n", eglGetError());
+		LOGE("No graphics, EGL error 0x{:x}\n", eglGetError());
 		window.release();
 		finish();
 		return;

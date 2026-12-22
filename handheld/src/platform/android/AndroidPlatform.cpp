@@ -27,7 +27,7 @@ BinaryBlob AndroidPlatform::readAssetFile(const std::string& path) {
 	const std::unique_ptr<AAsset, decltype(&AAsset_close)> asset(
 		AAssetManager_open(app.activity->assetManager, path.c_str(), AASSET_MODE_STREAMING), AAsset_close);
 	if (!asset) {
-		LOGW("No asset %s\n", path.c_str());
+		LOGW("No asset {}\n", path);
 		return {};
 	}
 	const off64_t size = AAsset_getLength64(asset.get());
@@ -60,7 +60,7 @@ TextureData AndroidPlatform::loadTexture(const std::string& path, bool textureFo
 	image.format = PNG_FORMAT_RGBA;
 	auto pixels = std::make_unique<unsigned char[]>(PNG_IMAGE_SIZE(image));
 	if (!png_image_finish_read(&image, nullptr, pixels.get(), 0, nullptr)) {
-		LOGW("PNG %s: %s\n", path.c_str(), image.message);
+		LOGW("PNG {}: {}\n", path, image.message);
 		return {};
 	}
 	TextureData texture;

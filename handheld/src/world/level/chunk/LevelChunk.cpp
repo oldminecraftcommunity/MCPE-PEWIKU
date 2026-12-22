@@ -304,7 +304,7 @@ void LevelChunk::addEntity( Entity* e )
 	int xc = Mth::floor(e->x / 16);
 	int zc = Mth::floor(e->z / 16);
 	if (xc != this->x || zc != this->z) {
-		LOGE("ERR: WRONG LOCATION : %d, %d, %d, %d", xc, x, zc, z);
+		LOGE("ERR: WRONG LOCATION : {}, {}, {}, {}", xc, x, zc, z);
 		//Thread.dumpStack();
 	}
 	int yc = Mth::floor(e->y / 16);
@@ -469,7 +469,7 @@ TileEntity* LevelChunk::getTileEntity(int x, int y, int z) {
 	TEMap::iterator cit = tileEntities.find(pos);
 	TileEntity* tileEntity = NULL;
 	//bool ex = cit != tileEntities.end();
-	//LOGI("Getting tile entity @ %d, %d, %d. Already existing? %d (%p)\n", x, y, z, ex, ex?cit->second:0);
+	//LOGI("Getting tile entity @ {}, {}, {}. Already existing? {} ({})\n", x, y, z, ex, static_cast<const void*>(ex?cit->second:0));
 	if (cit == tileEntities.end())
 	{
 		int t = getTile(x, y, z);
@@ -522,7 +522,7 @@ void LevelChunk::setTileEntity(int x, int y, int z, TileEntity* tileEntity)
 	tileEntity->setLevelAndPos(level, xt + x, y, zt + z);
 	int t = getTile(x, y, z);
 	if (t == 0 || !Tile::isEntityTile[t]) {
-		LOGW("Attempted to place a tile entity where there was no entity tile! %d, %d, %d\n",
+		LOGW("Attempted to place a tile entity where there was no entity tile! {}, {}, {}\n",
 			tileEntity->x, tileEntity->y, tileEntity->z);
 		return;
 	}

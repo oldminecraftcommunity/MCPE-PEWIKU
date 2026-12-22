@@ -64,7 +64,7 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 		int itemType = (currentHeader & TYPE_MASK) >> TYPE_SHIFT;
 		int itemId = (currentHeader & MAX_ID_VALUE);
 
-		//LOGI("unpacking: %d, %d\n", itemId, itemType);
+		//LOGI("unpacking: {}, {}\n", itemId, itemType);
 
 		DataItem* item = NULL;
 		switch (itemType) {
@@ -124,7 +124,7 @@ void SynchedEntityData::assignValues( DataList* items )
 			case TYPE_ITEMINSTANCE: set(jt->second, ((DataItem2<ItemInstance>*)item)->data); break;
 			case TYPE_POS:   set(jt->second, ((DataItem2<Pos>*)item)->data); break;
 			default:
-				LOGE("Incorrect type id: %d\n", item->getType());
+				LOGE("Incorrect type id: {}\n", item->getType());
 				break;
 			}
 			//dataItem->setValue(item->getValue());
@@ -134,10 +134,10 @@ void SynchedEntityData::assignValues( DataList* items )
 
 void SynchedEntityData::writeDataItem( IDataOutput* output, const DataItem* dataItem )
 {
-	//LOGI("write: %d, %d\n", dataItem->getId(), dataItem->getType());
+	//LOGI("write: {}, {}\n", dataItem->getId(), dataItem->getType());
 
 	// pack type and id
-	//LOGI("dataItem: %d\n", dataItem);
+	//LOGI("dataItem: {}\n", static_cast<const void*>(dataItem));
 	int header = ((dataItem->getType() << TYPE_SHIFT) | (dataItem->getId() & MAX_ID_VALUE)) & 0xff;
 	output->writeByte(static_cast<char>(header));
 

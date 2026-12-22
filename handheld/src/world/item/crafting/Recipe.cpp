@@ -17,7 +17,7 @@ void ItemPack::print() const
 	Map::const_iterator it = items.begin();
 	while (it != items.end()) {
 		ItemInstance item = getItemInstanceForId(it->first);
-		//LOGI("> %d - %d, %d\n", it->first, item.id, item.getAuxValue());
+		//LOGI("> {} - {}, {}\n", it->first, item.id, item.getAuxValue());
 		++it;
 	}
 }
@@ -37,11 +37,11 @@ int ItemPack::getMaxMultipliesOf( ItemPack& v ) const
 
 		Map::const_iterator jt = items.find(it->first);
 		if (jt == items.end()) {
-			//LOGI("shotto: %d (%s) wasn't found!\n", it->first, getItemInstanceForId(it->first).toString().c_str());
+			//LOGI("shotto: {} ({}) wasn't found!\n", it->first, getItemInstanceForId(it->first).toString());
 			return 0;
 		}
 		if (it->second == 0) {
-			//LOGE("getMaxMultipliesOf: Can't have count 0 of item: %d\n", it->first);
+			//LOGE("getMaxMultipliesOf: Can't have count 0 of item: {}\n", it->first);
 			return 0;
 		}
 

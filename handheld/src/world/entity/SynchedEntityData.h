@@ -125,7 +125,7 @@ private:
     static const int TYPE_SHIFT = 5;
 
     // the id value must fit in the remaining bits
-    static const int MAX_ID_VALUE = ~TYPE_MASK & 0xff;
+    static constexpr int MAX_ID_VALUE = ~TYPE_MASK & 0xff;
 
 	typedef std::map<int, DataItem*> Map;
 public:
@@ -148,12 +148,12 @@ public:
         int type = getTypeId(value);
 
         if (idd > MAX_ID_VALUE) {
-            LOGE("Data value id is too big with %d! (Max is %d )", idd, MAX_ID_VALUE);
+            LOGE("Data value id is too big with {}! (Max is {} )", idd, MAX_ID_VALUE);
             return;
         }
 
         if (itemsById.find(idd) != itemsById.end()) {
-            LOGE("Duplicate id value for %d!\n", idd);
+            LOGE("Duplicate id value for {}!\n", idd);
             return;
         }
 
@@ -187,7 +187,8 @@ public:
 				_isDirty = true;
 			}
 		} else {
-			LOGE("ERROR: Id %d is not correct type. %d != %d!\n", dataItem->getId(), dataItem->getType(), getTypeId(value));
+			LOGE("ERROR: Id {} is not correct type. {} != {}!\n", dataItem->getId(), dataItem->getType(),
+				 getTypeId(value));
 		}
 	}
 	/// Set flag bit. Flag is bit shifted.

@@ -120,14 +120,14 @@ private:
             Node* parent = _heap[parentIdx];
             if (cost < parent->f)
             {
-				//LOGI("idx1: %d\n", idx);
+				//LOGI("idx1: {}\n", idx);
                 _heap[idx] = parent;
                 parent->heapIdx = idx;
                 idx = parentIdx;
             }
             else break;
         }
-		//LOGI("idx2: %d\n", idx);
+		//LOGI("idx2: {}\n", idx);
         _heap[idx] = node;
         node->heapIdx = idx;
     }
@@ -171,7 +171,7 @@ private:
                 {
                     _heap[idx] = leftNode;
                     leftNode->heapIdx = idx;
-					//LOGI("idx3: %d\n", idx);
+					//LOGI("idx3: {}\n", idx);
                     idx = leftIdx;
                 }
                 else break;
@@ -182,14 +182,14 @@ private:
                 {
                     _heap[idx] = rightNode;
                     rightNode->heapIdx = idx;
-					//LOGI("idx4: %d\n", idx);
+					//LOGI("idx4: {}\n", idx);
                     idx = rightIdx;
                 }
                 else break;
             }
         }
 
-		//LOGI("idx5: %d\n", idx);
+		//LOGI("idx5: {}\n", idx);
         _heap[idx] = node;
         node->heapIdx = idx;
     }

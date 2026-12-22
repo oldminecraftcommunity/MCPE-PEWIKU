@@ -31,7 +31,7 @@ public:
 		g *= br * 0.94f + 0.06f;
 		b *= br * 0.91f + 0.09f;
 
-		//LOGI("rgb: %f, %f, %f\n", r, g, b);
+		//LOGI("rgb: {:f}, {:f}, {:f}\n", r, g, b);
 
 		return Vec3(r, g, b);
 	}

@@ -530,7 +530,7 @@ int Level::getTile(int x, int y, int z) {
 	//if (z == 128) {
 	//	int a = 0;
 	//}
-	//LOGI("%d ", z);
+	//LOGI("{} ", z);
     return getChunk(x >> 4, z >> 4)->getTile(x & 15, y, z & 15);
 }
 
@@ -1245,7 +1245,7 @@ float Level::getTimeOfDay(float a) {
 	return dimension->getTimeOfDay(levelData.getTime(), a);
 	//int time = 20 * levelData.getTime();
 	//float out = dimension->getTimeOfDay(time, a);
-	//LOGI("getTime: %d, dayTime: %f\n", time, out);
+	//LOGI("getTime: {}, dayTime: {:f}\n", time, out);
 	//return out;
 }
 
@@ -1364,7 +1364,7 @@ void Level::tickEntities() {
  //   }
  //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
  //       entityRemoved(_entitiesToRemove[j]);
-	//	//LOGI("a1 &e@delt: %p", _entitiesToRemove[j]);
+	//	//LOGI("a1 &e@delt: {}", static_cast<const void*>(_entitiesToRemove[j]));
 	//	delete _entitiesToRemove[j];
 	//	//LOGI("a2");
  //   }
@@ -1418,7 +1418,7 @@ void Level::tickEntities() {
 	for (int i = (int)_pendingPlayerRemovals.size()-1; i >= 0; --i) {
 		PRInfo& pr = _pendingPlayerRemovals[i];
 		if (--pr.ticks <= 0) {
-			LOGI("deleting: %p\n", pr.e);
+			LOGI("deleting: {}\n", static_cast<const void*>(pr.e));
 			delete pr.e;
 			_pendingPlayerRemovals.erase(_pendingPlayerRemovals.begin() + i);
 		}
@@ -1426,7 +1426,7 @@ void Level::tickEntities() {
 
 	TIMER_POP_PUSH("tileEntities");
 	updatingTileEntities = true;
-	//LOGI("num tile entities %d\n", tileEntities.size());
+	//LOGI("num tile entities {}\n", tileEntities.size());
 	for (unsigned int i = 0; i < tileEntities.size(); ++i) {
 		TileEntity* te = tileEntities[i];
 		if (!te->isRemoved() && te->level != NULL) {
@@ -1438,7 +1438,7 @@ void Level::tickEntities() {
 		if (/*te->isFinished() || */te->isRemoved()) {
 
 			for (int j = 0; j < 10; ++j)
-				LOGI("REmoved tile-entity @ %d, %d, %d\n", te->x, te->y, te->z);
+				LOGI("REmoved tile-entity @ {}, {}, {}\n", te->x, te->y, te->z);
 
 			tileEntities.erase(tileEntities.begin() + (i--));
 

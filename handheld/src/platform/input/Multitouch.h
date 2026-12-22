@@ -117,12 +117,12 @@ public:
 			if (buttonData == MouseAction::DATA_DOWN) {
 				_wasPressed[pointerId] = true;
 				_wasPressedThisUpdate[pointerId] = true;
-				//LOGI("isPressed %d %d\n", pointerId, isPressed(pointerId));
+				//LOGI("isPressed {} {}\n", pointerId, isPressed(pointerId));
 			}
 			else if (buttonData == MouseAction::DATA_UP) {
 				_wasReleased[pointerId] = true;
 				_wasReleasedThisUpdate[pointerId] = true;
-				//LOGI("isReleased %d %d\n", pointerId, isReleased(pointerId));
+				//LOGI("isReleased {} {}\n", pointerId, isReleased(pointerId));
 			}
 		}
 	}

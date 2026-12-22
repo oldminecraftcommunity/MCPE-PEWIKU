@@ -711,7 +711,7 @@ void Player::interact(Entity* entity) {
 }
 
 //void Player::swing() {
-	//LOGI("swinging: %d\n", swinging);
+	//LOGI("swinging: {}\n", swinging);
 //	if (!swinging || swingTime >= 3 || swingTime < 0) {
 //		swingTime = -1;
 //		swinging = true;
@@ -810,11 +810,11 @@ void Player::openContainer(ChestTileEntity* container)
 
 void Player::tileEntityDestroyed( int tileEntityId ) {
 
-	//LOGI("TileEntityDestroyed, container: %p, %p\n", this, containerMenu);
+	//LOGI("TileEntityDestroyed, container: {}, {}\n", static_cast<const void*>(this), static_cast<const void*>(containerMenu));
 
 	if (!containerMenu) return;
 
-	//LOGI("TileEntityDestroyed, id: %d, %p, %d\n", this, tileEntityId, ((FurnaceMenu*)containerMenu)->furnaceTileEntityId);
+	//LOGI("TileEntityDestroyed, id: {}, {}, {}\n", static_cast<const void*>(this), tileEntityId, ((FurnaceMenu*)containerMenu)->furnaceTileEntityId);
 
 	if (containerMenu->tileEntityDestroyedIsInvalid(tileEntityId))
 		closeContainer();

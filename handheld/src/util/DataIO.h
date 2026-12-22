@@ -133,12 +133,12 @@ public:
 //
 //	void readBytes(void* data, int bytes) {
 //		if (bytes <= 0) {
-//			if (bytes < 0) LOGE("Error: %d bytes NOT read @ MemoryDataInput::readBytes!\n", bytes);
+//			if (bytes < 0) LOGE("Error: {} bytes NOT read @ MemoryDataInput::readBytes!\n", bytes);
 //			return;
 //		}
 //		int left = _size - _index;
 //		if (bytes > left) {
-//			LOGE("ERROR: Not enough bytes left in buffer @ MemoryDataInput::readBytes (%d/%d).\n", bytes, left);
+//			LOGE("ERROR: Not enough bytes left in buffer @ MemoryDataInput::readBytes ({}/{}).\n", bytes, left);
 //			_index = _size;
 //			return;
 //		}
@@ -168,12 +168,12 @@ public:
 //
 //	void writeBytes(const void* data, int bytes) {
 //		if (bytes <= 0) {
-//			LOGW("Warning: %d bytes read @ MemoryDataOutput::writeBytes!\n", bytes);
+//			LOGW("Warning: {} bytes read @ MemoryDataOutput::writeBytes!\n", bytes);
 //			return;
 //		}
 //		int left = _size - _index;
 //		if (bytes > left) {
-//			LOGE("ERROR: Not enough bytes left in buffer @ MemoryDataOutput::writeBytes (%d/%d).\n", bytes, left);
+//			LOGE("ERROR: Not enough bytes left in buffer @ MemoryDataOutput::writeBytes ({}/{}).\n", bytes, left);
 //			_index = _size;
 //			return;
 //		}

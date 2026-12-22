@@ -176,7 +176,7 @@ void FillingContainer::setItem( int slot, ItemInstance* item )
 
 ListTag* FillingContainer::save( ListTag* listTag )
 {
-	//LOGI("Save.inv-creative? %d. Size %d\n", _isCreative, items.size());
+	//LOGI("Save.inv-creative? {}. Size {}\n", _isCreative, items.size());
 	if (!_isCreative) {
 		ItemInstance selTmp;
 		for (int i = 0; i < (int)items.size(); i++) {
@@ -196,7 +196,7 @@ ListTag* FillingContainer::save( ListTag* listTag )
 
                 ItemInstance iitem(*item);
 				iitem.save(tag);
-				//LOGI("Saving %d as : %d@%d:%d\n", i, item->id, item->getAuxValue(), item->count);
+				//LOGI("Saving {} as : {}@{}:{}\n", i, item->id, item->getAuxValue(), item->count);
 				listTag->add(tag);
 			}
 		}
@@ -209,7 +209,7 @@ ListTag* FillingContainer::save( ListTag* listTag )
 
 void FillingContainer::load( ListTag* inventoryList )
 {
-	//LOGI("Load.inv-creative? %d. Size %d\n", _isCreative, items.size());
+	//LOGI("Load.inv-creative? {}. Size {}\n", _isCreative, items.size());
 	if (_isCreative) {
 		clearSurvivalItems();
 		survivalItems = (ListTag*)inventoryList->copy();
@@ -229,7 +229,7 @@ void FillingContainer::load( ListTag* inventoryList )
 
 		ItemInstance* item = ItemInstance::fromTag(tag);
 		if (item != NULL) {
-			//LOGI("Loading %d as : %d@%d:%d\n", slot, item->id, item->getAuxValue(), item->count);
+			//LOGI("Loading {} as : {}@{}:{}\n", slot, item->id, item->getAuxValue(), item->count);
 			// Special case! (don't we love them!). item->count == 255 means
 			// we POINT to our real inventory item (from a selection slot).
 			// This is ONLY AND ALWAYS used in Selection Slots at this moment.
@@ -239,7 +239,8 @@ void FillingContainer::load( ListTag* inventoryList )
 					if (invSlot >= numLinkedSlots && invSlot < (int)items.size())
 						linkSlot(slot, invSlot, false);
 				} else { // Something's wrong, shouldnt go here
-					LOGE("Error: Slot %d is selection slot (inventory size: %d) but id/count is %d/%d\n", slot, (int)items.size(), item->id, item->count);
+					LOGE("Error: Slot {} is selection slot (inventory size: {}) but id/count is {}/{}\n", slot,
+						 (int)items.size(), item->id, item->count);
 				}
 				delete item;
 				continue;
@@ -265,7 +266,7 @@ void FillingContainer::load( ListTag* inventoryList )
 			//else if (slot >= 100 && slot < armor.length + 100) armor[slot - 100] = item;
 			else {
 				if (slot >= MAX_SLOTS) {
-					LOGE("Error: Too large slot ID in Inventory: %d!\n", slot);
+					LOGE("Error: Too large slot ID in Inventory: {}!\n", slot);
 				}
 				delete item;
 			}
@@ -278,7 +279,7 @@ int FillingContainer::getContainerSize() const
 {
 	int sz = static_cast<int>(items.size());
 	if (sz != numTotalSlots) {
-		LOGE("Error@getContainerSize: num items != InventorySize: %d != %d\n", sz, numTotalSlots);
+		LOGE("Error@getContainerSize: num items != InventorySize: {} != {}\n", sz, numTotalSlots);
 	}
 	return numTotalSlots;
 }
@@ -504,7 +505,7 @@ int FillingContainer::addItem(ItemInstance* item) {
 		items.push_back(item);
 		return newSize-1;
 	}
-	LOGE("Error@addItem: adding an item to an already full inventory: %s!\n", item->getDescriptionId().c_str());
+	LOGE("Error@addItem: adding an item to an already full inventory: {}!\n", item->getDescriptionId());
 	delete item;
 	return 0;
 }
@@ -525,7 +526,7 @@ void FillingContainer::replace( std::vector<ItemInstance> newItems, int maxCount
 	const int iMax = Mth::Min(getContainerSize() - base, maxCount);
 	for (int i = 0; i < iMax; ++i) {
 		replaceSlot(base + i, newItems[i].isNull()? NULL : &newItems[i]);
-		//LOGI("Adding to slot: %d - %s :: %s\n", newItems[i], )
+		//LOGI("Adding to slot: {} - {}\n", base + i, newItems[i].toString());
 	}
 }
 

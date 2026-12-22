@@ -36,10 +36,10 @@ ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc)
 	for (int i = 0; i < MaxNumRenderObjects; ++i) {
 		renderObjects[i].itemId = -1;
 		renderObjects[i].chunk.vboId = ids[i];
-		//LOGI("IDS: %d\n", ids[i]);
+		//LOGI("IDS: {}\n", ids[i]);
 	}
 
-	//LOGI("SizeOf :%d (256 * %d)\n", sizeof(renderObjects), sizeof(RenderCall));
+	//LOGI("SizeOf :{} (256 * {})\n", sizeof(renderObjects), sizeof(RenderCall));
 }
 
 void ItemInHandRenderer::tick()

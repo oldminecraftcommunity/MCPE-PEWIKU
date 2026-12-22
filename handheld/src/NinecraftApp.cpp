@@ -114,7 +114,7 @@ void NinecraftApp::init()
 	I18n::loadLanguage(platform(), options.language);
 	options.language = I18n::getCurrentLanguage().code;
 
-	LOGI("This: %p\n", this);
+	LOGI("This: {}\n", static_cast<const void*>(this));
 	screenChooser.setScreen(SCREEN_STARTMENU);
 	_capture = CaptureMode::fromEnvironment();
 #endif
@@ -191,7 +191,7 @@ void NinecraftApp::updateStats()
 	if (now >= lastTime + 1000)
 	{
 		if (player) {
-			LOGI("%d fps   \t%3d chunk updates.   (%.2f, %.2f, %.2f)\n",
+			LOGI("{} fps   \t{:3} chunk updates.   ({:.2f}, {:.2f}, {:.2f})\n",
 				_frames, Chunk::updates, player->x, player->y, player->z);
 			Chunk::resetUpdates();
 
@@ -202,10 +202,10 @@ void NinecraftApp::updateStats()
 			//	_context.platform->saveScreenshot(filename, width, height);
 			//}
 
-			LOGI("%s", levelRenderer->gatherStats1().c_str());
+			LOGI("{}", levelRenderer->gatherStats1());
 			//printf("Texture swaps (this frame): %d\n", Textures::textureChanges);
 		} else {
-			LOGI("%d fps\n", _frames);
+			LOGI("{} fps\n", _frames);
 		}
 
 		//const int* pointerIds;
@@ -218,7 +218,7 @@ void NinecraftApp::updateStats()
 		//		s += (char)(48 + pointerIds[i]);
 		//		s += ", ";
 		//	}
-		//	LOGI("%s\n", s.c_str());
+		//	LOGI("{}\n", s);
 		//}
 
 		lastTime = now;
@@ -228,9 +228,9 @@ void NinecraftApp::updateStats()
 			int error = glGetError();
 			if (error == GL_NO_ERROR) break;
 
-			LOGI("#################### GL-ERROR: %d\t#####################\n", error);
-			LOGI("#################### GL-ERROR: %d\t#####################\n", error);
-			LOGI("#################### GL-ERROR: %d\t#####################\n", error);
+			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
+			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
+			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
 		}
 #endif
 	}
@@ -339,7 +339,7 @@ void NinecraftApp::testCreationAndDestruction()
 	else if (_state == 1) {
 		getLevelSource()->deleteLevel("perf");
 		int seed = static_cast<int>(getEpochTimeS());
-		LOGI(">seed %d\n", seed);
+		LOGI(">seed {}\n", seed);
 		selectLevel("perf", "perf", LevelSettings(seed, GameType::Creative));
 		hostMultiplayer();
 #ifndef STANDALONE_SERVER

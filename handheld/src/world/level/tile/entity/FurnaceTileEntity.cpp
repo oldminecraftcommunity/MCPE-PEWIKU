@@ -13,11 +13,11 @@
 FurnaceTileEntity::FurnaceTileEntity()
 	: super(TileEntityType::Furnace),
 	  Container(ContainerType::FURNACE) {
-	//LOGI("CREATING FurnaceTileEntity! %p\n", this);
+	//LOGI("CREATING FurnaceTileEntity! {}\n", static_cast<const void*>(this));
 }
 
 FurnaceTileEntity::~FurnaceTileEntity() {
-	//LOGI("DELETING FurnaceTileEntity! %p @ %d, %d, %d\n", this, x, y, z);
+	//LOGI("DELETING FurnaceTileEntity! {} @ {}, {}, {}\n", static_cast<const void*>(this), x, y, z);
 }
 
 ItemInstance* FurnaceTileEntity::getItem(int slot) {// @todo @container @fix
@@ -43,7 +43,7 @@ void FurnaceTileEntity::setItem(int slot, ItemInstance* item) {
     items[slot] = *item;
     if (item != NULL && item->count > getMaxStackSize())
 		items[slot].count = getMaxStackSize();
-	//LOGI("Furnace: Setting slot %d : %s\n", slot, item->getDescriptionId().c_str());
+	//LOGI("Furnace: Setting slot {} : {}\n", slot, item->getDescriptionId());
 }
 
 std::string FurnaceTileEntity::getName() const {
@@ -128,7 +128,7 @@ bool FurnaceTileEntity::isLit() {
 
 void FurnaceTileEntity::tick()
 {
-	//LOGI("lit|time, tick, dur: %d, %d, %d\n", litTime, tickCount, litDuration);
+	//LOGI("lit|time, tick, dur: {}, {}, {}\n", litTime, tickCount, litDuration);
 
 	bool wasLit = litTime > 0;
 	bool changed = false;
@@ -136,7 +136,7 @@ void FurnaceTileEntity::tick()
 		--litTime;
 	}
 
-	//LOGI("Ticking FurnaceTileEntity: %d\n", litTime);
+	//LOGI("Ticking FurnaceTileEntity: {}\n", litTime);
 
 	if (!level->isClientSide) {
 		if (litTime == 0 && canBurn()) {

@@ -307,7 +307,7 @@ void Tile::initTiles() {
 			}
 			// Check for missing category
 			if (Item::items[i]->category == -1)
-				LOGE("Error: Missing category for tile %d: %s\n", tiles[i]->id, tiles[i]->getDescriptionId().c_str());
+				LOGE("Error: Missing category for tile {}: {}\n", tiles[i]->id, tiles[i]->getDescriptionId());
         }
     }
 }
