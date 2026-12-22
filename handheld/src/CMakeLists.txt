@@ -12,8 +12,6 @@ file(GLOB_RECURSE PEWIKU_SOURCES CONFIGURE_DEPENDS
 if(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
-        "${SRC_DIR}/main_android.cpp"
-        "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
         "${SRC_DIR}/world/Difficulty.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
@@ -21,8 +19,6 @@ if(WIN32)
 else()
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_win32.cpp"
-        "${SRC_DIR}/main_android.cpp"
-        "${SRC_DIR}/platform/audio/SoundSystemSL.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 endif()

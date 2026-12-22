@@ -13,20 +13,11 @@
 
 #include "platform/log.h"
 
-#ifdef WIN32
-#endif
-#ifdef ANDROID
-#endif
-
-
 #include "NinecraftApp.h"
 #define MAIN_CLASS NinecraftApp
 
 #ifdef WIN32
 	#include "main_win32.h"
-#endif
-#ifdef ANDROID
-    #include "main_android.h"
 #endif
 
 #ifdef __linux__

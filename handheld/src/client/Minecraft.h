@@ -49,7 +49,6 @@ struct PingedCompatibleServer;
 #include "PixelCalc.h"
 #include <memory>
 class AppPlatform;
-class AppPlatform_android;
 
 class Minecraft: public App
 {

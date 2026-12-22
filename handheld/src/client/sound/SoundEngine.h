@@ -3,9 +3,7 @@
 
 //package net.minecraft.client.sound;
 
-#if defined(ANDROID) && !defined(PRE_ANDROID23)
-	#include "../../platform/audio/SoundSystemSL.h"
-#elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+#if defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
     #include "../../platform/audio/SoundSystemAL.h"
 #else
 	#include "../../platform/audio/SoundSystem.h"
@@ -29,9 +27,7 @@ public:
 #endif
 private:
 
-	#if defined(ANDROID) && !defined(PRE_ANDROID23) && !defined(RPI)
-		SoundSystemSL soundSystem;
-    #elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+    #if defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
         SoundSystemAL soundSystem;
 	#else
 	    SoundSystem soundSystem;
