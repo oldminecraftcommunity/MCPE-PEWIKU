@@ -51,41 +51,30 @@ public:
     
         return true;
     }
-    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2)
+    // Of the eight corners only the two extreme ones matter for a plane: the box is inside when the nearest is,
+    // and outside when the farthest is
+    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const
     {
-        for (int i = 0; i < 6; i++)
-        {
-            if (!(m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0)) return false;
-            if (!(m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0)) return false;
+        for (const auto& p : m_Frustum) {
+            const float x = p[A] < 0 ? x2 : x1;
+            const float y = p[B] < 0 ? y2 : y1;
+            const float z = p[C] < 0 ? z2 : z1;
+            if (p[A] * x + p[B] * y + p[C] * z + p[D] <= 0) return false;
         }
-    
         return true;
     }
-    
-    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2)
+
+    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const
     {
-        for (int i = 0; i < 6; i++)
-        {
-            if (m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z1) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y1) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x1) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0) continue;
-            if (m_Frustum[i][A] * (x2) + m_Frustum[i][B] * (y2) + m_Frustum[i][C] * (z2) + m_Frustum[i][D] > 0) continue;
-    
-            return false;
+        for (const auto& p : m_Frustum) {
+            const float x = p[A] < 0 ? x1 : x2;
+            const float y = p[B] < 0 ? y1 : y2;
+            const float z = p[C] < 0 ? z1 : z2;
+            if (p[A] * x + p[B] * y + p[C] * z + p[D] <= 0) return false;
         }
-    
         return true;
     }
+
     bool isVisible(const AABB& aabb)
     {
         return cubeInFrustum(aabb.x0, aabb.y0, aabb.z0, aabb.x1, aabb.y1, aabb.z1);
