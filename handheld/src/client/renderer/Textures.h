@@ -61,7 +61,7 @@ private:
 public:
 	static bool MIPMAP;
 	static int textureChanges;
-	static const TextureId InvalidId = -1;
+	static const TextureId InvalidId = static_cast<TextureId>(-1);
 
 private:
 	TextureMap idMap;
@@ -70,7 +70,7 @@ private:
 	Options* options;
 	AppPlatform* platform;
 
-	int lastBoundTexture;
+	TextureId lastBoundTexture;
 	std::vector<DynamicTexture*> dynamicTextures;
 };
 

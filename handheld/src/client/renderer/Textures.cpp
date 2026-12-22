@@ -65,7 +65,7 @@ TextureId Textures::loadTexture( const std::string& resourceName, bool inTexture
 	TextureData texdata = platform->loadTexture(resourceName, inTextureFolder);
 	if (texdata.data)
 		return assignTexture(resourceName, texdata, isSmooth);
-    else if (texdata.identifier != InvalidId) {
+    else if (static_cast<TextureId>(texdata.identifier) != InvalidId) {
         //LOGI("Adding id: %d for %s\n", texdata.identifier, resourceName.c_str());
 		idMap.insert(std::make_pair(resourceName, texdata.identifier));
     }
@@ -153,7 +153,8 @@ void Textures::release( const std::string& resourceName )
 	}
 	glDeleteTextures(1, &id);
 	// A new texture can get the same number
-	if (lastBoundTexture == (int)id) lastBoundTexture = Textures::InvalidId;
+	if (lastBoundTexture == id)
+		lastBoundTexture = Textures::InvalidId;
 }
 
 const TextureData* Textures::getTemporaryTextureData( TextureId id )
