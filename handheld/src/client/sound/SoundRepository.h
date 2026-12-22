@@ -30,7 +30,7 @@ public:
 			LOGI("Couldn't find a sound with id: %s\n", name.c_str());
 			return false;
 		}
-		sound = it->second[Mth::random(it->second.size())];
+		sound = it->second[Mth::random(static_cast<int>(it->second.size()))];
 		return true;
 	}
 

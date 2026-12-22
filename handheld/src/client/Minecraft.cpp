@@ -803,7 +803,7 @@ void Minecraft::tickInput() {
 
 				if (key == Keyboard::KEY_X) {
 					const EntityList& entities = level->getAllEntities();
-					for (int i = entities.size()-1; i >= 0; --i) {
+					for (auto i = std::ssize(entities) - 1; i >= 0; --i) {
 						Entity* e = entities[i];
 						if (!e->isPlayer())
 							level->removeEntity(e);

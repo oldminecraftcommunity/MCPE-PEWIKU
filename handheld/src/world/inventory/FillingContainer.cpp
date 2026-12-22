@@ -276,7 +276,7 @@ void FillingContainer::load( ListTag* inventoryList )
 
 int FillingContainer::getContainerSize() const
 {
-	int sz = items.size();
+	int sz = static_cast<int>(items.size());
 	if (sz != numTotalSlots) {
 		LOGE("Error@getContainerSize: num items != InventorySize: %d != %d\n", sz, numTotalSlots);
 	}
@@ -497,7 +497,7 @@ int FillingContainer::addItem(ItemInstance* item) {
 			return i;
 		}
 
-	int newSize = items.size() + 1;
+	int newSize = static_cast<int>(items.size()) + 1;
 	if (_isCreative && newSize > numTotalSlots)
 		numTotalSlots = newSize;
 	if (newSize <= numTotalSlots) {
@@ -518,7 +518,8 @@ void FillingContainer::fixBackwardCompabilityItem( ItemInstance& item )
 void FillingContainer::replace( std::vector<ItemInstance> newItems, int maxCount /* = -1 */)
 {
 	clearInventory();
-	maxCount = maxCount < 0 ? newItems.size() : Mth::Min(newItems.size(), maxCount);
+	const int newCount = static_cast<int>(newItems.size());
+	maxCount = maxCount < 0 ? newCount : Mth::Min(newCount, maxCount);
 
 	int base = numLinkedSlots;
 	const int iMax = Mth::Min(getContainerSize() - base, maxCount);

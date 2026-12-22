@@ -7,21 +7,17 @@ namespace Util
 
 /// @return true if <s> starts with <start>, false if not
 bool startsWith(const std::string& s, const std::string& start) {
-    const unsigned int len = start.length();
-    return len <= s.length()
-        && s.substr(0, len) == start;
+	return s.starts_with(start);
 }
 
 // Naive (e.g. slow and stupid) implementation. @todo: fix
 /// @return A reference to s
 std::string& stringReplace(std::string& s, const std::string& src, const std::string& dst, int maxCount /*= -1*/) {
-	int srcLength = src.length();
-
 	while(maxCount--) {
 		std::string::size_type pos = s.find(src);
 		if (pos == std::string::npos)
 			break;
-		s.replace(pos, srcLength, dst);
+		s.replace(pos, src.length(), dst);
 	}
 	return s;
 }
@@ -33,10 +29,9 @@ std::string stringTrim(const std::string& s) {
 
 /// @return A string trimmed from given characters on any end
 std::string stringTrim(const std::string& s, const std::string& chars, bool left, bool right) {
-	const int len = s.length();
-	const int lenChars = chars.length();
+	const int len = static_cast<int>(s.length());
 
-	if (len == 0 || lenChars == 0 || ((left || right) == false))
+	if (len == 0 || chars.empty() || ((left || right) == false))
 		return "";
 
 	int i = 0, j = len-1;
@@ -106,12 +101,9 @@ void utf8RemoveLast(std::string& s) {
 
 /// @return The "Java" implementation for string hash codes
 int hashCode(const std::string& s) {
-	const int len = s.length();
-
 	int hash = 0;
-	for (int i = 0; i < len; i++) {
-		hash = ((hash << 5) - hash) + s[i];
-	}
+	for (char c : s)
+		hash = ((hash << 5) - hash) + c;
 	return hash;
 }
 

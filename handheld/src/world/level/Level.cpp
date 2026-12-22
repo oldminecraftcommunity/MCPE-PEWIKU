@@ -342,7 +342,7 @@ void Level::tickTiles() {
 }
 
 bool Level::tickPendingTicks(bool force) {
-    int count = _tickNextTickSet.size();
+	auto count = std::ssize(_tickNextTickSet);
     if (count > MAX_TICK_TILES_PER_TICK) count = MAX_TICK_TILES_PER_TICK;
     for (int i = 0; i < count; i++) {
 		TickDataSet::iterator td = _tickNextTickSet.begin();

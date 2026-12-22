@@ -7,7 +7,7 @@ const int SECTOR_COLS = 32;
 
 static const char* const REGION_DAT_NAME = "chunks.dat";
 
-static void logAssert(int actual, int expected) {
+static void logAssert(size_t actual, size_t expected) {
 	if (actual != expected) {
 		LOGI("ERROR: I/O operation failed (%d vs %d)\n", actual, expected);
 	}

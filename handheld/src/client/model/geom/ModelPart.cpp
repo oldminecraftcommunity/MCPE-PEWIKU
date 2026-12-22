@@ -203,7 +203,7 @@ void ModelPart::addIconSide(Tesselator& t, Cube::Side side, float scale) const
 
 void ModelPart::draw()
 {
-	EntityShading::draw(vboId, cubes.size() * 2 * 3 * 6);
+	EntityShading::draw(vboId, static_cast<int>(cubes.size()) * 2 * 3 * 6);
 }
 
 ModelPart& ModelPart::setTexSize(int xs, int ys) {

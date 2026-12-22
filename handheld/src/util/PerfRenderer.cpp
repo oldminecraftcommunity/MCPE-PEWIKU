@@ -29,7 +29,7 @@ void PerfRenderer::debugFpsMeterKeyPress( int key )
 	list.erase(list.begin());
 	if (key == 0) {
 		if (node.name.length() > 0) {
-			int pos = _debugPath.rfind(".");
+			size_t pos = _debugPath.rfind(".");
 			if (pos != std::string::npos) _debugPath = _debugPath.substr(0, pos);
 		}
 	} else {
@@ -106,7 +106,7 @@ void PerfRenderer::renderFpsMeter( float tickTime )
 
 	t.begin(GL_LINES);
 	for (unsigned int i = 0; i < frameTimes.size(); i++) {
-		int col = ((i - frameTimePos) & (frameTimes.size() - 1)) * 255 / frameTimes.size();
+		int col = static_cast<int>(((i - frameTimePos) & (frameTimes.size() - 1)) * 255 / frameTimes.size());
 		int cc = col * col / 255;
 		cc = cc * cc / 255;
 		int cc2 = cc * cc / 255;

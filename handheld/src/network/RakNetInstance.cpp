@@ -718,10 +718,12 @@ const char* RakNetInstance::getPacketName(int packetId)
 int RakNetInstance::handleUnconnectedPong(const RakNet::RakString& data, const RakNet::Packet* p, const char* appid, bool insertAtBeginning)
 {
 	RakNet::RakString appIdentifier(appid);
+	const auto length = static_cast<unsigned int>(data.GetLength());
+	const auto idLength = static_cast<unsigned int>(appIdentifier.GetLength());
 	// This weird code is a result of RakString.Find being pretty useless
-	bool emptyNameOrLonger = data.GetLength() >= appIdentifier.GetLength();
+	bool emptyNameOrLonger = length >= idLength;
 
-	if ( !emptyNameOrLonger || appIdentifier.StrCmp(data.SubStr(0, appIdentifier.GetLength())) != 0)
+	if (!emptyNameOrLonger || appIdentifier.StrCmp(data.SubStr(0, idLength)) != 0)
 		return -1;
 
 	bool found = false;
@@ -729,11 +731,11 @@ int RakNetInstance::handleUnconnectedPong(const RakNet::RakString& data, const R
 		if (availableServers[i].address == p->systemAddress) {
 			availableServers[i].pingTime = RakNet::GetTimeMS();
 
-			bool emptyName = data.GetLength() == appIdentifier.GetLength();
+			bool emptyName = length == idLength;
 			if (emptyName)
 				availableServers[i].name = "";
 			else {
-				availableServers[i].name = data.SubStr(appIdentifier.GetLength(), data.GetLength() - appIdentifier.GetLength());
+				availableServers[i].name = data.SubStr(idLength, length - idLength);
 			}
 			//LOGI("Swapping name: %s\n", availableServers[i].name.C_String());
 			return i;
@@ -743,14 +745,14 @@ int RakNetInstance::handleUnconnectedPong(const RakNet::RakString& data, const R
 	server.address = p->systemAddress;
 	server.pingTime = RakNet::GetTimeMS();
 	server.isSpecial = false;
-	server.name = data.SubStr(appIdentifier.GetLength(), data.GetLength() - appIdentifier.GetLength());
+	server.name = data.SubStr(idLength, length - idLength);
 
 	if (insertAtBeginning) {
 		availableServers.insert(availableServers.begin(), server);
 		return 0;
 	} else {
 		availableServers.push_back(server);
-		return availableServers.size() - 1;
+		return static_cast<int>(availableServers.size()) - 1;
 	}
 }
 

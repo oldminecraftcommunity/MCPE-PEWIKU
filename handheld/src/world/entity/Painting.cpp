@@ -63,7 +63,7 @@ void Painting::setRandomMotive( int dir ) {
 		}
 	}
 	if(!survivableMotives.empty()) {
-		this->motive = survivableMotives[sharedRandom.nextInt(survivableMotives.size())];
+		this->motive = survivableMotives[sharedRandom.nextInt(static_cast<int>(survivableMotives.size()))];
 		setDir(dir);
 	}
 	else {

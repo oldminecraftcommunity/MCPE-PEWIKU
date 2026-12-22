@@ -28,9 +28,9 @@ TEST_CASE("The extreme corners give the same visibility as all eight corners") {
 	view.rotateY(130);
 	const Frustum f(projection.data, view.data);
 
-	for (int x = -96; x <= 96; x += 16)
-		for (int y = -64; y <= 64; y += 16)
-			for (int z = -96; z <= 96; z += 16) {
+	for (float x = -96; x <= 96; x += 16)
+		for (float y = -64; y <= 64; y += 16)
+			for (float z = -96; z <= 96; z += 16) {
 				bool visible = true, inside = true;
 				for (const auto& plane : f.m_Frustum) {
 					int corners = 0;

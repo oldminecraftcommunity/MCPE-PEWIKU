@@ -25,8 +25,8 @@ void ParticleEngine::add(Particle* p) {
 void ParticleEngine::tick() {
     for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
         ParticleList& list = particles[tt];
-        unsigned int size = list.size();
-        for (unsigned int i = 0; i < size; ++i) {
+		size_t size = list.size();
+		for (size_t i = 0; i < size; ++i) {
             Particle* p = list[i];
             p->tick();
             if (p->removed) {
@@ -78,8 +78,8 @@ void ParticleEngine::render(Entity* player, float a) {
 void ParticleEngine::renderLit(Entity* player, float a) {
 	int tt = ENTITY_PARTICLE_TEXTURE;
 	ParticleList& pl = particles[tt];
-	const int size = pl.size();
-	if (size == 0) return;
+	if (pl.empty())
+		return;
 
 	float xa = Mth::cos(player->yRot * Mth::DEGRAD);
 	float za = Mth::sin(player->yRot * Mth::DEGRAD);
@@ -90,8 +90,7 @@ void ParticleEngine::renderLit(Entity* player, float a) {
 	float ya = Mth::cos(player->xRot * Mth::DEGRAD);
 	
     Tesselator& t = Tesselator::instance;
-    for (int i = 0; i < size; i++) {
-        Particle* p = pl[i];
+	for (Particle* p : pl) {
 		p->render(t, a, xa, ya, za, xa2, za2);
     }
 }
@@ -141,7 +140,7 @@ void ParticleEngine::crack(int x, int y, int z, int face) {
 
 std::string ParticleEngine::countParticles() {
 	std::stringstream ss;
-	int count = 0;
+	size_t count = 0;
 	for (int i = 0; i < TEXTURE_COUNT; ++i)
 		count += particles[i].size();
 	ss << count;

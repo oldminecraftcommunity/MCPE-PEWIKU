@@ -178,7 +178,7 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 			break;
 
 		data = new unsigned char[size];
-		if (fread(data, 1, size, file) != size)
+		if (fread(data, 1, size, file) != static_cast<size_t>(size))
 		{
 			break;
 		}
@@ -263,7 +263,7 @@ bool ExternalFileLevelStorage::readPlayerData(const std::string& filename, Level
 			break;
 
 		if (version == 1) {
-			if (fread(&dest.playerData, 1, sizeof(dest.playerData), fp) != size)
+			if (fread(&dest.playerData, 1, sizeof(dest.playerData), fp) != static_cast<size_t>(size))
 				break;
 
 			// Fix coordinates
@@ -596,7 +596,7 @@ void ExternalFileLevelStorage::saveGame(Level* level) {
 
 int ExternalFileLevelStorage::savePendingUnsavedChunks( int maxCount ) {
     if (maxCount < 0)
-        maxCount = unsavedChunkList.size();
+		maxCount = static_cast<int>(unsavedChunkList.size());
 
     int count = 0;
     while (++count <= maxCount && !unsavedChunkList.empty()) {

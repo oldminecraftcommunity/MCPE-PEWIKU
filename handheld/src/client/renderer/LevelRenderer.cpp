@@ -570,9 +570,9 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 	if (slow) {
 		DirtyChunkSorter dirtySorter(player);
 		std::sort(dirtyChunks.begin(), dirtyChunks.end(), dirtySorter);
-		int s = dirtyChunks.size() - 1;
-		int amount = dirtyChunks.size();
-		for (int i = 0; i < amount; i++) {
+		const auto s = std::ssize(dirtyChunks) - 1;
+		const auto amount = std::ssize(dirtyChunks);
+		for (std::ptrdiff_t i = 0; i < amount; i++) {
 			Chunk* chunk = dirtyChunks[s-i];
 			if (!force) {
 				if (chunk->distanceToSqr(player) > 16 * 16) {
@@ -599,10 +599,10 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 		Chunk* toAdd[count] = {NULL};
 		std::vector<Chunk*>* nearChunks = NULL;
 
-		int pendingChunkSize = dirtyChunks.size();
+		const auto pendingChunkSize = std::ssize(dirtyChunks);
 		int pendingChunkRemoved = 0;
 
-		for (int i = 0; i < pendingChunkSize; i++) {
+		for (std::ptrdiff_t i = 0; i < pendingChunkSize; i++) {
 			Chunk* chunk = dirtyChunks[i];
 
 			if (!force) {
@@ -654,7 +654,7 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 				std::sort(nearChunks->begin(), nearChunks->end(), dirtyChunkSorter);
 			}
 
-			for (int i = nearChunks->size() - 1; i >= 0; i--) {
+			for (auto i = std::ssize(*nearChunks) - 1; i >= 0; i--) {
 				Chunk* chunk = (*nearChunks)[i];
 				chunk->rebuild();
 				chunk->setClean();
@@ -688,9 +688,9 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 		}
 
 		// compact by removing nulls
-		int cursor = 0;
-		int target = 0;
-		int arraySize = dirtyChunks.size();
+		size_t cursor = 0;
+		size_t target = 0;
+		const size_t arraySize = dirtyChunks.size();
 		while (cursor != arraySize) {
 			Chunk* chunk = dirtyChunks[cursor];
 			if (chunk != NULL) {
@@ -940,7 +940,7 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
 
 	TIMER_POP_PUSH("entities");
 	const EntityList& entities = level->getAllEntities();
-	totalEntities = entities.size();
+	totalEntities = static_cast<int>(entities.size());
 	if (totalEntities > 0) {
 		Entity** toRender = new Entity*[totalEntities];
 		for (int i = 0; i < totalEntities; i++) {

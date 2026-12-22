@@ -163,12 +163,12 @@ bool CommandServer::init(short port) {
 }
 
 std::string CommandServer::parse(ConnectedClient& client, const std::string& s) {
-	int b = s.find("(");
+	size_t b = s.find("(");
 	if (b == std::string::npos) {
 		return Fail;
 	}
 
-	int e = s.rfind(")");
+	size_t e = s.rfind(")");
 	if (b == std::string::npos) {
 		return Fail;
 	}
@@ -431,8 +431,8 @@ std::string CommandServer::parse(ConnectedClient& client, const std::string& s) 
 	//
 	if (cmd == "world.getPlayerIds") {
 		std::stringstream s;
-		int size = mc->level->players.size();
-		for (int i = 0; i < size; ++i) {
+		size_t size = mc->level->players.size();
+		for (size_t i = 0; i < size; ++i) {
 			if (i != 0) s << "|";
 			s << mc->level->players[i]->entityId;
 		}
@@ -557,7 +557,7 @@ void CommandServer::_updateAccept() {
 }
 
 void CommandServer::_updateClients() {
-	for (int i = clients.size() - 1; i >= 0; --i) {
+	for (auto i = std::ssize(clients) - 1; i >= 0; --i) {
 		if (!_updateClient(clients[i]))
 			clients.erase(clients.begin() + i);
 	}
@@ -702,7 +702,7 @@ int Writeline(ConnectedClient* client, const std::string& in, int maxlen) {
 
     while ( left > 0 ) {
 		int n;
-		if ( (n = send(client->socket, buffer, left, 0)) <= 0 ) {
+		if ((n = send(client->socket, buffer, static_cast<int>(left), 0)) <= 0) {
 			int err = getSocketError();
 			if (err == SERR(EINTR))
 				n = 0;

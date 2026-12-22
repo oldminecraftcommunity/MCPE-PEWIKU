@@ -11,7 +11,7 @@ bool DeleteDirectory(const std::string&, bool noRecycleBin = true);
 
 bool DeleteDirectory(const std::string& dir, bool noRecycleBin /*true*/)
 {
-    int len = strlen(dir.c_str());
+	size_t len = strlen(dir.c_str());
     //TCHAR *pszFrom = new TCHAR[len+2];
 	char* pszFrom = new char[len+2];
     strncpy(pszFrom, dir.c_str(), len);

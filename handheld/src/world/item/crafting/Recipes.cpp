@@ -478,8 +478,8 @@ void Recipes::addShapedRecipe( const ItemInstance& result, const RowList& rows, 
 	}
 
 	std::string map = "";
-	int width = rows[0].length();
-	int height = rows.size();
+	int width = static_cast<int>(rows[0].length());
+	int height = static_cast<int>(rows.size());
 
 	for (unsigned int i = 0; i < rows.size(); ++i)
 		map += rows[i];

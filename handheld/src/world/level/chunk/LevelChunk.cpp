@@ -458,7 +458,7 @@ int LevelChunk::countEntities()
 {
 	int entityCount = 0;
 	for (int yc = 0; yc < EntityBlocksArraySize; yc++) {
-		entityCount += entityBlocks[yc].size();
+		entityCount += static_cast<int>(entityBlocks[yc].size());
 	}
 	return entityCount;
 }

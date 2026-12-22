@@ -31,7 +31,7 @@ public:
         else type = TAG_Byte;
 
         dos->writeByte(type);
-        dos->writeInt(list.size());
+		dos->writeInt(size());
 
 		for (List::iterator it = list.begin(); it != list.end(); ++it) {
 			(*it)->write(dos);
@@ -117,7 +117,7 @@ public:
 	}
 
     int size() const {
-        return list.size();
+		return static_cast<int>(list.size());
     }
 
     //@Override

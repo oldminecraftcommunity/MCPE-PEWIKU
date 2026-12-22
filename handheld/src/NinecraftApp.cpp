@@ -267,7 +267,7 @@ void NinecraftApp::initGLStates()
 void NinecraftApp::restartServer() {
     if (!level) return;
 
-    for (int i = level->players.size()-1; i >= 0; --i) {
+	for (auto i = std::ssize(level->players) - 1; i >= 0; --i) {
         Player* p = level->players[i];
         if (p != player)
             level->removeEntity(p);
