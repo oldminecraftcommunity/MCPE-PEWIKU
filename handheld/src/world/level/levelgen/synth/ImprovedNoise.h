@@ -17,10 +17,10 @@ public:
 
     float noise(float _x, float _y, float _z);
 
-    const float lerp(float t, float a, float b);
+	float lerp(float t, float a, float b);
 
-    const float grad2(int hash, float x, float z);
-    const float grad(int hash, float x, float y, float z);
+	float grad2(int hash, float x, float z);
+	float grad(int hash, float x, float y, float z);
 
     float getValue(float x, float y);
     float getValue(float x, float y, float z);

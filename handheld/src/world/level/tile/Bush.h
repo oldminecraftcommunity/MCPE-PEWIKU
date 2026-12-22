@@ -70,7 +70,7 @@ protected:
         return tile == ((Tile*)Tile::grass)->id || tile == Tile::dirt->id || tile == Tile::farmland->id;
     }
 
-    const void checkAlive(Level* level, int x, int y, int z) {
+	void checkAlive(Level* level, int x, int y, int z) {
         if (!canSurvive(level, x, y, z)) {
             this->spawnResources(level, x, y, z, level->getData(x, y, z));
             level->setTile(x, y, z, 0);

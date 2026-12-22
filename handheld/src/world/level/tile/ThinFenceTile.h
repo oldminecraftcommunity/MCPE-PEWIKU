@@ -122,7 +122,7 @@ public:
         return edgeTexture;
     }
 
-    const bool attachsTo(int tile) {
+	bool attachsTo(int tile) {
         return Tile::solid[tile] || tile == id || tile == Tile::glass->id;
     }
 private:

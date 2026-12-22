@@ -69,12 +69,12 @@ float ImprovedNoise::noise( float _x, float _y, float _z )
 		lerp(u, grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1))));
 }
 
-const float ImprovedNoise::lerp( float t, float a, float b )
+float ImprovedNoise::lerp( float t, float a, float b )
 {
 	return a + t * (b - a);
 }
 
-const float ImprovedNoise::grad2( int hash, float x, float z )
+float ImprovedNoise::grad2( int hash, float x, float z )
 {
 	int h = hash & 15; // CONVERT LO 4 BITS OF HASH CODE
 
@@ -84,7 +84,7 @@ const float ImprovedNoise::grad2( int hash, float x, float z )
 	return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
 }
 
-const float ImprovedNoise::grad( int hash, float x, float y, float z )
+float ImprovedNoise::grad( int hash, float x, float y, float z )
 {
 	int h = hash & 15; // CONVERT LO 4 BITS OF HASH CODE
 

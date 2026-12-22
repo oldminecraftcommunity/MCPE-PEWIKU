@@ -93,7 +93,7 @@ public:
     }
 
 protected:
-    const void checkAlive(Level* level, int x, int y, int z) {
+	void checkAlive(Level* level, int x, int y, int z) {
         if (!canSurvive(level, x, y, z)) {
 			popResource(level, x, y, z, ItemInstance(Item::reeds));
             level->setTile(x, y, z, 0);
