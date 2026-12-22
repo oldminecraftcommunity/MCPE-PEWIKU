@@ -20,9 +20,9 @@ public:
 		   y--;
 
 	   for (int i = 0; i < 128; i++) {
-		   int x2 = x + random->nextInt(8) - random->nextInt(8);
-		   int y2 = y + random->nextInt(4) - random->nextInt(4);
-		   int z2 = z + random->nextInt(8) - random->nextInt(8);
+		   int x2 = x + random->nextIntDifference(8);
+		   int y2 = y + random->nextIntDifference(4);
+		   int z2 = z + random->nextIntDifference(8);
 		   if (level->isEmptyTile(x2, y2, z2)) {
 			   if (Tile::tiles[tile]->canSurvive(level, x2, y2, z2)) {
 				   level->setTileAndDataNoUpdate(x2, y2, z2, tile, type);

@@ -35,3 +35,12 @@ TEST_CASE("Random gives the 10000th number that the C++ standard requires of std
         value = random.nextInt();
     CHECK(value == static_cast<int>(4123659995u >> 1));
 }
+
+TEST_CASE("nextIntDifference subtracts the second number from the first") {
+    Random random(5), same(5);
+    for (int i = 0; i < 20; ++i) {
+        const int first = same.nextInt(32);
+        const int second = same.nextInt(32);
+        CHECK(random.nextIntDifference(32) == first - second);
+    }
+}

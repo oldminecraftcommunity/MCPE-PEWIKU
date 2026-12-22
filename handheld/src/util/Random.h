@@ -57,6 +57,12 @@ public:
 	int nextInt(int n) {
 		return genrand_int32() % n;
 	}
+	// nextInt(n) - nextInt(n). In one expression each compiler runs the two calls in its own order,
+	// and the world would depend on it
+	int nextIntDifference(int n) {
+		const int first = nextInt(n);
+		return first - nextInt(n);
+	}
 	int /* long long */ nextLong() {
 		return (int)(genrand_int32()>>1);
 	}
