@@ -47,15 +47,20 @@ private:
 	static const int DATA_ARMOR_ID = 19;
 
 	void pickUpLoot();
-	// Wears better armour, and stows the rest while it has room or drops a worse weapon for it
+	// Wears better armour and stows the rest; a full pack gives up its least useful item for a more useful one
 	bool take(ItemInstance& item);
+	// How much more damage it gives than bare hands: 0 for junk. A bow counts without arrows too,
+	// and arrows only with a bow
+	int getUsefulness(ItemInstance& item, bool withBow);
 	bool wearIfBetter(const ItemInstance& item);
 
 	// The best weapon; without one a random item, which shows what the mob has picked up
 	void chooseHeldItem();
 	// The damage of a hit or of an arrow
 	int getWeaponValue(ItemInstance& item);
+	// 0 without arrows
 	int getBowValue();
+	int getShotValue() const;
 
 	// All of the loot, and at a chance each thing it spawned with
 	void dropGear(bool withStartingGear);

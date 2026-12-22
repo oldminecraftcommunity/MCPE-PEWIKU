@@ -130,11 +130,23 @@ bool HumanoidMonster::take(ItemInstance& item)
 {
 	if (wearIfBetter(item) || pack.add(item, true)) return true;
 
-	ItemInstance* held = pack.getHeld();
-	if (held == NULL || getWeaponValue(item) <= getWeaponValue(*held)) return false;
-	spawnAtLocation(new ItemInstance(*held), 0);
-	pack.replaceHeld(item, true);
+	const bool withBow = item.id == Item::bow->id || pack.find(Item::bow->id) != NULL;
+	int worst = 0;
+	for (int i = 1; i < MobPack::Size; i++)
+		if (getUsefulness(pack[i].item, withBow) < getUsefulness(pack[worst].item, withBow)) worst = i;
+	if (getUsefulness(item, withBow) <= getUsefulness(pack[worst].item, withBow)) return false;
+
+	spawnAtLocation(new ItemInstance(pack[worst].item), 0);
+	pack[worst].item = item;
+	pack[worst].isLoot = true;
 	return true;
+}
+
+int HumanoidMonster::getUsefulness(ItemInstance& item, bool withBow)
+{
+	const bool isForShooting = item.id == Item::bow->id || (item.id == Item::arrow->id && withBow && !isBornArcher());
+	const int damage = isForShooting ? getShotValue() : getDamageWith(&item);
+	return Mth::Max(damage - getDamageWith(NULL), 0);
 }
 
 bool HumanoidMonster::wearIfBetter(const ItemInstance& item)
@@ -188,8 +200,12 @@ int HumanoidMonster::getWeaponValue(ItemInstance& item)
 
 int HumanoidMonster::getBowValue()
 {
-	if (isBornArcher()) return ArrowDamage * 2 - 1;
-	return pack.find(Item::arrow->id) != NULL ? ArrowDamage : 0;
+	return isBornArcher() || pack.find(Item::arrow->id) != NULL ? getShotValue() : 0;
+}
+
+int HumanoidMonster::getShotValue() const
+{
+	return isBornArcher() ? ArrowDamage * 2 - 1 : ArrowDamage;
 }
 
 void HumanoidMonster::chooseHeldItem()

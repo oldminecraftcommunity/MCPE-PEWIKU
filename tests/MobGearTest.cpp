@@ -173,6 +173,57 @@ TEST_CASE("A zombie shoots while a bow is its best weapon") {
     CHECK_FALSE(pigZombie->fightsWithBow());
 }
 
+TEST_CASE("A zombie keeps its bow when the arrows run out") {
+    GearWorld world;
+    Zombie* zombie = world.spawn<Zombie>();
+    Zombie* target = world.spawn<Zombie>(134.5f);
+
+    CHECK(world.offer(zombie, ItemInstance(Item::chestplate_gold, 1)));
+    CHECK(world.offer(zombie, ItemInstance(Item::bow, 1)));
+    CHECK(world.offer(zombie, ItemInstance(Item::arrow, 1)));
+    zombie->shootAt(target);
+    CHECK_FALSE(zombie->fightsWithBow());
+
+    CHECK(world.offer(zombie, ItemInstance(Item::coal, 1)));
+    CHECK(world.offer(zombie, ItemInstance(Item::bone, 1)));
+    CHECK(world.offer(zombie, ItemInstance(Item::feather, 1)));
+    // Each piece of coal changes what it shows, until that is the bow
+    for (int i = 0; i < 60 && !holds(zombie, Item::bow); ++i) world.offer(zombie, ItemInstance(Item::coal, 1));
+    REQUIRE(holds(zombie, Item::bow));
+
+    // No better than what it wears
+    CHECK_FALSE(world.offer(zombie, ItemInstance(Item::chestplate_gold, 1)));
+    CHECK(holds(zombie, Item::bow));
+    CHECK(world.offer(zombie, ItemInstance(Item::arrow, 1)));
+    CHECK(zombie->fightsWithBow());
+}
+
+TEST_CASE("A full pack gives up junk for a weapon") {
+    GearWorld world;
+    const Item* const junk[] = { Item::coal, Item::bone, Item::feather, Item::string };
+    Zombie* zombie = world.spawn<Zombie>();
+    Zombie* victim = world.spawn<Zombie>(140.5f);
+    for (const Item* item : junk) CHECK(world.offer(zombie, ItemInstance(item, 1)));
+
+    // Arrows are of no use before there is a bow
+    CHECK_FALSE(world.offer(zombie, ItemInstance(Item::arrow, 2)));
+    CHECK(world.offer(zombie, ItemInstance(Item::bow, 1)));
+    CHECK(world.offer(zombie, ItemInstance(Item::arrow, 2)));
+    CHECK(zombie->fightsWithBow());
+
+    // The bow stays in the pack behind the sword
+    CHECK(world.offer(zombie, ItemInstance(Item::sword_wood, 1)));
+    CHECK(holds(zombie, Item::sword_wood));
+    wearOut(zombie);
+    CHECK(zombie->doHurtTarget(victim));
+    CHECK(zombie->fightsWithBow());
+
+    // It hits harder than an arrow, so a bow is junk to it
+    PigZombie* pigZombie = world.spawn<PigZombie>(150.5f);
+    for (const Item* item : junk) world.offer(pigZombie, ItemInstance(item, 1));
+    CHECK_FALSE(world.offer(pigZombie, ItemInstance(Item::bow, 1)));
+}
+
 TEST_CASE("A skeleton gives its bow up for a sword that is twice as good") {
     GearWorld world;
     Skeleton* skeleton = world.spawn<Skeleton>();
