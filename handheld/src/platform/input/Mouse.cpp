@@ -41,7 +41,7 @@ MouseDevice::MouseDevice()
 void MouseDevice::reset() {
 	_index = -1;
 	_inputs.clear();
-	_buttonStates[MouseAction::ACTION_WHEEL] = 0;
+	_buttonStates[static_cast<int>(MouseAction::ACTION_WHEEL)] = 0;
 }
 
 char MouseDevice::getButtonState(int buttonId) {
@@ -108,7 +108,7 @@ void MouseDevice::feed(char actionButtonId, char buttonData, short x, short y, s
 	_inputs.push_back(MouseAction(actionButtonId, buttonData, x, y, dx, dy, 0));
 
 	if (actionButtonId != MouseAction::ACTION_MOVE) {
-		_buttonStates[actionButtonId] = buttonData;
+		_buttonStates[static_cast<int>(actionButtonId)] = buttonData;
 
 		if (actionButtonId == MouseAction::ACTION_LEFT)
 			_firstMovementType = -1;
