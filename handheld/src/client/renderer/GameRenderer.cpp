@@ -199,16 +199,16 @@ void GameRenderer::render(float a) {
 	if (!hasSetupGuiScreen)
 		setupGuiScreen(!hasClearedColorBuffer);
 
-	if (mc->player && mc->screen == NULL) {
+	if (mc->player && mc->screen == nullptr) {
 		if (mc->inputHolder)
 			mc->inputHolder->render(a);
 		if (mc->player->input)
 			mc->player->input->render(a);
 	}
 
-	if (mc->screen != NULL) {
+	if (mc->screen != nullptr) {
 		mc->screen->render(xMouse, yMouse, a);
-		if (mc->screen != NULL)
+		if (mc->screen != nullptr)
 			mc->screen->renderTextInput(xMouse, yMouse);
 	}
 }
@@ -224,7 +224,7 @@ void GameRenderer::renderPicture(int width, int height) {
 /*public*/
 void GameRenderer::renderLevel(float a) {
 
-	if (mc->cameraTargetPlayer == NULL) {
+	if (mc->cameraTargetPlayer == nullptr) {
 		if (mc->player) {
 			mc->cameraTargetPlayer = mc->player;
 		} else {
@@ -728,10 +728,10 @@ void GameRenderer::drawSelection(Player* player, float a) {
 	glDisable2(GL_BLEND);
 	glEnable2(GL_ALPHA_TEST);
 	if (mc->options.outlineSelection)
-		mc->levelRenderer->renderHitOutlineBold(player, mc->hitResult, 0, NULL, a);
+		mc->levelRenderer->renderHitOutlineBold(player, mc->hitResult, 0, nullptr, a);
 	else
-		mc->levelRenderer->renderHitSelect(player, mc->hitResult, 0, NULL, a);
-	mc->levelRenderer->renderHit(player, mc->hitResult, 0, NULL, a);
+		mc->levelRenderer->renderHitSelect(player, mc->hitResult, 0, nullptr, a);
+	mc->levelRenderer->renderHit(player, mc->hitResult, 0, nullptr, a);
 }
 
 void GameRenderer::updateAllChunks() {
@@ -800,9 +800,9 @@ bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
 
 /*public*/
 void GameRenderer::pick(float a) {
-	if (mc->level == NULL)
+	if (mc->level == nullptr)
 		return;
-	if (mc->cameraTargetPlayer == NULL)
+	if (mc->cameraTargetPlayer == nullptr)
 		return;
 	if (!mc->cameraTargetPlayer->isAlive())
 		return;
@@ -840,7 +840,7 @@ void GameRenderer::pick(float a) {
 	Vec3 to = from + pv;
 	mc->cameraTargetPlayer->aimDirection = pickDirection;
 
-	Entity* hovered = NULL;
+	Entity* hovered = nullptr;
 	const float g = 1;
 	AABB aabb = mc->cameraTargetPlayer->bb.expand(pv.x, pv.y, pv.z).grow(g, g, g);
 	EntityList& objects = mc->level->getEntities(mc->cameraTargetPlayer, aabb);
@@ -867,7 +867,7 @@ void GameRenderer::pick(float a) {
 		}
 	}
 
-	if (hovered != NULL) {
+	if (hovered != nullptr) {
 		mc->hitResult = HitResult(hovered);
 	} else if (isPicking && !mc->hitResult.isHit()) {
 		// if we don't have a hit result, attempt to hit the edge of the block we are standing on
@@ -928,7 +928,7 @@ void GameRenderer::tick(int nTick, int maxTick) {
 	fovOffsetO = fovOffset;
 	cameraRollO = cameraRoll;
 
-	if (mc->cameraTargetPlayer == NULL) {
+	if (mc->cameraTargetPlayer == nullptr) {
 		mc->cameraTargetPlayer = mc->player;
 	}
 

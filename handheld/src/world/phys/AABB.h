@@ -185,17 +185,17 @@ public:
         if (!bzh0 || !containsZ(&zh0)) bzh0 = false;
         if (!bzh1 || !containsZ(&zh1)) bzh1 = false;
 
-        Vec3* closest = NULL;
+        Vec3* closest = nullptr;
 
         //if (xh0 != NULL && (closest == NULL || a.distanceToSqr(xh0) < a.distanceToSqr(closest))) closest = xh0;
-        if (bxh0 && (closest == NULL || a.distanceToSqr(xh0) < a.distanceToSqr(*closest))) closest = &xh0;
-        if (bxh1 && (closest == NULL || a.distanceToSqr(xh1) < a.distanceToSqr(*closest))) closest = &xh1;
-        if (byh0 && (closest == NULL || a.distanceToSqr(yh0) < a.distanceToSqr(*closest))) closest = &yh0;
-        if (byh1 && (closest == NULL || a.distanceToSqr(yh1) < a.distanceToSqr(*closest))) closest = &yh1;
-        if (bzh0 && (closest == NULL || a.distanceToSqr(zh0) < a.distanceToSqr(*closest))) closest = &zh0;
-        if (bzh1 && (closest == NULL || a.distanceToSqr(zh1) < a.distanceToSqr(*closest))) closest = &zh1;
+        if (bxh0 && (closest == nullptr || a.distanceToSqr(xh0) < a.distanceToSqr(*closest))) closest = &xh0;
+        if (bxh1 && (closest == nullptr || a.distanceToSqr(xh1) < a.distanceToSqr(*closest))) closest = &xh1;
+        if (byh0 && (closest == nullptr || a.distanceToSqr(yh0) < a.distanceToSqr(*closest))) closest = &yh0;
+        if (byh1 && (closest == nullptr || a.distanceToSqr(yh1) < a.distanceToSqr(*closest))) closest = &yh1;
+        if (bzh0 && (closest == nullptr || a.distanceToSqr(zh0) < a.distanceToSqr(*closest))) closest = &zh0;
+        if (bzh1 && (closest == nullptr || a.distanceToSqr(zh1) < a.distanceToSqr(*closest))) closest = &zh1;
 
-        if (closest == NULL)
+        if (closest == nullptr)
 			return HitResult();
 
         int face = -1;

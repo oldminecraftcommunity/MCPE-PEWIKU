@@ -17,11 +17,11 @@ bool LockedFile::open(const std::string& fileName)
 	if (!file) file = fopen(fileName.c_str(), "w+");
 	if (file && flock(fileno(file), LOCK_EX | LOCK_NB) != 0) close();
 #endif
-	return file != NULL;
+	return file != nullptr;
 }
 
 void LockedFile::close()
 {
 	if (file) fclose(file);
-	file = NULL;
+	file = nullptr;
 }

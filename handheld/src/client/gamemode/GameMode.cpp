@@ -41,7 +41,7 @@ void GameMode::attack(Player* player, Entity* entity) {
 
 /* virtual */
 void GameMode::startDestroyBlock( int x, int y, int z, int face ) {
-	if(minecraft->player->getCarriedItem() != NULL && minecraft->player->getCarriedItem()->id == Item::bow->id)
+	if(minecraft->player->getCarriedItem() != nullptr && minecraft->player->getCarriedItem()->id == Item::bow->id)
 		return;
 	destroyBlock(x, y, z, face);
 }
@@ -93,7 +93,7 @@ bool GameMode::useItemOn(Player* player, Level* level, ItemInstance* item, int x
     if (t > 0 && Tile::tiles[t]->use(level, x, y, z, player))
 		return true;
 
-	if (item == NULL) return false;
+	if (item == nullptr) return false;
 	if(isCreativeType()) {
 		int aux = item->getAuxValue();
 		int count = item->count;
@@ -114,7 +114,7 @@ bool GameMode::useItem( Player* player, Level* level, ItemInstance* item ) {
 		UseItemPacket packet(item, *player, player->aimDirection);
 		minecraft->raknetInstance->send(packet);
 	}
-	if (itemInstance != item || (itemInstance != NULL && itemInstance->count != oldCount)) {
+	if (itemInstance != item || (itemInstance != nullptr && itemInstance->count != oldCount)) {
 	    //player.inventory.items[player.inventory.selected] = itemInstance;
 	    //if (itemInstance.count == 0) {
 	    //    player.inventory.items[player.inventory.selected] = NULL;
@@ -126,7 +126,7 @@ bool GameMode::useItem( Player* player, Level* level, ItemInstance* item ) {
 
 ItemInstance* GameMode::handleInventoryMouseClick( int containerId, int slotNum, int buttonNum, Player* player ) {
 	//return player.containerMenu.clicked(slotNum, buttonNum, player);
-	return NULL;
+	return nullptr;
 }
 
 void GameMode::handleCloseInventory( int containerId, Player* player ) {

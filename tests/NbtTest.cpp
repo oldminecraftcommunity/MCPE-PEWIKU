@@ -233,7 +233,7 @@ TEST_CASE("NbtIo reads and writes only a compound at the top") {
 
     RakNet::BitStream stream;
     RakDataOutput out(stream);
-    CHECK_FALSE(NbtIo::write(NULL, &out));
+    CHECK_FALSE(NbtIo::write(nullptr, &out));
 }
 
 TEST_CASE("NBT reads cut and broken data without crashing") {

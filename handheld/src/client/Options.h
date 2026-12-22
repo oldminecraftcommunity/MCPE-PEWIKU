@@ -64,7 +64,7 @@ public:
 					return item;
 				}
 			}
-			return NULL;
+			return nullptr;
 		}
 		*/
 
@@ -193,7 +193,7 @@ public:
 
 	void init(Minecraft* minecraft, const std::string& workingDirectory);
 	Options()
-		: minecraft(NULL) {
+		: minecraft(nullptr) {
 	}
 
 	void initDefaultValues();

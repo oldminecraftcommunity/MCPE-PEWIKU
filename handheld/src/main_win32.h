@@ -15,10 +15,10 @@
 #include "AppPlatform_win32.h"
 #include "App.h"
 
-static App* g_app = 0;
+static App* g_app = nullptr;
 static volatile bool g_running = true;
-static HWND g_hwnd = NULL;
-static HDC g_hdc = NULL;
+static HWND g_hwnd = nullptr;
+static HDC g_hdc = nullptr;
 static int g_modalLoops = 0;
 static bool g_mouseGrabbed = false;
 static bool g_windowActive = false;
@@ -28,7 +28,7 @@ static volatile LONG g_rawDeltaX = 0;
 static volatile LONG g_rawDeltaY = 0;
 static int g_savedMouseX = 0;
 static int g_savedMouseY = 0;
-static HICON g_windowIcon = NULL;
+static HICON g_windowIcon = nullptr;
 static bool g_isFullscreen = false;
 static WINDOWPLACEMENT g_windowPlacement = { sizeof(g_windowPlacement) };
 static DWORD g_windowedStyle = 0;
@@ -47,7 +47,7 @@ static const char* getWindowTitle() {
 
 static std::string getExecutableDirectory() {
 	char modulePath[MAX_PATH] = { 0 };
-	const DWORD modulePathLength = GetModuleFileNameA(NULL, modulePath, MAX_PATH);
+	const DWORD modulePathLength = GetModuleFileNameA(nullptr, modulePath, MAX_PATH);
 	if (modulePathLength > 0 && modulePathLength < MAX_PATH) {
 		std::string executablePath(modulePath, modulePathLength);
 		const size_t slashPos = executablePath.find_last_of("\\/");
@@ -64,7 +64,7 @@ static bool loadPngRgba(const char* path, std::vector<unsigned char>& pixels, in
 		return false;
 	}
 
-	png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
+	png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
 	if (!png) {
 		fclose(fp);
 		return false;
@@ -72,13 +72,13 @@ static bool loadPngRgba(const char* path, std::vector<unsigned char>& pixels, in
 
 	png_infop info = png_create_info_struct(png);
 	if (!info) {
-		png_destroy_read_struct(&png, NULL, NULL);
+		png_destroy_read_struct(&png, nullptr, nullptr);
 		fclose(fp);
 		return false;
 	}
 
 	if (setjmp(png_jmpbuf(png))) {
-		png_destroy_read_struct(&png, &info, NULL);
+		png_destroy_read_struct(&png, &info, nullptr);
 		fclose(fp);
 		return false;
 	}
@@ -113,7 +113,7 @@ static bool loadPngRgba(const char* path, std::vector<unsigned char>& pixels, in
 	}
 
 	png_read_image(png, rows.data());
-	png_destroy_read_struct(&png, &info, NULL);
+	png_destroy_read_struct(&png, &info, nullptr);
 	fclose(fp);
 	return true;
 }
@@ -132,14 +132,14 @@ static HICON createIconFromRgba(const std::vector<unsigned char>& pixels, int wi
 	bi.bV5BlueMask = 0x000000FF;
 	bi.bV5AlphaMask = 0xFF000000;
 
-	void* dibPixels = NULL;
-	HDC hdc = GetDC(NULL);
-	HBITMAP colorBitmap = CreateDIBSection(hdc, (BITMAPINFO*)&bi, DIB_RGB_COLORS, &dibPixels, NULL, 0);
-	ReleaseDC(NULL, hdc);
+	void* dibPixels = nullptr;
+	HDC hdc = GetDC(nullptr);
+	HBITMAP colorBitmap = CreateDIBSection(hdc, (BITMAPINFO*)&bi, DIB_RGB_COLORS, &dibPixels, nullptr, 0);
+	ReleaseDC(nullptr, hdc);
 	if (!colorBitmap || !dibPixels) {
 		if (colorBitmap)
 			DeleteObject(colorBitmap);
-		return NULL;
+		return nullptr;
 	}
 
 	unsigned char* dst = reinterpret_cast<unsigned char*>(dibPixels);
@@ -150,10 +150,10 @@ static HICON createIconFromRgba(const std::vector<unsigned char>& pixels, int wi
 		dst[i * 4 + 3] = pixels[(size_t)i * 4 + 3];
 	}
 
-	HBITMAP maskBitmap = CreateBitmap(width, height, 1, 1, NULL);
+	HBITMAP maskBitmap = CreateBitmap(width, height, 1, 1, nullptr);
 	if (!maskBitmap) {
 		DeleteObject(colorBitmap);
-		return NULL;
+		return nullptr;
 	}
 
 	ICONINFO iconInfo;
@@ -187,8 +187,8 @@ static HICON loadWindowIcon() {
 		}
 	}
 
-	HICON fallback = LoadIcon(NULL, IDI_APPLICATION);
-	return fallback ? CopyIcon(fallback) : NULL;
+	HICON fallback = LoadIcon(nullptr, IDI_APPLICATION);
+	return fallback ? CopyIcon(fallback) : nullptr;
 }
 
 static void toggleFullscreen(HWND hwnd) {
@@ -226,7 +226,7 @@ static void toggleFullscreen(HWND hwnd) {
 		ShowWindow(hwnd, SW_MAXIMIZE);
 		g_windowPlacement.showCmd = SW_SHOWMAXIMIZED;
 		SetWindowPlacement(hwnd, &g_windowPlacement);
-		SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
+		SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
 			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
 		g_isFullscreen = false;
 	}
@@ -301,7 +301,7 @@ static const UINT_PTR MODAL_FRAME_TIMER = 1;
 // Moving, resizing, window menus and title bar buttons run their own message loops; a timer draws frames meanwhile
 static void beginModalLoop(HWND hWnd) {
 	if (g_modalLoops++ == 0)
-		SetTimer(hWnd, MODAL_FRAME_TIMER, USER_TIMER_MINIMUM, NULL);
+		SetTimer(hWnd, MODAL_FRAME_TIMER, USER_TIMER_MINIMUM, nullptr);
 }
 
 static void endModalLoop(HWND hWnd) {
@@ -416,7 +416,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		if (wParam >= 32) {
 			const wchar_t character = (wchar_t)wParam;
 			char utf8[4];
-			const int size = WideCharToMultiByte(CP_UTF8, 0, &character, 1, utf8, sizeof(utf8), NULL, NULL);
+			const int size = WideCharToMultiByte(CP_UTF8, 0, &character, 1, utf8, sizeof(utf8), nullptr, nullptr);
 			for (int i = 0; i < size; ++i)
 				Keyboard::feedText(utf8[i]);
 		}
@@ -442,7 +442,7 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		if (!g_windowActive) {
 			releaseButtons(hWnd);
 			releaseKeys();
-			ClipCursor(NULL);
+			ClipCursor(nullptr);
 		} else if (g_mouseGrabbed) {
 			lockCursor();
 		}
@@ -528,7 +528,7 @@ void platform(HWND* result, int width, int height) {
 	wRect.top = 0L;
 	wRect.bottom = (long)height;
 
-	hInstance = GetModuleHandle(NULL);
+	hInstance = GetModuleHandle(nullptr);
 	if (!g_windowIcon) {
 		g_windowIcon = loadWindowIcon();
 	}
@@ -539,16 +539,16 @@ void platform(HWND* result, int width, int height) {
 	wc.cbWndExtra = 0;
 	wc.hInstance = hInstance;
 	wc.hIcon = g_windowIcon;
-	wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-	wc.hbrBackground = NULL;
-	wc.lpszMenuName = NULL;
+	wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+	wc.hbrBackground = nullptr;
+	wc.lpszMenuName = nullptr;
 	wc.lpszClassName = L"OGLES";
 
 	RegisterClassW(&wc);
 
 	AdjustWindowRectEx(&wRect, WS_OVERLAPPEDWINDOW, FALSE, WS_EX_APPWINDOW | WS_EX_WINDOWEDGE);
 
-	hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, L"OGLES", L"", WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, wRect.right - wRect.left, wRect.bottom - wRect.top, NULL, NULL, hInstance, NULL);
+	hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE, L"OGLES", L"", WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, wRect.right - wRect.left, wRect.bottom - wRect.top, nullptr, nullptr, hInstance, nullptr);
 	if (hwnd)
 		SetWindowTextA(hwnd, title);
 	if (hwnd && g_windowIcon) {
@@ -565,7 +565,7 @@ static void lockCursor() {
 	g_centerX = static_cast<short>((rect.right - rect.left) / 2);
 	g_centerY = static_cast<short>((rect.bottom - rect.top) / 2);
 
-	MapWindowPoints(g_hwnd, NULL, (LPPOINT)&rect, 2);
+	MapWindowPoints(g_hwnd, nullptr, (LPPOINT)&rect, 2);
 	ClipCursor(&rect);
 
 	POINT pt = { g_centerX, g_centerY };
@@ -596,7 +596,7 @@ void platform_setMouseGrabbed(bool grab) {
 	else {
 		// In another window the cursor is not ours to move
 		if (g_windowActive) {
-			ClipCursor(NULL);
+			ClipCursor(nullptr);
 
 			POINT pt;
 			pt.x = g_savedMouseX;
@@ -713,7 +713,7 @@ int main(void) {
 
 	while (g_running && !app->wantToQuit())
 	{
-		while (PeekMessageW(&sMessage, NULL, 0, 0, PM_REMOVE) > 0) {
+		while (PeekMessageW(&sMessage, nullptr, 0, 0, PM_REMOVE) > 0) {
 			if (sMessage.message == WM_QUIT) {
 				g_running = false;
 				break;
@@ -734,12 +734,12 @@ int main(void) {
 	delete appContext.platform;
 
 #ifndef STANDALONE_SERVER
-	wglMakeCurrent(NULL, NULL);
+	wglMakeCurrent(nullptr, nullptr);
 	wglDeleteContext(hglrc);
 	ReleaseDC(hwnd, hdc);
 	if (g_windowIcon) {
 		DestroyIcon(g_windowIcon);
-		g_windowIcon = NULL;
+		g_windowIcon = nullptr;
 	}
 #endif
 

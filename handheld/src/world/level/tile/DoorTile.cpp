@@ -145,7 +145,7 @@ void DoorTile::setOpen(Level* level, int x, int y, int z, bool shouldOpen) {
 		level->setTilesDirty(x, y - 1, z, x, y, z);
 	}
 
-	level->levelEvent(NULL, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
+	level->levelEvent(nullptr, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
 }
 
 void DoorTile::neighborChanged(Level* level, int x, int y, int z, int type) {

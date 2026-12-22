@@ -106,7 +106,7 @@ public:
             return true;
         }
         Tile* tileInstance = Tile::tiles[tile];
-        if (tileInstance != NULL) {
+        if (tileInstance != nullptr) {
             if (tileInstance->material->isSolidBlocking() && tileInstance->isCubeShaped()) {
                 return tileInstance->material != Material::vegetable;
             }

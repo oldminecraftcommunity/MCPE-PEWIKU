@@ -409,7 +409,7 @@ void Tesselator::draw()
 		if (_useNormals)
 			EntityShading::enableNormals(VertexSizeBytes, NormalOffset);
 		//glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, (GLvoid*)&_varray);
-		glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, 0);
+		glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, nullptr);
 		glEnableClientState2(GL_VERTEX_ARRAY);
 
 		if (mode == GL_QUADS) {

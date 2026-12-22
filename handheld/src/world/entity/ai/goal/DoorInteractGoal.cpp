@@ -13,7 +13,7 @@ DoorInteractGoal::DoorInteractGoal(Mob* mob)
 	doorX(0),
 	doorY(0),
 	doorZ(0),
-	doorTile(NULL),
+	doorTile(nullptr),
 	passed(false),
 	doorOpenDirX(0),
 	doorOpenDirZ(0)
@@ -25,14 +25,14 @@ bool DoorInteractGoal::canUse()
 	if (!mob->horizontalCollision) return false;
 	PathNavigation* navigation = mob->getNavigation();
 	Path* path = navigation->getPath();
-	if (path == NULL || path->isDone() || !navigation->canOpenDoors()) return false;
+	if (path == nullptr || path->isDone() || !navigation->canOpenDoors()) return false;
 	if (findDoorOnPath()) return true;
 
 	doorX = Mth::floor(mob->x);
 	doorY = Mth::floor(mob->y + 1);
 	doorZ = Mth::floor(mob->z);
 	doorTile = getDoorTile(doorX, doorY, doorZ);
-	return doorTile != NULL;
+	return doorTile != nullptr;
 }
 
 // A door within reach among the next two nodes
@@ -47,7 +47,7 @@ bool DoorInteractGoal::findDoorOnPath()
 		doorZ = n->z;
 		if (mob->distanceToSqr((float) doorX, mob->y, (float) doorZ) > DoorReach * DoorReach) continue;
 		doorTile = getDoorTile(doorX, doorY, doorZ);
-		if (doorTile != NULL) return true;
+		if (doorTile != nullptr) return true;
 	}
 	return false;
 }
@@ -75,6 +75,6 @@ void DoorInteractGoal::tick()
 DoorTile* DoorInteractGoal::getDoorTile(int x, int y, int z)
 {
 	const int tileId = mob->level->getTile(x, y, z);
-	if (tileId != Tile::door_wood->id) return NULL;
+	if (tileId != Tile::door_wood->id) return nullptr;
 	return (DoorTile*) Tile::tiles[tileId];
 }

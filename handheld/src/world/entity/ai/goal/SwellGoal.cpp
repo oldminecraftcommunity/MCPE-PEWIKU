@@ -17,7 +17,7 @@ bool SwellGoal::canUse()
 {
 	if (creeper->getSwellDir() > 0) return true;
 	Mob* target = creeper->getTarget();
-	return target != NULL && creeper->distanceToSqr(target) < StartDistance * StartDistance;
+	return target != nullptr && creeper->distanceToSqr(target) < StartDistance * StartDistance;
 }
 
 void SwellGoal::start()
@@ -28,7 +28,7 @@ void SwellGoal::start()
 void SwellGoal::tick()
 {
 	Mob* target = creeper->getTarget();
-	const bool keepSwelling = target != NULL
+	const bool keepSwelling = target != nullptr
 		&& creeper->distanceToSqr(target) <= KeepDistance * KeepDistance
 		&& creeper->getSensing()->canSee(target);
 	creeper->setSwellDir(keepSwelling ? 1 : -1);

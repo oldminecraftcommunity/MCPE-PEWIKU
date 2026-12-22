@@ -15,7 +15,7 @@ Packet::Packet(PacketReliability reliability, char channel)
 
 Packet* MinecraftPackets::createPacket(int id)
 {
-	Packet* packet = NULL;
+	Packet* packet = nullptr;
 
 	switch (id - ID_USER_PACKET_ENUM) {
 	default:

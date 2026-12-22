@@ -33,7 +33,7 @@ class App
 public:
     App()
 	{
-		_context.platform = 0;
+		_context.platform = nullptr;
 	}
 	virtual ~App() {}
 

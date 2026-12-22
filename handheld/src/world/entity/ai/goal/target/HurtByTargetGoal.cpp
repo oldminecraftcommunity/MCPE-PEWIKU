@@ -31,7 +31,7 @@ void HurtByTargetGoal::alertOthers(Mob* attacker)
 	mob->level->getEntitiesOfType(mob->getEntityTypeId(), mob->bb.grow(AlertRange, AlertRange, AlertRange), others);
 	for (unsigned int i = 0; i < others.size(); i++) {
 		Mob* other = (Mob*) others[i];
-		if (other == mob || other->getTarget() != NULL) continue;
+		if (other == mob || other->getTarget() != nullptr) continue;
 		if (!canAttack(other, attacker, true, false)) continue;
 		alertOther(other, attacker);
 	}

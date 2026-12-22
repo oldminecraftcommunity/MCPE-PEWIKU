@@ -58,7 +58,7 @@ public:
     void growTree(Level* level, int x, int y, int z, Random* random) {
         int data = level->getData(x, y, z) & TYPE_MASK;
 
-        Feature* f = NULL;
+        Feature* f = nullptr;
 
         int ox = 0, oz = 0;
         bool multiblock = false;

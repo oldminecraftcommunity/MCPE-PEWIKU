@@ -124,7 +124,7 @@ void ServerPlayer::doCloseContainer() {
 	if (!containerMenu) {
 		LOGE("Container is missing @ doCloseContainer!\n");
 	}
-	setContainerMenu(NULL);
+	setContainerMenu(nullptr);
 }
 
 //

@@ -24,7 +24,7 @@ public:
 
     virtual void saveLevelData(LevelData& levelData, std::vector<Player*>* players) = 0;
 	virtual void saveLevelData(LevelData& levelData) {
-		saveLevelData(levelData, NULL);
+		saveLevelData(levelData, nullptr);
 	}
 
     virtual void closeAll() = 0;

@@ -63,7 +63,7 @@ void ServerSideNetworkHandler::tileChanged(int x, int y, int z)
 
 	if (!Tile::isEntityTile[level->getTile(x, y, z)]) return;
 	TileEntity* te = level->getTileEntity(x, y, z);
-	if (Packet* update = te ? te->getUpdatePacket() : NULL)
+	if (Packet* update = te ? te->getUpdatePacket() : nullptr)
 		raknetInstance->send(update);
 }
 
@@ -100,11 +100,11 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity( Entity* entity ) {
 		*/
 		return packet;
 	}
-	return NULL;
+	return nullptr;
 }
 void ServerSideNetworkHandler::entityAdded(Entity* e) {
 	Packet* packet = getAddPacketFromEntity(e);
-	if(packet != NULL) {
+	if(packet != nullptr) {
 		if (e->isMob() && !e->isPlayer()) {
 			redistributePacket(packet, rakPeer->GetMyGUID());
 			delete packet;
@@ -309,7 +309,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 	for (unsigned int i = 0; i < level->entities.size(); ++i) {
 		Entity* e = level->entities[i];
 		Packet* packet = getAddPacketFromEntity(e);
-		if(packet != NULL) {
+		if(packet != nullptr) {
 			bitStream.Reset();
 			packet->write(&bitStream);
 			rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
@@ -358,7 +358,7 @@ void ServerSideNetworkHandler::onReady_RequestedChunks(const RakNet::RakNetGUID&
 	for (unsigned int i = 0; i < level->tileEntities.size(); ++i) {
 		TileEntity* e = level->tileEntities[i];
 		Packet* packet = e->getUpdatePacket();
-		if (packet != NULL) {
+		if (packet != nullptr) {
 			bitStream.Reset();
 			packet->write(&bitStream);
 			rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
@@ -401,7 +401,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveBl
 	int data = level->getData(x, y, z);
 	Tile* oldTile = Tile::tiles[oldId];
 	bool changed = level->setTile(x, y, z, 0);
-	if (oldTile != NULL && changed) {
+	if (oldTile != nullptr && changed) {
 		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, oldTile->soundType->getBreakSound(), (oldTile->soundType->getVolume() + 1) / 2, oldTile->soundType->getPitch() * 0.8f);
 
 		if (minecraft->gameMode->isSurvivalType() && player->canDestroy(oldTile))
@@ -677,7 +677,7 @@ Player* ServerSideNetworkHandler::popPendingPlayer( const RakNet::RakNetGUID& so
 {
 	if (!level) {
 		LOGE("Could not add player since Level is NULL!\n");
-		return NULL;
+		return nullptr;
 	}
 
 	for (unsigned int i = 0; i < _pendingPlayers.size(); ++i) {
@@ -687,7 +687,7 @@ Player* ServerSideNetworkHandler::popPendingPlayer( const RakNet::RakNetGUID& so
 			return p;
 		}
 	}
-	return NULL;
+	return nullptr;
 }
 
 void ServerSideNetworkHandler::levelEvent( Player* source, int type, int x, int y, int z, int data )
@@ -705,5 +705,5 @@ void ServerSideNetworkHandler::tileEvent( int x, int y, int z, int b0, int b1 )
 Player* ServerSideNetworkHandler::getPlayer( const RakNet::RakNetGUID& source ) {
     for (unsigned int i = 0; i < level->players.size(); ++i)
         if (source == level->players[i]->owner) return level->players[i];
-    return NULL;
+    return nullptr;
 }

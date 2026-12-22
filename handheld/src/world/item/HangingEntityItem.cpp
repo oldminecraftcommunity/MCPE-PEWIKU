@@ -17,7 +17,7 @@ bool HangingEntityItem::useOn( ItemInstance* itemInstance, Player* player, Level
 
 	HangingEntity* entity = createEntity(level, x, y, z, dir);
 	//if (!player->mayUseItemAt(xt, yt, zt, face, instance)) return false;
-	if(entity != NULL) {
+	if(entity != nullptr) {
 		if (entity->survives()) {
 			if (!level->isClientSide) {
 				level->addEntity(entity);
@@ -38,6 +38,6 @@ HangingEntity* HangingEntityItem::createEntity( Level* level, int x, int y, int 
 	switch(entityType) {
 	case EntityTypes::IdPainting: return new Painting(level, x, y, z, dir);
 	}
-	return NULL;
+	return nullptr;
 }
 

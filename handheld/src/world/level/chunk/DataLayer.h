@@ -9,7 +9,7 @@ class DataLayer
 {
 public:
 	DataLayer()
-	:	data(NULL),
+	:	data(nullptr),
 		length(0)
 	{}
 
@@ -58,7 +58,7 @@ public:
 	}
 
     bool isValid() {
-        return data != NULL;
+        return data != nullptr;
     }
 
     void setAll(int br) {

@@ -53,5 +53,5 @@ void BreakDoorGoal::breakDoor()
 
 void BreakDoorGoal::doorEvent(int type, int data)
 {
-	mob->level->levelEvent(NULL, type, doorX, doorY, doorZ, data);
+	mob->level->levelEvent(nullptr, type, doorX, doorY, doorZ, data);
 }

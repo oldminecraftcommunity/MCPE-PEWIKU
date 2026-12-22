@@ -220,7 +220,7 @@ public:
 
 	Item(int id)
 		: id(256 + id) {
-		if (items[this->id] != NULL) {
+		if (items[this->id] != nullptr) {
             printf("Item conflict id @ %d! Id already used\n", this->id);
         }
 
@@ -372,7 +372,7 @@ public:
     }
 
     virtual bool hasCraftingRemainingItem() const {
-        return craftingRemainingItem != NULL;
+        return craftingRemainingItem != nullptr;
     }
 
     virtual std::string getName() const {

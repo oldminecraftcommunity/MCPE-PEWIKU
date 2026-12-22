@@ -59,7 +59,7 @@ Mob* SavedTarget::find(Mob* mob) const
 	if (isPlayer()) {
 		for (Player* player : mob->level->players)
 			if (player->name == playerName) return player;
-		return NULL;
+		return nullptr;
 	}
 
 	EntityList others;
@@ -67,5 +67,5 @@ Mob* SavedTarget::find(Mob* mob) const
 	mob->level->getEntitiesOfType(mobType, box.grow(SearchRange, SearchRange, SearchRange), others);
 	for (Entity* other : others)
 		if (other != mob && other->isMob()) return (Mob*) other;
-	return NULL;
+	return nullptr;
 }

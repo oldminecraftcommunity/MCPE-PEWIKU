@@ -20,16 +20,16 @@ Entity* EntityFactory::CreateEntity( int typeId, Level* level )
         case EntityTypes::IdSnowball:   return new Snowball(level);
 		case EntityTypes::IdPainting:   return new Painting(level);
 	}
-	return NULL;
+	return nullptr;
 }
 
 Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
 {
-	if (!tag) return NULL;
-	if (!tag->contains("id")) return NULL;
+	if (!tag) return nullptr;
+	if (!tag->contains("id")) return nullptr;
 	int id = tag->getInt("id");
 
-	Entity* e = NULL;
+	Entity* e = nullptr;
 
 	if (id < 0) {
 		LOGE("Negative ItemId: {} at MobFactory::loadEntity\n", id);
@@ -43,7 +43,7 @@ Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
 		e->load(tag);
 		if (e->removed) {
 			delete e;
-			return NULL;
+			return nullptr;
 		}
 
 		// Add "fixes" here :p
@@ -52,7 +52,7 @@ Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
 			// Remove items out of range, and now invalid
 			if(item.isNull() || item.id < 0 || item.id >= Item::MAX_ITEMS || !Item::items[item.id]) {
 				delete e;
-				e = NULL;
+				e = nullptr;
 			}
 		}
 	}

@@ -26,7 +26,7 @@ TileEntity* TileEntityFactory::createTileEntity( int type )
     case TileEntityType::NetherReactor:	return new NetherReactorTileEntity();
 	default:
 		LOGE("Can't find TileEntity of type: {}\n", type);
-		return NULL;
+		return nullptr;
 	}
 }
 
@@ -85,7 +85,7 @@ bool TileEntity::save( CompoundTag* tag )
 
 TileEntity* TileEntity::loadStatic( CompoundTag* tag )
 {
-	TileEntity* entity = NULL;
+	TileEntity* entity = nullptr;
 
 	std::string id = tag->getString("id");
 	MapIdType::const_iterator cit = idClassMap.find(id);
@@ -116,7 +116,7 @@ void TileEntity::setData( int data )
 
 void TileEntity::setChanged()
 {
-	if (level != NULL)
+	if (level != nullptr)
 		level->tileEntityChanged(x, y, z, this);
 }
 
@@ -181,7 +181,7 @@ bool TileEntity::isFinished() {
 }
 
 Packet* TileEntity::getUpdatePacket() {
-	return NULL;
+	return nullptr;
 }
 
 bool TileEntity::isType( int Type ) {
@@ -189,7 +189,7 @@ bool TileEntity::isType( int Type ) {
 }
 
 bool TileEntity::isType( TileEntity* te, int Type ) {
-	return te != NULL && te->isType(Type);
+	return te != nullptr && te->isType(Type);
 }
 
 

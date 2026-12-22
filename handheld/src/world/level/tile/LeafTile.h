@@ -35,7 +35,7 @@ public:
 	}
 
 	~LeafTile() {
-		if (checkBuffer != NULL)
+		if (checkBuffer != nullptr)
 			delete[] checkBuffer;
 	}
 

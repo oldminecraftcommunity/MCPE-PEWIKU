@@ -103,7 +103,7 @@ bool Sheep::interact( Player* player )
 	if (super::interact(player)) return true;
 
 	ItemInstance* item = player->inventory->getSelected();
-	if (item == NULL || item->id != ((Item*)Item::shears)->id || isSheared() || isBaby()) return false;
+	if (item == nullptr || item->id != ((Item*)Item::shears)->id || isSheared() || isBaby()) return false;
 	level->playSound(this, "mob.sheep.shear", 1, 1);
 	if (!level->isClientSide) shear();
 	item->hurtAndBreak(1, player);

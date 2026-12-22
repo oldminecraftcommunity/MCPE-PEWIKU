@@ -6,7 +6,7 @@
 const std::string Item::ICON_DESCRIPTION_PREFIX("item.");
 Random Item::random;
 
-Item* Item::items[MAX_ITEMS] = {NULL};
+Item* Item::items[MAX_ITEMS] = {nullptr};
 
 Item::Tier const Item::Tier::WOOD(0, 59, 2, 0);
 Item::Tier const Item::Tier::STONE(1, 131, 4, 1);
@@ -15,91 +15,91 @@ Item::Tier const Item::Tier::EMERALD(3, 1561, 8, 3);
 Item::Tier const Item::Tier::GOLD(0, 32, 12, 0);
 
 // Static Item Definitions
-Item* Item::shovel_iron = NULL;
-Item* Item::pickAxe_iron = NULL;
-Item* Item::hatchet_iron = NULL;
-Item* Item::flintAndSteel = NULL;
-Item* Item::apple = NULL;
-Item* Item::bow = NULL;
-Item* Item::arrow = NULL;
-Item* Item::coal = NULL;
-Item* Item::emerald = NULL;
-Item* Item::ironIngot = NULL;
-Item* Item::goldIngot = NULL;
-Item* Item::sword_iron = NULL;
+Item* Item::shovel_iron = nullptr;
+Item* Item::pickAxe_iron = nullptr;
+Item* Item::hatchet_iron = nullptr;
+Item* Item::flintAndSteel = nullptr;
+Item* Item::apple = nullptr;
+Item* Item::bow = nullptr;
+Item* Item::arrow = nullptr;
+Item* Item::coal = nullptr;
+Item* Item::emerald = nullptr;
+Item* Item::ironIngot = nullptr;
+Item* Item::goldIngot = nullptr;
+Item* Item::sword_iron = nullptr;
 
-Item* Item::sword_wood = NULL;
-Item* Item::shovel_wood = NULL;
-Item* Item::pickAxe_wood = NULL;
-Item* Item::hatchet_wood = NULL;
+Item* Item::sword_wood = nullptr;
+Item* Item::shovel_wood = nullptr;
+Item* Item::pickAxe_wood = nullptr;
+Item* Item::hatchet_wood = nullptr;
 
-Item* Item::sword_stone = NULL;
-Item* Item::shovel_stone = NULL;
-Item* Item::pickAxe_stone = NULL;
-Item* Item::hatchet_stone = NULL;
+Item* Item::sword_stone = nullptr;
+Item* Item::shovel_stone = nullptr;
+Item* Item::pickAxe_stone = nullptr;
+Item* Item::hatchet_stone = nullptr;
 
-Item* Item::sword_emerald = NULL;
-Item* Item::shovel_emerald = NULL;
-Item* Item::pickAxe_emerald = NULL;
-Item* Item::hatchet_emerald = NULL;
+Item* Item::sword_emerald = nullptr;
+Item* Item::shovel_emerald = nullptr;
+Item* Item::pickAxe_emerald = nullptr;
+Item* Item::hatchet_emerald = nullptr;
 
-Item* Item::stick = NULL;
-Item* Item::bowl = NULL;
-Item* Item::mushroomStew = NULL;
+Item* Item::stick = nullptr;
+Item* Item::bowl = nullptr;
+Item* Item::mushroomStew = nullptr;
 
-Item* Item::sword_gold = NULL;
-Item* Item::shovel_gold = NULL;
-Item* Item::pickAxe_gold = NULL;
-Item* Item::hatchet_gold = NULL;
+Item* Item::sword_gold = nullptr;
+Item* Item::shovel_gold = nullptr;
+Item* Item::pickAxe_gold = nullptr;
+Item* Item::hatchet_gold = nullptr;
 
-Item* Item::string = NULL;
-Item* Item::feather = NULL;
-Item* Item::sulphur = NULL;
+Item* Item::string = nullptr;
+Item* Item::feather = nullptr;
+Item* Item::sulphur = nullptr;
 
-Item* Item::hoe_wood = NULL;
-Item* Item::hoe_stone = NULL;
-Item* Item::hoe_iron = NULL;
-Item* Item::hoe_emerald = NULL;
-Item* Item::hoe_gold = NULL;
+Item* Item::hoe_wood = nullptr;
+Item* Item::hoe_stone = nullptr;
+Item* Item::hoe_iron = nullptr;
+Item* Item::hoe_emerald = nullptr;
+Item* Item::hoe_gold = nullptr;
 
-Item* Item::seeds_wheat = NULL;
-Item* Item::wheat = NULL;
-Item* Item::bread = NULL;
+Item* Item::seeds_wheat = nullptr;
+Item* Item::wheat = nullptr;
+Item* Item::bread = nullptr;
 
-Item* Item::helmet_cloth = NULL;
-Item* Item::chestplate_cloth = NULL;
-Item* Item::leggings_cloth = NULL;
-Item* Item::boots_cloth = NULL;
+Item* Item::helmet_cloth = nullptr;
+Item* Item::chestplate_cloth = nullptr;
+Item* Item::leggings_cloth = nullptr;
+Item* Item::boots_cloth = nullptr;
 
-Item* Item::helmet_chain = NULL;
-Item* Item::chestplate_chain = NULL;
-Item* Item::leggings_chain = NULL;
-Item* Item::boots_chain = NULL;
+Item* Item::helmet_chain = nullptr;
+Item* Item::chestplate_chain = nullptr;
+Item* Item::leggings_chain = nullptr;
+Item* Item::boots_chain = nullptr;
 
-Item* Item::helmet_iron = NULL;
-Item* Item::chestplate_iron = NULL;
-Item* Item::leggings_iron = NULL;
-Item* Item::boots_iron = NULL;
+Item* Item::helmet_iron = nullptr;
+Item* Item::chestplate_iron = nullptr;
+Item* Item::leggings_iron = nullptr;
+Item* Item::boots_iron = nullptr;
 
-Item* Item::helmet_diamond = NULL;
-Item* Item::chestplate_diamond = NULL;
-Item* Item::leggings_diamond = NULL;
-Item* Item::boots_diamond = NULL;
+Item* Item::helmet_diamond = nullptr;
+Item* Item::chestplate_diamond = nullptr;
+Item* Item::leggings_diamond = nullptr;
+Item* Item::boots_diamond = nullptr;
 
-Item* Item::helmet_gold = NULL;
-Item* Item::chestplate_gold = NULL;
-Item* Item::leggings_gold = NULL;
-Item* Item::boots_gold = NULL;
+Item* Item::helmet_gold = nullptr;
+Item* Item::chestplate_gold = nullptr;
+Item* Item::leggings_gold = nullptr;
+Item* Item::boots_gold = nullptr;
 
-Item* Item::flint = NULL;
-Item* Item::porkChop_raw = NULL;
-Item* Item::porkChop_cooked = NULL;
-Item* Item::painting = NULL;
+Item* Item::flint = nullptr;
+Item* Item::porkChop_raw = nullptr;
+Item* Item::porkChop_cooked = nullptr;
+Item* Item::painting = nullptr;
 
 //Item* Item::apple_gold = NULL;
 
-Item* Item::sign = NULL;
-Item* Item::door_wood = NULL;
+Item* Item::sign = nullptr;
+Item* Item::door_wood = nullptr;
 
 //Item* Item::bucket_empty = NULL;
 //Item* Item::bucket_water = NULL;
@@ -107,63 +107,63 @@ Item* Item::door_wood = NULL;
 
 //Item* Item::minecart = NULL;
 //Item* Item::saddle = NULL;
-Item* Item::door_iron = NULL;
+Item* Item::door_iron = nullptr;
 //Item* Item::redStone = NULL;
-Item* Item::snowBall = NULL;
+Item* Item::snowBall = nullptr;
 
 //Item* Item::boat = NULL;
 
-Item* Item::leather = NULL;
+Item* Item::leather = nullptr;
 //Item* Item::milk = NULL;
-Item* Item::brick = NULL;
-Item* Item::clay = NULL;
-Item* Item::reeds = NULL;
-Item* Item::paper = NULL;
-Item* Item::book = NULL;
-Item* Item::slimeBall = NULL;
+Item* Item::brick = nullptr;
+Item* Item::clay = nullptr;
+Item* Item::reeds = nullptr;
+Item* Item::paper = nullptr;
+Item* Item::book = nullptr;
+Item* Item::slimeBall = nullptr;
 //Item* Item::minecart_chest = NULL;
 //Item* Item::minecart_furnace = NULL;
-Item* Item::egg = NULL;
-Item* Item::compass = NULL;
+Item* Item::egg = nullptr;
+Item* Item::compass = nullptr;
 //Item* Item::fishingRod = NULL;
-Item* Item::clock = NULL;
-Item* Item::yellowDust = NULL;
+Item* Item::clock = nullptr;
+Item* Item::yellowDust = nullptr;
 //Item* Item::fish_raw = NULL;
 //Item* Item::fish_cooked = NULL;
 
-Item* Item::melon = NULL;
-Item* Item::seeds_melon = NULL;
+Item* Item::melon = nullptr;
+Item* Item::seeds_melon = nullptr;
 
-Item* Item::carrot = NULL;
-Item* Item::potato = NULL;
-Item* Item::potatoBaked = NULL;
-Item* Item::beetroot = NULL;
-Item* Item::seeds_beetroot = NULL;
-Item* Item::beetrootSoup = NULL;
+Item* Item::carrot = nullptr;
+Item* Item::potato = nullptr;
+Item* Item::potatoBaked = nullptr;
+Item* Item::beetroot = nullptr;
+Item* Item::seeds_beetroot = nullptr;
+Item* Item::beetrootSoup = nullptr;
 
-Item* Item::spawnEgg = NULL;
+Item* Item::spawnEgg = nullptr;
 
-Item* Item::dye_powder = NULL;
-Item* Item::bone = NULL;
-Item* Item::sugar = NULL;
+Item* Item::dye_powder = nullptr;
+Item* Item::bone = nullptr;
+Item* Item::sugar = nullptr;
 //Item* Item::cake = NULL;
 
-Item* Item::bed = NULL;
+Item* Item::bed = nullptr;
 
 //Item* Item::diode = NULL;
-ShearsItem* Item::shears = NULL;
-Item* Item::beef_raw = NULL;
-Item* Item::beef_cooked = NULL;
-Item* Item::chicken_raw = NULL;
-Item* Item::chicken_cooked = NULL;
+ShearsItem* Item::shears = nullptr;
+Item* Item::beef_raw = nullptr;
+Item* Item::beef_cooked = nullptr;
+Item* Item::chicken_raw = nullptr;
+Item* Item::chicken_cooked = nullptr;
 
-Item* Item::netherbrick = NULL;
-Item* Item::netherQuartz = NULL;
+Item* Item::netherbrick = nullptr;
+Item* Item::netherQuartz = nullptr;
 
 //Item* Item::record_01 = NULL;
 //Item* Item::record_02 = NULL;
 
-Item* Item::camera = NULL;
+Item* Item::camera = nullptr;
 
 /*static*/
 void Item::initItems() {
@@ -317,7 +317,7 @@ void Item::teardownItems() {
 	for (int i = 0; i < MAX_ITEMS; ++i)
 		if (Item::items[i]) {
 			delete Item::items[i];
-			Item::items[i] = NULL;
+			Item::items[i] = nullptr;
 		}
 }
 

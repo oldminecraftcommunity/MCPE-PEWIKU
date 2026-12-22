@@ -541,7 +541,7 @@ void CommandServer::tick() {
 }
 
 void CommandServer::_updateAccept() {
-	SocketHandle fd = accept(serverSocket, NULL, NULL);
+	SocketHandle fd = accept(serverSocket, nullptr, nullptr);
 	if (fd == InvalidSocket) {
 		int err = getSocketError();
 		if (err != SERR(EWOULDBLOCK)) {

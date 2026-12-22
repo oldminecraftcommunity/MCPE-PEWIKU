@@ -126,7 +126,7 @@ public:
 
     void putEntity(int id, Entity* e) {
         Entity* old = getEntity(id);
-        if (old != NULL) {
+        if (old != nullptr) {
             removeEntity(old);
         }
 
@@ -140,7 +140,7 @@ public:
 
     Entity* getEntity(int id) {
         EntityIdMap::const_iterator cit = entitiesById.find(id);
-        return cit != entitiesById.end()? cit->second : NULL;
+        return cit != entitiesById.end()? cit->second : nullptr;
     }
 
     Entity* removeEntity(int id) {
@@ -151,7 +151,7 @@ public:
             removeEntity(e);
             return it->second;
         }
-        return NULL;
+        return nullptr;
     }
 
     bool setDataNoUpdate(int x, int y, int z, int data) {
@@ -206,7 +206,7 @@ protected:
     ChunkSource* createChunkSource() {
         //chunkCache = /*new*/ MultiPlayerChunkCache(this);
         //return chunkCache;
-		return NULL;
+		return nullptr;
     }
 
     void entityAdded(Entity* e) {

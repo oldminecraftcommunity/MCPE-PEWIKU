@@ -21,7 +21,7 @@ TargetGoal::TargetGoal(PathfinderMob* mob, bool mustSee, bool mustReach)
 bool TargetGoal::canContinueToUse()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL || !target->isAlive()) return false;
+	if (target == nullptr || !target->isAlive()) return false;
 
 	const float range = mob->getFollowRange();
 	if (mob->distanceToSqr(target) > range * range) return false;
@@ -43,12 +43,12 @@ void TargetGoal::start()
 
 void TargetGoal::stop()
 {
-	mob->setTarget(NULL);
+	mob->setTarget(nullptr);
 }
 
 bool TargetGoal::canAttack(Mob* mob, Mob* target, bool allowInvulnerable, bool mustSee)
 {
-	if (target == NULL || target == mob || !target->isAlive()) return false;
+	if (target == nullptr || target == mob || !target->isAlive()) return false;
 	if (!mob->canAttack(target)) return false;
 	if (target->isPlayer() && !allowInvulnerable && ((Player*) target)->abilities.invulnerable) return false;
 	return !mustSee || mob->getSensing()->canSee(target);
@@ -76,7 +76,7 @@ bool TargetGoal::canReach(Mob* target)
 	if (!path) return false;
 
 	const Node* end = path->last();
-	if (end == NULL) return false;
+	if (end == nullptr) return false;
 	const int xd = end->x - Mth::floor(target->x);
 	const int zd = end->z - Mth::floor(target->z);
 	return xd * xd + zd * zd <= 2.25f;

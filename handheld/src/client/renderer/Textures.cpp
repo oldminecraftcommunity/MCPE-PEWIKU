@@ -161,7 +161,7 @@ const TextureData* Textures::getTemporaryTextureData( TextureId id )
 {
 	TextureImageMap::iterator it = loadedImages.find(id);
 	if (it == loadedImages.end())
-		return NULL;
+		return nullptr;
 
 	return &it->second;
 }

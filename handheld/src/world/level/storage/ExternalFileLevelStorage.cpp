@@ -87,7 +87,7 @@ ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, c
 		readPlayerData(levelFileName, *loadedLevelData);
 	} else {
 		delete loadedLevelData;
-		loadedLevelData = NULL;
+		loadedLevelData = nullptr;
 	}
 }
 
@@ -161,7 +161,7 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 
 	int version = 0;
 	int size = 0;
-	unsigned char* data = NULL;
+	unsigned char* data = nullptr;
 
 	do {
 		if (fread(&version, sizeof(version), 1, file) != 1)
@@ -224,7 +224,7 @@ bool ExternalFileLevelStorage::writeLevelData(const std::string& datFileName, Le
 	else {
 		RakDataOutput buf(data);
 		//LOGI("---> Trying to write level with version {}\n", version);
-		CompoundTag* tag = NULL;
+		CompoundTag* tag = nullptr;
 		if (players && !players->empty())
 			tag = levelData.createTag(*players);
 		else
@@ -322,7 +322,7 @@ void ExternalFileLevelStorage::tick()
         savePendingUnsavedChunks(2);
 	}
 	if (tickCount - lastSavedEntitiesTick > (60 * SharedConstants::TicksPerSecond)) {
-		saveEntities(level, NULL);
+		saveEntities(level, nullptr);
 	}
 }
 
@@ -334,7 +334,7 @@ void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk)
 		if (!regionFile->open())
 		{
 			delete regionFile;
-			regionFile = NULL;
+			regionFile = nullptr;
 			return;
 		}
 	}
@@ -365,16 +365,16 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 		if (!regionFile->open())
 		{
 			delete regionFile;
-			regionFile = NULL;
-			return NULL;
+			regionFile = nullptr;
+			return nullptr;
 		}
 	}
 
-	RakNet::BitStream* chunkData = NULL;
+	RakNet::BitStream* chunkData = nullptr;
 	if (!regionFile->readChunk(x, z, &chunkData))
 	{
 		//LOGI("Failed to read data for {}, {}\n", x, z);
-		return NULL;
+		return nullptr;
 	}
 
 	chunkData->ResetReadPointer();
@@ -531,7 +531,7 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 			RakNet::BitStream stream(buf, numBytes, false);
 			RakDataInput dis(stream);
 
-			CompoundTag* tag = complete ? NbtIo::read(&dis) : NULL;
+			CompoundTag* tag = complete ? NbtIo::read(&dis) : nullptr;
 			// A broken file loads no entities.
 			if (!tag)
 				tag = new CompoundTag();
@@ -593,7 +593,7 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 }
 
 void ExternalFileLevelStorage::saveGame(Level* level) {
-	saveEntities(level, NULL);
+	saveEntities(level, nullptr);
 }
 
 int ExternalFileLevelStorage::savePendingUnsavedChunks( int maxCount ) {

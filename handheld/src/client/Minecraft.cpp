@@ -156,18 +156,18 @@ Minecraft::~Minecraft()
 	delete font;
 	delete textures;
 
-	if (screen != NULL) {
+	if (screen != nullptr) {
 		delete screen;
-		screen = NULL;
+		screen = nullptr;
 	}
 #endif
-	if (level != NULL) {
+	if (level != nullptr) {
 		level->saveGame();
 		if (level->getChunkSource())
 			level->getChunkSource()->saveAll(true);
 		delete level->getLevelStorage();
 		delete level;
-		level = NULL;
+		level = nullptr;
 	}
 
 	//delete player;
@@ -203,11 +203,11 @@ void Minecraft::selectLevel( const std::string& levelId, const std::string& leve
 	_running = true;
 }
 
-void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, LocalPlayer* forceInsertPlayer /* = NULL */) {
-	cameraTargetPlayer = NULL;
+void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, LocalPlayer* forceInsertPlayer /* = nullptr */) {
+	cameraTargetPlayer = nullptr;
 	LOGI("Seed is {}\n", level->getSeed());
 
-	if (level != NULL) {
+	if (level != nullptr) {
 		level->raknetInstance = raknetInstance;
         gameMode->initLevel(level);
 
@@ -217,9 +217,9 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 			player->resetPos(false);
 			//level->addEntity(forceInsertPlayer);
 		}
-		else if (player != NULL) {
+		else if (player != nullptr) {
 			player->resetPos(false);
-			if (level != NULL) {
+			if (level != nullptr) {
 				level->addEntity(player);
 			}
 		}
@@ -241,7 +241,7 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 			generateLevel("Currently not used", level);
 		}
     } else {
-        player = NULL;
+        player = nullptr;
     }
 
     this->lastTickTime = 0;
@@ -300,24 +300,24 @@ bool Minecraft::closeLevel(bool save)
 
 	LOGI("Clearing levels\n");
 
-	cameraTargetPlayer = NULL;
+	cameraTargetPlayer = nullptr;
 #ifndef STANDALONE_SERVER
-	levelRenderer->setLevel(NULL);
-	particleEngine->setLevel(NULL);
+	levelRenderer->setLevel(nullptr);
+	particleEngine->setLevel(nullptr);
 #endif
 	LOGI("Erasing callback\n");
 	delete netCallback;
-	netCallback = NULL;
+	netCallback = nullptr;
 
 	LOGI("Erasing level\n");
-	if (level != NULL) {
+	if (level != nullptr) {
 		delete level->getLevelStorage();
 		delete level;
-		level = NULL;
+		level = nullptr;
 	}
 	//delete player;
-	player = NULL;
-	cameraTargetPlayer = NULL;
+	player = nullptr;
+	cameraTargetPlayer = nullptr;
 
 	_running = false;
 #ifndef STANDALONE_SERVER
@@ -428,7 +428,7 @@ void Minecraft::update() {
 	//	}
 	//}
 
-	if (pause && level != NULL) {
+	if (pause && level != nullptr) {
 		float lastA = timer.a;
 		timer.advanceTime();
 		timer.a = lastA;
@@ -452,7 +452,7 @@ void Minecraft::update() {
 	TIMER_POP();
 
 	#ifndef STANDALONE_SERVER
-		if (gameMode != NULL) gameMode->render(timer.a);
+		if (gameMode != nullptr) gameMode->render(timer.a);
 		TIMER_PUSH("sound");
 		soundEngine->update(player, timer.a);
 		TIMER_POP_PUSH("render");
@@ -527,7 +527,7 @@ void Minecraft::tick(int nTick, int maxTick) {
 	} else if (!_hasSignaledGeneratingLevelFinished) {
 		if (generateLevelThread) {
 			delete generateLevelThread;
-			generateLevelThread = NULL;
+			generateLevelThread = nullptr;
 		}
 		_levelGenerated();
 	}
@@ -535,7 +535,7 @@ void Minecraft::tick(int nTick, int maxTick) {
 	//
 	// Normal game loop, run before or efter level generation
 	//
-	if (level != NULL)
+	if (level != nullptr)
 	{
 		if (!pause) {
 #ifndef STANDALONE_SERVER
@@ -619,7 +619,7 @@ void Minecraft::tickInput() {
 		screenMutex = false;
 		if (hasScheduledScreen) {
 			setScreen(scheduledScreen);
-			scheduledScreen = NULL;
+			scheduledScreen = nullptr;
 			hasScheduledScreen = false;
 		}
 		return;
@@ -780,7 +780,7 @@ void Minecraft::tickInput() {
 				}
 				if (key == Keyboard::KEY_Z || key == 108) {
 					for (int i = 0; i < 1; ++i) {
-						Mob* mob = NULL;
+						Mob* mob = nullptr;
 						int forceId = 0;//MobTypes::Sheep;
 
 						int types[] = {
@@ -1034,23 +1034,23 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
 
 bool Minecraft::isOnlineClient()
 {
-    return (level != NULL && level->isClientSide);
+    return (level != nullptr && level->isClientSide);
 }
 
 bool Minecraft::isOnline()
 {
-	return netCallback != NULL;
+	return netCallback != nullptr;
 }
 
 void Minecraft::pauseGame(bool isBackPaused) {
 #ifndef STANDALONE_SERVER
-	if (screen != NULL) return;
+	if (screen != nullptr) return;
 	screenChooser.setScreen(SCREEN_PAUSE);
 #endif
 }
 void Minecraft::gameLostFocus() {
 #ifndef STANDALONE_SERVER
-	if(screen != NULL) {
+	if(screen != nullptr) {
 		screen->lostFocus();
 	}
 #endif
@@ -1071,17 +1071,17 @@ void Minecraft::setScreen( Screen* screen )
 		return;
 	}
 
-	if (screen == NULL && level == NULL)
+	if (screen == nullptr && level == nullptr)
 		screen = screenChooser.createScreen(SCREEN_STARTMENU);
 
-	if (this->screen != NULL) {
+	if (this->screen != nullptr) {
 		this->screen->blurTextBox();
 		this->screen->removed();
 		delete this->screen;
 	}
 
 	this->screen = screen;
-	if (screen != NULL) {
+	if (screen != nullptr) {
 		releaseMouse();
 		screen->init(this, Gui::scale.lengthOf(width), Gui::scale.lengthOf(height));
 
@@ -1204,7 +1204,7 @@ void Minecraft::reloadOptions() {
 	options.useTouchScreen = useTouchscreen();
 	options.save();
 
-	if (wasTouchscreen != useTouchscreen() || inputHolder == 0)
+	if (wasTouchscreen != useTouchscreen() || inputHolder == nullptr)
 		_reloadInput();
 
 	user->name = options.username;
@@ -1260,7 +1260,7 @@ void Minecraft::cancelLocateMultiplayer() {
 	raknetInstance->stopPingForHosts();
 
 	delete netCallback;
-	netCallback = NULL;
+	netCallback = nullptr;
 }
 
 bool Minecraft::joinMultiplayer( const PingedCompatibleServer& server )
@@ -1277,7 +1277,7 @@ bool Minecraft::hostMultiplayer(int port, int maxGuests) {
     // Tear down last instance
     raknetInstance->disconnect();
     delete netCallback;
-    netCallback = NULL;
+    netCallback = nullptr;
 
 	netCallback = new ServerSideNetworkHandler(this, raknetInstance);
 	hostPort = port;
@@ -1318,7 +1318,7 @@ void Minecraft::showMessage(const std::string& text) {
 {
 	Minecraft* mc = (Minecraft*) p_param;
 	mc->generateLevel("Currently not used", mc->level);
-	return 0;
+	return nullptr;
 }
 
 void Minecraft::generateLevel( const std::string& message, Level* level )
@@ -1336,7 +1336,7 @@ void Minecraft::generateLevel( const std::string& message, Level* level )
 void Minecraft::_levelGenerated()
 {
 #ifndef STANDALONE_SERVER
-	if (player == NULL) {
+	if (player == nullptr) {
 		player = (LocalPlayer*) gameMode->createPlayer(level);
 		gameMode->initPlayer(player);
 	}
@@ -1345,8 +1345,8 @@ void Minecraft::_levelGenerated()
 		player->input = inputHolder->getMoveInput();
 	}
 
-	if (levelRenderer != NULL) levelRenderer->setLevel(level);
-	if (particleEngine != NULL) particleEngine->setLevel(level);
+	if (levelRenderer != nullptr) levelRenderer->setLevel(level);
+	if (particleEngine != nullptr) particleEngine->setLevel(level);
 
 	gameMode->adjustPlayer(player);
 	gui.onLevelGenerated();
@@ -1386,7 +1386,7 @@ Player* Minecraft::respawnPlayer(int playerId) {
 			return level->players[i];
 		}
 	}
-	return NULL;
+	return nullptr;
 }
 
 void Minecraft::resetPlayer(Player* player) {
@@ -1445,7 +1445,7 @@ int Minecraft::getProgressStatusId() {
 
 bool Minecraft::isLevelGenerated()
 {
-	return level != NULL && !isGeneratingLevel;
+	return level != nullptr && !isGeneratingLevel;
 }
 
 int Minecraft::getTicksThisFrame() const {
@@ -1521,7 +1521,7 @@ ICreator* Minecraft::getCreator()
 #ifdef CREATORMODE
 	return ((CreatorMode*)gameMode)->getCreator();
 #else
-	return NULL;
+	return nullptr;
 #endif
 }
 
@@ -1540,7 +1540,7 @@ void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
 		levelRenderer->allChanged();
 	}
 #endif
-	if(netCallback != NULL && !isOnlineClient() && option == &Options::Option::SERVER_VISIBLE) {
+	if(netCallback != nullptr && !isOnlineClient() && option == &Options::Option::SERVER_VISIBLE) {
 		ServerSideNetworkHandler* ss = (ServerSideNetworkHandler*) netCallback;
 		ss->allowIncomingConnections(value);
 	}

@@ -58,16 +58,16 @@ private:
 	TouchAreaModel _model;
 	Minecraft* _minecraft;
 
-	RectangleArea* aLeft = 0;
-	RectangleArea* aRight = 0;
-	RectangleArea* aUp = 0;
-	RectangleArea* aDown = 0;
+	RectangleArea* aLeft = nullptr;
+	RectangleArea* aRight = nullptr;
+	RectangleArea* aUp = nullptr;
+	RectangleArea* aDown = nullptr;
 	RectangleArea* aPause;
-	RectangleArea* aChat = 0;
+	RectangleArea* aChat = nullptr;
 	//RectangleArea* aUpJump;
-	RectangleArea* aJump = 0;
-	RectangleArea* aUpLeft = 0;
-	RectangleArea* aUpRight = 0;
+	RectangleArea* aJump = nullptr;
+	RectangleArea* aUpLeft = nullptr;
+	RectangleArea* aUpRight = nullptr;
 	bool _pauseIsDown = false;
 	int _chatPointer = -1; // the pointer that pressed the chat button, or -1
 

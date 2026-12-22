@@ -80,7 +80,7 @@ public:
 	static const int genDepthMinusOne = genDepth - 1;
 
 
-    Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = NULL);
+    Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
 	virtual ~Level();
 
 	void _init(const std::string& levelName, const LevelSettings& settings, int levelVersion, Dimension* fixedDimension);
@@ -324,7 +324,7 @@ public:
 	bool noNeighborUpdate = false;
 
 	Dimension* dimension;
-	IRakNetInstance* raknetInstance = 0;
+	IRakNetInstance* raknetInstance = nullptr;
 	Random random;
 protected:
 	bool isFindingSpawn = false;
@@ -346,7 +346,7 @@ private:
 	EntityList  _es;
 	//EntityList  _entitiesToRemove;
 	TickDataSet _tickNextTickSet;
-	TickDataSet* _tickQueue = NULL;
+	TickDataSet* _tickQueue = nullptr;
 	ChunkPosSet _chunksToPoll;
 	EntityMap _pendingEntityData;
 	bool _isNew = false;

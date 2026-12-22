@@ -104,12 +104,12 @@ void ChatScreen::sendMessage() {
 		minecraft->player->chat(text);
 	}
 	if (minecraft->useTouchscreen()) inputChanged();
-	else minecraft->setScreen(NULL);
+	else minecraft->setScreen(nullptr);
 }
 
 void ChatScreen::cancel() {
 	input.setText("");
-	minecraft->setScreen(NULL);
+	minecraft->setScreen(nullptr);
 }
 
 bool ChatScreen::handleBackEvent(bool isDown) {

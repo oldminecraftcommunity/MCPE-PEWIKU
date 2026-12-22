@@ -93,7 +93,7 @@ void Creeper::setSwellDir(int dir)
 bool Creeper::interact(Player* player)
 {
 	ItemInstance* item = player->inventory->getSelected();
-	if (item == NULL || item->id != Item::flintAndSteel->id) return super::interact(player);
+	if (item == nullptr || item->id != Item::flintAndSteel->id) return super::interact(player);
 
 	level->playSound(this, "fire.ignite", 1, random.nextFloat() * 0.4f + 0.8f);
 	if (!level->isClientSide) entityData.set(DATA_IGNITED, (SynchedEntityData::TypeChar) 1);

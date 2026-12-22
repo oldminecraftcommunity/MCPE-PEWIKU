@@ -10,7 +10,7 @@ public:
     static Mob* CreateMob(int mobType, Level* level) {
 		//LOGI("Trying to create a mob with type: {}!\n", mobType);
 
-		Mob* mob = NULL;
+		Mob* mob = nullptr;
 		switch(mobType) {
 			// Animals
 		case MobTypes::Chicken:

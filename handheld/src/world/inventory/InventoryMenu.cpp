@@ -24,5 +24,5 @@ void InventoryMenu::setSlot(int slot, ItemInstance* item)
 {
 	const int inventorySlot = Inventory::MAX_SELECTION_SIZE + slot;
 	if (slot < 0 || inventorySlot >= player.inventory->getContainerSize()) return;
-	player.inventory->replaceSlot(inventorySlot, item && item->count > 0 ? item : NULL);
+	player.inventory->replaceSlot(inventorySlot, item && item->count > 0 ? item : nullptr);
 }

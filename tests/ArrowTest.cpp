@@ -54,7 +54,7 @@ struct ArrowListener : public LevelListener {
         zd = entity->zd;
     }
 
-    Entity* arrow = NULL;
+    Entity* arrow = nullptr;
     float xd = 0, yd = 0, zd = 0;
 };
 

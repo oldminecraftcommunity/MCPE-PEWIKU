@@ -12,7 +12,7 @@ namespace {
 std::string getExecutableFolder() {
 	char path[1024] = "";
 #ifdef WIN32
-	GetModuleFileNameA(NULL, path, sizeof(path) - 1);
+	GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
 #else
 	if (readlink("/proc/self/exe", path, sizeof(path) - 1) < 0) return ".";
 #endif

@@ -46,7 +46,7 @@ const Tile::SoundType Tile::SOUND_CLOTH("cloth", 1, 1);
 
 const Tile::SoundType Tile::SOUND_SILENT("", 0, 0);
 
-Tile* Tile::tiles[] = {NULL};
+Tile* Tile::tiles[] = {nullptr};
 int Tile::lightBlock[] = {0};
 int Tile::lightEmission[] = {0};
 bool Tile::solid[] = {false};
@@ -55,108 +55,108 @@ bool Tile::translucent[] = {true, false}; // @trans: translucent, @trans "asbMax
 bool Tile::shouldTick[] = {false};
 bool Tile::sendTileData[] = {false};
 
-Tile* Tile::sand        = NULL;
-Tile* Tile::sandStone   = NULL;
+Tile* Tile::sand        = nullptr;
+Tile* Tile::sandStone   = nullptr;
 const int SANDSTONE_TEXTURES[] = { 0 + 16 * 12, 5 + 16 * 14, 6 + 16 * 14 };
 const int SANDSTONE_TEXTURE_COUNT = 3;
 
-Tile* Tile::stoneBrick  = NULL;
-Tile* Tile::redBrick    = NULL;
-Tile* Tile::wood        = NULL;
-Tile* Tile::sapling     = NULL;
-Tile* Tile::glass       = NULL;
-Tile* Tile::web	        = NULL;
-Tile* Tile::thinGlass   = NULL;
-Tile* Tile::calmWater   = NULL;
-Tile* Tile::calmLava    = NULL;
-Tile* Tile::gravel      = NULL;
-Tile* Tile::rock        = NULL;
-Tile* Tile::unbreakable = NULL;
-Tile* Tile::dirt        = NULL;
-Tile* Tile::grass       = NULL;
-Tile* Tile::ice         = NULL;
-Tile* Tile::clay        = NULL;
-Tile* Tile::farmland    = NULL;
-Tile* Tile::stoneSlab   = NULL;
-Tile* Tile::stoneSlabHalf=NULL;
-Tile* Tile::cloth       = NULL;
-Tile* Tile::flower      = NULL;
-Tile* Tile::rose        = NULL;
-Tile* Tile::mushroom1   = NULL;
-Tile* Tile::mushroom2   = NULL;
-Tile* Tile::topSnow     = NULL;
-Tile* Tile::treeTrunk   = NULL;
-Tile* Tile::snow        = NULL;
-LeafTile* Tile::leaves  = NULL;
-Tile* Tile::emeraldOre  = NULL;
-Tile* Tile::redStoneOre = NULL;
-Tile* Tile::redStoneOre_lit = NULL;
-Tile* Tile::goldOre     = NULL;
-Tile* Tile::ironOre     = NULL;
-Tile* Tile::coalOre     = NULL;
-Tile* Tile::lapisOre    = NULL;
-Tile* Tile::lapisBlock	= NULL;
-Tile* Tile::reeds       = NULL;
-Tile* Tile::ladder      = NULL;
-Tile* Tile::obsidian    = NULL;
-Tile* Tile::tnt         = NULL;
-Tile* Tile::bookshelf	= NULL;
-Tile* Tile::sign        = NULL;
-Tile* Tile::wallSign    = NULL;
-Tile* Tile::mossStone	= NULL;
-Tile* Tile::torch       = NULL;
-Tile* Tile::water       = NULL;
-Tile* Tile::lava        = NULL;
-FireTile* Tile::fire    = NULL;
-Tile* Tile::invisible_bedrock = NULL;
-Tile* Tile::goldBlock   = NULL;
-Tile* Tile::ironBlock   = NULL;
-Tile* Tile::emeraldBlock= NULL;
-Tile* Tile::workBench   = NULL;
-Tile* Tile::stonecutterBench = NULL;
-Tile* Tile::crops		= NULL;
-Tile* Tile::carrots		= NULL;
-Tile* Tile::potatoes	= NULL;
-Tile* Tile::beetroot	= NULL;
-Tile* Tile::furnace     = NULL;
-Tile* Tile::furnace_lit = NULL;
-Tile* Tile::chest		= NULL;
-Tile* Tile::lightGem    = NULL;
-Tile* Tile::stairs_wood = NULL;
-Tile* Tile::stairs_stone= NULL;
-Tile* Tile::stairs_brick= NULL;
-Tile* Tile::door_wood   = NULL;
-Tile* Tile::door_iron   = NULL;
-Tile* Tile::cactus      = NULL;
+Tile* Tile::stoneBrick  = nullptr;
+Tile* Tile::redBrick    = nullptr;
+Tile* Tile::wood        = nullptr;
+Tile* Tile::sapling     = nullptr;
+Tile* Tile::glass       = nullptr;
+Tile* Tile::web	        = nullptr;
+Tile* Tile::thinGlass   = nullptr;
+Tile* Tile::calmWater   = nullptr;
+Tile* Tile::calmLava    = nullptr;
+Tile* Tile::gravel      = nullptr;
+Tile* Tile::rock        = nullptr;
+Tile* Tile::unbreakable = nullptr;
+Tile* Tile::dirt        = nullptr;
+Tile* Tile::grass       = nullptr;
+Tile* Tile::ice         = nullptr;
+Tile* Tile::clay        = nullptr;
+Tile* Tile::farmland    = nullptr;
+Tile* Tile::stoneSlab   = nullptr;
+Tile* Tile::stoneSlabHalf=nullptr;
+Tile* Tile::cloth       = nullptr;
+Tile* Tile::flower      = nullptr;
+Tile* Tile::rose        = nullptr;
+Tile* Tile::mushroom1   = nullptr;
+Tile* Tile::mushroom2   = nullptr;
+Tile* Tile::topSnow     = nullptr;
+Tile* Tile::treeTrunk   = nullptr;
+Tile* Tile::snow        = nullptr;
+LeafTile* Tile::leaves  = nullptr;
+Tile* Tile::emeraldOre  = nullptr;
+Tile* Tile::redStoneOre = nullptr;
+Tile* Tile::redStoneOre_lit = nullptr;
+Tile* Tile::goldOre     = nullptr;
+Tile* Tile::ironOre     = nullptr;
+Tile* Tile::coalOre     = nullptr;
+Tile* Tile::lapisOre    = nullptr;
+Tile* Tile::lapisBlock	= nullptr;
+Tile* Tile::reeds       = nullptr;
+Tile* Tile::ladder      = nullptr;
+Tile* Tile::obsidian    = nullptr;
+Tile* Tile::tnt         = nullptr;
+Tile* Tile::bookshelf	= nullptr;
+Tile* Tile::sign        = nullptr;
+Tile* Tile::wallSign    = nullptr;
+Tile* Tile::mossStone	= nullptr;
+Tile* Tile::torch       = nullptr;
+Tile* Tile::water       = nullptr;
+Tile* Tile::lava        = nullptr;
+FireTile* Tile::fire    = nullptr;
+Tile* Tile::invisible_bedrock = nullptr;
+Tile* Tile::goldBlock   = nullptr;
+Tile* Tile::ironBlock   = nullptr;
+Tile* Tile::emeraldBlock= nullptr;
+Tile* Tile::workBench   = nullptr;
+Tile* Tile::stonecutterBench = nullptr;
+Tile* Tile::crops		= nullptr;
+Tile* Tile::carrots		= nullptr;
+Tile* Tile::potatoes	= nullptr;
+Tile* Tile::beetroot	= nullptr;
+Tile* Tile::furnace     = nullptr;
+Tile* Tile::furnace_lit = nullptr;
+Tile* Tile::chest		= nullptr;
+Tile* Tile::lightGem    = nullptr;
+Tile* Tile::stairs_wood = nullptr;
+Tile* Tile::stairs_stone= nullptr;
+Tile* Tile::stairs_brick= nullptr;
+Tile* Tile::door_wood   = nullptr;
+Tile* Tile::door_iron   = nullptr;
+Tile* Tile::cactus      = nullptr;
 
-Tile* Tile::melon       = NULL;
-Tile* Tile::melonStem   = NULL;
+Tile* Tile::melon       = nullptr;
+Tile* Tile::melonStem   = nullptr;
 
-Tile* Tile::bed         = NULL;
-Tile* Tile::tallgrass   = NULL;
-Tile* Tile::trapdoor    = NULL;
-Tile* Tile::stoneBrickSmooth = NULL;
+Tile* Tile::bed         = nullptr;
+Tile* Tile::tallgrass   = nullptr;
+Tile* Tile::trapdoor    = nullptr;
+Tile* Tile::stoneBrickSmooth = nullptr;
 const int STONE_BRICK_TEXTURES[] = { 6 + 16 * 3, 4 + 16 * 6, 5 + 16 * 6 };
 const int STONE_BRICK_TEXTURE_COUNT = 3;
 
-Tile* Tile::fence       = NULL;
-Tile* Tile::fenceGate   = NULL;
+Tile* Tile::fence       = nullptr;
+Tile* Tile::fenceGate   = nullptr;
 
-Tile* Tile::info_updateGame1 = NULL;
-Tile* Tile::info_updateGame2 = NULL;
-Tile* Tile::info_reserved6   = NULL;
-Tile* Tile::grass_carried    = NULL;
+Tile* Tile::info_updateGame1 = nullptr;
+Tile* Tile::info_updateGame2 = nullptr;
+Tile* Tile::info_reserved6   = nullptr;
+Tile* Tile::grass_carried    = nullptr;
 
-Tile* Tile::netherReactor = NULL;
-Tile* Tile::glowingObsidian = NULL;
+Tile* Tile::netherReactor = nullptr;
+Tile* Tile::glowingObsidian = nullptr;
 
-Tile* Tile::stairs_stoneBrickSmooth   = NULL;
-Tile* Tile::netherBrick   = NULL;
-Tile* Tile::netherrack   = NULL;
-Tile* Tile::stairs_netherBricks   = NULL;
-Tile* Tile::stairs_sandStone   = NULL;
-Tile* Tile::quartzBlock   = NULL;
-Tile* Tile::stairs_quartz   = NULL;
+Tile* Tile::stairs_stoneBrickSmooth   = nullptr;
+Tile* Tile::netherBrick   = nullptr;
+Tile* Tile::netherrack   = nullptr;
+Tile* Tile::stairs_netherBricks   = nullptr;
+Tile* Tile::stairs_sandStone   = nullptr;
+Tile* Tile::quartzBlock   = nullptr;
+Tile* Tile::stairs_quartz   = nullptr;
 
 /*static*/
 void Tile::initTiles() {
@@ -300,8 +300,8 @@ void Tile::initTiles() {
 		tile->turnedSides = TopAndBottom;
 
     for (int i = 0; i < 256; i++) {
-        if (Tile::tiles[i] != NULL) {
-			if (Item::items[i] == NULL) {
+        if (Tile::tiles[i] != nullptr) {
+			if (Item::items[i] == nullptr) {
 				Item::items[i] = new TileItem(i - 256);
 				Item::items[i]->category = Tile::tiles[i]->category;
 			}
@@ -317,7 +317,7 @@ void Tile::teardownTiles() {
 	for (int i = 0; i < 256; ++i)
 		if (Tile::tiles[i]) {
 			delete Tile::tiles[i];
-			Tile::tiles[i] = NULL;
+			Tile::tiles[i] = nullptr;
 		}
 }
 
@@ -326,7 +326,7 @@ int Tile::transformToValidBlockId( int blockId ) {
 }
 
 int Tile::transformToValidBlockId( int blockId, int x, int y, int z ) {
-	if (blockId != 0 && Tile::tiles[blockId] == NULL)
+	if (blockId != 0 && Tile::tiles[blockId] == nullptr)
 		return (((x + y + z)&1) == 1)? Tile::info_updateGame1->id : Tile::info_updateGame2->id;
 	return blockId;
 }
@@ -438,17 +438,17 @@ HitResult Tile::clip(Level* level, int xt, int yt, int zt, const Vec3& A, const 
     if (!byh1 || !containsY(yh1)) byh1 = false;
     if (!bzh0 || !containsZ(zh0)) bzh0 = false;
     if (!bzh1 || !containsZ(zh1)) bzh1 = false;
-    Vec3* closest = NULL;
+    Vec3* closest = nullptr;
 
     //if (xh0 != NULL && (closest == NULL || a.distanceToSqr(xh0) < a.distanceToSqr(closest))) closest = xh0;
-    if (bxh0 && (closest == NULL || a.distanceToSqr(xh0) < a.distanceToSqr(*closest))) closest = &xh0;
-    if (bxh1 && (closest == NULL || a.distanceToSqr(xh1) < a.distanceToSqr(*closest))) closest = &xh1;
-    if (byh0 && (closest == NULL || a.distanceToSqr(yh0) < a.distanceToSqr(*closest))) closest = &yh0;
-    if (byh1 && (closest == NULL || a.distanceToSqr(yh1) < a.distanceToSqr(*closest))) closest = &yh1;
-    if (bzh0 && (closest == NULL || a.distanceToSqr(zh0) < a.distanceToSqr(*closest))) closest = &zh0;
-    if (bzh1 && (closest == NULL || a.distanceToSqr(zh1) < a.distanceToSqr(*closest))) closest = &zh1;
+    if (bxh0 && (closest == nullptr || a.distanceToSqr(xh0) < a.distanceToSqr(*closest))) closest = &xh0;
+    if (bxh1 && (closest == nullptr || a.distanceToSqr(xh1) < a.distanceToSqr(*closest))) closest = &xh1;
+    if (byh0 && (closest == nullptr || a.distanceToSqr(yh0) < a.distanceToSqr(*closest))) closest = &yh0;
+    if (byh1 && (closest == nullptr || a.distanceToSqr(yh1) < a.distanceToSqr(*closest))) closest = &yh1;
+    if (bzh0 && (closest == nullptr || a.distanceToSqr(zh0) < a.distanceToSqr(*closest))) closest = &zh0;
+    if (bzh1 && (closest == nullptr || a.distanceToSqr(zh1) < a.distanceToSqr(*closest))) closest = &zh1;
 
-    if (closest == NULL)
+    if (closest == nullptr)
 		return HitResult();
 
     int face = -1;
@@ -563,7 +563,7 @@ int Tile::getTexture( int face )
 void Tile::addAABBs( Level* level, int x, int y, int z, const AABB* box, std::vector<AABB>& boxes )
 {
 	AABB* aabb = getAABB(level, x, y, z);
-	if (aabb != NULL && box->intersects(*aabb)) {
+	if (aabb != nullptr && box->intersects(*aabb)) {
 		boxes.push_back(*aabb);
 	}
 }

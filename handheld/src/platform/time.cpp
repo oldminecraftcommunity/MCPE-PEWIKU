@@ -40,7 +40,7 @@ void sleepMs(int ms) {
 }
 
 int64_t getEpochTimeS() {
-	return std::time(NULL);
+	return std::time(nullptr);
 }
 
 

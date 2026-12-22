@@ -77,7 +77,7 @@ private:
                 ItemInstance* item = craftSlots->getItem(x, y);
                 if (!item && expected.isNull())
                     continue;
-                if ((item == NULL) ^ expected.isNull())
+                if ((item == nullptr) ^ expected.isNull())
                     return false;
                 if (expected.id != item->id)
                     return false;

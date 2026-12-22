@@ -35,7 +35,7 @@ int TntTile::getResourceCount(Random* random)
 void TntTile::neighborChanged(Level* level, int x, int y, int z, int type)
 {
 	if (type <= 0 || !Tile::tiles[type]->isSignalSource()) return;
-	if (level->hasNeighborSignal(x, y, z)) ignite(level, x, y, z, NULL);
+	if (level->hasNeighborSignal(x, y, z)) ignite(level, x, y, z, nullptr);
 }
 
 bool TntTile::use(Level* level, int x, int y, int z, Player* player)
@@ -51,7 +51,7 @@ bool TntTile::use(Level* level, int x, int y, int z, Player* player)
 void TntTile::destroy(Level* level, int x, int y, int z, int data)
 {
 	if (level->isClientSide || !(data & EXPLODE_BIT)) return;
-	addLitTnt(level, x, y, z, NULL);
+	addLitTnt(level, x, y, z, nullptr);
 }
 
 // Goes off sooner than TNT lit by hand

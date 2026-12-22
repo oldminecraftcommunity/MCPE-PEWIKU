@@ -7,7 +7,7 @@ class ServerLevel: public Level
 {
 	typedef Level super;
 public:
-	ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = NULL);
+	ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
 
 	void updateSleepingPlayerList();
 	void awakenAllPlayers();

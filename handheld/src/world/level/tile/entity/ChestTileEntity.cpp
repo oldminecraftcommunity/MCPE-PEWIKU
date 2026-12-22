@@ -20,7 +20,7 @@ static const float LidSpeed = 0.1f;
 ChestTileEntity::ChestTileEntity()
 :	super(TileEntityType::Chest),
 	FillingContainer(HalfSize, 0, ContainerType::CONTAINER, false),
-	pair(NULL),
+	pair(nullptr),
 	isMainHalf(true),
 	isPairSaved(false),
 	xPair(0), zPair(0),
@@ -170,7 +170,7 @@ void ChestTileEntity::unpair()
 	if (!pair) return;
 	closeMenus();
 	for (ChestTileEntity* half : { pair, this }) {
-		half->pair = NULL;
+		half->pair = nullptr;
 		half->isMainHalf = true;
 	}
 }

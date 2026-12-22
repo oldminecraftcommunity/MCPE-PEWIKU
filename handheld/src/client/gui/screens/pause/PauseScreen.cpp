@@ -19,7 +19,7 @@ PauseScreen::PauseScreen()
 	quitAndCopy(I18n::get("pauseScreen.quitAndCopy")),
 	thirdPerson(Icons::Camera)
 {
-	back.onClick = [this] { minecraft->setScreen(NULL); };
+	back.onClick = [this] { minecraft->setScreen(nullptr); };
 	options.onClick = [this] { minecraft->setScreen(new OptionsScreen(true)); };
 	quit.onClick = [this] { minecraft->leaveGame(); };
 	quitAndCopy.onClick = [this] { minecraft->leaveGame(true); };

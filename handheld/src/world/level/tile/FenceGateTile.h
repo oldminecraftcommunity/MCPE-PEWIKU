@@ -32,7 +32,7 @@ public:
     AABB* getAABB(Level* level, int x, int y, int z) {
         int data = level->getData(x, y, z);
         if (isOpen(data)) {
-            return NULL;
+            return nullptr;
         }
 
         const float xx = (float)x;

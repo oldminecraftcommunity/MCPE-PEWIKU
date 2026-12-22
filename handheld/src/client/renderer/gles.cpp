@@ -56,7 +56,7 @@ void drawArrayVT(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes
 	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
 	glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*) (3 * 4));
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-	glVertexPointer2(3, GL_FLOAT, vertexSize, 0);
+	glVertexPointer2(3, GL_FLOAT, vertexSize, nullptr);
 	glEnableClientState2(GL_VERTEX_ARRAY);
 	glDrawArrays2(mode, 0, vertices);
 	glDisableClientState2(GL_VERTEX_ARRAY);
@@ -86,7 +86,7 @@ void drawArrayVTC(int bufferId, int vertices, int vertexSize /* = VertexSizeByte
 
 	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
 
-	glVertexPointer2(  3, GL_FLOAT, vertexSize, 0);
+	glVertexPointer2(  3, GL_FLOAT, vertexSize, nullptr);
 	glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*) (3 * 4));
 	glColorPointer2(4, GL_UNSIGNED_BYTE, vertexSize, (GLvoid*) (5*4));
 

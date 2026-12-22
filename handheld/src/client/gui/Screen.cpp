@@ -26,12 +26,12 @@ Screen::Screen()
 :   width(1),
 	height(1),
 	passEvents(false),
-	minecraft(NULL),
-	font(NULL),
-	list(NULL),
+	minecraft(nullptr),
+	font(nullptr),
+	list(nullptr),
 	tabIndex(0),
 	isSelectedByPointer(false),
-	focusedTextBox(NULL),
+	focusedTextBox(nullptr),
 	pointerX(0),
 	pointerY(0)
 {
@@ -148,7 +148,7 @@ bool Screen::blurTextBox()
 {
 	if (!focusedTextBox) return false;
 	TextBox* box = focusedTextBox;
-	focusedTextBox = NULL;
+	focusedTextBox = nullptr;
 	box->loseFocus(minecraft);
 	return true;
 }
@@ -163,7 +163,7 @@ GuiControl* Screen::controlAt(int x, float y)
 {
 	for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
 		if (GuiControl* control = (*it)->controlAt(x, Mth::floor(y))) return control;
-	return list ? list->rowControlAt(x, y) : NULL;
+	return list ? list->rowControlAt(x, y) : nullptr;
 }
 
 void Screen::mouseClicked(const MouseAction& event)
@@ -214,7 +214,7 @@ void Screen::lostFocus()
 void Screen::keyPressed( int eventKey )
 {
 	if (eventKey == Keyboard::KEY_ESCAPE) {
-		minecraft->setScreen(NULL);
+		minecraft->setScreen(nullptr);
 		return;
 	}
 	if (tabOrder.empty()) return;
@@ -265,7 +265,7 @@ void Screen::hover(GuiControl* control)
 	// Outside the controls the pointer takes back only its own selection
 	if (!control && !isSelectedByPointer) return;
 	select(control);
-	isSelectedByPointer = control != NULL;
+	isSelectedByPointer = control != nullptr;
 	const auto it = std::find(tabOrder.begin(), tabOrder.end(), control);
 	if (it != tabOrder.end()) tabIndex = (int)(it - tabOrder.begin());
 }

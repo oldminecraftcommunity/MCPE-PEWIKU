@@ -11,9 +11,9 @@
 
 TEST_CASE("tiles that set no resistance have none") {
     initWorldStatics();
-    CHECK(Tile::tnt->getExplosionResistance(NULL) == 0.0f);
-    CHECK(Tile::torch->getExplosionResistance(NULL) == 0.0f);
-    CHECK(Tile::grass_carried->getExplosionResistance(NULL) == 0.0f);
+    CHECK(Tile::tnt->getExplosionResistance(nullptr) == 0.0f);
+    CHECK(Tile::torch->getExplosionResistance(nullptr) == 0.0f);
+    CHECK(Tile::grass_carried->getExplosionResistance(nullptr) == 0.0f);
     CHECK(Tile::grass_carried->destroySpeed == 0.0f);
 }
 
@@ -27,7 +27,7 @@ TEST_CASE("an explosion primes the TNT next to it") {
     const int y = 100;
     for (int x = 100; x < 103; ++x)
         REQUIRE(level.setTile(x, y, 100, Tile::tnt->id));
-    level.explode(NULL, 99.5f, y + 0.5f, 100.5f, 3.1f);
+    level.explode(nullptr, 99.5f, y + 0.5f, 100.5f, 3.1f);
 
     int primed = 0;
     for (Entity* entity : level.getAllEntities())

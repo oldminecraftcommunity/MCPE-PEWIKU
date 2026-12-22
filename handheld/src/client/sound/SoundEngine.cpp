@@ -71,7 +71,7 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	this->mc = mc;
 	this->options = options;
 
-	if (/*!loaded && */(options == NULL || (options->sound != 0 || options->music != 0))) {
+	if (/*!loaded && */(options == nullptr || (options->sound != 0 || options->music != 0))) {
 		loadLibrary();
 	}
 
@@ -250,7 +250,7 @@ void SoundEngine::update( Mob* player, float a )
 	refreshMusicPlayback();
 #endif
 	if (/*!loaded || */options->sound == 0) return;
-	if (player == NULL) return;
+	if (player == nullptr) return;
 
 	_x = player->xo + (player->x - player->xo) * a;
 	_y = player->yo + (player->y - player->yo) * a;
@@ -270,7 +270,7 @@ void SoundEngine::discoverMusicTracks()
 
 	char modulePath[MAX_PATH] = { 0 };
 	std::string baseDir = ".";
-	const DWORD len = GetModuleFileNameA(NULL, modulePath, MAX_PATH);
+	const DWORD len = GetModuleFileNameA(nullptr, modulePath, MAX_PATH);
 	if (len > 0 && len < MAX_PATH) {
 		std::string exePath(modulePath, len);
 		const size_t slash = exePath.find_last_of("\\/");

@@ -15,7 +15,7 @@ Screen* ScreenChooser::createScreen( ScreenId id )
 	case SCREEN_PAUSE:          return new PauseScreen();
 	case SCREEN_INVENTORY:      return new InventoryScreen();
 	case SCREEN_CHAT:           return new ChatScreen();
-	default:                    return NULL;
+	default:                    return nullptr;
 	}
 }
 

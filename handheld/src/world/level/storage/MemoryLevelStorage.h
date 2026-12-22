@@ -15,7 +15,7 @@ class MemoryLevelStorage: public LevelStorage //public PlayerIO
 {
 public:
     MemoryLevelStorage()
-	:	_storage(NULL)
+	:	_storage(nullptr)
 	{}
 
 	~MemoryLevelStorage() {
@@ -23,7 +23,7 @@ public:
 	}
 
     LevelData* prepareLevel(Level* level) {
-        return NULL;
+        return nullptr;
     }
 
     void checkSession() //throws LevelConflictException
@@ -46,7 +46,7 @@ public:
     void load(Player* player) {}
 
     /* CompoundTag loadPlayerDataTag(std::string playerName) {
-        return NULL;
+        return nullptr;
     } */
 	MemoryChunkStorage* _storage;
 };

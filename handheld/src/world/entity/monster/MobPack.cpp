@@ -11,7 +11,7 @@ MobPack::MobPack()
 
 ItemInstance* MobPack::getHeld()
 {
-	return heldSlot == NoSlot || slots[heldSlot].item.isNull() ? NULL : &slots[heldSlot].item;
+	return heldSlot == NoSlot || slots[heldSlot].item.isNull() ? nullptr : &slots[heldSlot].item;
 }
 
 void MobPack::replaceHeld(const ItemInstance& item, bool isLoot)
@@ -40,10 +40,10 @@ bool MobPack::add(const ItemInstance& item, bool isLoot)
 
 ItemInstance* MobPack::find(int itemId)
 {
-	ItemInstance* best = NULL;
+	ItemInstance* best = nullptr;
 	for (Slot& slot : slots) {
 		if (slot.item.isNull() || slot.item.id != itemId) continue;
-		if (best == NULL || slot.item.getDamageValue() < best->getDamageValue()) best = &slot.item;
+		if (best == nullptr || slot.item.getDamageValue() < best->getDamageValue()) best = &slot.item;
 	}
 	return best;
 }

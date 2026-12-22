@@ -20,7 +20,7 @@ MountPathingGoal::MountPathingGoal(PathfinderMob* mount, float speedModifier, bo
 bool MountPathingGoal::canUse()
 {
 	Mob* target = getRiderTarget();
-	if (target == NULL) return false;
+	if (target == nullptr) return false;
 	targetId = target->entityId;
 	resetRecalcDelay();
 	return mount->getNavigation()->moveTo(target, speedModifier);
@@ -28,9 +28,9 @@ bool MountPathingGoal::canUse()
 
 bool MountPathingGoal::canContinueToUse()
 {
-	if (getRiderTarget() == NULL) return false;
+	if (getRiderTarget() == nullptr) return false;
 	Mob* target = getTarget();
-	if (target == NULL || !target->isAlive()) return false;
+	if (target == nullptr || !target->isAlive()) return false;
 	return trackTarget || !mount->getNavigation()->isDone();
 }
 
@@ -48,7 +48,7 @@ void MountPathingGoal::stop()
 void MountPathingGoal::tick()
 {
 	Mob* target = getTarget();
-	if (target == NULL) return;
+	if (target == nullptr) return;
 	mount->getLookControl()->setLookAt(target, 30, 30);
 	if (!trackTarget && !mount->getSensing()->canSee(target)) return;
 	if (--timeToRecalcPath > 0) return;
@@ -63,14 +63,14 @@ void MountPathingGoal::tick()
 Mob* MountPathingGoal::getRiderTarget()
 {
 	Entity* rider = mount->getRider();
-	if (rider == NULL || rider->getCreatureBaseType() != MobTypes::BaseEnemy) return NULL;
+	if (rider == nullptr || rider->getCreatureBaseType() != MobTypes::BaseEnemy) return nullptr;
 	return ((Mob*) rider)->getTarget();
 }
 
 Mob* MountPathingGoal::getTarget()
 {
 	Entity* e = mount->level->getEntity(targetId);
-	return e && e->isMob() ? (Mob*) e : NULL;
+	return e && e->isMob() ? (Mob*) e : nullptr;
 }
 
 void MountPathingGoal::resetRecalcDelay()

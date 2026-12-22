@@ -55,7 +55,7 @@ void ChestTile::onRemove( Level* level, int x, int y, int z )
 		chest->unpair();
 		for (int i = 0; i < chest->getContainerSize(); i++) {
 			ItemInstance* item = chest->getItem(i);
-			if (item == NULL) continue;
+			if (item == nullptr) continue;
 
 			const float xo = random.nextFloat() * 0.8f + 0.1f;
 			const float yo = random.nextFloat() * 0.8f + 0.1f;

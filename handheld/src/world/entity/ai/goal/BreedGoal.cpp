@@ -28,7 +28,7 @@ bool BreedGoal::canUse()
 	Animal* partner = animal->findNearestOfKind(PartnerRange, PartnerRange,
 		[self](Animal& other) { return self->canMate(&other); });
 	partnerId = partner ? partner->entityId : 0;
-	return partner != NULL;
+	return partner != nullptr;
 }
 
 bool BreedGoal::canContinueToUse()
@@ -46,7 +46,7 @@ void BreedGoal::stop()
 void BreedGoal::tick()
 {
 	Animal* partner = getPartner();
-	if (partner == NULL) return;
+	if (partner == nullptr) return;
 	animal->getLookControl()->setLookAt(partner, 10, (float) animal->getMaxHeadXRot());
 	animal->getNavigation()->moveTo(partner, speedModifier);
 	++loveTime;
@@ -56,14 +56,14 @@ void BreedGoal::tick()
 Animal* BreedGoal::getPartner()
 {
 	Entity* e = animal->level->getEntity(partnerId);
-	return e && e->isMob() ? (Animal*) e : NULL;
+	return e && e->isMob() ? (Animal*) e : nullptr;
 }
 
 // The baby keeps the looks it is given: 0.12.3 also ran the spawn setup on it, which gave lambs a random color
 void BreedGoal::breed(Animal& partner)
 {
 	Animal* baby = animal->getBreedOffspring(&partner);
-	if (baby == NULL) return;
+	if (baby == nullptr) return;
 
 	animal->setAge(ParentRestAge);
 	partner.setAge(ParentRestAge);

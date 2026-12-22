@@ -30,7 +30,7 @@ const int ArmorItem::healthPerSlot[4] = {
 };
 
 Item* ArmorItem::getArmorForSlot( int slot, int tier ) {
-	if (slot < SLOT_HEAD || slot > SLOT_FEET || tier < 0 || tier >= NumTiers) return NULL;
+	if (slot < SLOT_HEAD || slot > SLOT_FEET || tier < 0 || tier >= NumTiers) return nullptr;
 	Item* const tiers[NumTiers][4] = {
 		{ Item::helmet_cloth, Item::chestplate_cloth, Item::leggings_cloth, Item::boots_cloth },
 		{ Item::helmet_gold, Item::chestplate_gold, Item::leggings_gold, Item::boots_gold },

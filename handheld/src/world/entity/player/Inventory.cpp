@@ -86,7 +86,7 @@ void Inventory::clearInventoryWithDefault()
 int Inventory::getAttackDamage( Entity* entity )
 {
 	ItemInstance* item = getSelected();
-	if (item != NULL) return item->getAttackDamage(entity);
+	if (item != nullptr) return item->getAttackDamage(entity);
 	return 1;
 }
 
@@ -95,7 +95,7 @@ bool Inventory::canDestroy( Tile* tile )
 	if (tile->material->isAlwaysDestroyable()) return true;
 
 	ItemInstance* item = getSelected();
-	if (item != NULL) return item->canDestroySpecial(tile);
+	if (item != nullptr) return item->canDestroySpecial(tile);
 	return false;
 }
 
@@ -103,7 +103,7 @@ float Inventory::getDestroySpeed( Tile* tile )
 {
 	ItemInstance* item = getSelected();
 	if (item && item->id >= 256) {
-		return Item::items[item->id]->getDestroySpeed(NULL, tile);
+		return Item::items[item->id]->getDestroySpeed(nullptr, tile);
 	}
 	return 1.0f;
 }

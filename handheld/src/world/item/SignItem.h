@@ -42,7 +42,7 @@ public:
 
         instance->count--;
         SignTileEntity* ste = (SignTileEntity*) level->getTileEntity(x, y, z);
-        if (ste != NULL) player->openTextEdit(ste);
+        if (ste != nullptr) player->openTextEdit(ste);
         return true;
     }
 };

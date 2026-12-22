@@ -75,7 +75,7 @@ void EatTileGoal::eat(const TilePos& pos, int newTile)
 {
 	Level* level = sheep->level;
 	const int eaten = level->getTile(pos.x, pos.y, pos.z) | level->getData(pos.x, pos.y, pos.z) << 12;
-	level->levelEvent(NULL, LevelEvent::PARTICLES_DESTROY_BLOCK, pos.x, pos.y, pos.z, eaten);
+	level->levelEvent(nullptr, LevelEvent::PARTICLES_DESTROY_BLOCK, pos.x, pos.y, pos.z, eaten);
 	level->setTile(pos.x, pos.y, pos.z, newTile);
 	sheep->ate();
 }

@@ -29,7 +29,7 @@
 
 
 /*static*/
-EntityRenderDispatcher* EntityRenderDispatcher::instance = NULL;
+EntityRenderDispatcher* EntityRenderDispatcher::instance = nullptr;
 
 /*static*/
 float	EntityRenderDispatcher::xOff = 0,
@@ -37,12 +37,12 @@ float	EntityRenderDispatcher::xOff = 0,
 		EntityRenderDispatcher::zOff = 0;
 
 EntityRenderDispatcher::EntityRenderDispatcher()
-:	itemInHandRenderer(NULL)
+:	itemInHandRenderer(nullptr)
 {
 	//@note: The Models (model/armor) will be deleted by resp. MobRenderer
 	assign( ER_ITEM_RENDERER,       new ItemRenderer());
 	assign(	ER_HUMANOID_RENDERER,	new HumanoidMobRenderer(new HumanoidModel(), 1));
-	assign(	ER_PIG_RENDERER,		new PigRenderer(new PigModel(), NULL/*new PigModel(0.5f)*/, 0.8f));
+	assign(	ER_PIG_RENDERER,		new PigRenderer(new PigModel(), nullptr/*new PigModel(0.5f)*/, 0.8f));
 	assign(	ER_COW_RENDERER,		new MobRenderer(new CowModel(), 0.8f));
 	assign(	ER_CHICKEN_RENDERER,	new ChickenRenderer( new ChickenModel(), 0.8f));
 	assign(	ER_SHEEP_RENDERER,	    new SheepRenderer(new SheepModel(), new SheepFurModel(), 0.8f));
@@ -67,7 +67,7 @@ void EntityRenderDispatcher::destroy()
 {
 	if (instance) {
 		delete instance;
-		instance = NULL;
+		instance = nullptr;
 	}
 }
 
@@ -134,7 +134,7 @@ void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, 
 	glColor4f2(light.r, light.g, light.b, 1);
 
 	EntityRenderer* renderer = getRenderer(entity);
-	if (renderer != NULL) {
+	if (renderer != nullptr) {
 		renderer->render(entity, x, y, z, rot, a);
 	}
 }
@@ -152,7 +152,7 @@ EntityRenderer* EntityRenderDispatcher::getRenderer( Entity* entity )
 EntityRenderer* EntityRenderDispatcher::getRenderer( EntityRendererId rendererId )
 {
 
-	EntityRenderer* renderer = NULL;
+	EntityRenderer* renderer = nullptr;
 	RendererCIterator cit = _renderers.find(rendererId);
 	if (cit != _renderers.end()) {
 		renderer = cit->second;

@@ -22,12 +22,12 @@ public:
 	class Type {
 	public:
 		Type(char c, Item* item)
-			:	item(item), tile(NULL), c(c) {}
+			:	item(item), tile(nullptr), c(c) {}
 		Type(char c, Tile* tile)
-			:	item(NULL), tile(tile), c(c) {}
+			:	item(nullptr), tile(tile), c(c) {}
 		Type(char c, const ItemInstance& itemInstance)
-			:	item(NULL), tile(NULL), itemInstance(itemInstance), c(c) {}
-		bool isItem() { return item != NULL; }
+			:	item(nullptr), tile(nullptr), itemInstance(itemInstance), c(c) {}
+		bool isItem() { return item != nullptr; }
 		Item* item;
 		Tile* tile;
 		ItemInstance itemInstance;

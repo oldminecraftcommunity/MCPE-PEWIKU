@@ -20,8 +20,8 @@ const char* const Folder = "./mob-save-test";
 // Saves the mobs of one level to a file and loads them into the next
 void restart(MobArena& from, MobArena& to) {
     ExternalFileLevelStorage file("mob-save-test", Folder);
-    file.saveEntities(&from.level, NULL);
-    file.loadEntities(&to.level, NULL);
+    file.saveEntities(&from.level, nullptr);
+    file.loadEntities(&to.level, nullptr);
     std::remove((std::string(Folder) + "/entities.dat").c_str());
 }
 
@@ -29,7 +29,7 @@ void restart(MobArena& from, MobArena& to) {
 Mob* findMob(MobArena& arena, int type) {
     for (Entity* e : arena.level.getAllEntities())
         if (e->getEntityTypeId() == type) return (Mob*)e;
-    return NULL;
+    return nullptr;
 }
 
 // Behind a wall, so that no zombie sees the player
@@ -119,7 +119,7 @@ TEST_CASE("A new target replaces the one that was saved") {
     restart(first, second);
     Mob* zombie = findMob(second, MobTypes::Zombie);
     zombie->setTarget(second.add(new Pig(&second.level), 120.5f, 128.5f));
-    zombie->setTarget(NULL);
+    zombie->setTarget(nullptr);
     CompoundTag tag;
     zombie->saveWithoutId(&tag);
     CHECK_FALSE(tag.contains("Target"));

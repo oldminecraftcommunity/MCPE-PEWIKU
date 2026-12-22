@@ -18,7 +18,7 @@ SurfaceTint::SurfaceTint(float width, float redLoss, float greenLoss, float blue
 SurfaceTint* SurfaceTint::get(const Tile* tile) {
 	if (tile->material == Material::water) return &Water;
 	if (tile == Tile::snow || tile == Tile::topSnow) return &Snow;
-	return NULL;
+	return nullptr;
 }
 
 float SurfaceTint::getDarkness(float x, float z) const {

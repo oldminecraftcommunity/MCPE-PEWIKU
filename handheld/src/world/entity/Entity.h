@@ -93,7 +93,7 @@ public:
 	virtual void onPushed() {}
 
 	// A rider is ticked and placed by its mount
-	bool isRiding() const { return riding != NULL; }
+	bool isRiding() const { return riding != nullptr; }
 	Entity* getRiding() const { return riding; }
 	Entity* getRider() const { return rider; }
 	// Not onto a mount that carries another rider

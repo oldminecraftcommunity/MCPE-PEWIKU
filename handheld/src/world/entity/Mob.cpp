@@ -142,7 +142,7 @@ int Mob::getAmbientSoundInterval()
 void Mob::playAmbientSound()
 {
 	const char* ambient = getAmbientSound();
-	if (ambient != NULL) {
+	if (ambient != nullptr) {
 		level->playSound(this, ambient, getSoundVolume(), getVoicePitch());
 	}
 }
@@ -490,7 +490,7 @@ bool Mob::hurt( const DamageSource& source, int dmg )
 	if (isFelt) {
 		level->broadcastEntityEvent(this, EntityEvent::HURT);
 		markHurt();
-		if (source.getEntity() == NULL) hurtDir = (int) (Mth::random() * 2.0f) * 180.0f;
+		if (source.getEntity() == nullptr) hurtDir = (int) (Mth::random() * 2.0f) * 180.0f;
 		else if (canPush) pushFrom(source.getEntity(), dmg);
 		if (isPlayerBlow && canPush) playerPushTime = invulnerableDuration / 2;
 	}
@@ -510,7 +510,7 @@ bool Mob::isBlowOfPlayer( const DamageSource& source )
 {
 	const DamageCause cause = source.getCause();
 	return !isPlayer() && (cause == DamageCause::EntityAttack || cause == DamageCause::Projectile)
-		&& source.getAttacker() != NULL && source.getAttacker()->isPlayer();
+		&& source.getAttacker() != nullptr && source.getAttacker()->isPlayer();
 }
 
 void Mob::pushFrom( Entity* source, int dmg )
@@ -528,7 +528,7 @@ void Mob::pushFrom( Entity* source, int dmg )
 void Mob::rememberAttacker( const DamageSource& source )
 {
 	Entity* attacker = source.getAttacker();
-	if (attacker == NULL) return;
+	if (attacker == nullptr) return;
 	if (attacker != this && attacker->isMob()) setLastHurtByMob((Mob*) attacker);
 	if (!attacker->isPlayer()) return;
 	hurtByPlayerTime = HurtByPlayerTime;
@@ -537,8 +537,8 @@ void Mob::rememberAttacker( const DamageSource& source )
 
 void Mob::catchFireFrom( const DamageSource& source )
 {
-	const bool isBurning = (source.getEntity() != NULL && source.getEntity()->isOnFire())
-		|| (source.getAttacker() != NULL && source.getAttacker()->isOnFire());
+	const bool isBurning = (source.getEntity() != nullptr && source.getEntity()->isOnFire())
+		|| (source.getAttacker() != nullptr && source.getAttacker()->isOnFire());
 	if (isBurning) setOnFire(2 * Difficulty::getDanger(level->difficulty));
 }
 
@@ -557,7 +557,7 @@ float Mob::getSoundVolume()
 
 const char* Mob::getAmbientSound()
 {
-	return NULL;
+	return nullptr;
 }
 
 std::string Mob::getHurtSound()
@@ -591,7 +591,7 @@ void Mob::knockback( Entity* source, int dmg, float xd, float zd )
 
 void Mob::die( Entity* source )
 {
-	if (deathScore > 0 && source != NULL) source->awardKillScore(this, deathScore);
+	if (deathScore > 0 && source != nullptr) source->awardKillScore(this, deathScore);
 
 	if (!level->isClientSide) {
 		if (givesLoot()) dropDeathLoot();
@@ -1037,7 +1037,7 @@ void Mob::handleEntityEvent(char id) {
     } else if (id == EntityEvent::DEATH) {
         level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
         health = 0;
-        die(NULL);
+        die(nullptr);
     } else {
         super::handleEntityEvent(id);
     }
@@ -1076,7 +1076,7 @@ bool Mob::controlsBody() {
 }
 
 Mob* Mob::getTarget() {
-	return targetId != 0 ? level->getMob(targetId) : NULL;
+	return targetId != 0 ? level->getMob(targetId) : nullptr;
 }
 
 void Mob::setTarget(Mob* mob) {
@@ -1086,7 +1086,7 @@ void Mob::setTarget(Mob* mob) {
 }
 
 Mob* Mob::getLastHurtByMob() {
-	return lastHurtByMobId != 0 ? level->getMob(lastHurtByMobId) : NULL;
+	return lastHurtByMobId != 0 ? level->getMob(lastHurtByMobId) : nullptr;
 }
 
 void Mob::setLastHurtByMob(Mob* mob) {
@@ -1097,8 +1097,8 @@ void Mob::setLastHurtByMob(Mob* mob) {
 void Mob::forgetLastHurtByMob() {
 	if (lastHurtByMobId == 0) return;
 	Mob* hurtBy = getLastHurtByMob();
-	if (hurtBy == NULL || !hurtBy->isAlive() || tickCount - lastHurtByMobTime > GrudgeTime)
-		setLastHurtByMob(NULL);
+	if (hurtBy == nullptr || !hurtBy->isAlive() || tickCount - lastHurtByMobTime > GrudgeTime)
+		setLastHurtByMob(nullptr);
 }
 
 void Mob::setYya( float yya )
@@ -1128,7 +1128,7 @@ void Mob::checkDespawn() {
 }
 
 void Mob::checkDespawn(Mob* nearestBlocking) {
-	if (nearestBlocking != NULL) {
+	if (nearestBlocking != nullptr) {
 		const bool removeIfFar = !persistent && removeWhenFarAway();
 		float xd = nearestBlocking->x - x;
 		float yd = nearestBlocking->y - y;
@@ -1213,13 +1213,13 @@ int Mob::getDamageAfterArmorAbsorb(int damage) {
 }
 
 ItemInstance* Mob::getArmor(int slot) {
-	if (slot < 0 || slot >= NUM_ARMOR || armor[slot].isNull()) return NULL;
+	if (slot < 0 || slot >= NUM_ARMOR || armor[slot].isNull()) return nullptr;
 	return &armor[slot];
 }
 
 void Mob::setArmor(int slot, const ItemInstance* item) {
 	if (slot < 0 || slot >= NUM_ARMOR) return;
-	if (item == NULL) armor[slot].setNull();
+	if (item == nullptr) armor[slot].setNull();
 	else armor[slot] = *item;
 }
 
@@ -1242,7 +1242,7 @@ void Mob::hurtArmor(int damage) {
 
 void Mob::drop(ItemInstance* item, bool randomly)
 {
-	if (item == NULL || item->isNull()) return;
+	if (item == nullptr || item->isNull()) return;
 	ItemEntity* thrown = new ItemEntity(level, x, y - 0.3f + getHeadHeight(), z, *item);
 	delete item;
 	thrown->throwTime = 2 * SharedConstants::TicksPerSecond;

@@ -2,7 +2,7 @@
 #include "../world/level/chunk/ChunkSource.h"
 #include "../util/PerfTimer.h"
 
-CreatorLevel::CreatorLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = NULL */)
+CreatorLevel::CreatorLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = nullptr */)
 :	super(levelStorage, levelName, settings, generatorVersion, fixedDimension)
 {
 }

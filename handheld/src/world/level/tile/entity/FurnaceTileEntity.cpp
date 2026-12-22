@@ -41,7 +41,7 @@ ItemInstance FurnaceTileEntity::removeItem(int slot, int count) {
 
 void FurnaceTileEntity::setItem(int slot, ItemInstance* item) {
     items[slot] = *item;
-    if (item != NULL && item->count > getMaxStackSize())
+    if (item != nullptr && item->count > getMaxStackSize())
 		items[slot].count = getMaxStackSize();
 	//LOGI("Furnace: Setting slot {} : {}\n", slot, item->getDescriptionId());
 }

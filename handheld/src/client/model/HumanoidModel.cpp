@@ -46,13 +46,13 @@ HumanoidModel::HumanoidModel(float g /*= 0*/, float yOffset /*= 0*/)
 
 void HumanoidModel::render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale )
 {
-	if (poseSource != NULL) {
+	if (poseSource != nullptr) {
 		copyPose(*poseSource);
 	} else {
-		if (e != NULL && e->isMob()) {
+		if (e != nullptr && e->isMob()) {
 			Mob* mob = (Mob*)(e);
 			ItemInstance* item = mob->getCarriedItem();
-			if (item != NULL && mob->getUseItemDuration() > 0 && item->getUseAnimation() == UseAnim::bow)
+			if (item != nullptr && mob->getUseItemDuration() > 0 && item->getUseAnimation() == UseAnim::bow)
 				bowAndArrow = true;
 		}
 		setupAnim(time, r, bob, yRot, xRot, scale);

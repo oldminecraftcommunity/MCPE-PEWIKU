@@ -39,7 +39,7 @@ namespace {
 }
 
 CaptureMode::CaptureMode()
-:	_log(NULL),
+:	_log(nullptr),
 	_seed(0),
 	_viewDistance(1),
 	_survey(false),
@@ -63,7 +63,7 @@ CaptureMode::~CaptureMode() {
 CaptureMode* CaptureMode::fromEnvironment() {
 	const char* spec = getenv("PEWIKU_CAPTURE");
 	if (!spec || !*spec)
-		return NULL;
+		return nullptr;
 
 	CaptureMode* capture = new CaptureMode();
 	const std::string path(spec);

@@ -4,7 +4,7 @@
 BaseContainerMenu::BaseContainerMenu( int containerType )
 :   containerId(-1),
 	containerType(containerType),
-	listener(NULL)
+	listener(nullptr)
 {
 }
 

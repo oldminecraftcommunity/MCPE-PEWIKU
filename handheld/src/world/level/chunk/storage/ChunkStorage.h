@@ -15,7 +15,7 @@ class ChunkStorage {
 public:
     virtual ~ChunkStorage() {}
     virtual LevelChunk* load(Level* level, int x, int z) {
-		return NULL;
+		return nullptr;
 	}
 	virtual void save(Level* level, LevelChunk* levelChunk) {}
 	virtual void saveEntities(Level* level, LevelChunk* levelChunk) {}

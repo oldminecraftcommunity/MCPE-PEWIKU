@@ -18,7 +18,7 @@ PrimedTnt::PrimedTnt( Level* level, float x, float y, float z, Entity* igniter )
 	life(80),
 	ownerId(0)
 {
-	if (igniter != NULL) ownerId = igniter->getOwnerId() ? igniter->getOwnerId() : igniter->entityId;
+	if (igniter != nullptr) ownerId = igniter->getOwnerId() ? igniter->getOwnerId() : igniter->entityId;
 
 	entityRendererId = ER_TNT_RENDERER ;
 

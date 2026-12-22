@@ -19,7 +19,7 @@ public:
 		  level(level_) {
 		isChunkCache = true;
         //emptyChunk = new EmptyLevelChunk(level_, emptyChunkBlocks, 0, 0);
-		emptyChunk = new EmptyLevelChunk(level_, NULL, 0, 0);
+		emptyChunk = new EmptyLevelChunk(level_, nullptr, 0, 0);
 		memset(chunks, 0, sizeof(LevelChunk*) * CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH);
 	}
 
@@ -45,13 +45,13 @@ public:
 		// with a fixed world size, chunks outside the fitting area are always available (emptyChunks)
         if (!fits(x, z)) return true;
 
-        if (x == xLast && z == zLast && last != NULL) {
+        if (x == xLast && z == zLast && last != nullptr) {
             return true;
         }
         int xs = x & (CHUNK_CACHE_WIDTH - 1);
         int zs = z & (CHUNK_CACHE_WIDTH - 1);
         int slot = xs + zs * CHUNK_CACHE_WIDTH;
-        return chunks[slot] != NULL && (chunks[slot] == emptyChunk || chunks[slot]->isAt(x, z));
+        return chunks[slot] != nullptr && (chunks[slot] == emptyChunk || chunks[slot]->isAt(x, z));
     }
 
     LevelChunk* create(int x, int z) {
@@ -62,7 +62,7 @@ public:
 		//static Stopwatch sw;
 		//sw.start();
 
-		if (x == xLast && z == zLast && last != NULL) {
+		if (x == xLast && z == zLast && last != nullptr) {
             return last;
         }
 		if (!fits(x, z)) return emptyChunk;
@@ -71,15 +71,15 @@ public:
         int zs = z & (CHUNK_CACHE_WIDTH - 1);
         int slot = xs + zs * CHUNK_CACHE_WIDTH;
         if (!hasChunk(x, z)) {
-            if (chunks[slot] != NULL) {
+            if (chunks[slot] != nullptr) {
                 chunks[slot]->unload();
                 save(chunks[slot]);
                 saveEntities(chunks[slot]);
             }
 
             LevelChunk* newChunk = load(x, z);
-            if (newChunk == NULL) {
-                if (source == NULL) {
+            if (newChunk == nullptr) {
+                if (source == nullptr) {
                     newChunk = emptyChunk;
                 } else {
                     newChunk = source->getChunk(x, z);
@@ -88,7 +88,7 @@ public:
             chunks[slot] = newChunk;
             if (newChunk != emptyChunk) level->lightEngine.chunkAdded(newChunk);
 
-            if (chunks[slot] != NULL) {
+            if (chunks[slot] != nullptr) {
                 chunks[slot]->load();
             }
 
@@ -116,7 +116,7 @@ public:
         LevelChunk* chunk = getChunk(x, z);
         if (!chunk->terrainPopulated) {
             chunk->terrainPopulated = true;
-            if (source != NULL) {
+            if (source != nullptr) {
                 source->postProcess(parent, x, z);
 				chunk->clearUpdateMap();
             }
@@ -158,7 +158,7 @@ public:
     //}
 
     bool tick() {
-        if (storage != NULL) storage->tick();
+        if (storage != nullptr) storage->tick();
         return source->tick();
     }
 
@@ -171,7 +171,7 @@ public:
     }
 	
 	void saveAll(bool onlyUnsaved) {
-		if (storage != NULL) {
+		if (storage != nullptr) {
 			std::vector<LevelChunk*> chunks;
 			for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z)
 			for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x) {
@@ -184,14 +184,14 @@ public:
 	}
 private:
     LevelChunk* load(int x, int z) {
-        if (storage == NULL) return emptyChunk;
+        if (storage == nullptr) return emptyChunk;
 		if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH)
 		{
 			return emptyChunk;
 		}
         //try {
             LevelChunk* levelChunk = storage->load(level, x, z);
-            if (levelChunk != NULL) {
+            if (levelChunk != nullptr) {
                 levelChunk->lastSaveTime = level->getTime();
             }
             return levelChunk;
@@ -202,7 +202,7 @@ private:
     }
 
     void saveEntities(LevelChunk* levelChunk) {
-        if (storage == NULL) return;
+        if (storage == nullptr) return;
         //try {
             storage->saveEntities(level, levelChunk);
         //} catch (Error e) {
@@ -211,7 +211,7 @@ private:
     }
 
     void save(LevelChunk* levelChunk) {
-        if (storage == NULL) return;
+        if (storage == nullptr) return;
         //try {
             levelChunk->lastSaveTime = level->getTime();
             storage->save(level, levelChunk);

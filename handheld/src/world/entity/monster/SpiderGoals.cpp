@@ -12,7 +12,7 @@ SpiderAttackGoal::SpiderAttackGoal(Spider* spider)
 bool SpiderAttackGoal::canContinueToUse()
 {
 	if (mob->getBrightness(1) >= DarkBrightness && mob->random.nextInt(100) == 0) {
-		mob->setTarget(NULL);
+		mob->setTarget(nullptr);
 		return false;
 	}
 	return super::canContinueToUse();

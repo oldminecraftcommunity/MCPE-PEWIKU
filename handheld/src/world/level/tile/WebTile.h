@@ -34,7 +34,7 @@ public:
 
     /*@Override*/
     AABB* getAABB(Level* level, int x, int y, int z) {
-        return NULL;
+        return nullptr;
     }
 
     /*@Override*/

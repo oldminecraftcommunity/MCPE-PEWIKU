@@ -68,7 +68,7 @@ bool ClientSideNetworkHandler::areAllChunksLoaded()
 bool ClientSideNetworkHandler::getNearChunkProgress(int& received, int& total) const
 {
 	int x = CHUNK_CACHE_WIDTH / 2, z = CHUNK_CACHE_WIDTH / 2;
-	if (const Player* player = minecraft ? minecraft->player : NULL) {
+	if (const Player* player = minecraft ? minecraft->player : nullptr) {
 		x = Mth::floor(player->x / (float)CHUNK_WIDTH);
 		z = Mth::floor(player->z / (float)CHUNK_DEPTH);
 	}
@@ -420,7 +420,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UpdateBl
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ExplodePacket* packet) {
 	if (!level) return;
-	Explosion explosion(level, NULL, packet->x, packet->y, packet->z, packet->r);
+	Explosion explosion(level, nullptr, packet->x, packet->y, packet->z, packet->r);
 	explosion.toBlow.insert(packet->toBlow.begin(), packet->toBlow.end());
 	explosion.finalizeExplosion();
 }
@@ -431,7 +431,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LevelEve
 		minecraft->player->setAllPlayersSleeping();
 	}
 	else {
-		minecraft->level->levelEvent(NULL, packet->eventId, packet->x, packet->y, packet->z, packet->data);
+		minecraft->level->levelEvent(nullptr, packet->eventId, packet->x, packet->y, packet->z, packet->data);
 	}
 }
 
@@ -452,7 +452,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntit
 
 	Entity* rider = level->getEntity(packet->riderId);
 	if (!rider) return;
-	Entity* mount = packet->riddenId ? level->getEntity(packet->riddenId) : NULL;
+	Entity* mount = packet->riddenId ? level->getEntity(packet->riddenId) : nullptr;
 	if (mount) rider->startRiding(*mount);
 	else rider->stopRiding();
 }
@@ -656,7 +656,7 @@ void ClientSideNetworkHandler::arrangeRequestChunkOrder() {
     int cz = CHUNK_CACHE_WIDTH / 2;
 
     // If player exists, let's sort around him
-    Player* p = minecraft? minecraft->player : NULL;
+    Player* p = minecraft? minecraft->player : nullptr;
     if (p) {
         cx = Mth::floor(p->x / (float)CHUNK_WIDTH);
         cz = Mth::floor(p->z / (float)CHUNK_DEPTH);

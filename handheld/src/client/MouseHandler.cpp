@@ -8,7 +8,7 @@ MouseHandler::MouseHandler( ITurnInput* turnInput )
 {}
 
 MouseHandler::MouseHandler()
-:	_turnInput(0)
+:	_turnInput(nullptr)
 {}
 
 MouseHandler::~MouseHandler() {
@@ -33,7 +33,7 @@ void MouseHandler::release() {
 }
 
 void MouseHandler::poll() {
-	if (_turnInput != 0) {
+	if (_turnInput != nullptr) {
 		TurnDelta td = _turnInput->getTurnDelta();
 		xd = td.x;
 		yd = td.y;

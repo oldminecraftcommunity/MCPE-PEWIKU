@@ -31,7 +31,7 @@ void MobFlameParticle::tick() {
 	zo = z;
 
 	yOffset += rise;
-	Entity* e = entityId >= 0 ? level->getEntity(entityId) : NULL;
+	Entity* e = entityId >= 0 ? level->getEntity(entityId) : nullptr;
 	if (!e) {
 		rise += 0.002f;
 	} else if (e->isOnFire()) {

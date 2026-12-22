@@ -124,8 +124,8 @@ static bool _loadWavPcm(const std::string& path, std::vector<char>& pcm, int& ch
 }
 
 SoundSystemWin32::SoundSystemWin32()
-:   _device(NULL),
-    _musicBuffer(NULL),
+:   _device(nullptr),
+    _musicBuffer(nullptr),
     _listenerX(0.0f),
     _listenerY(0.0f),
     _listenerZ(0.0f),
@@ -141,7 +141,7 @@ SoundSystemWin32::~SoundSystemWin32()
     cleanupAllVoices();
     if (_device) {
         ((LPDIRECTSOUND8)_device)->Release();
-        _device = NULL;
+        _device = nullptr;
     }
 }
 
@@ -149,9 +149,9 @@ void SoundSystemWin32::initDevice()
 {
     if (_device) return;
 
-    LPDIRECTSOUND8 ds = NULL;
-    if (FAILED(DirectSoundCreate8(NULL, &ds, NULL))) {
-        _device = NULL;
+    LPDIRECTSOUND8 ds = nullptr;
+    if (FAILED(DirectSoundCreate8(nullptr, &ds, nullptr))) {
+        _device = nullptr;
         return;
     }
     _device = ds;
@@ -170,8 +170,8 @@ void SoundSystemWin32::initDevice()
     desc.dwSize = sizeof(desc);
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
 
-    LPDIRECTSOUNDBUFFER primary = NULL;
-    if (SUCCEEDED(device->CreateSoundBuffer(&desc, &primary, NULL)) && primary) {
+    LPDIRECTSOUNDBUFFER primary = nullptr;
+    if (SUCCEEDED(device->CreateSoundBuffer(&desc, &primary, nullptr)) && primary) {
         WAVEFORMATEXTENSIBLE fmtx;
         std::memset(&fmtx, 0, sizeof(fmtx));
         fmtx.Format.wFormatTag = WAVE_FORMAT_EXTENSIBLE;
@@ -191,7 +191,7 @@ void SoundSystemWin32::initDevice()
 
 void SoundSystemWin32::cleanupStoppedVoices()
 {
-    LPDIRECTSOUNDBUFFER buffer = NULL;
+    LPDIRECTSOUNDBUFFER buffer = nullptr;
     for (size_t i = 0; i < _voices.size();) {
         DWORD status = 0;
         buffer = (LPDIRECTSOUNDBUFFER)_voices[i].buffer;
@@ -278,13 +278,13 @@ bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume)
     desc.dwBufferBytes = (DWORD)pcm.size();
     desc.lpwfxFormat = &fmt;
 
-    LPDIRECTSOUNDBUFFER buffer = NULL;
-    if (FAILED(((LPDIRECTSOUND8)_device)->CreateSoundBuffer(&desc, &buffer, NULL)) || !buffer) {
+    LPDIRECTSOUNDBUFFER buffer = nullptr;
+    if (FAILED(((LPDIRECTSOUND8)_device)->CreateSoundBuffer(&desc, &buffer, nullptr)) || !buffer) {
         return false;
     }
 
-    void* p1 = NULL;
-    void* p2 = NULL;
+    void* p1 = nullptr;
+    void* p2 = nullptr;
     DWORD b1 = 0;
     DWORD b2 = 0;
     if (FAILED(buffer->Lock(0, (DWORD)pcm.size(), &p1, &b1, &p2, &b2, 0))) {
@@ -314,7 +314,7 @@ void SoundSystemWin32::stopMusic()
 
     buffer->Stop();
     buffer->Release();
-    _musicBuffer = NULL;
+    _musicBuffer = nullptr;
 }
 
 void SoundSystemWin32::setMusicVolume(float volume)
@@ -437,14 +437,14 @@ void SoundSystemWin32::playAt(const SoundDesc& sound, float x, float y, float z,
     desc.dwBufferBytes = (DWORD)outSize;
     desc.lpwfxFormat = (WAVEFORMATEX*)&fmtx;
 
-    LPDIRECTSOUNDBUFFER buffer = NULL;
-    if (FAILED(device->CreateSoundBuffer(&desc, &buffer, NULL)) || !buffer) {
+    LPDIRECTSOUNDBUFFER buffer = nullptr;
+    if (FAILED(device->CreateSoundBuffer(&desc, &buffer, nullptr)) || !buffer) {
         delete[] mixed;
         return;
     }
 
-    void* p1 = NULL;
-    void* p2 = NULL;
+    void* p1 = nullptr;
+    void* p2 = nullptr;
     DWORD b1 = 0;
     DWORD b2 = 0;
     if (FAILED(buffer->Lock(0, (DWORD)outSize, &p1, &b1, &p2, &b2, 0))) {

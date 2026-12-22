@@ -21,7 +21,7 @@ CreativeMode::CreativeMode(Minecraft* minecraft)
 }
 
 void CreativeMode::startDestroyBlock(int x, int y, int z, int face) {
-	if(minecraft->player->getCarriedItem() != NULL && minecraft->player->getCarriedItem()->id == Item::bow->id)
+	if(minecraft->player->getCarriedItem() != nullptr && minecraft->player->getCarriedItem()->id == Item::bow->id)
 		return;
 
 	creativeDestroyBlock(x, y, z, face);
@@ -54,11 +54,11 @@ bool CreativeMode::isCreativeType() {
 }
 
 void CreativeMode::releaseUsingItem( Player* player ) {
-	if(player->getCarriedItem() != NULL) {
+	if(player->getCarriedItem() != nullptr) {
 		int oldItemId = player->getCarriedItem()->id;
 		int oldAux = player->getAuxData();
 		super::releaseUsingItem(player);
-		if(player->getCarriedItem() != NULL && player->getCarriedItem()->id == oldItemId) {
+		if(player->getCarriedItem() != nullptr && player->getCarriedItem()->id == oldItemId) {
 			player->getCarriedItem()->setAuxValue(oldAux);
 		}
 	} else {

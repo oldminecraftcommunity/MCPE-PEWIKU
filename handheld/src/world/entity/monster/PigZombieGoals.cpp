@@ -10,7 +10,7 @@ PigZombieHurtByOtherGoal::PigZombieHurtByOtherGoal(PigZombie* pigZombie)
 bool PigZombieHurtByOtherGoal::canUse()
 {
 	Mob* attacker = mob->getLastHurtByMob();
-	return attacker != NULL && attacker->isPlayer() && super::canUse();
+	return attacker != nullptr && attacker->isPlayer() && super::canUse();
 }
 
 void PigZombieHurtByOtherGoal::alertOther(Mob* other, Mob* attacker)

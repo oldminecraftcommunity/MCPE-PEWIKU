@@ -14,7 +14,7 @@
 static const int MaxFall = 3;
 
 PathFinder::PathFinder()
-:	level(NULL)
+:	level(nullptr)
 {
 	static_assert(MaxVisitedNodes * 4 * (MaxFall + 1) + 2 <= NodeTable::MaxNodes, "a search may not outgrow the table");
 }
@@ -162,7 +162,7 @@ int PathFinder::getNeighbors(Entity* e, Node* pos, const Node* size, Node* targe
 	int count = 0;
 	for (int i = 0; i < 4; ++i) {
 		Node* n = candidates[i];
-		if (n != NULL && !n->closed && n->distanceTo(target) < maxDist)
+		if (n != nullptr && !n->closed && n->distanceTo(target) < maxDist)
 			neighbors[count++] = n;
 	}
 	return count;
@@ -174,25 +174,25 @@ Node* PathFinder::getNode(Entity* e, const TilePos& from, int x, int y, int z, c
 	const int type = isFree(e, from, x, y, z, size);
 	if (type == TypeWalkable) return nodes.get(x, y, z);
 
-	Node* best = NULL;
+	Node* best = nullptr;
 	if (type == TypeOpen) best = nodes.get(x, y, z);
-	if (best == NULL && jumpSize > 0 && type != TypeFence && type != TypeTrapdoor
+	if (best == nullptr && jumpSize > 0 && type != TypeFence && type != TypeTrapdoor
 		&& isFree(e, from, x, y + jumpSize, z, size) == TypeOpen) {
 		y += jumpSize;
 		best = nodes.get(x, y, z);
 	}
-	if (best == NULL) return NULL;
+	if (best == nullptr) return nullptr;
 
 	int drop = 0;
 	int below = 0;
 	while (y > 0) {
 		below = isFree(e, from, x, y - 1, z, size);
-		if (options.avoidWater && below == TypeWater) return NULL;
+		if (options.avoidWater && below == TypeWater) return nullptr;
 		if (below != TypeOpen) break;
-		if (drop++ >= MaxFall) return NULL;
+		if (drop++ >= MaxFall) return nullptr;
 		if (--y > 0) best = nodes.get(x, y, z);
 	}
-	if (below == TypeLava) return NULL;
+	if (below == TypeLava) return nullptr;
 	return best;
 }
 
@@ -236,7 +236,7 @@ int PathFinder::isFree(Entity* e, const TilePos& from, int x, int y, int z, cons
 void PathFinder::reconstructPath(Path& path, Node* from, Node* to)
 {
 	int count = 1;
-	for (Node* n = to; n->cameFrom != NULL; n = n->cameFrom)
+	for (Node* n = to; n->cameFrom != nullptr; n = n->cameFrom)
 		count++;
 
 	std::vector<Node*> route(count);

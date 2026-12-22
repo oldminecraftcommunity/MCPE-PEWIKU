@@ -83,7 +83,7 @@ float* Dimension::getSunriseColor( float td, float a )
 		sunriseCol[3] = mix;
 		return sunriseCol;
 	}
-	return NULL;
+	return nullptr;
 }
 
 Vec3 Dimension::getFogColor( float td, float a )
@@ -111,7 +111,7 @@ Dimension* Dimension::getNew( int id )
 {
 	if (id == NORMAL) return new Dimension();
 	if (id == NORMAL_DAYCYCLE) return new NormalDayCycleDimension();
-	return NULL;
+	return nullptr;
 }
 
 //

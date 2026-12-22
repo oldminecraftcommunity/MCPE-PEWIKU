@@ -87,8 +87,8 @@ private:
 
 	bool available = true;
 
-	ALCcontext* context = 0;
-	ALCdevice* device = 0;
+	ALCcontext* context = nullptr;
+	ALCdevice* device = nullptr;
 	ALuint _musicSource = 0;
 	ALuint _musicBuffer = 0;
 

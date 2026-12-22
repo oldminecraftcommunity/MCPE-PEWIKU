@@ -138,7 +138,7 @@ void Arrow::tick()
 		if (t > 0) {
 			Tile::tiles[t]->updateShape(level, xTile, yTile, zTile);
 			AABB* aabb = Tile::tiles[t]->getAABB(level, xTile, yTile, zTile);
-			if (aabb != NULL && aabb->contains(Vec3(x, y, z))) {
+			if (aabb != nullptr && aabb->contains(Vec3(x, y, z))) {
 				inGround = true;
 			}
 		}
@@ -176,8 +176,8 @@ void Arrow::tick()
 		to.set(res.pos.x, res.pos.y, res.pos.z);
 	}
 	// On a guest it flies on until the host removes it, which comes as late as the arrow itself did
-	Entity* hitEntity = level->isClientSide ? NULL : findHitEntity(from, to);
-	if (hitEntity != NULL) {
+	Entity* hitEntity = level->isClientSide ? nullptr : findHitEntity(from, to);
+	if (hitEntity != nullptr) {
 		to = hitEntity->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to).pos;
 		res = HitResult(hitEntity);
 	}
@@ -285,7 +285,7 @@ void Arrow::tick()
 
 Entity* Arrow::findHitEntity( const Vec3& from, const Vec3& to )
 {
-	Entity* hitEntity = NULL;
+	Entity* hitEntity = nullptr;
 	EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
 	float nearest = 0;
 	for (unsigned int i = 0; i < objects.size(); i++) {

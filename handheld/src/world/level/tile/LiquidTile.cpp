@@ -44,7 +44,7 @@ bool LiquidTile::shouldRenderFace(LevelSource* level, int x, int y, int z, int f
 }
 
 AABB* LiquidTile::getAABB(Level* level, int x, int y, int z) {
-    return NULL;
+    return nullptr;
 }
 
 bool LiquidTile::isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) {

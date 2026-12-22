@@ -11,7 +11,7 @@
 
 MobRenderer::MobRenderer(Model* model, float shadowScale)
 :	model(model),
-	armor(NULL)
+	armor(nullptr)
 {
 	this->shadowScale = shadowScale;
 }

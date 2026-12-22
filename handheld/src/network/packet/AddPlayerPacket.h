@@ -10,7 +10,7 @@ class AddPlayerPacket : public Packet
 public:
 	AddPlayerPacket()
 	:	Packet(RELIABLE_ORDERED),
-		_entityData(NULL)
+		_entityData(nullptr)
 	{}
 
 	AddPlayerPacket(const Player* p)

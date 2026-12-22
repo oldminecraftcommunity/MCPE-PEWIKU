@@ -25,7 +25,7 @@ void FallingTileRenderer::render( Entity* e, float x, float y, float z, float ro
 
     Level* level = tile->getLevel();
 
-    if (tt != NULL) {
+    if (tt != nullptr) {
         const int xt = Mth::floor(tile->x), yt = Mth::floor(tile->y), zt = Mth::floor(tile->z);
         Region region(level, xt - 1, yt - 1, zt - 1, xt + 1, yt + 1, zt + 1);
         tileRenderer->renderBlock(tt, &region, xt, yt, zt);

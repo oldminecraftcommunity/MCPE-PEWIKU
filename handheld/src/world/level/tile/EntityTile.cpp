@@ -19,7 +19,7 @@ void EntityTile::triggerEvent( Level* level, int x, int y, int z, int b0, int b1
 {
 	super::triggerEvent(level, x, y, z, b0, b1);
 	TileEntity* te = level->getTileEntity(x, y, z);
-	if (te != NULL) {
+	if (te != nullptr) {
 		te->triggerEvent(b0, b1);
 	}
 }

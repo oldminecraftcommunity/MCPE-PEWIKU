@@ -43,7 +43,7 @@ int Region::getTile(int x, int y, int z) {
     }
 
     LevelChunk* lc = chunks[xc][zc];
-    if (lc == NULL) return 0;
+    if (lc == nullptr) return 0;
 
     return lc->getTile(x & 15, y, z & 15);
 }
@@ -51,7 +51,7 @@ int Region::getTile(int x, int y, int z) {
 bool Region::isEmptyTile( int x, int y, int z )
 {
 	//return getTile(x, y, z) == 0; //@todo?
-	return Tile::tiles[getTile(x, y, z)] == NULL;
+	return Tile::tiles[getTile(x, y, z)] == nullptr;
 }
 
 //TileEntity getTileEntity(int x, int y, int z) {
@@ -85,13 +85,13 @@ const Material* Region::getMaterial(int x, int y, int z) {
 bool Region::isSolidBlockingTile(int x, int y, int z)
 {
 	Tile* tile = Tile::tiles[getTile(x, y, z)];
-	if (tile == NULL) return false;
+	if (tile == nullptr) return false;
 	return tile->material->isSolidBlocking() && tile->isCubeShaped();
 }
 
 bool Region::isSolidRenderTile(int x, int y, int z) {
     Tile* tile = Tile::tiles[getTile(x, y, z)];
-    if (tile == NULL) return false;
+    if (tile == nullptr) return false;
     return tile->isSolidRender();
 }
 

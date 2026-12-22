@@ -17,7 +17,7 @@ SynchedEntityData::~SynchedEntityData()
 
 void SynchedEntityData::pack( DataList* items, IDataOutput* output )
 {
-	if (items != NULL) {
+	if (items != nullptr) {
 		for (DataList::iterator it = items->begin(); it != items->end(); ++it)
 			writeDataItem(output, *it);
 	}
@@ -66,7 +66,7 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 
 		//LOGI("unpacking: {}, {}\n", itemId, itemType);
 
-		DataItem* item = NULL;
+		DataItem* item = nullptr;
 		switch (itemType) {
 		case TYPE_BYTE:
 			item = new DataItem2<TypeChar>(itemType, itemId, input->readByte());

@@ -21,7 +21,7 @@ public:
     }
 
     AABB* getAABB(Level* level, int x, int y, int z) {
-        return NULL;
+        return nullptr;
     }
 
     bool isSolidRender() {

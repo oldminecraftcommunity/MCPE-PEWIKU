@@ -85,9 +85,9 @@ bool MonsterPlacerItem::useOn( ItemInstance* itemInstance, Player* player, Level
 
 Mob* MonsterPlacerItem::spawnMobAt( Level* level, int mobType, const Vec3& pos, const Vec3& player )
 {
-	if (findEgg(mobType) < 0) return NULL;
+	if (findEgg(mobType) < 0) return nullptr;
 	Mob* mob = MobFactory::CreateMob(mobType, level);
-	if (!mob) return NULL;
+	if (!mob) return nullptr;
 
 	mob->moveTo(pos.x, pos.y, pos.z, Mth::random() * 360, 0);
 	moveOutOfBlocks(level, *mob, player);

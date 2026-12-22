@@ -21,7 +21,7 @@ public:
     }
 
     AABB* getAABB(Level* level, int x, int y, int z) {
-        return NULL;
+        return nullptr;
     }
 
     // A low layer is stepped over; a high one only from a tile less than a tile below its top
@@ -33,7 +33,7 @@ public:
         if (height <= 3) return true;
 
         Tile* under = Tile::tiles[level->getTile(from.x, from.y, from.z)];
-        if (under == NULL) return false;
+        if (under == nullptr) return false;
         under->updateShape(level, from.x, from.y, from.z);
         return y + height / 8.0f - (from.y + under->yy1) <= 1;
     }

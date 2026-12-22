@@ -13,7 +13,7 @@
 #define APP_IDENTIFIER_MINECON "MCCPP;MINECON;"
 
 RakNetInstance::RakNetInstance()
-:	rakPeer(NULL),
+:	rakPeer(nullptr),
 	_isServer(false),
 	_isLoggedIn(false)
 {
@@ -28,7 +28,7 @@ RakNetInstance::~RakNetInstance()
 	{
 		rakPeer->Shutdown(100, 0);
 		RakNet::RakPeerInterface::DestroyInstance(rakPeer);
-		rakPeer = NULL;
+		rakPeer = nullptr;
 	}
 }
 
@@ -39,7 +39,7 @@ bool RakNetInstance::host(const std::string& localName, int port, int maxConnect
 		rakPeer->Shutdown(500);
 	}
 
-	RakNet::SocketDescriptor socket(static_cast<unsigned short>(port), 0);
+	RakNet::SocketDescriptor socket(static_cast<unsigned short>(port), nullptr);
 	socket.socketFamily = AF_INET;
 
 	const auto connections = static_cast<unsigned short>(maxConnections);
@@ -79,7 +79,7 @@ bool RakNetInstance::connect(const char* host, int port)
 	_isLoggedIn = false;
 	RakNet::StartupResult result;
 
-	RakNet::SocketDescriptor socket(0, 0);
+	RakNet::SocketDescriptor socket(0, nullptr);
 	socket.socketFamily = AF_INET;
 
 	if (rakPeer->IsActive())
@@ -95,7 +95,7 @@ bool RakNetInstance::connect(const char* host, int port)
 	if (result == RakNet::RAKNET_STARTED)
 	{
 		RakNet::ConnectionAttemptResult connectResult =
-			rakPeer->Connect(host, static_cast<unsigned short>(port), NULL, 0, NULL, 0, 12, 500, 0);
+			rakPeer->Connect(host, static_cast<unsigned short>(port), nullptr, 0, nullptr, 0, 12, 500, 0);
 
 		return (connectResult == RakNet::CONNECTION_ATTEMPT_STARTED);
 	}
@@ -118,7 +118,7 @@ void RakNetInstance::pingForHosts(int basePort)
 {
 	if (!rakPeer->IsActive())
 	{
-		RakNet::SocketDescriptor socket(0, 0);
+		RakNet::SocketDescriptor socket(0, nullptr);
 		rakPeer->Startup(4, &socket, 1);
 	}
 
@@ -186,7 +186,7 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 {
 	RakNet::Packet* currentEvent;
 
-	while ((currentEvent = rakPeer->Receive()) != NULL)
+	while ((currentEvent = rakPeer->Receive()) != nullptr)
 	{
 		int packetId = currentEvent->data[0];
 		int length = currentEvent->length;

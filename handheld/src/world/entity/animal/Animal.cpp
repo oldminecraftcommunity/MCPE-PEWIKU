@@ -146,7 +146,7 @@ Animal* Animal::findNearestOfKind(float xzRange, float yRange, const std::functi
 	EntityList others;
 	level->getEntitiesOfType(getEntityTypeId(), bb.grow(xzRange, yRange, xzRange), others);
 
-	Animal* nearest = NULL;
+	Animal* nearest = nullptr;
 	float nearestDistSqr = 0;
 	for (unsigned int i = 0; i < others.size(); ++i) {
 		Animal* other = (Animal*) others[i];

@@ -17,7 +17,7 @@ public:
 			tag->deleteChildren();
 			delete tag;
 		}
-		return NULL;
+		return nullptr;
     }
 
     static bool write(CompoundTag* tag, IDataOutput* dos) {

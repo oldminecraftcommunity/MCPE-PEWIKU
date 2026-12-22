@@ -10,7 +10,7 @@ public:
 
 	int x = 0, z = 0;
 	RakNet::BitStream chunkData;
-	LevelChunk* chunk = NULL;
+	LevelChunk* chunk = nullptr;
 
 	ChunkDataPacket()
 	{

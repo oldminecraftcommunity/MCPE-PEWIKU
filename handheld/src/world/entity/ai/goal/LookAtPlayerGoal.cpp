@@ -19,7 +19,7 @@ bool LookAtPlayerGoal::canUse()
 {
 	if (mob->level->random.nextFloat() >= probability) return false;
 	Player* player = mob->level->getNearestPlayer(mob, lookDistance);
-	if (player == NULL) return false;
+	if (player == nullptr) return false;
 	lookAtId = player->entityId;
 	return true;
 }
@@ -27,7 +27,7 @@ bool LookAtPlayerGoal::canUse()
 bool LookAtPlayerGoal::canContinueToUse()
 {
 	Entity* lookAt = mob->level->getEntity(lookAtId);
-	if (lookAt == NULL || !lookAt->isAlive()) return false;
+	if (lookAt == nullptr || !lookAt->isAlive()) return false;
 	if (mob->distanceToSqr(lookAt) > lookDistance * lookDistance) return false;
 	return lookTime > 0;
 }
@@ -45,7 +45,7 @@ void LookAtPlayerGoal::stop()
 void LookAtPlayerGoal::tick()
 {
 	Entity* lookAt = mob->level->getEntity(lookAtId);
-	if (lookAt != NULL) {
+	if (lookAt != nullptr) {
 		mob->getLookControl()->setLookAt(lookAt->x, lookAt->y + lookAt->getHeadHeight(), lookAt->z,
 			10, (float) mob->getMaxHeadXRot());
 	}

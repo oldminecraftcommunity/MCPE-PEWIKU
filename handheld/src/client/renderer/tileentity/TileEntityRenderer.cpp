@@ -6,14 +6,14 @@
 #include "../../../world/level/tile/entity/TileEntity.h"
 
 TileEntityRenderer::TileEntityRenderer()
-:   tileEntityRenderDispatcher(NULL)
+:   tileEntityRenderDispatcher(nullptr)
 {
 }
 
 void TileEntityRenderer::bindTexture( const std::string& resourceName )
 {
 	Textures* t = tileEntityRenderDispatcher->textures;
-	if (t != NULL) t->loadAndBindTexture(resourceName);
+	if (t != nullptr) t->loadAndBindTexture(resourceName);
 }
 
 Level* TileEntityRenderer::getLevel()

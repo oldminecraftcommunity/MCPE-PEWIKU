@@ -21,7 +21,7 @@ public:
     AppPlatform_win32()
     {
 		char modulePath[MAX_PATH] = { 0 };
-		const DWORD len = GetModuleFileNameA(NULL, modulePath, MAX_PATH);
+		const DWORD len = GetModuleFileNameA(nullptr, modulePath, MAX_PATH);
 		if (len > 0 && len < MAX_PATH) {
 			std::string exePath(modulePath, len);
 			const size_t slashPos = exePath.find_last_of("\\/");
@@ -68,7 +68,7 @@ public:
 		std::ifstream source(filename.c_str(), std::ios::binary);
 
 		if (source) {
-			png_structp pngPtr = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
+			png_structp pngPtr = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
 
 			if (!pngPtr)
 				return out;
@@ -76,7 +76,7 @@ public:
 			png_infop infoPtr = png_create_info_struct(pngPtr);
 
 			if (!infoPtr) {
-				png_destroy_read_struct(&pngPtr, NULL, NULL);
+				png_destroy_read_struct(&pngPtr, nullptr, nullptr);
 				return out;
 			}
 

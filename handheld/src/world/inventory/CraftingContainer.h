@@ -27,14 +27,14 @@ public:
 
     ItemInstance* getItem(int slot) {
         if (slot >= getContainerSize()) {
-            return NULL;
+            return nullptr;
         }
         return &items[slot];
     }
 
     ItemInstance* getItem(int x, int y) {
         if (x < 0 || x >= width) {
-            return NULL;
+            return nullptr;
         }
         int pos = x + y * width;
         return getItem(pos);

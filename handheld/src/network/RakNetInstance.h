@@ -46,7 +46,7 @@ public:
     
 	virtual void announceServer(const std::string& localName, int players, int maxPlayers) {}
     
-	virtual RakNet::RakPeerInterface* getPeer() { return NULL; }
+	virtual RakNet::RakPeerInterface* getPeer() { return nullptr; }
 	virtual bool isMyLocalGuid(const RakNet::RakNetGUID& guid) { return true; }
     
 	virtual void runEvents(NetEventCallback* callback) {}

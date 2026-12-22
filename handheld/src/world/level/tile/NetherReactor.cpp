@@ -24,7 +24,7 @@ bool NetherReactor::use( Level* level, int x, int y, int z, Player* player ) {
 	if(!canSpawnStartNetherReactor(level, x, y, z, player)) return false;
 	player->displayClientMessage("tile.netherreactor.active");
 	NetherReactorTileEntity* reactor = static_cast<NetherReactorTileEntity*>(level->getTileEntity(x, y, z));
-	if (reactor != NULL) {
+	if (reactor != nullptr) {
 		reactor->lightItUp(x, y, z);
 	}
 	return true;

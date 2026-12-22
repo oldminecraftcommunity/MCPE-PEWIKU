@@ -10,7 +10,7 @@ ModelPart::ModelPart( const std::string& id )
 :	id(id),
 	xTexOffs(0),
 	yTexOffs(0),
-	model(NULL)
+	model(nullptr)
 {
 	_init();
 }
@@ -18,7 +18,7 @@ ModelPart::ModelPart( const std::string& id )
 ModelPart::ModelPart( int xTexOffs /*= 0*/, int yTexOffs /*= 0*/ )
 :	xTexOffs(xTexOffs),
 	yTexOffs(yTexOffs),
-	model(NULL)
+	model(nullptr)
 {
 	_init();
 }
@@ -275,7 +275,7 @@ void ModelPart::clear()
 		delete cubes[i];
 	cubes.clear();
 
-	setModel(NULL);
+	setModel(nullptr);
 }
 
 ModelPart& ModelPart::operator=( const ModelPart& rhs )

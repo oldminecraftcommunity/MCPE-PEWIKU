@@ -131,7 +131,7 @@ void Zombie::rideChicken()
 {
 	EntityList chickens;
 	level->getEntitiesOfType(MobTypes::Chicken, bb.grow(ChickenRange, ChickenRange, ChickenRange), chickens);
-	Chicken* chicken = NULL;
+	Chicken* chicken = nullptr;
 	float nearestDistSqr = ChickenRange * ChickenRange;
 	for (unsigned int i = 0; i < chickens.size(); ++i) {
 		const float distSqr = distanceToSqr(chickens[i]);
@@ -140,8 +140,8 @@ void Zombie::rideChicken()
 		nearestDistSqr = distSqr;
 	}
 
-	if (chicken == NULL) chicken = (Chicken*) MobFactory::SpawnMob(MobTypes::Chicken, level, x, y, z, yRot);
-	if (chicken == NULL) return;
+	if (chicken == nullptr) chicken = (Chicken*) MobFactory::SpawnMob(MobTypes::Chicken, level, x, y, z, yRot);
+	if (chicken == nullptr) return;
 	chicken->setChickenJockey(true);
 	startRiding(*chicken);
 }

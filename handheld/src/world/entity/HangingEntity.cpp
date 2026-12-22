@@ -129,14 +129,14 @@ bool HangingEntity::isPickable() {
 
 bool HangingEntity::interact(Player* player) {
 	if(!removed && !level->isClientSide) {
-		if(player != NULL
-			&& player->inventory != NULL
-			&& player->inventory->getSelected() != NULL
+		if(player != nullptr
+			&& player->inventory != nullptr
+			&& player->inventory->getSelected() != nullptr
 			&& player->inventory->getSelected()->id == Item::bow->id)
 			return false;
 		remove();
 		markHurt();
-		if(player != NULL && !player->abilities.instabuild)
+		if(player != nullptr && !player->abilities.instabuild)
 			dropItem();
 		return true;
 	} else {
@@ -223,7 +223,7 @@ bool HangingEntity::hurt( const DamageSource& source, int damage ) {
 		remove();
 		markHurt();
 		Player* player = Player::asPlayer(source.getEntity());
-		if(player != NULL && player->abilities.instabuild) {
+		if(player != nullptr && player->abilities.instabuild) {
 			return true;
 		}
 		dropItem();

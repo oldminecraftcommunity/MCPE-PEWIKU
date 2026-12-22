@@ -84,7 +84,7 @@ bool FurnaceTile::use( Level* level, int x, int y, int z, Player* player )
 		return true;
 
 	FurnaceTileEntity* furnace = static_cast<FurnaceTileEntity*>(level->getTileEntity(x, y, z));
-	if (furnace != NULL) player->openFurnace(furnace);
+	if (furnace != nullptr) player->openFurnace(furnace);
 	return true;
 }
 
@@ -116,7 +116,7 @@ void FurnaceTile::onRemove( Level* level, int x, int y, int z )
 	if (changingLit) return;
 	if (!level->isClientSide) {
 		FurnaceTileEntity* container = (FurnaceTileEntity*) level->getTileEntity(x, y, z);
-		if (container != NULL) {
+		if (container != nullptr) {
 			for (int i = 0; i < container->getContainerSize(); i++) {
 				ItemInstance* item = container->getItem(i);
 				if (item) {

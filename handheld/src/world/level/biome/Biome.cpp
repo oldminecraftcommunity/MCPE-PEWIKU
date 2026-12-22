@@ -7,17 +7,17 @@
 #include "../../entity/MobCategory.h"
 #include "../../level/tile/TallGrass.h"
 
-Biome* Biome::rainForest	 = NULL;
-Biome* Biome::swampland		 = NULL;
-Biome* Biome::seasonalForest = NULL;
-Biome* Biome::forest		 = NULL;
-Biome* Biome::savanna		 = NULL;
-Biome* Biome::shrubland		 = NULL;
-Biome* Biome::taiga			 = NULL;
-Biome* Biome::desert		 = NULL;
-Biome* Biome::plains		 = NULL;
-Biome* Biome::iceDesert		 = NULL;
-Biome* Biome::tundra		 = NULL;
+Biome* Biome::rainForest	 = nullptr;
+Biome* Biome::swampland		 = nullptr;
+Biome* Biome::seasonalForest = nullptr;
+Biome* Biome::forest		 = nullptr;
+Biome* Biome::savanna		 = nullptr;
+Biome* Biome::shrubland		 = nullptr;
+Biome* Biome::taiga			 = nullptr;
+Biome* Biome::desert		 = nullptr;
+Biome* Biome::plains		 = nullptr;
+Biome* Biome::iceDesert		 = nullptr;
+Biome* Biome::tundra		 = nullptr;
 
 /*static*/
 Biome::MobList Biome::_emptyMobList;
@@ -130,17 +130,17 @@ void Biome::initBiomes() {
 }
 /*static*/
 void Biome::teardownBiomes() {
-	delete rainForest;		rainForest= NULL;
-	delete swampland;		swampland = NULL;
-	delete seasonalForest;	seasonalForest = NULL;
-	delete forest;			forest    = NULL;
-	delete savanna;			savanna   = NULL;
-	delete shrubland;		shrubland = NULL;
-	delete taiga;			taiga     = NULL;
-	delete desert;			desert    = NULL;
-	delete plains;			plains    = NULL;
-	delete iceDesert;		iceDesert = NULL;
-	delete tundra;			tundra	  = NULL;
+	delete rainForest;		rainForest= nullptr;
+	delete swampland;		swampland = nullptr;
+	delete seasonalForest;	seasonalForest = nullptr;
+	delete forest;			forest    = nullptr;
+	delete savanna;			savanna   = nullptr;
+	delete shrubland;		shrubland = nullptr;
+	delete taiga;			taiga     = nullptr;
+	delete desert;			desert    = nullptr;
+	delete plains;			plains    = nullptr;
+	delete iceDesert;		iceDesert = nullptr;
+	delete tundra;			tundra	  = nullptr;
 }
 
 Feature* Biome::getTreeFeature( Random* random )

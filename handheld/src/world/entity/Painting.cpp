@@ -20,7 +20,7 @@ Painting::Painting( Level* level, int x, int y, int z, int dir, const std::strin
 }
 
 void Painting::addAdditonalSaveData( CompoundTag* tag ) {
-	if(motive != NULL) {
+	if(motive != nullptr) {
 		tag->putString("Motive", motive->name);
 	}
 	super::addAdditonalSaveData(tag);

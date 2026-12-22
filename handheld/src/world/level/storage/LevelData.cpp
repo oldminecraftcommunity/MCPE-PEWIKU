@@ -9,7 +9,7 @@ LevelData::LevelData()
 	zSpawn(128),
 	time(0),
 	lastPlayed(0),
-	loadedPlayerTag(NULL),
+	loadedPlayerTag(nullptr),
 	dimension(Dimension::NORMAL),
 	gameType(GameType::Default),
 	storageVersion(0),
@@ -28,7 +28,7 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 	zSpawn(128),
 	time(0),
 	lastPlayed(0),
-	loadedPlayerTag(NULL),
+	loadedPlayerTag(nullptr),
 	dimension(Dimension::NORMAL),
 	gameType(settings.getGameType())
 {
@@ -43,7 +43,7 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 
 LevelData::LevelData( CompoundTag* tag )
 :	playerDataVersion(-1),
-	loadedPlayerTag(NULL)
+	loadedPlayerTag(nullptr)
 {
 	//LOGI("ctor 3: {} ({})\n", static_cast<const void*>(this), static_cast<const void*>(tag));
 	getTagData(tag);
@@ -60,7 +60,7 @@ LevelData::LevelData( const LevelData& rhs )
 	time(rhs.time),
 	lastPlayed(rhs.lastPlayed),
 	sizeOnDisk(rhs.sizeOnDisk),
-	loadedPlayerTag(NULL),
+	loadedPlayerTag(nullptr),
 	dimension(rhs.dimension),
 	gameType(rhs.gameType),
 	storageVersion(rhs.storageVersion),
@@ -102,7 +102,7 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 LevelData::~LevelData()
 {
 	//LOGI("dtor: {}\n", static_cast<const void*>(this));
-	setPlayerTag(NULL);
+	setPlayerTag(nullptr);
 }
 
 // Numbers of v1 have 4 bytes
@@ -145,7 +145,7 @@ void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
 CompoundTag* LevelData::createTag()
 {
 	CompoundTag* tag = new CompoundTag();
-	CompoundTag* player = loadedPlayerTag? (CompoundTag*)loadedPlayerTag->copy() : NULL;
+	CompoundTag* player = loadedPlayerTag? (CompoundTag*)loadedPlayerTag->copy() : nullptr;
 	setTagData(tag, player);
 	return tag;
 }
@@ -181,7 +181,7 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 	tag->putInt("StorageVersion", storageVersion);
 	tag->putInt("Platform", 2);
 
-	if (playerTag != NULL) {
+	if (playerTag != nullptr) {
 		tag->putCompound("Player", playerTag);
 	}
 }
@@ -215,7 +215,7 @@ void LevelData::setPlayerTag( CompoundTag* tag )
 	if (loadedPlayerTag) {
 		loadedPlayerTag->deleteChildren();
 		delete loadedPlayerTag;
-		loadedPlayerTag = NULL;
+		loadedPlayerTag = nullptr;
 	}
 	if (tag)
 		loadedPlayerTag = (CompoundTag*)tag->copy();

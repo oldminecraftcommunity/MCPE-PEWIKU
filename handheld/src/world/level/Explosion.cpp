@@ -8,9 +8,9 @@
 // Those hurt blame who lit the TNT, or the mob that blew up
 static DamageSource getDamageSource(Level* level, Entity* source)
 {
-	if (source != NULL) {
+	if (source != nullptr) {
 		Entity* owner = level->getEntity(source->getOwnerId());
-		if (owner != NULL || source->isMob()) return DamageSource(DamageCause::EntityExplosion, source, owner);
+		if (owner != nullptr || source->isMob()) return DamageSource(DamageCause::EntityExplosion, source, owner);
 	}
 	return DamageSource(DamageCause::BlockExplosion);
 }

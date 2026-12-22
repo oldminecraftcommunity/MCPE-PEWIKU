@@ -39,7 +39,7 @@ ItemRenderer::ItemRenderer()
 void ItemRenderer::teardown_static() {
 	if (tileRenderer) {
 		delete tileRenderer;
-		tileRenderer = NULL;
+		tileRenderer = nullptr;
 	}
 }
 
@@ -81,7 +81,7 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 			}
 			//static Stopwatch w;
 			//w.start();
-			entityRenderDispatcher->itemInHandRenderer->renderItem(NULL, item, light);
+			entityRenderDispatcher->itemInHandRenderer->renderItem(nullptr, item, light);
 			//tileRenderer->renderTile(Tile::tiles[item->id], item->getAuxValue());
 			//w.stop();
 			//w.printEvery(100, "render-item");

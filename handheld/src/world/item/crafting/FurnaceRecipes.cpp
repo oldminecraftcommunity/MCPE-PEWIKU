@@ -4,7 +4,7 @@
 #include "../CoalItem.h"
 
 /*static*/
-FurnaceRecipes* FurnaceRecipes::instance = NULL;
+FurnaceRecipes* FurnaceRecipes::instance = nullptr;
 
 const FurnaceRecipes* FurnaceRecipes::getInstance()
 {
@@ -62,6 +62,6 @@ void FurnaceRecipes::teardownFurnaceRecipes()
 {
 	if (instance) {
 		delete instance;
-		instance = NULL;
+		instance = nullptr;
 	}
 }

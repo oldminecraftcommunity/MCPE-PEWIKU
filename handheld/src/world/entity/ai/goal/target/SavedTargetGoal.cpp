@@ -15,7 +15,7 @@ bool SavedTargetGoal::canUse()
 {
 	if (saved.isEmpty()) return false;
 	Mob* target = saved.find(mob);
-	if (target == NULL && saved.isPlayer()) return false;
+	if (target == nullptr && saved.isPlayer()) return false;
 
 	saved = SavedTarget();
 	// It need not be seen right away
@@ -31,7 +31,7 @@ bool SavedTargetGoal::canContinueToUse()
 {
 	Mob* target = mob->getTarget();
 	Mob* attacker = mob->getLastHurtByMob();
-	if (target != NULL && target->isPlayer() && attacker != NULL && attacker != target) return false;
+	if (target != nullptr && target->isPlayer() && attacker != nullptr && attacker != target) return false;
 	return super::canContinueToUse();
 }
 

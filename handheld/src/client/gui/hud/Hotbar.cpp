@@ -91,7 +91,7 @@ void Hotbar::click(int x, int y) {
 		heldTicks = 0;
 		showItemName();
 	} else if (minecraft->screen) {
-		minecraft->setScreen(NULL);
+		minecraft->setScreen(nullptr);
 	} else {
 		minecraft->screenChooser.setScreen(SCREEN_INVENTORY);
 	}

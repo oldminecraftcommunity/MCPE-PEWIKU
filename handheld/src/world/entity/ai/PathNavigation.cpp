@@ -121,7 +121,7 @@ void PathNavigation::followPath()
 	const int tileId = level->getTile(x, y, z);
 	if (tileId > 0 && tileId != Tile::door_wood->id && tileId != Tile::door_iron->id && tileId != Tile::chest->id) {
 		const AABB* box = Tile::tiles[tileId]->getAABB(level, x, y, z);
-		if (box != NULL) target.y = box->y1;
+		if (box != nullptr) target.y = box->y1;
 	}
 	mob->getMoveControl()->setWantedPosition(target.x, target.y, target.z, speed);
 }

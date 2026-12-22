@@ -10,7 +10,7 @@
 #include "SignRenderer.h"
 
 /*static*/
-TileEntityRenderDispatcher* TileEntityRenderDispatcher::instance = 0;
+TileEntityRenderDispatcher* TileEntityRenderDispatcher::instance = nullptr;
 /*static*/
 float	TileEntityRenderDispatcher::xOff = 0,
 		TileEntityRenderDispatcher::yOff = 0,
@@ -37,7 +37,7 @@ void TileEntityRenderDispatcher::destroy()
 {
 	if (instance) {
 		delete instance;
-		instance = NULL;
+		instance = nullptr;
 	}
 }
 
@@ -69,7 +69,7 @@ void TileEntityRenderDispatcher::render( TileEntity* e, float a )
 void TileEntityRenderDispatcher::render( TileEntity* entity, float x, float y, float z, float a )
 {
 	TileEntityRenderer* renderer = getRenderer(entity);
-	if (renderer != NULL) {
+	if (renderer != nullptr) {
 		renderer->render(entity, x, y, z, a);
 	}
 }
@@ -79,7 +79,7 @@ void TileEntityRenderDispatcher::setLevel( Level* level )
 	this->level = level;
 
 	for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit)
-		if (cit->second != NULL)
+		if (cit->second != nullptr)
 			cit->second->onNewLevel(level);
 }
 
@@ -108,7 +108,7 @@ TileEntityRenderer* TileEntityRenderDispatcher::getRenderer( TileEntity* entity 
 
 TileEntityRenderer* TileEntityRenderDispatcher::getRenderer( TileEntityRendererId rendererId )
 {
-	TileEntityRenderer* renderer = NULL;
+	TileEntityRenderer* renderer = nullptr;
 	RendererCIterator cit = _renderers.find(rendererId);
 	if (cit != _renderers.end()) {
 		renderer = cit->second;

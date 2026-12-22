@@ -86,8 +86,8 @@ TouchscreenInput_TestFps::~TouchscreenInput_TestFps() {
 void TouchscreenInput_TestFps::clear() {
 	_model.clear();
 
-	delete aUpLeft; aUpLeft = NULL; // @todo: SAFEDEL
-	delete aUpRight; aUpRight = NULL;
+	delete aUpLeft; aUpLeft = nullptr; // @todo: SAFEDEL
+	delete aUpRight; aUpRight = nullptr;
 }
 
 bool TouchscreenInput_TestFps::isButtonDown(int areaId) {

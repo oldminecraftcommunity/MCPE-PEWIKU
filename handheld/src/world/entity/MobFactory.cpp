@@ -11,7 +11,7 @@ void MobFactory::AddNewMob( Level* level, Mob* mob )
 Mob* MobFactory::SpawnMob( int mobType, Level* level, float x, float y, float z, float yRot )
 {
 	Mob* mob = CreateMob(mobType, level);
-	if (!mob) return NULL;
+	if (!mob) return nullptr;
 	mob->moveTo(x, y, z, yRot, 0);
 	AddNewMob(level, mob);
 	return mob;

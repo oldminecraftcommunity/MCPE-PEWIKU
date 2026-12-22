@@ -7,7 +7,7 @@ class CreatorLevel: public Level
 {
 	typedef Level super;
 public:
-	CreatorLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = NULL);
+	CreatorLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
 
 	void tick();
 };

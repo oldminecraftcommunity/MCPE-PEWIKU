@@ -506,7 +506,7 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 
 	Biome** biomes = level->getBiomeSource()->getBiomeBlock(/*biomes, */xOffs * 16, zOffs * 16, 16, 16);
     float* temperatures = level->getBiomeSource()->temperatures;
-    prepareHeights(xOffs, zOffs, blocks, 0, temperatures);//biomes, temperatures);
+    prepareHeights(xOffs, zOffs, blocks, nullptr, temperatures);//biomes, temperatures);
     buildSurfaces(xOffs, zOffs, blocks, biomes);
 
 	//caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
@@ -675,14 +675,14 @@ std::string RandomLevelSource::gatherStats() {
 
 Biome::MobList RandomLevelSource::getMobsAt(const MobCategory& mobCategory, int x, int y, int z) {
     BiomeSource* biomeSource = level->getBiomeSource();
-    if (biomeSource == NULL) {
+    if (biomeSource == nullptr) {
         return Biome::MobList();
     }
 //    static Stopwatch sw; sw.start();
     Biome* biome = biomeSource->getBiome(x, z);
 //    sw.stop();
 //    sw.printEvery(10, "getBiome::");
-    if (biome == NULL) {
+    if (biome == nullptr) {
         return Biome::MobList();
     }
     return biome->getMobs(mobCategory);

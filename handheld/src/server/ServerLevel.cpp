@@ -3,7 +3,7 @@
 #include "../network/packet/SetTimePacket.h"
 #include "../network/packet/SetHealthPacket.h"
 #include "../world/level/tile/LevelEvent.h"
-ServerLevel::ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = NULL */)
+ServerLevel::ServerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = nullptr */)
 	: super(levelStorage, levelName, settings, generatorVersion, fixedDimension),
 	allPlayersAreSleeping(false){
 
@@ -20,7 +20,7 @@ void ServerLevel::updateSleepingPlayerList() {
 		}
 	}
 	if(!allPlayersWasSleeping && allPlayersAreSleeping) {
-		levelEvent(NULL, LevelEvent::ALL_PLAYERS_SLEEPING, 0, 0, 0, 0);
+		levelEvent(nullptr, LevelEvent::ALL_PLAYERS_SLEEPING, 0, 0, 0, 0);
 		for(PlayerList::iterator it = players.begin(); it != players.end(); ++it) {
 			(*it)->setAllPlayersSleeping();
 		}

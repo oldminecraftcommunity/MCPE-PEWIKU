@@ -10,7 +10,7 @@ class AddMobPacket : public Packet
 public:
 	AddMobPacket()
 	:	Packet(RELIABLE_ORDERED),
-		_entityData(NULL)
+		_entityData(nullptr)
 	{
 	}
 

@@ -58,7 +58,7 @@ public:
     {
         Node* popped = _heap[0];
         _heap[0] = _heap[--_size];
-        _heap[_size] = NULL;
+        _heap[_size] = nullptr;
 		//heap.pop_back(); //?
         if (_size > 0) downHeap(0);
         popped->heapIdx=-1;
@@ -69,7 +69,7 @@ public:
     {
         // This is what node->heapIdx is for.
         _heap[node->heapIdx] = _heap[--_size];
-        _heap[_size] = NULL;
+        _heap[_size] = nullptr;
 		//heap.pop_back(); //?
         if (_size > node->heapIdx)
         {
@@ -154,7 +154,7 @@ private:
             if (rightIdx >= _size)
             {
                 // Only need to compare with left.
-                rightNode = NULL;
+                rightNode = nullptr;
                 rightCost = FLT_MAX;//.POSITIVE_INFINITY;
             }
             else

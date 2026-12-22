@@ -33,7 +33,7 @@ void SurvivalMode::continueDestroyBlock( int x, int y, int z, int face ) {
 
 		if ((++destroyTicks & 3) == 1) {
 #ifndef STANDALONE_SERVER
-			if (tile != NULL) {
+			if (tile != nullptr) {
 				minecraft->soundEngine->play(tile->soundType->getStepSound(), x + 0.5f, y + 0.5f, z + 0.5f, (tile->soundType->getVolume() + 1) / 8, tile->soundType->getPitch() * 0.5f);
 			}
 #endif
@@ -63,7 +63,7 @@ bool SurvivalMode::destroyBlock( int x, int y, int z, int face ) {
 	bool couldDestroy = minecraft->player->canDestroy(Tile::tiles[t]);
 
 	ItemInstance* item = minecraft->player->inventory->getSelected();
-	if (item != NULL) {
+	if (item != nullptr) {
 		item->mineBlock(t, x, y, z, minecraft->player);
 		if (item->count == 0) {
 			minecraft->player->inventory->clearSlot(minecraft->player->inventory->selected);
@@ -89,7 +89,7 @@ void SurvivalMode::initAbilities( Abilities& abilities ) {
 }
 
 void SurvivalMode::startDestroyBlock( int x, int y, int z, int face ) {
-	if(minecraft->player->getCarriedItem() != NULL && minecraft->player->getCarriedItem()->id == Item::bow->id)
+	if(minecraft->player->getCarriedItem() != nullptr && minecraft->player->getCarriedItem()->id == Item::bow->id)
 		return;
 
 	Level* level = minecraft->level;

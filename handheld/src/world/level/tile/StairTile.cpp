@@ -214,7 +214,7 @@ HitResult StairTile::clip(Level* level, int xt, int yt, int zt, const Vec3& a, c
 	results[deadSpaces[0]] = HitResult();
 	results[deadSpaces[1]] = HitResult();
 
-	HitResult* closest = NULL;
+	HitResult* closest = nullptr;
 	double closestDist = 0;
 
 	for (int r = 0; r < 8; r++) {
@@ -228,7 +228,7 @@ HitResult StairTile::clip(Level* level, int xt, int yt, int zt, const Vec3& a, c
 			}
 		}
 	}
-	if (closest == NULL)
+	if (closest == nullptr)
 	{
 		return HitResult();
 	}

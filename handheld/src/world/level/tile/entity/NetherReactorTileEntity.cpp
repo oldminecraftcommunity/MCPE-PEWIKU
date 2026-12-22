@@ -225,7 +225,7 @@ void NetherReactorTileEntity::finishReactorRun() {
 int NetherReactorTileEntity::numOfFreeEnemySlots() {
 	int numPigZombiesFound = 0;
 	AABB bb((float)x, (float)y, (float)z, x + 1.0f, y + 1.0f, z + 1.0f);
-	EntityList nearby =  level->getEntities(NULL, bb.grow(7, 7, 7));
+	EntityList nearby =  level->getEntities(nullptr, bb.grow(7, 7, 7));
 	for(EntityList::iterator it = nearby.begin(); it != nearby.end(); ++it) {
 		if((*it)->isEntityType(MobTypes::PigZombie) && (*it)->isAlive()) {
 			numPigZombiesFound++;
@@ -377,7 +377,7 @@ void NetherReactorTileEntity::deterioateHollowedVolume( int x, int y, int z, int
 bool NetherReactorTileEntity::playersAreCloseBy() {
 	int numPlayers = 0;
 	AABB bb((float)x, (float)y, (float)z, x + 1.0f, y + 1.0f, z + 1.0f);
-	EntityList nearby =  level->getEntities(NULL, bb.grow(40, 40, 40));
+	EntityList nearby =  level->getEntities(nullptr, bb.grow(40, 40, 40));
 	for(EntityList::iterator it = nearby.begin(); it != nearby.end(); ++it) {
 		if((*it)->isPlayer() && (*it)->isAlive() ) {
 			if((*it)->distanceTo((float)x, (float)y, (float)z) < 40)
@@ -389,7 +389,7 @@ bool NetherReactorTileEntity::playersAreCloseBy() {
 
 void NetherReactorTileEntity::killPigZombies() {
 	AABB bb((float)x, (float)y, (float)z, x + 1.0f, y + 1.0f, z + 1.0f);
-	EntityList nearby =  level->getEntities(NULL, bb.grow(40, 40, 40));
+	EntityList nearby =  level->getEntities(nullptr, bb.grow(40, 40, 40));
 	for(EntityList::iterator it = nearby.begin(); it != nearby.end(); ++it) {
 		if((*it)->isEntityType(MobTypes::PigZombie)) {
 			(*it)->remove();

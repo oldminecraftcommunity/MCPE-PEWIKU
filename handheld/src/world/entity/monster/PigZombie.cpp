@@ -46,7 +46,7 @@ bool PigZombie::canSpawn()
 bool PigZombie::hurt(const DamageSource& source, int dmg)
 {
 	Entity* attacker = source.getAttacker();
-	if (attacker != NULL && attacker->isPlayer()) {
+	if (attacker != nullptr && attacker->isPlayer()) {
 		EntityList nearby;
 		level->getEntitiesOfType(MobTypes::PigZombie, bb.grow(AlertRadius, AlertRadius, AlertRadius), nearby);
 		for (Entity* other : nearby) ((PigZombie*) other)->alert((Mob*) attacker);

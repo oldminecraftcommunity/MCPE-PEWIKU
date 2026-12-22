@@ -73,14 +73,14 @@ void Monster::burnInDaylight()
 	const float br = getBrightness(1) - level->skyDarken / (float) Level::MAX_BRIGHTNESS;
 	if (br <= 0.5f || isOnFire()) return;
 	if (!level->canSeeSky(Mth::floor(x), Mth::floor(y), Mth::floor(z))) return;
-	if (getArmor(ArmorItem::SLOT_HEAD) != NULL) return;
+	if (getArmor(ArmorItem::SLOT_HEAD) != nullptr) return;
 	setOnFire(8);
 }
 
 void Monster::setTarget(Mob* mob)
 {
 	super::setTarget(mob);
-	if (mob != NULL) savedTarget = SavedTarget();
+	if (mob != nullptr) savedTarget = SavedTarget();
 }
 
 bool Monster::doHurtTarget(Entity* target)
@@ -96,7 +96,7 @@ int Monster::getAttackDamage(Entity* target)
 
 int Monster::getDamageWith(ItemInstance* item)
 {
-	const int bonus = item != NULL ? item->getAttackDamage(this) : 0;
+	const int bonus = item != nullptr ? item->getAttackDamage(this) : 0;
 	return bonus > 1 ? attackDamage + bonus : attackDamage;
 }
 

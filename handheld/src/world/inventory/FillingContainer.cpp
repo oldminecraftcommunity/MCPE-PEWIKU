@@ -33,7 +33,7 @@ void FillingContainer::clearSurvivalItems()
 	if (!survivalItems) return;
 	survivalItems->deleteChildren();
 	delete survivalItems;
-	survivalItems = NULL;
+	survivalItems = nullptr;
 }
 
 void FillingContainer::clearInventory()
@@ -187,7 +187,7 @@ ListTag* FillingContainer::save( ListTag* listTag )
 				selTmp = ItemInstance(MAGIX_VAL, MAGIX_VAL, slot);
 				item = &selTmp;
 			}
-			if (item != NULL) {
+			if (item != nullptr) {
 				CompoundTag* tag = new CompoundTag();
 				tag->putByte("Slot", (char) i);
                 
@@ -228,7 +228,7 @@ void FillingContainer::load( ListTag* inventoryList )
 		if (slot < 0) continue;
 
 		ItemInstance* item = ItemInstance::fromTag(tag);
-		if (item != NULL) {
+		if (item != nullptr) {
 			//LOGI("Loading {} as : {}@{}:{}\n", slot, item->id, item->getAuxValue(), item->count);
 			// Special case! (don't we love them!). item->count == 255 means
 			// we POINT to our real inventory item (from a selection slot).
@@ -287,7 +287,7 @@ int FillingContainer::getContainerSize() const
 ItemInstance* FillingContainer::getItem( int slot )
 {
 	if (slot < 0 || slot >= getContainerSize())
-		return NULL;
+		return nullptr;
 
 	// Real inventory slot
 	if (slot >= numLinkedSlots)
@@ -340,7 +340,7 @@ bool FillingContainer::stillValid( Player* player )
 bool FillingContainer::contains( ItemInstance* itemInstance ) const
 {
 	for (int i = 0; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL && itemAt(i)->matches(itemInstance)) return true;
+		if (itemAt(i) != nullptr && itemAt(i)->matches(itemInstance)) return true;
 	}
 	return false;
 }
@@ -348,7 +348,7 @@ bool FillingContainer::contains( ItemInstance* itemInstance ) const
 int FillingContainer::getSlot( int tileId) const
 {
 	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL && itemAt(i)->id == tileId) return i;
+		if (itemAt(i) != nullptr && itemAt(i)->id == tileId) return i;
 	}
 	return -1;
 }
@@ -356,7 +356,7 @@ int FillingContainer::getSlot( int tileId) const
 int FillingContainer::getSlot( int tileId, int data) const
 {
 	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL
+		if (itemAt(i) != nullptr
 		 && itemAt(i)->id == tileId
 		 && itemAt(i)->getAuxValue() == data)
 			return i;
@@ -367,7 +367,7 @@ int FillingContainer::getSlot( int tileId, int data) const
 int FillingContainer::getNonEmptySlot( int tileId) const
 {
 	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL && itemAt(i)->id == tileId && itemAt(i)->count > 0) return i;
+		if (itemAt(i) != nullptr && itemAt(i)->id == tileId && itemAt(i)->count > 0) return i;
 	}
 	return -1;
 }
@@ -375,7 +375,7 @@ int FillingContainer::getNonEmptySlot( int tileId) const
 int FillingContainer::getNonEmptySlot( int tileId, int data) const
 {
 	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL
+		if (itemAt(i) != nullptr
 			&& itemAt(i)->id == tileId
 			&& itemAt(i)->getAuxValue() == data
 			&& itemAt(i)->count > 0)
@@ -400,7 +400,7 @@ int FillingContainer::getNumLinkedSlots() {
 int FillingContainer::getSlotWithRemainingSpace( const ItemInstance& item )
 {
 	for (int i = 0; i < getContainerSize(); i++) {
-		if (itemAt(i) != NULL && itemAt(i)->id == item.id
+		if (itemAt(i) != nullptr && itemAt(i)->id == item.id
 		 && itemAt(i)->isStackable()
 		 && itemAt(i)->count < itemAt(i)->getMaxStackSize()
 		 && itemAt(i)->count < getMaxStackSize()
@@ -419,7 +419,7 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 	if (itemInstance.getMaxStackSize() == 1) {
 		int slot = getFreeSlot();
 		if (slot < 0) return count;
-		if (itemAt(slot) == NULL) {
+		if (itemAt(slot) == nullptr) {
 			itemAt(slot) = ItemInstance::clone(&itemInstance);
 			linkEmptySlot(slot);
 		} else if (itemAt(slot)->isNull()) {
@@ -432,7 +432,7 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 	int slot = getSlotWithRemainingSpace(itemInstance);
 	if (slot < 0) slot = getFreeSlot();
 	if (slot < 0) return count;
-	if (itemAt(slot) == NULL) {
+	if (itemAt(slot) == nullptr) {
 		itemAt(slot) = new ItemInstance(type, 0, itemInstance.getAuxValue());
 	} else if (itemAt(slot)->isNull()) { //@attn: added when doing chests
 		*itemAt(slot) = ItemInstance(type, 0, itemInstance.getAuxValue());
@@ -463,7 +463,7 @@ int FillingContainer::addResource( const ItemInstance& itemInstance )
 int FillingContainer::getFreeSlot() const
 {
 	for (int i = numLinkedSlots; i < getContainerSize(); i++) {
-		if (itemAt(i) == NULL || itemAt(i)->isNull()) return i;
+		if (itemAt(i) == nullptr || itemAt(i)->isNull()) return i;
 	}
 	return -1;
 }
@@ -472,7 +472,7 @@ void FillingContainer::release( int slot )
 {
 	if (itemAt(slot)) {
 		delete itemAt(slot);// @itodo
-		itemAt(slot) = NULL;
+		itemAt(slot) = nullptr;
 	}
 }
 
@@ -525,7 +525,7 @@ void FillingContainer::replace( std::vector<ItemInstance> newItems, int maxCount
 	int base = numLinkedSlots;
 	const int iMax = Mth::Min(getContainerSize() - base, maxCount);
 	for (int i = 0; i < iMax; ++i) {
-		replaceSlot(base + i, newItems[i].isNull()? NULL : &newItems[i]);
+		replaceSlot(base + i, newItems[i].isNull()? nullptr : &newItems[i]);
 		//LOGI("Adding to slot: {} - {}\n", base + i, newItems[i].toString());
 	}
 }
@@ -609,7 +609,7 @@ ItemInstance* FillingContainer::getLinked( int slot )
 	// sanity checking to prevent exploits
 	if (slot < numLinkedSlots && slot >= 0) {
 		int i = linkedSlots[slot].inventorySlot;
-		return (i >= numLinkedSlots && i < numTotalSlots)? itemAt(i) : NULL;
+		return (i >= numLinkedSlots && i < numTotalSlots)? itemAt(i) : nullptr;
 	}
-	return NULL;
+	return nullptr;
 }

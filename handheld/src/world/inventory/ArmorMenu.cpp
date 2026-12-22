@@ -22,5 +22,5 @@ ArmorMenu::ItemList ArmorMenu::getItems()
 void ArmorMenu::setSlot(int slot, ItemInstance* item)
 {
 	if (slot < 0 || slot >= Player::NUM_ARMOR) return;
-	player.setArmor(slot, ItemInstance::isArmorItem(item) ? item : NULL);
+	player.setArmor(slot, ItemInstance::isArmorItem(item) ? item : nullptr);
 }

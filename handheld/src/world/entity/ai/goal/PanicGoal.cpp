@@ -13,7 +13,7 @@ PanicGoal::PanicGoal(PathfinderMob* mob, float speedModifier)
 
 bool PanicGoal::canUse()
 {
-	if (mob->getLastHurtByMob() == NULL && !mob->isOnFire()) return false;
+	if (mob->getLastHurtByMob() == nullptr && !mob->isOnFire()) return false;
 	return RandomPos::getPos(wanted, mob, 5, 4);
 }
 

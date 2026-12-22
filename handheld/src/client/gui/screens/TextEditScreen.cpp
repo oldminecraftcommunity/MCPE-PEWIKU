@@ -34,8 +34,8 @@ void TextEditScreen::setupPositions() {
 }
 
 SignTileEntity* TextEditScreen::findSign() const {
-	TileEntity* entity = minecraft->level ? minecraft->level->getTileEntity(x, y, z) : NULL;
-	return TileEntity::isType(entity, TileEntityType::Sign) ? static_cast<SignTileEntity*>(entity) : NULL;
+	TileEntity* entity = minecraft->level ? minecraft->level->getTileEntity(x, y, z) : nullptr;
+	return TileEntity::isType(entity, TileEntityType::Sign) ? static_cast<SignTileEntity*>(entity) : nullptr;
 }
 
 void TextEditScreen::tick() {
@@ -77,7 +77,7 @@ bool TextEditScreen::handleBackEvent(bool) {
 		minecraft->raknetInstance->send(sign->getUpdatePacket());
 	}
 	minecraft->platform()->hideKeyboard();
-	minecraft->setScreen(NULL);
+	minecraft->setScreen(nullptr);
 	return true;
 }
 

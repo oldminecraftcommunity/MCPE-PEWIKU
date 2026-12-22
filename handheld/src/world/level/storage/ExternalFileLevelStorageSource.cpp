@@ -85,12 +85,12 @@ void ExternalFileLevelStorageSource::getLevelList(LevelSummaryList& dest)
 #else
 	DIR *dp;
 	struct dirent *dirp;
-	if((dp  = opendir(basePath.c_str())) == NULL) {
+	if((dp  = opendir(basePath.c_str())) == nullptr) {
 		LOGI("Error listing base folder {}: {}", basePath, _errno());
 		return;
 	}
 
-	while ((dirp = readdir(dp)) != NULL) {
+	while ((dirp = readdir(dp)) != nullptr) {
 		if (dirp->d_type == DT_DIR)
 		{
 			addLevelSummaryIfExists(dest, dirp->d_name);
@@ -135,7 +135,7 @@ void ExternalFileLevelStorageSource::renameLevel( const std::string& oldLevelId_
 	LevelData levelData;
 	ExternalFileLevelStorage::readLevelData(_renFULLPATH(levelId), levelData);
 	levelData.setLevelName(newLevelName_);
-	ExternalFileLevelStorage::saveLevelData(_renFULLPATH(levelId), levelData, NULL);
+	ExternalFileLevelStorage::saveLevelData(_renFULLPATH(levelId), levelData, nullptr);
 }
 
 std::string ExternalFileLevelStorageSource::getName()
@@ -150,7 +150,7 @@ bool ExternalFileLevelStorageSource::getLevelData( const std::string& levelId, L
 
 void ExternalFileLevelStorageSource::setLevelData( const std::string& levelId, LevelData& data )
 {
-	ExternalFileLevelStorage::saveLevelData(getLevelFolder(levelId), data, NULL);
+	ExternalFileLevelStorage::saveLevelData(getLevelFolder(levelId), data, nullptr);
 }
 
 bool ExternalFileLevelStorageSource::isNewLevelIdAcceptable( const std::string& levelId )

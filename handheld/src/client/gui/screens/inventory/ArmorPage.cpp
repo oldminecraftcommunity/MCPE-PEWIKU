@@ -60,7 +60,7 @@ void ArmorPage::takeOff(int bodySlot)
 	ItemInstance* worn = player->getArmor(bodySlot);
 	if (!worn) return;
 	if (!player->inventory->add(worn)) player->drop(new ItemInstance(*worn), false);
-	player->setArmor(bodySlot, NULL);
+	player->setArmor(bodySlot, nullptr);
 }
 
 bool ArmorPage::addItem(const InventoryPane* pane, int index)

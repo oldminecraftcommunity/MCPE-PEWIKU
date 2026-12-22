@@ -9,7 +9,7 @@ class SoundDesc
 {
 public:
 	SoundDesc()
-	:	buffer(0)
+	:	buffer(nullptr)
 	{}
 
     SoundDesc(char* data, int size, int channels, int width, int rate)
@@ -36,7 +36,7 @@ public:
 		frames = buffer + 16;
 	}
 
-	bool isValid() const { return buffer != 0; }
+	bool isValid() const { return buffer != nullptr; }
     float length() const {
         return ((float)numFrames) / frameRate;
     }
@@ -44,7 +44,7 @@ public:
     void destroy() const {
         if (isValid()) {
             delete buffer;
-            buffer = 0;
+            buffer = nullptr;
         }
     }
     

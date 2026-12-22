@@ -28,7 +28,7 @@ InventoryScreen::InventoryScreen(CraftingPlace place, bool startsWithCrafting)
 	chosenTab(0),
 	closeButton(Icons::Close)
 {
-	closeButton.onClick = [this] { minecraft->setScreen(NULL); };
+	closeButton.onClick = [this] { minecraft->setScreen(nullptr); };
 }
 
 InventoryScreen::~InventoryScreen() = default;
@@ -172,7 +172,7 @@ void InventoryScreen::keyPressed(int key)
 	const int hotbarSlot = key - '1';
 	const int slot = page().getHoveredItem().slot;
 	if (key == Keyboard::KEY_ESCAPE || key == Keyboard::KEY_E)
-		minecraft->setScreen(NULL);
+		minecraft->setScreen(nullptr);
 	else if (slot >= 0 && minecraft->gui.hotbar.isItemSlot(hotbarSlot)) {
 		minecraft->player->inventory->moveToHotbar(hotbarSlot, slot);
 		minecraft->gui.hotbar.flash(hotbarSlot);

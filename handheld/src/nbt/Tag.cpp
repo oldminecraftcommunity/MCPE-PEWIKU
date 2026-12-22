@@ -61,7 +61,7 @@ Tag* Tag::readNamedTag(IDataInput* dis) /*throws IOException*/ {
 
     Tag* tag = newTag(type, dis->readString());
 	if (!tag)
-		return NULL;
+		return nullptr;
 
     tag->load(dis);
     return tag;
@@ -103,7 +103,7 @@ Tag* Tag::newTag(char type, const std::string& name)
     case TAG_Compound:
         return new CompoundTag(name);
     }
-    return NULL;
+    return nullptr;
 }
 
 /*static*/

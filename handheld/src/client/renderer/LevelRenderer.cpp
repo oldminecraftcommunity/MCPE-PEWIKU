@@ -63,7 +63,7 @@ LevelRenderer::LevelRenderer(Minecraft* mc)
 LevelRenderer::~LevelRenderer()
 {
 	delete tileRenderer;
-	tileRenderer = NULL;
+	tileRenderer = nullptr;
 
 	deleteChunks();
 
@@ -111,7 +111,7 @@ void LevelRenderer::generateSky() {
 
 void LevelRenderer::setLevel( Level* level )
 {
-	if (this->level != NULL) {
+	if (this->level != nullptr) {
 		this->level->removeListener(this);
 	}
 
@@ -127,7 +127,7 @@ void LevelRenderer::setLevel( Level* level )
 	tileRenderer = new TileRenderer(level);
 	mobCracks.clear();
 
-	if (level != NULL) {
+	if (level != nullptr) {
 		level->addListener(this);
 		allChanged();
 	}
@@ -197,9 +197,9 @@ void LevelRenderer::allChanged()
 		}
 	}
 
-	if (level != NULL) {
+	if (level != nullptr) {
 		Entity* player = mc->cameraTargetPlayer;
-		if (player != NULL) {
+		if (player != nullptr) {
 			this->resortChunks(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
 			DistanceChunkSorter distanceSorter(player);
 			std::sort(sortedChunks, sortedChunks + chunksLength, distanceSorter);
@@ -218,10 +218,10 @@ void LevelRenderer::deleteChunks()
 	}
 
 	delete[] chunks;
-	chunks = NULL;
+	chunks = nullptr;
 
 	delete[] sortedChunks;
-	sortedChunks = NULL;
+	sortedChunks = nullptr;
 }
 
 void LevelRenderer::resortChunks( int xc, int yc, int zc )
@@ -596,8 +596,8 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 		const int count = 3;
 
 		DirtyChunkSorter dirtyChunkSorter(player);
-		Chunk* toAdd[count] = {NULL};
-		std::vector<Chunk*>* nearChunks = NULL;
+		Chunk* toAdd[count] = {nullptr};
+		std::vector<Chunk*>* nearChunks = nullptr;
 
 		const auto pendingChunkSize = std::ssize(dirtyChunks);
 		int pendingChunkRemoved = 0;
@@ -611,7 +611,7 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 
 					// is this chunk in the closest <count>?
 					for (index = 0; index < count; index++) {
-						if (toAdd[index] != NULL && dirtyChunkSorter(toAdd[index], chunk) == false) {
+						if (toAdd[index] != nullptr && dirtyChunkSorter(toAdd[index], chunk) == false) {
 							break;
 						}
 					}
@@ -634,13 +634,13 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 
 			// chunk is very close -- always render
 
-			if (nearChunks == NULL) {
+			if (nearChunks == nullptr) {
 				nearChunks = new std::vector<Chunk*>();
 			}
 
 			pendingChunkRemoved++;
 			nearChunks->push_back(chunk);
-			dirtyChunks[i] = NULL;
+			dirtyChunks[i] = nullptr;
 		}
 
 		// if there are nearby chunks that need to be prepared for
@@ -649,7 +649,7 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 		Stopwatch chunkWatch;
 		chunkWatch.start();
 
-		if (nearChunks != NULL) {
+		if (nearChunks != nullptr) {
 			if (nearChunks->size() > 1) {
 				std::sort(nearChunks->begin(), nearChunks->end(), dirtyChunkSorter);
 			}
@@ -667,7 +667,7 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 
 		for (int i = count - 1; i >= 0; i--) {
 			Chunk* chunk = toAdd[i];
-			if (chunk != NULL) {
+			if (chunk != nullptr) {
 
 				float ttt = chunkWatch.stopContinue();
 				if (ttt >= MaxFrameTime) {
@@ -677,8 +677,8 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 
 				if (!chunk->visible && i != count - 1) {
 					// escape early if chunks aren't ready
-					toAdd[i] = NULL;
-					toAdd[0] = NULL;
+					toAdd[i] = nullptr;
+					toAdd[0] = nullptr;
 					break;
 				}
 				toAdd[i]->rebuild();
@@ -693,7 +693,7 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 		const size_t arraySize = dirtyChunks.size();
 		while (cursor != arraySize) {
 			Chunk* chunk = dirtyChunks[cursor];
-			if (chunk != NULL) {
+			if (chunk != nullptr) {
 				bool remove = false;
                 for (int i = 0; i < count && !remove; i++)
                     if (chunk == toAdd[i]) {
@@ -1102,12 +1102,12 @@ Particle* LevelRenderer::createParticle(const std::string& name, float x, float 
 	//}
 
     const float particleDistance = 16;
-    if (distanceSquared > particleDistance * particleDistance) return NULL;
+    if (distanceSquared > particleDistance * particleDistance) return nullptr;
 
 	//static Stopwatch sw;
 	//sw.start();
 
-    Particle* p = NULL;
+    Particle* p = nullptr;
     if (name == "bubble") p = new BubbleParticle(level, x, y, z, xa, ya, za);
 	else if (name == "crit") p = new CritParticle2(level, x, y, z, xa, ya, za);
 	else if (name == "smoke") p = new SmokeParticle(level, x, y, z, xa, ya, za);
@@ -1247,7 +1247,7 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 		textures->loadAndBindTexture("terrain.png");
 		
 		int tileId = level->getTile(h.x, h.y, h.z);
-		Tile* tile = tileId > 0 ? Tile::tiles[tileId] : NULL;
+		Tile* tile = tileId > 0 ? Tile::tiles[tileId] : nullptr;
 		glDisable2(GL_ALPHA_TEST);
 
 		//LOGI("block: {} - {} ({})\n", tileId, level->getData(h.x, h.y, h.z), tile==NULL?"null" : tile->getDescriptionId().c_str() );
@@ -1267,7 +1267,7 @@ void LevelRenderer::renderHitSelect( Player* player, const HitResult& h, int mod
 		t.offset(-xo, -yo, -zo);
 		t.noColor();
 
-		if (tile == NULL) tile = Tile::rock;
+		if (tile == nullptr) tile = Tile::rock;
 		tileRenderer->tesselateInWorld(tile, h.x, h.y, h.z);
 
 		t.draw();

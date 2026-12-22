@@ -170,7 +170,7 @@ void Throwable::tick() {
 		to.set(res.pos.x, res.pos.y, res.pos.z);
 
 	if (!level->isClientSide) {
-		Entity* hitEntity = NULL;
+		Entity* hitEntity = nullptr;
 		EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
 		float nearest = 0;
 		for (unsigned int i = 0; i < objects.size(); i++) {
@@ -189,7 +189,7 @@ void Throwable::tick() {
 			}
 		}
 
-		if (hitEntity != NULL)
+		if (hitEntity != nullptr)
 			res = HitResult(hitEntity);
 	}
 

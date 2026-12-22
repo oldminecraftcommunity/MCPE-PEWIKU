@@ -14,7 +14,7 @@
 #include "../../level/tile/StoneSlabTile.h"
 
 /*static*/
-Recipes* Recipes::instance = NULL;
+Recipes* Recipes::instance = nullptr;
 
 Recipes::Recipes()
 {
@@ -579,7 +579,7 @@ Recipe* Recipes::getRecipeFor( const ItemInstance& result )
 		||	(result.count == res.count && result.getAuxValue() == res.getAuxValue()))
 			return recipe;
 	}
-	return NULL;
+	return nullptr;
 }
 
 Recipes* Recipes::getInstance()
@@ -594,7 +594,7 @@ void Recipes::teardownRecipes()
 {
 	if (instance) {
 		delete instance;
-		instance = NULL;
+		instance = nullptr;
 	}
 	FurnaceRecipes::teardownFurnaceRecipes();
 }
@@ -607,8 +607,8 @@ const RecipeList& Recipes::getRecipes()
 ItemInstance Recipes::getItemFor( CraftingContainer* craftSlots )
 {
 	int count = 0;
-	ItemInstance* first = NULL;
-	ItemInstance* second = NULL;
+	ItemInstance* first = nullptr;
+	ItemInstance* second = nullptr;
 	for (int i = 0; i < craftSlots->getContainerSize(); i++) {
 		ItemInstance* item = craftSlots->getItem(i);
 		if (item) {

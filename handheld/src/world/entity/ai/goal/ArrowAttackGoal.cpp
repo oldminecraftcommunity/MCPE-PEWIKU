@@ -21,7 +21,7 @@ ArrowAttackGoal::ArrowAttackGoal(HumanoidMonster* mob, float speedModifier, int 
 
 bool ArrowAttackGoal::canUse()
 {
-	return mob->getTarget() != NULL;
+	return mob->getTarget() != nullptr;
 }
 
 bool ArrowAttackGoal::canContinueToUse()
@@ -37,7 +37,7 @@ void ArrowAttackGoal::stop()
 void ArrowAttackGoal::tick()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL) return;
+	if (target == nullptr) return;
 
 	const float distSqr = mob->distanceToSqr(target->x, target->bb.y0, target->z);
 	const bool canSee = mob->getSensing()->canSee(target);

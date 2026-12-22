@@ -67,7 +67,7 @@ private:
 	OffsetPosTranslator apiPosTranslate;
 
 	static const int RestoreHeight = 48;
-	unsigned char* restoreBuffer = 0;
+	unsigned char* restoreBuffer = nullptr;
 	Pos restorePos;
 
 	CameraEntity* camera;

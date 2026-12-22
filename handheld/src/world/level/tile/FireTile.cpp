@@ -33,7 +33,7 @@ FireTile::FireTile(int id, int tex)
 }
 
 AABB* FireTile::getAABB(Level* level, int x, int y, int z) {
-	return NULL;
+	return nullptr;
 }
 
 bool FireTile::blocksLight() {

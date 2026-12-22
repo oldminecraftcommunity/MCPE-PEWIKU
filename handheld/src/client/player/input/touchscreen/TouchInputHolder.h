@@ -373,7 +373,7 @@ private:
 	float _maxMovement;
 	float _sensitivity;
 
-	Player* _lastPlayer = 0;
+	Player* _lastPlayer = nullptr;
 
 	// Build
 	double _lastBuildDownTime;

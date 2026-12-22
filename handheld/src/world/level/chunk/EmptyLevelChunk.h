@@ -107,7 +107,7 @@ public:
     }
 /*
     TileEntity getTileEntity(int x, int y, int z) {
-        return NULL;
+        return nullptr;
     }
 
     void addTileEntity(TileEntity te) {

@@ -10,7 +10,7 @@
 
 typedef struct TagMemoryChunk {
 	TagMemoryChunk()
-	:	data(NULL),
+	:	data(nullptr),
 		len(0)
 	{}
 	void* data;
@@ -82,7 +82,7 @@ public:
             errorState |= TAGERR_BAD_SIZE;
             length = length < 0 ? 0 : left;
         }
-        assign(NULL, length);
+        assign(nullptr, length);
         dis->readBytes(data.data, length);
     }
 

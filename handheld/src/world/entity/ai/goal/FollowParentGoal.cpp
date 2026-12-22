@@ -21,7 +21,7 @@ bool FollowParentGoal::canUse()
 {
 	if (animal->getAge() >= 0) return false;
 	Animal* parent = animal->findNearestOfKind(8, 4, [](Animal& other) { return other.getAge() >= 0; });
-	if (parent == NULL || animal->distanceToSqr(parent) < NearDistanceSqr) return false;
+	if (parent == nullptr || animal->distanceToSqr(parent) < NearDistanceSqr) return false;
 	parentId = parent->entityId;
 	return true;
 }
@@ -29,7 +29,7 @@ bool FollowParentGoal::canUse()
 bool FollowParentGoal::canContinueToUse()
 {
 	Animal* parent = getParent();
-	if (parent == NULL || !parent->isAlive()) return false;
+	if (parent == nullptr || !parent->isAlive()) return false;
 	const float distSqr = animal->distanceToSqr(parent);
 	return distSqr >= NearDistanceSqr && distSqr <= FarDistanceSqr;
 }
@@ -54,5 +54,5 @@ void FollowParentGoal::tick()
 Animal* FollowParentGoal::getParent()
 {
 	Entity* e = animal->level->getEntity(parentId);
-	return e && e->isMob() ? (Animal*) e : NULL;
+	return e && e->isMob() ? (Animal*) e : nullptr;
 }

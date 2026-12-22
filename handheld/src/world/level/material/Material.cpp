@@ -5,33 +5,33 @@
 #include "WebMaterial.h"
 #include <cstdlib>
 
-const Material* Material::air		= NULL;
-const Material* Material::dirt		= NULL;
-const Material* Material::wood		= NULL;
-const Material* Material::stone		= NULL;
-const Material* Material::metal		= NULL;
-const Material* Material::water		= NULL;
-const Material* Material::lava		= NULL;
-const Material* Material::leaves	= NULL;
-const Material* Material::plant		= NULL;
-const Material* Material::replaceable_plant = NULL;
-const Material* Material::sponge	= NULL;
-const Material* Material::cloth		= NULL;
-const Material* Material::fire		= NULL;
-const Material* Material::sand		= NULL;
-const Material* Material::decoration= NULL;
-const Material* Material::glass		= NULL;
-const Material* Material::explosive = NULL;
-const Material* Material::coral		= NULL;
-const Material* Material::ice		= NULL;
-const Material* Material::topSnow	= NULL;
-const Material* Material::snow		= NULL;
-const Material* Material::cactus	= NULL;
-const Material* Material::clay		= NULL;
-const Material* Material::vegetable = NULL;
-const Material* Material::portal	= NULL;
-const Material* Material::cake		= NULL;
-const Material* Material::web		= NULL;
+const Material* Material::air		= nullptr;
+const Material* Material::dirt		= nullptr;
+const Material* Material::wood		= nullptr;
+const Material* Material::stone		= nullptr;
+const Material* Material::metal		= nullptr;
+const Material* Material::water		= nullptr;
+const Material* Material::lava		= nullptr;
+const Material* Material::leaves	= nullptr;
+const Material* Material::plant		= nullptr;
+const Material* Material::replaceable_plant = nullptr;
+const Material* Material::sponge	= nullptr;
+const Material* Material::cloth		= nullptr;
+const Material* Material::fire		= nullptr;
+const Material* Material::sand		= nullptr;
+const Material* Material::decoration= nullptr;
+const Material* Material::glass		= nullptr;
+const Material* Material::explosive = nullptr;
+const Material* Material::coral		= nullptr;
+const Material* Material::ice		= nullptr;
+const Material* Material::topSnow	= nullptr;
+const Material* Material::snow		= nullptr;
+const Material* Material::cactus	= nullptr;
+const Material* Material::clay		= nullptr;
+const Material* Material::vegetable = nullptr;
+const Material* Material::portal	= nullptr;
+const Material* Material::cake		= nullptr;
+const Material* Material::web		= nullptr;
 
 /*static*/
 void Material::initMaterials()
@@ -65,7 +65,7 @@ void Material::initMaterials()
 	web       = (new WebMaterial());
 }
 
-#define SAFEDEL(x) if (x) { delete x; x = NULL; }
+#define SAFEDEL(x) if (x) { delete x; x = nullptr; }
 
 /*static*/
 void Material::teardownMaterials() {

@@ -52,7 +52,7 @@ CreatorMode::~CreatorMode() {
 }
 
 void CreatorMode::startDestroyBlock(int x, int y, int z, int face) {
-	if(minecraft->player->getCarriedItem() != NULL && minecraft->player->getCarriedItem()->id == Item::bow->id)
+	if(minecraft->player->getCarriedItem() != nullptr && minecraft->player->getCarriedItem()->id == Item::bow->id)
 		return;
 
 	CreatorDestroyBlock(x, y, z, face);
@@ -91,11 +91,11 @@ bool CreatorMode::isCreativeType() {
 }
 
 void CreatorMode::releaseUsingItem( Player* player ) {
-	if(player->getCarriedItem() != NULL) {
+	if(player->getCarriedItem() != nullptr) {
 		int oldItemId = player->getCarriedItem()->id;
 		int oldAux = player->getAuxData();
 		super::releaseUsingItem(player);
-		if(player->getCarriedItem() != NULL && player->getCarriedItem()->id == oldItemId) {
+		if(player->getCarriedItem() != nullptr && player->getCarriedItem()->id == oldItemId) {
 			player->getCarriedItem()->setAuxValue(oldAux);
 		}
 	} else {

@@ -16,11 +16,11 @@
 		mp_threadFunc = (LPTHREAD_START_ROUTINE) threadFunc;
 		
 		m_threadHandle = CreateThread(
-			NULL,				// pointer to security attributes
-			NULL,               // initial thread stack size
+			nullptr,				// pointer to security attributes
+			0,               // initial thread stack size
 			mp_threadFunc,		// pointer to thread function
 			threadParam,        // argument for new thread
-			NULL,               // creation flags
+			0,               // creation flags
 			&m_threadID        // pointer to receive thread ID
 		);
 	#endif
@@ -39,9 +39,9 @@
 			mp_threadFunc,		// pointer to thread function
 			threadParam,		// argument for new thread
 			0,					// initial thread stack size
-			NULL,				// queue id
-			NULL,				// termination param 1
-			NULL,				// termination param 2
+			nullptr,				// queue id
+			nullptr,				// termination param 1
+			nullptr,				// termination param 2
 			0,					// task options
 			&m_threadID			// pointer to receive task ID
 		);
@@ -64,7 +64,7 @@
 		TerminateThread(m_threadHandle, 0);
 	#endif
 	#if defined(__linux__) || defined(ANDROID) || defined(__APPLE__)
-		pthread_join(m_thread, NULL);
+		pthread_join(m_thread, nullptr);
 		pthread_attr_destroy(&m_attributes);
 	#endif
 	}

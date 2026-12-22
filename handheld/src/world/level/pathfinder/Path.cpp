@@ -13,7 +13,7 @@ Path::~Path()
 
 bool Path::isEmpty() const
 {
-	return length == 0 || nodes == NULL;
+	return length == 0 || nodes == nullptr;
 }
 
 void Path::copyNodes( Node** nodes, int length )
@@ -35,7 +35,7 @@ void Path::destroy()
 			delete nodes[i];
 		delete[] nodes;
 
-		nodes = NULL;
+		nodes = nullptr;
 		index = length = capacity = 0;
 	}
 }
@@ -75,7 +75,7 @@ Node* Path::last() const
 	if (length > 0) {
 		return nodes[length - 1];
 	}
-	return NULL;
+	return nullptr;
 }
 
 Node* Path::get( int i ) const
@@ -116,7 +116,7 @@ bool Path::sameAs( const Path* path ) const
 bool Path::endsIn( const Vec3& pos ) const
 {
 	const Node* end = last();
-	if (end == NULL) return false;
+	if (end == nullptr) return false;
 	return end->x == Mth::floor(pos.x)
 		&& end->y == Mth::floor(pos.y)
 		&& end->z == Mth::floor(pos.z);
@@ -125,7 +125,7 @@ bool Path::endsIn( const Vec3& pos ) const
 bool Path::endsInXZ( const Vec3& pos ) const
 {
 	const Node* end = last();
-	if (end == NULL) return false;
+	if (end == nullptr) return false;
 	return end->x == Mth::floor(pos.x)
 		&& end->z == Mth::floor(pos.z);
 }

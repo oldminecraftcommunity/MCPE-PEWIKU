@@ -31,8 +31,8 @@ bool TemptGoal::canUse()
 		return false;
 	}
 	Player* player = animal->level->getNearestPlayer(animal, TemptRange);
-	ItemInstance* item = player ? player->inventory->getSelected() : NULL;
-	if (item == NULL || !animal->isFood(item)) return false;
+	ItemInstance* item = player ? player->inventory->getSelected() : nullptr;
+	if (item == nullptr || !animal->isFood(item)) return false;
 	tempterId = player->entityId;
 	return true;
 }
@@ -62,7 +62,7 @@ void TemptGoal::stop()
 void TemptGoal::tick()
 {
 	Player* player = getTempter();
-	if (player == NULL) return;
+	if (player == nullptr) return;
 	animal->getLookControl()->setLookAt(player, 30, (float) animal->getMaxHeadXRot());
 
 	--timeToRecalcPath;
@@ -77,5 +77,5 @@ void TemptGoal::tick()
 Player* TemptGoal::getTempter()
 {
 	Entity* e = animal->level->getEntity(tempterId);
-	return e && e->isPlayer() ? (Player*) e : NULL;
+	return e && e->isPlayer() ? (Player*) e : nullptr;
 }

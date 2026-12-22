@@ -12,7 +12,7 @@ void OptionsFile::setSettingsFolderPath(const std::string& path) {
 
 void OptionsFile::save(const StringVector& settings) {
 	FILE* pFile = fopen(settingsPath.c_str(), "w");
-	if(pFile != NULL) {
+	if(pFile != nullptr) {
 		for(StringVector::const_iterator it = settings.begin(); it != settings.end(); ++it) {
 			fprintf(pFile, "%s\n", it->c_str());
 		}
@@ -23,7 +23,7 @@ void OptionsFile::save(const StringVector& settings) {
 StringVector OptionsFile::getOptionStrings() {
 	StringVector returnVector;
 	FILE* pFile = fopen(settingsPath.c_str(), "r");
-	if(pFile != NULL) {
+	if(pFile != nullptr) {
 		char lineBuff[512];
 		while(fgets(lineBuff, sizeof lineBuff, pFile)) {
 			std::string line = Util::stringTrim(std::string(lineBuff));

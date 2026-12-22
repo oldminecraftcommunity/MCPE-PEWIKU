@@ -14,7 +14,7 @@ LeapAtTargetGoal::LeapAtTargetGoal(Mob* mob, float yd, bool mustBeOnGround)
 bool LeapAtTargetGoal::canUse()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL) return false;
+	if (target == nullptr) return false;
 	const float distSqr = mob->distanceToSqr(target);
 	if (distSqr < 2 * 2 || distSqr > 4 * 4) return false;
 	if (mustBeOnGround && !mob->onGround) return false;
@@ -29,7 +29,7 @@ bool LeapAtTargetGoal::canContinueToUse()
 void LeapAtTargetGoal::start()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL) return;
+	if (target == nullptr) return;
 	const float xd = target->x - mob->x;
 	const float zd = target->z - mob->z;
 	const float dist = Mth::sqrt(xd * xd + zd * zd);

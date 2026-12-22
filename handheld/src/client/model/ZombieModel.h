@@ -19,7 +19,7 @@ public:
 	void prepareMobModel(Mob* mob, float time, float r, float a) {
 		super::prepareMobModel(mob, time, r, a);
 		const ItemInstance* item = mob->getCarriedItem();
-		holdsBow = item != NULL && item->id == Item::bow->id;
+		holdsBow = item != nullptr && item->id == Item::bow->id;
 	}
 
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) {

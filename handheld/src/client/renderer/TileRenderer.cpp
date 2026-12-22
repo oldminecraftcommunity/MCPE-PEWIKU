@@ -157,13 +157,13 @@ void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points
 		putCorner(q[k], points[k], colors[k]);
 }
 
-TileRenderer::TileRenderer( LevelSource* level /* = NULL */ )
+TileRenderer::TileRenderer( LevelSource* level /* = nullptr */ )
 :	level(level),
 	fixedTexture(-1),
 	xFlipTexture(false),
 	noCulling(false),
 	isSideSmooth(false),
-	sideTint(NULL)
+	sideTint(nullptr)
 {
 }
 

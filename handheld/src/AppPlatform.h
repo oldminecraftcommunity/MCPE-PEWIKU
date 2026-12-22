@@ -48,7 +48,7 @@ public:
 class BinaryBlob {
 public:
 	BinaryBlob()
-	:	data(NULL),
+	:	data(nullptr),
 		size(-1) {}
 
 	BinaryBlob(unsigned char* data, unsigned int size)

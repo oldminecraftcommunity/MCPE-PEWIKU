@@ -8,7 +8,7 @@
 class LockedFile
 {
 public:
-	LockedFile() : file(NULL) {}
+	LockedFile() : file(nullptr) {}
 	~LockedFile() { close(); }
 	LockedFile(const LockedFile&) = delete;
 	LockedFile& operator=(const LockedFile&) = delete;

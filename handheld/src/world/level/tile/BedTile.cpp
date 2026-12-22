@@ -55,11 +55,11 @@ bool BedTile::use(Level* level, int x, int y, int z, Player* player) {
 			yc = (yc + y + 0.5f) / 2;
 			zc = (zc + z + 0.5f) / 2;
 		}
-		level->explode(NULL, x + 0.5f, y + 0.5f, z + 0.5f, 5, true);
+		level->explode(nullptr, x + 0.5f, y + 0.5f, z + 0.5f, 5, true);
 		return true;
 	}
 	if(isOccupied(data)) {
-		Player* sleepingPlayer = NULL;
+		Player* sleepingPlayer = nullptr;
 		for(PlayerList::iterator i = level->players.begin(); i != level->players.end(); ++i) {
 			if((*i)->isSleeping()) {
 				Pos pos = (*i)->bedPosition;
@@ -69,7 +69,7 @@ bool BedTile::use(Level* level, int x, int y, int z, Player* player) {
 				}
 			}
 		}
-		if(sleepingPlayer == NULL) {
+		if(sleepingPlayer == nullptr) {
 			BedTile::setOccupied(level, x, y, z, false);
 		}
 		else {

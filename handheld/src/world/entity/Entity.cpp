@@ -40,10 +40,10 @@ Entity::~Entity() {
 }
 
 SynchedEntityData* Entity::getEntityData() {
-	return NULL;
+	return nullptr;
 }
 const SynchedEntityData* Entity::getEntityData() const {
-	return NULL;
+	return nullptr;
 }
 
 bool Entity::isInWall() {
@@ -54,7 +54,7 @@ bool Entity::isInWall() {
 }
 
 void Entity::resetPos(bool clearMore) {
-    if (level == NULL) return;
+    if (level == nullptr) return;
     while (y > 0) {
         setPos(x, y, z);
         if (level->getCubes(this, bb).size() == 0) break;
@@ -408,7 +408,7 @@ float Entity::getLightHeight() const {
 // What lies on ice or TNT is lit from above, not from the dark inside of the block
 static bool isFullBlock(Level* level, int x, int y, int z) {
     Tile* tile = Tile::tiles[level->getTile(x, y, z)];
-    return tile != NULL && tile->material->blocksMotion() && tile->isCubeShaped();
+    return tile != nullptr && tile->material->blocksMotion() && tile->isCubeShaped();
 }
 
 /*virtual*/
@@ -703,7 +703,7 @@ void Entity::push( Entity* e )
 void Entity::startRiding(Entity& mount)
 {
 	if (mount.rider) return;
-	if (riding) riding->rider = NULL;
+	if (riding) riding->rider = nullptr;
 	riding = &mount;
 	mount.rider = this;
 	level->broadcastRiding(*this);
@@ -713,8 +713,8 @@ void Entity::stopRiding()
 {
 	if (!riding) return;
 	Entity* mount = riding;
-	mount->rider = NULL;
-	riding = NULL;
+	mount->rider = nullptr;
+	riding = nullptr;
 	stepOff(*mount);
 	level->broadcastRiding(*this);
 }
@@ -1022,7 +1022,7 @@ ItemEntity* Entity::spawnAtLocation(ItemInstance* itemInstance, float yOffs) {
 
 	{ //@todo:itementity
 		delete itemInstance;
-		itemInstance = NULL;
+		itemInstance = nullptr;
 	}
 
 	ie->throwTime = 10;

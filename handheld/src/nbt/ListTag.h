@@ -101,7 +101,7 @@ public:
     T get(int index) const {
 		if (index < 0 || index >= size()) {
 			errorState |= TAGERR_OUT_OF_BOUNDS;
-			return NULL;
+			return nullptr;
 		}
         return *(list.begin() + index);
     }
@@ -167,10 +167,10 @@ private:
 class ListTagFloatAdder {
 public:
 	ListTagFloatAdder()
-	:	tag(NULL)
+	:	tag(nullptr)
 	{}
 	ListTagFloatAdder(float f)
-	:	tag(NULL)
+	:	tag(nullptr)
 	{
 		operator() (f);
 	}

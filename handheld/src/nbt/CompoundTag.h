@@ -54,7 +54,7 @@ public:
 
     void load(IDataInput* dis) /*throws IOException*/ {
         deleteChildren();
-        Tag* tag = NULL;
+        Tag* tag = nullptr;
 
         while ((tag = Tag::readNamedTag(dis)) && tag->getId() != Tag::TAG_End) {
 			set(tag->getName(), tag);
@@ -122,7 +122,7 @@ public:
     Tag* get(const std::string& name) const {
 		TagMap::const_iterator it = tags.find(name);
 		if (it == tags.end())
-			return NULL;
+			return nullptr;
 		return it->second;
     }
 

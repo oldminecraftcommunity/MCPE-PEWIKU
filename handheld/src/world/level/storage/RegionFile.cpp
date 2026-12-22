@@ -14,7 +14,7 @@ static void logAssert(size_t actual, size_t expected) {
 }
 
 RegionFile::RegionFile(const std::string& basePath)
-:	file(NULL)
+:	file(nullptr)
 {
 	filename = basePath;
 	filename += "/";
@@ -82,7 +82,7 @@ bool RegionFile::open()
 		sectorFree[0] = false;
 	}
 
-	return file != NULL;
+	return file != nullptr;
 }
 
 void RegionFile::close()
@@ -90,7 +90,7 @@ void RegionFile::close()
 	if (file)
 	{
 		fclose(file);
-		file = NULL;
+		file = nullptr;
 	}
 }
 

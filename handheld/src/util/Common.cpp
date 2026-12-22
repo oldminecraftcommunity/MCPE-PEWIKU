@@ -22,7 +22,7 @@ namespace Common {
 
 	int getRawTimeS() {
 #ifdef WIN32
-		return (int)time(NULL);
+		return (int)time(nullptr);
 #else
 		struct timeval _time;
 		gettimeofday(&_time, 0);

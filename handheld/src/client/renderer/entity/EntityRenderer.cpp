@@ -11,7 +11,7 @@
 #include "../../particle/MobFlameParticle.h"
 #include "../../../util/Random.h"
 
-EntityRenderDispatcher* EntityRenderer::entityRenderDispatcher = NULL;
+EntityRenderDispatcher* EntityRenderer::entityRenderDispatcher = nullptr;
 
 EntityRenderer::EntityRenderer()
 :	shadowScale(1)

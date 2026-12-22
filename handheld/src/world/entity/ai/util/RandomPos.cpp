@@ -9,7 +9,7 @@ static const int Tries = 10;
 
 bool RandomPos::getPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist)
 {
-	return generateRandomPos(outPos, mob, xzDist, yDist, NULL);
+	return generateRandomPos(outPos, mob, xzDist, yDist, nullptr);
 }
 
 bool RandomPos::getPosTowards(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3& towardsPos)
@@ -52,7 +52,7 @@ bool RandomPos::generateRandomPos(Vec3& outPos, PathfinderMob* mob, int xzDist, 
 		int xt = randomOffset(random, xzDist);
 		const int yt = randomOffset(random, yDist);
 		int zt = randomOffset(random, xzDist);
-		if (dir != NULL && xt * dir->x + zt * dir->z < 0) continue;
+		if (dir != nullptr && xt * dir->x + zt * dir->z < 0) continue;
 
 		if (mob->hasRestriction() && xzDist > 1) {
 			const TilePos& center = mob->getRestrictCenter();

@@ -195,8 +195,8 @@ void Gui::setScissorRect( const IntRectangle& bbox )
 
 void Gui::renderProgressIndicator(float a) {
 	ItemInstance* currentItem = minecraft->player->inventory->getSelected();
-	bool bowEquipped = currentItem != NULL ? currentItem->getItem() == Item::bow : false;
-	bool itemInUse = currentItem != NULL ? currentItem->getItem() == minecraft->player->getUseItem()->getItem() : false;
+	bool bowEquipped = currentItem != nullptr ? currentItem->getItem() == Item::bow : false;
+	bool itemInUse = currentItem != nullptr ? currentItem->getItem() == minecraft->player->getUseItem()->getItem() : false;
 	if (!minecraft->useTouchscreen() || minecraft->options.isJoyTouchArea || (bowEquipped && itemInUse)) {
 		minecraft->textures->loadAndBindTexture(Sheets::Status.name);
 		glEnable(GL_BLEND);

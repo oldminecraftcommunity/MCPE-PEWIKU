@@ -133,7 +133,7 @@ bool ItemInstance::hurt(int damage) {
 
 void ItemInstance::hurtAndBreak(int damage, Mob* owner) {
     if (hurt(damage)) {
-        if (owner != NULL) {
+        if (owner != nullptr) {
             owner->level->playSound(owner, "random.break", 1.0f, 0.8f + owner->level->random.nextFloat() * 0.4f);
         }
         count--;
@@ -171,8 +171,8 @@ ItemInstance* ItemInstance::copy() const {
 
 /*static*/
 bool ItemInstance::matches(const ItemInstance* a, const ItemInstance* b) {
-    if (a == NULL && b == NULL) return true;
-    if (a == NULL || b == NULL) return false;
+    if (a == nullptr && b == nullptr) return true;
+    if (a == nullptr || b == nullptr) return false;
     return a->matches(b);
 }
 
@@ -216,7 +216,7 @@ std::string ItemInstance::toString() const {
 
 /*static*/
 ItemInstance* ItemInstance::clone(const ItemInstance* item) {
-    return item == NULL ? NULL : item->copy();
+    return item == nullptr ? nullptr : item->copy();
 }
 
 /*static*/
@@ -251,7 +251,7 @@ ListTag* ItemInstance::saveList(ItemInstance* items, int count) {
 }
 
 void ItemInstance::loadList(ListTag* list, ItemInstance* items, int count) {
-	if (list == NULL) return;
+	if (list == nullptr) return;
 	for (int i = 0; i < count && i < list->size(); ++i) {
 		Tag* tag = list->get(i);
 		if (tag->getId() == Tag::TAG_Compound) items[i].load((CompoundTag*) tag);
@@ -267,9 +267,9 @@ bool ItemInstance::operator==( const ItemInstance& rhs ) const {
 ItemInstance* ItemInstance::fromTag( CompoundTag* tag ) {
 	ItemInstance* item = new ItemInstance();
 	item->load(tag);
-	if (item->getItem() == NULL) {
+	if (item->getItem() == nullptr) {
 		delete item;
-		item = NULL;
+		item = nullptr;
 	}
 	return item;
 }

@@ -169,7 +169,7 @@ TEST_CASE("Without a weapon a monster shows some of its loot") {
     }
     CHECK(shown.size() == 2);
     // A block hits no harder than a fist
-    CHECK(zombie->getAttackDamage(victim) == zombie->getDamageWith(NULL));
+    CHECK(zombie->getAttackDamage(victim) == zombie->getDamageWith(nullptr));
 
     CHECK(world.offer(zombie, ItemInstance(Item::sword_iron, 1)));
     CHECK(holds(zombie, Item::sword_iron));
@@ -194,7 +194,7 @@ TEST_CASE("A zombie shoots while a bow is its best weapon") {
     zombie->shootAt(target);
     CHECK_FALSE(zombie->fightsWithBow());
     // Without arrows the bow is no better than a fist
-    CHECK(zombie->getAttackDamage(target) == zombie->getDamageWith(NULL));
+    CHECK(zombie->getAttackDamage(target) == zombie->getDamageWith(nullptr));
     int arrows = 0;
     for (Entity* e : world.level.getAllEntities()) {
         if (e->getEntityTypeId() != EntityTypes::IdArrow) continue;
@@ -358,7 +358,7 @@ TEST_CASE("At death loot always drops, a starting weapon rarely and starting arm
         Skeleton* skeleton = world.spawn<Skeleton>();
         skeleton->setArmor(ArmorItem::SLOT_HEAD, &ownHelmet);
         if (i % 100 == 0) CHECK(world.offer(skeleton, ItemInstance(Item::coal, 1)));
-        skeleton->die(NULL);
+        skeleton->die(nullptr);
         skeleton->remove();
         for (const ItemInstance& drop : world.takeDrops()) {
             if (drop.id == Item::coal->id) ++coal;
@@ -389,7 +389,7 @@ TEST_CASE("Gear flies off a dead monster and lies for two seconds before anyone 
     for (int i = 0; i < 30; ++i) {
         Skeleton* skeleton = world.spawn<Skeleton>();
         CHECK(world.offer(skeleton, ItemInstance(Item::coal, 1)));
-        skeleton->die(NULL);
+        skeleton->die(nullptr);
         for (Entity* e : world.level.getAllEntities()) {
             if (!e->isItemEntity() || e->removed || ((ItemEntity*)e)->item.id != Item::coal->id) continue;
             CHECK(((ItemEntity*)e)->throwTime == 2 * SharedConstants::TicksPerSecond);

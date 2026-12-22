@@ -42,7 +42,7 @@ void AppPlatform_win32::saveScreenshot(const std::string& filename, int glWidth,
 	image.height = glHeight;
 	image.format = PNG_FORMAT_RGB;
 	// GL returns the rows bottom-up; a negative stride makes libpng start from the last one
-	if (!png_image_write_to_file(&image, filename.c_str(), 0, &pixels[0], -glWidth * 3, NULL))
+	if (!png_image_write_to_file(&image, filename.c_str(), 0, &pixels[0], -glWidth * 3, nullptr))
 		LOGI("Couldn't save the screenshot {}: {}\n", filename, image.message);
 }
 

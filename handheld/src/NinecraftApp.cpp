@@ -131,9 +131,9 @@ void NinecraftApp::teardown()
 	Recipes ::teardownRecipes();
 	TileEntity::teardownTileEntities();
 #ifndef STANDALONE_SERVER
-	if (EntityTileRenderer::instance != NULL) {
+	if (EntityTileRenderer::instance != nullptr) {
 		delete EntityTileRenderer::instance;
-		EntityTileRenderer::instance = NULL;
+		EntityTileRenderer::instance = nullptr;
 	}
 #endif
 #endif
@@ -294,7 +294,7 @@ bool NinecraftApp::handleBack(bool isDown)
 				if (!screen->handleBackEvent(isDown))
 				{
 					if (player->containerMenu) player->closeContainer();
-					setScreen(NULL);
+					setScreen(nullptr);
 				}
 				return true;
 			} else {

@@ -82,7 +82,7 @@ void TrapDoorTile::setOpen( Level* level, int x, int y, int z, bool shouldOpen )
 
 	level->setData(x, y, z, dir ^ 4);
 
-	level->levelEvent(NULL, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
+	level->levelEvent(nullptr, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
 }
 
 void TrapDoorTile::neighborChanged( Level* level, int x, int y, int z, int type ) {
@@ -149,7 +149,7 @@ bool TrapDoorTile::attachesTo( int id ) {
 		return false;
 	}
 	Tile* tile = Tile::tiles[id];
-	bool isStair = tile != NULL && tile->getRenderShape() == Tile::SHAPE_STAIRS;
-	return (tile != NULL && tile->material->isSolidBlocking() && tile->isCubeShaped()) || tile == Tile::lightGem ||
+	bool isStair = tile != nullptr && tile->getRenderShape() == Tile::SHAPE_STAIRS;
+	return (tile != nullptr && tile->material->isSolidBlocking() && tile->isCubeShaped()) || tile == Tile::lightGem ||
 		   tile == Tile::stoneSlabHalf || isStair;
 }

@@ -162,7 +162,7 @@ public:
 	virtual bool isBaby() { return false; }
 
 	virtual void handleEntityEvent(char id);
-	virtual ItemInstance* getCarriedItem() {return NULL;}
+	virtual ItemInstance* getCarriedItem() {return nullptr;}
 	virtual int getUseItemDuration() {return 0;}
 	virtual void swing();
 

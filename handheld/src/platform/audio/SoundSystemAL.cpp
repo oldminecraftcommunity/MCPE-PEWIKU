@@ -55,33 +55,33 @@ typedef ALCcontext* (__cdecl* alcCreateContextProc)(ALCdevice* device, const ALC
 typedef ALCboolean (__cdecl* alcMakeContextCurrentProc)(ALCcontext* context);
 typedef void (__cdecl* alcDestroyContextProc)(ALCcontext* context);
 
-static HMODULE g_openAlModule = NULL;
-static alGetErrorProc p_alGetError = NULL;
-static alDistanceModelProc p_alDistanceModel = NULL;
-static alGenSourcesProc p_alGenSources = NULL;
-static alDeleteSourcesProc p_alDeleteSources = NULL;
-static alSourcefProc p_alSourcef = NULL;
-static alSourceiProc p_alSourcei = NULL;
-static alSource3fProc p_alSource3f = NULL;
-static alSourcePlayProc p_alSourcePlay = NULL;
-static alSourceStopProc p_alSourceStop = NULL;
-static alGetSourceiProc p_alGetSourcei = NULL;
-static alListenerfvProc p_alListenerfv = NULL;
-static alListener3fProc p_alListener3f = NULL;
-static alGenBuffersProc p_alGenBuffers = NULL;
-static alDeleteBuffersProc p_alDeleteBuffers = NULL;
-static alBufferDataProc p_alBufferData = NULL;
-static alcOpenDeviceProc p_alcOpenDevice = NULL;
-static alcCloseDeviceProc p_alcCloseDevice = NULL;
-static alcCreateContextProc p_alcCreateContext = NULL;
-static alcMakeContextCurrentProc p_alcMakeContextCurrent = NULL;
-static alcDestroyContextProc p_alcDestroyContext = NULL;
+static HMODULE g_openAlModule = nullptr;
+static alGetErrorProc p_alGetError = nullptr;
+static alDistanceModelProc p_alDistanceModel = nullptr;
+static alGenSourcesProc p_alGenSources = nullptr;
+static alDeleteSourcesProc p_alDeleteSources = nullptr;
+static alSourcefProc p_alSourcef = nullptr;
+static alSourceiProc p_alSourcei = nullptr;
+static alSource3fProc p_alSource3f = nullptr;
+static alSourcePlayProc p_alSourcePlay = nullptr;
+static alSourceStopProc p_alSourceStop = nullptr;
+static alGetSourceiProc p_alGetSourcei = nullptr;
+static alListenerfvProc p_alListenerfv = nullptr;
+static alListener3fProc p_alListener3f = nullptr;
+static alGenBuffersProc p_alGenBuffers = nullptr;
+static alDeleteBuffersProc p_alDeleteBuffers = nullptr;
+static alBufferDataProc p_alBufferData = nullptr;
+static alcOpenDeviceProc p_alcOpenDevice = nullptr;
+static alcCloseDeviceProc p_alcCloseDevice = nullptr;
+static alcCreateContextProc p_alcCreateContext = nullptr;
+static alcMakeContextCurrentProc p_alcMakeContextCurrent = nullptr;
+static alcDestroyContextProc p_alcDestroyContext = nullptr;
 
 template <typename T>
 static bool loadAlProc(T& target, const char* name)
 {
     target = (T)GetProcAddress(g_openAlModule, name);
-    return target != NULL;
+    return target != nullptr;
 }
 
 static bool ensureOpenALLoaded()
@@ -119,27 +119,27 @@ static bool ensureOpenALLoaded()
 
     if (!ok) {
         FreeLibrary(g_openAlModule);
-        g_openAlModule = NULL;
-        p_alGetError = NULL;
-        p_alDistanceModel = NULL;
-        p_alGenSources = NULL;
-        p_alDeleteSources = NULL;
-        p_alSourcef = NULL;
-        p_alSourcei = NULL;
-        p_alSource3f = NULL;
-        p_alSourcePlay = NULL;
-        p_alSourceStop = NULL;
-        p_alGetSourcei = NULL;
-        p_alListenerfv = NULL;
-        p_alListener3f = NULL;
-        p_alGenBuffers = NULL;
-        p_alDeleteBuffers = NULL;
-        p_alBufferData = NULL;
-        p_alcOpenDevice = NULL;
-        p_alcCloseDevice = NULL;
-        p_alcCreateContext = NULL;
-        p_alcMakeContextCurrent = NULL;
-        p_alcDestroyContext = NULL;
+        g_openAlModule = nullptr;
+        p_alGetError = nullptr;
+        p_alDistanceModel = nullptr;
+        p_alGenSources = nullptr;
+        p_alDeleteSources = nullptr;
+        p_alSourcef = nullptr;
+        p_alSourcei = nullptr;
+        p_alSource3f = nullptr;
+        p_alSourcePlay = nullptr;
+        p_alSourceStop = nullptr;
+        p_alGetSourcei = nullptr;
+        p_alListenerfv = nullptr;
+        p_alListener3f = nullptr;
+        p_alGenBuffers = nullptr;
+        p_alDeleteBuffers = nullptr;
+        p_alBufferData = nullptr;
+        p_alcOpenDevice = nullptr;
+        p_alcCloseDevice = nullptr;
+        p_alcCreateContext = nullptr;
+        p_alcMakeContextCurrent = nullptr;
+        p_alcDestroyContext = nullptr;
         return false;
     }
 
@@ -168,7 +168,7 @@ static bool ensureOpenALLoaded()
 #define alcDestroyContext p_alcDestroyContext
 #endif
 
-static const char* errIdString = 0;
+static const char* errIdString = nullptr;
 
 static unsigned short _readLE16(const unsigned char* p)
 {
@@ -279,7 +279,7 @@ void checkError() {
         ALenum err = alGetError();
         if(err == AL_NO_ERROR) return;
 
-        LOGI("### SoundSystemAL error: {} ####: {}\n", err, errIdString==0?"(none)":errIdString);
+        LOGI("### SoundSystemAL error: {} ####: {}\n", err, errIdString==nullptr?"(none)":errIdString);
     }
 }
 
@@ -323,7 +323,7 @@ SoundSystemAL::~SoundSystemAL()
         _musicBuffer = 0;
     }
 
-    alcMakeContextCurrent(NULL);
+    alcMakeContextCurrent(nullptr);
 	alcDestroyContext(context);
 	
 	// Close the device
@@ -339,9 +339,9 @@ void SoundSystemAL::init()
     }
 #endif
 
-	device = alcOpenDevice(NULL);
+	device = alcOpenDevice(nullptr);
 	if(device) {
-		context = alcCreateContext(device, NULL);
+		context = alcCreateContext(device, nullptr);
 		alcMakeContextCurrent(context);
         
         alDistanceModel(AL_LINEAR_DISTANCE_CLAMPED);
@@ -383,7 +383,7 @@ void SoundSystemAL::enable(bool status) {
         errIdString = "Enable audio";
     }
     else {
-        alcMakeContextCurrent(NULL);
+        alcMakeContextCurrent(nullptr);
         errIdString = "Disable audio";
     }
 

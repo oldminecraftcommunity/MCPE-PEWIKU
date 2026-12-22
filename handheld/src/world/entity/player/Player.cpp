@@ -283,7 +283,7 @@ void Player::startUsingItem(ItemInstance instance, int duration) {
 }
 
 void Player::stopUsingItem() {
-	if(getCarriedItem() != NULL && useItem.id == getCarriedItem()->id)
+	if(getCarriedItem() != nullptr && useItem.id == getCarriedItem()->id)
 		getCarriedItem()->setAuxValue(useItem.getAuxValue());
 	useItem.setNull();
 	useItemDuration = 0;
@@ -365,13 +365,13 @@ bool Player::isImmobile() {
 BaseContainerMenu* Player::getMenu(int containerId) {
 	if (containerId == InventoryMenu::CONTAINER_ID) return &inventoryMenu;
 	if (containerId == ArmorMenu::CONTAINER_ID) return &armorMenu;
-	return containerMenu && containerMenu->containerId == containerId ? containerMenu : NULL;
+	return containerMenu && containerMenu->containerId == containerId ? containerMenu : nullptr;
 }
 
 /*protected*/
 void Player::closeContainer() {
 	BaseContainerMenu* menu = containerMenu;
-	containerMenu = NULL;
+	containerMenu = nullptr;
 	if (menu) menu->onClosed();
 }
 
@@ -507,10 +507,10 @@ void Player::die(Entity* source) {
 		const ItemInstance* item = getArmor(i);
 		if (!item) continue;
 		if (!level->isClientSide) drop(new ItemInstance(*item), true);
-		setArmor(i, NULL);
+		setArmor(i, nullptr);
 	}
 
-    if (source != NULL) {
+    if (source != nullptr) {
         xd = -(float) Mth::cos((hurtDir + yRot) * Mth::PI / 180) * 0.1f;
         zd = -(float) Mth::sin((hurtDir + yRot) * Mth::PI / 180) * 0.1f;
     } else {
@@ -670,7 +670,7 @@ bool Player::hurt(const DamageSource& source, int dmg) {
 	}
 
     Entity* sourceEntity = source.getEntity();
-    if (sourceEntity != NULL && (sourceEntity->getCreatureBaseType() == MobTypes::BaseEnemy
+    if (sourceEntity != nullptr && (sourceEntity->getCreatureBaseType() == MobTypes::BaseEnemy
 						|| sourceEntity->getEntityTypeId() == EntityTypes::IdArrow)) {
 
 		if (sourceEntity->isMob() && level->adventureSettings.noMvP)
@@ -726,7 +726,7 @@ void Player::attack(Entity* entity) {
     if (dmg > 0) {
         entity->hurt(DamageSource(DamageCause::EntityAttack, this), dmg);
         ItemInstance* item = inventory->getSelected();
-        if (item != NULL && entity->isMob() && abilities.instabuild != true) {
+        if (item != nullptr && entity->isMob() && abilities.instabuild != true) {
             item->hurtEnemy((Mob*) entity, this);
             if (item->count <= 0) {
                 //item->snap(this);
@@ -801,7 +801,7 @@ bool Player::isPlayer( Entity* e ) {
 }
 
 Player* Player::asPlayer( Entity* e ) {
-    return isPlayer(e)? (Player*) e : NULL;
+    return isPlayer(e)? (Player*) e : nullptr;
 }
 
 void Player::openContainer(ChestTileEntity* container)

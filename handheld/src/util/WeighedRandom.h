@@ -44,7 +44,7 @@ public:
                 return &(*it);
             }
         }
-        return NULL;
+        return nullptr;
     }
     template<typename T>
     static const WeighedRandomItem* getRandomItem(Random* random, const T& items) {

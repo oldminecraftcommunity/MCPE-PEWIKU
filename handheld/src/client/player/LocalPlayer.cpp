@@ -40,7 +40,7 @@ static bool isJumpable(int tileId) {
 		&& tileId != Tile::trapdoor->id
         && tileId != Tile::sign->id
         && tileId != Tile::wallSign->id
-		&& (Tile::tiles[tileId] != NULL && Tile::tiles[tileId]->getRenderShape() != Tile::SHAPE_STAIRS);
+		&& (Tile::tiles[tileId] != nullptr && Tile::tiles[tileId]->getRenderShape() != Tile::SHAPE_STAIRS);
 }
 
 LocalPlayer::LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dimension, bool isCreative)
@@ -51,7 +51,7 @@ LocalPlayer::LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dim
 	this->dimension = dimension;
 	_init();
 
-	if (user != NULL) {
+	if (user != nullptr) {
 		if (user->name.length() > 0)
 			//customTextureUrl = "http://s3.amazonaws.com/MinecraftSkins/" + user.name + ".png";
 			this->name = user->name;
@@ -93,7 +93,7 @@ void LocalPlayer::tick() {
 	super::tick();
 	if(!useItem.isNull()) {
 		ItemInstance* item = inventory->getSelected();
-		if(item != NULL && *item == useItem) {
+		if(item != nullptr && *item == useItem) {
 			if (useItemDuration <= 25 && useItemDuration % 4 == 0) {
 				spawnEatParticles(item, 5);
 			}
@@ -209,7 +209,7 @@ void LocalPlayer::closeContainer() {
 		minecraft->raknetInstance->send(packet);
 	}
 	super::closeContainer();
-    minecraft->setScreen(NULL);
+    minecraft->setScreen(nullptr);
 }
 
 //@Override
@@ -338,7 +338,7 @@ void LocalPlayer::actuallyHurt( const DamageSource& source, int dmg )
 #ifndef STANDALONE_SERVER
     if (minecraft->screen && minecraft->screen->closeOnPlayerHurt()) {
 		if (containerMenu) closeContainer();
-        else minecraft->setScreen(NULL);
+        else minecraft->setScreen(nullptr);
 	}
 #endif
     super::actuallyHurt(source, dmg);
@@ -464,7 +464,7 @@ void LocalPlayer::stopSleepInBed( bool forcefulWakeUp, bool updateLevelList, boo
 		minecraft->raknetInstance->send(packet);
 	}
 #ifndef STANDALONE_SERVER
-	minecraft->setScreen(NULL);
+	minecraft->setScreen(nullptr);
 #endif
 	super::stopSleepInBed(forcefulWakeUp, updateLevelList, saveRespawnPoint);
 }

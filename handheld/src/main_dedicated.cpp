@@ -22,7 +22,7 @@
 
 namespace {
 
-App* g_app = NULL;
+App* g_app = nullptr;
 
 void stopServer(int) {
 	if (g_app) g_app->quit();
@@ -97,7 +97,7 @@ bool runServer(const ArgumentsSettings& arguments, const ServerSettings& setting
 	}
 
 	print("server.stopping");
-	g_app = NULL;
+	g_app = nullptr;
 	return isHosting;
 }
 

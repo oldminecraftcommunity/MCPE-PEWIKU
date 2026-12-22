@@ -252,7 +252,7 @@ void LevelChunk::clearUpdateMap()
 void LevelChunk::deleteBlockData()
 {
 	delete [] blocks;
-	blocks = NULL;
+	blocks = nullptr;
 }
 
 bool LevelChunk::isAt( int x, int z )
@@ -467,23 +467,23 @@ int LevelChunk::countEntities()
 TileEntity* LevelChunk::getTileEntity(int x, int y, int z) {
 	TilePos pos(x, y, z);
 	TEMap::iterator cit = tileEntities.find(pos);
-	TileEntity* tileEntity = NULL;
+	TileEntity* tileEntity = nullptr;
 	//bool ex = cit != tileEntities.end();
 	//LOGI("Getting tile entity @ {}, {}, {}. Already existing? {} ({})\n", x, y, z, ex, static_cast<const void*>(ex?cit->second:0));
 	if (cit == tileEntities.end())
 	{
 		int t = getTile(x, y, z);
 		if (t <= 0 || !Tile::isEntityTile[t])
-			return NULL;
+			return nullptr;
 
 		tileEntity = createTileEntity(x, y, z, t);
 	}
 	else {
 		tileEntity = cit->second;
 	}
-	if (tileEntity != NULL && tileEntity->isRemoved()) {
+	if (tileEntity != nullptr && tileEntity->isRemoved()) {
 		tileEntities.erase(cit);
-		return NULL;
+		return nullptr;
 	}
 
 	return tileEntity;

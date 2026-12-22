@@ -20,7 +20,7 @@ HatchetItem::HatchetItem( int id, const Tier& tier ) :   super(id, 3, tier)
 
 float HatchetItem::getDestroySpeed( ItemInstance* itemInstance, Tile* tile )
 {
-	if (tile != NULL && tile->material == Material::wood) {
+	if (tile != nullptr && tile->material == Material::wood) {
 		return speed;
 	}
 	return super::getDestroySpeed(itemInstance, tile);

@@ -25,7 +25,7 @@ MeleeAttackGoal::MeleeAttackGoal(PathfinderMob* mob, float speedModifier, bool t
 bool MeleeAttackGoal::canUse()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL || !target->isAlive()) return false;
+	if (target == nullptr || !target->isAlive()) return false;
 	// A rider is carried to the target by its mount
 	if (mob->isRiding()) return true;
 	path = mob->getNavigation()->createPath(target);
@@ -35,7 +35,7 @@ bool MeleeAttackGoal::canUse()
 bool MeleeAttackGoal::canContinueToUse()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL || !target->isAlive()) return false;
+	if (target == nullptr || !target->isAlive()) return false;
 	if (mob->isRiding()) return true;
 	if (!trackTarget) return !mob->getNavigation()->isDone();
 	return mob->isWithinRestriction(TilePos(Mth::floor(target->x), Mth::floor(target->y), Mth::floor(target->z)));
@@ -55,7 +55,7 @@ void MeleeAttackGoal::stop()
 void MeleeAttackGoal::tick()
 {
 	Mob* target = mob->getTarget();
-	if (target == NULL) return;
+	if (target == nullptr) return;
 	mob->getLookControl()->setLookAt(target, 30, 30);
 
 	const float distSqr = mob->distanceToSqr(target->x, target->bb.y0, target->z);
@@ -95,6 +95,6 @@ void MeleeAttackGoal::attack(Mob* target, float distSqr)
 	if (distSqr > getAttackReachSqr(target) || attackTime > 0) return;
 
 	attackTime = AttackInterval;
-	if (mob->getCarriedItem() != NULL) mob->swing();
+	if (mob->getCarriedItem() != nullptr) mob->swing();
 	mob->doHurtTarget(target);
 }

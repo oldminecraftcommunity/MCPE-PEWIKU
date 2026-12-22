@@ -39,7 +39,7 @@
 #include "../../network/packet/ExplodePacket.h"
 
 Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings,
-			 int generatorVersion, Dimension* fixedDimension /* = NULL */)
+			 int generatorVersion, Dimension* fixedDimension /* = nullptr */)
 	: lightEngine(this),
 	  random(1),
 	  levelStorage(levelStorage) {
@@ -76,16 +76,16 @@ void Level::_init(const std::string& levelName, const LevelSettings& settings, i
 	isGeneratingTerrain = false;
 
 	LevelData* preparedData = levelStorage->prepareLevel(this);
-    _isNew = (preparedData == NULL);
+    _isNew = (preparedData == nullptr);
 
-    if (preparedData == NULL) {
+    if (preparedData == nullptr) {
         levelData = LevelData(settings, levelName, generatorVersion);
     } else {
 		levelData = *preparedData;
         levelData.setLevelName(levelName);
     }
 
-	if (fixedDimension != NULL) {
+	if (fixedDimension != nullptr) {
 		dimension = fixedDimension;
 	} else {
 		dimension = DimensionFactory::createDefaultDimension( &levelData );
@@ -131,7 +131,7 @@ bool Level::checkAndHandleWater(const AABB& box, const Material* material, Entit
         for (int y = y0; y < y1; y++)
             for (int z = z0; z < z1; z++) {
                 Tile* tile = Tile::tiles[getTile(x, y, z)];
-                if (tile != NULL && tile->material == material) {
+                if (tile != nullptr && tile->material == material) {
                     float yt0 = y + 1 - LiquidTile::getHeight(getData(x, y, z));
                     if (y1 >= yt0) {
                         ok = true;
@@ -158,7 +158,7 @@ Player* Level::getNearestPlayer(Entity* source, float maxDist) {
 Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
     float maxDistSqr = maxDist * maxDist;
 	float best = -1;
-    Player* result = NULL;
+    Player* result = nullptr;
     for (unsigned int i = 0; i < players.size(); i++) {
         Player* p = players[i];
 		if (p->removed) continue;
@@ -173,7 +173,7 @@ Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
 
 Player* Level::getNearestAttackablePlayer(Entity* source, float maxDist) {
 	float best = -1;
-	Player* result = NULL;
+	Player* result = nullptr;
 	for (unsigned int i = 0; i < players.size(); i++) {
 		Player* p = players[i];
 		if (p->removed || p->abilities.invulnerable || !p->isAlive()) continue;
@@ -387,9 +387,9 @@ void Level::tickAllPendingTicks(TickDataSet& queue) {
 void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 	if (player) {
 		CompoundTag* loadedPlayerTag = levelData.getLoadedPlayerTag();
-        if (loadedPlayerTag != NULL) {
+        if (loadedPlayerTag != nullptr) {
             player->load(loadedPlayerTag);
-            levelData.setLoadedPlayerTag(NULL);
+            levelData.setLoadedPlayerTag(nullptr);
         } else {
 			levelData.setLoadedPlayerTo(player);
 		}
@@ -724,7 +724,7 @@ void Level::updateNeighborsAt(int x, int y, int z, int tile) {
 /*private*/ void Level::neighborChanged(int x, int y, int z, int type, int xSource, int ySource, int zSource) {
     if (noNeighborUpdate || !runsTiles()) return;
     Tile* tile = Tile::tiles[getTile(x, y, z)];
-    if (tile != NULL) tile->neighborChanged(this, x, y, z, type);
+    if (tile != nullptr) tile->neighborChanged(this, x, y, z, type);
 
     if (!Tile::isEntityTile[getTile(x, y, z)]) return;
     if (TileEntity* te = getTileEntity(x, y, z)) te->onNeighborChanged(xSource, ySource, zSource);
@@ -951,7 +951,7 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
         int data = getData(xTile0, yTile0, zTile0);
         Tile* tile = Tile::tiles[t];
 
-		if (solidOnly && tile != NULL && tile->getAABB(this, xTile0, yTile0, zTile0) == NULL) {
+		if (solidOnly && tile != nullptr && tile->getAABB(this, xTile0, yTile0, zTile0) == nullptr) {
 			// No collision
 		} else if (t > 0 && tile->mayPick(data, liquid)) {
 			if(xTile0 >= 0 && zTile0 >= 0 && xTile0 < LEVEL_WIDTH && zTile0 < LEVEL_WIDTH) {
@@ -1051,7 +1051,7 @@ Entity* Level::getEntity(int entityId)
 	}
 	return NULL;*/
 	EntityMap::const_iterator cit = entityIdLookup.find(entityId);
-	return (cit != entityIdLookup.end())? cit->second : NULL;
+	return (cit != entityIdLookup.end())? cit->second : nullptr;
 }
 
 /*protected*/
@@ -1071,7 +1071,7 @@ void Level::entityRemoved(Entity* e) {
 Mob* Level::getMob(int entityId)
 {
 	Entity* entity = getEntity(entityId);
-	return (entity && entity->isMob())? (Mob*)entity : NULL;
+	return (entity && entity->isMob())? (Mob*)entity : nullptr;
 }
 
 void Level::removeEntity(Entity* e) {
@@ -1141,7 +1141,7 @@ std::vector<AABB>& Level::getCubes(const Entity* source, const AABB& box_) { //@
             if (hasChunkAt(x, Level::DEPTH / 2, z)) {
                 for (int y = y0 - 1; y < y1; y++) {
                     Tile* tile = Tile::tiles[getTile(x, y, z)];
-                    if (tile != NULL) {
+                    if (tile != nullptr) {
                         tile->addAABBs(this, x, y, z, box, boxes);
                     }
                 }
@@ -1156,12 +1156,12 @@ std::vector<AABB>& Level::getCubes(const Entity* source, const AABB& box_) { //@
     List<Entity> ee = getEntities(source, box.grow(r, r, r));
     for (int i = 0; i < ee.size(); i++) {
         AABB collideBox = ee.get(i).getCollideBox();
-        if (collideBox != NULL && collideBox.intersects(box)) {
+        if (collideBox != nullptr && collideBox.intersects(box)) {
             boxes.add(collideBox);
         }
 
         collideBox = source.getCollideAgainstBox(ee.get(i));
-        if (collideBox != NULL && collideBox.intersects(box)) {
+        if (collideBox != nullptr && collideBox.intersects(box)) {
             boxes.add(collideBox);
         }
     }
@@ -1429,7 +1429,7 @@ void Level::tickEntities() {
 	//LOGI("num tile entities {}\n", tileEntities.size());
 	for (unsigned int i = 0; i < tileEntities.size(); ++i) {
 		TileEntity* te = tileEntities[i];
-		if (!te->isRemoved() && te->level != NULL) {
+		if (!te->isRemoved() && te->level != nullptr) {
 			if (hasChunkAt(te->x, te->y, te->z)) {
 				te->tick();
 			}
@@ -1444,7 +1444,7 @@ void Level::tickEntities() {
 
 			if (hasChunk(te->x >> 4, te->z >> 4)) {
 				LevelChunk* lc = getChunk(te->x >> 4, te->z >> 4);
-				if (lc != NULL) {
+				if (lc != nullptr) {
 					lc->removeTileEntity(te->x & 15, te->y, te->z & 15);
 				}
 			}
@@ -1473,7 +1473,7 @@ void Level::tickEntities() {
 					if (!has) tileEntities.push_back(e);
 					else {
 						delete e;
-						e = NULL;
+						e = nullptr;
 					}
 				}
 
@@ -1553,7 +1553,7 @@ void Level::tick(Entity* e, bool actual) {
 }
 
 bool Level::isUnobstructed(const AABB& aabb) {
-    EntityList& entities = getEntities(NULL, aabb);
+    EntityList& entities = getEntities(nullptr, aabb);
     for (unsigned int i = 0; i < entities.size(); i++) {
         Entity* e = entities[i];
         if (!e->removed && e->blocksBuilding) return false;
@@ -1577,7 +1577,7 @@ bool Level::containsAnyLiquid(const AABB& box) {
         for (int y = y0; y < y1; y++)
             for (int z = z0; z < z1; z++) {
                 Tile* tile = Tile::tiles[getTile(x, y, z)];
-                if (tile != NULL && tile->material->isLiquid()) {
+                if (tile != nullptr && tile->material->isLiquid()) {
                     return true;
                 }
             }
@@ -1615,7 +1615,7 @@ bool Level::containsMaterial(const AABB& box, const Material* material) {
         for (int y = y0; y < y1; y++)
             for (int z = z0; z < z1; z++) {
                 Tile* tile = Tile::tiles[getTile(x, y, z)];
-                if (tile != NULL && tile->material == material) {
+                if (tile != nullptr && tile->material == material) {
                     return true;
                 }
             }
@@ -1634,7 +1634,7 @@ bool Level::containsLiquid(const AABB& box, const Material* material) {
         for (int y = y0; y < y1; y++)
             for (int z = z0; z < z1; z++) {
                 Tile* tile = Tile::tiles[getTile(x, y, z)];
-                if (tile != NULL && tile->material == material) {
+                if (tile != nullptr && tile->material == material) {
                     int data = getData(x, y, z);
                     float yh1 = (float)(y + 1);
                     if (data < 8) {
@@ -1687,14 +1687,14 @@ float Level::getSeenPercent(const Vec3& center, const AABB& bb) {
 bool Level::isSolidBlockingTile(int x, int y, int z)
 {
     Tile* tile = Tile::tiles[getTile(x, y, z)];
-    if (tile == NULL) return false;
+    if (tile == nullptr) return false;
     return tile->material->isSolidBlocking() && tile->isCubeShaped();
 }
 
 bool Level::isTopSolidBlocking(int x, int y, int z)
 {
     Tile* tile = Tile::tiles[getTile(x, y, z)];
-    if (tile == NULL) return false;
+    if (tile == nullptr) return false;
     if (tile->material->isSolidBlocking() && Tile::solid[tile->id]) return true;
 
     const int data = getData(x, y, z);
@@ -1705,7 +1705,7 @@ bool Level::isTopSolidBlocking(int x, int y, int z)
 
 bool Level::isSolidRenderTile(int x, int y, int z) {
 	Tile* tile = Tile::tiles[getTile(x, y, z)];
-	if (tile == NULL) return false;
+	if (tile == nullptr) return false;
 	return tile->isSolidRender();
 }
 
@@ -1735,7 +1735,7 @@ bool Level::extinguishFire(int x, int y, int z, int face) {
 //
 TileEntity* Level::getTileEntity(int x, int y, int z) {
 	LevelChunk* lc = getChunk(x >> 4, z >> 4);
-	if (!lc) return NULL;
+	if (!lc) return nullptr;
 
 	if (TileEntity* tileEntity = lc->getTileEntity(x & 15, y, z & 15))
 		return tileEntity;
@@ -1745,7 +1745,7 @@ TileEntity* Level::getTileEntity(int x, int y, int z) {
 		if (!e->isRemoved() && e->x == x && e->y == y && e->z == z)
 			return e;
 	}
-	return NULL;
+	return nullptr;
 }
 
 void Level::setTileEntity(int x, int y, int z, TileEntity* tileEntity) {
@@ -1760,7 +1760,7 @@ void Level::setTileEntity(int x, int y, int z, TileEntity* tileEntity) {
 		tileEntities.push_back(tileEntity);
 
 		LevelChunk* lc = getChunk(x >> 4, z >> 4);
-		if (lc != NULL) lc->setTileEntity(x & 15, y, z & 15, tileEntity);
+		if (lc != nullptr) lc->setTileEntity(x & 15, y, z & 15, tileEntity);
 	}
 }
 
@@ -1879,10 +1879,10 @@ bool Level::mayPlace(int tileId, int x, int y, int z, bool ignoreEntities,unsign
     Tile* tile = Tile::tiles[tileId];
 
     AABB* aabb = tile->getAABB(this, x, y, z);
-    if (ignoreEntities) aabb = NULL;
-    if (aabb != NULL && !isUnobstructed(*aabb)) return false;
-    if (targetTile == Tile::water || targetTile == Tile::calmWater || targetTile == Tile::lava || targetTile == Tile::calmLava || targetTile == (Tile*)(Tile::fire) || targetTile == Tile::topSnow) targetTile = NULL;
-    if (tileId > 0 && targetTile == NULL) {
+    if (ignoreEntities) aabb = nullptr;
+    if (aabb != nullptr && !isUnobstructed(*aabb)) return false;
+    if (targetTile == Tile::water || targetTile == Tile::calmWater || targetTile == Tile::lava || targetTile == Tile::calmLava || targetTile == (Tile*)(Tile::fire) || targetTile == Tile::topSnow) targetTile = nullptr;
+    if (tileId > 0 && targetTile == nullptr) {
         if (tile->mayPlace(this, x, y, z, face)) {
             return true;
         }
@@ -2108,7 +2108,7 @@ void Level::saveGame()
 void Level::loadEntities()
 {
 	if (levelStorage)
-		levelStorage->loadEntities(this, NULL);
+		levelStorage->loadEntities(this, nullptr);
 }
 
 void Level::updateSkyDarken()

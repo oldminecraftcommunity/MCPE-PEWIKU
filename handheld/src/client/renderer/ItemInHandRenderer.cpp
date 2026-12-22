@@ -91,7 +91,7 @@ void ItemInHandRenderer::renderItem( Mob* mob, ItemInstance* item, const LightTe
 
 	RenderCall& renderObject = renderObjects[itemId];
 	int itemIcon = item->getIcon();
-	if(mob != NULL) {
+	if(mob != nullptr) {
 		itemIcon = mob->getItemInHandIcon(item, 0);
 	}
 	
@@ -259,9 +259,9 @@ void ItemInHandRenderer::render( float a )
 	if (this->item.id > 0)
 		item = &this->item;
 	else
-		item = NULL;
+		item = nullptr;
 
-	if (item != NULL) {
+	if (item != nullptr) {
 		bool isUsing = player->getUseItemDuration() > 0;
 		bool isBow = item->id == Item::bow->id;
 		bool noSwingAnimation = isUsing && (isBow || (item->getUseAnimation() != UseAnim::none));
@@ -393,7 +393,7 @@ void ItemInHandRenderer::renderScreenEffect( float a )
 
 		mc->textures->loadAndBindTexture("terrain.png");
 		int tile = mc->level->getTile(x, y, z);
-		if (Tile::tiles[tile] != NULL) {
+		if (Tile::tiles[tile] != nullptr) {
 			renderTex(a, Tile::tiles[tile]->getTexture(2));
 		}
 	}

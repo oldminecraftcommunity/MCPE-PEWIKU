@@ -28,7 +28,7 @@ public:
 	// The light of the darker sides of an icon
 	static const float GuiSouthShade, GuiWestShade;
 
-    TileRenderer(LevelSource* level = 0);
+    TileRenderer(LevelSource* level = nullptr);
 
     void tesselateInWorld(Tile* tile, int x, int y, int z, int fixedTexture);
     bool tesselateInWorld(Tile* tt, int x, int y, int z);

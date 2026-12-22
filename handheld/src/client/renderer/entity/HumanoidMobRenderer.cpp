@@ -75,7 +75,7 @@ void HumanoidMobRenderer::renderHand() {
 
 void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
 	ItemInstance* item = mob->getCarriedItem();
-	if (item != NULL && item->count > 0) {
+	if (item != nullptr && item->count > 0) {
 		glPushMatrix2();
 		if (mob->isBaby()) {
 			glTranslatef2(0, 10 / 16.0f, 0);
@@ -124,7 +124,7 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
 void HumanoidMobRenderer::render( Entity* mob_, float x, float y, float z, float rot, float a ) {
 	Mob* mob = (Mob*)mob_;
 	ItemInstance* carriedItem = mob->getCarriedItem();
-	if(carriedItem != NULL)
+	if(carriedItem != nullptr)
 		humanoidModel->holdingRightHand = true;
 
 	humanoidModel->sneaking = mob->isSneaking();

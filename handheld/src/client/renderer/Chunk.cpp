@@ -15,7 +15,7 @@
 //int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
 //int _layerChunkCount[3] = {0, 0, 0};
 
-Chunk::Chunk(Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf /*= NULL*/)
+Chunk::Chunk(Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf /*= nullptr*/)
 	: level(level_),
 	  xs(size),
 	  ys(size),

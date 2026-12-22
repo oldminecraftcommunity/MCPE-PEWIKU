@@ -13,7 +13,7 @@ DeathScreen::DeathScreen()
 {
 	respawn.onClick = [this] {
 		minecraft->player->respawn();
-		minecraft->setScreen(NULL);
+		minecraft->setScreen(nullptr);
 	};
 	quit.onClick = [this] { minecraft->leaveGame(); };
 }
