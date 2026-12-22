@@ -8,6 +8,7 @@
 #include "world/entity/animal/Pig.h"
 #include "world/entity/monster/Skeleton.h"
 #include "world/entity/projectile/Arrow.h"
+#include "world/level/tile/FireTile.h"
 #include "world/level/tile/Tile.h"
 
 namespace {
@@ -152,4 +153,30 @@ TEST_CASE("An arrow shot from the very face of a tile sticks there") {
     REQUIRE(std::isfinite(arrow->x));
     CHECK(arrow->x == doctest::Approx(128));
     CHECK(arrow->y == doctest::Approx(Floor + 0.5f));
+}
+
+TEST_CASE("A fast arrow catches fire on its way and hands it over") {
+    ArrowWorld world;
+    world.fill(129, Floor, 128, 130, Floor + 1, 129, Tile::fire->id);
+    world.shootAtPig();
+    world.level.tickEntities();
+    CHECK(world.pig->health < world.pig->getMaxHealth());
+    CHECK(world.pig->isOnFire());
+
+    // Past the pig, with stone to stop in
+    world.fill(133, Floor, 130, 134, Floor + 1, 131, Tile::fire->id);
+    world.fill(136, Floor, 130, 137, Floor + 2, 131, Tile::rock->id);
+    Arrow* arrow = world.shoot(131.5f, Floor + 0.5f, 130.5f);
+    world.tick(5);
+    CHECK(arrow->isInGround());
+    CHECK(arrow->isOnFire());
+}
+
+TEST_CASE("An arrow stopped by a mob does not catch the fire behind it") {
+    ArrowWorld world;
+    world.fill(132, Floor, 128, 133, Floor + 1, 129, Tile::fire->id);
+    world.shootAtPig();
+    world.level.tickEntities();
+    CHECK(world.pig->health < world.pig->getMaxHealth());
+    CHECK_FALSE(world.pig->isOnFire());
 }

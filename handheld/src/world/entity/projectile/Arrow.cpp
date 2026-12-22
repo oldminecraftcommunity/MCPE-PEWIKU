@@ -13,6 +13,10 @@
 #include "../../../network/packet/SetEntityMotionPacket.h"
 
 const float Arrow::ARROW_BASE_DAMAGE = 2.0f;
+// Around an entity
+static const float HitMargin = 0.3f;
+// As of any entity that has been in a fire
+static const int BurnSeconds = 15;
 
 Arrow::Arrow( Level* level )
 :   super(level),
@@ -174,8 +178,10 @@ void Arrow::tick()
 	// On a guest it flies on until the host removes it, which comes as late as the arrow itself did
 	Entity* hitEntity = level->isClientSide ? NULL : findHitEntity(from, to);
 	if (hitEntity != NULL) {
+		to = hitEntity->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to).pos;
 		res = HitResult(hitEntity);
 	}
+	if (!level->isClientSide && !isOnFire() && passesFire(from, to)) setOnFire(BurnSeconds);
 
 	if (res.isHit()) {
 		if (res.type == ENTITY) {
@@ -286,9 +292,7 @@ Entity* Arrow::findHitEntity( const Vec3& from, const Vec3& to )
 		Entity* e = objects[i];
 		if (!e->isPickable() || (e->entityId == ownerId && flightTime < 5)) continue;
 
-		float rr = 0.3f;
-		AABB bb = e->bb.grow(rr, rr, rr);
-		HitResult p = bb.clip(from, to);
+		HitResult p = e->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to);
 		if (p.isHit()) {
 			float dd = from.distanceTo(p.pos);
 			if (dd < nearest || nearest == 0) {
@@ -298,6 +302,18 @@ Entity* Arrow::findHitEntity( const Vec3& from, const Vec3& to )
 		}
 	}
 	return hitEntity;
+}
+
+// It would jump over a fire between two ticks
+bool Arrow::passesFire( const Vec3& from, const Vec3& to )
+{
+	const Vec3 way = to - from;
+	const int steps = (int) std::ceil(way.length() / bbWidth);
+	for (int i = 1; i <= steps; ++i) {
+		const float part = i / (float) steps;
+		if (level->containsFireTile(bb.cloneMove(way.x * part, way.y * part, way.z * part))) return true;
+	}
+	return false;
 }
 
 // Off an entity that takes no damage, such as one hit a moment ago

@@ -47,6 +47,7 @@ public:
     bool critArrow;
 private:
 	Entity* findHitEntity(const Vec3& from, const Vec3& to);
+	bool passesFire(const Vec3& from, const Vec3& to);
 	void bounceOff();
 
     int xTile;
