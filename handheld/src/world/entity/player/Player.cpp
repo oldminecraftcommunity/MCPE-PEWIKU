@@ -308,7 +308,7 @@ void Player::completeUsingItem() {
 		ItemInstance* selected = inventory->getSelected();
 		bool doOverwrite = selected && ItemInstance::matches(&useItem, selected);
 
-		ItemInstance itemInstance = useItem.useTimeDepleted(level, this);
+		useItem.useTimeDepleted(level, this);
 
 		if (doOverwrite) {
 			*selected = useItem;

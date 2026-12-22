@@ -728,7 +728,6 @@ int RakNetInstance::handleUnconnectedPong(const RakNet::RakString& data, const R
 	if (!emptyNameOrLonger || appIdentifier.StrCmp(data.SubStr(0, idLength)) != 0)
 		return -1;
 
-	bool found = false;
 	for (unsigned int i = 0; i < availableServers.size(); i++) {
 		if (availableServers[i].address == p->systemAddress) {
 			availableServers[i].pingTime = RakNet::GetTimeMS();

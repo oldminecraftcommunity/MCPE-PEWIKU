@@ -583,7 +583,6 @@ bool CommandServer::_updateClient(ConnectedClient& client) {
 
 void CommandServer::dispatchPacket( Packet& p ) {
 	if (!mc->netCallback || !mc->player) return;
-	const RakNet::RakNetGUID& guid = ((Player*)mc->player)->owner;
 	mc->raknetInstance->send(p);
 	//p.handle(guid, mc->netCallback);
 }
