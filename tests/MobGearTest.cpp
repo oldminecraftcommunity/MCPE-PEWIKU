@@ -109,6 +109,27 @@ TEST_CASE("A zombie wears and wields the best of what it picks up") {
     CHECK(wearsOnHead(zombie, Item::helmet_diamond));
 }
 
+TEST_CASE("A monster changes its armour for any better material") {
+    GearWorld world;
+    for (int slot = ArmorItem::SLOT_HEAD; slot <= ArmorItem::SLOT_FEET; ++slot) {
+        CAPTURE(slot);
+        Skeleton* skeleton = world.spawn<Skeleton>(120.5f + slot * 4);
+        for (int tier = 0; tier < ArmorItem::NumTiers; ++tier) {
+            CAPTURE(tier);
+            const ArmorItem* armor = (ArmorItem*)ArmorItem::getArmorForSlot(slot, tier);
+            CHECK(armor->armorType.tier == tier);
+            CHECK(world.offer(skeleton, ItemInstance(armor, 1)));
+            CHECK(skeleton->getArmor(slot)->id == armor->id);
+            if (tier == 0) continue;
+            // The worse one stays off
+            const ArmorItem* worse = (ArmorItem*)ArmorItem::getArmorForSlot(slot, tier - 1);
+            CHECK(worse->defense <= armor->defense);
+            world.offer(skeleton, ItemInstance(worse, 1));
+            CHECK(skeleton->getArmor(slot)->id == armor->id);
+        }
+    }
+}
+
 TEST_CASE("Without a weapon a monster shows some of its loot") {
     GearWorld world;
     Zombie* zombie = world.spawn<Zombie>();

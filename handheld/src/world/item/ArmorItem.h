@@ -20,7 +20,7 @@ public:
 	{
 	public:
 		/// p0-p3 are slot protection values
-        ArmorMaterial(int durabilityMultiplier, int p0, int p1, int p2, int p3);//, int enchantmentValue);
+        ArmorMaterial(int tier, int durabilityMultiplier, int p0, int p1, int p2, int p3);//, int enchantmentValue);
 
         int getHealthForSlot(int slot) const;
 
@@ -28,6 +28,9 @@ public:
         /* int getEnchantmentValue() const {
             return enchantmentValue;
         } */
+
+		// From the worst to the best: cloth, gold, chain, iron, diamond
+		const int tier;
 	private:
 		int durabilityMultiplier;
 		int slotProtections[4];
@@ -48,7 +51,7 @@ public:
     ArmorItem(int id, const ArmorMaterial& armorType, int icon, int slot);
 
 	static const int NumTiers = 5;
-	// The armour a mob spawns with, by tier: cloth, gold, chain, iron, diamond
+	// The armour a mob spawns with
 	static Item* getArmorForSlot(int slot, int tier);
 
 	bool isArmor() const;

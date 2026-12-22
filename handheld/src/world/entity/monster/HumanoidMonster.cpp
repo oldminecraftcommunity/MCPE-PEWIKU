@@ -156,7 +156,7 @@ bool HumanoidMonster::wearIfBetter(const ItemInstance& item)
 	const int slot = armorItem->slot;
 	const ItemInstance* worn = getArmor(slot);
 	if (worn != NULL) {
-		if (armorItem->defense <= ((ArmorItem*) worn->getItem())->defense) return false;
+		if (armorItem->armorType.tier <= ((ArmorItem*) worn->getItem())->armorType.tier) return false;
 		if (!pack.add(*worn, armorIsLoot[slot])) spawnAtLocation(new ItemInstance(*worn), 0);
 	}
 	setArmor(slot, &item);
