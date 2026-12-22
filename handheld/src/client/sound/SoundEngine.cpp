@@ -138,6 +138,7 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	sounds.add("mob.sheep", SA_sheep1);
 	sounds.add("mob.sheep", SA_sheep2);
 	sounds.add("mob.sheep", SA_sheep3);
+	sounds.add("mob.sheep.shear", SA_sheepshear);
 	sounds.add("mob.pig", SA_pig1);
 	sounds.add("mob.pig", SA_pig2);
 	sounds.add("mob.pig", SA_pig3);
@@ -155,6 +156,7 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	sounds.add("mob.chicken", SA_chicken3);
 	sounds.add("mob.chickenhurt", SA_chickenhurt1);
 	sounds.add("mob.chickenhurt", SA_chickenhurt2);
+	sounds.add("mob.chicken.plop", SA_chickenplop);
 
 	sounds.add("mob.zombie", SA_zombie1);
 	sounds.add("mob.zombie", SA_zombie2);
@@ -162,6 +164,11 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	sounds.add("mob.zombiedeath", SA_zombiedeath);
 	sounds.add("mob.zombiehurt", SA_zombiehurt1);
 	sounds.add("mob.zombiehurt", SA_zombiehurt2);
+	sounds.add("mob.zombie.wood", SA_zombiewood1);
+	sounds.add("mob.zombie.wood", SA_zombiewood2);
+	sounds.add("mob.zombie.wood", SA_zombiewood3);
+	sounds.add("mob.zombie.wood", SA_zombiewood4);
+	sounds.add("mob.zombie.woodbreak", SA_zombiewoodbreak);
 
 	sounds.add("mob.skeleton", SA_skeleton1);
 	sounds.add("mob.skeleton", SA_skeleton2);
@@ -171,12 +178,20 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 	sounds.add("mob.skeletonhurt", SA_skeletonhurt3);
 	sounds.add("mob.skeletonhurt", SA_skeletonhurt4);
 	sounds.add("mob.skeletondeath", SA_skeletondeath);
+	sounds.add("mob.skeleton.step", SA_skeletonstep1);
+	sounds.add("mob.skeleton.step", SA_skeletonstep2);
+	sounds.add("mob.skeleton.step", SA_skeletonstep3);
+	sounds.add("mob.skeleton.step", SA_skeletonstep4);
 
 	sounds.add("mob.spider", SA_spider1);
 	sounds.add("mob.spider", SA_spider2);
 	sounds.add("mob.spider", SA_spider3);
 	sounds.add("mob.spider", SA_spider4);
 	sounds.add("mob.spiderdeath", SA_spiderdeath);
+	sounds.add("mob.spider.walk", SA_spiderstep1);
+	sounds.add("mob.spider.walk", SA_spiderstep2);
+	sounds.add("mob.spider.walk", SA_spiderstep3);
+	sounds.add("mob.spider.walk", SA_spiderstep4);
 
 	sounds.add("mob.zombiepig.zpig", SA_zpig1);
 	sounds.add("mob.zombiepig.zpig", SA_zpig2);

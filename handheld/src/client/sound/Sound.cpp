@@ -86,6 +86,22 @@
 #include "data/zpigdeath.pcm"
 #include "data/zpighurt1.pcm"
 #include "data/zpighurt2.pcm"
+// From 0.12.3
+#include "data/chickenplop.pcm"
+#include "data/spiderstep1.pcm"
+#include "data/spiderstep2.pcm"
+#include "data/spiderstep3.pcm"
+#include "data/spiderstep4.pcm"
+#include "data/skeletonstep1.pcm"
+#include "data/skeletonstep2.pcm"
+#include "data/skeletonstep3.pcm"
+#include "data/skeletonstep4.pcm"
+#include "data/zombiewood1.pcm"
+#include "data/zombiewood2.pcm"
+#include "data/zombiewood3.pcm"
+#include "data/zombiewood4.pcm"
+#include "data/zombiewoodbreak.pcm"
+#include "data/sheepshear.pcm"
 
 #include "data/bow.pcm"
 #include "data/bowhit1.pcm"
@@ -198,6 +214,21 @@ SoundDesc SA_zpigangry4((char*)PCM_zpigangry4);
 SoundDesc SA_zpigdeath((char*)PCM_zpigdeath);
 SoundDesc SA_zpighurt1((char*)PCM_zpighurt1);
 SoundDesc SA_zpighurt2((char*)PCM_zpighurt2);
+SoundDesc SA_chickenplop((char*)PCM_chickenplop);
+SoundDesc SA_spiderstep1((char*)PCM_spiderstep1);
+SoundDesc SA_spiderstep2((char*)PCM_spiderstep2);
+SoundDesc SA_spiderstep3((char*)PCM_spiderstep3);
+SoundDesc SA_spiderstep4((char*)PCM_spiderstep4);
+SoundDesc SA_skeletonstep1((char*)PCM_skeletonstep1);
+SoundDesc SA_skeletonstep2((char*)PCM_skeletonstep2);
+SoundDesc SA_skeletonstep3((char*)PCM_skeletonstep3);
+SoundDesc SA_skeletonstep4((char*)PCM_skeletonstep4);
+SoundDesc SA_zombiewood1((char*)PCM_zombiewood1);
+SoundDesc SA_zombiewood2((char*)PCM_zombiewood2);
+SoundDesc SA_zombiewood3((char*)PCM_zombiewood3);
+SoundDesc SA_zombiewood4((char*)PCM_zombiewood4);
+SoundDesc SA_zombiewoodbreak((char*)PCM_zombiewoodbreak);
+SoundDesc SA_sheepshear((char*)PCM_sheepshear);
 
 SoundDesc SA_zombiedeath((char*)PCM_zombiedeath);
 SoundDesc SA_zombiehurt1((char*)PCM_zombiehurt1);
