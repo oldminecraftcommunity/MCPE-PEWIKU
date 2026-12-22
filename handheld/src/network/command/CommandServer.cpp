@@ -562,7 +562,6 @@ bool CommandServer::_updateClient(ConnectedClient& client) {
 
 	while (--maxReadCount >= 0) {
 		int ret = Readline(&client, line, 1024);
-		//printf("Read: %s @ %d\n", client.data.c_str(), t);
 		if (ret)
 			return ret > 0;
 
@@ -648,44 +647,22 @@ bool setSocketBlocking(SocketHandle socket, bool blocking) {
 }
 
 int Readline(ConnectedClient* client, std::string& out, int maxlen) {
-	static char data[2048];
-	char* buffer = data;
-
-	if (!client->data.empty()) {
-		memcpy(data, client->data.c_str(), client->data.length());
-		client->data.clear();
-	}
-
-	bool socketError = false;
-    for (int n = 1; n < maxlen; n++ ) {
-		int rc;
+	for (int n = 1; n < maxlen; ++n) {
 		char c;
-		if ( (rc = recv(client->socket, &c, 1, 0)) == 1 ) {
-			*buffer++ = c;
+		const int rc = recv(client->socket, &c, 1, 0);
+		if (rc == 0) return -1;
+		if (rc < 0) {
+			const int err = getSocketError();
+			if (err == SERR(EINTR)) continue;
+			return err == SERR(EWOULDBLOCK) ? 1 : -1;
+		}
 
-			if ( c == '\n' ) {
-				*buffer = 0;
-				out.assign(data, buffer + 1);
-				return 0;
-			}
+		if (std::optional<std::string> line = client->input.add(c)) {
+			out = std::move(*line);
+			return 0;
 		}
-		else if ( rc == 0 ) {
-			socketError = true;
-			break;
-		}
-		else if ( rc == -1) {
-			int err = getSocketError();
-			if (err == SERR(EINTR))
-				continue;
-			socketError = (err != SERR(EWOULDBLOCK));
-			break;
-		} else {
-			break;
-		}
-    }
-
-	client->data.assign(data, buffer + 1);
-	return socketError? -1 : 1;
+	}
+	return 1;
 }
 
 int Writeline(ConnectedClient* client, const std::string& in, int maxlen) {

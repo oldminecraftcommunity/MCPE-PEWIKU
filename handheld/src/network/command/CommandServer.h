@@ -32,7 +32,7 @@ public:
 	}
 
 	SocketHandle socket;
-	std::string data;
+	LineBuffer input;
 
 	int lastPoll_blockHit;
 };
