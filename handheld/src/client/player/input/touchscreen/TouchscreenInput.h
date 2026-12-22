@@ -51,29 +51,29 @@ private:
 	bool _keys[NumKeys];
 	Options* _options;
 
-	bool _pressedJump;
-	bool _forward;
-	bool _northJump;
+	bool _pressedJump = false;
+	bool _forward = false;
+	bool _northJump = false;
 	bool _renderFlightImage = false;
 	TouchAreaModel _model;
 	Minecraft* _minecraft;
 
-	RectangleArea* aLeft;
-	RectangleArea* aRight;
-	RectangleArea* aUp;
-	RectangleArea* aDown;
+	RectangleArea* aLeft = 0;
+	RectangleArea* aRight = 0;
+	RectangleArea* aUp = 0;
+	RectangleArea* aDown = 0;
 	RectangleArea* aPause;
-	RectangleArea* aChat;
+	RectangleArea* aChat = 0;
 	//RectangleArea* aUpJump;
-	RectangleArea* aJump;
-	RectangleArea* aUpLeft;
-	RectangleArea* aUpRight;
-	bool _pauseIsDown;
-	int _chatPointer; // the pointer that pressed the chat button, or -1
+	RectangleArea* aJump = 0;
+	RectangleArea* aUpLeft = 0;
+	RectangleArea* aUpRight = 0;
+	bool _pauseIsDown = false;
+	int _chatPointer = -1; // the pointer that pressed the chat button, or -1
 
 	RenderChunk _render;
-	bool _allowHeightChange;
-	float _sneakTapTime;
+	bool _allowHeightChange = false;
+	float _sneakTapTime = -999;
 
 	bool _buttons[8];
 	bool isButtonDown(int areaId);

@@ -8,17 +8,13 @@ class Timer
 {
 public:
 	Timer(float ticksPerSecond)
-	:	ticksPerSecond(ticksPerSecond),
-		adjustTime(1.0f),
-		timeScale(1.0f),
-		passedTime(0)
-	{
-        lastMs = getTimeMs();
+		: ticksPerSecond(ticksPerSecond) {
+		lastMs = getTimeMs();
         lastMsSysTime = lastMs;
         lastTime = lastMs / 1000.0;
-    }
+	}
 
-    void advanceTime() {
+	void advanceTime() {
         int64_t nowMs = getTimeMs();
         int64_t passedMs = nowMs - lastMs;
         int64_t msSysTime = nowMs;//System.nanoTime() / 1000000;
@@ -110,15 +106,16 @@ public:
 	float ticksPerSecond;
 	int ticks = 0;
 	float a = 0;
-	float timeScale;
-	float passedTime;
+	float timeScale = 1.0f;
+	float passedTime = 0;
+
 private:
 	static const int MAX_TICKS_PER_UPDATE = 10;
 
 	double lastTime;
 	int64_t lastMs;
 	int64_t lastMsSysTime;
-	float adjustTime;
+	float adjustTime = 1.0f;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__Timer_H__*/

@@ -33,11 +33,6 @@ bool MouseAction::isButton() const
 // MouseDevice
 //
 MouseDevice::MouseDevice()
-:	_index(-1),
-	_x(0), _xOld(0),
-	_y(0), _yOld(0),
-	_dx(DELTA_NOTSET), _dy(DELTA_NOTSET),
-	_firstMovementType(0)
 {
 	for (int i = 0; i < MAX_NUM_BUTTONS; ++i)
 		_buttonStates[i] = 0;

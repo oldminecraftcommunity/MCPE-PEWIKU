@@ -46,10 +46,10 @@ public:
 	bool playersAreCloseBy();
 	void killPigZombies();
 private:
-	bool isInitialized;
-	bool hasFinished;
-	int curLevel;
-	short progress;
+	bool isInitialized = false;
+	bool hasFinished = false;
+	int curLevel = 0;
+	short progress = 0;
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL_TILE_ENTITY__NetherReactorTileEntity_H__ */

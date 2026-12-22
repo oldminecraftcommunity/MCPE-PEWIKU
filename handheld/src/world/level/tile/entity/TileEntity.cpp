@@ -56,14 +56,9 @@ void TileEntity::teardownTileEntities()
 
 }
 
-TileEntity::TileEntity( int tileEntityType )
-:	type(tileEntityType),
-	remove(false),
-	level(NULL),
-	clientSideOnly(false),
-	rendererId(TR_DEFAULT_RENDERER),
-	runningId(++_runningId)
-{
+TileEntity::TileEntity(int tileEntityType)
+	: type(tileEntityType),
+	  runningId(++_runningId) {
 }
 
 void TileEntity::load( CompoundTag* tag )

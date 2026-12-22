@@ -58,17 +58,17 @@ private:
     bool canBurn();
 	
 public:
-    int litTime;
-    int litDuration;
-    int tickCount;
-    ItemInstance items[NumItems];
+	int litTime = 0;
+	int litDuration = 0;
+	int tickCount = 0;
+	ItemInstance items[NumItems];
 
 	static const int SLOT_INGREDIENT = 0;
 	static const int SLOT_FUEL = 1;
 	static const int SLOT_RESULT = 2;
 private:
-	bool _canBeFinished;
-	bool finished;
+	bool _canBeFinished = false;
+	bool finished = false;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE_ENTITY__FurnaceTileEntity_H__*/

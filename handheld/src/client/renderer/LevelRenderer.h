@@ -30,11 +30,11 @@ public:
     static const int CHUNK_SIZE;
     static const int MAX_VISIBLE_REBUILDS_PER_FRAME = 3;
     static const int MAX_INVISIBLE_REBUILDS_PER_FRAME = 1;
-    
-    float xOld;
-    float yOld;
-    float zOld;
-    float destroyProgress;
+
+	float xOld = -9999;
+	float yOld = -9999;
+	float zOld = -9999;
+	float destroyProgress = 0;
 
 	LevelRenderer(Minecraft* mc);
 	~LevelRenderer();
@@ -93,41 +93,42 @@ private:
 	__inline int getLinearCoord(int x, int y, int z) {
 		return (z * yChunks + y) * xChunks + x;
 	}
-	int noEntityRenderFrames;
-    int totalEntities;
-    int renderedEntities;
-    int culledEntities;
+	int noEntityRenderFrames = 2;
+	int totalEntities = 0;
+	int renderedEntities = 0;
+	int culledEntities = 0;
 
-    int cullStep;
+	int cullStep = 0;
 	//static const int renderListsLength = 4;
     RenderList renderList;//[renderListsLength];
 
-	int totalChunks, offscreenChunks, occludedChunks, renderedChunks, emptyChunks;
-    int chunkFixOffs;
+	int totalChunks = 0, offscreenChunks = 0, occludedChunks = 0, renderedChunks = 0, emptyChunks = 0;
+	int chunkFixOffs = 0;
 
-    int xMinChunk, yMinChunk, zMinChunk;
-    int xMaxChunk, yMaxChunk, zMaxChunk;
+	int xMinChunk = 0, yMinChunk = 0, zMinChunk = 0;
+	int xMaxChunk = 0, yMaxChunk = 0, zMaxChunk = 0;
 
-	Level* level;
+	Level* level = nullptr;
 	std::vector<Chunk*> dirtyChunks;
 
-	Chunk** chunks;
-    Chunk** sortedChunks;
+	Chunk** chunks = nullptr;
+	Chunk** sortedChunks = nullptr;
 	int chunksLength;
 public:
-	TileRenderer* tileRenderer;
+	TileRenderer* tileRenderer = nullptr;
+
 private:
-	int xChunks, yChunks, zChunks;
-    int chunkLists;
-    Minecraft* mc;
+	int xChunks = 0, yChunks = 0, zChunks = 0;
+	int chunkLists = 0;
+	Minecraft* mc;
 
-	bool occlusionCheck;
-	int lastViewDistance;
+	bool occlusionCheck = false;
+	int lastViewDistance = -1;
 
-	int ticks;
+	int ticks = 0;
 	// Moves the clouds; stands still while textures don't animate
-	int cloudTicks;
-    int starList, skyList, darkList;
+	int cloudTicks = 0;
+	int starList = 0, skyList = 0, darkList = 0;
 
 	int numListsOrBuffers;
 	GLuint* chunkBuffers;

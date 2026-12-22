@@ -11,11 +11,9 @@ public:
 	static const int MODE_DELTA  = 2;
 
 	ControllerTurnInput(int controllerId, int mode_)
-	:	cid(controllerId),
-		mode(mode_),
-		cxO(0), cyO(0),
-		wasActive(false)
-	{}
+		: cid(controllerId),
+		  mode(mode_) {
+	}
 
 	bool isTouched() { return Controller::isTouched(cid); }
 
@@ -62,8 +60,8 @@ public:
 	int mode;
 private:
 	int cid;
-	float cxO, cyO;
-	bool wasActive;
+	float cxO = 0, cyO = 0;
+	bool wasActive = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_ControllerTurnInput_H__*/

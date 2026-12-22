@@ -9,19 +9,14 @@
 class Node
 {
 public:
-    Node(int x = 0, int y = 0, int z = 0)
-	:	x(x),
-		y(y),
-		z(z),
-		heapIdx(-1),
-		g(0), h(0), f(0),
-		cameFrom(NULL),
-		closed(false),
-		hash(createHash(x,y,z))
-	{
-    }
+	Node(int x = 0, int y = 0, int z = 0)
+		: x(x),
+		  y(y),
+		  z(z),
+		  hash(createHash(x, y, z)) {
+	}
 
-    static int createHash(const int x, const int y, const int z) {
+	static int createHash(const int x, const int y, const int z) {
         return (y & 0xff) | ((x & 0x7fff) << 8) | ((unsigned int)(z & 0x7fff) << 24) | ((x < 0) ? 0x0080000000 : 0) | ((z < 0) ? 0x0000008000 : 0);
     }
 
@@ -49,12 +44,13 @@ public:
     }
 
 public:
-    int heapIdx;
-    float g, h, f;
-    Node* cameFrom;
+	int heapIdx = -1;
+	float g = 0, h = 0, f = 0;
+	Node* cameFrom = nullptr;
 
 	short x, y, z;
-	bool closed;
+	bool closed = false;
+
 private:
 	int hash;
 };

@@ -53,11 +53,12 @@ public:
 
 	virtual void releaseUsingItem(Player* player);
 
-	float oDestroyProgress;
-	float destroyProgress;
+	float oDestroyProgress = 0;
+	float destroyProgress = 0;
+
 protected:
-	int destroyTicks;
-	int destroyDelay;
+	int destroyTicks = 0;
+	int destroyDelay = 0;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GAMEMODE__GameMode_H__*/

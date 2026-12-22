@@ -8,8 +8,6 @@
 #include <set>
 #include <string>
 
-//#include "world/Difficulty.h"
-
 #include "LevelSettings.h"
 #include "LevelConstants.h"
 #include "ChunkPos.h"
@@ -18,6 +16,7 @@
 #include "LightEngine.h"
 #include "LightLayer.h"
 #include "LevelSource.h"
+#include "../Difficulty.h"
 #include "../Pos.h"
 #include "../../SharedConstants.h"
 
@@ -303,13 +302,13 @@ private:
 	void tickTiles();
 public:
 	LightEngine lightEngine;
-	bool instaTick;
-	bool isClientSide;
+	bool instaTick = false;
+	bool isClientSide = false;
 	// A guest waits for the changes of the host, but the water of the generator flows in its world too
 	bool runsTiles() const { return !isClientSide || instaTick; }
 	bool isGeneratingTerrain;
-	int difficulty;
-    AdventureSettings adventureSettings;
+	int difficulty = Difficulty::NORMAL;
+	AdventureSettings adventureSettings;
 
 	int isNightMode();
 	void setNightMode(bool isNightMode);
@@ -318,30 +317,31 @@ public:
 	EntityMap entityIdLookup;
 	TileEntityList tileEntities;
 	TileEntityList pendingTileEntities;
-	bool updatingTileEntities;
+	bool updatingTileEntities = false;
 	PlayerList players;
 
-	int skyDarken;
-	bool noNeighborUpdate;
+	int skyDarken = 0;
+	bool noNeighborUpdate = false;
 
 	Dimension* dimension;
-	IRakNetInstance* raknetInstance;
+	IRakNetInstance* raknetInstance = 0;
 	Random random;
 protected:
-	bool isFindingSpawn;
+	bool isFindingSpawn = false;
 
 	ListenerList _listeners;
-	ChunkSource* _chunkSource;
+	ChunkSource* _chunkSource = nullptr;
 	LevelStorage* const levelStorage;
 	LevelData levelData;
 
-	bool allPlayersAreSleeping;
+	bool allPlayersAreSleeping = false;
 
-	bool _spawnFriendlies;
-	bool _spawnEnemies;
+	bool _spawnFriendlies = true;
+	bool _spawnEnemies = true;
 
-	unsigned int _randValue;
-	unsigned int _addend;
+	unsigned int _randValue = 42184323;
+	unsigned int _addend = 1013904223;
+
 private:
 	EntityList  _es;
 	//EntityList  _entitiesToRemove;
@@ -349,11 +349,11 @@ private:
 	TickDataSet* _tickQueue = NULL;
 	ChunkPosSet _chunksToPoll;
 	EntityMap _pendingEntityData;
-	bool _isNew;
-	bool _nightMode;
-	PathFinder* _pathFinder;
+	bool _isNew = false;
+	bool _nightMode = false;
+	PathFinder* _pathFinder = nullptr;
 
-	double _lastSavedPlayerTime;
+	double _lastSavedPlayerTime = 0; // @attn: @time: clock starts on 0 now, change if not
 	PendingList _pendingPlayerRemovals;
 };
 

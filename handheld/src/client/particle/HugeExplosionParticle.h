@@ -11,17 +11,15 @@ class HugeExplosionParticle: public Particle
 {
 	typedef Particle super;
 public:
-    HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
-	:	super(level, x, y, z, 0, 0, 0),
-		life(0),
-		lifeTime(6 + sharedRandom.nextInt(4)),
-		textures(textures),
-		size(1 - xa * 0.5f)
-	{
-        rCol = gCol = bCol = sharedRandom.nextFloat() * 0.6f + 0.4f;
-    }
+	HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
+		: super(level, x, y, z, 0, 0, 0),
+		  lifeTime(6 + sharedRandom.nextInt(4)),
+		  textures(textures),
+		  size(1 - xa * 0.5f) {
+		rCol = gCol = bCol = sharedRandom.nextFloat() * 0.6f + 0.4f;
+	}
 
-    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
+	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
         int tex = (int) ((life + a) * 15 / lifeTime);
         if (tex > 15) return;
 		textures->loadAndBindTexture("misc/explosion.png");
@@ -63,7 +61,7 @@ public:
         return ParticleEngine::ENTITY_PARTICLE_TEXTURE;
     }
 private:
-	int life;
+	int life = 0;
 	int lifeTime;
 	float size;
 	Textures* textures;

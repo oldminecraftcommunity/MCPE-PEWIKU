@@ -12,32 +12,9 @@ const int VertexSizeBytes = sizeof(VERTEX);
 const GLvoid* const Tesselator::NormalOffset = (const GLvoid*)offsetof(VERTEX, color);
 const GLvoid* const Tesselator::LightOffset = (const GLvoid*)offsetof(VERTEX, light);
 
-Tesselator::Tesselator( int size )
-:	size(size),
-	vertices(0),
-	u(0), v(0),
-	_color(0),
-	hasColor(false),
-	hasLight(false),
-	hasTexture(false),
-	p(0),
-	count(0),
-	_noColor(false),
-	_useNormals(false),
-	mode(0),
-	xo(0), yo(0), zo(0),
-	_sx(1), _sy(1),
-	_tiltX(0), _tiltY(0), _tiltSize(1),
-	_tilted(false),
-
-	tesselating(false),
-	vboId(-1),
-	vboCounts(128),
-	totalSize(0),
-	accessMode(ACCESS_STATIC),
-	maxVertices(size / sizeof(VERTEX)),
-	_voidBeginEnd(false)
-{
+Tesselator::Tesselator(int size)
+	: size(size),
+	  maxVertices(size / sizeof(VERTEX)) {
 	vboIds = new GLuint[vboCounts];
 
 	_varray = new VERTEX[maxVertices];

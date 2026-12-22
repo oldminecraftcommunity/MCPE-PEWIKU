@@ -55,18 +55,18 @@ public:
 	AABB bb;
 
 	int id;
-	bool visible;
-	bool occlusion_visible;
-	bool occlusion_querying;
+	bool visible = false;
+	bool occlusion_visible = true;
+	bool occlusion_querying = false;
 
 	RenderChunk renderChunk[NumLayers];
 private:
 	Tesselator& t;
 	int lists;
 	GLuint* vboBuffers;
-	bool compiled;
-	bool dirty;
-    bool _empty;
+	bool compiled = false;
+	bool dirty = false;
+	bool _empty = true;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__Chunk_H__*/

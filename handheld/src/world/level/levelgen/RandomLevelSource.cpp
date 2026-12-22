@@ -17,20 +17,17 @@ const float RandomLevelSource::SNOW_SCALE = 0.3f;
 static const int MAX_BUFFER_SIZE = 1024;
 
 RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool spawnMobs)
-:	random(seed),
-	level(level),
-	lperlinNoise1(&random, 16),
-	lperlinNoise2(&random, 16),
-	perlinNoise1(&random, 8),
-	perlinNoise2(&random, 4),
-	perlinNoise3(&random, 4),
-	scaleNoise(&random, 10),
-	depthNoise(&random, 16),
-	forestNoise(&random, 8),
-	spawnMobs(spawnMobs),
-	pnr(NULL), ar(NULL), br(NULL), sr(NULL), dr(NULL), fi(NULL), fis(NULL)
-	//biomes(NULL)
-{
+	: random(seed),
+	  level(level),
+	  lperlinNoise1(&random, 16),
+	  lperlinNoise2(&random, 16),
+	  perlinNoise1(&random, 8),
+	  perlinNoise2(&random, 4),
+	  perlinNoise3(&random, 4),
+	  scaleNoise(&random, 10),
+	  depthNoise(&random, 16),
+	  forestNoise(&random, 8),
+	  spawnMobs(spawnMobs) {
 	for (int i=0; i<32; ++i)
 	for (int j=0; j<32; ++j)
 		waterDepths[i][j] = 0;

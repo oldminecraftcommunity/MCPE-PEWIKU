@@ -58,10 +58,6 @@
 bool NinecraftApp::_hasInitedStatics = false;
 
 NinecraftApp::NinecraftApp()
-:   _verbose(true),
-	_lastTickMs(0),
-	_frames(0),
-	_capture(NULL)
 {
     #if defined(ANDROID) || defined(__APPLE__) || defined(RPI)
         signal(SIGPIPE, SIG_IGN);

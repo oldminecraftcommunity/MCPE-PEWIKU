@@ -16,14 +16,12 @@ static DamageSource getDamageSource(Level* level, Entity* source)
 }
 
 Explosion::Explosion(Level* level, Entity* source, float x, float y, float z, float r)
-:	level(level),
-	source(source),
-	x(x),
-	y(y),
-	z(z),
-	r(r),
-	fire(false)
-{
+	: level(level),
+	  source(source),
+	  x(x),
+	  y(y),
+	  z(z),
+	  r(r) {
 }
 
 void Explosion::explode()

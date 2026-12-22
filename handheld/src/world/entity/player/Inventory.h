@@ -62,8 +62,8 @@ private:
 public:
 	//ItemList armor;
 
-    int selected;
-    Player* player;
+	int selected = 0;
+	Player* player;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_PLAYER__JInventory_H__*/

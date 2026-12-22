@@ -55,28 +55,18 @@ public:
 	static const int MODE_OFFSET = 1;
 	static const int MODE_DELTA  = 2;
 
-	UnifiedTurnBuild(int turnMode, int width, int height, float maxMovementDelta, float sensitivity, IInputHolder* holder, Minecraft* minecraft)
-	:	mode(turnMode),
-		_holder(holder),
-		_options(&minecraft->options),
-		cxO(0), cyO(0),
-		wasActive(false),
-		_totalMoveDelta(0),
-		_maxMovement(maxMovementDelta),
-		_lastPlayer(0),
-		screenArea(-1, -1, 0, 0),
-		allowPicking(false),
-		state(State_None),
-		moveArea(-1,-1,0,0),
-		joyTouchArea(-1, -1, 0, 0),
-		inventoryArea(-1,-1, 0, 0),
-		pauseArea(-1, -1, 0, 0),
-		chatArea(-1, -1, 0, 0),
-		_buildMovement(0),
-		_sentFirstRemove(false),
-		_canDestroy(false),
-		_forceCanUse(false)
-	{
+	UnifiedTurnBuild(int turnMode, int width, int height, float maxMovementDelta, float sensitivity,
+					 IInputHolder* holder, Minecraft* minecraft)
+		: mode(turnMode),
+		  _holder(holder),
+		  _options(&minecraft->options),
+		  _maxMovement(maxMovementDelta),
+		  screenArea(-1, -1, 0, 0),
+		  moveArea(-1, -1, 0, 0),
+		  joyTouchArea(-1, -1, 0, 0),
+		  inventoryArea(-1, -1, 0, 0),
+		  pauseArea(-1, -1, 0, 0),
+		  chatArea(-1, -1, 0, 0) {
 		_area.deleteMe = false;
 		setSensitivity(sensitivity);
 		//((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
@@ -358,7 +348,7 @@ public:
 		return handled;
 	}
 
-	bool allowPicking;
+	bool allowPicking = false;
 	SmoothFloat smoothAlpha;
 	
 	RectangleArea screenArea;
@@ -372,27 +362,27 @@ private:
 	IInputHolder* _holder;
 
 	// Turn
-	float cxO, cyO;
-	bool wasActive;
+	float cxO = 0, cyO = 0;
+	bool wasActive = false;
 
 	TouchAreaModel _model;
 	IncludeExcludeArea _area;
 
 	double _startTurnTime;
-	float _totalMoveDelta;
+	float _totalMoveDelta = 0;
 	float _maxMovement;
 	float _sensitivity;
 
-	Player* _lastPlayer;
+	Player* _lastPlayer = 0;
 
 	// Build
 	double _lastBuildDownTime;
-	float _buildMovement;
-	bool _sentFirstRemove;
-	bool _canDestroy;
-	bool _forceCanUse;
+	float _buildMovement = 0;
+	bool _sentFirstRemove = false;
+	bool _canDestroy = false;
+	bool _forceCanUse = false;
 
-	int state;
+	int state = State_None;
 	static const int State_None = 0;
 	static const int State_Deciding = 1;
 	static const int State_Turn = 2;

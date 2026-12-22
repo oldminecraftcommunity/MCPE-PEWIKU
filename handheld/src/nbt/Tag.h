@@ -53,7 +53,7 @@ public:
 
 	virtual Tag* copy() const = 0;
 
-	mutable int errorState;
+	mutable int errorState = 0;
 	static const int TAGERR_OUT_OF_BOUNDS = 1;
 	static const int TAGERR_BAD_TYPE = 2;
 	static const int TAGERR_BAD_SIZE = 4;

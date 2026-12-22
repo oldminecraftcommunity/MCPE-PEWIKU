@@ -27,16 +27,9 @@
 
 //static StopwatchHandler handler;
 
-ItemInHandRenderer::ItemInHandRenderer( Minecraft* mc )
-:	mc(mc),
-	lastSlot(-1),
-	height(0),
-	oHeight(0),
-	lastIconRendered(0),
-	lastItemRendered(0),
-	//selectedItem(NULL),
-	item(0, 1, 0)
-{
+ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc)
+	: mc(mc),
+	  item(0, 1, 0) {
 	GLuint ids[MaxNumRenderObjects];
 	glGenBuffers2(MaxNumRenderObjects, ids);
 

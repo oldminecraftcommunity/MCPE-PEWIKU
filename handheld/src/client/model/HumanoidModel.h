@@ -21,16 +21,16 @@ public:
 	void followPose(const HumanoidModel* model) { poseSource = model; }
 
 	ModelPart head, /*hair,*/ body, arm0, arm1, leg0, leg1;//, ear;
-	bool holdingLeftHand;
-	bool holdingRightHand;
-	bool sneaking;
-	bool bowAndArrow;
+	bool holdingLeftHand = false;
+	bool holdingRightHand = false;
+	bool sneaking = false;
+	bool bowAndArrow = false;
 
 private:
 	void copyPose(const HumanoidModel& model);
 	void renderParts(float scale);
 
-	const HumanoidModel* poseSource;
+	const HumanoidModel* poseSource = nullptr;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__HumanoidModel_H__*/

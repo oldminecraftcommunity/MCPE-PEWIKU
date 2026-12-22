@@ -37,40 +37,9 @@
 /* static */ const int LevelRenderer::CHUNK_SIZE = 16;
 #endif
 
-LevelRenderer::LevelRenderer( Minecraft* mc)
-:	mc(mc),
-	textures(mc->textures),
-	level(NULL),
-	cullStep(0),
-
-	chunkLists(0),
-	xChunks(0), yChunks(0), zChunks(0),
-
-	chunks(NULL),
-	sortedChunks(NULL),
-
-	xMinChunk(0), yMinChunk(0), zMinChunk(0),
-	xMaxChunk(0), yMaxChunk(0), zMaxChunk(0),
-
-	lastViewDistance(-1),
-
-	noEntityRenderFrames(2),
-	totalEntities(0),
-	renderedEntities(0),
-	culledEntities(0),
-
-	occlusionCheck(false),
-	totalChunks(0), offscreenChunks(0), renderedChunks(0), occludedChunks(0), emptyChunks(0),
-
-	chunkFixOffs(0),
-	xOld(-9999), yOld(-9999), zOld(-9999),
-
-	ticks(0),
-	cloudTicks(0),
-	skyList(0), starList(0), darkList(0),
-	tileRenderer(NULL),
-	destroyProgress(0)
-{
+LevelRenderer::LevelRenderer(Minecraft* mc)
+	: mc(mc),
+	  textures(mc->textures) {
 #ifdef OPENGL_ES
 	int maxChunksWidth = 2 * LEVEL_WIDTH / CHUNK_SIZE + 1;
 	numListsOrBuffers = maxChunksWidth * maxChunksWidth * (128/CHUNK_SIZE) * 3;

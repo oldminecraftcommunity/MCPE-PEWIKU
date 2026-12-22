@@ -81,9 +81,10 @@ private:
 	void updateSelectedItem();
 	void updateArmorTypeHash();
 public:
-	IMoveInput* input;
+	IMoveInput* input = nullptr;
 	InventoryMirror inventoryMirror;
-	bool autoJumpEnabled;
+	bool autoJumpEnabled = true; // << best feature ever
+
 protected:
 	Minecraft* minecraft;
 	int jumpTriggerTime;
@@ -102,11 +103,11 @@ private:
 
 	int autoJumpTime;
 
-	int sentInventoryItemId;
-	int sentInventoryItemData;
+	int sentInventoryItemId = -1;
+	int sentInventoryItemData = -1;
 	int sentInventorySlot;
 
-	int armorTypeHash;
+	int armorTypeHash = 0;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__LocalPlayer_H__*/

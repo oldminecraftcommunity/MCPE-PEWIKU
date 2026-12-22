@@ -2,13 +2,9 @@
 #include "../player/Player.h"
 #include "../../level/Level.h"
 
-
-TripodCamera::TripodCamera( Level* level, Player* owner, float x, float y, float z )
-:	super(level),
-	owner(owner),
-	life(80),
-	activated(false)
-{
+TripodCamera::TripodCamera(Level* level, Player* owner, float x, float y, float z)
+	: super(level),
+	  owner(owner) {
 	entityRendererId = ER_TRIPODCAMERA_RENDERER;
 
 	// Copy rotation from the entity placing the camera 

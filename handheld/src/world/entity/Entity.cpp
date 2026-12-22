@@ -22,58 +22,9 @@ int
 Random
 	Entity::sharedRandom(static_cast<int>(getEpochTimeS()));
 
-Entity::Entity( Level* level )
-:	level(level),
-	viewScale(1.0f),
-	blocksBuilding(false),
-	onGround(false),
-	inWater(false),
-	collision(false),
-	hurtMarked(false),
-	slide(true),
-	isStuckInWeb(false),
-	removed(false),
-	reallyRemoveIfPlayer(false),
-	canRemove(true), //@todo: remove
-	noPhysics(false),
-	firstTick(true),
-
-	bbWidth(0.6f),
-	bbHeight(1.8f),
-	heightOffset(0 / 16.0f),
-	bb(0,0,0,0,0,0),
-
-	ySlideOffset(0),
-	fallDistance(0),
-	footSize(0),
-	invulnerableTime(0),
-	pushthrough(0),
-	airCapacity(TOTAL_AIR_SUPPLY),
-	airSupply(TOTAL_AIR_SUPPLY),
-
-	xOld(0),yOld(0),zOld(0),
-	horizontalCollision(false), verticalCollision(false),
-
-	x(0), y(0), z(0),
-	xo(0),yo(0),zo(0),xd(0),yd(0),zd(0),
-	xRot(0), yRot(0),
-	xRotO(0), yRotO(0),
-
-	xChunk(0), yChunk(0), zChunk(0),
-	inChunk(false),
-
-	fireImmune(false),
-	onFire(0),
-	flameTime(1),
-	walkDist(0), walkDistO(0),
-	tickCount(0),
-	entityRendererId(ER_DEFAULT_RENDERER),
-	nextStep(1),
-	makeStepSound(true),
-	invisible(false),
-	riding(NULL),
-	rider(NULL)
-{
+Entity::Entity(Level* level)
+	: level(level),
+	  bb(0, 0, 0, 0, 0, 0) {
 	_init();
 
 	entityId = ++entityCounter;

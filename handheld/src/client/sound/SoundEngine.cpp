@@ -57,23 +57,8 @@ static void _scanMusicRecursive(const std::string& root, std::vector<std::string
 }
 #endif
 
-
-SoundEngine::SoundEngine( float maxDistance )
-:	idCounter(0),
-	mc(0),
-	_x(0),
-	_y(0),
-	_z(0),
-	_yRot(0),
-	_invMaxDistance(1.0f / maxDistance)
-#ifdef _WIN32
-,	_musicOrderIndex(0),
-	_musicWasEnabled(false),
-	_musicHasOpenTrack(false),
-	_loggedOpenALFallback(false)
-#endif
-{
-
+SoundEngine::SoundEngine(float maxDistance)
+	: _invMaxDistance(1.0f / maxDistance) {
 }
 
 SoundEngine::~SoundEngine()

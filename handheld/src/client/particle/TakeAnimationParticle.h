@@ -19,19 +19,15 @@ class TakeAnimationParticle: public Particle
 
 public:
 	//@todo:itementity
-    TakeAnimationParticle(Level* level, ItemEntity* item, Entity* target, float yOffs)
-    :   super(level, item->x, item->y, item->z, item->xd, item->yd, item->zd),
-		e(level, item->x, item->y, item->z, item->item),
-		//bx(item->x), by(item->y), bz(item->z),
-        target(target),
-        yOffs(yOffs),
-        life(0),
-        lifeTime(3)
-    {
+	TakeAnimationParticle(Level* level, ItemEntity* item, Entity* target, float yOffs)
+		: super(level, item->x, item->y, item->z, item->xd, item->yd, item->zd),
+		  e(level, item->x, item->y, item->z, item->item),
+		  target(target),
+		  yOffs(yOffs) {
 		e.item.count = 1;
 	}
 
-    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
+	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
         float time = (life + a) / lifeTime;
         time = time*time;
 
@@ -73,9 +69,9 @@ private:
 	ItemEntity e;
     Entity* target;
 	//float bx, by, bz;
-    int life;
-    int lifeTime;
-    float yOffs;
+	int life = 0;
+	int lifeTime = 3;
+	float yOffs;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PARTICLE__TakeAnimationParticle_H__*/

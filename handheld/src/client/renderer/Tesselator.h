@@ -113,38 +113,38 @@ private:
 	Tesselator& operator=(const Tesselator& rhs) { return *this; }
 	VERTEX* _varray;
 
-	int vertices;
+	int vertices = 0;
 
-	float xo, yo, zo;
-	float u, v;
-	unsigned int _color;
+	float xo = 0, yo = 0, zo = 0;
+	float u = 0, v = 0;
+	unsigned int _color = 0;
 	GLshort _light[2];
-	float _sx, _sy;
-	float _tiltX, _tiltY, _tiltSize;
-	bool _tilted;
+	float _sx = 1, _sy = 1;
+	float _tiltX = 0, _tiltY = 0, _tiltSize = 1;
+	bool _tilted = false;
 
-	bool hasColor;
-	bool hasLight;
-	bool hasTexture;
-	bool _noColor;
-	bool _useNormals;
-	bool _voidBeginEnd;
+	bool hasColor = false;
+	bool hasLight = false;
+	bool hasTexture = false;
+	bool _noColor = false;
+	bool _useNormals = false;
+	bool _voidBeginEnd = false;
 
-	int p;
-	int count;
+	int p = 0;
+	int count = 0;
 
-	bool tesselating;
+	bool tesselating = false;
 
-	int vboCounts;
-	int vboId;
+	int vboCounts = 128;
+	int vboId = -1;
 	GLuint* vboIds;
 
 	int size;
-	int totalSize;
+	int totalSize = 0;
 	int maxVertices;
 
-	int mode;
-	int accessMode;
+	int mode = 0;
+	int accessMode = ACCESS_STATIC;
 
 	IntGLMap map;
 };

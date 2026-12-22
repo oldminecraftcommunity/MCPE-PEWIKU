@@ -299,12 +299,6 @@ void checkError() {
 //}
 //
 SoundSystemAL::SoundSystemAL()
-:	available(true),
-    context(0),
-    device(0),
-    _musicSource(0),
-    _musicBuffer(0),
-    _rotation(-9999.9f)
 {
     _buffers.reserve(64);
 	init();

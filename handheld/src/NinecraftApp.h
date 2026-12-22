@@ -40,11 +40,11 @@ private:
 	void testJoiningAndDestruction();
 #endif /*ANDROID_PUBLISH*/
 
-	bool _verbose;
-	int _frames;
-	int _lastTickMs;
+	bool _verbose = true;
+	int _frames = 0;
+	int _lastTickMs = 0;
 	// Set when PEWIKU_CAPTURE asks for screenshots (client only)
-	CaptureMode* _capture;
+	CaptureMode* _capture = nullptr;
 
 	static bool _hasInitedStatics;
 };

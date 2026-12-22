@@ -12,10 +12,6 @@
 #include "../NetherReactorPattern.h"
 NetherReactorTileEntity::NetherReactorTileEntity()
 	: super(TileEntityType::NetherReactor)
-	, isInitialized(false)
-	, progress(0)
-	, curLevel(0)
-	, hasFinished(false)
 { }
 
 bool NetherReactorTileEntity::shouldSave() {

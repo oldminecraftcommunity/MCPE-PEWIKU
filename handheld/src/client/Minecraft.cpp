@@ -122,68 +122,13 @@ int Minecraft::customDebugId = Minecraft::CDI_NONE;
 bool Minecraft::useAmbientOcclusion = true;
 
 Minecraft::Minecraft()
-:	user(NULL),
-	level(NULL),
-	player(NULL),
-	cameraTargetPlayer(NULL),
-	levelRenderer(NULL),
-	gameRenderer(NULL),
+	:
 #ifndef STANDALONE_SERVER
-	particleEngine(NULL),
+	  screenChooser(this),
+	  gui(this),
 #endif
-	_perfRenderer(NULL),
-	_commandServer(NULL),
-#ifndef STANDALONE_SERVER
-	textures(NULL),
-#endif
-	lastTickTime(-1),
-	lastTime(0),
-	ticksSinceLastUpdate(0),
-	deltaTime(0),
-	lastUpdateTime(getTimeS()),
-	gameMode(NULL),
-	mouseGrabbed(false),
-	mouseGrabAllowed(true),
-	missTime(0),
-	pause(false),
-	_running(false),
-	timer(20),
-#ifndef STANDALONE_SERVER
-	gui(this),
-#endif
-	netCallback(NULL),
-#ifndef STANDALONE_SERVER
-	screen(NULL),
-	font(NULL),
-#endif
-	screenMutex(false),
-#ifndef STANDALONE_SERVER
-	scheduledScreen(NULL),
-	hasScheduledScreen(false),
-	soundEngine(NULL),
-#endif
-	ticks(0),
-	isGeneratingLevel(false),
-	_hasSignaledGeneratingLevelFinished(true),
-	generateLevelThread(NULL),
-	progressStagePercentage(0),
-	progressStageStatusId(0),
-	isLookingForMultiplayer(false),
-	inputHolder(0),
-	_supportsNonTouchscreen(false),
-#ifndef STANDALONE_SERVER
-	screenChooser(this),
-#endif
-	width(1), height(1),
-	//_respawnPlayerTicks(-1),
-#ifdef __APPLE__
-    _isSuperFast(false),
-#endif
-	_powerVr(false),
-	commandPort(4711),
-	reserved_d1(0),reserved_d2(0),
-	reserved_f1(0),reserved_f2(0)
-{
+	  lastUpdateTime(getTimeS()),
+	  timer(20) {
 //#ifdef ANDROID
 
 	raknetInstance = new RakNetInstance();

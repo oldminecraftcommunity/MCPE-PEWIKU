@@ -15,20 +15,15 @@
 //int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
 //int _layerChunkCount[3] = {0, 0, 0};
 
-Chunk::Chunk( Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf/*= NULL*/)
-:	level(level_),
-	visible(false),
-	compiled(false),
-    _empty(true),
-	xs(size), ys(size), zs(size),
-	dirty(false),
-	occlusion_visible(true),
-	occlusion_querying(false),
-	lists(lists_),
-	vboBuffers(ptrBuf),
-	bb(0,0,0,1,1,1),
-	t(Tesselator::instance)
-{
+Chunk::Chunk(Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf /*= NULL*/)
+	: level(level_),
+	  xs(size),
+	  ys(size),
+	  zs(size),
+	  bb(0, 0, 0, 1, 1, 1),
+	  t(Tesselator::instance),
+	  lists(lists_),
+	  vboBuffers(ptrBuf) {
 	for (int l = 0; l < NumLayers; l++) {
 		empty[l] = false;
 	}

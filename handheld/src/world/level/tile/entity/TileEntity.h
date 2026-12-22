@@ -78,18 +78,18 @@ public:
 	bool isType(int Type);
 	static bool isType(TileEntity* te, int Type);
 public:
-    Level*  level;
-    int     x, y, z;
+	Level* level = nullptr;
+	int     x, y, z;
 
     int     type;
 	int		runningId;
 
-	bool	clientSideOnly;
+	bool clientSideOnly = false;
 
-	TileEntityRendererId rendererId;
+	TileEntityRendererId rendererId = TR_DEFAULT_RENDERER;
 
 protected:
-    bool remove;
+	bool remove = false;
 
 private:
     static MapIdType idClassMap;

@@ -37,49 +37,11 @@ static const float MaxRiderLook = 90;
 static const float RiderBodyShare = 1 / 3.0f;
 
 Mob::Mob(Level* level)
-:	super(level),
-	invulnerableDuration(20),
-	//hasHair(false),
-	textureName("mob/char.png"),
-	allowAlpha(true),
-	modelName(""),
-	bobStrength(1),
-	deathScore(0),
-	renderOffset(0),
-	//interpolateOnly(false),
-	jumping(false),
-	walkingSpeed(0.1f),
-	flyingSpeed(0.02f),
-	walkAnimFactor(1),
-	lx(0), ly(0), lz(0), lxr(0), lyr(0),
-	lSteps(0),
-	walkAnimSpeed(0), walkAnimSpeedO(0), walkAnimPos(0),
-	attackAnim(0), oAttackAnim(0),
-
-	autoSendPosRot(true),
-	sentX(0), sentY(0), sentZ(0),
-	sentRotX(0), sentRotY(0),
-	sentXd(0), sentYd(0), sentZd(0),
-	sentPosAge(entityId % SharedConstants::TicksPerSecond),
-	sentMotionAge(entityId % SharedConstants::TicksPerSecond),
-	arrowCount(0),
-	removeArrowTime(0),
-	speed(0),
-	noJumpDelay(0),
-	targetId(0),
-	lastHurtByMobId(0),
-	lastHurtByMobTime(0),
-	hurtByPlayerTime(0),
-	playerPushTime(0),
-	swinging(false),
-	swingTime(0),
-	lastHurt(0),
-	dmgSpill(0),
-	adultWidth(0),
-	adultHeight(0),
-	sizedAsBaby(false),
-	persistent(false)
-{
+	: super(level),
+	  textureName("mob/char.png"),
+	  modelName(""),
+	  sentPosAge(entityId % SharedConstants::TicksPerSecond),
+	  sentMotionAge(entityId % SharedConstants::TicksPerSecond) {
 	entityData.define(SharedFlagsInformation::DATA_SHARED_FLAGS_ID, (SynchedEntityData::TypeChar) 0);
 	entityData.define(DATA_AIR_SUPPLY_ID, (SynchedEntityData::TypeShort) TOTAL_AIR_SUPPLY);
 

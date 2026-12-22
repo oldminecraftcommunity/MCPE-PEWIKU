@@ -78,8 +78,8 @@ public:
 private:
 	Minecraft* mc;
 
-	float renderDistance;
-	int _tick;
+	float renderDistance = 0;
+	int _tick = 0;
 	Vec3 pickDirection;
 
 	// smooth camera movement
@@ -92,50 +92,50 @@ private:
 	//    SmoothFloat smoothTilt = /*new*/ SmoothFloat();
 	//    SmoothFloat smoothRoll = /*new*/ SmoothFloat();
 
-	float thirdDistance;
-	float thirdDistanceO;
-	float thirdRotation;
-	float thirdRotationO;
-	float thirdTilt;
-	float thirdTiltO;
+	float thirdDistance = 4;
+	float thirdDistanceO = 4;
+	float thirdRotation = 0;
+	float thirdRotationO = 0;
+	float thirdTilt = 0;
+	float thirdTiltO = 0;
 
 	// zoom
-	float zoom;
-	float zoom_x;
-	float zoom_y;
+	float zoom = 1;
+	float zoom_x = 0;
+	float zoom_y = 0;
 
 	// fov modification
-	float fov, oFov;
-	float fovOffset;
-	float fovOffsetO;
-	float _setupCameraFov;
+	float fov = 1, oFov = 1;
+	float fovOffset = 0;
+	float fovOffsetO = 0;
+	float _setupCameraFov = 0;
 
 	// roll modification
-	float cameraRoll;
-	float cameraRollO;
+	float cameraRoll = 0;
+	float cameraRollO = 0;
 
-	float fr;
-	float fg;
-	float fb;
+	float fr = 0;
+	float fg = 0;
+	float fb = 0;
 
-	float fogBrO, fogBr;
+	float fogBrO = 0, fogBr = 0;
 
 	// Set by setupFog when the fog is linear: not under water or lava, not a foggy dimension
-	bool linearFog;
-	bool radialFogOn;
-	GLuint radialFogTexture;
+	bool linearFog = false;
+	bool radialFogOn = false;
+	GLuint radialFogTexture = 0;
 
-	float _rotX;
-	float _rotY;
-	float _rotXlast;
-	float _rotYlast;
-	float _lastTickT;
+	float _rotX = 0;
+	float _rotY = 0;
+	float _rotXlast = 0;
+	float _rotYlast = 0;
+	float _lastTickT = 0;
 
 	CameraMatrix projection;
 	CameraMatrix modelView;
 
-	int viewWidth, viewHeight; // in pixels of what is drawn to
-	bool isPicture;
+	int viewWidth = 1, viewHeight = 1; // in pixels of what is drawn to
+	bool isPicture = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__GameRenderer_H__*/

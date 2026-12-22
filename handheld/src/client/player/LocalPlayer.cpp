@@ -44,16 +44,10 @@ static bool isJumpable(int tileId) {
 }
 
 LocalPlayer::LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dimension, bool isCreative)
-:	Player(level, isCreative),
-	minecraft(minecraft),
-	input(NULL),
-	inventoryMirror(*this, *minecraft->raknetInstance),
-	sentInventoryItemId(-1),
-	sentInventoryItemData(-1),
-	sentInventorySlot(Inventory::NO_SLOT),
-	autoJumpEnabled(true), // << best feature ever
-	armorTypeHash(0)
-{
+	: Player(level, isCreative),
+	  inventoryMirror(*this, *minecraft->raknetInstance),
+	  minecraft(minecraft),
+	  sentInventorySlot(Inventory::NO_SLOT) {
 	this->dimension = dimension;
 	_init();
 

@@ -38,14 +38,14 @@ private:
 	#endif
 
 	Options* options;
-	int idCounter;
+	int idCounter = 0;
 	//static bool loaded;
 	Random random;
 	//int noMusicDelay = random.nextInt(20 * 60 * 10);
-	float _x;
-	float _y;
-	float _z;
-    float _yRot;
+	float _x = 0;
+	float _y = 0;
+	float _z = 0;
+    float _yRot = 0;
 	float _invMaxDistance;
 
 public:
@@ -77,15 +77,15 @@ private:
 #endif
     
 	SoundRepository sounds;
-	Minecraft* mc;
+	Minecraft* mc = nullptr;
 
 #ifdef _WIN32
 	std::vector<std::string> _musicTracks;
 	std::vector<int> _musicOrder;
-	int _musicOrderIndex;
-	bool _musicWasEnabled;
-	bool _musicHasOpenTrack;
-	bool _loggedOpenALFallback;
+	int _musicOrderIndex = 0;
+	bool _musicWasEnabled = false;
+	bool _musicHasOpenTrack = false;
+	bool _loggedOpenALFallback = false;
 #endif
 };
 

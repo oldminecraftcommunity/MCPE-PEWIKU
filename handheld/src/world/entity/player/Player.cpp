@@ -21,24 +21,10 @@ const float Player::DEFAULT_WALK_SPEED = 0.1f;
 const float Player::DEFAULT_FLY_SPEED = 0.02f;
 
 Player::Player(Level* level, bool isCreative)
-:	super(level),
-	userType(0),
-	playerHasRespawnPosition(false),
-	dimension(0),
-	hasFakeInventory(false),
-	inventoryMenu(*this),
-	armorMenu(*this),
-	clientId(0),
-	containerMenu(NULL),
-	useItemDuration(0),
-	playerIsSleeping(false),
-	sleepCounter(0),
-	bedOffsetX(0),
-	bedOffsetY(0),
-	bedOffsetZ(0),
-	respawnPosition(0, -1, 0),
-	allPlayersSleeping(false)
-{
+	: super(level),
+	  inventoryMenu(*this),
+	  armorMenu(*this),
+	  respawnPosition(0, -1, 0) {
 	canRemove = false;
 
 	_init();

@@ -29,12 +29,10 @@ public:
     static const int BIRCH_LEAF = 2;
 
 	LeafTile(int id, int tex)
-	:	super(id, tex, Material::leaves, false),
-		oTex(tex),
-		checkBuffer(NULL)
-	{
-        setTicking(true);
-    }
+		: super(id, tex, Material::leaves, false),
+		  oTex(tex) {
+		setTicking(true);
+	}
 
 	~LeafTile() {
 		if (checkBuffer != NULL)
@@ -79,9 +77,9 @@ public:
         }
     }
 
-    int* checkBuffer; //@todo Rewrite this?
+	int* checkBuffer = nullptr; //@todo Rewrite this?
 
-    void tick(Level* level, int x, int y, int z, Random* random) {
+	void tick(Level* level, int x, int y, int z, Random* random) {
         if (level->isClientSide) return;
 
         int currentData = level->getData(x, y, z);

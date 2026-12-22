@@ -38,30 +38,12 @@
 #include "../Difficulty.h"
 #include "../../network/packet/ExplodePacket.h"
 
-Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension /* = NULL */)
-:	lightEngine(this),
-	levelStorage(levelStorage),
-	isClientSide(false),
-	isFindingSpawn(false),
-	noNeighborUpdate(false),
-	skyDarken(0),
-	instaTick(false),
-	random(1),
-	_isNew(false),
-	_chunkSource(NULL),
-	_randValue(42184323),
-	_addend(1013904223),
-	_pathFinder(NULL),
-	_spawnFriendlies(true),
-	_spawnEnemies(true),
-	_lastSavedPlayerTime(0), // @attn: @time: clock starts on 0 now, change if not
-	raknetInstance(0),
-	updatingTileEntities(false),
-	allPlayersAreSleeping(false),
-	_nightMode(false),
-	difficulty(Difficulty::NORMAL)
-{
-    _init(levelName, settings, generatorVersion, fixedDimension);
+Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings,
+			 int generatorVersion, Dimension* fixedDimension /* = NULL */)
+	: lightEngine(this),
+	  levelStorage(levelStorage),
+	  random(1) {
+	_init(levelName, settings, generatorVersion, fixedDimension);
 }
 
 Level::~Level() {

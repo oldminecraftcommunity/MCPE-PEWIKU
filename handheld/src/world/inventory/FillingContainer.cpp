@@ -8,18 +8,11 @@
 #define MAGIX_VAL 255
 #define MAX_SLOTS 96
 
-FillingContainer::FillingContainer(
-		int numTotalSlots,
-		int numLinkedSlots,
-		int containerType,
-		bool isCreative)
-:	super(containerType),
-	numTotalSlots(numTotalSlots),
-	numLinkedSlots(numLinkedSlots),
-	linkedSlots(NULL),
-	_isCreative(isCreative),
-	survivalItems(NULL)
-{
+FillingContainer::FillingContainer(int numTotalSlots, int numLinkedSlots, int containerType, bool isCreative)
+	: super(containerType),
+	  numTotalSlots(numTotalSlots),
+	  numLinkedSlots(numLinkedSlots),
+	  _isCreative(isCreative) {
 	if (numLinkedSlots > 0)
 		linkedSlots = new LinkedSlot[numLinkedSlots];
 	

@@ -84,7 +84,7 @@ protected:
 	void fixBackwardCompabilityItem( ItemInstance& item );
 private:
 	// A creative container has its own items and keeps the loaded ones for the next save
-	ListTag* survivalItems;
+	ListTag* survivalItems = nullptr;
 	void clearSurvivalItems();
 public:
 	//
@@ -106,7 +106,7 @@ public:
 
 		int inventorySlot;
 	} LinkedSlot;
-	LinkedSlot* linkedSlots;
+	LinkedSlot* linkedSlots = nullptr;
 
 	int numTotalSlots;
 	const int numLinkedSlots;

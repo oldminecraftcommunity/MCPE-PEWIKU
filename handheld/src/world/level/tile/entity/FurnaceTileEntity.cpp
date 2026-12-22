@@ -11,14 +11,8 @@
 #include "../../../item/crafting/FurnaceRecipes.h"
 
 FurnaceTileEntity::FurnaceTileEntity()
-:   super(TileEntityType::Furnace),
-	Container(ContainerType::FURNACE),
-	litTime(0),
-	litDuration(0),
-	tickCount(0),
-	finished(false),
-	_canBeFinished(false)
-{
+	: super(TileEntityType::Furnace),
+	  Container(ContainerType::FURNACE) {
 	//LOGI("CREATING FurnaceTileEntity! %p\n", this);
 }
 

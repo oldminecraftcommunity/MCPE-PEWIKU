@@ -84,14 +84,14 @@ private:
     float sandBuffer[16 * 16];
     float gravelBuffer[16 * 16];
     float depthBuffer[16 * 16];
-	float* pnr;
-	float* ar;
-	float* br;
-	float* sr;
-	float* dr;
-	float* fi;
-	float* fis;
-    ///*private*/ float[] temperatures;
+	float* pnr = nullptr;
+	float* ar = nullptr;
+	float* br = nullptr;
+	float* sr = nullptr;
+	float* dr = nullptr;
+	float* fi = nullptr;
+	float* fis = nullptr;
+	///*private*/ float[] temperatures;
 };
 
 class PerformanceTestChunkSource : public ChunkSource

@@ -5,14 +5,9 @@
 #include "../../level/material/Material.h"
 #include "../../level/tile/Tile.h"
 
-Inventory::Inventory( Player* player, bool creativeMode )
-:   super(	36 + Inventory::MAX_SELECTION_SIZE,
-			MAX_SELECTION_SIZE,
-			ContainerType::INVENTORY,
-			creativeMode),
-	player(player),
-	selected(0)
-{
+Inventory::Inventory(Player* player, bool creativeMode)
+	: super(36 + Inventory::MAX_SELECTION_SIZE, MAX_SELECTION_SIZE, ContainerType::INVENTORY, creativeMode),
+	  player(player) {
 	setupDefault();
 	compressLinkedSlotList(0);
 }

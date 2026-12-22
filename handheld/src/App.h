@@ -32,8 +32,6 @@ class App
 {
 public:
     App()
-	:	_finished(false),
-		_inited(false)
 	{
 		_context.platform = 0;
 	}
@@ -82,9 +80,9 @@ protected:
 	virtual void onGraphicsReset() = 0;
 
 private:
-	bool _inited;
-	bool _finished;
-    AppContext _context;
+	bool _inited = false;
+	bool _finished = false;
+	AppContext _context;
 };
 
 #endif//APP_H__

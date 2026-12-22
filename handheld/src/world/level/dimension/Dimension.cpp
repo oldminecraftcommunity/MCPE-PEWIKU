@@ -11,11 +11,6 @@
 
 
 Dimension::Dimension()
-:	foggy(false),
-	ultraWarm(false),
-	hasCeiling(false),
-	biomeSource(NULL),
-	id(0)
 {
 }
 

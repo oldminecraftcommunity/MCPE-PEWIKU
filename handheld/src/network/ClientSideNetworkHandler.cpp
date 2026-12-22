@@ -40,13 +40,8 @@
 static MultiPlayerLevel* mpcast(Level* l) { return (MultiPlayerLevel*) l; }
 
 ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
-:	minecraft(minecraft),
-	raknetInstance(raknetInstance),
-	level(NULL),
-	chunksReceived(0),
-    requestNextChunkIndex(0),
-	isHealthReceived(false)
-{
+	: minecraft(minecraft),
+	  raknetInstance(raknetInstance) {
 	rakPeer = raknetInstance->getPeer();
 }
 

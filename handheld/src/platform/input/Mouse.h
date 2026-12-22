@@ -68,14 +68,14 @@ public:
 	void feed(char actionButtonId, char buttonData, short x, short y, short dx, short dy);
 
 private:
-	int _index;
-	short _x, _y;
-	short _dx, _dy;
-	short _xOld, _yOld;
+	int _index = -1;
+	short _x = 0, _y = 0;
+	short _dx = DELTA_NOTSET, _dy = DELTA_NOTSET;
+	short _xOld = 0, _yOld = 0;
 	char _buttonStates[MAX_NUM_BUTTONS];
 	std::vector<MouseAction> _inputs;
-	int _firstMovementType;
-    	static const int DELTA_NOTSET = -9999;
+	int _firstMovementType = 0;
+	static const int DELTA_NOTSET = -9999;
 };
 
 /** A static mouse class, written to resemble the one in lwjgl somewhat

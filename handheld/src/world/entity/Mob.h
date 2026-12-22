@@ -211,7 +211,7 @@ protected:
 	// Turns the head and the body to where the mob faces
 	void alignToRotation();
 public:
-	int invulnerableDuration;
+	int invulnerableDuration = 20;
 
 	float timeOffs;
 
@@ -220,7 +220,7 @@ public:
 	float yHeadRot, yHeadRotO;
 	//bool interpolateOnly;
 
-	float oAttackAnim, attackAnim;
+	float oAttackAnim = 0, attackAnim = 0;
 
 	int health;
 	int lastHealth;
@@ -235,44 +235,44 @@ public:
 
 	float fallTime;
 
-	float walkAnimSpeedO;
-	float walkAnimSpeed;
-	float walkAnimPos;
+	float walkAnimSpeedO = 0;
+	float walkAnimSpeed = 0;
+	float walkAnimPos = 0;
 
-    Vec3 aimDirection;
-	int arrowCount;
-	int removeArrowTime;
+	Vec3 aimDirection;
+	int arrowCount = 0;
+	int removeArrowTime = 0;
 
 	Random random;
 protected:
 	SynchedEntityData entityData;
 	ItemInstance armor[NUM_ARMOR];
-	bool swinging;
-	int swingTime;
+	bool swinging = false;
+	int swingTime = 0;
 	int noActionTime;
 	float xxa, yya, yRotA;
 
-	float walkingSpeed;
-	float flyingSpeed;
+	float walkingSpeed = 0.1f;
+	float flyingSpeed = 0.02f;
 	MobAttributes attributes;
 	// How far the legs go with a step
-	float walkAnimFactor;
+	float walkAnimFactor = 1;
 
 	std::string textureName;
 	std::string modelName;
-	int deathScore;
+	int deathScore = 0;
 	float rotOffs;
-	float bobStrength;
-	float renderOffset;
+	float bobStrength = 1;
+	float renderOffset = 0;
 
 	// Catches up with a place over `steps` ticks; for an entity moved here
 	void lerpSteps(float x, float y, float z, float yRot, float xRot, int steps);
 
-	int lSteps;
-	float lx, ly, lz, lyr, lxr;
+	int lSteps = 0;
+	float lx = 0, ly = 0, lz = 0, lyr = 0, lxr = 0;
 	MovementBuffer movement;
-	int lastHurt;
-    int dmgSpill;
+	int lastHurt = 0;
+	int dmgSpill = 0;
 
 	// A turn under MinSentTurn degrees is not sent; a speed change over MinSentKnock, such as a hit, is sent at once
 	static constexpr float MinSentTurn = 4;
@@ -280,14 +280,14 @@ protected:
 	static constexpr float NearPlayerDistance = 32;
 	int getSendInterval();
 
-	float sentX, sentY, sentZ, sentRotX, sentRotY;
-	float sentXd, sentYd, sentZd;
+	float sentX = 0, sentY = 0, sentZ = 0, sentRotX = 0, sentRotY = 0;
+	float sentXd = 0, sentYd = 0, sentZd = 0;
 	int sentPosAge, sentMotionAge;
 
 	//bool hasHair;
-	bool allowAlpha;
-	bool jumping;
-	bool autoSendPosRot;
+	bool allowAlpha = true;
+	bool jumping = false;
+	bool autoSendPosRot = true;
 
 	std::unique_ptr<MoveControl> moveControl;
 	std::unique_ptr<JumpControl> jumpControl;
@@ -310,20 +310,20 @@ private:
 	void catchFireFrom(const DamageSource& source);
 	void pushEntities();
 
-	float adultWidth, adultHeight;
-	bool sizedAsBaby;
-	bool persistent;
+	float adultWidth = 0, adultHeight = 0;
+	bool sizedAsBaby = false;
+	bool persistent = false;
 
 	int ambientSoundTime;
-	int noJumpDelay;
+	int noJumpDelay = 0;
 
-	float speed;
-	int targetId;
-	int lastHurtByMobId;
-	int lastHurtByMobTime;
-	int hurtByPlayerTime;
+	float speed = 0;
+	int targetId = 0;
+	int lastHurtByMobId = 0;
+	int lastHurtByMobTime = 0;
+	int hurtByPlayerTime = 0;
 	// Until a blow of a player can push again
-	int playerPushTime;
+	int playerPushTime = 0;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Mob_H__*/

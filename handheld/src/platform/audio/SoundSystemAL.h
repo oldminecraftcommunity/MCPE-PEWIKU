@@ -83,16 +83,16 @@ private:
 	//SoundList playingBuffers;
 
     Vec3 _listenerPos;
-    float _rotation;
-    
-	bool available;
-    
-    ALCcontext* context;
-	ALCdevice* device;
-	ALuint _musicSource;
-	ALuint _musicBuffer;
-    
-    ALuint _sources[MaxNumSources];
+	float _rotation = -9999.9f;
+
+	bool available = true;
+
+	ALCcontext* context = 0;
+	ALCdevice* device = 0;
+	ALuint _musicSource = 0;
+	ALuint _musicBuffer = 0;
+
+	ALuint _sources[MaxNumSources];
     std::vector<Buffer> _buffers;
 
     bool getFreeSourceIndex(int* src);

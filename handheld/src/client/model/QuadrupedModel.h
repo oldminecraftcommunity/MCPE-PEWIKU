@@ -21,8 +21,8 @@ public:
 
 	ModelPart head, hair, body, leg0, leg1, leg2, leg3;
 protected:
-	float yHeadOffs;
-	float zHeadOffs;
+	float yHeadOffs = 8;
+	float zHeadOffs = 4;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__QuadrupedModel_H__*/

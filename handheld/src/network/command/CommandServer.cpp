@@ -99,12 +99,8 @@ static bool inRange(int c, int lowInclusive, int highInclusive) {
 	return c >= lowInclusive && c <= highInclusive;
 }
 
-CommandServer::CommandServer( Minecraft* mc )
-:	mc(mc),
-	serverSocket(0),
-	restoreBuffer(0),
-	inited(false)
-{
+CommandServer::CommandServer(Minecraft* mc)
+	: mc(mc) {
 	camera = new CameraEntity(mc->level);
 
 	Pos p = mc->level->getSharedSpawnPos();

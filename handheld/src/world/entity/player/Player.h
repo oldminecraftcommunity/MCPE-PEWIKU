@@ -165,37 +165,39 @@ private:
 	//void eat( ItemInstance* instance );
 	
 public:
-    char userType;
-    int score;
+	char userType = 0;
+	int score;
     float oBob, bob;
 
     std::string name;
-    int dimension;
+	int dimension = 0;
 
 	Abilities abilities;
 	SimpleFoodData foodData;
     //Stats stats;
 
-	BaseContainerMenu* containerMenu;
+	BaseContainerMenu* containerMenu = nullptr;
 
 	// ok I know it's not so nice to build in RakNet dependency here, BUT I DON'T CARE! MUAHAHAHAHAHAHAHAHAHAHAHAHAHAHAHHAHAHAHAHAHAHAHAHHAHAHAHAHAHAHA
 	RakNet::RakNetGUID owner;
 	// The game that a guest joined from, 0 if it is not known
-	int clientId;
-	bool hasFakeInventory;
+	int clientId = 0;
+	bool hasFakeInventory = false;
 	Pos bedPosition;
-	float bedOffsetX;
-	float bedOffsetY;
-	float bedOffsetZ;
+	float bedOffsetX = 0;
+	float bedOffsetY = 0;
+	float bedOffsetZ = 0;
+
 protected:
 	ItemInstance useItem;
-	int useItemDuration;
-	short sleepCounter;
+	int useItemDuration = 0;
+	short sleepCounter = 0;
+
 private:
     Pos respawnPosition;
-	bool playerHasRespawnPosition;
-	bool playerIsSleeping;
-	bool allPlayersSleeping;
+	bool playerHasRespawnPosition = false;
+	bool playerIsSleeping = false;
+	bool allPlayersSleeping = false;
 
 	//FishingHook fishing = NULL;
 };

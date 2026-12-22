@@ -4,21 +4,13 @@
 #include "../../world/entity/player/Player.h"
 #include "../../world/entity/player/Inventory.h"
 
-HumanoidModel::HumanoidModel( float g /*= 0*/, float yOffset /*= 0*/ )
-:	holdingLeftHand(false),
-	holdingRightHand(false),
-	sneaking(false),
-	bowAndArrow(false),
-	poseSource(NULL),
-	head(0, 0),
-	//ear (24, 0),
-	//hair(32, 0),
-	body(16, 16),
-	arm0(24 + 16, 16),
-	arm1(24 + 16, 16),
-	leg0(0, 16),
-	leg1(0, 16)
-{
+HumanoidModel::HumanoidModel(float g /*= 0*/, float yOffset /*= 0*/)
+	: head(0, 0),
+	  body(16, 16),
+	  arm0(24 + 16, 16),
+	  arm1(24 + 16, 16),
+	  leg0(0, 16),
+	  leg1(0, 16) {
 	head.setModel(this);
 	body.setModel(this);
 	arm0.setModel(this);

@@ -45,11 +45,11 @@ public:
 
 	int id;
 private:
-	Node** nodes;
+	Node** nodes = nullptr;
 	// setSize may cut the path; the nodes cut off are still owned
-	int capacity;
-	int length;
-    int index;
+	int capacity = 0;
+	int length = 0;
+	int index = 0;
 
 	static int p;
 };

@@ -35,10 +35,8 @@ static const float MaxPosition = 384.0f;
 static const float MaxHeight = 512.0f;
 
 ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
-:	minecraft(minecraft),
-	raknetInstance(raknetInstance),
-	level(NULL)
-{
+	: minecraft(minecraft),
+	  raknetInstance(raknetInstance) {
 	rakPeer = raknetInstance->getPeer();
 	allowIncomingConnections(false);
 }

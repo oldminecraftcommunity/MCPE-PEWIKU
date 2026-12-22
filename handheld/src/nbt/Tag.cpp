@@ -15,11 +15,8 @@
 
 /*static*/ const std::string Tag::NullString = "";
 
-
 Tag::Tag(const std::string& name)
-:	name(name),
-	errorState(0)
-{
+	: name(name) {
 }
 
 /*virtual*/

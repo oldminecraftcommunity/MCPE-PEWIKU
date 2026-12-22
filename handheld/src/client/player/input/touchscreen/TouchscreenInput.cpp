@@ -62,26 +62,10 @@ static void Transformed(int n, float* x, float* y, float* dx, float* dy, float x
 	//}
 }
 
-TouchscreenInput_TestFps::TouchscreenInput_TestFps( Minecraft* mc, Options* options )
-:	_minecraft(mc),
-	_options(options),
-	_northJump(false),
-	_forward(false),
-	_boundingRectangle(0, 0, 1, 1),
-	_pressedJump(false),
-	_pauseIsDown(false),
-	_chatPointer(-1),
-	_sneakTapTime(-999),
-	aLeft(0),
-	aRight(0),
-	aUp(0),
-	aDown(0),
-	aJump(0),
-	aUpLeft(0),
-	aUpRight(0),
-	aChat(0),
-	_allowHeightChange(false)
-{
+TouchscreenInput_TestFps::TouchscreenInput_TestFps(Minecraft* mc, Options* options)
+	: _minecraft(mc),
+	  _options(options),
+	  _boundingRectangle(0, 0, 1, 1) {
 	releaseAllKeys();
 	onConfigChanged( createConfig(mc) );
 

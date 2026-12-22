@@ -71,19 +71,11 @@ public:
 	//}
 };
 
-
 ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath)
-:	levelId(levelId),
-	levelPath(fullPath),
-	guests(fullPath),
-	loadedLevelData(NULL),
-	regionFile(NULL),
-	entitiesFile(NULL),
-	tickCount(0),
-	lastSavedEntitiesTick(-999999),
-	level(NULL),
-	loadedStorageVersion(SharedConstants::StorageVersion)
-{
+	: levelId(levelId),
+	  levelPath(fullPath),
+	  guests(fullPath),
+	  loadedStorageVersion(SharedConstants::StorageVersion) {
 	createFolderIfNotExists(levelPath.c_str());
 
 	std::string datFileName   = levelPath + "/" + fnLevelDat;

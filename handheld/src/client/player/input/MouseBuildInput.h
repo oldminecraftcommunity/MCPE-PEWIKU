@@ -8,8 +8,6 @@
 class MouseBuildInput : public IBuildInput {
 public:
 	MouseBuildInput()
-	:	buildDelayTicks(10),
-		buildHoldTicks(0)
 	{}
 
 	virtual bool tickBuild(Player* p, BuildActionIntention* bai) {
@@ -28,8 +26,8 @@ public:
 		return true;
 	}
 private:
-	int buildHoldTicks;
-	int buildDelayTicks;
+	int buildHoldTicks = 0;
+	int buildDelayTicks = 10;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_MouseBuildInput_H__*/

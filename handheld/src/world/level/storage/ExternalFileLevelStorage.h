@@ -73,15 +73,15 @@ private:
 	std::string levelId;
 	std::string levelPath;
 	PlayerStorage guests;
-	LevelData* loadedLevelData;
-	RegionFile* regionFile;
-	RegionFile* entitiesFile;
+	LevelData* loadedLevelData = nullptr;
+	RegionFile* regionFile = nullptr;
+	RegionFile* entitiesFile = nullptr;
 
-	Level* level;
-	int tickCount;
+	Level* level = nullptr;
+	int tickCount = 0;
 	int loadedStorageVersion;
 	UnsavedChunkList unsavedChunkList;
-	int lastSavedEntitiesTick;
+	int lastSavedEntitiesTick = -999999;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_STORAGE__ExternalFileLevelStorage_H__*/

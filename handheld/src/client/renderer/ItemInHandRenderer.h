@@ -40,15 +40,15 @@ private:
     void renderFire(float a);
 
 private:
-	int lastIconRendered;
-	int lastItemRendered;
-	int lastSlot;
+	int lastIconRendered = 0;
+	int lastItemRendered = 0;
+	int lastSlot = -1;
 	ItemInstance item;
 
 	Minecraft* mc;
 	//ItemInstance* selectedItem;
-	float height;
-	float oHeight;
+	float height = 0;
+	float oHeight = 0;
 	TileRenderer tileRenderer;
 
 	static const int MaxNumRenderObjects = 512;

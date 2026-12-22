@@ -13,19 +13,15 @@ class ChunkCache: public ChunkSource {
     //static const int CHUNK_CACHE_WIDTH = CHUNK_CACHE_WIDTH; // WAS 32;
     static const int MAX_SAVES = 2;
 public:
-    ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
-	:	xLast(-999999999),
-		zLast(-999999999),
-		last(NULL),
-		level(level_),
-		storage(storage_),
-		source(source_)
-	{
+	ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
+		: level(level_),
+		  storage(storage_),
+		  source(source_) {
 		isChunkCache = true;
         //emptyChunk = new EmptyLevelChunk(level_, emptyChunkBlocks, 0, 0);
 		emptyChunk = new EmptyLevelChunk(level_, NULL, 0, 0);
 		memset(chunks, 0, sizeof(LevelChunk*) * CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH);
-    }
+	}
 
 	~ChunkCache() {
 		delete source;
@@ -225,8 +221,9 @@ private:
     }
 
 public:
-	int xLast;
-    int zLast;
+	int xLast = -999999999;
+	int zLast = -999999999;
+
 private:
 	//unsigned char emptyChunkBlocks[LevelChunk::ChunkBlockCount];
     LevelChunk* emptyChunk;
@@ -235,8 +232,7 @@ private:
     LevelChunk* chunks[CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH];
     Level* level;
 
-    LevelChunk* last;
-
+	LevelChunk* last = nullptr;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_CHUNK__ChunkCache_H__*/

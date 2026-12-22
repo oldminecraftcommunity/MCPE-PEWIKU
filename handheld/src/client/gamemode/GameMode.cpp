@@ -16,13 +16,8 @@
 #endif
 #include "../../world/level/material/Material.h"
 
-GameMode::GameMode( Minecraft* minecraft)
-:	minecraft(minecraft),
-	destroyProgress(0),
-	oDestroyProgress(0),
-	destroyTicks(0),
-	destroyDelay(0)
-{
+GameMode::GameMode(Minecraft* minecraft)
+	: minecraft(minecraft) {
 }
 
 /*virtual*/

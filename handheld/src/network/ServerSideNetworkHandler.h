@@ -79,7 +79,7 @@ private:
 private:
 
 	Minecraft*					minecraft;
-	Level*						level;
+	Level* level = nullptr;
 	IRakNetInstance*			raknetInstance;
 	RakNet::RakPeerInterface*	rakPeer;
 

@@ -43,12 +43,13 @@ protected:
 
 public:
 	Level* level;
-	BiomeSource* biomeSource;
-	bool foggy;
-	bool ultraWarm;
-	bool hasCeiling;
+	BiomeSource* biomeSource = nullptr;
+	bool foggy = false;
+	bool ultraWarm = false;
+	bool hasCeiling = false;
 	float brightnessRamp[16];//Level::MAX_BRIGHTNESS + 1];
-	int id;
+	int id = 0;
+
 protected:
 	// Mixed with the sky colour in GameRenderer::setupClearColor
 	static const long fogColor = 0xb0d2fc;//0x406fe5;//0xc0d8ff;

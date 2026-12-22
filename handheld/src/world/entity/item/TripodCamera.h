@@ -22,10 +22,11 @@ public:
 
     float getShadowHeightOffs();
 public:
-	int life;
+	int life = 80;
+
 protected:
 	Player* owner;
-	bool activated;
+	bool activated = false;
 };
 
 

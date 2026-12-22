@@ -26,7 +26,7 @@ public:
 
 	TilePosSet toBlow;
 
-	bool fire;
+	bool fire = false;
 	Entity* source;
 
 private:

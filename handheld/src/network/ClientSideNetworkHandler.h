@@ -92,24 +92,24 @@ private:
 private:
 
 	Minecraft* minecraft;
-	Level* level;
+	Level* level = nullptr;
 	IRakNetInstance* raknetInstance;
 	RakNet::RakPeerInterface* rakPeer;
 
 	RakNet::RakNetGUID serverGuid;
 
 	BlockUpdateList	bufferedBlockUpdates;
-	int	chunksReceived;
+	int chunksReceived = 0;
 
-    static const int NumRequestChunks = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
+	static const int NumRequestChunks = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
     // One request at a time costs a round trip per chunk
     static const int MaxChunkRequestsInFlight = 32;
 
-    int requestNextChunkIndex;
-    IntPair requestNextChunkIndexList[NumRequestChunks];
+	int requestNextChunkIndex = 0;
+	IntPair requestNextChunkIndexList[NumRequestChunks];
 	bool chunksLoaded[NumRequestChunks];
 
-	bool isHealthReceived;
+	bool isHealthReceived = false;
 };
 
 #endif

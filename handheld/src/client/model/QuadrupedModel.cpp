@@ -2,16 +2,13 @@
 #include "geom/ModelPart.h"
 #include "../../util/Mth.h"
 
-QuadrupedModel::QuadrupedModel( int legSize, float g )
-:	yHeadOffs(8),
-	zHeadOffs(4),
-	head(0, 0),
-	body(28, 8),
-	leg0(0, 16),
-	leg1(0, 16),
-	leg2(0, 16),
-	leg3(0, 16)
-{
+QuadrupedModel::QuadrupedModel(int legSize, float g)
+	: head(0, 0),
+	  body(28, 8),
+	  leg0(0, 16),
+	  leg1(0, 16),
+	  leg2(0, 16),
+	  leg3(0, 16) {
 	head.setModel(this);
 	body.setModel(this);
 	leg0.setModel(this);

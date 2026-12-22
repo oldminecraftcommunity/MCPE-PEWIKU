@@ -55,15 +55,15 @@ private:
 	std::string handleEventPollMessage( ConnectedClient& client, const std::string& cmd );
 	std::string handleSetSetting(const std::string& setting, int value);
 
-	bool inited;
-	int serverSocket;
+	bool inited = false;
+	int serverSocket = 0;
 	struct sockaddr_in serverAddress;
 
 	Minecraft* mc;
 	OffsetPosTranslator apiPosTranslate;
 
 	static const int RestoreHeight = 48;
-	unsigned char* restoreBuffer;
+	unsigned char* restoreBuffer = 0;
 	Pos restorePos;
 
 	CameraEntity* camera;

@@ -81,7 +81,7 @@ public:
 	void generateLevel( const std::string& message, Level* level );
 	LevelStorageSource* getLevelSource();
 
-	bool isLookingForMultiplayer;
+	bool isLookingForMultiplayer = false;
 	void locateMultiplayer();
 	void cancelLocateMultiplayer();
 	bool joinMultiplayer(const PingedCompatibleServer& server);
@@ -140,7 +140,7 @@ public:
 	void optionUpdated(const Options::Option* option, float value);
 	void optionUpdated(const Options::Option* option, int value);
 #ifdef __APPLE__
-    bool _isSuperFast;
+    bool _isSuperFast = false;
     bool isSuperFast() { return _isSuperFast; }
 #endif
 
@@ -159,54 +159,54 @@ private:
 
 	void _reloadInput();
 public:
-	int width;
-	int height;
+	int width = 1;
+	int height = 1;
 
 	// Vars that the platform is allowed to use in the future
-	int commandPort;
-	int reserved_d1, reserved_d2;
-	float reserved_f1, reserved_f2;
+	int commandPort = 4711;
+	int reserved_d1 = 0, reserved_d2 = 0;
+	float reserved_f1 = 0, reserved_f2 = 0;
 
 	Options options;
 
 	static bool useAmbientOcclusion;
 	//static bool threadInterrupt;
 
-	volatile bool pause;
+	volatile bool pause = false;
 
-	LevelRenderer*  levelRenderer;
-	GameRenderer*   gameRenderer;
-	ParticleEngine* particleEngine;
-	SoundEngine*    soundEngine;
+	LevelRenderer*  levelRenderer = nullptr;
+	GameRenderer*   gameRenderer = nullptr;
+	ParticleEngine* particleEngine = nullptr;
+	SoundEngine*    soundEngine = nullptr;
 
-	GameMode* gameMode;
+	GameMode* gameMode = nullptr;
 #ifndef STANDALONE_SERVER
-	Textures* textures;
+	Textures* textures = nullptr;
 	ScreenChooser screenChooser;
 	ExternalServerFile externalServers;
-	Font* font;
+	Font* font = nullptr;
 #endif
 	IRakNetInstance*  raknetInstance;
-	NetEventCallback* netCallback;
+	NetEventCallback* netCallback = nullptr;
 	std::unique_ptr<PortForwarding> portForwarding;
 
-	int64_t lastTime;
-	int64_t lastTickTime;
-	float ticksSinceLastUpdate;
+	int64_t lastTime = 0;
+	int64_t lastTickTime = -1;
+	float ticksSinceLastUpdate = 0;
 
-	User*  user;
-	Level* level;
+	User*  user = nullptr;
+	Level* level = nullptr;
 
-	LocalPlayer*	player;
-	IInputHolder*	inputHolder;
-	Mob*			cameraTargetPlayer;
+	LocalPlayer*	player = nullptr;
+	IInputHolder*	inputHolder = nullptr;
+	Mob*			cameraTargetPlayer = nullptr;
 #ifndef STANDALONE_SERVER
 	Gui gui;
 #endif
-	CThread* generateLevelThread;
-	Screen* screen;
+	CThread* generateLevelThread = nullptr;
+	Screen* screen = nullptr;
 	// Seconds between the last two update() calls
-	double deltaTime;
+	double deltaTime = 0;
 	double lastUpdateTime;
 	static int customDebugId;
 
@@ -215,15 +215,15 @@ public:
 #ifndef STANDALONE_SERVER
 	MouseHandler mouseHandler;
 #endif
-	bool mouseGrabbed; // the player controls the world; with touch controls the cursor stays free
+	bool mouseGrabbed = false; // the player controls the world; with touch controls the cursor stays free
 	// Off while CaptureMode drives the game
-	bool mouseGrabAllowed;
+	bool mouseGrabAllowed = true;
 
     PixelCalc pixelCalc;
     PixelCalc pixelCalcUi;
 
 	HitResult hitResult;
-	volatile int progressStagePercentage;
+	volatile int progressStagePercentage = 0;
 
 	// This field is initialized in main()
 	// It sets the base path to where worlds can be written (sdcard on android)
@@ -232,32 +232,32 @@ public:
 protected:
 	Timer timer;
     // @note @attn @warn: this is dangerous as fuck!
-	volatile bool isGeneratingLevel;
-	bool _hasSignaledGeneratingLevelFinished;
+	volatile bool isGeneratingLevel = false;
+	bool _hasSignaledGeneratingLevelFinished = true;
 
 	LevelStorageSource* storageSource;
-	bool _running;
-	bool _powerVr;
+	bool _running = false;
+	bool _powerVr = false;
 	// Of the last hostMultiplayer()
 	int hostPort, hostMaxGuests;
 
 private:
-	volatile int progressStageStatusId;
+	volatile int progressStageStatusId = 0;
 
-	int missTime;
-	int ticks;
-	bool screenMutex;
-	bool hasScheduledScreen;
-	Screen* scheduledScreen;
+	int missTime = 0;
+	int ticks = 0;
+	bool screenMutex = false;
+	bool hasScheduledScreen = false;
+	Screen* scheduledScreen = nullptr;
 
-	bool _supportsNonTouchscreen;
+	bool _supportsNonTouchscreen = false;
 
 	bool _isCreativeMode;
 	//int _respawnPlayerTicks;
 	Player* _pendingRemovePlayer; // @attn @todo @fix: remove this shait and fix the respawn behaviour
 
-	PerfRenderer* _perfRenderer;
-	CommandServer* _commandServer;
+	PerfRenderer* _perfRenderer = nullptr;
+	CommandServer* _commandServer = nullptr;
 
 	// Waits for the next tick, the packets may still use the level
 	std::string disconnectionReason;

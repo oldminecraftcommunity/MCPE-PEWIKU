@@ -218,23 +218,16 @@ public:
 	static void initItems();
 	static void teardownItems();
 
-    Item(int id)
-	:	id(256 + id),
-		craftingRemainingItem(NULL),
-		maxStackSize(MAX_STACK_SIZE),
-		maxDamage(32),
-		category(-1),
-		_handEquipped(false),
-		_isStackedByData(false)
-	{
-        if (items[this->id] != NULL) {
+	Item(int id)
+		: id(256 + id) {
+		if (items[this->id] != NULL) {
             printf("Item conflict id @ %d! Id already used\n", this->id);
         }
 
         items[this->id] = this;
-    }
+	}
 
-    virtual ~Item() {}
+	virtual ~Item() {}
 
     virtual Item* setIcon(int icon) {
         this->icon = icon;
@@ -404,18 +397,20 @@ protected:
 
 public:
     const int id;
-    int maxDamage;
+	int maxDamage = 32;
 
-    int icon;
-	int category;
+	int icon;
+	int category = -1;
+
 protected:
-	int maxStackSize;
-private:
-	bool _handEquipped;
-    bool _isStackedByData;
+	int maxStackSize = MAX_STACK_SIZE;
 
-	Item* craftingRemainingItem;
-    std::string descriptionId;
+private:
+	bool _handEquipped = false;
+	bool _isStackedByData = false;
+
+	Item* craftingRemainingItem = nullptr;
+	std::string descriptionId;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__Item_H__*/

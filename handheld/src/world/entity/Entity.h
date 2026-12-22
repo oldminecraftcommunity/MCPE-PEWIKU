@@ -187,42 +187,42 @@ protected:
 
     virtual void playStepSound( int xt, int yt, int zt, int t );
 public:
-	float x, y, z;
+	float x = 0, y = 0, z = 0;
 
-	int xChunk, yChunk, zChunk;
+	int xChunk = 0, yChunk = 0, zChunk = 0;
 
 	int entityId;
 
-	float viewScale;
+	float viewScale = 1.0f;
 
 	Level* level;
-	float xo, yo, zo;
-	float xd, yd, zd;
-	float yRot, xRot;
-	float yRotO, xRotO;
+	float xo = 0, yo = 0, zo = 0;
+	float xd = 0, yd = 0, zd = 0;
+	float yRot = 0, xRot = 0;
+	float yRotO = 0, xRotO = 0;
 
 	AABB bb;
 
-	float heightOffset; // = 0 / 16.0f;
+	float heightOffset = 0;
 
-	float bbWidth;
-	float bbHeight;
+	float bbWidth = 0.6f;
+	float bbHeight = 1.8f;
 
-	float walkDistO;
-	float walkDist;
+	float walkDistO = 0;
+	float walkDist = 0;
 
-	float xOld, yOld, zOld;
-	float ySlideOffset;
-	float footSize;
-	float pushthrough;
+	float xOld = 0, yOld = 0, zOld = 0;
+	float ySlideOffset = 0;
+	float footSize = 0;
+	float pushthrough = 0;
 
-	int tickCount;
-	int invulnerableTime;
-	int airSupply;
-	int onFire;
-	int flameTime;
+	int tickCount = 0;
+	int invulnerableTime = 0;
+	int airSupply = TOTAL_AIR_SUPPLY;
+	int onFire = 0;
+	int flameTime = 1;
 
-	EntityRendererId entityRendererId;
+	EntityRendererId entityRendererId = ER_DEFAULT_RENDERER;
 
 	//Ref<Entity>* ref;
 
@@ -232,33 +232,34 @@ public:
 	//   std::string customTextureUrl2;
 	//   /*protected*/ bool fireImmune = false;
 
-	float fallDistance;
-	bool blocksBuilding;
-	bool inChunk;
+	float fallDistance = 0;
+	bool blocksBuilding = false;
+	bool inChunk = false;
 
-	bool onGround;
-	bool horizontalCollision, verticalCollision;
-	bool collision;
-	bool hurtMarked;
+	bool onGround = false;
+	bool horizontalCollision = false, verticalCollision = false;
+	bool collision = false;
+	bool hurtMarked = false;
 
-	bool slide;
-	bool removed;
-	bool noPhysics;
-	bool canRemove;
-	bool invisible;
-	bool reallyRemoveIfPlayer;
+	bool slide = true;
+	bool removed = false;
+	bool noPhysics = false;
+	bool canRemove = true; //@todo: remove
+	bool invisible = false;
+	bool reallyRemoveIfPlayer = false;
+
 protected:
 	static Random sharedRandom;
-	int airCapacity;
-	bool makeStepSound;
-	bool inWater;
-	bool fireImmune;
+	int airCapacity = TOTAL_AIR_SUPPLY;
+	bool makeStepSound = true;
+	bool inWater = false;
+	bool fireImmune = false;
 
 protected:
-	bool firstTick;
-	int nextStep;
+	bool firstTick = true;
+	int nextStep = 1;
 	static const int DATA_AIR_SUPPLY_ID = 1;
-	bool isStuckInWeb;
+	bool isStuckInWeb = false;
 
 private:
 	void stepOff(const Entity& mount);
@@ -267,8 +268,8 @@ private:
 	void landOnTile();
 	void addLandingDust(int tileId, int data);
 
-	Entity* riding;
-	Entity* rider;
+	Entity* riding = nullptr;
+	Entity* rider = nullptr;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Entity_H__*/
