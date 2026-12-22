@@ -10,8 +10,8 @@ bool LightTexture::isChanged = true;
 
 void LightTexture::update(Level* level, float gamma, float a) {
 	const float timeOfDay = level->getTimeOfDay(a);
-	colors.calculate(timeOfDay, level->dimension->getSunriseColor(timeOfDay, a), gamma);
-	isChanged = true;
+	if (colors.calculate(timeOfDay, level->dimension->getSunriseColor(timeOfDay, a), gamma))
+		isChanged = true;
 }
 
 void LightTexture::onGraphicsReset() {
@@ -41,7 +41,8 @@ void LightTexture::enable() {
 
 	glActiveTexture(GL_TEXTURE1);
 	glEnable2(GL_TEXTURE_2D);
-	if (id == 0) {
+	const bool create = id == 0;
+	if (create) {
 		glGenTextures(1, &id);
 		glBindTexture2(GL_TEXTURE_2D, id);
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -55,8 +56,9 @@ void LightTexture::enable() {
 		glTranslatef2(0.5f / Levels, 0.5f / Levels, 0);
 		glScalef2(1.0f / (Levels * UnitsPerLevel), 1.0f / (Levels * UnitsPerLevel), 1);
 		glMatrixMode(GL_MODELVIEW);
+	} else {
+		glBindTexture2(GL_TEXTURE_2D, id);
 	}
-	glBindTexture2(GL_TEXTURE_2D, id);
 	if (isChanged) {
 		unsigned char pixels[Levels][Levels][3];
 		for (int sky = 0; sky < Levels; ++sky) {
@@ -67,7 +69,10 @@ void LightTexture::enable() {
 				pixels[sky][block][2] = (unsigned char)(color.b * 255 + 0.5f);
 			}
 		}
-		glTexImage2D2(GL_TEXTURE_2D, 0, GL_RGB, Levels, Levels, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+		if (create)
+			glTexImage2D2(GL_TEXTURE_2D, 0, GL_RGB, Levels, Levels, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+		else
+			glTexSubImage2D2(GL_TEXTURE_2D, 0, 0, 0, Levels, Levels, GL_RGB, GL_UNSIGNED_BYTE, pixels);
 		isChanged = false;
 	}
 	glActiveTexture(GL_TEXTURE0);

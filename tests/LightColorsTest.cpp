@@ -23,6 +23,18 @@ float getDifference(const LightColors::Color& a, const LightColors::Color& b) {
 
 } // namespace
 
+TEST_CASE("Only a change in skylight or brightness invalidates the light texture") {
+    LightColors light;
+    CHECK(light.calculate(0, nullptr, 0));
+    CHECK_FALSE(light.calculate(0.01f, nullptr, 0));
+    CHECK(light.calculate(0.01f, nullptr, 0.5f));
+    CHECK(light.calculate(0.5f, nullptr, 0.5f));
+    CHECK_FALSE(light.calculate(0.51f, nullptr, 0.5f));
+    const float dawn[] = {1, 0.7f, 0.4f, 0.5f};
+    CHECK(light.calculate(0.51f, dawn, 0.5f));
+    CHECK_FALSE(light.calculate(0.51f, dawn, 0.5f));
+}
+
 TEST_CASE("The light changes over the day without steps") {
     const int Ticks = 14400;
     float largest = 0;

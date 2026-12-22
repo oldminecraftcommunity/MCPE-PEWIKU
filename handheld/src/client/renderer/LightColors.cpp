@@ -21,7 +21,7 @@ LightColors::Color LightColors::blend(float sky, float block) const {
 }
 
 // As in MCPE 0.11: a blue night, warm torches, a share of the sunrise in the light of the sky
-void LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) {
+bool LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) {
 	const float dark = Mth::clamp(0.8f - 2 * Mth::cos(timeOfDay * Mth::PI * 2), 0.0f, 1.0f);
 	const float day = 0.2f + 0.8f * (1 - dark);
 	const float sunriseShare = sunrise ? sunrise[3] * 0.3f : 0;
@@ -33,6 +33,13 @@ void LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) 
 		if (sunrise) skyColor[i] += sunrise[i] * sunriseShare;
 		if (i < 2) skyColor[i] *= nightTint;
 	}
+
+	// The sky keeps its color for most of the day and of the night
+	if (lastGamma == gamma && lastSky[0] == skyColor[0] && lastSky[1] == skyColor[1] && lastSky[2] == skyColor[2])
+		return false;
+	lastGamma = gamma;
+	for (int i = 0; i < 3; ++i)
+		lastSky[i] = skyColor[i];
 
 	for (int skyLevel = 0; skyLevel < Levels; ++skyLevel) {
 		const float sky = brightnessOfLevel(skyLevel);
@@ -52,4 +59,5 @@ void LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) 
 			colors[skyLevel][blockLevel] = { color[0], color[1], color[2] };
 		}
 	}
+	return true;
 }

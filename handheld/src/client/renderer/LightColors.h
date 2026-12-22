@@ -13,14 +13,17 @@ public:
 		float r, g, b;
 	};
 
-	// sunrise: its red, green, blue and share, 0 when there is none. gamma: the Brightness option
-	void calculate(float timeOfDay, const float* sunrise, float gamma);
+	// sunrise: its red, green, blue and share, 0 when there is none. gamma: the Brightness option.
+	// Returns whether the colors changed
+	bool calculate(float timeOfDay, const float* sunrise, float gamma);
 
 	const Color& get(int sky, int block) const { return colors[sky][block]; }
 	// For light between two levels
 	Color blend(float sky, float block) const;
 
 private:
+	float lastSky[3] = {};
+	float lastGamma = -1;
 	Color colors[Levels][Levels];
 };
 
