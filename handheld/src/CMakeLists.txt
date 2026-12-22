@@ -9,7 +9,16 @@ file(GLOB_RECURSE PEWIKU_SOURCES CONFIGURE_DEPENDS
 )
 
 # Sources that this platform does not compile.
-if(WIN32)
+if(ANDROID)
+    set(PEWIKU_EXCLUDED_SOURCES
+        "${SRC_DIR}/AppPlatform_unix.cpp"
+        "${SRC_DIR}/AppPlatform_win32.cpp"
+        "${SRC_DIR}/main.cpp"
+        "${SRC_DIR}/platform/audio/SoundSystemAL.cpp"
+        "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
+        "${SRC_DIR}/world/level/tile/SandTile.cpp"
+    )
+elseif(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
@@ -20,6 +29,16 @@ else()
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_win32.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
+    )
+endif()
+if(NOT ANDROID)
+    list(APPEND PEWIKU_EXCLUDED_SOURCES
+        "${SRC_DIR}/client/renderer/FixedFunction.cpp"
+        "${SRC_DIR}/platform/android/AndroidInput.cpp"
+        "${SRC_DIR}/platform/android/AndroidPlatform.cpp"
+        "${SRC_DIR}/platform/android/EglWindow.cpp"
+        "${SRC_DIR}/platform/android/main_android.cpp"
+        "${SRC_DIR}/platform/audio/SoundSystemOboe.cpp"
     )
 endif()
 list(REMOVE_ITEM PEWIKU_SOURCES ${PEWIKU_EXCLUDED_SOURCES})
@@ -106,6 +125,32 @@ set(PEWIKU_SERVER_VARIANT_SOURCES
     "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"
 )
 
+# The client: every source of this platform except the library and the server's own files.
+set(PEWIKU_CLIENT_SOURCES ${PEWIKU_SOURCES})
+list(REMOVE_ITEM PEWIKU_CLIENT_SOURCES ${PEWIKU_COMMON_SOURCES} ${PEWIKU_SERVER_ONLY_SOURCES})
+
+# With PEWIKU_UNITY_BUILD CMake glues the sources of each target into files of 8 and compiles those. Files in
+# one batch share one translation unit: a static function or a global constant with the same name in two of
+# them, or a `using namespace` in one of them, breaks the batch. These files do that and stay on their own.
+set_source_files_properties(
+    # File-local constants and functions with names that a neighbour also uses.
+    "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
+    "${SRC_DIR}/client/gui/components/buttons/ChoiceButton.cpp"
+    "${SRC_DIR}/client/gui/hud/PlayerStatus.cpp"
+    "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
+    "${SRC_DIR}/client/gui/screens/inventory/NameTag.cpp"
+    "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
+    "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
+    "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
+    # Turns off the macros of its header.
+    "${SRC_DIR}/client/renderer/FixedFunction.cpp"
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+
+if(ANDROID)
+    include("${PROJECT_SOURCE_DIR}/cmake/Android.cmake")
+    return()
+endif()
+
 # The data folder next to the executables. The dedicated server reads only the languages.
 if(WIN32)
     file(GLOB_RECURSE PEWIKU_DATA CONFIGURE_DEPENDS "${HANDHELD_DIR}/data/*")
@@ -122,10 +167,6 @@ else()
     )
 endif()
 add_custom_target(pewiku_data DEPENDS data.stamp)
-
-# The client: every source of this platform except the library and the server's own files.
-set(PEWIKU_CLIENT_SOURCES ${PEWIKU_SOURCES})
-list(REMOVE_ITEM PEWIKU_CLIENT_SOURCES ${PEWIKU_COMMON_SOURCES} ${PEWIKU_SERVER_ONLY_SOURCES})
 
 message(STATUS "Architecture: ${CMAKE_LIBRARY_ARCHITECTURE}")
 # WIN32 makes a Windows GUI program (no console window); other platforms ignore it.
@@ -222,19 +263,5 @@ if(PEWIKU_PCH)
 endif()
 
 if(PEWIKU_UNITY_BUILD)
-    # CMake glues the sources of each target into files of 8 and compiles those. Files in one batch share
-    # one translation unit: a static function or a global constant with the same name in two of them, or
-    # a `using namespace` in one of them, breaks the batch. The files below do that and stay on their own.
     set_target_properties(pewiku_common pewiku pewiku_server PROPERTIES UNITY_BUILD ON)
-    set_source_files_properties(
-        # File-local constants and functions with names that a neighbour also uses.
-        "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
-        "${SRC_DIR}/client/gui/components/buttons/ChoiceButton.cpp"
-        "${SRC_DIR}/client/gui/hud/PlayerStatus.cpp"
-        "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
-        "${SRC_DIR}/client/gui/screens/inventory/NameTag.cpp"
-        "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
-        "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
-        "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"
-        PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 endif()

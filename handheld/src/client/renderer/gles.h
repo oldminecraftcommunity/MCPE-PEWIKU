@@ -24,14 +24,13 @@
 #if defined(OPENGL_ES) // || defined(ANDROID)
 	#define USE_VBO
 	#define GL_QUADS 0x0007
-    #if defined(__APPLE__)
+    #if defined(ANDROID)
+        #include "FixedFunction.h"
+    #elif defined(__APPLE__)
         #import <OpenGLES/ES1/gl.height>
         #import <OpenGLES/ES1/glext.height>
     #else
         #include <GLES/gl.h>
-        #if defined(ANDROID)
-            #include<GLES/glext.h>
-        #endif
     #endif
 #else
 	// It probably works... check

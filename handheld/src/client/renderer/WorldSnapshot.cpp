@@ -10,19 +10,33 @@ const int Size = 128;
 // Each pixel of the picture is the mean of several drawn ones
 const int Samples = 4;
 const int DrawnSize = Size * Samples;
+// Red, green, blue and alpha: OpenGL ES reads no other pixels
+const int Channels = 4;
 
-#ifndef OPENGL_ES
-// A place to draw that does not depend on the window, which can be hidden or smaller
-class OffscreenTarget {
+#ifdef ANDROID
+// The window: the next frame covers the picture before it is shown
+class DrawTarget {
 public:
-	OffscreenTarget() {
+	static bool isSupported(const Minecraft& minecraft) {
+		return eglGetCurrentSurface(EGL_DRAW) != EGL_NO_SURFACE && minecraft.width >= DrawnSize &&
+			   minecraft.height >= DrawnSize;
+	}
+	bool isComplete() const { return true; }
+};
+#else
+// A place to draw that does not depend on the window, which can be hidden or smaller
+class DrawTarget {
+public:
+	static bool isSupported(const Minecraft&) { return GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object; }
+
+	DrawTarget() {
 		glGenFramebuffers(1, &framebuffer);
 		glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
 		glGenRenderbuffers(2, buffers);
 		attach(buffers[0], GL_RGB8, GL_COLOR_ATTACHMENT0);
 		attach(buffers[1], GL_DEPTH24_STENCIL8, GL_DEPTH_STENCIL_ATTACHMENT);
 	}
-	~OffscreenTarget() {
+	~DrawTarget() {
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glDeleteRenderbuffers(2, buffers);
 		glDeleteFramebuffers(1, &framebuffer);
@@ -52,7 +66,7 @@ PngFile::Picture shrink(const std::vector<unsigned char>& drawn) {
 				int sum = 0;
 				for (int dy = 0; dy < Samples; ++dy)
 					for (int dx = 0; dx < Samples; ++dx)
-						sum += drawn[((y * Samples + dy) * DrawnSize + x * Samples + dx) * 3 + channel];
+						sum += drawn[((y * Samples + dy) * DrawnSize + x * Samples + dx) * Channels + channel];
 				picture.pixels[((Size - 1 - y) * Size + x) * 3 + channel] = (unsigned char)(sum / (Samples * Samples));
 			}
 		}
@@ -63,18 +77,13 @@ PngFile::Picture shrink(const std::vector<unsigned char>& drawn) {
 }
 
 bool WorldSnapshot::take(Minecraft& minecraft, const std::string& path) {
-#ifdef OPENGL_ES
-	return false;
-#else
-	if (!GLEW_VERSION_3_0 && !GLEW_ARB_framebuffer_object) return false;
-
-	OffscreenTarget target;
+	if (!DrawTarget::isSupported(minecraft)) return false;
+	DrawTarget target;
 	if (!target.isComplete()) return false;
 	minecraft.gameRenderer->renderPicture(DrawnSize, DrawnSize);
 
-	std::vector<unsigned char> drawn(DrawnSize * DrawnSize * 3);
+	std::vector<unsigned char> drawn(DrawnSize * DrawnSize * Channels);
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
-	glReadPixels(0, 0, DrawnSize, DrawnSize, GL_RGB, GL_UNSIGNED_BYTE, drawn.data());
+	glReadPixels(0, 0, DrawnSize, DrawnSize, GL_RGBA, GL_UNSIGNED_BYTE, drawn.data());
 	return PngFile::write(path, shrink(drawn));
-#endif
 }

@@ -6,6 +6,7 @@
 #endif
 
 #include <errno.h>
+#include <csignal>
 
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
@@ -125,22 +126,25 @@ void NinecraftApp::init()
 
 void NinecraftApp::teardown()
 {
+	// On Android the next activity in this process uses them again
+#ifndef ANDROID
 	Biome::teardownBiomes();
 	Item ::teardownItems();
 	Tile ::teardownTiles();
 	Material::teardownMaterials();
 	Recipes ::teardownRecipes();
 	TileEntity::teardownTileEntities();
-	// Note: Don't tear down statics if we run on Android
-	// (we might change this in the future)
 #ifndef STANDALONE_SERVER
-#ifdef DEBUG
-	ItemRenderer::teardown_static();
-#endif
 	if (EntityTileRenderer::instance != NULL) {
 		delete EntityTileRenderer::instance;
 		EntityTileRenderer::instance = NULL;
 	}
+#endif
+#endif
+#ifndef STANDALONE_SERVER
+#ifdef DEBUG
+	ItemRenderer::teardown_static();
+#endif
 	TileEntityRenderDispatcher::destroy();
 #endif
 }
@@ -173,7 +177,7 @@ void NinecraftApp::update()
         restartServer();
     }
 
-#ifndef WIN32 // maybe it's to avoid cluttering VS console
+#if !defined(WIN32) && !(defined(ANDROID) && defined(NDEBUG))
 	updateStats();
 #endif
 }

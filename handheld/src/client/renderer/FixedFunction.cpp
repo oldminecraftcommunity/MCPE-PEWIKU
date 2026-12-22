@@ -1,0 +1,511 @@
+#include "FixedFunction.h"
+#include "CameraMatrix.h"
+#include "../../platform/log.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <vector>
+
+// In this file these are the functions of the driver
+#undef glEnable
+#undef glDisable
+#undef glIsEnabled
+#undef glActiveTexture
+#undef glHint
+#undef glDrawArrays
+
+namespace {
+
+constexpr char VertexShader[] = R"(
+#if __VERSION__ >= 300
+#define ATTRIBUTE in
+#define VARYING out
+flat out vec4 faceTint;
+#else
+#define ATTRIBUTE attribute
+#define VARYING varying
+#endif
+ATTRIBUTE vec3 position;
+ATTRIBUTE vec2 uv;
+ATTRIBUTE vec4 color;
+ATTRIBUTE vec2 lightUv;
+ATTRIBUTE vec3 normal;
+
+uniform mat4 projection, modelView, lightMatrix;
+uniform bool lighting;
+uniform float ambientLight;
+uniform vec3 lightDirections[6];
+uniform float lightStrengths[6];
+
+VARYING vec2 atlasPoint;
+VARYING vec2 lightPoint;
+VARYING vec4 tint;
+VARYING float depth;
+
+float getLight(vec3 eye) {
+	vec3 n = normalize((modelView * vec4(normal, 0.0)).xyz);
+	// The side that the viewer sees. Only a perspective projection has a -1 here
+	vec3 sight = projection[2][3] < 0.0 ? eye : vec3(0.0, 0.0, -1.0);
+	if (dot(n, sight) > 0.0) n = -n;
+
+	float light = ambientLight;
+	for (int i = 0; i < 6; ++i) light += lightStrengths[i] * max(dot(n, lightDirections[i]), 0.0);
+	return light;
+}
+
+void main() {
+	vec4 eye = modelView * vec4(position, 1.0);
+	gl_Position = projection * eye;
+	depth = abs(eye.z);
+	atlasPoint = uv;
+	lightPoint = (lightMatrix * vec4(lightUv, 0.0, 1.0)).xy;
+	tint = color;
+	if (lighting) tint.rgb = clamp(tint.rgb * getLight(eye.xyz), 0.0, 1.0);
+#if __VERSION__ >= 300
+	faceTint = tint;
+#endif
+}
+)";
+
+constexpr char FragmentShader[] = R"(
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+#if __VERSION__ >= 300
+#define VARYING in
+#define SAMPLE texture
+flat in vec4 faceTint;
+out vec4 pixel;
+#else
+#define VARYING varying
+#define SAMPLE texture2D
+#define pixel gl_FragColor
+#endif
+VARYING vec2 atlasPoint;
+VARYING vec2 lightPoint;
+VARYING vec4 tint;
+VARYING float depth;
+
+uniform sampler2D atlas, lightMap;
+uniform bool textured, lightMapped, flatColor;
+uniform float alphaCutoff;
+uniform vec3 fogColor;
+uniform vec3 fog; // start, 1 / length, density of the exponential fog
+
+void main() {
+#if __VERSION__ >= 300
+	vec4 color = flatColor ? faceTint : tint;
+#else
+	vec4 color = tint;
+#endif
+	if (textured) color *= SAMPLE(atlas, atlasPoint);
+	if (color.a <= alphaCutoff) discard;
+	if (lightMapped) color.rgb *= SAMPLE(lightMap, lightPoint).rgb;
+	float fade = fog.z > 0.0 ? 1.0 - exp(-depth * fog.z) : clamp((depth - fog.x) * fog.y, 0.0, 1.0);
+	pixel = vec4(mix(color.rgb, fogColor, fade), color.a);
+}
+)";
+
+enum Attribute : GLuint { Position, Uv, Color, LightUv, Normal };
+
+// As in the vertex shader
+const int NumLights = 6;
+
+struct MatrixStack {
+	CameraMatrix current;
+	std::vector<CameraMatrix> saved;
+	GLint location = -1;
+	bool isChanged = true;
+
+	void upload() {
+		if (isChanged)
+			glUniformMatrix4fv(location, 1, GL_FALSE, current.data);
+		isChanged = false;
+	}
+};
+
+struct Pipeline {
+	MatrixStack projection, modelView, lightMatrix;
+	MatrixStack* matrix = &modelView;
+
+	GLint textured = -1, lightMapped = -1, flatColor = -1, alphaCutoff = -1, fog = -1, fogColor = -1;
+	GLint lighting = -1, ambientLight = -1, lightDirections = -1, lightStrengths = -1;
+
+	GLenum textureUnit = GL_TEXTURE0;
+	GLuint coordinates = Uv;
+	bool hasTexture = false, hasAlphaTest = false, hasFog = false;
+	float alphaReference = 0;
+	bool isFogExponential = false;
+	float fogStart = 0, fogEnd = 1, fogDensity = 1;
+	float color[4] = {1, 1, 1, 1};
+
+	GLfloat directions[NumLights][3] = {};
+	GLfloat strengths[NumLights] = {};
+	bool areLightsChanged = false;
+
+	void uploadFog() const {
+		const bool isLinear = hasFog && !isFogExponential && fogEnd != fogStart;
+		glUniform3f(fog, fogStart, isLinear ? 1 / (fogEnd - fogStart) : 0, hasFog && isFogExponential ? fogDensity : 0);
+	}
+
+	void uploadLights() {
+		if (areLightsChanged) {
+			glUniform3fv(lightDirections, NumLights, directions[0]);
+			glUniform1fv(lightStrengths, NumLights, strengths);
+		}
+		areLightsChanged = false;
+	}
+
+	// Returns false when the capability belongs to the driver
+	bool set(GLenum capability, bool isOn) {
+		switch (capability) {
+		case GL_TEXTURE_2D:
+			if (textureUnit == GL_TEXTURE0) {
+				hasTexture = isOn;
+				glUniform1i(textured, isOn);
+			} else {
+				glUniform1i(lightMapped, isOn);
+			}
+			return true;
+		case GL_ALPHA_TEST:
+			hasAlphaTest = isOn;
+			glUniform1f(alphaCutoff, isOn ? alphaReference : -1);
+			return true;
+		case GL_FOG:
+			hasFog = isOn;
+			uploadFog();
+			return true;
+		case GL_LIGHTING:
+			glUniform1i(lighting, isOn);
+			return true;
+		// The shader always does these
+		case GL_COLOR_MATERIAL:
+		case GL_NORMALIZE:
+			return true;
+		default:
+			return capability >= GL_LIGHT0 && capability < GL_LIGHT0 + NumLights;
+		}
+	}
+};
+
+Pipeline state;
+
+CameraMatrix& changeMatrix() {
+	state.matrix->isChanged = true;
+	return state.matrix->current;
+}
+
+GLuint getAttribute(GLenum array) {
+	switch (array) {
+	case GL_TEXTURE_COORD_ARRAY:
+		return state.coordinates;
+	case GL_COLOR_ARRAY:
+		return Color;
+	case GL_NORMAL_ARRAY:
+		return Normal;
+	default:
+		return Position;
+	}
+}
+
+GLuint compile(GLenum type, const char* text) {
+	const auto* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+	const char* source[] = {std::strstr(version, "OpenGL ES 3") ? "#version 300 es\n" : "#version 100\n", text};
+	const GLuint shader = glCreateShader(type);
+	glShaderSource(shader, 2, source, nullptr);
+	glCompileShader(shader);
+	GLint isCompiled = GL_FALSE;
+	glGetShaderiv(shader, GL_COMPILE_STATUS, &isCompiled);
+	if (isCompiled)
+		return shader;
+
+	char log[1024] = {};
+	glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
+	LOGE("Shader: %s\n", log);
+	glDeleteShader(shader);
+	return 0;
+}
+
+GLuint link(GLuint vertex, GLuint fragment) {
+	const GLuint program = glCreateProgram();
+	glAttachShader(program, vertex);
+	glAttachShader(program, fragment);
+	glBindAttribLocation(program, Position, "position");
+	glBindAttribLocation(program, Uv, "uv");
+	glBindAttribLocation(program, Color, "color");
+	glBindAttribLocation(program, LightUv, "lightUv");
+	glBindAttribLocation(program, Normal, "normal");
+	glLinkProgram(program);
+	GLint isLinked = GL_FALSE;
+	glGetProgramiv(program, GL_LINK_STATUS, &isLinked);
+	if (isLinked)
+		return program;
+
+	char log[1024] = {};
+	glGetProgramInfoLog(program, sizeof(log), nullptr, log);
+	LOGE("Program: %s\n", log);
+	glDeleteProgram(program);
+	return 0;
+}
+
+} // namespace
+
+bool FixedFunction::initialize() {
+	state = Pipeline();
+	state.matrix = &state.modelView;
+
+	const GLuint vertex = compile(GL_VERTEX_SHADER, VertexShader);
+	const GLuint fragment = compile(GL_FRAGMENT_SHADER, FragmentShader);
+	const GLuint program = vertex && fragment ? link(vertex, fragment) : 0;
+	glDeleteShader(vertex);
+	glDeleteShader(fragment);
+	if (!program)
+		return false;
+
+	glUseProgram(program);
+	const auto find = [program](const char* name) { return glGetUniformLocation(program, name); };
+	state.projection.location = find("projection");
+	state.modelView.location = find("modelView");
+	state.lightMatrix.location = find("lightMatrix");
+	state.textured = find("textured");
+	state.lightMapped = find("lightMapped");
+	state.flatColor = find("flatColor");
+	state.alphaCutoff = find("alphaCutoff");
+	state.fog = find("fog");
+	state.fogColor = find("fogColor");
+	state.lighting = find("lighting");
+	state.ambientLight = find("ambientLight");
+	state.lightDirections = find("lightDirections");
+	state.lightStrengths = find("lightStrengths");
+	glUniform1i(find("atlas"), 0);
+	glUniform1i(find("lightMap"), 1);
+	state.set(GL_ALPHA_TEST, false);
+	glVertexAttrib4fv(Color, state.color);
+	LOGI("Renderer: %s (%s)\n", glGetString(GL_RENDERER), glGetString(GL_VERSION));
+	return true;
+}
+
+void FixedFunction::enable(GLenum capability) {
+	if (!state.set(capability, true))
+		glEnable(capability);
+}
+
+void FixedFunction::disable(GLenum capability) {
+	if (!state.set(capability, false))
+		glDisable(capability);
+}
+
+GLboolean FixedFunction::isEnabled(GLenum capability) {
+	switch (capability) {
+	case GL_TEXTURE_2D:
+		return state.hasTexture;
+	case GL_ALPHA_TEST:
+		return state.hasAlphaTest;
+	case GL_FOG:
+		return state.hasFog;
+	default:
+		return glIsEnabled(capability);
+	}
+}
+
+void FixedFunction::activeTexture(GLenum unit) {
+	state.textureUnit = unit;
+	glActiveTexture(unit);
+}
+
+void FixedFunction::hint(GLenum target, GLenum mode) {
+	if (target != GL_PERSPECTIVE_CORRECTION_HINT)
+		glHint(target, mode);
+}
+
+void FixedFunction::drawArrays(GLenum mode, GLint first, GLsizei count) {
+	state.projection.upload();
+	state.modelView.upload();
+	state.lightMatrix.upload();
+	state.uploadLights();
+	glDrawArrays(mode, first, count);
+}
+
+void glMatrixMode(GLenum mode) {
+	state.matrix = mode == GL_PROJECTION ? &state.projection
+				   : mode == GL_TEXTURE	 ? &state.lightMatrix
+										 : &state.modelView;
+}
+
+void glLoadIdentity() {
+	changeMatrix() = CameraMatrix();
+}
+
+void glLoadMatrixf(const GLfloat* data) {
+	std::copy_n(data, 16, changeMatrix().data);
+}
+
+void glMultMatrixf(const GLfloat* data) {
+	const CameraMatrix left = state.matrix->current;
+	CameraMatrix& result = changeMatrix();
+	for (int column = 0; column < 16; column += 4)
+		for (int row = 0; row < 4; ++row)
+			result.data[column + row] = left.data[row] * data[column] + left.data[row + 4] * data[column + 1] +
+										left.data[row + 8] * data[column + 2] + left.data[row + 12] * data[column + 3];
+}
+
+void glPushMatrix() {
+	state.matrix->saved.push_back(state.matrix->current);
+}
+
+void glPopMatrix() {
+	std::vector<CameraMatrix>& saved = state.matrix->saved;
+	if (saved.empty()) {
+		LOGE("glPopMatrix without glPushMatrix\n");
+		return;
+	}
+	changeMatrix() = saved.back();
+	saved.pop_back();
+}
+
+void glTranslatef(GLfloat x, GLfloat y, GLfloat z) {
+	changeMatrix().translate(x, y, z);
+}
+
+void glScalef(GLfloat x, GLfloat y, GLfloat z) {
+	float* m = changeMatrix().data;
+	for (int i = 0; i < 4; ++i) {
+		m[i] *= x;
+		m[4 + i] *= y;
+		m[8 + i] *= z;
+	}
+}
+
+void glRotatef(GLfloat degrees, GLfloat x, GLfloat y, GLfloat z) {
+	if (y == 0 && z == 0 && x != 0)
+		return changeMatrix().rotateX(x < 0 ? -degrees : degrees);
+	if (x == 0 && z == 0 && y != 0)
+		return changeMatrix().rotateY(y < 0 ? -degrees : degrees);
+	if (x == 0 && y == 0 && z != 0)
+		return changeMatrix().rotateZ(z < 0 ? -degrees : degrees);
+
+	const float length = std::sqrt(x * x + y * y + z * z);
+	if (length == 0)
+		return;
+	x /= length;
+	y /= length;
+	z /= length;
+	const float angle = degrees * 0.017453292519943295f;
+	const float s = std::sin(angle), c = std::cos(angle), k = 1 - c;
+	// clang-format off
+	const GLfloat rotation[] = {
+		x * x * k + c, x * y * k + z * s, x * z * k - y * s, 0,
+		x * y * k - z * s, y * y * k + c, y * z * k + x * s, 0,
+		x * z * k + y * s, y * z * k - x * s, z * z * k + c, 0,
+		0, 0, 0, 1
+	};
+	// clang-format on
+	glMultMatrixf(rotation);
+}
+
+void glOrthof(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar) {
+	const float width = right - left, height = top - bottom, depth = zFar - zNear;
+	glTranslatef(-(right + left) / width, -(top + bottom) / height, -(zFar + zNear) / depth);
+	glScalef(2 / width, 2 / height, -2 / depth);
+}
+
+void glColor4f(GLfloat r, GLfloat g, GLfloat b, GLfloat a) {
+	state.color[0] = r;
+	state.color[1] = g;
+	state.color[2] = b;
+	state.color[3] = a;
+	glVertexAttrib4fv(Color, state.color);
+}
+
+void glNormal3f(GLfloat x, GLfloat y, GLfloat z) {
+	glVertexAttrib3f(Normal, x, y, z);
+}
+
+void glShadeModel(GLenum mode) {
+	glUniform1i(state.flatColor, mode == GL_FLAT);
+}
+
+void glAlphaFunc(GLenum, GLfloat reference) {
+	state.alphaReference = reference;
+	state.set(GL_ALPHA_TEST, state.hasAlphaTest);
+}
+
+void glFogf(GLenum parameter, GLfloat value) {
+	if (parameter == GL_FOG_START)
+		state.fogStart = value;
+	else if (parameter == GL_FOG_END)
+		state.fogEnd = value;
+	else if (parameter == GL_FOG_DENSITY)
+		state.fogDensity = value;
+	state.uploadFog();
+}
+
+void glFogx(GLenum parameter, GLint value) {
+	if (parameter == GL_FOG_MODE)
+		state.isFogExponential = value == GL_EXP;
+	state.uploadFog();
+}
+
+void glFogfv(GLenum parameter, const GLfloat* values) {
+	if (parameter == GL_FOG_COLOR)
+		glUniform3fv(state.fogColor, 1, values);
+}
+
+void glLightfv(GLenum light, GLenum parameter, const GLfloat* values) {
+	const int index = light - GL_LIGHT0;
+	if (parameter == GL_POSITION) {
+		// As in OpenGL, the matrix of this moment turns the light
+		const float* m = state.modelView.current.data;
+		GLfloat* direction = state.directions[index];
+		for (int i = 0; i < 3; ++i)
+			direction[i] = m[i] * values[0] + m[4 + i] * values[1] + m[8 + i] * values[2];
+		const float length = std::hypot(direction[0], direction[1], direction[2]);
+		for (int i = 0; i < 3; ++i)
+			direction[i] /= length;
+	} else if (parameter == GL_DIFFUSE) {
+		state.strengths[index] = values[0];
+	}
+	state.areLightsChanged = true;
+}
+
+void glLightModelf(GLenum, GLfloat) {
+}
+
+void glLightModelfv(GLenum parameter, const GLfloat* values) {
+	if (parameter == GL_LIGHT_MODEL_AMBIENT)
+		glUniform1f(state.ambientLight, values[0]);
+}
+
+void glClientActiveTexture(GLenum unit) {
+	state.coordinates = unit == GL_TEXTURE0 ? Uv : LightUv;
+}
+
+void glEnableClientState(GLenum array) {
+	glEnableVertexAttribArray(getAttribute(array));
+}
+
+void glDisableClientState(GLenum array) {
+	const GLuint attribute = getAttribute(array);
+	glDisableVertexAttribArray(attribute);
+	if (attribute == Color)
+		glVertexAttrib4fv(Color, state.color);
+}
+
+void glVertexPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer) {
+	glVertexAttribPointer(Position, size, type, GL_FALSE, stride, pointer);
+}
+
+void glTexCoordPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer) {
+	glVertexAttribPointer(state.coordinates, size, type, GL_FALSE, stride, pointer);
+}
+
+void glColorPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer) {
+	glVertexAttribPointer(Color, size, type, GL_TRUE, stride, pointer);
+}
+
+void glNormalPointer(GLenum type, GLsizei stride, const GLvoid* pointer) {
+	glVertexAttribPointer(Normal, 3, type, GL_TRUE, stride, pointer);
+}

@@ -3,7 +3,9 @@
 
 //package net.minecraft.client.sound;
 
-#if defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+#if defined(ANDROID)
+	#include "../../platform/audio/SoundSystemOboe.h"
+#elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
     #include "../../platform/audio/SoundSystemAL.h"
 #else
 	#include "../../platform/audio/SoundSystem.h"
@@ -27,7 +29,9 @@ public:
 #endif
 private:
 
-    #if defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+	#if defined(ANDROID)
+		SoundSystemOboe soundSystem;
+    #elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
         SoundSystemAL soundSystem;
 	#else
 	    SoundSystem soundSystem;

@@ -14,10 +14,10 @@ Discord: [https://discord.gg/e5pHK5u2UD](https://discord.gg/e5pHK5u2UD)
 - Porting 0.8 features (GUI, level, renderer, network):  
   - wip: gui (is right now)  
 - Fixing bugs  
-- Polish Android building  
+- Test the Android client on more devices
 
 **Recent updates:**
-- Play on linux / windows  
+- Play on Linux, Windows and Android
 - PC controls  
 - New sounds  
 - New chest model  
@@ -70,4 +70,21 @@ build & run: `make run-client`
   
 build in debug mode: `make run-client DEBUG=1 LOCAL=1`  
 ### Android
-No Android build at the moment; a new one is planned.  
+Open `android/` in Android Studio and install SDK 36, NDK 28.2.13676358 and CMake 3.31.6 with its
+SDK Manager. Or build from a console in `android/`, with `JAVA_HOME` set to the JBR of Android Studio
+and `ANDROID_HOME` to the SDK (`./gradlew` on Linux):
+```
+.\gradlew.bat :app:installDebug
+```
+- The game needs Android 8.0 (API 26). The first build downloads the Android libraries and libpng.
+- Gradle packs the images and languages of `handheld/data` into the APK, so put the textures there first.
+- The APK is for `arm64-v8a`. Add `"-Ppewiku.abis=arm64-v8a,x86_64"` for an emulator.
+- `:app:assembleRelease "-Ppewiku.abis=armeabi-v7a,arm64-v8a" "-Ppewiku.splitAbis=true"` makes an unsigned
+  APK for each processor. Sign them with [apksigner](https://developer.android.com/tools/apksigner) and keep
+  the keystore out of the repository.
+- Worlds and settings are in the private files of the app and are removed together with it.
+- The `Pewiku` tag of Logcat has the log of the game.
+
+The code is in `handheld/src/platform/android`: [GameActivity](https://developer.android.com/games/agdk/game-activity)
+passes the window and the input to it, [Oboe](https://developer.android.com/games/sdk/oboe) plays the sounds.
+`client/renderer/FixedFunction.cpp` draws the OpenGL 1 calls of the game with the shaders of OpenGL ES.
