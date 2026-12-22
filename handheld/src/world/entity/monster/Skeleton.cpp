@@ -54,13 +54,6 @@ void Skeleton::aiStep()
 	super::aiStep();
 }
 
-// On a spider the body faces where the spider does
-void Skeleton::rideTick()
-{
-	super::rideTick();
-	if (isRiding() && getRiding()->isMob()) yBodyRot = ((Mob*) getRiding())->yBodyRot;
-}
-
 // It sits lower than a zombie would
 float Skeleton::getRidingHeight()
 {

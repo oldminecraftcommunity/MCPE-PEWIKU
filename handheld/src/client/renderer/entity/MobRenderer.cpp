@@ -9,14 +9,6 @@
 
 #include <cmath>
 
-// A rider sits the way its mount goes, and turns the body only for a look far aside
-static float getRiderBodyRot(const Mob& mount, float headRot, float a)
-{
-	const float mountRot = mount.yBodyRotO + (mount.yBodyRot - mount.yBodyRotO) * a;
-	const float side = Mth::clamp(Mth::wrapDegrees(headRot - mountRot), -85.0f, 85.0f);
-	return headRot - side + (Mth::abs(side) > 50 ? side * 0.2f : 0);
-}
-
 MobRenderer::MobRenderer(Model* model, float shadowScale)
 :	model(model),
 	armor(NULL)
@@ -62,13 +54,11 @@ void MobRenderer::render(Entity* e, float x, float y, float z, float rot, float 
 	}
 
 	float bodyRot = (mob->yBodyRotO + (mob->yBodyRot - mob->yBodyRotO) * a);
-	// Where the AI turns the head, yRot is where the mob walks
-	float headRot = mob->controlsBody()
+	// Where the AI turns the head, yRot is where the mob walks; the head of a rider is kept near its mount
+	float headRot = mob->controlsBody() || mob->isRiding()
 		? mob->yHeadRotO + (mob->yHeadRot - mob->yHeadRotO) * a
 		: mob->yRotO + (mob->yRot - mob->yRotO) * a;
 	float headRotx = (mob->xRotO + (mob->xRot - mob->xRotO) * a);
-	Entity* mount = mob->getRiding();
-	if (mount && mount->isMob()) bodyRot = getRiderBodyRot(*(Mob*) mount, headRot, a);
 
 	float yoffset = mob->heightOffset;
 	setupPosition(mob, x, y - yoffset, z);

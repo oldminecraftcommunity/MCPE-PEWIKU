@@ -32,6 +32,9 @@
 static const int BurnTimeAtGuest = 8 * SharedConstants::TicksPerSecond;
 static const int GrudgeTime = 3 * SharedConstants::TicksPerSecond;
 static const int HurtByPlayerTime = 5 * SharedConstants::TicksPerSecond;
+// How far a rider looks aside of its mount, and the share of it that the body turns
+static const float MaxRiderLook = 90;
+static const float RiderBodyShare = 1 / 3.0f;
 
 Mob::Mob(Level* level)
 :	super(level),
@@ -394,12 +397,10 @@ void Mob::tick()
 	// Its own physics would only move it away from where the other instance says it is
 	if (moved) setPos(shown.x, shown.y, shown.z);
 
-	if (controlsBody()) {
-		bodyControl->clientTick();
-	} else {
-		updateBodyRot();
-		yHeadRot = yRot;
-	}
+	if (!controlsBody()) yHeadRot = yRot;
+	if (isRiding() && getRiding()->isMob()) turnWithMount(*(Mob*) getRiding());
+	else if (controlsBody()) bodyControl->clientTick();
+	else updateBodyRot();
 
 	while (yRot - yRotO < -180)
 		yRotO -= 360;
@@ -445,6 +446,16 @@ void Mob::updateBodyRot()
 	if (headDiff * headDiff > 50 * 50) {
 		yBodyRot += headDiff * 0.2f;
 	}
+}
+
+// A rider sits the way its mount goes, turned a little to where it looks
+void Mob::turnWithMount( const Mob& mount )
+{
+	const float look = Mth::clamp(Mth::wrapDegrees(yHeadRot - mount.yBodyRot), -MaxRiderLook, MaxRiderLook);
+	yHeadRot = mount.yBodyRot + look;
+	yBodyRot = mount.yBodyRot + look * RiderBodyShare;
+	// It gets off forward
+	if (controlsBody()) yRot = yBodyRot;
 }
 
 void Mob::setSize( float w, float h )

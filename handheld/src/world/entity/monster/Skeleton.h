@@ -18,7 +18,6 @@ public:
 	int getEntityTypeId() const;
 
 	void aiStep();
-	void rideTick();
 
 	float getRidingHeight();
 

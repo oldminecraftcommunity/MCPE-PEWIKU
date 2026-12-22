@@ -97,15 +97,11 @@ void Chicken::setChickenJockey(bool jockey)
 	chickenJockey = jockey;
 }
 
-// The rider sits a little forward, facing where the chicken faces
+// The rider sits a little forward
 void Chicken::positionRider(Entity& rider)
 {
 	const float bodyRot = yBodyRot * Mth::DEGRAD;
 	rider.setPos(x + 0.1f * Mth::sin(bodyRot), y + bbHeight * 0.5f + rider.getRidingHeight(), z - 0.1f * Mth::cos(bodyRot));
-	if (!rider.isMob()) return;
-	Mob& mob = (Mob&) rider;
-	mob.yBodyRot = yBodyRot;
-	mob.yBodyRotO = yBodyRotO;
 }
 
 void Chicken::addAdditonalSaveData( CompoundTag* tag )

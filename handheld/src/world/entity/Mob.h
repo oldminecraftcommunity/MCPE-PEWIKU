@@ -300,6 +300,7 @@ protected:
 	std::unique_ptr<GoalSelector> targetSelector;
 private:
 	void updateBodyRot();
+	void turnWithMount(const Mob& mount);
 	float getFriction();
 	void forgetLastHurtByMob();
 	void rememberAttacker(const DamageSource& source);

@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "MobArena.h"
+#include "util/Mth.h"
 #include "world/entity/animal/Chicken.h"
 #include "world/entity/item/ItemEntity.h"
 #include "world/entity/monster/Skeleton.h"
@@ -46,39 +47,59 @@ void circle(Player* player, int tick, float distance) {
     player->setPos(128.5f + distance * std::cos(angle), Floor + 1.62f, 128.5f + distance * std::sin(angle));
 }
 
-} // namespace
-
-TEST_CASE("The body of a rider turns with the chicken") {
-    ChickenJockeyWorld world;
-    // Faces the same way as the chicken, a full turn further
-    world.zombie->moveTo(world.zombie->x, world.zombie->y, world.zombie->z, 360, 0);
-    Player* player = world.add(new Player(&world.level, false), 138.5f, 128.5f);
-
-    float maxTurn = 0;
-    for (int i = 0; i < 1000; ++i) {
-        circle(player, i, 10);
-        world.tick(1);
-        REQUIRE(world.zombie->isRiding());
-        CHECK(world.zombie->yBodyRot == world.chicken->yBodyRot);
-        maxTurn = std::fmax(maxTurn, std::fabs(world.zombie->yBodyRot - world.zombie->yBodyRotO));
-        maxTurn = std::fmax(maxTurn, std::fabs(world.zombie->yHeadRot - world.zombie->yHeadRotO));
-    }
-    CHECK(maxTurn > 0);
-    CHECK(maxTurn < 90);
+float angleBetween(float a, float b) {
+    return std::fabs(Mth::wrapDegrees(a - b));
 }
 
-TEST_CASE("The body of a skeleton faces where its spider does") {
-    SpiderJockeyWorld world;
-    Player* player = world.addPlayer(138.5f, 128.5f);
-    float maxTurn = 0;
-    for (int i = 0; i < 500; ++i) {
-        circle(player, i, 10);
-        world.tick(1);
-        REQUIRE(world.skeleton->isRiding());
-        CHECK(world.skeleton->yBodyRot == world.spider->yBodyRot);
-        maxTurn = std::fmax(maxTurn, std::fabs(world.spider->yBodyRot - world.spider->yBodyRotO));
+// How a rider turned over some time, in degrees
+struct RiderTurns {
+    RiderTurns() : fastest(0), farthest(0), farthestLook(0) {}
+
+    void add(const Mob& rider, const Mob& mount) {
+        fastest = std::fmax(fastest, std::fabs(rider.yBodyRot - rider.yBodyRotO));
+        farthest = std::fmax(farthest, angleBetween(rider.yBodyRot, mount.yBodyRot));
+        farthestLook = std::fmax(farthestLook, angleBetween(rider.yHeadRot, mount.yBodyRot));
     }
-    CHECK(maxTurn > 0);
+
+    // It looks around by itself, but the body neither jumps nor leaves the mount
+    void check() const {
+        CHECK(fastest > 0);
+        CHECK(fastest < 40);
+        CHECK(farthest > 10);
+        CHECK(farthest < 30.1f);
+        CHECK(farthestLook > 45);
+        CHECK(farthestLook < 90.1f);
+    }
+
+    float fastest, farthest, farthestLook;
+};
+
+} // namespace
+
+TEST_CASE("The body of a rider keeps to its mount") {
+    RiderTurns zombie, skeleton;
+    for (bool isChased : { false, true }) {
+        ChickenJockeyWorld chickens;
+        SpiderJockeyWorld spiders;
+        // Faces the same way as the chicken, a full turn further
+        chickens.zombie->moveTo(chickens.zombie->x, chickens.zombie->y, chickens.zombie->z, 360, 0);
+        Player* prey = isChased ? chickens.add(new Player(&chickens.level, false), 138.5f, 128.5f) : chickens.addPlayer(134.5f, 128.5f);
+        Player* watched = spiders.addPlayer(134.5f, 128.5f);
+        for (int i = 0; i < 3000; ++i) {
+            if (isChased) {
+                circle(prey, i, 10);
+                circle(watched, i, 6);
+            }
+            chickens.tick(1);
+            spiders.tick(1);
+            REQUIRE(chickens.zombie->isRiding());
+            REQUIRE(spiders.skeleton->isRiding());
+            zombie.add(*chickens.zombie, *chickens.chicken);
+            skeleton.add(*spiders.skeleton, *spiders.spider);
+        }
+    }
+    zombie.check();
+    skeleton.check();
 }
 
 TEST_CASE("The rider of a chicken picks up what lies on the ground") {
