@@ -141,11 +141,11 @@ float getOverlap(float from0, float to0, float from1, float to1) {
 }
 
 // Exactly a at 0 and b at 1
-float lerp(float a, float b, float t) {
+float mix(float a, float b, float t) {
 	return a * (1 - t) + b * t;
 }
 
-CellLight lerp(const CellLight& a, const CellLight& b, float t) {
+CellLight mix(const CellLight& a, const CellLight& b, float t) {
 	return a * (1 - t) + b * t;
 }
 
@@ -222,7 +222,7 @@ void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[L
 					++count;
 				}
 				const CellLight mean = count == 0 ? CellLight() : sum * (1.0f / count);
-				corners[i][j].light = layer == 0 || depth >= 1 ? mean : lerp(corners[i][j].light, mean, depth);
+				corners[i][j].light = layer == 0 || depth >= 1 ? mean : mix(corners[i][j].light, mean, depth);
 			}
 		}
 	}
@@ -319,7 +319,7 @@ SideLight::Point SideLight::at(float x, float y, float z) const {
 	const float j = Mth::clamp(position[Axes[face][2]], 0.0f, 1.0f);
 
 	Point point;
-	point.shade = lerp(lerp(corners[0][0].shade, corners[0][1].shade, j), lerp(corners[1][0].shade, corners[1][1].shade, j), i);
-	point.light = lerp(lerp(corners[0][0].light, corners[0][1].light, j), lerp(corners[1][0].light, corners[1][1].light, j), i);
+	point.shade = mix(mix(corners[0][0].shade, corners[0][1].shade, j), mix(corners[1][0].shade, corners[1][1].shade, j), i);
+	point.light = mix(mix(corners[0][0].light, corners[0][1].light, j), mix(corners[1][0].light, corners[1][1].light, j), i);
 	return point;
 }
