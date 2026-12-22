@@ -735,7 +735,7 @@ void Minecraft::tickInput() {
 				if (key == Keyboard::KEY_F1) {
 					options.toggle(&Options::Option::HIDE_GUI, 1);
 				}
-				if (!screen && key == Keyboard::KEY_O || key == 250) {
+				if ((!screen && key == Keyboard::KEY_O) || key == 250) {
 					releaseMouse();
 				}
 			#endif

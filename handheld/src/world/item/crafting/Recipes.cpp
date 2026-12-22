@@ -575,7 +575,7 @@ Recipe* Recipes::getRecipeFor( const ItemInstance& result )
 		ItemInstance res = recipe->getResultItem();
 		if (result.id != res.id) continue;
 
-		if ( result.count == 0 && result.getAuxValue() == res.getAuxValue()
+		if ( (result.count == 0 && result.getAuxValue() == res.getAuxValue())
 		||	(result.count == res.count && result.getAuxValue() == res.getAuxValue()))
 			return recipe;
 	}
