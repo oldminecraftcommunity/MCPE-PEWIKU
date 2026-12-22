@@ -62,7 +62,7 @@ public:
     }
 
     void setAll(int br) {
-		unsigned char val = static_cast<unsigned char>(br & (br << 4));
+		unsigned char val = static_cast<unsigned char>(br | (br << 4));
 		memset(data, val, length);
     }
 
