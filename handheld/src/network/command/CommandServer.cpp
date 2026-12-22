@@ -25,7 +25,7 @@ const std::string NullString;
 const std::string CommandServer::Ok("\n");
 const std::string CommandServer::Fail("Fail\n");
 
-static bool setSocketBlocking(int socket, bool blocking);
+static bool setSocketBlocking(SocketHandle socket, bool blocking);
 
 // Return value < 0 means socket is shut down / broken
 static int Readline(ConnectedClient* client, std::string& out, int maxlen);
@@ -132,7 +132,7 @@ void CommandServer::_close()
 bool CommandServer::init(short port) {
 	_close();
 
-	if ((serverSocket = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+	if ((serverSocket = socket(AF_INET, SOCK_STREAM, 0)) == InvalidSocket) {
 		printf("Failed creating socket - 1\n");
 		return false;
 	}
@@ -541,8 +541,8 @@ void CommandServer::tick() {
 }
 
 void CommandServer::_updateAccept() {
-	int fd = accept(serverSocket, NULL, NULL);
-	if (fd == -1) {
+	SocketHandle fd = accept(serverSocket, NULL, NULL);
+	if (fd == InvalidSocket) {
 		int err = getSocketError();
 		if (err != SERR(EWOULDBLOCK)) {
 			LOGE("Error when trying to accept connections. Error ID: %d\n", err);
@@ -639,8 +639,8 @@ std::string CommandServer::handleSetSetting( const std::string& setting, int val
 
 
 
-bool setSocketBlocking(int socket, bool blocking) {
-	if (socket< 0) {
+bool setSocketBlocking(SocketHandle socket, bool blocking) {
+	if (socket == InvalidSocket) {
 		return false;
 	}
 

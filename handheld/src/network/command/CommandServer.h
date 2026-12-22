@@ -6,9 +6,13 @@
 
 #ifdef WIN32
 	#include <WinSock2.h>
+	using SocketHandle = SOCKET;
+	constexpr SocketHandle InvalidSocket = INVALID_SOCKET;
 #else
 	#include <sys/socket.h>
 	#include <netinet/in.h>
+	using SocketHandle = int;
+	constexpr SocketHandle InvalidSocket = -1;
 #endif
 
 #include "../../world/PosTranslator.h"
@@ -20,13 +24,13 @@ class CameraEntity;
 
 class ConnectedClient {
 public:
-	ConnectedClient(int socketFd)
+	ConnectedClient(SocketHandle socketFd)
 	:	socket(socketFd),
 		lastPoll_blockHit(0)
 	{
 	}
 
-	int socket;
+	SocketHandle socket;
 	std::string data;
 
 	int lastPoll_blockHit;
@@ -56,7 +60,7 @@ private:
 	std::string handleSetSetting(const std::string& setting, int value);
 
 	bool inited = false;
-	int serverSocket = 0;
+	SocketHandle serverSocket = 0;
 	struct sockaddr_in serverAddress;
 
 	Minecraft* mc;
