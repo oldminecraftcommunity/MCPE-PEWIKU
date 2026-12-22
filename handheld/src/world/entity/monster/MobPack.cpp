@@ -40,9 +40,12 @@ bool MobPack::add(const ItemInstance& item, bool isLoot)
 
 ItemInstance* MobPack::find(int itemId)
 {
-	for (Slot& slot : slots)
-		if (!slot.item.isNull() && slot.item.id == itemId) return &slot.item;
-	return NULL;
+	ItemInstance* best = NULL;
+	for (Slot& slot : slots) {
+		if (slot.item.isNull() || slot.item.id != itemId) continue;
+		if (best == NULL || slot.item.getDamageValue() < best->getDamageValue()) best = &slot.item;
+	}
+	return best;
 }
 
 int MobPack::getRandomSlot(Random& random) const

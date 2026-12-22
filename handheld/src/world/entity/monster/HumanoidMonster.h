@@ -49,9 +49,9 @@ private:
 	void pickUpLoot();
 	// Wears better armour and stows the rest; a full pack gives up its least useful item for a more useful one
 	bool take(ItemInstance& item);
-	// How much more damage it gives than bare hands: 0 for junk. A bow counts without arrows too,
-	// and arrows only with a bow
-	int getUsefulness(ItemInstance& item, bool withBow);
+	// How much more damage it gives than bare hands: 0 for junk. bow: the one to shoot with, or NULL;
+	// it counts without arrows too, other bows are junk, and so are arrows when there is none
+	int getUsefulness(ItemInstance& item, const ItemInstance* bow);
 	bool wearIfBetter(const ItemInstance& item);
 
 	// The best weapon; without one a random item, which shows what the mob has picked up

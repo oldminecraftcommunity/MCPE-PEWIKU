@@ -34,6 +34,7 @@ public:
 
 	// Onto a stack of the same item with room for all of it, or else into a free slot
 	bool add(const ItemInstance& item, bool isLoot);
+	// The least worn of such items, or NULL
 	ItemInstance* find(int itemId);
 	// Any that has an item
 	int getRandomSlot(Random& random) const;

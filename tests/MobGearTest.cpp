@@ -268,6 +268,20 @@ TEST_CASE("A full pack gives up junk for a weapon") {
     CHECK_FALSE(world.offer(pigZombie, ItemInstance(Item::bow, 1)));
 }
 
+TEST_CASE("Spare bows make room for arrows") {
+    GearWorld world;
+    Zombie* zombie = world.spawn<Zombie>();
+    for (int wear : { 248, 201, 39, 203 }) CHECK(world.offer(zombie, ItemInstance(Item::bow, 1, wear)));
+    CHECK_FALSE(world.offer(zombie, ItemInstance(Item::bow, 1)));
+
+    // The least worn bow is the one that stays
+    for (int i = 0; i < 3; ++i) CHECK(world.offer(zombie, ItemInstance(Item::arrow, 64)));
+    CHECK(zombie->fightsWithBow());
+    CHECK(zombie->getCarriedItem()->getDamageValue() == 39);
+    CHECK_FALSE(world.offer(zombie, ItemInstance(Item::arrow, 64)));
+    CHECK(zombie->fightsWithBow());
+}
+
 TEST_CASE("A skeleton gives its bow up for a sword that is twice as good") {
     GearWorld world;
     Skeleton* skeleton = world.spawn<Skeleton>();

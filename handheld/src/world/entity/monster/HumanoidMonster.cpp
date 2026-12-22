@@ -132,11 +132,12 @@ bool HumanoidMonster::take(ItemInstance& item)
 {
 	if (wearIfBetter(item) || pack.add(item, true)) return true;
 
-	const bool withBow = item.id == Item::bow->id || pack.find(Item::bow->id) != NULL;
+	const ItemInstance* bow = pack.find(Item::bow->id);
+	if (bow == NULL && item.id == Item::bow->id) bow = &item;
 	int worst = 0;
 	for (int i = 1; i < MobPack::Size; i++)
-		if (getUsefulness(pack[i].item, withBow) < getUsefulness(pack[worst].item, withBow)) worst = i;
-	if (getUsefulness(item, withBow) <= getUsefulness(pack[worst].item, withBow)) return false;
+		if (getUsefulness(pack[i].item, bow) < getUsefulness(pack[worst].item, bow)) worst = i;
+	if (getUsefulness(item, bow) <= getUsefulness(pack[worst].item, bow)) return false;
 
 	spawnAtLocation(new ItemInstance(pack[worst].item), 0);
 	pack[worst].item = item;
@@ -144,9 +145,9 @@ bool HumanoidMonster::take(ItemInstance& item)
 	return true;
 }
 
-int HumanoidMonster::getUsefulness(ItemInstance& item, bool withBow)
+int HumanoidMonster::getUsefulness(ItemInstance& item, const ItemInstance* bow)
 {
-	const bool isForShooting = item.id == Item::bow->id || (item.id == Item::arrow->id && withBow && !isBornArcher());
+	const bool isForShooting = &item == bow || (item.id == Item::arrow->id && bow != NULL && !isBornArcher());
 	const int damage = isForShooting ? getShotValue() : getDamageWith(&item);
 	return Mth::Max(damage - getDamageWith(NULL), 0);
 }
