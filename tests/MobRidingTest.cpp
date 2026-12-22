@@ -107,7 +107,7 @@ TEST_CASE("The rider of a chicken picks up what lies on the ground") {
     ItemEntity* sword = new ItemEntity(&world.level, 128.5f, Floor + 0.25f, 128.5f, ItemInstance(Item::sword_iron, 1));
     sword->throwTime = 0;
     world.level.addEntity(sword);
-    for (int i = 0; i < 20 && !sword->removed; ++i) world.tick(1);
+    for (int i = 0; i < 20 && !world.zombie->getCarriedItem(); ++i) world.tick(1);
     REQUIRE(world.zombie->getCarriedItem());
     CHECK(world.zombie->getCarriedItem()->id == Item::sword_iron->id);
 }
