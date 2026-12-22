@@ -5,8 +5,6 @@
     to a more correct system of solving the cross-platform entry
     point "problem" */
 
-#define _SECURE_SCL 0
-
 #ifdef PEWIKU_VLD
 	#include <vld.h>
 #endif
