@@ -15,6 +15,7 @@
 	constexpr SocketHandle InvalidSocket = -1;
 #endif
 
+#include "CommandText.h"
 #include "../../world/PosTranslator.h"
 #include "../../world/Pos.h"
 

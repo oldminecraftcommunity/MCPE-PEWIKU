@@ -163,18 +163,11 @@ bool CommandServer::init(short port) {
 }
 
 std::string CommandServer::parse(ConnectedClient& client, const std::string& s) {
-	size_t b = s.find("(");
-	if (b == std::string::npos) {
-		return Fail;
-	}
+	const std::optional<Command> command = Command::parse(s);
+	if (!command) return Fail;
 
-	size_t e = s.rfind(")");
-	if (b == std::string::npos) {
-		return Fail;
-	}
-
-	std::string cmd = s.substr(0, b);
-	std::string rest = s.substr(b+1, e-b-1);
+	const std::string& cmd = command->name;
+	const std::string& rest = command->arguments;
 
 	//
 	// Block related get, set and query

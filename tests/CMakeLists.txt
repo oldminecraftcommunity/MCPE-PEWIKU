@@ -6,6 +6,7 @@ add_executable(pewiku_tests
     CameraTest.cpp
     ChatTest.cpp
     ChestTest.cpp
+    CommandTextTest.cpp
     CraftingOrderTest.cpp
     CreativeItemsTest.cpp
     DifficultyTest.cpp
