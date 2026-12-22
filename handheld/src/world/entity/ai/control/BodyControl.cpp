@@ -5,9 +5,10 @@
 #include "../../../../util/Mth.h"
 
 static const float MaxBodyTurn = 25;
-static const float MaxHeadTurn = 75;
 static const float HeadMovedTurn = 15;
 static const int TicksBeforeTurn = 10;
+
+const float BodyControl::MAX_HEAD_TURN = 75;
 
 BodyControl::BodyControl(Mob* mob)
 :	mob(mob),
@@ -22,19 +23,19 @@ void BodyControl::clientTick()
 	const float zd = mob->z - mob->zo;
 	if (xd * xd + zd * zd > MoveControl::MIN_SPEED_SQR) {
 		mob->yBodyRot = Mth::turnTowards(mob->yBodyRot, mob->yRot, MaxBodyTurn);
-		mob->yHeadRot = Mth::turnTowards(mob->yBodyRot, mob->yHeadRot, MaxHeadTurn);
+		mob->yHeadRot = Mth::turnTowards(mob->yBodyRot, mob->yHeadRot, MAX_HEAD_TURN);
 		lastHeadY = mob->yHeadRot;
 		timeStill = 0;
 		return;
 	}
 
 	// Standing, the body follows a head that stays turned, slower after a while
-	float maxTurn = MaxHeadTurn;
+	float maxTurn = MAX_HEAD_TURN;
 	if (Mth::abs(mob->yHeadRot - lastHeadY) > HeadMovedTurn) {
 		timeStill = 0;
 		lastHeadY = mob->yHeadRot;
 	} else if (++timeStill > TicksBeforeTurn) {
-		maxTurn = Mth::Max(1 - (timeStill - TicksBeforeTurn) / 10.0f, 0.0f) * MaxHeadTurn;
+		maxTurn = Mth::Max(1 - (timeStill - TicksBeforeTurn) / 10.0f, 0.0f) * MAX_HEAD_TURN;
 	}
 	mob->yBodyRot = Mth::turnTowards(mob->yHeadRot, mob->yBodyRot, maxTurn);
 	mob->yRot = mob->yBodyRot;

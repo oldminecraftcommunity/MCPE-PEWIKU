@@ -2,12 +2,12 @@
 
 #include <cmath>
 
+#include "BodyControl.h"
 #include "TurnEasing.h"
 #include "../PathNavigation.h"
 #include "../../Mob.h"
 #include "../../../../util/Mth.h"
 
-static const float MaxHeadTurn = 75;
 static const float IdleHeadTurn = 10;
 
 LookControl::LookControl(Mob* mob)
@@ -59,7 +59,7 @@ void LookControl::tick()
 	// A walking mob looks no further aside than its neck lets it
 	if (!mob->getNavigation()->isDone()) {
 		const float headDiff = Mth::wrapDegrees(mob->yHeadRot - mob->yBodyRot);
-		if (headDiff < -MaxHeadTurn) mob->yHeadRot = mob->yBodyRot - MaxHeadTurn;
-		if (headDiff > MaxHeadTurn) mob->yHeadRot = mob->yBodyRot + MaxHeadTurn;
+		if (headDiff < -BodyControl::MAX_HEAD_TURN) mob->yHeadRot = mob->yBodyRot - BodyControl::MAX_HEAD_TURN;
+		if (headDiff > BodyControl::MAX_HEAD_TURN) mob->yHeadRot = mob->yBodyRot + BodyControl::MAX_HEAD_TURN;
 	}
 }

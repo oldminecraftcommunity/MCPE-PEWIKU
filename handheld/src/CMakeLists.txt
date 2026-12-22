@@ -231,7 +231,10 @@ if(PEWIKU_UNITY_BUILD)
     set_source_files_properties(
         # File-local constants and functions with names that a neighbour also uses.
         "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
+        "${SRC_DIR}/client/gui/components/buttons/ChoiceButton.cpp"
+        "${SRC_DIR}/client/gui/hud/PlayerStatus.cpp"
         "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"
+        "${SRC_DIR}/client/gui/screens/inventory/NameTag.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
         "${SRC_DIR}/world/item/crafting/ToolRecipes.cpp"
         "${SRC_DIR}/world/item/crafting/WeaponRecipes.cpp"

@@ -9,6 +9,9 @@ class Mob;
 class BodyControl
 {
 public:
+	// How far the head turns from the body
+	static const float MAX_HEAD_TURN;
+
 	BodyControl(Mob* mob);
 
 	void clientTick();
