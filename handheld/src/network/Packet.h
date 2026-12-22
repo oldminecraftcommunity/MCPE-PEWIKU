@@ -167,6 +167,10 @@ class MinecraftPackets
 public:
 
 	static Packet* createPacket(int id);
+	// The first byte of a packet: the numbers below are messages of RakNet itself
+	static RakNet::MessageID getMessageId(MinecraftPacketIds id) {
+		return (RakNet::MessageID)(ID_USER_PACKET_ENUM + (int)id);
+	}
 
 };
 

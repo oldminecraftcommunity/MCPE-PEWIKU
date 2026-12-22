@@ -20,7 +20,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_LOGINSTATUS));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_LOGINSTATUS));
 		bitStream->Write(status);
 	}
 

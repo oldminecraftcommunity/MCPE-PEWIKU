@@ -59,14 +59,14 @@ public:
         packet.write(&stream);
         RakNet::MessageID id;
         stream.Read(id);
-        if (id == ID_USER_PACKET_ENUM + PACKET_CONTAINERSETSLOT) {
+        if (id == MinecraftPackets::getMessageId(PACKET_CONTAINERSETSLOT)) {
             ContainerSetSlotPacket received;
             received.read(&stream);
             BaseContainerMenu* menu = copy.getMenu(received.containerId);
             REQUIRE(menu);
             menu->setSlot(received.slot, &received.item);
         } else {
-            REQUIRE(id == ID_USER_PACKET_ENUM + PACKET_CONTAINERSETCONTENT);
+            REQUIRE(id == MinecraftPackets::getMessageId(PACKET_CONTAINERSETCONTENT));
             ContainerSetContentPacket received;
             received.read(&stream);
             CHECK(received.containerId == (int)InventoryMenu::CONTAINER_ID);

@@ -21,7 +21,7 @@ public:
 	}
 
 	void write(RakNet::BitStream* bitStream) {
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_CHAT));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CHAT));
 		bitStream->Write(message.c_str());
 	}
 

@@ -29,7 +29,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_PLACEBLOCK));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_PLACEBLOCK));
 
 		bitStream->Write(entityId);
 		bitStream->Write(x);

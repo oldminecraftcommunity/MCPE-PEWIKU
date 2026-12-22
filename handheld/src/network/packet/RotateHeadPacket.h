@@ -22,7 +22,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_ROTATEHEAD));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ROTATEHEAD));
 		bitStream->Write(entityId);
 		bitStream->Write(yHeadRot);
 	}

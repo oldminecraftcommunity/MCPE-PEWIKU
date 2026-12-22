@@ -27,7 +27,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_ADDENTITY));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ADDENTITY));
 		bitStream->Write(entityId);
 		unsigned char bType = (unsigned char)type;
 		bitStream->Write(bType);

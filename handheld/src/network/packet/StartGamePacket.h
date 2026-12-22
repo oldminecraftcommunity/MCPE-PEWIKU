@@ -30,7 +30,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_STARTGAME));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_STARTGAME));
 
 		bitStream->Write(levelSeed);
 		bitStream->Write(levelGeneratorVersion);

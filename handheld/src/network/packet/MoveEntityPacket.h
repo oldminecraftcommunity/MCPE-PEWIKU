@@ -13,7 +13,7 @@ public:
 
 	// PACKET_MOVEENTITY is unknown and undefined (and not used)
 	void write(RakNet::BitStream* bitStream) {
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_MOVEENTITY));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_MOVEENTITY));
 	}
 
 	void read(RakNet::BitStream* bitStream) {};
@@ -56,7 +56,7 @@ public:
 	}
 
 	void write(RakNet::BitStream* bitStream) {
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_MOVEENTITY_POSROT));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_MOVEENTITY_POSROT));
 
 		bitStream->Write(entityId);
 		bitStream->Write(x);

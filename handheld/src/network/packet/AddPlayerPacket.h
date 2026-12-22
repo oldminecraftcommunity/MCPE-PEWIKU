@@ -40,7 +40,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_ADDPLAYER));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ADDPLAYER));
 
 		bitStream->Write(owner);
 		bitStream->Write(name);

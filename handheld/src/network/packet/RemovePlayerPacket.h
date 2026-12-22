@@ -18,7 +18,7 @@ public:
 
 	void write(RakNet::BitStream* bitStream)
 	{
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_REMOVEPLAYER));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_REMOVEPLAYER));
 
 		bitStream->Write(entityId);
 		bitStream->Write(owner);

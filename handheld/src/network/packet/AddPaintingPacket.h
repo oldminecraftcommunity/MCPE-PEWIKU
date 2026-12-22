@@ -16,7 +16,7 @@ public:
 		motive = painting->motive->name;
 	}
 	void write(RakNet::BitStream* bitStream) {
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_ADDPAINTING));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ADDPAINTING));
 		bitStream->Write(entityId);
 		bitStream->Write(xTile);
 		bitStream->Write(yTile);

@@ -26,7 +26,7 @@ public:
 		short ya = (short)(8000.0f * Mth::clamp(yd, -M, M));
 		short za = (short)(8000.0f * Mth::clamp(zd, -M, M));
 
-		bitStream->Write((RakNet::MessageID)(ID_USER_PACKET_ENUM + PACKET_SETENTITYMOTION));
+		bitStream->Write(MinecraftPackets::getMessageId(PACKET_SETENTITYMOTION));
 		bitStream->Write(id);
 		bitStream->Write(xa);
 		bitStream->Write(ya);

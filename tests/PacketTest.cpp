@@ -59,7 +59,7 @@ static void send(Packet&& sent, Packet& received) {
 }
 
 static int packetId(MinecraftPacketIds id) {
-    return ID_USER_PACKET_ENUM + id;
+    return ID_USER_PACKET_ENUM + (int)id;
 }
 
 TEST_CASE("packets have the numbers of 0.8.1") {
