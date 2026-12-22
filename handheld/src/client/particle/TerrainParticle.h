@@ -18,9 +18,8 @@ public:
 	:	super(level, x, y, z, xa, ya, za),
 		tile(tile)
 	{
-        tex = tile->getTexture(2, data);
+        tex = tile->getTexture(getFace(tile), data);
         gravity = tile->gravity;
-        rCol = gCol = bCol = 0.6f;
         size /= 2;
 		//noPhysics = true;
     }
@@ -58,6 +57,11 @@ public:
     }
 
 private:
+	static int getFace(const Tile* tile) {
+		if (tile == Tile::bed) return 1;
+		return tile == Tile::cactus ? 2 : 0;
+	}
+
 	Tile* tile;
 };
 
