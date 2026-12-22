@@ -15,15 +15,15 @@ class ContainerMenu: public BaseContainerMenu
 public:
     ContainerMenu(Container* container, int tileEntityId = -1);
 
-    virtual ~ContainerMenu() {}
+    ~ContainerMenu() override {}
 
-	virtual void onOpened();
-	virtual void onClosed();
+	void onOpened() override;
+	void onClosed() override;
 
-    virtual void setSlot(int slot, ItemInstance* item);
-	virtual std::vector<ItemInstance> getItems();
+    void setSlot(int slot, ItemInstance* item) override;
+	std::vector<ItemInstance> getItems() override;
 
-	virtual bool tileEntityDestroyedIsInvalid( int tileEntityId );
+	bool tileEntityDestroyedIsInvalid( int tileEntityId ) override;
 
 	Container* container;
 protected:

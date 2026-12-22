@@ -13,8 +13,8 @@ class FloatGoal: public Goal
 public:
 	FloatGoal(Mob* mob);
 
-	bool canUse();
-	void tick();
+	bool canUse() override;
+	void tick() override;
 
 private:
 	Mob* mob;

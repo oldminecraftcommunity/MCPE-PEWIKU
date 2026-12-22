@@ -9,9 +9,9 @@ class LavaTexture: public DynamicTexture
 	typedef DynamicTexture super;
 public:
 	LavaTexture();
-	~LavaTexture();
+	~LavaTexture() override;
 
-	void tick();
+	void tick() override;
 
 protected:
 	LavaTexture(int tex);

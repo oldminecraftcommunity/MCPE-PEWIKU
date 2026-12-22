@@ -15,11 +15,11 @@ class EatTileGoal: public Goal
 public:
 	EatTileGoal(Sheep* sheep);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
+	void tick() override;
 
 	int getEatAnimationTick() const;
 

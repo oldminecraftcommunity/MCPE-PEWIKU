@@ -10,21 +10,21 @@ public:
 	void init();
 	void setDir(int dir);
 	void setPosition(int x, int y, int z);
-	virtual void tick();
+	void tick() override;
 	virtual bool survives();
-	bool isPickable();
-	bool interact(Player* player);
-	void move(float xa, float ya, float za);
-	void push(float xa, float ya, float za);
-	virtual void addAdditonalSaveData(CompoundTag* tag);
-	virtual void readAdditionalSaveData(CompoundTag* tag);
+	bool isPickable() override;
+	bool interact(Player* player) override;
+	void move(float xa, float ya, float za) override;
+	void push(float xa, float ya, float za) override;
+	void addAdditonalSaveData(CompoundTag* tag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 	virtual int getWidth() = 0;
 	virtual int getHeight() = 0;
 	virtual void dropItem() = 0;
-	virtual bool isHangingEntity();
-	virtual bool findLightCell(int& x, int& y, int& z);
-	virtual CellLight getLight();
-	virtual bool hurt(const DamageSource& source, int damage);
+	bool isHangingEntity() override;
+	bool findLightCell(int& x, int& y, int& z) override;
+	CellLight getLight() override;
+	bool hurt(const DamageSource& source, int damage) override;
 private:
 	float offs(int w);
 public:

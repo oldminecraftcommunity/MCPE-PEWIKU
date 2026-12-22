@@ -33,7 +33,7 @@ public:
 		lifetime = 60;
 	}
 
-	void tick() {
+	void tick() override {
 		xo = x;
 		yo = y;
 		zo = z;
@@ -73,14 +73,14 @@ public:
 		}
 	}
 
-	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
+	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
 		// A thin strip from the top middle of the drop sprite
 		const float u0 = (tex % 16) / 16.0f;
 		const float v0 = (tex / 16) / 16.0f;
 		renderQuad(t, a, xa, ya, za, xa2, za2, u0 + 0.4375f / 16, u0 + 0.5625f / 16, v0, v0 + 0.25f / 16);
 	}
 
-	CellLight getLight() {
+	CellLight getLight() override {
 		if (material == Material::lava) return CellLight(Level::MAX_BRIGHTNESS, 0);
 		return super::getLight();
 	}

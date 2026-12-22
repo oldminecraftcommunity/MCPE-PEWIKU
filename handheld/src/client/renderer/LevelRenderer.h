@@ -37,10 +37,10 @@ public:
 	float destroyProgress = 0;
 
 	LevelRenderer(Minecraft* mc);
-	~LevelRenderer();
+	~LevelRenderer() override;
 
 	void setLevel(Level* level);
-	void allChanged();
+	void allChanged() override;
 
     int  render(Mob* player, int layer, float alpha);
 	void renderDebug(const AABB& b, float a) const;
@@ -57,23 +57,23 @@ public:
 	void renderHitSelect(Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a);
 	// In the tiles that mobs are breaking
 	void renderMobCracks(Mob* camera, float a);
-	void entityAdded(Entity* entity);
+	void entityAdded(Entity* entity) override;
 
 	void tick();
 	bool updateDirtyChunks(Mob* player, bool force);
 	void setDirty(int x0, int y0, int z0, int x1, int y1, int z1);
-    void tileChanged(int x, int y, int z);
-    void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1);
+    void tileChanged(int x, int y, int z) override;
+    void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) override;
 	void cull(Culler* culler, float a);
 
 	//void addParticle(ParticleType::Id name, float x, float y, float z, float xa, float ya, float za, int data);
-	void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);
+	void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) override;
 	// Adds the particle if it is near the camera; NULL when it is not
 	Particle* createParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);
-	void playSound(const std::string& name, float x, float y, float z, float volume, float pitch);
-	void takePicture(TripodCamera* cam, Entity* entity);
+	void playSound(const std::string& name, float x, float y, float z, float volume, float pitch) override;
+	void takePicture(TripodCamera* cam, Entity* entity) override;
 
-	void levelEvent(Player* source, int type, int x, int y, int z, int data);
+	void levelEvent(Player* source, int type, int x, int y, int z, int data) override;
 
 	std::string gatherStats1();
 

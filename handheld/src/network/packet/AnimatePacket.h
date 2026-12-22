@@ -23,7 +23,7 @@ public:
 		  action(static_cast<char>(action)) {
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ANIMATE));
 
@@ -31,13 +31,13 @@ public:
 		bitStream->Write(entityId);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(action);
 		bitStream->Read(entityId);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (AnimatePacket*)this);
 	}

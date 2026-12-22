@@ -12,10 +12,10 @@ class Creeper: public Monster
 public:
 	Creeper(Level* level);
 
-	int getMaxHealth();
-	int getEntityTypeId() const;
+	int getMaxHealth() override;
+	int getEntityTypeId() const override;
 
-	void tick();
+	void tick() override;
 
 	float getSwelling(float a);
 	bool isSwelling();
@@ -24,14 +24,14 @@ public:
 	void setSwellDir(int dir);
 
 	// Flint and steel starts a swell that nothing stops
-	bool interact(Player* player);
+	bool interact(Player* player) override;
 	bool isIgnited();
 
 protected:
-	int getDeathLoot();
+	int getDeathLoot() override;
 
-	std::string getHurtSound();
-	std::string getDeathSound();
+	std::string getHurtSound() override;
+	std::string getDeathSound() override;
 
 private:
 	// Host and guests both count the swell from the synced direction; the host explodes

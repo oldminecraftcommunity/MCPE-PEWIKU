@@ -18,18 +18,18 @@ public:
 	:	_storage(nullptr)
 	{}
 
-	~MemoryLevelStorage() {
+	~MemoryLevelStorage() override {
 		delete _storage;
 	}
 
-    LevelData* prepareLevel(Level* level) {
+    LevelData* prepareLevel(Level* level) override {
         return nullptr;
     }
 
     void checkSession() //throws LevelConflictException
 	{}
 
-    ChunkStorage* createChunkStorage(Dimension* dimension) {
+    ChunkStorage* createChunkStorage(Dimension* dimension) override {
 		if (_storage) {
 			LOGW(">WARNING< Creating a MemoryChunkStorage over another (#{}). A memory leak will occur.\n",
 				 static_cast<const void*>(_storage));
@@ -38,9 +38,9 @@ public:
 		return _storage = new MemoryChunkStorage();
     }
 
-    void saveLevelData(LevelData& levelData, std::vector<Player*>* players) {}
+    void saveLevelData(LevelData& levelData, std::vector<Player*>* players) override {}
 
-    void closeAll() {}
+    void closeAll() override {}
 
     void save(Player* player) {}
     void load(Player* player) {}

@@ -13,10 +13,10 @@ class BreedGoal: public Goal
 public:
 	BreedGoal(Animal* animal, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void stop() override;
+	void tick() override;
 
 private:
 	Animal* getPartner();

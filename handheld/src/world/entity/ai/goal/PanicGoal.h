@@ -14,9 +14,9 @@ class PanicGoal: public Goal
 public:
 	PanicGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	PathfinderMob* mob;

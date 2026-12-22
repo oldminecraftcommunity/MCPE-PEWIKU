@@ -24,7 +24,7 @@ public:
 		lifetime = (int) (8 / (sharedRandom.nextFloat() * 0.8f + 0.2f));
 	}
 
-	void tick() {
+	void tick() override {
 		xo = x;
 		yo = y;
 		zo = z;

@@ -12,8 +12,8 @@ class HurtByTargetGoal: public TargetGoal
 public:
 	HurtByTargetGoal(PathfinderMob* mob, bool alertSameType);
 
-	bool canUse();
-	void start();
+	bool canUse() override;
+	void start() override;
 
 protected:
 	// Turns a mob nearby on the attacker

@@ -19,19 +19,19 @@ public:
 
 	ChestTile(int id);
 
-	bool isSolidRender();
-	bool isCubeShaped();
-	int getRenderShape();
+	bool isSolidRender() override;
+	bool isCubeShaped() override;
+	int getRenderShape() override;
 
-	void setPlacedBy(Level* level, int x, int y, int z, Mob* by);
-	void onRemove(Level* level, int x, int y, int z);
+	void setPlacedBy(Level* level, int x, int y, int z, Mob* by) override;
+	void onRemove(Level* level, int x, int y, int z) override;
 
-	int getTexture(LevelSource* level, int x, int y, int z, int face);
-	int getTexture(int face);
+	int getTexture(LevelSource* level, int x, int y, int z, int face) override;
+	int getTexture(int face) override;
 
-	bool use(Level* level, int x, int y, int z, Player* player);
+	bool use(Level* level, int x, int y, int z, Player* player) override;
 
-	TileEntity* newTileEntity();
+	TileEntity* newTileEntity() override;
 
 private:
 	Random random;

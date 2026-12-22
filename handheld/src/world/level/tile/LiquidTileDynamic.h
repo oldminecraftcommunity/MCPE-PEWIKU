@@ -11,12 +11,12 @@ class LiquidTileDynamic: public LiquidTile
 public:
 	LiquidTileDynamic(int id, const Material* material);
 
-    void tick(Level* level, int x, int y, int z, Random* random);
+    void tick(Level* level, int x, int y, int z, Random* random) override;
 
     /*protected*/
 	int getHighest(Level* level, int x, int y, int z, int current);
 
-    void onPlace(Level* level, int x, int y, int z);
+    void onPlace(Level* level, int x, int y, int z) override;
 
 private:
     void setStatic(Level* level, int x, int y, int z);

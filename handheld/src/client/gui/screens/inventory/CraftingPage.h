@@ -10,7 +10,7 @@
 class CraftingPage : public InventoryPage {
 public:
 	CraftingPage(Minecraft* minecraft, CraftingPlace place);
-	~CraftingPage();
+	~CraftingPage() override;
 
 	void setupPositions(const IntRectangle& area) override;
 	void tick() override;

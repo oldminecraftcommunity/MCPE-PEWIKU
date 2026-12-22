@@ -12,9 +12,9 @@ class FallingTileRenderer: public EntityRenderer
     typedef EntityRenderer super;
 public:
     FallingTileRenderer();
-    ~FallingTileRenderer();
+    ~FallingTileRenderer() override;
 
-    void render(Entity* e, float x, float y, float z, float rot, float a);
+    void render(Entity* e, float x, float y, float z, float rot, float a) override;
 private:
     TileRenderer* tileRenderer;
 };

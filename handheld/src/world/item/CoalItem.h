@@ -18,7 +18,7 @@ public:
     }
 
     /*@Override*/
-    std::string getDescriptionId(const ItemInstance* instance) const {
+    std::string getDescriptionId(const ItemInstance* instance) const override {
         if (instance->getAuxValue() == CHAR_COAL) {
             return ICON_DESCRIPTION_PREFIX + "charcoal";
         }

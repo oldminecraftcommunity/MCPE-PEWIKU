@@ -22,10 +22,10 @@ public:
 
 	MonsterPlacerItem(int id);
 
-	int getIcon(int auxValue);
-	std::string getDescriptionId(const ItemInstance* instance) const;
+	int getIcon(int auxValue) override;
+	std::string getDescriptionId(const ItemInstance* instance) const override;
 
-	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ);
+	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override;
 
 private:
 	static int findEgg(int mobType);

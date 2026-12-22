@@ -16,13 +16,13 @@ public:
 	:	holdsBow(false)
 	{}
 
-	void prepareMobModel(Mob* mob, float time, float r, float a) {
+	void prepareMobModel(Mob* mob, float time, float r, float a) override {
 		super::prepareMobModel(mob, time, r, a);
 		const ItemInstance* item = mob->getCarriedItem();
 		holdsBow = item != nullptr && item->id == Item::bow->id;
 	}
 
-    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) {
+    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
 		bowAndArrow = holdsBow;
 		super::setupAnim(time, r, bob, yRot, xRot, scale);
 		if (!bowAndArrow) {

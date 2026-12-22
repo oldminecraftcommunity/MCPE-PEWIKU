@@ -28,17 +28,17 @@ public:
         tex = 49;
     }
 
-    CellLight getLight() {
+    CellLight getLight() override {
         return CellLight(Level::MAX_BRIGHTNESS, 0);
     }
 
-    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) {
+    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
         float s = (age + a) / (float) lifetime;
         size = oSize * (1 - s*s);
         super::render(t, a, xa, ya, za, xa2, za2);
     }
 
-    void tick() {
+    void tick() override {
         xo = x;
         yo = y;
         zo = z;

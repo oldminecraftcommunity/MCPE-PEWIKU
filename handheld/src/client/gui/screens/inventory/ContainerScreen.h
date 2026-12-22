@@ -14,7 +14,7 @@ class ContainerScreen : public Screen, protected IInventoryPaneCallback {
 	typedef Screen super;
 public:
 	explicit ContainerScreen(BaseContainerMenu* menu);
-	~ContainerScreen();
+	~ContainerScreen() override;
 
 	void init() override;
 	void tick() override;

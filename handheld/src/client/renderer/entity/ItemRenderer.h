@@ -18,7 +18,7 @@ class ItemRenderer: public EntityRenderer
 public:
     ItemRenderer();
 
-    void render(Entity* itemEntity_, float x, float y, float z, float rot, float a);
+    void render(Entity* itemEntity_, float x, float y, float z, float rot, float a) override;
 
 	// An icon in the interface. The light goes from 0 to 1.
 	struct GuiItem {

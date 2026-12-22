@@ -23,31 +23,31 @@ public:
 	{
     }
 
-    void write(IDataOutput* dos) /*throws IOException*/ {
+    void write(IDataOutput* dos) override /*throws IOException*/ {
         dos->writeString(data);
     }
 
-    void load(IDataInput* dis) /*throws IOException*/ {
+    void load(IDataInput* dis) override /*throws IOException*/ {
 		data = dis->readString(); // just a tiny bit slower, but safer
     }
 
-    char getId() const {
+    char getId() const override {
         return TAG_String;
     }
 
-    std::string toString() const {
+    std::string toString() const override {
         std::stringstream ss;
         ss << data;
         return ss.str();
     }
 
     //@Override
-    Tag* copy() const {
+    Tag* copy() const override {
         return new StringTag(getName(), data);
     }
 
     //@Override
-    bool equals(const Tag& rhs) const {
+    bool equals(const Tag& rhs) const override {
         if (super::equals(rhs)) {
             StringTag& o = (StringTag&) rhs;
 			return data == o.data;

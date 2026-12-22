@@ -23,7 +23,7 @@ public:
 		memset(chunks, 0, sizeof(LevelChunk*) * CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH);
 	}
 
-	~ChunkCache() {
+	~ChunkCache() override {
 		delete source;
 		delete emptyChunk;
 
@@ -41,7 +41,7 @@ public:
         return (x >= 0 && z >= 0 && x < CHUNK_CACHE_WIDTH && z < CHUNK_CACHE_WIDTH);
     }
 
-    bool hasChunk(int x, int z) {
+    bool hasChunk(int x, int z) override {
 		// with a fixed world size, chunks outside the fitting area are always available (emptyChunks)
         if (!fits(x, z)) return true;
 
@@ -54,11 +54,11 @@ public:
         return chunks[slot] != nullptr && (chunks[slot] == emptyChunk || chunks[slot]->isAt(x, z));
     }
 
-    LevelChunk* create(int x, int z) {
+    LevelChunk* create(int x, int z) override {
         return getChunk(x, z);
     }
 
-    LevelChunk* getChunk(int x, int z) {
+    LevelChunk* getChunk(int x, int z) override {
 		//static Stopwatch sw;
 		//sw.start();
 
@@ -107,11 +107,11 @@ public:
         return chunks[slot];
     }
 
-	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) {
+	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) override {
 		return source->getMobsAt(mobCategory, x, y, z);
 	}
 
-    void postProcess(ChunkSource* parent, int x, int z) {
+    void postProcess(ChunkSource* parent, int x, int z) override {
 		if (!fits(x, z)) return;
         LevelChunk* chunk = getChunk(x, z);
         if (!chunk->terrainPopulated) {
@@ -157,20 +157,20 @@ public:
     //    return true;
     //}
 
-    bool tick() {
+    bool tick() override {
         if (storage != nullptr) storage->tick();
         return source->tick();
     }
 
-    bool shouldSave() {
+    bool shouldSave() override {
         return true;
     }
 
-    std::string gatherStats() {
+    std::string gatherStats() override {
         return "ChunkCache: 1024";
     }
 	
-	void saveAll(bool onlyUnsaved) {
+	void saveAll(bool onlyUnsaved) override {
 		if (storage != nullptr) {
 			std::vector<LevelChunk*> chunks;
 			for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z)

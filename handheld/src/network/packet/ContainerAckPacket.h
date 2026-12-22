@@ -17,20 +17,20 @@ public:
 		  accepted(accepted) {
 	}
 
-	void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERACK));
         bitStream->Write(containerId);
         bitStream->Write(uid);
         bitStream->Write(accepted);
     }
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(uid);
         bitStream->Read(accepted);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ContainerAckPacket*)this);
 	}
 

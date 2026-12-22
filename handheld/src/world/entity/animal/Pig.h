@@ -15,7 +15,7 @@ class Pig: public Animal
 public:
     Pig(Level* level);
 
-	int getEntityTypeId() const;
+	int getEntityTypeId() const override;
 
     //void addAdditonalSaveData(CompoundTag* tag) {
     //    super::addAdditonalSaveData(tag);
@@ -27,18 +27,18 @@ public:
     //    setSaddle(tag->getBoolean("Saddle"));
     //}
 
-	int getMaxHealth();
-	bool isFood(const ItemInstance* item);
+	int getMaxHealth() override;
+	bool isFood(const ItemInstance* item) override;
 
     bool hasSaddle();
     void setSaddle(bool value);
 
 protected:
-    const char* getAmbientSound();
-    std::string getHurtSound();
-    std::string getDeathSound();
+    const char* getAmbientSound() override;
+    std::string getHurtSound() override;
+    std::string getDeathSound() override;
 
-	int getDeathLoot();
+	int getDeathLoot() override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Pig_H__*/

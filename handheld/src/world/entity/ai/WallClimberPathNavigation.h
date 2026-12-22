@@ -14,12 +14,12 @@ class WallClimberPathNavigation: public PathNavigation
 public:
 	WallClimberPathNavigation(Mob* mob, Level* level);
 
-	std::unique_ptr<Path> createPath(float x, float y, float z);
-	std::unique_ptr<Path> createPath(Mob* target);
-	bool moveTo(Mob* target, float speed);
+	std::unique_ptr<Path> createPath(float x, float y, float z) override;
+	std::unique_ptr<Path> createPath(Mob* target) override;
+	bool moveTo(Mob* target, float speed) override;
 
-	void tick();
-	bool hasDestination() const { return isSeeking; }
+	void tick() override;
+	bool hasDestination() const override { return isSeeking; }
 
 private:
 	bool reachedDestination() const;

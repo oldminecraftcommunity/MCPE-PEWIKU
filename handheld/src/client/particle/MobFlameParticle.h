@@ -12,10 +12,10 @@ public:
 
 	void setEntity(Entity* e);
 
-	void tick();
-	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2);
-	int getParticleTexture();
-	CellLight getLight();
+	void tick() override;
+	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override;
+	int getParticleTexture() override;
+	CellLight getLight() override;
 
 private:
 	static const int FRAMES = 32;

@@ -9,7 +9,7 @@
 
 class NormalDayCycleDimension: public Dimension {
 public:
-	float getTimeOfDay(long time, float a) {
+	float getTimeOfDay(long time, float a) override {
 		int dayStep = (int) (time % Level::TICKS_PER_DAY);
 		float td = (dayStep + a) / Level::TICKS_PER_DAY - 0.25f;
 		if (td < 0) td += 1;
@@ -19,7 +19,7 @@ public:
 		return tdo + (td - tdo) / 3.0f;
 	}
 
-	Vec3 getFogColor( float td, float a ) {
+	Vec3 getFogColor( float td, float a ) override {
 		float br = cos(td * Mth::PI * 2) * 2 + 0.5f;
 		if (br < 0) br = 0;
 		if (br > 1.f) br = 1.f;

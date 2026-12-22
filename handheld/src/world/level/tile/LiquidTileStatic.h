@@ -11,8 +11,8 @@ class LiquidTileStatic: public LiquidTile
 public:
     LiquidTileStatic(int id, const Material* material);
 
-    void neighborChanged(Level* level, int x, int y, int z, int type);
-    void tick(Level* level, int x, int y, int z, Random* random);
+    void neighborChanged(Level* level, int x, int y, int z, int type) override;
+    void tick(Level* level, int x, int y, int z, Random* random) override;
 private:
 	void setDynamic(Level* level, int x, int y, int z);
 };

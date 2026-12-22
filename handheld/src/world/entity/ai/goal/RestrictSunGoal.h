@@ -13,9 +13,9 @@ class RestrictSunGoal: public Goal
 public:
 	RestrictSunGoal(PathfinderMob* mob);
 
-	bool canUse();
-	void start();
-	void stop();
+	bool canUse() override;
+	void start() override;
+	void stop() override;
 
 private:
 	PathfinderMob* mob;

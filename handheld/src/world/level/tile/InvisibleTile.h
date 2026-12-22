@@ -12,7 +12,7 @@ public:
 	{
 	}
 
-	virtual int getRenderShape()
+	int getRenderShape() override
 	{
 		return SHAPE_INVISIBLE;
 	}

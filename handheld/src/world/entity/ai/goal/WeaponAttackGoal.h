@@ -12,11 +12,11 @@ class WeaponAttackGoal: public Goal
 public:
 	WeaponAttackGoal(HumanoidMonster* mob, float speedModifier, bool trackTarget);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
+	void tick() override;
 
 private:
 	Goal* getGoalForWeapon();

@@ -18,20 +18,20 @@ class ItemEntity: public Entity
 public:
 	ItemEntity(Level* level);
 	ItemEntity(Level* level, float x, float y, float z, const ItemInstance& item);
-	~ItemEntity();
+	~ItemEntity() override;
 
-    void tick();
-    bool hurt(const DamageSource& source, int damage);
-    void playerTouch(Player* player);
-	bool isItemEntity();
-	int getEntityTypeId() const;
+    void tick() override;
+    bool hurt(const DamageSource& source, int damage) override;
+    void playerTouch(Player* player) override;
+	bool isItemEntity() override;
+	int getEntityTypeId() const override;
 	int getLifeTime() const;
 protected:
-	AABB getWaterBox();
-	void burn(int dmg);
+	AABB getWaterBox() override;
+	void burn(int dmg) override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 private:
     bool checkInTile(float x, float y, float z);
 

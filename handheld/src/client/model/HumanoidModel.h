@@ -11,12 +11,12 @@ class HumanoidModel: public Model
 public:
     HumanoidModel(float g = 0, float yOffset = 0);
 
-	void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale);
+	void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
 
 	void render(HumanoidModel* model, float scale);
-    void render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale);
-	void renderHorrible(float time, float r, float bob, float yRot, float xRot, float scale);
-	void onGraphicsReset();
+    void render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale) override;
+	void renderHorrible(float time, float r, float bob, float yRot, float xRot, float scale) override;
+	void onGraphicsReset() override;
 	// For armour: takes the pose of the model it covers rather than working one out
 	void followPose(const HumanoidModel* model) { poseSource = model; }
 

@@ -13,14 +13,14 @@ class HumanoidMobRenderer: public MobRenderer
 	typedef MobRenderer super;
 public:
     HumanoidMobRenderer(HumanoidModel* humanoidModel, float shadow);
-	~HumanoidMobRenderer();
+	~HumanoidMobRenderer() override;
 
 	void renderHand();
-	void render(Entity* mob_, float x, float y, float z, float rot, float a);
-	void onGraphicsReset();
+	void render(Entity* mob_, float x, float y, float z, float rot, float a) override;
+	void onGraphicsReset() override;
 protected:
-    void additionalRendering(Mob* mob, float a);
-	int prepareArmor(Mob* mob, int layer, float a);
+    void additionalRendering(Mob* mob, float a) override;
+	int prepareArmor(Mob* mob, int layer, float a) override;
 
 private:
 	HumanoidModel* humanoidModel;

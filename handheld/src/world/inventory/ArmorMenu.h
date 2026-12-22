@@ -16,10 +16,10 @@ public:
 
 	explicit ArmorMenu(Player& player);
 
-	virtual ItemList getItems();
-	virtual void setSlot(int slot, ItemInstance* item);
+	ItemList getItems() override;
+	void setSlot(int slot, ItemInstance* item) override;
 
-	virtual bool tileEntityDestroyedIsInvalid(int tileEntityId) { return false; }
+	bool tileEntityDestroyedIsInvalid(int tileEntityId) override { return false; }
 private:
 	Player& player;
 };

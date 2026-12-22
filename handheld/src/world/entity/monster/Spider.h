@@ -16,30 +16,30 @@ class Spider: public Monster
 public:
 	Spider(Level* level);
 
-	void tick();
+	void tick() override;
 
-	int getMaxHealth();
-	int getEntityTypeId() const;
+	int getMaxHealth() override;
+	int getEntityTypeId() const override;
 
 	// Spiders climb walls as if they were ladders
-	bool onLadder();
-	void makeStuckInWeb();
+	bool onLadder() override;
+	void makeStuckInWeb() override;
 	float getModelScale();
 
 	bool isClimbing();
 	void setClimbing(bool value);
 
 	// Now and then a skeleton rides one that spawns out of the daylight
-	void finalizeMobSpawn();
+	void finalizeMobSpawn() override;
 
 protected:
-	void playStepSound(int xt, int yt, int zt, int t);
+	void playStepSound(int xt, int yt, int zt, int t) override;
 
-	const char* getAmbientSound();
-	std::string getHurtSound();
-	std::string getDeathSound();
+	const char* getAmbientSound() override;
+	std::string getHurtSound() override;
+	std::string getDeathSound() override;
 
-	int getDeathLoot();
+	int getDeathLoot() override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Spider_H__*/

@@ -15,16 +15,16 @@ class FurnaceMenu: public BaseContainerMenu
 public:
     FurnaceMenu(FurnaceTileEntity* furnace);
 
-    virtual ~FurnaceMenu() {}
+    ~FurnaceMenu() override {}
 
-    virtual void setSlot(int slot, ItemInstance* item);
-	virtual void setData(int id, int value);
-	virtual std::vector<ItemInstance> getItems();
+    void setSlot(int slot, ItemInstance* item) override;
+	void setData(int id, int value) override;
+	std::vector<ItemInstance> getItems() override;
 
-	virtual void broadcastChanges();
-	virtual void setListener(IContainerListener* listener);
+	void broadcastChanges() override;
+	void setListener(IContainerListener* listener) override;
 
-	virtual bool tileEntityDestroyedIsInvalid( int tileEntityId );
+	bool tileEntityDestroyedIsInvalid( int tileEntityId ) override;
 
 	FurnaceTileEntity* furnace;
 

@@ -18,7 +18,7 @@ public:
 		alpha(0)
 	{}
 
-	virtual ~IInputHolder() {}
+	~IInputHolder() override {}
 
 	virtual void render(float alpha) {}
 
@@ -28,7 +28,7 @@ public:
 		return Mouse::getButtonState(MouseAction::ACTION_LEFT) == MouseAction::DATA_DOWN;
 	}
 
-	void onConfigChanged(const Config& c) {
+	void onConfigChanged(const Config& c) override {
 		getMoveInput()->onConfigChanged(c);
 		getTurnInput()->onConfigChanged(c);
 		getBuildInput()->onConfigChanged(c);
@@ -51,7 +51,7 @@ public:
 		setInputs(move, turn, build);
 	}
 
-	~CustomInputHolder() {
+	~CustomInputHolder() override {
 		delete _move;
 		delete _turn;
 		delete _build;
@@ -62,9 +62,9 @@ public:
 		_build = build;
 	}
 
-	virtual IMoveInput*		getMoveInput()	{ return _move; }
-	virtual ITurnInput*		getTurnInput()	{ return _turn; }
-	virtual IBuildInput*	getBuildInput() { return _build; }
+	IMoveInput*		getMoveInput() override	{ return _move; }
+	ITurnInput*		getTurnInput() override	{ return _turn; }
+	IBuildInput*	getBuildInput() override { return _build; }
 
 private:
 	IMoveInput*		_move;

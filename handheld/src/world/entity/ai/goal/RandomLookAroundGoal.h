@@ -13,10 +13,10 @@ class RandomLookAroundGoal: public Goal
 public:
 	RandomLookAroundGoal(Mob* mob);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void tick() override;
 
 private:
 	Mob* mob;

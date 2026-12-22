@@ -19,12 +19,12 @@ public:
 
     Particle(Level* level, float x, float y, float z, float xa, float ya, float za);
 
-	virtual ~Particle() {}
+	~Particle() override {}
 
     Particle* setPower(float power);
     Particle* scale(float scale);
 
-    virtual void tick();
+    void tick() override;
     virtual void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2);
 
     virtual int getParticleTexture();
@@ -32,14 +32,14 @@ public:
     int getLifetime() const { return lifetime; }
     void setLifetime(int lifetime) { this->lifetime = lifetime; }
 
-    virtual void addAdditonalSaveData(CompoundTag* entityTag) {}
-    virtual void readAdditionalSaveData(CompoundTag* tag) {}
+    void addAdditonalSaveData(CompoundTag* entityTag) override {}
+    void readAdditionalSaveData(CompoundTag* tag) override {}
 
-	virtual int getEntityTypeId() const { return 0; }
+	int getEntityTypeId() const override { return 0; }
 
 protected:
 	// Particles neither fall hard nor float
-	void checkFallDamage(float ya, bool onGround) {}
+	void checkFallDamage(float ya, bool onGround) override {}
 
     void renderQuad(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0, float v1);
 

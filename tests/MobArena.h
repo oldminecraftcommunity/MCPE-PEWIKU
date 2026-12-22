@@ -27,12 +27,12 @@ const int DeadlyDamage = 1000;
 // Every chunk is a stone floor in the air, so a level is ready without generating terrain
 class ArenaStorage : public MemoryLevelStorage {
 public:
-    ChunkStorage* createChunkStorage(Dimension* dimension) { return &chunks; }
+    ChunkStorage* createChunkStorage(Dimension* dimension) override { return &chunks; }
 
 private:
     class Chunks : public ChunkStorage {
     public:
-        LevelChunk* load(Level* level, int x, int z);
+        LevelChunk* load(Level* level, int x, int z) override;
     };
 
     Chunks chunks;
@@ -97,11 +97,11 @@ ItemInstance* putInHand(Player* player, const ItemInstance& item);
 class EffectCounter : public LevelListener {
 public:
     EffectCounter(Level& level, const std::string& name);
-    ~EffectCounter();
+    ~EffectCounter() override;
 
     using LevelListener::addParticle;
-    void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data);
-    void playSound(const std::string& name, float x, float y, float z, float volume, float pitch);
+    void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) override;
+    void playSound(const std::string& name, float x, float y, float z, float volume, float pitch) override;
 
     int count;
 

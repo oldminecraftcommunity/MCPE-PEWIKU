@@ -18,7 +18,7 @@ class Gui: public GuiComponent, IConfigListener
 {
 public:
 	explicit Gui(Minecraft* minecraft);
-	~Gui();
+	~Gui() override;
 
 	void handleKeyPressed(int key);
 
@@ -29,7 +29,7 @@ public:
 	void displayClientMessage(const std::string& messageId);
 	void postError(int errCode);
 
-	void onConfigChanged(const Config& config);
+	void onConfigChanged(const Config& config) override;
 	void onLevelGenerated();
 
 	void setScissorRect(const IntRectangle& rect);

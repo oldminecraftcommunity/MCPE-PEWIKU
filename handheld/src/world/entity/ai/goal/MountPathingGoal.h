@@ -15,11 +15,11 @@ public:
 	// A tracking mount follows the target even unseen and keeps on after its path ends
 	MountPathingGoal(PathfinderMob* mount, float speedModifier, bool trackTarget);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
+	void tick() override;
 
 private:
 	Mob* getRiderTarget();

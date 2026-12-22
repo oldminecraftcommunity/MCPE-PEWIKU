@@ -19,7 +19,7 @@ public:
 	void start(BaseContainerMenu& menu);
 	void tick();
 
-	virtual void slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot);
+	void slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) override;
 private:
 	void sendHotbar();
 

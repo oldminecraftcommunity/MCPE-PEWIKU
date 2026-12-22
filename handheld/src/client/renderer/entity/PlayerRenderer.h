@@ -9,10 +9,10 @@ class PlayerRenderer : public HumanoidMobRenderer
 public:
 	PlayerRenderer(HumanoidModel* humanoidModel, float shadow);
 
-	virtual void setupPosition(Entity* mob, float x, float y, float z);
-	virtual void setupRotations(Entity* mob, float bob, float bodyRot, float a);
+	void setupPosition(Entity* mob, float x, float y, float z) override;
+	void setupRotations(Entity* mob, float bob, float bodyRot, float a) override;
 
-	virtual void renderName(Mob* mob, float x, float y, float z);
+	void renderName(Mob* mob, float x, float y, float z) override;
 };
 
 

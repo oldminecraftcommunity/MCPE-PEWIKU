@@ -10,7 +10,7 @@ public:
 	MouseBuildInput()
 	{}
 
-	virtual bool tickBuild(Player* p, BuildActionIntention* bai) {
+	bool tickBuild(Player* p, BuildActionIntention* bai) override {
 		if (Mouse::getButtonState(MouseAction::ACTION_LEFT) != 0) {
 			*bai = BuildActionIntention(BuildActionIntention::BAI_REMOVE | BuildActionIntention::BAI_ATTACK);
 			return true;

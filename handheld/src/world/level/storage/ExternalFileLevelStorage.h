@@ -34,20 +34,20 @@ class ExternalFileLevelStorage:
 public:
     ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath);
 	std::string getFolder() const override { return levelPath; }
-	virtual ~ExternalFileLevelStorage();
+	~ExternalFileLevelStorage() override;
 
-    LevelData* prepareLevel(Level* level);
+    LevelData* prepareLevel(Level* level) override;
 
 	//throws LevelConflictException
     void checkSession() {}
 
-    ChunkStorage* createChunkStorage(Dimension* dimension) { return this; }
+    ChunkStorage* createChunkStorage(Dimension* dimension) override { return this; }
 
-    void saveLevelData(LevelData& levelData, std::vector<Player*>* players);
-	virtual void savePlayer(Player& player) { guests.save(player); }
-	virtual bool loadPlayer(Player& player) { return guests.load(player); }
+    void saveLevelData(LevelData& levelData, std::vector<Player*>* players) override;
+	void savePlayer(Player& player) override { guests.save(player); }
+	bool loadPlayer(Player& player) override { return guests.load(player); }
 
-    void closeAll() {}
+    void closeAll() override {}
 
 	static bool readLevelData(const std::string& directory, LevelData& dest);
 	static bool readPlayerData(const std::string& filename, LevelData& dest);
@@ -59,16 +59,16 @@ public:
 	//
 	// ChunkStorage methods
 	//
-	virtual LevelChunk* load(Level* level, int x, int z);
-	void save(Level* level, LevelChunk* levelChunk);
+	LevelChunk* load(Level* level, int x, int z) override;
+	void save(Level* level, LevelChunk* levelChunk) override;
 	// @note, loadEntities and saveEntities dont use second parameter
-	void loadEntities(Level* level, LevelChunk* levelChunk);
-	void saveEntities(Level* level, LevelChunk* levelChunk);
-	void saveGame(Level* level);
-    void saveAll(Level* level, std::vector<LevelChunk*>& levelChunks);
+	void loadEntities(Level* level, LevelChunk* levelChunk) override;
+	void saveEntities(Level* level, LevelChunk* levelChunk) override;
+	void saveGame(Level* level) override;
+    void saveAll(Level* level, std::vector<LevelChunk*>& levelChunks) override;
 
-	virtual void tick();
-	virtual void flush() {}
+	void tick() override;
+	void flush() override {}
 private:
 	std::string levelId;
 	std::string levelPath;

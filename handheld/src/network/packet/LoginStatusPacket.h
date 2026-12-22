@@ -18,18 +18,18 @@ public:
 	:	status(status)
 	{}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_LOGINSTATUS));
 		bitStream->Write(status);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(status);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (LoginStatusPacket*)this);
 	}

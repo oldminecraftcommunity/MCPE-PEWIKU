@@ -22,7 +22,7 @@ public:
 	float grad2(int hash, float x, float z);
 	float grad(int hash, float x, float y, float z);
 
-    float getValue(float x, float y);
+    float getValue(float x, float y) override;
     float getValue(float x, float y, float z);
 
     void add(float* buffer, float _x, float _y, float _z, int xSize, int ySize, int zSize, float xs, float ys, float zs, float pow);

@@ -23,31 +23,31 @@ public:
 		data(data)
 	{}
 
-    void write(IDataOutput* dos) /*throws IOException*/ {
+    void write(IDataOutput* dos) override /*throws IOException*/ {
         dos->writeDouble(data);
     }
 
-    void load(IDataInput* dis) /*throws IOException*/ {
+    void load(IDataInput* dis) override /*throws IOException*/ {
         data = dis->readDouble();
     }
 
-    char getId() const {
+    char getId() const override {
         return TAG_Double;
     }
 
-    std::string toString() const {
+    std::string toString() const override {
         std::stringstream ss;
         ss << data;
         return ss.str();
     }
 
     //@Override
-    Tag* copy() const {
+    Tag* copy() const override {
         return new DoubleTag(getName(), data);
     }
 
     //@Override
-    bool equals(const Tag& rhs) const {
+    bool equals(const Tag& rhs) const override {
         if (super::equals(rhs)) {
             return data == ((DoubleTag&)rhs).data;
         }

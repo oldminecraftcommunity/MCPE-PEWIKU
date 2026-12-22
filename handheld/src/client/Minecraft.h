@@ -55,10 +55,10 @@ class Minecraft: public App
 protected:
 	Minecraft();
 public:
-	virtual ~Minecraft();
+	~Minecraft() override;
 
-	void init();
-	void setSize(int width, int height);
+	void init() override;
+	void setSize(int width, int height) override;
 	void reloadOptions();
 
 	bool useTouchscreen();
@@ -98,7 +98,7 @@ public:
 	void resetPlayer(Player* player);
 	void doActuallyRespawnPlayer();
 
-	void update();
+	void update() override;
 
 	void tick(int nTick, int maxTick);
 	void tickInput();
@@ -122,15 +122,15 @@ public:
 	ICreator* getCreator();
 
 	// void onGraphicsLost() {}
-	void onGraphicsReset();
+	void onGraphicsReset() override;
 
 	bool isLevelGenerated();
 
 	// Game ticks run before the frame that is being drawn; none while paused
 	int getTicksThisFrame() const;
 
-    void audioEngineOn();
-    void audioEngineOff();
+    void audioEngineOn() override;
+    void audioEngineOff() override;
     
 	bool isPowerVR() { return _powerVr; }
 	bool isKindleFire(int kindleVersion);

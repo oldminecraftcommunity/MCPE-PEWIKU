@@ -21,23 +21,23 @@ public:
 
     FireTile(int id, int tex);
 
-    AABB* getAABB(Level* level, int x, int y, int z);
+    AABB* getAABB(Level* level, int x, int y, int z) override;
     bool blocksLight();
-    bool isSolidRender();
-    bool isCubeShaped();
-    int getRenderShape();
-    int getRenderLayer();
-    int getResourceCount(Random* random);
-    int getTickDelay();
+    bool isSolidRender() override;
+    bool isCubeShaped() override;
+    int getRenderShape() override;
+    int getRenderLayer() override;
+    int getResourceCount(Random* random) override;
+    int getTickDelay() override;
 
-    void tick(Level* level, int x, int y, int z, Random* random);
+    void tick(Level* level, int x, int y, int z, Random* random) override;
 
-    bool mayPick();
+    bool mayPick() override;
     bool canBurn(LevelSource* level, int x, int y, int z);
-    bool mayPlace(Level* level, int x, int y, int z, unsigned char face);
-    void neighborChanged(Level* level, int x, int y, int z, int type);
-    void onPlace(Level* level, int x, int y, int z);
-    void animateTick(Level* level, int x, int y, int z, Random* random);
+    bool mayPlace(Level* level, int x, int y, int z, unsigned char face) override;
+    void neighborChanged(Level* level, int x, int y, int z, int type) override;
+    void onPlace(Level* level, int x, int y, int z) override;
+    void animateTick(Level* level, int x, int y, int z, Random* random) override;
 
 private:
     void setFlammable(Tile* tile, int flame, int burn);

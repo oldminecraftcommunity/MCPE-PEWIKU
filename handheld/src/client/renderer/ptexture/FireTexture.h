@@ -10,9 +10,9 @@ class FireTexture: public DynamicTexture
 	typedef DynamicTexture super;
 public:
 	FireTexture();
-	~FireTexture();
+	~FireTexture() override;
 
-	void tick();
+	void tick() override;
 
 private:
 	static const int W = 16;

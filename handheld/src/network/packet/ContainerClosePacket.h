@@ -16,16 +16,16 @@ public:
 		  containerId(static_cast<unsigned char>(containerId)) {
 	}
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
     }
 
-    void write(RakNet::BitStream* bitStream) {
+    void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERCLOSE));
         bitStream->Write(containerId);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ContainerClosePacket*)this);
 	}
 

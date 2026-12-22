@@ -81,7 +81,7 @@ public:
 
 
     Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
-	virtual ~Level();
+	~Level() override;
 
 	void _init(const std::string& levelName, const LevelSettings& settings, int levelVersion, Dimension* fixedDimension);
 
@@ -93,13 +93,13 @@ public:
 	// Moves pos down past the tiles it is in and the air below them, onto a solid tile
 	bool findNextTopSolidTileUnder(TilePos& pos);
 
-	bool isEmptyTile(int x, int y, int z);
-	bool isSolidRenderTile(int x, int y, int z);
-	bool isSolidBlockingTile(int x, int y, int z);
+	bool isEmptyTile(int x, int y, int z) override;
+	bool isSolidRenderTile(int x, int y, int z) override;
+	bool isSolidBlockingTile(int x, int y, int z) override;
 	// Something can rest on top: a solid tile, upside-down stairs or a top slab
 	bool isTopSolidBlocking(int x, int y, int z);
 
-	int getTile(int x, int y, int z);
+	int getTile(int x, int y, int z) override;
     bool setTile(int x, int y, int z, int tile);
 
 	bool hasChunkAt(int x, int y, int z);
@@ -112,7 +112,7 @@ public:
 	bool setTileAndDataNoUpdate(int x, int y, int z, int tile, int data);
     bool setTileNoUpdate(int x, int y, int z, int tile);
 
-    int getData(int x, int y, int z);
+    int getData(int x, int y, int z) override;
 	void setData(int x, int y, int z, int data);
     bool setDataNoUpdate(int x, int y, int z, int data);
     bool setTileAndData(int x, int y, int z, int tile, int data);
@@ -123,7 +123,7 @@ public:
     void setTileDirty(int x, int y, int z);
     void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1);
 
-    const Material* getMaterial(int x, int y, int z);
+    const Material* getMaterial(int x, int y, int z) override;
 
 	void loadPlayer(Player* player, bool doAddPlayer);
 
@@ -133,13 +133,13 @@ public:
 
     int getHeightmap(int x, int z);
 	BiomeSource* getBiomeSource();
-	Biome* getBiome(int x, int z);
+	Biome* getBiome(int x, int z) override;
 
 	int getRawBrightness(int x, int y, int z);
 	int getRawBrightness(int x, int y, int z, bool propagate);
     // For the mobs. Drawing takes getLight
     float getBrightness(int x, int y, int z);
-    CellLight getLightInCell(int x, int y, int z);
+    CellLight getLightInCell(int x, int y, int z) override;
     int getBrightness(const LightLayer& layer, int x, int y, int z);
 
 	// Until then the light is that of before the last changes of tiles

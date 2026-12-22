@@ -23,7 +23,7 @@ public:
 	{
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CHUNKDATA));
 
@@ -61,14 +61,14 @@ public:
 		bitStream->Write(chunkData);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(x);
 		bitStream->Read(z);
 		bitStream->Read(chunkData);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (ChunkDataPacket*)this);
 	}

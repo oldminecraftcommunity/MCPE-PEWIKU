@@ -18,20 +18,20 @@ public:
 		  containerId(static_cast<unsigned char>(containerId)) {
 	}
 
-	void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETDATA));
         bitStream->Write(containerId);
         bitStream->Write(id);
         bitStream->Write(value);
     }
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(id);
         bitStream->Read(value);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ContainerSetDataPacket*)this);
 	}
 

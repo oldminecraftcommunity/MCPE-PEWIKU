@@ -10,10 +10,10 @@ class BeetrootTile : public VegetableTile
 public:
 	BeetrootTile(int id, int tex);
 
-	void spawnResources(Level* level, int x, int y, int z, int data, float odds);
+	void spawnResources(Level* level, int x, int y, int z, int data, float odds) override;
 
 protected:
-	Item* getBaseSeed();
+	Item* getBaseSeed() override;
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL_TILE__BeetrootTile_H__ */

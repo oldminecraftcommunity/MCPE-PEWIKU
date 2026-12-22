@@ -34,12 +34,12 @@ public:
 	static const int SWING_DURATION = 6;
 
     Mob(Level* level);
-	virtual ~Mob();
+	~Mob() override;
 
 	void _init();
-	virtual void reset();
+	void reset() override;
 
-	void moveTo(float x, float y, float z, float yRot, float xRot);
+	void moveTo(float x, float y, float z, float yRot, float xRot) override;
 
 	virtual void knockback(Entity* source, int dmg, float xd, float zd);
 	virtual void die(Entity* source);
@@ -51,13 +51,13 @@ public:
 	virtual void spawnAnim();
     virtual std::string getTexture();
 
-	virtual bool isAlive();
-    virtual bool isPickable();
-    virtual bool isPushable();
-	virtual bool isShootable();
+	bool isAlive() override;
+    bool isPickable() override;
+    bool isPushable() override;
+	bool isShootable() override;
 
 	using Entity::push;
-	void push(Entity* e);
+	void push(Entity* e) override;
 
 	MoveControl* getMoveControl();
 	JumpControl* getJumpControl();
@@ -86,10 +86,10 @@ public:
 	virtual bool isSleeping();
 	virtual bool isWaterMob();
 
-    virtual bool isSneaking();
+    bool isSneaking() override;
     virtual void setSneaking(bool value);
 
-    virtual float getHeadHeight();
+    float getHeadHeight() override;
 
 	virtual float getVoicePitch();
 
@@ -98,7 +98,7 @@ public:
 	virtual int getItemInHandIcon(ItemInstance* item, int layer) {
 		return item->getIcon();	
 	}
-    virtual void lerpTo(float x, float y, float z, float yRot, float xRot, int steps);
+    void lerpTo(float x, float y, float z, float yRot, float xRot, int steps) override;
 	// False for the player of a guest on the host: the guest moves it and sends where it is
 	virtual bool isMovedHere() const { return true; }
 
@@ -109,16 +109,16 @@ public:
 	float	getMovementSpeed() const { return attributes.movementSpeed.getValue(); }
 	float	getFollowRange() const { return attributes.followRange.getValue(); }
 
-	virtual void tick();
-	virtual void baseTick();
+	void tick() override;
+	void baseTick() override;
     virtual void superTick();
-	virtual void rideTick();
+	void rideTick() override;
 
     virtual void heal(int heal);
     virtual int  getMaxHealth() { return 10; }
-	virtual bool hurt(const DamageSource& source, int dmg);
+	bool hurt(const DamageSource& source, int dmg) override;
     virtual void actuallyHurt(const DamageSource& source, int dmg);
-    virtual void animateHurt();
+    void animateHurt() override;
     virtual int getArmorValue();
 
 	static const int NUM_ARMOR = 4;
@@ -128,8 +128,8 @@ public:
 	// Wears down each piece of armour by a quarter of the damage
 	virtual void hurtArmor(int damage);
 
-	virtual bool isOnFire();
-	virtual void setOnFire(int seconds);
+	bool isOnFire() override;
+	void setOnFire(int seconds) override;
 
 	virtual HitResult pick(float range, float a);
 
@@ -138,11 +138,11 @@ public:
 
 	virtual void aiStep();
 
-	virtual SynchedEntityData* getEntityData();
-	virtual const SynchedEntityData* getEntityData() const;
+	SynchedEntityData* getEntityData() override;
+	const SynchedEntityData* getEntityData() const override;
 
-	virtual void addAdditonalSaveData(CompoundTag* entityTag);
-	virtual void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 
 	virtual void beforeRemove();
 
@@ -158,10 +158,10 @@ public:
 	virtual Vec3 getLookAngle();
 	virtual Vec3 getViewVector(float a);
 
-	virtual bool isMob() { return true; }
+	bool isMob() override { return true; }
 	virtual bool isBaby() { return false; }
 
-	virtual void handleEntityEvent(char id);
+	void handleEntityEvent(char id) override;
 	virtual ItemInstance* getCarriedItem() {return nullptr;}
 	virtual int getUseItemDuration() {return 0;}
 	virtual void swing();
@@ -169,9 +169,9 @@ public:
 	// Throws an item from the head, ahead or to a random side, and takes it over
 	virtual void drop(ItemInstance* item, bool randomly);
 protected:
-	virtual void causeFallDamage(float distance);
+	void causeFallDamage(float distance) override;
 
-	virtual void outOfWorld();
+	void outOfWorld() override;
 	virtual bool removeWhenFarAway();
 
 	virtual int getDeathLoot();
@@ -185,7 +185,7 @@ protected:
     virtual void updateAi();
 	virtual void newServerAiStep();
 	
-	virtual void setSize(float w, float h);
+	void setSize(float w, float h) override;
 	// For a mob half as big while a baby; the size then follows isBaby(), on guests too
 	void setAdultSize(float w, float h);
 	void updateBabySize();

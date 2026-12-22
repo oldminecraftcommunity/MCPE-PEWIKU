@@ -14,9 +14,9 @@ class MoveTowardsRestrictionGoal: public Goal
 public:
 	MoveTowardsRestrictionGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	PathfinderMob* mob;

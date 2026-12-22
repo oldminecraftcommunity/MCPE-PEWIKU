@@ -24,21 +24,21 @@ public:
 
     void shoot(float xd, float yd, float zd, float pow, float uncertainty);
     
-	void lerpMotion(float xd, float yd, float zd);
+	void lerpMotion(float xd, float yd, float zd) override;
 
-	void tick();
+	void tick() override;
 
-	int getEntityTypeId() const;
+	int getEntityTypeId() const override;
 
-    void addAdditonalSaveData(CompoundTag* tag);
-    void readAdditionalSaveData(CompoundTag* tag);
+    void addAdditonalSaveData(CompoundTag* tag) override;
+    void readAdditionalSaveData(CompoundTag* tag) override;
 
-    void playerTouch(Player* player);
+    void playerTouch(Player* player) override;
 
-    float getShadowHeightOffs();
+    float getShadowHeightOffs() override;
 
-	int getAuxData();
-	int getOwnerId() const { return ownerId; }
+	int getAuxData() override;
+	int getOwnerId() const override { return ownerId; }
 	bool isInGround() const { return inGround; }
 public:
     bool playerArrow;

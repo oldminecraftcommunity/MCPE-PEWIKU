@@ -14,9 +14,9 @@ class PathfinderMob: public Mob
 	typedef Mob super;
 public:
 	PathfinderMob(Level* level);
-	~PathfinderMob();
+	~PathfinderMob() override;
 
-	bool canSpawn();
+	bool canSpawn() override;
 
 	// How much the mob likes to walk to a tile; RandomPos picks the best
 	virtual float getWalkTargetValue(int x, int y, int z);
@@ -32,7 +32,7 @@ public:
 	float getRestrictRadius() const;
 
 protected:
-	bool useNewAi();
+	bool useNewAi() override;
 
 private:
 	TilePos restrictCenter;

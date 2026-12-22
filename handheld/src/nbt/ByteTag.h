@@ -25,24 +25,24 @@ public:
 	{
     }
 
-    void write(IDataOutput* dos) /*throws IOException*/ {
+    void write(IDataOutput* dos) override /*throws IOException*/ {
         dos->writeByte(data);
     }
 
-    void load(IDataInput* dis) /*throws IOException*/ {
+    void load(IDataInput* dis) override /*throws IOException*/ {
         data = dis->readByte();
     }
 
-    char getId() const {
+    char getId() const override {
         return TAG_Byte;
     }
 
-    std::string toString() const {
+    std::string toString() const override {
         return std::to_string(static_cast<int>(data));
     }
 
     //@Override
-    bool equals(const Tag& rhs) const {
+    bool equals(const Tag& rhs) const override {
         if (super::equals(rhs)) {
             return data == ((ByteTag&)rhs).data;
         }
@@ -50,7 +50,7 @@ public:
     }
 
     //@Override
-    Tag* copy() const {
+    Tag* copy() const override {
         return new ByteTag(getName(), data);
     }
 };

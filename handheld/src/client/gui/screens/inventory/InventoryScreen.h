@@ -15,7 +15,7 @@ class InventoryScreen : public Screen {
 public:
 	InventoryScreen();
 	explicit InventoryScreen(CraftingPlace place);
-	~InventoryScreen();
+	~InventoryScreen() override;
 
 	void init() override;
 	void setupPositions() override;

@@ -55,26 +55,26 @@ class BytesDataOutput: public IDataOutput {
 public:
 	//virtual void writePStr(const char* v, int len = -1);
 	//virtual void writeCStr(const char* v, int len = -1);
-	virtual void writeString(const std::string& v);
-	virtual void writeFloat(float v) {
+	void writeString(const std::string& v) override;
+	void writeFloat(float v) override {
 		writeBytes(&v, 4);
 	}
-	virtual void writeDouble(double v) {
+	void writeDouble(double v) override {
 		writeBytes(&v, 8);
 	}
-	virtual void writeByte(char v) {
+	void writeByte(char v) override {
 		writeBytes(&v, 1);
 	}
-	virtual void writeShort(short v) {
+	void writeShort(short v) override {
 		writeBytes(&v, 2);
 	}
-	virtual void writeInt(int v) {
+	void writeInt(int v) override {
 		writeBytes(&v, 4);
 	}
-	virtual void writeLongLong(long long v) {
+	void writeLongLong(long long v) override {
 		writeBytes(&v, 8);
 	}
-	virtual void writeBytes(const void* data, int bytes) = 0;
+	void writeBytes(const void* data, int bytes) override = 0;
 };
 
 /**
@@ -84,38 +84,38 @@ class BytesDataInput: public IDataInput {
 public:
 	//virtual void readPStr(char** s);
 	//virtual void readCStr(char* s, int len = -1);
-	virtual std::string readString();
-	virtual float readFloat()	{
+	std::string readString() override;
+	float readFloat() override	{
 		float o = 0;
 		readBytes(&o, 4);
 		return o;
 	}
-	virtual double readDouble() {
+	double readDouble() override {
 		double o = 0;
 		readBytes(&o, 8);
 		return o;
 	}
-	virtual char readByte()	{
+	char readByte() override	{
 		char o = 0;
 		readBytes(&o, 1);
 		return o;
 	}
-	virtual short readShort()	{
+	short readShort() override	{
 		short o = 0;
 		readBytes(&o, 2);
 		return o;
 	}
-	virtual int readInt()	{
+	int readInt() override	{
 		int o = 0;
 		readBytes(&o, 4);
 		return o;
 	}
-	virtual long long readLongLong() {
+	long long readLongLong() override {
 		long long o = 0;
 		readBytes(&o, 8);
 		return o;
 	}
-	virtual void readBytes(void* data, int bytes) = 0;
+	void readBytes(void* data, int bytes) override = 0;
 };
 
 //class MemoryDataInput: public BytesDataInput {

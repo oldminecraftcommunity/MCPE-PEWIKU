@@ -14,9 +14,9 @@ class RandomStrollGoal: public Goal
 public:
 	RandomStrollGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	PathfinderMob* mob;

@@ -10,7 +10,7 @@ class ItemSpriteRenderer: public EntityRenderer
 public:
     ItemSpriteRenderer(int icon);
 
-	void render(Entity* e, float x, float y, float z, float rot, float a);
+	void render(Entity* e, float x, float y, float z, float rot, float a) override;
 private:
 	int icon;
 };

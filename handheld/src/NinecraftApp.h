@@ -17,17 +17,17 @@ class NinecraftApp: public Minecraft
 {
 public:
     NinecraftApp();
-	~NinecraftApp();
+	~NinecraftApp() override;
 
-	void init();
+	void init() override;
 	void teardown();
 
-	void update();
+	void update() override;
 
-	virtual bool handleBack(bool isDown);
+	bool handleBack(bool isDown) override;
 
 protected:
-	void onGraphicsReset();
+	void onGraphicsReset() override;
 
 private:
 	void initGLStates();

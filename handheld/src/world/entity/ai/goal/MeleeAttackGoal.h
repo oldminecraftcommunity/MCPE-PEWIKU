@@ -18,11 +18,11 @@ public:
 	// A tracking mob chases the target even unseen and keeps on after its path ends
 	MeleeAttackGoal(PathfinderMob* mob, float speedModifier, bool trackTarget);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
+	void tick() override;
 
 protected:
 	virtual float getAttackReachSqr(Mob* target);

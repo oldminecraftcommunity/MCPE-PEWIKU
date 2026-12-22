@@ -9,12 +9,12 @@ class SoundSystemWin32 : public SoundSystem
 {
 public:
     SoundSystemWin32();
-    virtual ~SoundSystemWin32();
+    ~SoundSystemWin32() override;
 
-    virtual bool isAvailable() { return true; }
-    virtual void setListenerPos(float x, float y, float z);
-    virtual void setListenerAngle(float deg);
-    virtual void playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch);
+    bool isAvailable() override { return true; }
+    void setListenerPos(float x, float y, float z) override;
+    void setListenerAngle(float deg) override;
+    void playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch) override;
     bool playMusicWavFile(const std::string& path, float volume);
     void stopMusic();
     void setMusicVolume(float volume);

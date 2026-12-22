@@ -12,9 +12,9 @@ public:
 	VegetableTile(int id, int tex, Item** vegetable);
 
 protected:
-	Item* getBaseSeed();
-	Item* getBasePlant();
-	int getStageTexture(int data);
+	Item* getBaseSeed() override;
+	Item* getBasePlant() override;
+	int getStageTexture(int data) override;
 
 private:
 	Item** vegetable;

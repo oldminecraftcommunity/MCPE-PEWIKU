@@ -5,7 +5,7 @@ class Painting;
 class PaintingRenderer : public EntityRenderer {
 public:
 	PaintingRenderer() { shadowScale = 0; }
-	void render(Entity* entity, float x, float y, float z, float rot, float a);
+	void render(Entity* entity, float x, float y, float z, float rot, float a) override;
 private:
 	void renderPainting(Painting* painting, int w, int h, int uo, int vo, float a);
 };

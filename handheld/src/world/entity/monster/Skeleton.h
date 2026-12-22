@@ -14,26 +14,26 @@ class Skeleton: public HumanoidMonster
 public:
 	Skeleton(Level* level);
 
-	int getMaxHealth();
-	int getEntityTypeId() const;
+	int getMaxHealth() override;
+	int getEntityTypeId() const override;
 
-	void aiStep();
+	void aiStep() override;
 
-	float getRidingHeight();
+	float getRidingHeight() override;
 
 protected:
 	// A few hold a stone or iron sword instead of a bow
-	void determineStartingGear();
-	bool isBornArcher() const { return true; }
+	void determineStartingGear() override;
+	bool isBornArcher() const override { return true; }
 
-	void playStepSound(int xt, int yt, int zt, int t);
+	void playStepSound(int xt, int yt, int zt, int t) override;
 
-	const char* getAmbientSound();
-	std::string getHurtSound();
-	std::string getDeathSound();
+	const char* getAmbientSound() override;
+	std::string getHurtSound() override;
+	std::string getDeathSound() override;
 
-	int getDeathLoot();
-	void dropDeathLoot();
+	int getDeathLoot() override;
+	void dropDeathLoot() override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Skeleton_H__*/

@@ -17,7 +17,7 @@ public:
 		  items(newItems.begin(), newItems.end()) {
 	}
 
-	void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETCONTENT));
         bitStream->Write(containerId);
         bitStream->Write((short)items.size());
@@ -28,7 +28,7 @@ public:
             bitStream->Write(slot);
     }
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         short numItems = 0;
         bitStream->Read(numItems);
@@ -44,7 +44,7 @@ public:
         }
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ContainerSetContentPacket*)this);
 	}
 

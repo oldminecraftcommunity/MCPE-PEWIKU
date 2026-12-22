@@ -25,7 +25,7 @@ class TouchAreaModel: public ITouchScreenModel
 public:
 	TouchAreaModel() {}
 
-	~TouchAreaModel() {
+	~TouchAreaModel() override {
 		clear();
 	}
 
@@ -39,11 +39,11 @@ public:
 		_areas.clear();
 	}
 
-	int getPointerId(const MouseAction& m) {
+	int getPointerId(const MouseAction& m) override {
 		return getPointerId(m.x, m.y, m.pointerId);
 	}
 	
-	int getPointerId(int x, int y, int pid) {
+	int getPointerId(int x, int y, int pid) override {
 		//static Stopwatch w;
 		//w.printEvery(200, "IArea");
 		//w.start();
@@ -92,12 +92,12 @@ public:
 		}
 	}
 
-	~PolygonArea() {
+	~PolygonArea() override {
 		delete[] _x;
 		delete[] _y;
 	}
 
-    virtual bool isInside(float x, float y)
+    bool isInside(float x, float y) override
     {
 	  bool c = false;
       for (int i = 0, j = _numPoints-1; i < _numPoints; j = i++) {
@@ -126,7 +126,7 @@ public:
 		_y1(y1)
 	{}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return x >= _x0 && x <= _x1
 			&& y >= _y0 && y <= _y1;
 	}
@@ -154,7 +154,7 @@ public:
 	:	_x(x), _y(y), _rr(r*r)
 	{}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		const float dx = x - _x;
 		const float dy = y - _y;
 		return (dx*dx + dy*dy) <= _rr;
@@ -171,7 +171,7 @@ class IncludeExcludeArea: public IArea
 public:
 	IncludeExcludeArea() {}
 
-	~IncludeExcludeArea() {
+	~IncludeExcludeArea() override {
 		clear();
 	}
 
@@ -193,7 +193,7 @@ public:
 	void include(IArea* area) { _includes.push_back(area); }
 	void exclude(IArea* area) { _excludes.push_back(area); }
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		for (unsigned int i = 0; i < _includes.size(); ++i)
 			if (_includes[i]->isInside(x, y)) {
 				bool good = true;
@@ -225,14 +225,14 @@ public:
 		_b(b)
 	{}
 
-	~OrArea() {
+	~OrArea() override {
 		if (deleteMe) {
 			if (_a->deleteMe) delete _a;
 			if (_b->deleteMe) delete _b;
 		}
 	}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return _a->isInside(x, y) || _b->isInside(x, y);
 	}
 
@@ -250,14 +250,14 @@ public:
 		_b(b)
 	{}
 
-	~AndArea() {
+	~AndArea() override {
 		if (deleteMe) {
 			if (_a->deleteMe) delete _a;
 			if (_b->deleteMe) delete _b;
 		}
 	}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return _a->isInside(x, y) && _b->isInside(x, y);
 	}
 
@@ -275,14 +275,14 @@ public:
 		_b(b)
 	{}
 
-	~XorArea() {
+	~XorArea() override {
 		if (deleteMe) {
 			if (_a->deleteMe) delete _a;
 			if (_b->deleteMe) delete _b;
 		}
 	}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return _a->isInside(x, y) ^ _b->isInside(x, y);
 	}
 
@@ -299,11 +299,11 @@ public:
 	:	_a(a)
 	{}
 
-	~NotArea() {
+	~NotArea() override {
 		if (deleteMe && _a->deleteMe) delete _a;
 	}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return !_a->isInside(x, y);
 	}
 
@@ -321,14 +321,14 @@ public:
 		_b(b)
 	{}
 
-	~DifferenceArea() {
+	~DifferenceArea() override {
 		if (deleteMe) {
 			if (_a->deleteMe) delete _a;
 			if (_b->deleteMe) delete _b;
 		}
 	}
 
-	virtual bool isInside(float x, float y) {
+	bool isInside(float x, float y) override {
 		return _a->isInside(x, y) && !_b->isInside(x, y);
 	}
 private:

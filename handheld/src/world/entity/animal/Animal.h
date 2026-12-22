@@ -22,16 +22,16 @@ class Animal:   public AgableMob,
 public:
     Animal(Level* level);
 
-    bool canSpawn();
-    int getAmbientSoundInterval();
-	int getCreatureBaseType() const;
-	bool removeWhenFarAway();
+    bool canSpawn() override;
+    int getAmbientSoundInterval() override;
+	int getCreatureBaseType() const override;
+	bool removeWhenFarAway() override;
 
-	void aiStep();
-	bool hurt(const DamageSource& source, int dmg);
-	void handleEntityEvent(char id);
+	void aiStep() override;
+	bool hurt(const DamageSource& source, int dmg) override;
+	void handleEntityEvent(char id) override;
 	// An adult fed its food falls in love
-	bool interact(Player* player);
+	bool interact(Player* player) override;
 
 	// What tempts the animal and what it breeds with
 	virtual bool isFood(const ItemInstance* item);
@@ -47,11 +47,11 @@ public:
 	// The nearest live animal of the same kind in the box around, that accept takes
 	Animal* findNearestOfKind(float xzRange, float yRange, const std::function<bool(Animal&)>& accept);
 
-	void addAdditonalSaveData(CompoundTag* tag);
-	void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* tag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 
 protected:
-	float getWalkTargetValue(int x, int y, int z);
+	float getWalkTargetValue(int x, int y, int z) override;
 
 	// The goals of every farm animal, in the order of 0.12;
 	// a kind puts its own goals at the free priorities

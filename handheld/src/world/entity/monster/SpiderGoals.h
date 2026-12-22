@@ -15,10 +15,10 @@ class SpiderAttackGoal: public MeleeAttackGoal
 public:
 	SpiderAttackGoal(Spider* spider);
 
-	bool canContinueToUse();
+	bool canContinueToUse() override;
 
 protected:
-	float getAttackReachSqr(Mob* target);
+	float getAttackReachSqr(Mob* target) override;
 };
 
 // Looks for a player only in the dark
@@ -28,7 +28,7 @@ class SpiderTargetGoal: public NearestAttackableTargetGoal
 public:
 	SpiderTargetGoal(Spider* spider);
 
-	bool canUse();
+	bool canUse() override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__SpiderGoals_H__*/

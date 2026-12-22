@@ -17,9 +17,9 @@ class WaterSideTexture: public DynamicTexture
 
 public:
 	WaterSideTexture();
-	~WaterSideTexture();
+	~WaterSideTexture() override;
 
-	void tick();
+	void tick() override;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_PTEXTURE__WaterSideTexture_H__*/

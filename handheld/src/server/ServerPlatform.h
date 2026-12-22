@@ -6,7 +6,7 @@
 class ServerPlatform : public AppPlatform {
 public:
 	ServerPlatform();
-	~ServerPlatform();
+	~ServerPlatform() override;
 
 	BinaryBlob readAssetFile(const std::string& filename) override;
 

@@ -36,25 +36,25 @@ public:
 		assign(bytes.data, bytes.len);
     }
 
-	~ByteArrayTag() {
+	~ByteArrayTag() override {
 		delete[] static_cast<char*>(data.data);
 	}
 
 	ByteArrayTag(const ByteArrayTag&) = delete;
 	ByteArrayTag& operator=(const ByteArrayTag&) = delete;
 
-    char getId() const {
+    char getId() const override {
         return TAG_Byte_Array;
     }
 
-    std::string toString() const {
+    std::string toString() const override {
         std::stringstream ss;
         ss << "[" << data.len << " bytes]";
         return ss.str();
     }
 
     //@Override
-    bool equals(const Tag& rhs) const {
+    bool equals(const Tag& rhs) const override {
         if (super::equals(rhs)) {
 			ByteArrayTag& o = (ByteArrayTag&) rhs;
 			if (data.len != o.data.len)
@@ -66,16 +66,16 @@ public:
     }
 
     //@Override
-    Tag* copy() const {
+    Tag* copy() const override {
         return new ByteArrayTag(getName(), data);
     }
 
-    void write(IDataOutput* dos) /*throws IOException*/ {
+    void write(IDataOutput* dos) override /*throws IOException*/ {
         dos->writeInt(data.len);
         dos->writeBytes(data.data, data.len);
     }
 
-    void load(IDataInput* dis) /*throws IOException*/ {
+    void load(IDataInput* dis) override /*throws IOException*/ {
         int length = dis->readInt();
         const int left = dis->bytesLeft();
         if (length < 0 || length > left) {

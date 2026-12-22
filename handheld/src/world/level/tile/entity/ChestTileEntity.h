@@ -20,30 +20,30 @@ class ChestTileEntity:	public TileEntity,
 public:
 	ChestTileEntity();
 
-	int getContainerSize() const;
-	int getMaxStackSize() const;
-	std::string getName() const;
+	int getContainerSize() const override;
+	int getMaxStackSize() const override;
+	std::string getName() const override;
 
-	bool shouldSave();
-	void load(CompoundTag* tag);
-	bool save(CompoundTag* tag);
+	bool shouldSave() override;
+	void load(CompoundTag* tag) override;
+	bool save(CompoundTag* tag) override;
 
 	// The guests need only the pair, the items come when they open the chest
-	Packet* getUpdatePacket();
-	void onUpdatePacket(const CompoundTag& tag);
+	Packet* getUpdatePacket() override;
+	void onUpdatePacket(const CompoundTag& tag) override;
 
-	void tick();
-	void triggerEvent(int b0, int b1);
-	void onNeighborChanged(int xSource, int ySource, int zSource);
-	void setRemoved();
+	void tick() override;
+	void triggerEvent(int b0, int b1) override;
+	void onNeighborChanged(int xSource, int ySource, int zSource) override;
+	void setRemoved() override;
 
-	bool stillValid(Player* player);
+	bool stillValid(Player* player) override;
 
 	bool canOpen() const;
 	// Lifts the lid, the items show up a moment later. Only on the host
 	void openBy(const Player* player);
-	void startOpen();
-	void stopOpen();
+	void startOpen() override;
+	void stopOpen() override;
 	// From 0 to 1
 	float getOpenness(float a) const;
 
@@ -52,7 +52,7 @@ public:
 	void unpair();
 
 protected:
-	const ItemList& getSlotList(int& slot) const;
+	const ItemList& getSlotList(int& slot) const override;
 
 private:
 	static const int HalfSize = 9 * 3;

@@ -14,10 +14,10 @@ class ArrowAttackGoal: public Goal
 public:
 	ArrowAttackGoal(HumanoidMonster* mob, float speedModifier, int attackInterval);
 
-	bool canUse();
-	bool canContinueToUse();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void stop() override;
+	void tick() override;
 
 private:
 	HumanoidMonster* mob;

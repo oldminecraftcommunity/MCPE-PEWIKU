@@ -79,7 +79,7 @@ public:
 		_sensitivity = sensitivity;
 	}
 
-	virtual void onConfigChanged(const Config& c) {
+	void onConfigChanged(const Config& c) override {
 		if (false && _options->isJoyTouchArea) {
 			int touchWidth = c.width - (int)inventoryArea._x1;
 			if (touchWidth > (int)c.minecraft->pixelCalc.millimetersToPixels(60))
@@ -147,7 +147,7 @@ public:
 	//
 	// Implementation for the ITurnInput part
 	//
-	TurnDelta getTurnDelta() {
+	TurnDelta getTurnDelta() override {
 		float dx = 0, dy = 0;
 		const double now = getTimeS();
 
@@ -299,7 +299,7 @@ public:
 	//
 	// Implementation for the IBuildInput part
 	//
-	virtual bool tickBuild(Player* player, BuildActionIntention* bai) {
+	bool tickBuild(Player* player, BuildActionIntention* bai) override {
 		_lastPlayer = player;
 
 		if (state == State_Destroy) {
@@ -412,10 +412,10 @@ public:
 	{
 		onConfigChanged(createConfig(mc));
 	}
-	~TouchInputHolder() {
+	~TouchInputHolder() override {
 	}
 
-	virtual void onConfigChanged(const Config& c) {
+	void onConfigChanged(const Config& c) override {
 		_move.onConfigChanged(c);
 		_turnBuild.moveArea = _move.getRectangleArea();
 		_turnBuild.chatArea = _move.getChatRectangleArea();
@@ -427,7 +427,7 @@ public:
 		((ITurnInput*)&_turnBuild)->onConfigChanged(c);
 	}
 
-	virtual bool allowPicking() {
+	bool allowPicking() override {
 		const int* pointerIds;
 		int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
 		for (int i = 0; i < pointerCount; ++i) {
@@ -446,13 +446,13 @@ public:
 		// return _turnBuild.allowPicking;
 	}
 
-	virtual void render(float alpha) {
+	void render(float alpha) override {
 		_turnBuild.render(alpha);
 	}
 
-	virtual IMoveInput*		getMoveInput()  { return &_move; }
-	virtual ITurnInput*		getTurnInput()  { return &_turnBuild; }
-	virtual IBuildInput*	getBuildInput() { return &_turnBuild; }
+	IMoveInput*		getMoveInput() override  { return &_move; }
+	ITurnInput*		getTurnInput() override  { return &_turnBuild; }
+	IBuildInput*	getBuildInput() override { return &_turnBuild; }
 
 private:
 	TouchscreenInput_TestFps _move;

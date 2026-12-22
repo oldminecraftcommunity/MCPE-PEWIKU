@@ -12,7 +12,7 @@ public:
 		targetLand(targetLand)
 	{}
 
-	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
+	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override {
 		return plant(itemInstance, level, x, y, z, face, resultId, targetLand);
 	}
 
@@ -29,7 +29,7 @@ public:
 		return false;
 	}
 
-	bool isSeed() const {
+	bool isSeed() const override {
 		return true;
 	}
 private:

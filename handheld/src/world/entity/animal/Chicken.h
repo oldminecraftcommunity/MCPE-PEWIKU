@@ -14,30 +14,30 @@ class Chicken: public Animal
 public:
     Chicken(Level* level);
 
-	int getEntityTypeId() const;
+	int getEntityTypeId() const override;
 
     /*@Override*/
-    int getMaxHealth();
+    int getMaxHealth() override;
 
-    void aiStep();
-	bool isFood(const ItemInstance* item);
+    void aiStep() override;
+	bool isFood(const ItemInstance* item) override;
 
 	// A chicken that a baby zombie rides lays no eggs
 	bool isChickenJockey() const;
 	void setChickenJockey(bool jockey);
-	void positionRider(Entity& rider);
+	void positionRider(Entity& rider) override;
 
-    void addAdditonalSaveData(CompoundTag* tag);
-    void readAdditionalSaveData(CompoundTag* tag);
+    void addAdditonalSaveData(CompoundTag* tag) override;
+    void readAdditionalSaveData(CompoundTag* tag) override;
 protected:
-    void causeFallDamage(float distance);
+    void causeFallDamage(float distance) override;
 
-    const char* getAmbientSound();
-    std::string getHurtSound();
-    std::string getDeathSound();
+    const char* getAmbientSound() override;
+    std::string getHurtSound() override;
+    std::string getDeathSound() override;
 
     //@Override
-    void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/);
+    void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/) override;
 
 private:
 	void updateFlap();

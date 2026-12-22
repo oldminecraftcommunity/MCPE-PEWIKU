@@ -26,7 +26,7 @@ public:
 		yHeadRot(yHeadRot)
 	{}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_MOVEPLAYER));
 
@@ -39,7 +39,7 @@ public:
 		bitStream->Write(yHeadRot);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(entityId);
 		bitStream->Read(x);
@@ -50,7 +50,7 @@ public:
 		bitStream->Read(yHeadRot);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (MovePlayerPacket*)this);
 	}

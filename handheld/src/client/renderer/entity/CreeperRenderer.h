@@ -20,7 +20,7 @@ public:
     }
 
 protected:
-    void scale(Mob* mob, float a) {
+    void scale(Mob* mob, float a) override {
         Creeper* creeper = (Creeper*) mob;
 
         float g = creeper->getSwelling(a);
@@ -36,7 +36,7 @@ protected:
     }
 
 	// Blinks white while it swells; one killed then shows the red of the hit
-	EntityTint getTint(Mob* mob, float a) {
+	EntityTint getTint(Mob* mob, float a) override {
 		Creeper* creeper = (Creeper*) mob;
 		const bool blinks = creeper->isSwelling() && (int) (creeper->getSwelling(a) * 10) % 2 != 0;
 		return blinks ? getLitTint(1, 1, 1, 1) : super::getTint(mob, a);

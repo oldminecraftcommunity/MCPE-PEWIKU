@@ -27,7 +27,7 @@ public:
 	{
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_SETENTITYLINK));
 		bitStream->Write(riderId);
@@ -35,14 +35,14 @@ public:
 		bitStream->Write(type);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(riderId);
 		bitStream->Read(riddenId);
 		bitStream->Read(type);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (SetEntityLinkPacket*)this);
 	}

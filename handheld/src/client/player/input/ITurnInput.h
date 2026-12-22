@@ -19,8 +19,8 @@ public:
 /** Base class for classes providing TurnDeltas */
 class ITurnInput: public IConfigListener {
 public:
-	virtual ~ITurnInput() {}
-	virtual void onConfigChanged(const Config& c) {}
+	~ITurnInput() override {}
+	void onConfigChanged(const Config& c) override {}
 
 	virtual TurnDelta getTurnDelta() = 0;
 protected:

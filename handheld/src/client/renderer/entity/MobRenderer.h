@@ -19,9 +19,9 @@ public:
 	// @note: MobRenderer::model will be deleted automagically
 	// Armor models (setArmor(Model*)) is to be deleted by derived classes.
     MobRenderer(Model* model, float shadowScale);
-	~MobRenderer();
+	~MobRenderer() override;
 
-	virtual float getShadowRadius(Entity* mob);
+	float getShadowRadius(Entity* mob) override;
 
 	virtual int prepareArmor(Mob* mob, int layer, float a);
 
@@ -38,12 +38,12 @@ public:
 
     virtual void scale(Mob* mob, float a);
 
-	virtual void render(Entity* mob_, float x, float y, float z, float rot, float a);
+	void render(Entity* mob_, float x, float y, float z, float rot, float a) override;
 	virtual void renderName(Mob* mob, float x, float y, float z);
 	virtual void renderNameTag(Mob* mob, const std::string& name, float x, float y, float z, int maxDist);
 	virtual void additionalRendering(Mob* mob, float a);
 
-	virtual void onGraphicsReset();
+	void onGraphicsReset() override;
 protected:
 	// A colour in the light of the mob, brightened a little as in the shader of 0.12
 	EntityTint getLitTint(float r, float g, float b, float a) const;

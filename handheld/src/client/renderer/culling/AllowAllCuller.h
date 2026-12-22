@@ -10,19 +10,19 @@ class AABB;
 class AllowAllCuller: public Culler
 {
 public:
-    bool isVisible(const AABB& bb) {
+    bool isVisible(const AABB& bb) override {
         return true;
     }
 
-    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) {
+    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) override {
         return true;
     }
 
-    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) {
+    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) override {
         return true;
     }
 
-    void prepare(float xOff, float yOff, float zOff) {
+    void prepare(float xOff, float yOff, float zOff) override {
     }
 };
 

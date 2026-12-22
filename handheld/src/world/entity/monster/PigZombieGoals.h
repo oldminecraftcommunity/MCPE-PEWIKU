@@ -14,10 +14,10 @@ class PigZombieHurtByOtherGoal: public HurtByTargetGoal
 public:
 	PigZombieHurtByOtherGoal(PigZombie* pigZombie);
 
-	bool canUse();
+	bool canUse() override;
 
 protected:
-	void alertOther(Mob* other, Mob* attacker);
+	void alertOther(Mob* other, Mob* attacker) override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombieGoals_H__*/

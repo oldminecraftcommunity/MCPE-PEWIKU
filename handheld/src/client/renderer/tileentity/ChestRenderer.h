@@ -15,7 +15,7 @@ public:
     // The texture of a single chest
     static const char* const Texture;
 
-    virtual void render( TileEntity* entity, float x, float y, float z, float a );
+    void render( TileEntity* entity, float x, float y, float z, float a ) override;
     // Adds a closed chest to the open batch. See Tesselator::tilt
     void addIcon( float light, float alpha ) const;
 

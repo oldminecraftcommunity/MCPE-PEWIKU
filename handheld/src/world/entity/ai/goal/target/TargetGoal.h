@@ -15,9 +15,9 @@ class TargetGoal: public Goal
 public:
 	TargetGoal(PathfinderMob* mob, bool mustSee, bool mustReach = false);
 
-	bool canContinueToUse();
-	void start();
-	void stop();
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
 
 	// Whether `target` is something `mob` may attack at all
 	static bool canAttack(Mob* mob, Mob* target, bool allowInvulnerable, bool mustSee);

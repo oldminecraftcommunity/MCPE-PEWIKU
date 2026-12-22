@@ -12,10 +12,10 @@ class BreakDoorGoal: public DoorInteractGoal
 public:
 	BreakDoorGoal(Mob* mob);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void tick() override;
 
 private:
 	void breakDoor();

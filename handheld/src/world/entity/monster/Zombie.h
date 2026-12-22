@@ -14,34 +14,34 @@ class Zombie: public HumanoidMonster
 public:
 	Zombie(Level* level);
 
-	int getMaxHealth();
-	int getEntityTypeId() const;
+	int getMaxHealth() override;
+	int getEntityTypeId() const override;
 
-	void aiStep();
+	void aiStep() override;
 
-	bool isBaby();
+	bool isBaby() override;
 	void setBaby(bool baby);
 	// A few spawn as babies, and some of those ride a chicken
-	void finalizeMobSpawn();
+	void finalizeMobSpawn() override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 
 protected:
 	// For zombies that choose their targets their own way
 	Zombie(Level* level, bool addTargetGoals);
 
-	int getArmorValue();
+	int getArmorValue() override;
 	// A few hold an iron sword or shovel
-	void determineStartingGear();
+	void determineStartingGear() override;
 
 	// A baby gives as much as an adult
-	bool givesLoot();
-	void dropDeathLoot();
+	bool givesLoot() override;
+	void dropDeathLoot() override;
 
-	const char* getAmbientSound();
-	std::string getHurtSound();
-	std::string getDeathSound();
+	const char* getAmbientSound() override;
+	std::string getHurtSound() override;
+	std::string getDeathSound() override;
 
 private:
 	static const int DATA_BABY_ID = 12;

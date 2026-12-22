@@ -14,7 +14,7 @@ public:
 		land(land)
 	{}
 
-	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
+	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override {
 		return SeedItem::plant(itemInstance, level, x, y, z, face, crop, land);
 	}
 private:

@@ -19,63 +19,63 @@ class LocalPlayer: public Player
 	typedef Player super;
 public:
 	LocalPlayer(Minecraft* minecraft, Level* level, User* user, int dimension, bool isCreative);
-	~LocalPlayer();
+	~LocalPlayer() override;
 
 	void _init();
-	virtual void reset();
+	void reset() override;
 
-	void tick();
-    void move(float xa, float ya, float za);
+	void tick() override;
+    void move(float xa, float ya, float za) override;
 	// The host moves this player only to put it somewhere, which it catches up with at once
-	void lerpTo(float x, float y, float z, float yRot, float xRot, int steps) { lerpSteps(x, y, z, yRot, xRot, steps); }
+	void lerpTo(float x, float y, float z, float yRot, float xRot, int steps) override { lerpSteps(x, y, z, yRot, xRot, steps); }
 
-    void aiStep();
-    void updateAi();
+    void aiStep() override;
+    void updateAi() override;
 
 	void setKey(int eventKey, bool eventKeyState);
     void releaseAllKeys();
 
-    void addAdditonalSaveData(CompoundTag* entityTag);
-    void readAdditionalSaveData(CompoundTag* entityTag);
+    void addAdditonalSaveData(CompoundTag* entityTag) override;
+    void readAdditionalSaveData(CompoundTag* entityTag) override;
 
-    void closeContainer();
+    void closeContainer() override;
 
 	using Player::drop;
-	void drop(ItemInstance* item, bool randomly);
-    void take(Entity* e, int orgCount);
+	void drop(ItemInstance* item, bool randomly) override;
+    void take(Entity* e, int orgCount) override;
 
-	void startCrafting(int x, int y, int z, int tableSize);
-	void startStonecutting(int x, int y, int z);
+	void startCrafting(int x, int y, int z, int tableSize) override;
+	void startStonecutting(int x, int y, int z) override;
 
-	void openContainer(ChestTileEntity* container);
-	void openFurnace(FurnaceTileEntity* e);
+	void openContainer(ChestTileEntity* container) override;
+	void openFurnace(FurnaceTileEntity* e) override;
 
-    bool isSneaking();
+    bool isSneaking() override;
 
-    void actuallyHurt(const DamageSource& source, int dmg);
+    void actuallyHurt(const DamageSource& source, int dmg) override;
     void hurtTo(int newHealth);
 
-	bool isLocalPlayer() const { return true; }
+	bool isLocalPlayer() const override { return true; }
 
     void respawn();
 
-    void animateRespawn() {}
+    void animateRespawn() override {}
 	float getFieldOfViewModifier();
 	// Says a line to all players
 	void chat(const std::string& message);
-    void displayClientMessage(const std::string& messageId);
+    void displayClientMessage(const std::string& messageId) override;
 
     void awardStat(Stat* stat, int count) {
         //minecraft->stats.award(stat, count);
         //minecraft->achievementPopup.popup("Achievement get!", stat.name);
     }
-	void causeFallDamage( float distance );
+	void causeFallDamage( float distance ) override;
 
-	virtual int startSleepInBed(int x, int y, int z);
-	virtual void stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint);
+	int startSleepInBed(int x, int y, int z) override;
+	void stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint) override;
 
-	void swing();
-	virtual void openTextEdit( TileEntity* tileEntity );
+	void swing() override;
+	void openTextEdit( TileEntity* tileEntity ) override;
 private:
 	void calculateFlight(float xa, float ya, float za);
 	bool isSolidTile(int x, int y, int z);

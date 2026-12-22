@@ -26,7 +26,7 @@ public:
 		  slot(static_cast<unsigned char>(slot < 0 ? NO_SLOT : slot)) {
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_PLAYEREQUIPMENT));
 
@@ -36,7 +36,7 @@ public:
 		bitStream->Write(slot);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(entityId);
 		bitStream->Read(itemId);
@@ -44,7 +44,7 @@ public:
 		bitStream->Read(slot);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (PlayerEquipmentPacket*)this);
 	}

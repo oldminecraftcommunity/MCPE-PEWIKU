@@ -35,7 +35,7 @@ public:
 		}
     }
 
-	BinaryBlob readAssetFile(const std::string& filename) {
+	BinaryBlob readAssetFile(const std::string& filename) override {
 		FILE* fp = openAssetFile(filename, "rb");
 		if (!fp)
 			return BinaryBlob();
@@ -53,13 +53,13 @@ public:
 	}
 
 	// Saves the back buffer as a PNG file
-	void saveScreenshot(const std::string& filename, int glWidth, int glHeight);
+	void saveScreenshot(const std::string& filename, int glWidth, int glHeight) override;
 
     __inline unsigned int rgbToBgr(unsigned int p) {
         return (p & 0xff00ff00) | ((p >> 16) & 0xff) | ((p << 16) & 0xff0000);
     }
 
-	TextureData loadTexture(const std::string& filename_, bool textureFolder)
+	TextureData loadTexture(const std::string& filename_, bool textureFolder) override
 	{
 		TextureData out;
 
@@ -143,21 +143,21 @@ public:
 		}
     }
 
-    std::string getDateString(int64_t s) {
+    std::string getDateString(int64_t s) override {
         std::stringstream ss;
 		ss << s << " s (UTC)";
 		return ss.str();
 	}
 
-	virtual int getScreenWidth();
-	virtual int getScreenHeight();
+	int getScreenWidth() override;
+	int getScreenHeight() override;
 	bool hasFixedWindowSize() const;
 
-	virtual float getPixelsPerMillimeter();
+	float getPixelsPerMillimeter() override;
 	
-	virtual bool supportsTouchscreen();
-	virtual bool supportsVibration();
-	virtual void vibrate(int milliSeconds);
+	bool supportsTouchscreen() override;
+	bool supportsVibration() override;
+	void vibrate(int milliSeconds) override;
 
 private:
 	std::string dataRoot;

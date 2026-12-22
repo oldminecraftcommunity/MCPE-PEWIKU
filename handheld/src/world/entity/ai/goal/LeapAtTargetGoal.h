@@ -13,9 +13,9 @@ class LeapAtTargetGoal: public Goal
 public:
 	LeapAtTargetGoal(Mob* mob, float yd, bool mustBeOnGround);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	Mob* mob;

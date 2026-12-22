@@ -10,7 +10,7 @@ class LavaSideTexture: public LavaTexture
 public:
 	LavaSideTexture();
 
-	void tick();
+	void tick() override;
 
 private:
 	int tickCount;

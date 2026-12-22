@@ -24,18 +24,18 @@ public:
     void shoot(const Vec3& v, float pow, float uncertainty);
     void shoot(float xd, float yd, float zd, float pow, float uncertainty);
 
-	void tick();
-    void lerpMotion(float xd, float yd, float zd);
+	void tick() override;
+    void lerpMotion(float xd, float yd, float zd) override;
 
-    void addAdditonalSaveData(CompoundTag* tag);
-    void readAdditionalSaveData(CompoundTag* tag);
+    void addAdditonalSaveData(CompoundTag* tag) override;
+    void readAdditionalSaveData(CompoundTag* tag) override;
 
-	bool shouldRenderAtSqrDistance(float distance);
+	bool shouldRenderAtSqrDistance(float distance) override;
 
-	float getShadowHeightOffs();
+	float getShadowHeightOffs() override;
 
-    int getAuxData();
-	int getOwnerId() const { return ownerId; }
+    int getAuxData() override;
+	int getOwnerId() const override { return ownerId; }
 protected:
 	virtual float getThrowPower();
 	virtual float getThrowUpAngleOffset();

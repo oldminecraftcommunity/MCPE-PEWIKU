@@ -26,11 +26,11 @@ public:
 	{
 	}
 
-	~EntityDataPacket() {
+	~EntityDataPacket() override {
 		data.deleteChildren();
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ENTITYDATA));
 		bitStream->Write((short)x);
@@ -40,7 +40,7 @@ public:
 		Tag::writeNamedTag(&data, &dos);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		short xx = 0, zz = 0;
 		unsigned char yy = 0;
@@ -57,7 +57,7 @@ public:
 		data.load(&dis);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (EntityDataPacket*)this);
 	}

@@ -11,9 +11,9 @@ class SavedTargetGoal: public TargetGoal
 public:
 	SavedTargetGoal(PathfinderMob* mob, SavedTarget& saved);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	SavedTarget& saved;

@@ -12,10 +12,10 @@ class SheepRenderer: public MobRenderer
 
 public:
     SheepRenderer(Model* model, Model* armor, float shadow);
-	~SheepRenderer();
+	~SheepRenderer() override;
 protected:
-	int prepareArmor(Mob* sheep, int layer, float a);
-	void renderModel(Mob* sheep, float time, float r, float bob, float yRot, float xRot, float scale);
+	int prepareArmor(Mob* sheep, int layer, float a) override;
+	void renderModel(Mob* sheep, float time, float r, float bob, float yRot, float xRot, float scale) override;
 private:
 	void setWoolColor(int color);
 };

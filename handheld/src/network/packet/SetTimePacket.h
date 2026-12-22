@@ -16,20 +16,20 @@ public:
 		dayCycleActive(level.getStopTime() < 0)
 	{}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_SETTIME));
 		bitStream->Write(time);
 		bitStream->Write(dayCycleActive);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(time);
 		bitStream->Read(dayCycleActive);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (SetTimePacket*)this);
 	}

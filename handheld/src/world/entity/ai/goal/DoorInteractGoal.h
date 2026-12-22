@@ -15,10 +15,10 @@ class DoorInteractGoal: public Goal
 public:
 	DoorInteractGoal(Mob* mob);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void tick() override;
 
 protected:
 	Mob* mob;

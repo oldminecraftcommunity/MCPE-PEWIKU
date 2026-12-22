@@ -44,22 +44,22 @@ class SoundSystemAL: public SoundSystem
 	//typedef std::list<SLObjectItf> SoundList;
 public:
     SoundSystemAL();
-	~SoundSystemAL();
+	~SoundSystemAL() override;
 
-	virtual bool isAvailable() { return available; }
+	bool isAvailable() override { return available; }
 	virtual void init();
 	virtual void destroy();
 
-    virtual void enable(bool status);
+    void enable(bool status) override;
     
-    virtual void setListenerPos(float x, float y, float z);
-	virtual void setListenerAngle(float deg);
+    void setListenerPos(float x, float y, float z) override;
+	void setListenerAngle(float deg) override;
 
-	virtual void load(const std::string& name){}
-    virtual void play(const std::string& name){}
-    virtual void pause(const std::string& name){}
-    virtual void stop(const std::string& name){}
-	virtual void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch);
+	void load(const std::string& name) override {}
+    void play(const std::string& name) override {}
+    void pause(const std::string& name) override {}
+    void stop(const std::string& name) override {}
+	void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) override;
 	bool playMusicWavFile(const std::string& path, float volume);
 	void stopMusic();
 	void setMusicVolume(float volume);

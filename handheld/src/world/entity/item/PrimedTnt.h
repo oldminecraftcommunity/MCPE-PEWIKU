@@ -17,17 +17,17 @@ public:
 	// The igniter becomes the owner, or passes its own one on, as an arrow or other TNT does
     PrimedTnt(Level* level, float x, float y, float z, Entity* igniter);
 
-	void tick();
+	void tick() override;
 	
-	bool isPickable();
+	bool isPickable() override;
 
-	int getEntityTypeId() const;
-	int getOwnerId() const { return ownerId; }
+	int getEntityTypeId() const override;
+	int getOwnerId() const override { return ownerId; }
 
-	float getShadowHeightOffs();
+	float getShadowHeightOffs() override;
 protected:
-    void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
+    void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 private:
     void explode();
 

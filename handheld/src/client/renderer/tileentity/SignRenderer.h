@@ -12,8 +12,8 @@ class SignRenderer: public TileEntityRenderer
 {
 public:
     /*@Override*/
-    void render(TileEntity* te, float x, float y, float z, float a);
-    void onGraphicsReset();
+    void render(TileEntity* te, float x, float y, float z, float a) override;
+    void onGraphicsReset() override;
 private:
     SignModel signModel;
 };

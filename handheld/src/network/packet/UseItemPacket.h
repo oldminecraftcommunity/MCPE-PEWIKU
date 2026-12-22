@@ -60,7 +60,7 @@ public:
 		  itemData(static_cast<unsigned char>(item ? item->getAuxValue() : 0)) {
 	}
 
-	void write(RakNet::BitStream* bitStream)
+	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_USEITEM));
 
@@ -79,7 +79,7 @@ public:
 		bitStream->Write(playerZ);
 	}
 
-	void read(RakNet::BitStream* bitStream)
+	void read(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Read(x);
 		bitStream->Read(y);
@@ -97,7 +97,7 @@ public:
 		item = PacketUtil::makeItemInstance(itemId, 1, itemData);
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
 	{
 		callback->handle(source, (UseItemPacket*)this);
 	}

@@ -96,11 +96,11 @@ private:
 class StopwatchNLast: public Stopwatch {
 public:
 	StopwatchNLast(int numMeasurements);
-	~StopwatchNLast();
+	~StopwatchNLast() override;
 
-	float stop();
+	float stop() override;
 
-	virtual void print(const std::string& prepend = "");
+	void print(const std::string& prepend = "") override;
 private:
 	int n;
 	int k;

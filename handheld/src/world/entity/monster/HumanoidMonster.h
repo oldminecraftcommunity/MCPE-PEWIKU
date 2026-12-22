@@ -13,20 +13,20 @@ class HumanoidMonster: public Monster
 public:
 	HumanoidMonster(Level* level);
 
-	void tick();
-	void aiStep();
-	void die(Entity* source);
-	void finalizeMobSpawn();
+	void tick() override;
+	void aiStep() override;
+	void die(Entity* source) override;
+	void finalizeMobSpawn() override;
 
-	ItemInstance* getCarriedItem();
+	ItemInstance* getCarriedItem() override;
 	// A weapon wears with each hit
-	bool doHurtTarget(Entity* target);
+	bool doHurtTarget(Entity* target) override;
 
 	bool fightsWithBow();
 	void shootAt(Mob* target);
 
-	void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 
 protected:
 	// The gear of a new mob; in 0.12 each of them rolls for armour
@@ -39,7 +39,7 @@ protected:
 	// Needs no arrows, and gives a bow up only for a weapon of twice the damage
 	virtual bool isBornArcher() const { return false; }
 
-	void leavePeacefulLevel();
+	void leavePeacefulLevel() override;
 
 private:
 	static const int DATA_CARRIED_ITEM_ID = 18;

@@ -14,11 +14,11 @@ class TemptGoal: public Goal
 public:
 	TemptGoal(Animal* animal, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
-	void stop();
-	void tick();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
+	void stop() override;
+	void tick() override;
 
 private:
 	Player* getTempter();

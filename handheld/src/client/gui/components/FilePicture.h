@@ -9,7 +9,7 @@ class Textures;
 class FilePicture : public GuiComponent {
 public:
 	FilePicture(Textures& textures, const std::string& path);
-	~FilePicture();
+	~FilePicture() override;
 
 	bool isLoaded() const { return loaded; }
 	void draw(const IntRectangle& area);

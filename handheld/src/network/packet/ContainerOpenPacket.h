@@ -21,7 +21,7 @@ public:
 		  z(z) {
 	}
 
-	void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINEROPEN));
         bitStream->Write(containerId);
         bitStream->Write(type);
@@ -31,7 +31,7 @@ public:
         bitStream->Write(z);
     }
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(type);
         bitStream->Read(size);
@@ -40,7 +40,7 @@ public:
         bitStream->Read(z);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ContainerOpenPacket*)this);
 	}
 

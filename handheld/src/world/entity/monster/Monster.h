@@ -18,34 +18,34 @@ public:
 
 	Monster(Level* level);
 
-	void aiStep();
-	void tick();
+	void aiStep() override;
+	void tick() override;
 
-	bool canSpawn();
+	bool canSpawn() override;
 	// Spawned on the surface at night: counted there and removed by day
 	void setNightly();
-	bool isSurfaceMob();
-	bool shouldDespawn();
+	bool isSurfaceMob() override;
+	bool shouldDespawn() override;
 
-	int getCreatureBaseType() const;
+	int getCreatureBaseType() const override;
 
 	// A new target replaces the saved one
-	void setTarget(Mob* mob);
-	bool doHurtTarget(Entity* target);
+	void setTarget(Mob* mob) override;
+	bool doHurtTarget(Entity* target) override;
 	int getAttackDamage(Entity* target);
 	// NULL for an empty hand; an item that is no weapon adds nothing
 	int getDamageWith(ItemInstance* item);
 
-	float getWalkTargetValue(int x, int y, int z);
+	float getWalkTargetValue(int x, int y, int z) override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
+	void readAdditionalSaveData(CompoundTag* tag) override;
 
 protected:
 	// For the undead: catches fire under the open sky by day, unless it wears a helmet
 	void burnInDaylight();
 	virtual void leavePeacefulLevel();
-	bool givesLoot();
+	bool givesLoot() override;
 
 	int attackDamage;
 

@@ -54,7 +54,7 @@ public:
 	// The armour a mob spawns with
 	static Item* getArmorForSlot(int slot, int tier);
 
-	bool isArmor() const;
+	bool isArmor() const override;
 /*
     int getEnchantmentValue() const {
         return armorType.getEnchantmentValue();

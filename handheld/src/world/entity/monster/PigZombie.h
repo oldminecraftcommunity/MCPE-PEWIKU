@@ -12,26 +12,26 @@ class PigZombie: public Zombie
 public:
 	PigZombie(Level* level);
 
-	int getEntityTypeId() const;
+	int getEntityTypeId() const override;
 
-	void tick();
-	bool canSpawn();
-	bool hurt(const DamageSource& source, int dmg);
-	bool interact(Player* player);
+	void tick() override;
+	bool canSpawn() override;
+	bool hurt(const DamageSource& source, int dmg) override;
+	bool interact(Player* player) override;
 
 	// Turns on the attacker and soon squeals
 	void alert(Mob* attacker);
 
 protected:
 	// Armour only: it holds its gold sword from birth
-	void determineStartingGear();
+	void determineStartingGear() override;
 
-	const char* getAmbientSound();
-	std::string getHurtSound();
-	std::string getDeathSound();
+	const char* getAmbientSound() override;
+	std::string getHurtSound() override;
+	std::string getDeathSound() override;
 
-	void dropDeathLoot();
-	int getDeathLoot();
+	void dropDeathLoot() override;
+	int getDeathLoot() override;
 
 private:
 	int playAngrySoundIn;

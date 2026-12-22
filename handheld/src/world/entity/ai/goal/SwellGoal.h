@@ -13,9 +13,9 @@ class SwellGoal: public Goal
 public:
 	SwellGoal(Creeper* creeper);
 
-	bool canUse();
-	void start();
-	void tick();
+	bool canUse() override;
+	void start() override;
+	void tick() override;
 
 private:
 	Creeper* creeper;

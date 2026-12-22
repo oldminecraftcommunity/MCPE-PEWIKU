@@ -20,19 +20,19 @@ public:
 		reliability = RELIABLE_ORDERED;
 	}
 
-	void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) override {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CHAT));
 		bitStream->Write(message.c_str());
 	}
 
-	void read(RakNet::BitStream* bitStream) {
+	void read(RakNet::BitStream* bitStream) override {
 		// Reading into a char array does not check its size
 		RakNet::RakString text;
 		bitStream->Read(text);
 		message = text.C_String();
 	}
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) {
+	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
 		callback->handle(source, (ChatPacket*)this);
 	}
 

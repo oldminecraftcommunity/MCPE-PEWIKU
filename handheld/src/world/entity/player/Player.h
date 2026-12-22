@@ -49,35 +49,35 @@ public:
 	static const int WAKE_UP_DURATION = 10;
 
 	Player(Level* level, bool isCreative);
-	virtual ~Player();
+	~Player() override;
 
 	void _init();
-	virtual void reset();
+	void reset() override;
 
     static bool isPlayer(Entity* e);
     static Player* asPlayer(Entity* e);
 
-	virtual void tick();
-    void aiStep();
-	void travel(float xa, float ya);
+	void tick() override;
+    void aiStep() override;
+	void travel(float xa, float ya) override;
 
-	virtual float getWalkingSpeedModifier();
+	float getWalkingSpeedModifier() override;
 
-    void die(Entity* source);
-    void remove();
+    void die(Entity* source) override;
+    void remove() override;
     void respawn();
-    void resetPos(bool clearMore);
+    void resetPos(bool clearMore) override;
 	// Moves to the nearest free place around if another player is here or right below. Stays if there is none.
 	void stepAsideFrom(const std::vector<Player*>& others);
     Pos getRespawnPosition();
     void setRespawnPosition(const Pos& respawnPosition);
     
-    bool isShootable();
-    bool isCreativeModeAllowed();
-	bool isPlayer();
+    bool isShootable() override;
+    bool isCreativeModeAllowed() override;
+	bool isPlayer() override;
 	// The player of this game
 	virtual bool isLocalPlayer() const { return false; }
-    bool isInWall();
+    bool isInWall() override;
 
 	virtual bool hasResource( int id );
 
@@ -89,12 +89,12 @@ public:
 	void releaseUsingItem();
 	virtual void completeUsingItem();
 
-	int getUseItemDuration();
+	int getUseItemDuration() override;
 	int getTicksUsingItem();
 
     int getScore();
-    void awardKillScore(Entity* victim, int score);
-	void handleEntityEvent(char id);
+    void awardKillScore(Entity* victim, int score) override;
+	void handleEntityEvent(char id) override;
 
 	virtual void take(Entity* e, int orgCount);
 	//void drop();
@@ -104,16 +104,16 @@ public:
     bool canDestroy(Tile* tile);
 	float getDestroySpeed(Tile* tile);
 
-	int getMaxHealth();
+	int getMaxHealth() override;
 	bool isHurt();
 
-	bool hurt(const DamageSource& source, int dmg);
+	bool hurt(const DamageSource& source, int dmg) override;
 	int getArmorTypeHash();
 
 	using Entity::interact;
     void interact(Entity* entity);
     void attack(Entity* entity);
-	virtual ItemInstance* getCarriedItem();
+	ItemInstance* getCarriedItem() override;
 	bool canUseCarriedItemWhileMoving();
 
 	virtual void startCrafting(int x, int y, int z, int tableSize);
@@ -125,13 +125,13 @@ public:
 
 	virtual void displayClientMessage(const std::string& messageId);
 	virtual void animateRespawn();
-	float getHeadHeight();
+	float getHeadHeight() override;
 
 	// id == 0 -> not possible to create via serialization (yet)
-	int getEntityTypeId() const { return 0; }
+	int getEntityTypeId() const override { return 0; }
 
-	int getItemInHandIcon(ItemInstance* item, int layer);
-	bool isSleeping();
+	int getItemInHandIcon(ItemInstance* item, int layer) override;
+	bool isSleeping() override;
 	virtual int startSleepInBed(int x, int y, int z);
 	virtual void stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint);
 	virtual int getSleepTimer();
@@ -147,13 +147,13 @@ public:
 	bool hasRespawnPosition();
 	virtual void openTextEdit( TileEntity* tileEntity );
 protected:
-	bool isImmobile();
-	void updateAi();
+	bool isImmobile() override;
+	void updateAi() override;
 	virtual void closeContainer();
 	void setDefaultHeadHeight();
 
-	void readAdditionalSaveData(CompoundTag* entityTag);
-	void addAdditonalSaveData(CompoundTag* entityTag);
+	void readAdditionalSaveData(CompoundTag* entityTag) override;
+	void addAdditonalSaveData(CompoundTag* entityTag) override;
 	
 	void setBedOffset(int bedDirection);
 	bool checkBed();

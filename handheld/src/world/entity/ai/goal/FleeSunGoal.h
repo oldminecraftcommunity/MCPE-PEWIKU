@@ -14,9 +14,9 @@ class FleeSunGoal: public Goal
 public:
 	FleeSunGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse();
-	bool canContinueToUse();
-	void start();
+	bool canUse() override;
+	bool canContinueToUse() override;
+	void start() override;
 
 private:
 	bool findHidePos(Vec3& outPos);

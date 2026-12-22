@@ -31,13 +31,13 @@ public:
 		entityRendererId = ER_THROWNEGG_RENDERER;
 	}
 
-	virtual int getEntityTypeId() const {
+	int getEntityTypeId() const override {
 		return EntityTypes::IdThrownEgg;
 	}
 
     /*@Override*/
 protected:
-	void onHit(const HitResult& res) {
+	void onHit(const HitResult& res) override {
         if (res.type == ENTITY) bump(res.entity);
 
 		if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {

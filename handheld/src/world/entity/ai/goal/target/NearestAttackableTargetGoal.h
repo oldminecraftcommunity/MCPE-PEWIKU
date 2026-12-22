@@ -14,8 +14,8 @@ class NearestAttackableTargetGoal: public TargetGoal
 public:
 	NearestAttackableTargetGoal(PathfinderMob* mob, int randomInterval, bool mustSee, bool mustReach = false);
 
-	bool canUse();
-	void start();
+	bool canUse() override;
+	void start() override;
 
 private:
 	int randomInterval;
