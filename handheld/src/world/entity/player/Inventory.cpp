@@ -12,8 +12,7 @@ Inventory::Inventory(Player* player, bool creativeMode)
 	compressLinkedSlotList(0);
 }
 
-Inventory::~Inventory() {
-}
+Inventory::~Inventory() = default;
 
 ItemInstance* Inventory::getSelected() {
 	return getLinked(selected);

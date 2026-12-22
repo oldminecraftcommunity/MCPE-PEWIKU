@@ -12,9 +12,7 @@ public:
 	unsigned char blockId = 0;
 	unsigned char blockData = 0;
 
-	UpdateBlockPacket()
-	{
-	}
+	UpdateBlockPacket() = default;
 
 	UpdateBlockPacket(int _x, int _y, int _z, int _blockId, int _blockData)
 	{

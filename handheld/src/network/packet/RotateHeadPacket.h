@@ -10,9 +10,7 @@ public:
 	int entityId = 0;
 	signed char yHeadRot = 0;
 
-	RotateHeadPacket()
-	{
-	}
+	RotateHeadPacket() = default;
 
 	RotateHeadPacket(int entityId, float yHeadRot)
 	:	entityId(entityId),

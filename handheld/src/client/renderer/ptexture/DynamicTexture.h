@@ -11,7 +11,7 @@ public:
     unsigned char pixels[16*16*4];
 
     DynamicTexture(int tex_);
-	virtual ~DynamicTexture() {}
+	virtual ~DynamicTexture() = default;
 
 	virtual void tick() = 0;
     virtual void bindTexture(Textures* tex);

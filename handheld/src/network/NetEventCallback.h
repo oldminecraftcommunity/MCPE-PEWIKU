@@ -70,7 +70,7 @@ public:
 	// The chunks around the player that a guest waits for (NearChunks), and how many have come; false where the
 	// world is not loaded from a host
 	virtual bool getNearChunkProgress(int& received, int& total) const { return false; }
-	virtual ~NetEventCallback() {}
+	virtual ~NetEventCallback() = default;
 
 	virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};
 	virtual void onUnableToConnect() {};

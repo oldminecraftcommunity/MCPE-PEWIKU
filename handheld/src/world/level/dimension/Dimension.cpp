@@ -10,9 +10,7 @@
 #include "../../../util/Mth.h"
 
 
-Dimension::Dimension()
-{
-}
+Dimension::Dimension() = default;
 
 Dimension::~Dimension()
 {

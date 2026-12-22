@@ -11,9 +11,7 @@ namespace LoginStatus {
 
 class LoginStatusPacket : public Packet {
 public:
-	LoginStatusPacket()
-	{
-	}
+	LoginStatusPacket() = default;
 	LoginStatusPacket(int status)
 	:	status(status)
 	{}

@@ -145,7 +145,7 @@ class Packet
 public:
 	// Ordered packets keep their order among themselves and with the changes of blocks
 	explicit Packet(PacketReliability reliability = RELIABLE, char channel = 0);
-	virtual ~Packet() {}
+	virtual ~Packet() = default;
 
 	virtual void write(RakNet::BitStream* bitStream) = 0;
 	virtual void read(RakNet::BitStream* bitStream) = 0;

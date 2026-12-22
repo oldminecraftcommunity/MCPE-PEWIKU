@@ -11,8 +11,7 @@ MouseHandler::MouseHandler()
 :	_turnInput(nullptr)
 {}
 
-MouseHandler::~MouseHandler() {
-}
+MouseHandler::~MouseHandler() = default;
 
 void MouseHandler::setTurnInput( ITurnInput* turnInput ) {
 	_turnInput = turnInput;

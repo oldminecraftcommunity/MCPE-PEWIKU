@@ -37,7 +37,7 @@ public:
 	static const int SIZE_3X3;// = 1;
 	static const int ANY_AUX_VALUE = -1;
 
-	virtual ~Recipe() {}
+	virtual ~Recipe() = default;
     virtual bool matches(CraftingContainer* craftSlots) = 0;
 	virtual const ItemPack& getItemPack() { return myItems; }
 	virtual int getMaxCraftCount(ItemPack& fromItems) = 0;

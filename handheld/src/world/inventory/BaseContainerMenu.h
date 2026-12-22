@@ -10,7 +10,7 @@ class BaseContainerMenu;
 
 class IContainerListener {
 public:
-    virtual ~IContainerListener() {}
+    virtual ~IContainerListener() = default;
     virtual void refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) {}
     virtual void slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) {}
     virtual void setContainerData(BaseContainerMenu* menu, int id, int value) {}
@@ -23,7 +23,7 @@ public:
 	using ItemList = std::vector<ItemInstance>;
 
     BaseContainerMenu(int containerType);
-    virtual ~BaseContainerMenu() {}
+    virtual ~BaseContainerMenu() = default;
 
 	// The player starts and stops to look inside. Not called when the world goes away
 	virtual void onOpened() {}

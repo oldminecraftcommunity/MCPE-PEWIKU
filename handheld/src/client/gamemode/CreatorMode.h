@@ -8,7 +8,7 @@
 
 class ICreator {
 public:
-	virtual ~ICreator() {}
+	virtual ~ICreator() = default;
 
 	struct TileEvent {
 		int entityId;

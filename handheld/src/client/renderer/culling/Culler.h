@@ -8,7 +8,7 @@ class AABB;
 class Culler
 {
 public:
-    virtual ~Culler() {}
+    virtual ~Culler() = default;
 
 	virtual bool isVisible(const AABB& bb) = 0;
 

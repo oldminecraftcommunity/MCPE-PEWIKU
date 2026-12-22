@@ -18,7 +18,7 @@ public:
 		alpha(0)
 	{}
 
-	~IInputHolder() override {}
+	~IInputHolder() override = default;
 
 	virtual void render(float alpha) {}
 

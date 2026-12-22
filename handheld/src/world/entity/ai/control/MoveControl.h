@@ -15,7 +15,7 @@ public:
 	static const float MIN_SPEED_SQR;
 
 	MoveControl(Mob* mob);
-	virtual ~MoveControl() {}
+	virtual ~MoveControl() = default;
 
 	bool hasWanted() const;
 	// The speed is a factor of the mob's movement speed

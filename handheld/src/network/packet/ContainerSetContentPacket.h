@@ -8,8 +8,7 @@
 class ContainerSetContentPacket: public Packet
 {
 public:
-    ContainerSetContentPacket() {
-    }
+    ContainerSetContentPacket() = default;
 
 	ContainerSetContentPacket(int containerId, const std::vector<ItemInstance>& newItems)
 		: Packet(RELIABLE_ORDERED),

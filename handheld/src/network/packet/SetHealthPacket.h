@@ -9,8 +9,7 @@ class SetHealthPacket: public Packet {
 public:
 	static const int HEALTH_MODIFY_OFFSET = -64;
 
-    SetHealthPacket() {
-    }
+    SetHealthPacket() = default;
 
     SetHealthPacket(int health)
     :   Packet(RELIABLE_ORDERED),

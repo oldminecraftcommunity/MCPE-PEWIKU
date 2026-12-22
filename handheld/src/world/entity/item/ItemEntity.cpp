@@ -48,9 +48,7 @@ ItemEntity::ItemEntity( Level* level )
 	heightOffset = bbHeight / 2.0f;
 }
 
-ItemEntity::~ItemEntity()
-{
-}
+ItemEntity::~ItemEntity() = default;
 
 
 void ItemEntity::tick()

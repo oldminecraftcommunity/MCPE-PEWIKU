@@ -12,7 +12,7 @@ public:
 	Goal()
 	:	requiredControlFlags(0)
 	{}
-	virtual ~Goal() {}
+	virtual ~Goal() = default;
 
 	virtual bool canUse() = 0;
 	virtual bool canContinueToUse() { return canUse(); }

@@ -12,7 +12,7 @@ public:
 	:	deleteMe(true)
 	{}
 
-	virtual ~IArea() {};
+	virtual ~IArea() = default;
 	virtual bool isInside(float x, float y) = 0;
 	//virtual void expandRectToInclude(float& l, float& t, float& r, float& b) {}
 
@@ -23,7 +23,7 @@ public:
 class TouchAreaModel: public ITouchScreenModel
 {
 public:
-	TouchAreaModel() {}
+	TouchAreaModel() = default;
 
 	~TouchAreaModel() override {
 		clear();
@@ -169,7 +169,7 @@ private:
 class IncludeExcludeArea: public IArea
 {
 public:
-	IncludeExcludeArea() {}
+	IncludeExcludeArea() = default;
 
 	~IncludeExcludeArea() override {
 		clear();

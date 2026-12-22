@@ -3,8 +3,7 @@
 #include <string.h>
 #include "../util/StringUtils.h"
 
-OptionsFile::OptionsFile() {
-}
+OptionsFile::OptionsFile() = default;
 
 void OptionsFile::setSettingsFolderPath(const std::string& path) {
 	settingsPath = path + "/options.txt";

@@ -17,7 +17,7 @@ void sleepMs(int ms);
 class Stopwatch {
 public:
     Stopwatch();
-    virtual ~Stopwatch() {}
+    virtual ~Stopwatch() = default;
 
     void start();
 	/** Returns the total number of seconds and stops the clock */

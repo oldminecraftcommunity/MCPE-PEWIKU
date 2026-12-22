@@ -15,7 +15,7 @@ class FurnaceMenu: public BaseContainerMenu
 public:
     FurnaceMenu(FurnaceTileEntity* furnace);
 
-    ~FurnaceMenu() override {}
+    ~FurnaceMenu() override = default;
 
     void setSlot(int slot, ItemInstance* item) override;
 	void setData(int id, int value) override;

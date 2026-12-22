@@ -6,7 +6,7 @@
 class HurtArmorPacket: public Packet
 {
 public:
-    HurtArmorPacket() {}
+    HurtArmorPacket() = default;
 
 	HurtArmorPacket(int dmg)
 		: dmg(static_cast<signed char>(dmg)) {

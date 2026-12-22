@@ -412,8 +412,7 @@ public:
 	{
 		onConfigChanged(createConfig(mc));
 	}
-	~TouchInputHolder() override {
-	}
+	~TouchInputHolder() override = default;
 
 	void onConfigChanged(const Config& c) override {
 		_move.onConfigChanged(c);

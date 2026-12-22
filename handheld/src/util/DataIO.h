@@ -10,7 +10,7 @@
 // Interface for writing primitives to a stream
 class IDataOutput {
 public:
-	virtual ~IDataOutput() {}
+	virtual ~IDataOutput() = default;
 
 	// Write a "Pascal" string [Len(Short)][Characters, len={strlen()-1,s.length()}]
 	//virtual void writePStr(const char* v, int len = -1) = 0;
@@ -31,7 +31,7 @@ public:
 // Interface for reading primitives from a stream
 class IDataInput {
 public:
-	virtual ~IDataInput() {}
+	virtual ~IDataInput() = default;
 
 	virtual std::string readString() = 0;
 	//virtual void		readPStr(char**) = 0;

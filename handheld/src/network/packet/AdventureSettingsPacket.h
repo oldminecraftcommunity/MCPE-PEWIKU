@@ -17,7 +17,7 @@ public:
 		ShowNameTags	= 32,
 	};
 
-	AdventureSettingsPacket() {}
+	AdventureSettingsPacket() = default;
 
 	AdventureSettingsPacket(const AdventureSettings& settings)
 	:	flags(0)

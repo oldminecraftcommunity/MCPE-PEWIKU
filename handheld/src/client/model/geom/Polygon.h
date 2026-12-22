@@ -9,7 +9,7 @@ class Tesselator;
 class PolygonQuad
 {
 public:
-	PolygonQuad() {}
+	PolygonQuad() = default;
     PolygonQuad(VertexPT*,VertexPT*,VertexPT*,VertexPT*);
     PolygonQuad(VertexPT*,VertexPT*,VertexPT*,VertexPT*, int u0, int v0, int u1, int v1);
     PolygonQuad(VertexPT*,VertexPT*,VertexPT*,VertexPT*, float u0, float v0, float u1, float v1);

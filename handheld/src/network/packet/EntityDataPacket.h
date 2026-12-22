@@ -16,7 +16,7 @@ public:
 	// Empty when the packet is broken or too big
 	CompoundTag data;
 
-	EntityDataPacket() {}
+	EntityDataPacket() = default;
 
 	EntityDataPacket(int x, int y, int z)
 	:	Packet(RELIABLE_ORDERED),

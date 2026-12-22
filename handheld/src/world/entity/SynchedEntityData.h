@@ -16,7 +16,7 @@ public:
 		id(id),
 		dirty(true)
 	{}
-	virtual ~DataItem() {}
+	virtual ~DataItem() = default;
 
 	int getId() const {
 		return id;

@@ -8,8 +8,7 @@
 
 class SetTimePacket: public Packet {
 public:
-    SetTimePacket() {
-    }
+    SetTimePacket() = default;
 
     SetTimePacket(const LevelData& level, long time)
 	:	time(level.getStopTime() < 0 ? (int)time : level.getStopTime()),

@@ -16,8 +16,7 @@ public:
 	signed char legs = 0;
 	signed char feet = 0;
 
-	PlayerArmorEquipmentPacket() {
-	}
+	PlayerArmorEquipmentPacket() = default;
 
 	PlayerArmorEquipmentPacket(Player* player)
 	:	Packet(RELIABLE_ORDERED),

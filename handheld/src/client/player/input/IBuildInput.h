@@ -35,7 +35,7 @@ public:
 
 class IBuildInput: public IConfigListener {
 public:
-	~IBuildInput() override{}
+	~IBuildInput() override = default;
 
 	void onConfigChanged(const Config& c) override {}
 	// @return true if user wants to do an action, false if not

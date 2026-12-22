@@ -18,7 +18,7 @@ class EntityRenderer
 protected:
 	EntityRenderer();
 public:
-    virtual ~EntityRenderer() {}
+    virtual ~EntityRenderer() = default;
 	void init(EntityRenderDispatcher* entityRenderDispatcher);
 
 	virtual void render(Entity* entity, float x, float y, float z, float rot, float a) = 0;

@@ -15,7 +15,7 @@ class ContainerMenu: public BaseContainerMenu
 public:
     ContainerMenu(Container* container, int tileEntityId = -1);
 
-    ~ContainerMenu() override {}
+    ~ContainerMenu() override = default;
 
 	void onOpened() override;
 	void onClosed() override;

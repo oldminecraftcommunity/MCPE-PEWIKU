@@ -17,7 +17,7 @@ protected:
 	Minecraft* minecraft;
 public:
     GameMode(Minecraft* minecraft);
-	virtual ~GameMode() {}
+	virtual ~GameMode() = default;
 
     virtual void initLevel(Level* level) {}
 

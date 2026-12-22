@@ -14,7 +14,7 @@ class TileEntityRenderer
 {
 public:
     TileEntityRenderer();
-    virtual ~TileEntityRenderer(){}
+    virtual ~TileEntityRenderer() = default;
     
 	void init(TileEntityRenderDispatcher* tileEntityRenderDispatcher);
     virtual void render(TileEntity* entity, float x, float y, float z, float a) = 0;

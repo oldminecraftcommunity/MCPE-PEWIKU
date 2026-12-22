@@ -7,7 +7,7 @@
 
 class LevelEventPacket: public Packet {
 public:
-    LevelEventPacket() {}
+    LevelEventPacket() = default;
 
 	LevelEventPacket(int eventId, int x, int y, int z, int data)
 		: eventId(static_cast<short>(eventId)),

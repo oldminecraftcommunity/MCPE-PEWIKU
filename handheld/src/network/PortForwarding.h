@@ -48,7 +48,7 @@ public:
 	// Marks the mappings that this game adds
 	static const char* const Description;
 
-	virtual ~PortRouter() {}
+	virtual ~PortRouter() = default;
 	/// Looks for the router, takes a few seconds
 	/// @param localAddress This computer's address in the router's network
 	virtual Found find(std::string& localAddress, std::string& externalAddress) = 0;

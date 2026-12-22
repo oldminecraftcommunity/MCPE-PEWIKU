@@ -11,9 +11,7 @@ GuiComponent::GuiComponent()
 {
 }
 
-GuiComponent::~GuiComponent()
-{
-}
+GuiComponent::~GuiComponent() = default;
 
 void GuiComponent::drawCenteredString( Font* font, const std::string& str, int x, int y, int color )
 {

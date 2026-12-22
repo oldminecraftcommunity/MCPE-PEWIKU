@@ -10,7 +10,7 @@ class Feature
 {
 public:
 	Feature(bool doUpdate = false);
-    virtual ~Feature() {}
+    virtual ~Feature() = default;
     virtual bool place(Level* level, Random* random, int x, int y, int z) = 0;
     virtual void init(float v1, float v2, float v3) {}
 protected:

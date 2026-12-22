@@ -61,10 +61,7 @@ SoundEngine::SoundEngine(float maxDistance)
 	: _invMaxDistance(1.0f / maxDistance) {
 }
 
-SoundEngine::~SoundEngine()
-{
-
-}
+SoundEngine::~SoundEngine() = default;
 
 void SoundEngine::init( Minecraft* mc, Options* options )
 {

@@ -8,8 +8,7 @@
 class ContainerAckPacket: public Packet
 {
 public:
-    ContainerAckPacket() {
-    }
+    ContainerAckPacket() = default;
 
 	ContainerAckPacket(int containerId, short uid, bool accepted)
 		: uid(uid),

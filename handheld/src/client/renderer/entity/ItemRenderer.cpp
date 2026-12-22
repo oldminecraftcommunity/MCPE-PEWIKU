@@ -32,9 +32,7 @@ static const char* getIconTexture(const ItemInstance& item) {
 /*static*/
 TileRenderer* ItemRenderer::tileRenderer = new TileRenderer();
 
-ItemRenderer::ItemRenderer()
-{
-}
+ItemRenderer::ItemRenderer() = default;
 
 void ItemRenderer::teardown_static() {
 	if (tileRenderer) {

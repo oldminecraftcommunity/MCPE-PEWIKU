@@ -6,9 +6,7 @@
 class DropItemPacket: public Packet
 {
 public:
-	DropItemPacket()
-	{
-	}
+	DropItemPacket() = default;
 
 	DropItemPacket(int entityId, const ItemInstance& item)
 	:  Packet(RELIABLE_ORDERED),

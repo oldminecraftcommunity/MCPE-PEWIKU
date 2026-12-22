@@ -12,7 +12,7 @@ public:
     int entityId = 0;
     char action = 0;
 
-    AnimatePacket() {}
+    AnimatePacket() = default;
 
 	AnimatePacket(int action, int entityId)
 		: entityId(entityId),

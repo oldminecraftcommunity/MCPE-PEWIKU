@@ -8,8 +8,7 @@
 class ContainerSetDataPacket: public Packet
 {
 public:
-    ContainerSetDataPacket() {
-    }
+    ContainerSetDataPacket() = default;
 
 	ContainerSetDataPacket(int containerId, int id, int value)
 		: Packet(RELIABLE_ORDERED),

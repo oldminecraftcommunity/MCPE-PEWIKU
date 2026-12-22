@@ -10,9 +10,7 @@ public:
 	int x = 0, z = 0;
 	unsigned char y = 0;
 
-	SetSpawnPositionPacket()
-	{
-	}
+	SetSpawnPositionPacket() = default;
 
 	SetSpawnPositionPacket(int x, int y, int z)
 	:	x(x),

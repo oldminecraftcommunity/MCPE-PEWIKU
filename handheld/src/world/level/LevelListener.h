@@ -14,7 +14,7 @@ class TileEntity;
 class LevelListener
 {
 public:
-    virtual ~LevelListener() {}
+    virtual ~LevelListener() = default;
 
 	virtual void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) {}
 	virtual void tileChanged(int x, int y, int z) {}

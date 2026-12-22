@@ -8,8 +8,7 @@
 class ContainerOpenPacket: public Packet
 {
 public:
-    ContainerOpenPacket() {
-    }
+    ContainerOpenPacket() = default;
 
 	ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
 		: Packet(RELIABLE_ORDERED),

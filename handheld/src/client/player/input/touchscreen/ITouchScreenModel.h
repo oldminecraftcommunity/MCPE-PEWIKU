@@ -6,7 +6,7 @@
 class ITouchScreenModel
 {
 public:
-	virtual ~ITouchScreenModel() {}
+	virtual ~ITouchScreenModel() = default;
 	virtual int getPointerId(const MouseAction& m) { return m.pointerId; }
 	virtual int getPointerId(int x, int y, int pid) { return pid; }
 };

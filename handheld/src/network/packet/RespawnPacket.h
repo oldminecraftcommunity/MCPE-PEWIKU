@@ -6,9 +6,7 @@
 class RespawnPacket: public Packet
 {
 public:
-	RespawnPacket()
-	{
-	}
+	RespawnPacket() = default;
 
 	RespawnPacket(const Player* p)
 	:	Packet(RELIABLE_ORDERED),

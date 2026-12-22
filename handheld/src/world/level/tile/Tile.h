@@ -247,7 +247,7 @@ public:
 
 	Tile(int id, const Material* material);
     Tile(int id, int tex, const Material* material);
-	virtual ~Tile() {}
+	virtual ~Tile() = default;
 
     virtual bool isCubeShaped();
     virtual int getRenderShape();

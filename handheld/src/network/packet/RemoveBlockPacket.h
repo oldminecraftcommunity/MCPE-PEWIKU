@@ -13,9 +13,7 @@ public:
 	int x = 0, z = 0;
 	unsigned char y = 0;
 
-	RemoveBlockPacket()
-	{
-	}
+	RemoveBlockPacket() = default;
 
 	RemoveBlockPacket(Player* p, int x, int y, int z)
 	:	Packet(RELIABLE_ORDERED),

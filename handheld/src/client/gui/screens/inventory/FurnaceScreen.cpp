@@ -40,9 +40,7 @@ FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 	addHeader(header);
 }
 
-FurnaceScreen::~FurnaceScreen()
-{
-}
+FurnaceScreen::~FurnaceScreen() = default;
 
 void FurnaceScreen::init()
 {

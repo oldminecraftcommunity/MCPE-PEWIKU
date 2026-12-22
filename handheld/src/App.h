@@ -35,7 +35,7 @@ public:
 	{
 		_context.platform = nullptr;
 	}
-	virtual ~App() {}
+	virtual ~App() = default;
 
 	void init(AppContext& c) {
         _context = c;

@@ -23,7 +23,7 @@ public:
 	unsigned char itemData = 0;
     ItemInstance item;
 
-    UseItemPacket() {}
+    UseItemPacket() = default;
 
 	UseItemPacket(int x, int y, int z, int face, const ItemInstance* item, const Entity& player, float clickX,
 				  float clickY, float clickZ)

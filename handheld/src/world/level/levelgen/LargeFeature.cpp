@@ -5,9 +5,7 @@ LargeFeature::LargeFeature() :	radius(8)
 {
 }
 
-LargeFeature::~LargeFeature()
-{
-}
+LargeFeature::~LargeFeature() = default;
 
 void LargeFeature::apply( ChunkSource* chunkSource, Level* level, int xOffs, int zOffs, unsigned char* blocks, int blocksSize )
 {

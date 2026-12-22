@@ -12,11 +12,10 @@ class Entity;
 class Model
 {
 protected:
-	Model()
-	{}
+	Model() = default;
 
 public:
-	virtual ~Model() {}
+	virtual ~Model() = default;
 
 	virtual void onGraphicsReset() {
 		for (unsigned int i = 0; i < cubes.size(); ++i)

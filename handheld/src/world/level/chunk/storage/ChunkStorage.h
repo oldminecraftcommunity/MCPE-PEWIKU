@@ -13,7 +13,7 @@ class LevelChunk;
 /*was-interface*/
 class ChunkStorage {
 public:
-    virtual ~ChunkStorage() {}
+    virtual ~ChunkStorage() = default;
     virtual LevelChunk* load(Level* level, int x, int z) {
 		return nullptr;
 	}

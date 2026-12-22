@@ -18,7 +18,7 @@ public:
 	:	isChunkCache(false)
 	{}
 
-	virtual ~ChunkSource(){}
+	virtual ~ChunkSource() = default;
 
 	virtual bool hasChunk(int x, int y) = 0;
 

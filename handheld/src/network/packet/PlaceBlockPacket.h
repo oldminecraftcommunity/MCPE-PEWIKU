@@ -12,9 +12,7 @@ public:
 	int x = 0, z = 0;
 	unsigned char y = 0, facing = 0, blockId = 0, blockData = 0;
 
-	PlaceBlockPacket()
-	{
-	}
+	PlaceBlockPacket() = default;
 
 	PlaceBlockPacket(int entityId, int x, int y, int z, int facing, int blockId, int blockData)
 	:	entityId(entityId),

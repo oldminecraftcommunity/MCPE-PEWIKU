@@ -17,8 +17,7 @@ public:
 	//static const int SETTYPE_SUB = 2;
 	static const char SETTYPE_TAKE = 5;
 
-    ContainerSetSlotPacket() {
-    }
+    ContainerSetSlotPacket() = default;
 
 	//@todo: pointer parameter?
 	ContainerSetSlotPacket(int containerId, int slot, const ItemInstance& item)

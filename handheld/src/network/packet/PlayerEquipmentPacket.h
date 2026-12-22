@@ -14,9 +14,7 @@ public:
 
 	static const int NO_SLOT = 255;
 
-	PlayerEquipmentPacket()
-	{
-	}
+	PlayerEquipmentPacket() = default;
 
 	PlayerEquipmentPacket(int entityId, int itemId, int data, int slot)
 		: Packet(RELIABLE_ORDERED),

@@ -76,7 +76,7 @@ public:
 		return _replaceable;
 	}
 
-	virtual ~Material () {}
+	virtual ~Material () = default;
 
 protected:
 	Material()

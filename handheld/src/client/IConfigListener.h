@@ -26,7 +26,7 @@ Config createConfig(Minecraft* mc);
 class IConfigListener
 {
 public:
-    virtual ~IConfigListener() {}
+    virtual ~IConfigListener() = default;
     virtual void onConfigChanged(const Config& config) = 0;
 };
 

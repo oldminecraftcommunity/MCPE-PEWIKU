@@ -30,7 +30,7 @@ using ServerList = std::vector<PingedCompatibleServer>;
 class IRakNetInstance
 {
 public:
-    virtual ~IRakNetInstance() {}
+    virtual ~IRakNetInstance() = default;
     
 	virtual bool host(const std::string& localName, int port, int maxConnections = 4) { return false; }
 	virtual bool connect(const char* host, int port) { return false; }

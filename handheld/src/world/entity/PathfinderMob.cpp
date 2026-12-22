@@ -27,8 +27,7 @@ PathfinderMob::PathfinderMob( Level* level )
 	targetSelector.reset(new GoalSelector());
 }
 
-PathfinderMob::~PathfinderMob() {
-}
+PathfinderMob::~PathfinderMob() = default;
 
 bool PathfinderMob::canSpawn()
 {

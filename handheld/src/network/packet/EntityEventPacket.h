@@ -7,7 +7,7 @@
 
 class EntityEventPacket: public Packet {
 public:
-    EntityEventPacket() {}
+    EntityEventPacket() = default;
 
     EntityEventPacket(int entityId, char eventId)
     :   Packet(RELIABLE_ORDERED),

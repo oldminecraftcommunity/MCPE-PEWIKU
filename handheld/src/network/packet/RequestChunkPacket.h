@@ -9,9 +9,7 @@ public:
 
 	int x = 0, z = 0;
 
-	RequestChunkPacket()
-	{
-	}
+	RequestChunkPacket() = default;
 
 	RequestChunkPacket(int _x, int _z)
 	{

@@ -34,8 +34,7 @@ public:
         int minCount;
         int maxCount;
 
-		MobSpawnerData()
-		{}
+		MobSpawnerData() = default;
 
         MobSpawnerData(int mobClassId, int probabilityWeight, int minCount, int maxCount)
 		:	super(probabilityWeight),
@@ -65,7 +64,7 @@ public:
 	static int defaultTotalEnemyWeight;
 	static int defaultTotalFriendlyWeight;
 
-	virtual ~Biome() {}
+	virtual ~Biome() = default;
 
     static void recalc();
 	static void initBiomes();

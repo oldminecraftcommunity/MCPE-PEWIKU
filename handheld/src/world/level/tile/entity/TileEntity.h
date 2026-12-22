@@ -38,7 +38,7 @@ public:
 	static void teardownTileEntities();
 
 	TileEntity(int tileEntityType);
-	virtual ~TileEntity() {}
+	virtual ~TileEntity() = default;
 
 	virtual bool shouldSave() = 0;
     virtual void load(CompoundTag* tag);

@@ -13,7 +13,7 @@
 class Tag
 {
 public:
-    virtual ~Tag() {}
+    virtual ~Tag() = default;
 	virtual void deleteChildren() {}
 
     static const char TAG_End		= 0;

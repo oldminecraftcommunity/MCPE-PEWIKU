@@ -13,8 +13,7 @@ public:
     int sourceId = 0;
     int targetId = 0;
 
-	InteractPacket() {
-    }
+	InteractPacket() = default;
 
 	InteractPacket(char action, int sourceId, int targetId)
 	:	Packet(RELIABLE_ORDERED),

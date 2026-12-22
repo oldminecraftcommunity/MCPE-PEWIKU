@@ -227,7 +227,7 @@ public:
         items[this->id] = this;
 	}
 
-	virtual ~Item() {}
+	virtual ~Item() = default;
 
     virtual Item* setIcon(int icon) {
         this->icon = icon;

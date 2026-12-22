@@ -16,7 +16,7 @@ class LevelChunk;
 class LevelStorage
 {
 public:
-	virtual ~LevelStorage() {}
+	virtual ~LevelStorage() = default;
 	
     virtual LevelData* prepareLevel(Level* level) = 0;
 

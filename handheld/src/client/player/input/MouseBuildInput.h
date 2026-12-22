@@ -7,8 +7,7 @@
 /** A Mouse Build input */
 class MouseBuildInput : public IBuildInput {
 public:
-	MouseBuildInput()
-	{}
+	MouseBuildInput() = default;
 
 	bool tickBuild(Player* p, BuildActionIntention* bai) override {
 		if (Mouse::getButtonState(MouseAction::ACTION_LEFT) != 0) {

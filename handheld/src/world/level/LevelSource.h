@@ -15,7 +15,7 @@ class Biome;
 class LevelSource
 {
 public:
-	virtual ~LevelSource() {}
+	virtual ~LevelSource() = default;
 
 	virtual int getTile(int x, int y, int z) = 0;
 	virtual bool isEmptyTile(int x, int y, int z) = 0;

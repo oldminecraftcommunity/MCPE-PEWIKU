@@ -8,8 +8,7 @@
 class ContainerClosePacket: public Packet
 {
 public:
-    ContainerClosePacket() {
-    }
+    ContainerClosePacket() = default;
 
 	ContainerClosePacket(int containerId)
 		: Packet(RELIABLE_ORDERED),

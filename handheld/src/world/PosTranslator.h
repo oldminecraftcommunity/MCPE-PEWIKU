@@ -5,7 +5,7 @@
 
 class IPosTranslator {
 public:
-	virtual ~IPosTranslator() {}
+	virtual ~IPosTranslator() = default;
 	virtual void to(int& x, int& y, int& z) = 0;
 	virtual void to(float& x, float& y, float& z) = 0;
 

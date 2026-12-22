@@ -1,9 +1,6 @@
 #include "Synth.h"
 
-Synth::~Synth()
-{
-
-}
+Synth::~Synth() = default;
 
 int Synth::getDataSize( int width, int height )
 {

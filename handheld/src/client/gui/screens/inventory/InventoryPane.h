@@ -11,7 +11,7 @@ class ItemInstance;
 // The owner of the items in a grid
 class IInventoryPaneCallback {
 public:
-	virtual ~IInventoryPaneCallback() {}
+	virtual ~IInventoryPaneCallback() = default;
 	// The cell was pressed and released. True when the item has moved.
 	virtual bool addItem(const InventoryPane* pane, int index) = 0;
 	virtual bool isAllowed(int index) = 0;

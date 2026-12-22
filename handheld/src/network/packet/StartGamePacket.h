@@ -13,9 +13,7 @@ public:
 	int entityId = 0;
 	float x = 0, y = 0, z = 0;
 
-	StartGamePacket()
-	{
-	}
+	StartGamePacket() = default;
 
 	StartGamePacket(long seed, int levelGeneratorVersion, int gameType, int entityId, float x, float y, float z)
 	:	levelSeed((int)seed),

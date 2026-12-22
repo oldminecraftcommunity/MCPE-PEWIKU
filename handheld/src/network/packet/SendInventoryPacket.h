@@ -6,9 +6,7 @@
 class SendInventoryPacket: public Packet
 {
 public:
-	SendInventoryPacket()
-	{
-	}
+	SendInventoryPacket() = default;
 
 	SendInventoryPacket(Player* player, bool dropItems)
 	:	entityId(player->entityId),

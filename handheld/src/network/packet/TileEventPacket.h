@@ -7,7 +7,7 @@
 
 class TileEventPacket: public Packet {
 public:
-    TileEventPacket() {}
+    TileEventPacket() = default;
 
     TileEventPacket(int x, int y, int z, int b0, int b1)
     :   Packet(RELIABLE_ORDERED),

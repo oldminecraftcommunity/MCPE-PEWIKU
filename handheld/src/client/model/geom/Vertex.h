@@ -12,7 +12,7 @@ public:
 
     float u, v;
 
-	VertexPT() {}
+	VertexPT() = default;
 
     VertexPT(float x, float y, float z, float u_, float v_)
 		:	pos(x, y, z),

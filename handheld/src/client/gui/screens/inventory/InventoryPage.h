@@ -21,7 +21,7 @@ struct HoveredItem {
 class InventoryPage : public GuiComponent {
 public:
 	explicit InventoryPage(Minecraft* minecraft);
-	~InventoryPage() override {}
+	~InventoryPage() override = default;
 
 	virtual void setupPositions(const IntRectangle& area) = 0;
 	// Once when the page opens, then only while it is shown

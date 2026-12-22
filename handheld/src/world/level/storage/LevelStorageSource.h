@@ -32,7 +32,7 @@ public:
 	static std::string getTempLevelId(int copyNumber);
 	static bool isTempLevelId(const std::string& levelId);
 
-    virtual ~LevelStorageSource() {}
+    virtual ~LevelStorageSource() = default;
     
     virtual std::string getName() = 0;
 	virtual void getLevelList(LevelSummaryList& dest) {};

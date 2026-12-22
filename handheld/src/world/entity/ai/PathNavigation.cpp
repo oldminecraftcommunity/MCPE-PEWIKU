@@ -23,9 +23,7 @@ PathNavigation::PathNavigation(Mob* mob, Level* level)
 {
 }
 
-PathNavigation::~PathNavigation()
-{
-}
+PathNavigation::~PathNavigation() = default;
 
 void PathNavigation::setSpeed(float speed)
 {

@@ -45,9 +45,7 @@ ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNet
 	rakPeer = raknetInstance->getPeer();
 }
 
-ClientSideNetworkHandler::~ClientSideNetworkHandler()
-{
-}
+ClientSideNetworkHandler::~ClientSideNetworkHandler() = default;
 
 void ClientSideNetworkHandler::requestChunks()
 {

@@ -21,7 +21,7 @@ protected:
 		isChangingFlightHeight(false)
 	{}
 public:
-	virtual ~IMoveInput() {}
+	virtual ~IMoveInput() = default;
 
     virtual void tick(Player* player) {}
 	virtual void render(float a) {}

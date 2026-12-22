@@ -19,7 +19,7 @@ public:
 
     Particle(Level* level, float x, float y, float z, float xa, float ya, float za);
 
-	~Particle() override {}
+	~Particle() override = default;
 
     Particle* setPower(float power);
     Particle* scale(float scale);

@@ -9,8 +9,8 @@ class SoundDesc;
 class SoundSystem
 {
 public:
-	SoundSystem() {}
-	virtual ~SoundSystem() {}
+	SoundSystem() = default;
+	virtual ~SoundSystem() = default;
 
 	virtual bool isAvailable() { return false; }
     virtual void enable(bool status) {}

@@ -30,7 +30,7 @@ public:
 	:	containerId(-1),
 		containerType(containerType)
 	{}
-	virtual ~Container() {}
+	virtual ~Container() = default;
 
     virtual ItemInstance* getItem(int slot) = 0;
     virtual void setItem(int slot, ItemInstance* item) = 0;
