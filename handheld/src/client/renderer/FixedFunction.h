@@ -51,6 +51,11 @@ GLboolean isEnabled(GLenum capability);
 void activeTexture(GLenum unit);
 void hint(GLenum target, GLenum mode);
 void drawArrays(GLenum mode, GLint first, GLsizei count);
+
+// Fog by horizontal distance from the camera in place of GL_FOG, in GL_FOG_COLOR. Call with the camera's matrix
+// as the modelview. With fadeAlpha, alpha goes to zero by the density too.
+void beginRadialFog(float start, float end, bool fadeAlpha);
+void endRadialFog();
 } // namespace FixedFunction
 
 // The driver has these functions too, but does not know the states above

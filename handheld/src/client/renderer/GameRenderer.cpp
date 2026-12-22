@@ -41,24 +41,24 @@ static const float FogStart = 0.3f;
 // Blocks from the camera to the edge of the clouds, where they have faded out, at any render distance
 static const float CloudRadius = 512;
 
-#ifndef OPENGL_ES
 // The fog over the world, the sky and the clouds goes by horizontal distance from the camera, not by
-// depth as GL fog does.
-// Texture unit 1 holds the density as a radial gradient, texgen maps the camera-relative x and z
-// onto it, and the combiner mixes in the fog colour by that density. GLES 1.x has no texgen and
-// keeps the GL fog.
+// depth as GL fog does. OpenGL ES counts it in the shader, see FixedFunction.
+// On the desktop texture unit 2 holds the density as a radial gradient, texgen maps the camera-relative
+// x and z onto it, and the combiner mixes in the fog colour by that density.
 static const int RadialFogSize = 256;
+// The share of the radius where the fog is full: one texel inside the edge of the texture, so that the
+// clamped edge beyond is full too
+static const float RadialFogEnd = 1 - 2.0f / RadialFogSize;
 
+#ifndef OPENGL_ES
 static GLuint createRadialFogTexture() {
-	// The middle is the camera, the edges are the fog radius away. Density is full one texel
-	// inside the edge, so the clamped edge beyond is full too.
-	const float end = 1 - 2.0f / RadialFogSize;
+	// The middle is the camera, the edges are the fog radius away
 	std::vector<unsigned char> density(RadialFogSize * RadialFogSize);
 	for (int y = 0; y < RadialFogSize; ++y) {
 		for (int x = 0; x < RadialFogSize; ++x) {
 			const float dx = (x + 0.5f) * 2 / RadialFogSize - 1;
 			const float dy = (y + 0.5f) * 2 / RadialFogSize - 1;
-			const float f = (std::sqrt(dx * dx + dy * dy) - FogStart) / (end - FogStart);
+			const float f = (std::sqrt(dx * dx + dy * dy) - FogStart) / (RadialFogEnd - FogStart);
 			density[y * RadialFogSize + x] = (unsigned char)(Mth::clamp(f, 0.0f, 1.0f) * 255 + 0.5f);
 		}
 	}
@@ -601,7 +601,11 @@ void GameRenderer::endWorldFog() {
 
 bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
 	radialFogOn = false;
-#ifndef OPENGL_ES
+#ifdef OPENGL_ES
+	radialFogOn = linearFog;
+	if (radialFogOn)
+		FixedFunction::beginRadialFog(radius * FogStart, radius * RadialFogEnd, fadeAlpha);
+#else
 	radialFogOn = linearFog && GLEW_VERSION_1_3;
 	if (!radialFogOn)
 		return false;
@@ -656,16 +660,18 @@ bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
 }
 
 void GameRenderer::endRadialFog() {
-#ifndef OPENGL_ES
-	if (radialFogOn) {
-		glActiveTexture(GL_TEXTURE2);
-		glDisable(GL_TEXTURE_GEN_S);
-		glDisable(GL_TEXTURE_GEN_T);
-		glDisable(GL_TEXTURE_2D);
-		glActiveTexture(GL_TEXTURE0);
-		radialFogOn = false;
-	}
+	if (!radialFogOn)
+		return;
+#ifdef OPENGL_ES
+	FixedFunction::endRadialFog();
+#else
+	glActiveTexture(GL_TEXTURE2);
+	glDisable(GL_TEXTURE_GEN_S);
+	glDisable(GL_TEXTURE_GEN_T);
+	glDisable(GL_TEXTURE_2D);
+	glActiveTexture(GL_TEXTURE0);
 #endif
+	radialFogOn = false;
 }
 
 // In anaglyph 3D each eye has its own colours

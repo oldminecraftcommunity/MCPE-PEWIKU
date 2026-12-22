@@ -37,11 +37,12 @@ uniform bool lighting;
 uniform float ambientLight;
 uniform vec3 lightDirections[6];
 uniform float lightStrengths[6];
+uniform vec4 fogPlanes[2];
 
 VARYING vec2 atlasPoint;
 VARYING vec2 lightPoint;
 VARYING vec4 tint;
-VARYING float depth;
+VARYING vec2 fogPoint;
 
 float getLight(vec3 eye) {
 	vec3 n = normalize((modelView * vec4(normal, 0.0)).xyz);
@@ -57,7 +58,7 @@ float getLight(vec3 eye) {
 void main() {
 	vec4 eye = modelView * vec4(position, 1.0);
 	gl_Position = projection * eye;
-	depth = abs(eye.z);
+	fogPoint = vec2(dot(fogPlanes[0], eye), dot(fogPlanes[1], eye));
 	atlasPoint = uv;
 	lightPoint = (lightMatrix * vec4(lightUv, 0.0, 1.0)).xy;
 	tint = color;
@@ -87,10 +88,10 @@ out vec4 pixel;
 VARYING vec2 atlasPoint;
 VARYING vec2 lightPoint;
 VARYING vec4 tint;
-VARYING float depth;
+VARYING vec2 fogPoint; // its length is the distance
 
 uniform sampler2D atlas, lightMap;
-uniform bool textured, lightMapped, flatColor;
+uniform bool textured, lightMapped, flatColor, fogFadesAlpha;
 uniform float alphaCutoff;
 uniform vec3 fogColor;
 uniform vec3 fog; // start, 1 / length, density of the exponential fog
@@ -104,8 +105,9 @@ void main() {
 	if (textured) color *= SAMPLE(atlas, atlasPoint);
 	if (color.a <= alphaCutoff) discard;
 	if (lightMapped) color.rgb *= SAMPLE(lightMap, lightPoint).rgb;
-	float fade = fog.z > 0.0 ? 1.0 - exp(-depth * fog.z) : clamp((depth - fog.x) * fog.y, 0.0, 1.0);
-	pixel = vec4(mix(color.rgb, fogColor, fade), color.a);
+	float far = length(fogPoint);
+	float fade = fog.z > 0.0 ? 1.0 - exp(-far * fog.z) : clamp((far - fog.x) * fog.y, 0.0, 1.0);
+	pixel = vec4(mix(color.rgb, fogColor, fade), fogFadesAlpha ? color.a * (1.0 - fade) : color.a);
 }
 )";
 
@@ -131,14 +133,15 @@ struct Pipeline {
 	MatrixStack projection, modelView, lightMatrix;
 	MatrixStack* matrix = &modelView;
 
-	GLint textured = -1, lightMapped = -1, flatColor = -1, alphaCutoff = -1, fog = -1, fogColor = -1;
+	GLint textured = -1, lightMapped = -1, flatColor = -1, alphaCutoff = -1;
+	GLint fog = -1, fogColor = -1, fogPlanes = -1, fogFadesAlpha = -1;
 	GLint lighting = -1, ambientLight = -1, lightDirections = -1, lightStrengths = -1;
 
 	GLenum textureUnit = GL_TEXTURE0;
 	GLuint coordinates = Uv;
 	bool hasTexture = false, hasAlphaTest = false, hasFog = false;
 	float alphaReference = 0;
-	bool isFogExponential = false;
+	bool isFogExponential = false, isFogRadial = false;
 	float fogStart = 0, fogEnd = 1, fogDensity = 1;
 	float color[4] = {1, 1, 1, 1};
 
@@ -147,6 +150,8 @@ struct Pipeline {
 	bool areLightsChanged = false;
 
 	void uploadFog() const {
+		if (isFogRadial)
+			return;
 		const bool isLinear = hasFog && !isFogExponential && fogEnd != fogStart;
 		glUniform3f(fog, fogStart, isLinear ? 1 / (fogEnd - fogStart) : 0, hasFog && isFogExponential ? fogDensity : 0);
 	}
@@ -276,6 +281,8 @@ bool FixedFunction::initialize() {
 	state.alphaCutoff = find("alphaCutoff");
 	state.fog = find("fog");
 	state.fogColor = find("fogColor");
+	state.fogPlanes = find("fogPlanes");
+	state.fogFadesAlpha = find("fogFadesAlpha");
 	state.lighting = find("lighting");
 	state.ambientLight = find("ambientLight");
 	state.lightDirections = find("lightDirections");
@@ -283,6 +290,7 @@ bool FixedFunction::initialize() {
 	glUniform1i(find("atlas"), 0);
 	glUniform1i(find("lightMap"), 1);
 	state.set(GL_ALPHA_TEST, false);
+	FixedFunction::endRadialFog();
 	glVertexAttrib4fv(Color, state.color);
 	LOGI("Renderer: %s (%s)\n", glGetString(GL_RENDERER), glGetString(GL_VERSION));
 	return true;
@@ -327,6 +335,30 @@ void FixedFunction::drawArrays(GLenum mode, GLint first, GLsizei count) {
 	state.lightMatrix.upload();
 	state.uploadLights();
 	glDrawArrays(mode, first, count);
+}
+
+void FixedFunction::beginRadialFog(float start, float end, bool fadeAlpha) {
+	// The x and z that the matrix turns and moves into eye space, in shares of the end distance
+	const float* m = state.modelView.current.data;
+	GLfloat planes[2][4];
+	for (int i = 0; i < 2; ++i) {
+		const float* axis = m + i * 8;
+		for (int j = 0; j < 3; ++j)
+			planes[i][j] = axis[j] / end;
+		planes[i][3] = -(axis[0] * m[12] + axis[1] * m[13] + axis[2] * m[14]) / end;
+	}
+	glUniform4fv(state.fogPlanes, 2, planes[0]);
+	glUniform3f(state.fog, start / end, end / (end - start), 0);
+	glUniform1i(state.fogFadesAlpha, fadeAlpha);
+	state.isFogRadial = true;
+}
+
+void FixedFunction::endRadialFog() {
+	const GLfloat depth[2][4] = {{0, 0, 1, 0}, {0, 0, 0, 0}};
+	glUniform4fv(state.fogPlanes, 2, depth[0]);
+	glUniform1i(state.fogFadesAlpha, false);
+	state.isFogRadial = false;
+	state.uploadFog();
 }
 
 void glMatrixMode(GLenum mode) {
