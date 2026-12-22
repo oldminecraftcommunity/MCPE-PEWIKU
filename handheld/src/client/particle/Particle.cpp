@@ -89,7 +89,7 @@ void Particle::renderQuad( Tesselator& t, float a, float xa, float ya, float za,
 	float y = (float) (yo + (this->y - yo) * a + viewDir.y * viewOffset - yOff);
 	float z = (float) (zo + (this->z - zo) * a + viewDir.z * viewOffset - zOff);
 
-	const LightTexture::Color& light = LightTexture::getColor(getLight());
+	const LightTexture::Color light = LightTexture::getColor(getLight());
 	t.color(rCol * light.r, gCol * light.g, bCol * light.b);
 
 	t.vertexUV(x - xa * r - xa2 * r, y - ya * r, z - za * r - za2 * r, u1, v1);

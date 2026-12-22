@@ -7,6 +7,19 @@ static float brightnessOfLevel(int level) {
 	return light / ((1 - light) * 3 + 1);
 }
 
+static LightColors::Color lerp(const LightColors::Color& a, const LightColors::Color& b, float t) {
+	return { a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t };
+}
+
+LightColors::Color LightColors::blend(float sky, float block) const {
+	const int sky0 = Mth::clamp((int) sky, 0, Levels - 1), sky1 = Mth::Min(sky0 + 1, Levels - 1);
+	const int block0 = Mth::clamp((int) block, 0, Levels - 1), block1 = Mth::Min(block0 + 1, Levels - 1);
+	const float skyShare = Mth::clamp(sky - sky0, 0.0f, 1.0f);
+	const float blockShare = Mth::clamp(block - block0, 0.0f, 1.0f);
+	return lerp(lerp(get(sky0, block0), get(sky0, block1), blockShare),
+		lerp(get(sky1, block0), get(sky1, block1), blockShare), skyShare);
+}
+
 // As in MCPE 0.11: a blue night, warm torches, a share of the sunrise in the light of the sky
 void LightColors::calculate(float timeOfDay, const float* sunrise, float gamma) {
 	const float dark = Mth::clamp(0.8f - 2 * Mth::cos(timeOfDay * Mth::PI * 2), 0.0f, 1.0f);

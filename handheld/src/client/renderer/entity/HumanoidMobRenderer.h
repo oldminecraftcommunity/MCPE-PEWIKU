@@ -13,14 +13,20 @@ class HumanoidMobRenderer: public MobRenderer
 	typedef MobRenderer super;
 public:
     HumanoidMobRenderer(HumanoidModel* humanoidModel, float shadow);
+	~HumanoidMobRenderer();
 
 	void renderHand();
 	void render(Entity* mob_, float x, float y, float z, float rot, float a);
+	void onGraphicsReset();
 protected:
     void additionalRendering(Mob* mob, float a);
+	int prepareArmor(Mob* mob, int layer, float a);
 
 private:
 	HumanoidModel* humanoidModel;
+	// The legs layer sits closer to the body than the others
+	HumanoidModel* armorModel;
+	HumanoidModel* legsArmorModel;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__HumanoidMobRenderer_H__*/

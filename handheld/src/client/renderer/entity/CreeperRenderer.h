@@ -35,23 +35,12 @@ protected:
         glScalef(s, hs, s);
     }
 
-    int getOverlayColor(Mob* mob, float br, float a) {
-        Creeper* creeper = (Creeper*) mob;
-
-        float step = creeper->getSwelling(a);
-
-        if ((int) (step * 10) % 2 == 0) return 0;
-
-        int _a = (int) (step * 0.2f * 255);
-        if (_a < 0) _a = 0;
-        if (_a > 255) _a = 255;
-
-        int r = 255;
-        int g = 255;
-        int b = 255;
-
-        return (_a << 24) | (r << 16) | (g << 8) | b;
-    }
+	// Blinks white while it swells; one killed then shows the red of the hit
+	EntityTint getTint(Mob* mob, float a) {
+		Creeper* creeper = (Creeper*) mob;
+		const bool blinks = creeper->isSwelling() && (int) (creeper->getSwelling(a) * 10) % 2 != 0;
+		return blinks ? getLitTint(1, 1, 1, 1) : super::getTint(mob, a);
+	}
 
   //  int prepareArmor(Mob* mob, int layer, float a) {
 		//Creeper* creeper = (Creeper*) mob;

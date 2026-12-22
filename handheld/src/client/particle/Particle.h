@@ -38,6 +38,9 @@ public:
 	virtual int getEntityTypeId() const { return 0; }
 
 protected:
+	// Particles neither fall hard nor float
+	void checkFallDamage(float ya, bool onGround) {}
+
     void renderQuad(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0, float v1);
 
     int tex;

@@ -17,6 +17,8 @@ public:
 	void calculate(float timeOfDay, const float* sunrise, float gamma);
 
 	const Color& get(int sky, int block) const { return colors[sky][block]; }
+	// For light between two levels
+	Color blend(float sky, float block) const;
 
 private:
 	Color colors[Levels][Levels];

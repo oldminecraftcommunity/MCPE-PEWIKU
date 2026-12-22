@@ -123,15 +123,16 @@ void EntityRenderDispatcher::render( Entity* entity, float a )
 	float z = entity->zOld + (entity->z - entity->zOld) * a;
 	float r = entity->yRotO + (entity->yRot - entity->yRotO) * a;
 
-	LightTexture::setGlColor(entity->getLight());
-
-	render(entity, x - xOff, y - yOff, z - zOff, r, a);
+	render(entity, x - xOff, y - yOff, z - zOff, r, a, LightTexture::getColor(entity->getLight()));
 	EntityRenderer* renderer = getRenderer(entity);
 	if (renderer) renderer->postRender(entity);
 }
 
-void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, float rot, float a )
+void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, float rot, float a, const LightTexture::Color& light )
 {
+	this->light = light;
+	glColor4f2(light.r, light.g, light.b, 1);
+
 	EntityRenderer* renderer = getRenderer(entity);
 	if (renderer != NULL) {
 		renderer->render(entity, x, y, z, rot, a);

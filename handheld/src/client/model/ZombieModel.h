@@ -4,14 +4,28 @@
 //package net.minecraft.client.model;
 
 #include "HumanoidModel.h"
+#include "../../world/entity/Mob.h"
+#include "../../world/item/Item.h"
+#include "../../world/item/ItemInstance.h"
 
 class ZombieModel: public HumanoidModel
 {
     typedef HumanoidModel super;
 public:
+	ZombieModel()
+	:	holdsBow(false)
+	{}
+
+	void prepareMobModel(Mob* mob, float time, float r, float a) {
+		super::prepareMobModel(mob, time, r, a);
+		const ItemInstance* item = mob->getCarriedItem();
+		holdsBow = item != NULL && item->id == Item::bow->id;
+	}
+
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) {
+		bowAndArrow = holdsBow;
 		super::setupAnim(time, r, bob, yRot, xRot, scale);
-		if(!holdingLeftHand && !holdingRightHand) {
+		if (!bowAndArrow) {
 			float attack2 = (float) Mth::sin(attackTime * Mth::PI);
 			float attack = (float) Mth::sin((1 - (1 - attackTime) * (1 - attackTime)) * Mth::PI);
 			arm0.zRot = 0;// -attack;
@@ -32,6 +46,10 @@ public:
 			arm1.xRot -= xBob;
 		}
     }
+
+private:
+	// Both arms aim it
+	bool holdsBow;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__ZombieModel_H__*/

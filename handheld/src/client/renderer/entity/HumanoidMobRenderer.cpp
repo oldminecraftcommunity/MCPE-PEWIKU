@@ -1,5 +1,4 @@
 #include "HumanoidMobRenderer.h"
-#include "../LightTexture.h"
 #include "EntityRenderDispatcher.h"
 #include "../ItemInHandRenderer.h"
 #include "../TileRenderer.h"
@@ -9,12 +8,55 @@
 #include "../../../world/entity/player/Inventory.h"
 #include "../../../world/item/ItemInstance.h"
 #include "../../../world/item/Item.h"
+#include "../../../world/item/ArmorItem.h"
 #include "../../../world/item/BowItem.h"
+
+static const std::string ArmorTextures[10] = {
+	"armor/cloth_1.png",	"armor/cloth_2.png",
+	"armor/chain_1.png",	"armor/chain_2.png",
+	"armor/iron_1.png",		"armor/iron_2.png",
+	"armor/diamond_1.png",	"armor/diamond_2.png",
+	"armor/gold_1.png",		"armor/gold_2.png",
+};
 
 HumanoidMobRenderer::HumanoidMobRenderer(HumanoidModel* humanoidModel, float shadow)
 :	super(humanoidModel, shadow),
-	humanoidModel(humanoidModel)
+	humanoidModel(humanoidModel),
+	armorModel(new HumanoidModel(1.0f)),
+	legsArmorModel(new HumanoidModel(0.5f))
 {
+	armorModel->followPose(humanoidModel);
+	legsArmorModel->followPose(humanoidModel);
+}
+
+HumanoidMobRenderer::~HumanoidMobRenderer() {
+	delete armorModel;
+	delete legsArmorModel;
+}
+
+void HumanoidMobRenderer::onGraphicsReset() {
+	super::onGraphicsReset();
+	armorModel->onGraphicsReset();
+	legsArmorModel->onGraphicsReset();
+}
+
+int HumanoidMobRenderer::prepareArmor(Mob* mob, int layer, float a) {
+	ItemInstance* item = mob->getArmor(layer);
+	if (!ItemInstance::isArmorItem(item)) return -1;
+
+	const bool legs = layer == ArmorItem::SLOT_LEGS;
+	const ArmorItem* armorItem = (ArmorItem*) item->getItem();
+	bindTexture(ArmorTextures[armorItem->modelIndex * 2 + (legs ? 1 : 0)]);
+
+	HumanoidModel* model = legs ? legsArmorModel : armorModel;
+	model->head.visible = layer == ArmorItem::SLOT_HEAD;
+	model->body.visible = layer == ArmorItem::SLOT_TORSO || legs;
+	model->arm0.visible = layer == ArmorItem::SLOT_TORSO;
+	model->arm1.visible = layer == ArmorItem::SLOT_TORSO;
+	model->leg0.visible = legs || layer == ArmorItem::SLOT_FEET;
+	model->leg1.visible = legs || layer == ArmorItem::SLOT_FEET;
+	setArmor(model);
+	return 1;
 }
 
 void HumanoidMobRenderer::renderHand() {
@@ -35,27 +77,34 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
 	ItemInstance* item = mob->getCarriedItem();
 	if (item != NULL && item->count > 0) {
 		glPushMatrix2();
+		if (mob->isBaby()) {
+			glTranslatef2(0, 10 / 16.0f, 0);
+			glRotatef2(-20, -1, 0, 0);
+			glScalef2(0.5f, 0.5f, 0.5f);
+		}
 		humanoidModel->arm0.translateTo(1 / 16.0f);
 		glTranslatef2(-1.0f / 16.0f, 7.0f / 16.0f, 1.0f / 16.0f);
 
+		// A mirrored item has its faces turned over, which two-sided lighting has to know
 		if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
-			float s = 8.0f / 16.0f;
+			const float s = 6.0f / 16.0f;
 			glTranslatef2(0.0f, 3.0f / 16.0f, -5 / 16.0f);
-			s *= 0.75f;
-			glRotatef2(20.0f, 1.0f, 0.0f, 0.0f);
+			glRotatef2(200.0f, 1.0f, 0.0f, 0.0f);
 			glRotatef2(45.0f, 0.0f, 1.0f, 0.0f);
-			glScalef2(s, -s, s);
+			glScalef2(s, s, s);
 		} else if (item->id == Item::bow->id) {
 			const float s = 10.0f / 16.0f;
 			glTranslatef2(0 / 16.0f, 2 / 16.0f, 5 / 16.0f);
 			glRotatef2(-20, 0, 1, 0);
 			glScalef2(s, -s, s);
+			glFrontFace(GL_CW);
 			glRotatef2(-100, 1, 0, 0);
 			glRotatef2(45, 0, 1, 0);
 		} else if (Item::items[item->id]->isHandEquipped()) {
 			float s = 10.0f / 16.0f;
 			glTranslatef2(0.0f, 3.0f / 16.0f, 0.0f);
 			glScalef2(s, -s, s);
+			glFrontFace(GL_CW);
 			glRotatef2(-100.0f, 1.0f, 0.0f, 0.0f);
 			glRotatef2(45.0f, 0.0f, 1.0f, 0.0f);
 		} else {
@@ -66,7 +115,8 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
 			glRotatef2(-90.0f, 1.0f, 0.0f, 0.0f);
 			glRotatef2(20.0f, 0.0f, 0.0f, 1.0f);
 		}
-		entityRenderDispatcher->itemInHandRenderer->renderItem(mob, item, LightTexture::getColor(mob->getLight()));
+		entityRenderDispatcher->itemInHandRenderer->renderItem(mob, item, entityRenderDispatcher->getLight());
+		glFrontFace(GL_CCW);
 		glPopMatrix2();
 	}
 }

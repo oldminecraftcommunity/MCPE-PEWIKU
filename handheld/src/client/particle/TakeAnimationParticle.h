@@ -51,13 +51,12 @@ public:
         int yTile = Mth::floor(yy + heightOffset * 0.5f);
         int zTile = Mth::floor(zz);
 
-        LightTexture::setGlColor(level->getLight(xTile, yTile, zTile));
-
         xx -= xOff;
         yy -= yOff;
         zz -= zOff;
 
-        EntityRenderDispatcher::getInstance()->render(&e, xx, yy, zz, e.yRot, a);
+        EntityRenderDispatcher::getInstance()->render(&e, xx, yy, zz, e.yRot, a,
+			LightTexture::getColor(level->getLight(xTile, yTile, zTile)));
     }
 
     void tick() {

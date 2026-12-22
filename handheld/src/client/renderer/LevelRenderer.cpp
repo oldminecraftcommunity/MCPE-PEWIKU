@@ -156,6 +156,7 @@ void LevelRenderer::setLevel( Level* level )
 
 	delete tileRenderer;
 	tileRenderer = new TileRenderer(level);
+	mobCracks.clear();
 
 	if (level != NULL) {
 		level->addListener(this);
@@ -595,6 +596,7 @@ void LevelRenderer::tick()
 	ticks++;
 	if (mc->options.animateTextures)
 		cloudTicks++;
+	mobCracks.tick();
 }
 
 bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
@@ -757,45 +759,8 @@ bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 
 void LevelRenderer::renderHit( Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a )
 {
-	if (mode == 0) {
-		if (destroyProgress > 0) {
-			Tesselator& t = Tesselator::instance;
-			glEnable2(GL_BLEND);
-			glBlendFunc2(GL_DST_COLOR, GL_SRC_COLOR);
-
-			textures->loadAndBindTexture("terrain.png");
-			glPushMatrix2();
-
-			int tileId = level->getTile(h.x, h.y, h.z);
-			Tile* tile = tileId > 0 ? Tile::tiles[tileId] : NULL;
-			//glDisable2(GL_ALPHA_TEST);
-
-			glPolygonOffset(-3.0f, -3.0f);
-			glEnable2(GL_POLYGON_OFFSET_FILL);
-			t.begin();
-			t.color(1.0f, 1.0f, 1.0f, 0.5f);
-			t.noColor();
-			float xo = player->xOld + (player->x - player->xOld) * a;
-			float yo = player->yOld + (player->y - player->yOld) * a;
-			float zo = player->zOld + (player->z - player->zOld) * a;
-
-			t.offset(-xo, -yo, -zo);
-			//t.noColor();
-
-			if (tile == NULL) tile = Tile::rock;
-			const int progress = (int) (destroyProgress * 10);
-			tileRenderer->tesselateInWorld(tile, h.x, h.y, h.z, 15 * 16 + progress);
-
-			t.draw();
-			t.offset(0, 0, 0);
-			glPolygonOffset(0.0f, 0.0f);
-			glDisable2(GL_POLYGON_OFFSET_FILL);
-			//glDisable2(GL_ALPHA_TEST);
-			glDisable2(GL_BLEND);
-
-			glPopMatrix2();
-		}
-	}
+	if (mode == 0 && destroyProgress > 0)
+		renderCracks(player, TilePos(h.x, h.y, h.z), (int) (destroyProgress * 10), a);
 	//else if (inventoryItem != NULL) {
 	//          glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	//          float br = ((float) (util.Mth::sin(System.currentTimeMillis() / 100.0f)) * 0.2f + 0.8f);
@@ -817,6 +782,43 @@ void LevelRenderer::renderHit( Player* player, const HitResult& h, int mode, /*I
 	//           * y, z, t); t.end();
 	//           */
 	//      }
+}
+
+void LevelRenderer::renderMobCracks( Mob* camera, float a )
+{
+	const float maxDistance = 32;
+	for (const TileCracks::Crack& crack : mobCracks.getAll()) {
+		const TilePos& pos = crack.pos;
+		if (camera->distanceToSqr((float) pos.x, (float) pos.y, (float) pos.z) > maxDistance * maxDistance) continue;
+		if (level->getTile(pos.x, pos.y, pos.z) > 0) renderCracks(camera, pos, crack.stage, a);
+	}
+}
+
+void LevelRenderer::renderCracks( const Mob* camera, const TilePos& pos, int stage, float a )
+{
+	Tesselator& t = Tesselator::instance;
+	glEnable2(GL_BLEND);
+	glBlendFunc2(GL_DST_COLOR, GL_SRC_COLOR);
+	textures->loadAndBindTexture("terrain.png");
+	glPushMatrix2();
+	glPolygonOffset(-3.0f, -3.0f);
+	glEnable2(GL_POLYGON_OFFSET_FILL);
+
+	t.begin();
+	t.color(1.0f, 1.0f, 1.0f, 0.5f);
+	t.noColor();
+	t.offset(-(camera->xOld + (camera->x - camera->xOld) * a),
+			 -(camera->yOld + (camera->y - camera->yOld) * a),
+			 -(camera->zOld + (camera->z - camera->zOld) * a));
+	const int tileId = level->getTile(pos.x, pos.y, pos.z);
+	tileRenderer->tesselateInWorld(tileId > 0 ? Tile::tiles[tileId] : Tile::rock, pos.x, pos.y, pos.z, 15 * 16 + stage);
+	t.draw();
+	t.offset(0, 0, 0);
+
+	glPolygonOffset(0.0f, 0.0f);
+	glDisable2(GL_POLYGON_OFFSET_FILL);
+	glDisable2(GL_BLEND);
+	glPopMatrix2();
 }
 
 void LevelRenderer::renderHitOutline( Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a )
@@ -1155,11 +1157,16 @@ Particle* LevelRenderer::createParticle(const std::string& name, float x, float 
     else if (name == "mobFlame") p = new MobFlameParticle(level, x, y, z);
 	else if (name == "largesmoke") p = new SmokeParticle(level, x, y, z, xa, ya, za, 2.5f);
     else if (name == "reddust") p = new RedDustParticle(level, x, y, z, xa, ya, za);
+    else if (name == "heart") p = new HeartParticle(level, x, y, z, xa, ya, za);
 	else if (name == "iconcrack") p = new BreakingItemParticle(level, x, y, z, xa, ya, za, Item::items[data]);
 	else if (name == "snowballpoof") p = new BreakingItemParticle(level, x, y, z, Item::snowBall);
+	else if (name == "blockdust") {
+		TerrainParticle* dust = new TerrainParticle(level, x, y, z, 0, 0, 0, Tile::tiles[data & 0xff], data >> 8);
+		dust->push(xa * 0.2f, ya * 0.2f, za * 0.2f);
+		p = dust->init(Mth::floor(x), Mth::floor(y), Mth::floor(z));
+	}
     //else if (name == "snowballpoof") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::snowBall));
     //else if (name == "slime") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::slimeBall));
-    //else if (name == "heart") mc->particleEngine->add(new HeartParticle(level, x, y, z, xa, ya, za));
 
 	//sw.stop();
 	//sw.printEvery(50, "add-particle-string");
@@ -1369,6 +1376,7 @@ void LevelRenderer::takePicture( TripodCamera* cam, Entity* entity )
 }
 
 void LevelRenderer::levelEvent(Player* player, int type, int x, int y, int z, int data) {
+	const float pitch = (level->random.nextFloat() - level->random.nextFloat()) * 0.2f + 1;
 	switch (type) {    
 	case LevelEvent::SOUND_OPEN_DOOR:
         if (Mth::random() < 0.5f) {
@@ -1377,5 +1385,26 @@ void LevelRenderer::levelEvent(Player* player, int type, int x, int y, int z, in
             level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "random.door_close", 1, level->random.nextFloat() * 0.1f + 0.9f);
         }
         break;
+	case LevelEvent::SOUND_ZOMBIE_WOODEN_DOOR:
+		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "mob.zombie.wood", 2, pitch);
+		break;
+	case LevelEvent::SOUND_ZOMBIE_DOOR_CRASH:
+		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "mob.zombie.woodbreak", 2, pitch);
+		break;
+	case LevelEvent::PARTICLES_DESTROY_BLOCK:
+		destroyTileEffect(x, y, z, data);
+		break;
+	case LevelEvent::TILE_CRACKS:
+		mobCracks.add(TilePos(x, y, z), Mth::clamp(data, 0, 9));
+		break;
 	}
+}
+
+// The data holds the tile id and, from bit 12, its data
+void LevelRenderer::destroyTileEffect(int x, int y, int z, int data) {
+	Tile* tile = Tile::tiles[data & 0xfff];
+	if (!tile) return;
+	const Tile::SoundType* sound = tile->soundType;
+	level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, sound->getBreakSound(), (sound->getVolume() + 1) / 2, sound->getPitch() * 0.8f);
+	mc->particleEngine->destroy(x, y, z, tile, (data >> 12) & 0xff);
 }

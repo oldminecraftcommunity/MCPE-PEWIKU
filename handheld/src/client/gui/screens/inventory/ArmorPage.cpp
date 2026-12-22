@@ -147,6 +147,8 @@ void ArmorPage::renderPlayer()
 	// The flat parts of the screen are nearer than the model
 	glClear(GL_DEPTH_BUFFER_BIT);
 	glEnable2(GL_DEPTH_TEST);
+	// The list leaves it off, and clear texels would hide the sides of the held item
+	glEnable2(GL_ALPHA_TEST);
 	glPushMatrix2();
 	glTranslatef2(layout.player.x + layout.player.w / 2.0f, (float)layout.modelFeetY, -200.0f);
 	glScalef2(-layout.modelScale, layout.modelScale, layout.modelScale);
@@ -157,7 +159,8 @@ void ArmorPage::renderPlayer()
 
 	EntityRenderDispatcher* renderer = EntityRenderDispatcher::getInstance();
 	renderer->playerRotY = 180;
-	renderer->render(player, 0, 0, 0, 0, 1);
+	const LightTexture::Color fullLight = { 1, 1, 1 };
+	renderer->render(player, 0, 0, 0, 0, 1, fullLight);
 	EntityShading::end();
 
 	glPopMatrix2();

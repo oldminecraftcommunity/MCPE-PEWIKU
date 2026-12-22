@@ -9,6 +9,7 @@ HumanoidModel::HumanoidModel( float g /*= 0*/, float yOffset /*= 0*/ )
 	holdingRightHand(false),
 	sneaking(false),
 	bowAndArrow(false),
+	poseSource(NULL),
 	head(0, 0),
 	//ear (24, 0),
 	//hair(32, 0),
@@ -53,29 +54,65 @@ HumanoidModel::HumanoidModel( float g /*= 0*/, float yOffset /*= 0*/ )
 
 void HumanoidModel::render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale )
 {
-	if(e != NULL && e->isMob()) {		
-		Mob* mob = (Mob*)(e);
-		ItemInstance* item = mob->getCarriedItem();
-		if(item != NULL) {
-			if(mob->getUseItemDuration() >  0) {
-				UseAnim::UseAnimation anim = item->getUseAnimation();
-				if(anim == UseAnim::bow) {
-					bowAndArrow = true;
-				}
-			}
+	if (poseSource != NULL) {
+		copyPose(*poseSource);
+	} else {
+		if (e != NULL && e->isMob()) {
+			Mob* mob = (Mob*)(e);
+			ItemInstance* item = mob->getCarriedItem();
+			if (item != NULL && mob->getUseItemDuration() > 0 && item->getUseAnimation() == UseAnim::bow)
+				bowAndArrow = true;
 		}
+		setupAnim(time, r, bob, yRot, xRot, scale);
 	}
-	
-	setupAnim(time, r, bob, yRot, xRot, scale);
-	
+
+	renderParts(scale);
+	bowAndArrow = false;
+}
+
+void HumanoidModel::renderParts(float scale)
+{
+	// A baby has a half-size body and a head of three quarters
+	glPushMatrix2();
+	if (young) {
+		glScalef2(0.75f, 0.75f, 0.75f);
+		glTranslatef2(0, 16 * scale, 0);
+	}
 	head.render(scale);
+	glPopMatrix2();
+
+	glPushMatrix2();
+	if (young) {
+		glScalef2(0.5f, 0.5f, 0.5f);
+		glTranslatef2(0, 24 * scale, 0);
+	}
 	body.render(scale);
 	arm0.render(scale);
 	arm1.render(scale);
 	leg0.render(scale);
 	leg1.render(scale);
-	bowAndArrow = false;
-	//hair.render(scale);
+	glPopMatrix2();
+}
+
+static void copyPartPose(ModelPart& part, const ModelPart& source)
+{
+	part.x = source.x;
+	part.y = source.y;
+	part.z = source.z;
+	part.xRot = source.xRot;
+	part.yRot = source.yRot;
+	part.zRot = source.zRot;
+}
+
+void HumanoidModel::copyPose(const HumanoidModel& model)
+{
+	young = model.young;
+	copyPartPose(head, model.head);
+	copyPartPose(body, model.body);
+	copyPartPose(arm0, model.arm0);
+	copyPartPose(arm1, model.arm1);
+	copyPartPose(leg0, model.leg0);
+	copyPartPose(leg1, model.leg1);
 }
 
 void HumanoidModel::render( HumanoidModel* model, float scale )

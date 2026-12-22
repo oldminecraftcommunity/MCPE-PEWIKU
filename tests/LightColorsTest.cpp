@@ -4,11 +4,13 @@
 #include <cmath>
 
 #include "client/renderer/LightColors.h"
+#include "util/Mth.h"
 #include "world/level/dimension/Dimension.h"
 
 namespace {
 
 LightColors getColors(float timeOfDay, float gamma = 0) {
+    Mth::initMth();
     Dimension dimension;
     LightColors colors;
     colors.calculate(timeOfDay, dimension.getSunriseColor(timeOfDay, 0), gamma);
@@ -62,4 +64,13 @@ TEST_CASE("Nights are blue, torches are warm, and the Brightness option lifts th
 
     CHECK(brightNight.get(15, 0).brightness() > night.get(15, 0).brightness() * 2);
     CHECK(getColors(0, 1).get(15, 0).brightness() < day.get(15, 0).brightness() + 0.02f);
+}
+
+TEST_CASE("Light between two levels has a colour between theirs") {
+    const LightColors colors = getColors(0);
+    CHECK(getDifference(colors.blend(7, 3), colors.get(7, 3)) == 0);
+    CHECK(getDifference(colors.blend(15, 15), colors.get(15, 15)) == 0);
+    const float low = colors.get(7, 3).brightness(), high = colors.get(8, 3).brightness();
+    CHECK(colors.blend(7.5f, 3).brightness() == doctest::Approx((low + high) / 2));
+    CHECK(colors.blend(7.25f, 3).brightness() == doctest::Approx(low * 0.75f + high * 0.25f));
 }

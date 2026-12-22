@@ -4,6 +4,7 @@
 //package net.minecraft.client.renderer.entity;
 
 #include <map>
+#include "../LightTexture.h"
 #include "../../../world/entity/EntityRendererId.h"
 
 class EntityRenderer;
@@ -33,7 +34,10 @@ public:
     void prepare(Level* level, Font* font, Mob* player, Options* options, float a);
 
     void render(Entity* entity, float a);
-    void render(Entity* entity, float x, float y, float z, float rot, float a);
+	// In a light other than that of the place where the entity is
+    void render(Entity* entity, float x, float y, float z, float rot, float a, const LightTexture::Color& light);
+	// That of the entity being drawn
+	const LightTexture::Color& getLight() const { return light; }
 	EntityRenderer* getRenderer( Entity* entity );
 	EntityRenderer* getRenderer( EntityRendererId rendererId );
 
@@ -68,6 +72,7 @@ public:
 private:
 	static EntityRenderDispatcher* instance;
 
+	LightTexture::Color light = { 1, 1, 1 };
 	Font* _font = nullptr;
 	// For onGraphicsReset etc
 	RendererMap _renderers;

@@ -319,6 +319,7 @@ void GameRenderer::renderLevel(float a) {
 		glShadeModel2(GL_FLAT);
 		TIMER_POP_PUSH("entities");
 		mc->levelRenderer->renderEntities(cameraEntity->getPos(a), &frustum, a);
+		mc->levelRenderer->renderMobCracks(cameraEntity, a);
 		//        setupFog(0);
 		TIMER_POP_PUSH("particles");
 		particleEngine->render(cameraEntity, a);

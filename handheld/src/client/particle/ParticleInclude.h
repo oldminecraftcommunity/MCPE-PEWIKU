@@ -8,6 +8,7 @@
 #include "DripParticle.h"
 #include "ExplodeParticle.h"
 #include "FlameParticle.h"
+#include "HeartParticle.h"
 #include "LavaParticle.h"
 #include "MobFlameParticle.h"
 #include "RedDustParticle.h"

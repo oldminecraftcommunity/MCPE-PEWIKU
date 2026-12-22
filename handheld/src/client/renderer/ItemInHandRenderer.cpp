@@ -460,7 +460,7 @@ void ItemInHandRenderer::renderWater( float a )
 {
 	Tesselator& t = Tesselator::instance;
 
-	const LightTexture::Color& light = LightTexture::getColor(mc->player->getLight());
+	const LightTexture::Color light = LightTexture::getColor(mc->player->getLight());
 	glColor4f2(light.r, light.g, light.b, 0.5f);
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

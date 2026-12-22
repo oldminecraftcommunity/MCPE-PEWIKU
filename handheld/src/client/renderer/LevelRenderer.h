@@ -6,6 +6,7 @@
 #include "../../world/level/LevelListener.h"
 #include "../../world/phys/Vec3.h"
 #include "RenderList.h"
+#include "TileCracks.h"
 #include "entity/EntityShadows.h"
 #include "gles.h"
 #include <vector>
@@ -54,6 +55,8 @@ public:
     void renderHitOutline(Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a);
 	void renderHitOutlineBold(Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a);
 	void renderHitSelect(Player* player, const HitResult& h, int mode, /*ItemInstance*/void* inventoryItem, float a);
+	// In the tiles that mobs are breaking
+	void renderMobCracks(Mob* camera, float a);
 	void entityAdded(Entity* entity);
 
 	void tick();
@@ -78,7 +81,10 @@ public:
 	void onGraphicsReset();
 private:
 	void generateSky();
+	void destroyTileEffect(int x, int y, int z, int data);
 	void renderShadows(Entity* const* entities, int count, float a);
+	// stage: from 0 to 9
+	void renderCracks(const Mob* camera, const TilePos& pos, int stage, float a);
 
 	int  renderChunks(int from, int to, int layer, float alpha);
 	void resortChunks(int xc, int yc, int zc);
@@ -130,6 +136,7 @@ private:
 	GLuint skyBuffer;
 	int skyVertexCount;
 	EntityShadows shadows;
+	TileCracks mobCracks;
 
 //    /*public*/ std::vector<TileEntity*> renderableTileEntities;
     Textures* textures;

@@ -20,7 +20,7 @@ public:
 	static void update(Level* level, float gamma, float a);
 	static void onGraphicsReset();
 
-	static const Color& getColor(const CellLight& light);
+	static Color getColor(const CellLight& light);
 	static void setGlColor(const CellLight& light);
 
 	// While this is on, what is drawn takes the light of its vertices

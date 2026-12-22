@@ -29,6 +29,8 @@ public:
 
     void add(Particle* p);
 	void destroy(int x, int y, int z);
+	// For a tile that is already gone
+	void destroy(int x, int y, int z, Tile* tile, int data);
 
     void tick();
     void render(Entity* player, float a);

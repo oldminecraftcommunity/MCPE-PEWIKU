@@ -104,11 +104,10 @@ void ParticleEngine::setLevel(Level* level) {
 void ParticleEngine::destroy(int x, int y, int z) {
     int tid = level->getTile(x, y, z);
     if (tid == 0) return;
-    int data = level->getData(x, y, z);
+    destroy(x, y, z, Tile::tiles[tid], level->getData(x, y, z));
+}
 
-	//static Stopwatch sw;
-	//sw.start();
-    Tile* tile = Tile::tiles[tid];
+void ParticleEngine::destroy(int x, int y, int z, Tile* tile, int data) {
     const int SD = 3;
     for (int xx = 0; xx < SD; xx++)
         for (int yy = 1; yy < SD; yy++)
@@ -118,8 +117,6 @@ void ParticleEngine::destroy(int x, int y, int z) {
                 float zp = z + (zz + 0.5f) / SD;
                 add((new TerrainParticle(level, xp, yp, zp, 2*(xp - x - 0.5f), 2*(yp - y - 0.5f), 2*(zp - z - 0.5f), tile, data))->init(x, y, z));
             }
-	//sw.stop();
-	//sw.print("gen destroy particles: ");
 }
 
 void ParticleEngine::crack(int x, int y, int z, int face) {

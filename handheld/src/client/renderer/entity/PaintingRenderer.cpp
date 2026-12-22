@@ -61,7 +61,7 @@ void PaintingRenderer::renderPainting( Painting* painting, int w, int h, int uo,
 			float fv1 = (vo + h - (ys + 1) * 16) / 256.0f;
 
 			Tesselator& t = Tesselator::instance;
-			const LightTexture::Color& light = LightTexture::getColor(painting->getLight());
+			const LightTexture::Color light = LightTexture::getColor(painting->getLight());
 			t.color(light.r, light.g, light.b);
 
 			t.begin();

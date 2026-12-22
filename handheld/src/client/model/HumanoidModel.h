@@ -17,12 +17,20 @@ public:
     void render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale);
 	void renderHorrible(float time, float r, float bob, float yRot, float xRot, float scale);
 	void onGraphicsReset();
+	// For armour: takes the pose of the model it covers rather than working one out
+	void followPose(const HumanoidModel* model) { poseSource = model; }
 
 	ModelPart head, /*hair,*/ body, arm0, arm1, leg0, leg1;//, ear;
 	bool holdingLeftHand;
 	bool holdingRightHand;
 	bool sneaking;
 	bool bowAndArrow;
+
+private:
+	void copyPose(const HumanoidModel& model);
+	void renderParts(float scale);
+
+	const HumanoidModel* poseSource;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__HumanoidModel_H__*/

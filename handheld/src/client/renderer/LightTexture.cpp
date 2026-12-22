@@ -19,12 +19,12 @@ void LightTexture::onGraphicsReset() {
 	isChanged = true;
 }
 
-const LightTexture::Color& LightTexture::getColor(const CellLight& light) {
-	return colors.get(Mth::clamp((int)light.sky, 0, Levels - 1), Mth::clamp((int)light.block, 0, Levels - 1));
+LightTexture::Color LightTexture::getColor(const CellLight& light) {
+	return colors.blend(light.sky, light.block);
 }
 
 void LightTexture::setGlColor(const CellLight& light) {
-	const Color& color = getColor(light);
+	const Color color = getColor(light);
 	glColor4f2(color.r, color.g, color.b, 1);
 }
 

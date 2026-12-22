@@ -15,6 +15,9 @@ public:
 	~SheepRenderer();
 protected:
 	int prepareArmor(Mob* sheep, int layer, float a);
+	void renderModel(Mob* sheep, float time, float r, float bob, float yRot, float xRot, float scale);
+private:
+	void setWoolColor(int color);
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__SheepRenderer_H__*/

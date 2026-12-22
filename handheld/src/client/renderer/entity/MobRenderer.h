@@ -4,6 +4,7 @@
 //package net.minecraft.client.renderer.entity;
 
 #include "EntityRenderer.h"
+#include "EntityTint.h"
 
 #include <string>
 
@@ -32,7 +33,8 @@ public:
 
     virtual float getFlipDegrees(Mob* mob);
 
-    virtual int getOverlayColor(Mob* mob, float br, float a);
+	// Fire hides the red of a hit, as in 0.12
+	virtual EntityTint getTint(Mob* mob, float a);
 
     virtual void scale(Mob* mob, float a);
 
@@ -43,6 +45,13 @@ public:
 
 	virtual void onGraphicsReset();
 protected:
+	// A colour in the light of the mob, brightened a little as in the shader of 0.12
+	EntityTint getLitTint(float r, float g, float b, float a) const;
+
+	// The body without the armour layers
+	virtual void renderModel(Mob* mob, float time, float r, float bob, float yRot, float xRot, float scale);
+
+	Model* getModel();
 	void setArmor(Model* armor);
 	Model* getArmor();
 private:

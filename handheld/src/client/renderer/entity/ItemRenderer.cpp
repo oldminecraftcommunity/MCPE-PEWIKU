@@ -59,7 +59,7 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 
 	glTranslatef2((float) x, (float) y + bob, (float) z);
 	//glEnable2(GL_RESCALE_NORMAL);
-	const LightTexture::Color& light = LightTexture::getColor(itemEntity->getLight());
+	const LightTexture::Color& light = entityRenderDispatcher->getLight();
 	if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
 		glRotatef2(spin, 0, 1, 0);
 

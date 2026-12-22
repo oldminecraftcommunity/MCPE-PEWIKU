@@ -81,7 +81,7 @@ void ChickenModel::render( Entity* entity, float time, float r, float bob, float
 
 void ChickenModel::setupAnim( float time, float r, float bob, float yRot, float xRot, float scale )
 {
-	head.xRot = -((xRot / (float) (180 / Mth::PI)));
+	head.xRot = xRot / (float) (180 / Mth::PI);
 	head.yRot = yRot / (float) (180 / Mth::PI);
 
 	beak.xRot = head.xRot;
