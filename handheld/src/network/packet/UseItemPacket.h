@@ -25,40 +25,40 @@ public:
 
     UseItemPacket() {}
 
-    UseItemPacket(int x, int y, int z, int face, const ItemInstance* item, const Entity& player, float clickX, float clickY, float clickZ)
-    :	Packet(RELIABLE_ORDERED),
-        x(x),
-        y(y),
-        z(z),
-        face(face),
-        clickX(clickX),
-		clickY(clickY),
-		clickZ(clickZ),
-		playerX(player.x),
-		playerY(player.y),
-		playerZ(player.z),
-		entityId(player.entityId),
-		itemId(item? item->id : 0),
-		itemData(item? item->getAuxValue() : 0)
-	{}
+	UseItemPacket(int x, int y, int z, int face, const ItemInstance* item, const Entity& player, float clickX,
+				  float clickY, float clickZ)
+		: Packet(RELIABLE_ORDERED),
+		  x(x),
+		  y(y),
+		  z(z),
+		  face(face),
+		  clickX(clickX),
+		  clickY(clickY),
+		  clickZ(clickZ),
+		  playerX(player.x),
+		  playerY(player.y),
+		  playerZ(player.z),
+		  entityId(player.entityId),
+		  itemId(static_cast<short>(item ? item->id : 0)),
+		  itemData(static_cast<unsigned char>(item ? item->getAuxValue() : 0)) {
+	}
 
-    UseItemPacket(const ItemInstance* item, const Entity& player, const Vec3& aim)
-    :   Packet(RELIABLE_ORDERED),
-        x((int)(aim.x * 32768.0f)),
-        y((int)(aim.y * 32768.0f)),
-        z((int)(aim.z * 32768.0f)),
-        face(NO_FACE),
-        clickX(0),
-        clickY(0),
-        clickZ(0),
-        playerX(player.x),
-        playerY(player.y),
-        playerZ(player.z),
-        entityId(player.entityId),
-        itemId(item? item->id : 0),
-        itemData(item? item->getAuxValue() : 0)
-    {
-    }
+	UseItemPacket(const ItemInstance* item, const Entity& player, const Vec3& aim)
+		: Packet(RELIABLE_ORDERED),
+		  x((int)(aim.x * 32768.0f)),
+		  y((int)(aim.y * 32768.0f)),
+		  z((int)(aim.z * 32768.0f)),
+		  face(NO_FACE),
+		  clickX(0),
+		  clickY(0),
+		  clickZ(0),
+		  playerX(player.x),
+		  playerY(player.y),
+		  playerZ(player.z),
+		  entityId(player.entityId),
+		  itemId(static_cast<short>(item ? item->id : 0)),
+		  itemData(static_cast<unsigned char>(item ? item->getAuxValue() : 0)) {
+	}
 
 	void write(RakNet::BitStream* bitStream)
 	{

@@ -206,9 +206,9 @@ namespace PacketUtil
 	}
 
 	void writeItemInstance(const ItemInstance& item, RakNet::BitStream* stream) {
-		short id			= item.id;
-		unsigned char count = item.count;
-		short aux			= item.getAuxValue();
+		short id = static_cast<short>(item.id);
+		unsigned char count = static_cast<unsigned char>(item.count);
+		short aux = static_cast<short>(item.getAuxValue());
 		stream->Write(id);
 		stream->Write(count);
 		stream->Write(aux);

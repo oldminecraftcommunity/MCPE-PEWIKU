@@ -19,12 +19,11 @@ public:
 	}
 
 	PlayerEquipmentPacket(int entityId, int itemId, int data, int slot)
-	:	Packet(RELIABLE_ORDERED),
-		entityId(entityId),
-		itemId(itemId),
-		itemAuxValue(data),
-		slot(slot < 0 ? NO_SLOT : slot)
-	{
+		: Packet(RELIABLE_ORDERED),
+		  entityId(entityId),
+		  itemId(static_cast<unsigned short>(itemId)),
+		  itemAuxValue(static_cast<unsigned short>(data)),
+		  slot(static_cast<unsigned char>(slot < 0 ? NO_SLOT : slot)) {
 	}
 
 	void write(RakNet::BitStream* bitStream)

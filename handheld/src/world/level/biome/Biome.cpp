@@ -28,12 +28,11 @@ int Biome::defaultTotalFriendlyWeight = 0;
 Biome* Biome::map[64*64];
 
 Biome::Biome()
-:	topMaterial(((Tile*)Tile::grass)->id),
-	material(((Tile*)Tile::dirt)->id),
-	leafColor(0x4EE031),
-	humid(false)
-{
-    _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Sheep, 12, 2, 3));
+	: topMaterial(static_cast<char>(((Tile*)Tile::grass)->id)),
+	  material(static_cast<char>(((Tile*)Tile::dirt)->id)),
+	  leafColor(0x4EE031),
+	  humid(false) {
+	_friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Sheep, 12, 2, 3));
     _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Pig, 10, 1, 3));
     _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Chicken, 10, 2, 4));
     _friendlies.insert(_friendlies.end(), MobSpawnerData(MobTypes::Cow, 8, 2, 3));

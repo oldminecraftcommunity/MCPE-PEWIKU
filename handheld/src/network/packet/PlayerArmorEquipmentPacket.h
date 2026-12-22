@@ -61,7 +61,7 @@ public:
 private:
 	void get(signed char& s, const ItemInstance* item) {
 		if (item) {
-			s = item->id - 256;
+			s = static_cast<signed char>(item->id - 256);
 		} else {
 			s = -1;
 		}

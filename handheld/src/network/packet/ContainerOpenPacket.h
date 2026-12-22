@@ -11,18 +11,17 @@ public:
     ContainerOpenPacket() {
     }
 
-    ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
-    :   Packet(RELIABLE_ORDERED),
-        containerId(containerId),
-        type(type),
-        size(size),
-        x(x),
-        y(y),
-        z(z)
-    {
-    }
+	ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
+		: Packet(RELIABLE_ORDERED),
+		  containerId(static_cast<unsigned char>(containerId)),
+		  type(static_cast<unsigned char>(type)),
+		  size(static_cast<unsigned char>(size)),
+		  x(x),
+		  y(y),
+		  z(z) {
+	}
 
-    void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINEROPEN));
         bitStream->Write(containerId);
         bitStream->Write(type);

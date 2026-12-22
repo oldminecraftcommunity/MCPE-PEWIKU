@@ -14,14 +14,14 @@ public:
 
     AnimatePacket() {}
 
-    AnimatePacket(int action, int entityId)
-    :   entityId(entityId),
-        action(action)
-    {}
-    AnimatePacket(int action, Entity* e)
-    :   entityId(e->entityId),
-        action(action)
-    {}
+	AnimatePacket(int action, int entityId)
+		: entityId(entityId),
+		  action(static_cast<char>(action)) {
+	}
+	AnimatePacket(int action, Entity* e)
+		: entityId(e->entityId),
+		  action(static_cast<char>(action)) {
+	}
 
 	void write(RakNet::BitStream* bitStream)
 	{

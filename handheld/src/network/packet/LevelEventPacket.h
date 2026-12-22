@@ -9,13 +9,13 @@ class LevelEventPacket: public Packet {
 public:
     LevelEventPacket() {}
 
-    LevelEventPacket(int eventId, int x, int y, int z, int data)
-    :   eventId(eventId),
-        x(x),
-        y(y),
-        z(z),
-        data(data)
-    {}
+	LevelEventPacket(int eventId, int x, int y, int z, int data)
+		: eventId(static_cast<short>(eventId)),
+		  x(static_cast<short>(x)),
+		  y(static_cast<short>(y)),
+		  z(static_cast<short>(z)),
+		  data(data) {
+	}
 
 	void write(RakNet::BitStream* bitStream)
 	{

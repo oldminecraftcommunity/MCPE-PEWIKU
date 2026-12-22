@@ -28,8 +28,8 @@ public:
 		_entityData(p->getEntityData())
 	{
 		if (ItemInstance* item = p->inventory->getSelected()) {
-			carriedItemId       = item->id;
-			carriedItemAuxValue = item->getAuxValue();
+			carriedItemId = static_cast<short>(item->id);
+			carriedItemAuxValue = static_cast<short>(item->getAuxValue());
 		}
 	}
 

@@ -21,26 +21,26 @@ public:
     }
 
 	//@todo: pointer parameter?
-    ContainerSetSlotPacket(int containerId, int slot, const ItemInstance& item)
-    :   Packet(RELIABLE_ORDERED),
-        setType(SETTYPE_SET),
-        containerId(containerId),
-        slot(slot),
-		item(item)
-		//item(item? *item : ItemInstance())
-    {
-    }
+	ContainerSetSlotPacket(int containerId, int slot, const ItemInstance& item)
+		: Packet(RELIABLE_ORDERED),
+		  setType(SETTYPE_SET),
+		  containerId(static_cast<unsigned char>(containerId)),
+		  slot(static_cast<short>(slot)),
+		  item(item)
+	// item(item? *item : ItemInstance())
+	{
+	}
 	ContainerSetSlotPacket(char setType, int containerId, int slot, const ItemInstance& item)
-	:   Packet(RELIABLE_ORDERED),
-		setType(setType),
-		containerId(containerId),
-		slot(slot),
-		item(item)
-		//item(item? *item : ItemInstance())
+		: Packet(RELIABLE_ORDERED),
+		  setType(setType),
+		  containerId(static_cast<unsigned char>(containerId)),
+		  slot(static_cast<short>(slot)),
+		  item(item)
+	// item(item? *item : ItemInstance())
 	{
 	}
 
-    void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETSLOT));
         bitStream->Write(containerId);
         bitStream->Write(slot);

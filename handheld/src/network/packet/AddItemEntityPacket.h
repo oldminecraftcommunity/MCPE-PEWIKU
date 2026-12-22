@@ -13,20 +13,19 @@ public:
     AddItemEntityPacket() : Packet(RELIABLE_ORDERED) {
     }
 
-    AddItemEntityPacket(const ItemEntity* itemEntity)
-    :	Packet(RELIABLE_ORDERED),
-        id(itemEntity->entityId),
-        x(itemEntity->x),
-        y(itemEntity->y),
-        z(itemEntity->z),
-        itemId(itemEntity->item.id),
-		auxValue(itemEntity->item.getAuxValue()),
-		itemCount(itemEntity->item.count),
-        _xa((signed char) (itemEntity->xd * 128.0)),
-        _ya((signed char) (itemEntity->yd * 128.0)),
-        _za((signed char) (itemEntity->zd * 128.0))
-	{
-    }
+	AddItemEntityPacket(const ItemEntity* itemEntity)
+		: Packet(RELIABLE_ORDERED),
+		  id(itemEntity->entityId),
+		  x(itemEntity->x),
+		  y(itemEntity->y),
+		  z(itemEntity->z),
+		  itemId(static_cast<short>(itemEntity->item.id)),
+		  auxValue(static_cast<short>(itemEntity->item.getAuxValue())),
+		  itemCount(static_cast<unsigned char>(itemEntity->item.count)),
+		  _xa((signed char)(itemEntity->xd * 128.0)),
+		  _ya((signed char)(itemEntity->yd * 128.0)),
+		  _za((signed char)(itemEntity->zd * 128.0)) {
+	}
 
 	void read(RakNet::BitStream* bitStream)
 	{

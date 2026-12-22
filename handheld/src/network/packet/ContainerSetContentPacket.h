@@ -11,14 +11,13 @@ public:
     ContainerSetContentPacket() {
     }
 
-    ContainerSetContentPacket(int containerId, const std::vector<ItemInstance>& newItems)
-    :   Packet(RELIABLE_ORDERED),
-        containerId(containerId),
-        items(newItems.begin(), newItems.end())
-    {
-    }
+	ContainerSetContentPacket(int containerId, const std::vector<ItemInstance>& newItems)
+		: Packet(RELIABLE_ORDERED),
+		  containerId(static_cast<unsigned char>(containerId)),
+		  items(newItems.begin(), newItems.end()) {
+	}
 
-    void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETCONTENT));
         bitStream->Write(containerId);
         bitStream->Write((short)items.size());

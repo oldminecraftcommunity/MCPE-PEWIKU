@@ -11,11 +11,10 @@ public:
     ContainerClosePacket() {
     }
 
-    ContainerClosePacket(int containerId)
-    :   Packet(RELIABLE_ORDERED),
-        containerId(containerId)
-    {
-    }
+	ContainerClosePacket(int containerId)
+		: Packet(RELIABLE_ORDERED),
+		  containerId(static_cast<unsigned char>(containerId)) {
+	}
 
 	void read(RakNet::BitStream* bitStream) {
         bitStream->Read(containerId);

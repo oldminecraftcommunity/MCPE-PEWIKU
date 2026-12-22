@@ -11,14 +11,13 @@ public:
     ContainerAckPacket() {
     }
 
-    ContainerAckPacket(int containerId, short uid, bool accepted)
-    :   uid(uid),
-        containerId(containerId),
-        accepted(accepted)
-    {
-    }
+	ContainerAckPacket(int containerId, short uid, bool accepted)
+		: uid(uid),
+		  containerId(static_cast<unsigned char>(containerId)),
+		  accepted(accepted) {
+	}
 
-    void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERACK));
         bitStream->Write(containerId);
         bitStream->Write(uid);

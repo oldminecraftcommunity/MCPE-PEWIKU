@@ -11,15 +11,14 @@ public:
     ContainerSetDataPacket() {
     }
 
-    ContainerSetDataPacket(int containerId, int id, int value)
-    :   Packet(RELIABLE_ORDERED),
-        id(id),
-        value(value),
-        containerId(containerId)
-    {
-    }
+	ContainerSetDataPacket(int containerId, int id, int value)
+		: Packet(RELIABLE_ORDERED),
+		  id(static_cast<short>(id)),
+		  value(static_cast<short>(value)),
+		  containerId(static_cast<unsigned char>(containerId)) {
+	}
 
-    void write(RakNet::BitStream* bitStream) {
+	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETDATA));
         bitStream->Write(containerId);
         bitStream->Write(id);

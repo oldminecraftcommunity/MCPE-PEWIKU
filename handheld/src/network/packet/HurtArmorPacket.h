@@ -8,9 +8,9 @@ class HurtArmorPacket: public Packet
 public:
     HurtArmorPacket() {}
 
-    HurtArmorPacket(int dmg)
-    :   dmg(dmg)
-    {}
+	HurtArmorPacket(int dmg)
+		: dmg(static_cast<signed char>(dmg)) {
+	}
 
 	void write(RakNet::BitStream* bitStream) {
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_HURTARMOR));

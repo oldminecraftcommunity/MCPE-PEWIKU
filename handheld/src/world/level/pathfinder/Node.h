@@ -10,9 +10,9 @@ class Node
 {
 public:
 	Node(int x = 0, int y = 0, int z = 0)
-		: x(x),
-		  y(y),
-		  z(z),
+		: x(static_cast<short>(x)),
+		  y(static_cast<short>(y)),
+		  z(static_cast<short>(z)),
 		  hash(createHash(x, y, z)) {
 	}
 
