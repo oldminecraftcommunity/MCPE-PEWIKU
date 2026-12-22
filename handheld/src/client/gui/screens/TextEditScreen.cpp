@@ -25,7 +25,7 @@ TextEditScreen::TextEditScreen(SignTileEntity* sign)
 }
 
 void TextEditScreen::init() {
-	minecraft->platform()->showKeyboard();
+	minecraft->platform()->showKeyboard("");
 }
 
 void TextEditScreen::setupPositions() {

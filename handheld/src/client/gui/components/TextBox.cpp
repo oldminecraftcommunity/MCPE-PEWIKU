@@ -28,7 +28,7 @@ void TextBox::setFocus(Minecraft* minecraft) {
 	if (focused || !canFocus()) return;
 	focused = true;
 	fullScreen = minecraft->platform()->supportsTouchscreen();
-	minecraft->platform()->showKeyboard();
+	minecraft->platform()->showKeyboard(text);
 }
 
 void TextBox::loseFocus(Minecraft* minecraft) {

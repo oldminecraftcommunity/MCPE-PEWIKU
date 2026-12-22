@@ -128,7 +128,8 @@ public:
 		return "<getPlatformStringVar NotImplemented>";
 	}
 
-	virtual void showKeyboard() {
+	// text: what is already in the field
+	virtual void showKeyboard(const std::string& text) {
 		keyboardVisible = true;
 	}
 	virtual void hideKeyboard() {
