@@ -45,6 +45,7 @@ add_executable(pewiku_tests
     NbtTest.cpp
     MovementBufferTest.cpp
     NearChunksTest.cpp
+    NetherReactorTest.cpp
     NodeTableTest.cpp
     PortForwardingTest.cpp
     RandomTest.cpp
