@@ -14,9 +14,9 @@ class ChunkCache: public ChunkSource {
     static const int MAX_SAVES = 2;
 public:
 	ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
-		: level(level_),
+		: source(source_),
 		  storage(storage_),
-		  source(source_) {
+		  level(level_) {
 		isChunkCache = true;
         //emptyChunk = new EmptyLevelChunk(level_, emptyChunkBlocks, 0, 0);
 		emptyChunk = new EmptyLevelChunk(level_, NULL, 0, 0);

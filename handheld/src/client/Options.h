@@ -69,9 +69,9 @@ public:
 		*/
 
 		Option(int ordinal, const std::string& captionId, bool hasProgress, bool isBoolean)
-			: _captionId(captionId),
-			  _isProgress(hasProgress),
+			: _isProgress(hasProgress),
 			  _isBoolean(isBoolean),
+			  _captionId(captionId),
 			  _ordinal(ordinal) {
 		}
 

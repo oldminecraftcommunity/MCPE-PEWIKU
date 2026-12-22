@@ -15,8 +15,8 @@ class SignTile: public EntityTile
 public:
     SignTile(int id, int tileEntityClassId, bool onGround)
 	:	super(id, Material::wood),
-		tileEntityClassId(tileEntityClassId),
-        onGround(onGround)
+		onGround(onGround),
+        tileEntityClassId(tileEntityClassId)
 	{
         tex = 4;
         float r = 4 / 16.0f;

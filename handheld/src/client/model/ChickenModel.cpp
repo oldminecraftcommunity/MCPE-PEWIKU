@@ -3,13 +3,13 @@
 
 ChickenModel::ChickenModel()
 :   head(0, 0),
-	beak(14, 0),
-	redThing(14, 4),
 	body(0, 9),
 	leg0(26, 0),
 	leg1(26, 0),
 	wing0(24, 13),
-	wing1(24, 13)
+	wing1(24, 13),
+	beak(14, 0),
+	redThing(14, 4)
 {
 	head.setModel(this);
 	beak.setModel(this);

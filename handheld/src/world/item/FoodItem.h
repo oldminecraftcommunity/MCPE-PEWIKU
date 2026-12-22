@@ -19,8 +19,8 @@ public:
     FoodItem(int id, int nutrition, bool isMeat, float saturationMod = 0.6f)
     :   super(id),
         nutrition(nutrition),
-        _isMeat(isMeat),
-        saturationModifier(saturationMod)
+        saturationModifier(saturationMod),
+        _isMeat(isMeat)
     {
 	}
 

@@ -12,10 +12,10 @@ public:
 	AddEntityPacket(const Entity* e, int data = 0)
 	:	Packet(RELIABLE_ORDERED),
 		entityId(e->entityId),
-		type(e->getEntityTypeId()),
 		x(e->x),
 		y(e->y),
 		z(e->z),
+		type(e->getEntityTypeId()),
 		_data(data)
 	{
 		if (hasMovementData()) {

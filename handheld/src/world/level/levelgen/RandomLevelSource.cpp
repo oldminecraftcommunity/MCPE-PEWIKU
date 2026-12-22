@@ -18,7 +18,6 @@ static const int MAX_BUFFER_SIZE = 1024;
 
 RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool spawnMobs)
 	: random(seed),
-	  level(level),
 	  lperlinNoise1(&random, 16),
 	  lperlinNoise2(&random, 16),
 	  perlinNoise1(&random, 8),
@@ -27,6 +26,7 @@ RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool 
 	  scaleNoise(&random, 10),
 	  depthNoise(&random, 16),
 	  forestNoise(&random, 8),
+	  level(level),
 	  spawnMobs(spawnMobs) {
 	for (int i=0; i<32; ++i)
 	for (int j=0; j<32; ++j)

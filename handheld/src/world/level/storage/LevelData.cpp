@@ -1,36 +1,36 @@
 #include "LevelData.h"
 
 LevelData::LevelData()
-:	xSpawn(128),
+:	playerDataVersion(-1),
+	seed(0),
+	xSpawn(128),
+
 	ySpawn(64),
 	zSpawn(128),
-
-	seed(0),
-	lastPlayed(0),
-	generatorVersion(SharedConstants::GeneratorVersion),
 	time(0),
+	lastPlayed(0),
+	loadedPlayerTag(NULL),
 	dimension(Dimension::NORMAL),
-	playerDataVersion(-1),
-	storageVersion(0),
 	gameType(GameType::Default),
-	loadedPlayerTag(NULL)
+	storageVersion(0),
+	generatorVersion(SharedConstants::GeneratorVersion)
 {
 	//LOGI("ctor 1: %p\n", this);
 	spawnMobs = (gameType == GameType::Survival);
 }
 
 LevelData::LevelData( const LevelSettings& settings, const std::string& levelName, int generatorVersion /*= -1*/ )
-:	seed(settings.getSeed()),
-	gameType(settings.getGameType()),
+:	playerDataVersion(-1),
 	levelName(levelName),
+	seed(settings.getSeed()),
 	xSpawn(128),
 	ySpawn(64),
 	zSpawn(128),
-	lastPlayed(0),
 	time(0),
+	lastPlayed(0),
+	loadedPlayerTag(NULL),
 	dimension(Dimension::NORMAL),
-	playerDataVersion(-1),
-	loadedPlayerTag(NULL)
+	gameType(settings.getGameType())
 {
 	//LOGI("ctor 2: %p\n", this);
 
@@ -50,23 +50,23 @@ LevelData::LevelData( CompoundTag* tag )
 }
 
 LevelData::LevelData( const LevelData& rhs )
-:	seed(rhs.seed),
-	gameType(rhs.gameType),
+:	playerData(rhs.playerData),
+	playerDataVersion(rhs.playerDataVersion),
 	levelName(rhs.levelName),
+	seed(rhs.seed),
 	xSpawn(rhs.xSpawn),
 	ySpawn(rhs.ySpawn),
 	zSpawn(rhs.zSpawn),
+	time(rhs.time),
 	lastPlayed(rhs.lastPlayed),
 	sizeOnDisk(rhs.sizeOnDisk),
-	time(rhs.time),
-	stopTime(rhs.stopTime),
-	dimension(rhs.dimension),
-	storageVersion(rhs.storageVersion),
-	playerDataVersion(rhs.playerDataVersion),
-	generatorVersion(rhs.generatorVersion),
-	spawnMobs(rhs.spawnMobs),
 	loadedPlayerTag(NULL),
-	playerData(rhs.playerData)
+	dimension(rhs.dimension),
+	gameType(rhs.gameType),
+	storageVersion(rhs.storageVersion),
+	stopTime(rhs.stopTime),
+	spawnMobs(rhs.spawnMobs),
+	generatorVersion(rhs.generatorVersion)
 {
 	//LOGI("c-ctor: %p (%p)\n", this, &rhs);
 	setPlayerTag(rhs.loadedPlayerTag);

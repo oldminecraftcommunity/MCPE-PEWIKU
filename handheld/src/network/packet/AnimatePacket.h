@@ -15,12 +15,12 @@ public:
     AnimatePacket() {}
 
     AnimatePacket(int action, int entityId)
-    :   action(action),
-        entityId(entityId)
+    :   entityId(entityId),
+        action(action)
     {}
     AnimatePacket(int action, Entity* e)
-    :   action(action),
-        entityId(e->entityId)
+    :   entityId(e->entityId),
+        action(action)
     {}
 
 	void write(RakNet::BitStream* bitStream)

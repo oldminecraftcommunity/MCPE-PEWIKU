@@ -11,10 +11,10 @@ class ShapedRecipe: public Recipe
 {
 public:
     ShapedRecipe(int width, int height, ItemInstance* recipeItems, const ItemInstance& result)
-	:	width(width),
+	:	resultId(result.id),
+		width(width),
 		height(height),
 		recipeItems(recipeItems),
-		resultId(result.id),
 		result(result)
 		//@todo: move slots to upper left
 	{

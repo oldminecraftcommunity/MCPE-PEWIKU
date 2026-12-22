@@ -31,32 +31,32 @@ public:
         y(y),
         z(z),
         face(face),
-        itemId(item? item->id : 0),
-		itemData(item? item->getAuxValue() : 0),
-		entityId(player.entityId),
-		clickX(clickX),
+        clickX(clickX),
 		clickY(clickY),
 		clickZ(clickZ),
 		playerX(player.x),
 		playerY(player.y),
-		playerZ(player.z)
+		playerZ(player.z),
+		entityId(player.entityId),
+		itemId(item? item->id : 0),
+		itemData(item? item->getAuxValue() : 0)
 	{}
 
     UseItemPacket(const ItemInstance* item, const Entity& player, const Vec3& aim)
     :   Packet(RELIABLE_ORDERED),
-        face(NO_FACE),
-        itemId(item? item->id : 0),
-        itemData(item? item->getAuxValue() : 0),
-        entityId(player.entityId),
         x((int)(aim.x * 32768.0f)),
         y((int)(aim.y * 32768.0f)),
         z((int)(aim.z * 32768.0f)),
+        face(NO_FACE),
         clickX(0),
         clickY(0),
         clickZ(0),
         playerX(player.x),
         playerY(player.y),
-        playerZ(player.z)
+        playerZ(player.z),
+        entityId(player.entityId),
+        itemId(item? item->id : 0),
+        itemData(item? item->getAuxValue() : 0)
     {
     }
 

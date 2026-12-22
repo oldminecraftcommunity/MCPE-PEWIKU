@@ -42,10 +42,10 @@ Item* ArmorItem::getArmorForSlot( int slot, int tier ) {
 }
 
 ArmorItem::ArmorItem( int id, const ArmorMaterial& armorType, int icon, int slot ) :	super(id),
-	armorType(armorType),
 	slot(slot),
+	defense(armorType.getDefenseForSlot(slot)),
 	modelIndex(icon),
-	defense(armorType.getDefenseForSlot(slot))
+	armorType(armorType)
 {
 	setMaxDamage(armorType.getHealthForSlot(slot));
 	maxStackSize = 1;

@@ -12,8 +12,8 @@ public:
     }
 
     ContainerAckPacket(int containerId, short uid, bool accepted)
-    :   containerId(containerId),
-        uid(uid),
+    :   uid(uid),
+        containerId(containerId),
         accepted(accepted)
     {
     }

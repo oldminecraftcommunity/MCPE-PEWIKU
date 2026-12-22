@@ -12,12 +12,12 @@ const int ItemEntity::LIFETIME = 5 * 60 * SharedConstants::TicksPerSecond; // Fi
 ItemEntity::ItemEntity( Level* level, float x, float y, float z, const ItemInstance& item )
 :	super(level),
 	item(item),
-	health(5),
 	age(0),
-	tickCount(0),
 	throwTime(0),
-	lifeTime(LIFETIME),
-	bobOffs((float) (Mth::random() * Mth::PI * 2))
+	bobOffs((float) (Mth::random() * Mth::PI * 2)),
+	tickCount(0),
+	health(5),
+	lifeTime(LIFETIME)
 {
 	entityRendererId = ER_ITEM_RENDERER;
 
@@ -35,12 +35,12 @@ ItemEntity::ItemEntity( Level* level, float x, float y, float z, const ItemInsta
 
 ItemEntity::ItemEntity( Level* level )
 :	super(level),
-	health(5),
 	age(0),
-	tickCount(0),
 	throwTime(0),
-	lifeTime(LIFETIME),
-	bobOffs((float) (Mth::random() * Mth::PI * 2))
+	bobOffs((float) (Mth::random() * Mth::PI * 2)),
+	tickCount(0),
+	health(5),
+	lifeTime(LIFETIME)
 {
 	entityRendererId = ER_ITEM_RENDERER;
 

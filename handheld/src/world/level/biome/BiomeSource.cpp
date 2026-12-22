@@ -10,33 +10,33 @@ const float BiomeSource::downfallScale = zoom / 40.0f;
 const float BiomeSource::noiseScale = 1 / 4.0f;
 
 BiomeSource::BiomeSource()
-:	temperatureMap(NULL),
-	downfallMap(NULL),
-	noiseMap(NULL),
+:	temperatures(NULL),
+	downfalls(NULL),
+	noises(NULL),
 	lenTemperatures(0),
 	lenDownfalls(0),
 	lenNoises(0),
 	lenBiomes(0),
-	temperatures(NULL),
-	downfalls(NULL),
-	noises(NULL),
-	biomes(NULL)
+	biomes(NULL),
+	temperatureMap(NULL),
+	downfallMap(NULL),
+	noiseMap(NULL)
 {
 	biomes = new Biome*[16*16];
 }
 
 BiomeSource::BiomeSource( Level* level )
-:	rndTemperature(level->getSeed() * 9871),
-	rndDownfall(level->getSeed() * 39811),
-	rndNoise(level->getSeed() * 543321),
+:	temperatures(NULL),
+	downfalls(NULL),
+	noises(NULL),
 	lenTemperatures(0),
 	lenDownfalls(0),
 	lenNoises(0),
 	lenBiomes(0),
-	temperatures(NULL),
-	downfalls(NULL),
-	noises(NULL),
-	biomes(NULL)
+	biomes(NULL),
+	rndTemperature(level->getSeed() * 9871),
+	rndDownfall(level->getSeed() * 39811),
+	rndNoise(level->getSeed() * 543321)
 {
 	temperatureMap = new PerlinSimplexNoise(&rndTemperature, 4);
 	downfallMap = new PerlinSimplexNoise(&rndDownfall, 4);

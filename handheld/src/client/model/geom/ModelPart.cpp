@@ -8,9 +8,9 @@
 
 ModelPart::ModelPart( const std::string& id )
 :	id(id),
-	model(NULL),
 	xTexOffs(0),
-	yTexOffs(0)
+	yTexOffs(0),
+	model(NULL)
 {
 	_init();
 }
@@ -24,9 +24,9 @@ ModelPart::ModelPart( int xTexOffs /*= 0*/, int yTexOffs /*= 0*/ )
 }
 
 ModelPart::ModelPart( Model* model, int xTexOffs /*= 0*/, int yTexOffs /*= 0*/ )
-:	model(model),
-	xTexOffs(xTexOffs),
-	yTexOffs(yTexOffs)
+:	xTexOffs(xTexOffs),
+	yTexOffs(yTexOffs),
+	model(model)
 {
 	_init();
 }

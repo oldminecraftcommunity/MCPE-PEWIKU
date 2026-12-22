@@ -18,8 +18,8 @@ public:
 	:	x(0),
 		y(0),
 		z(0),
-		action(0),
 		face(0),
+		action(0),
 		entityId(0)
 	{}
 

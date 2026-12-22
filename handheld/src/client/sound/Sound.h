@@ -13,12 +13,12 @@ public:
 	{}
 
     SoundDesc(char* data, int size, int channels, int width, int rate)
-    :   buffer(data),
-        frames(data),
+    :   frames(data),
         size(size),
         channels(channels),
         byteWidth(width),
-        frameRate(rate)
+        frameRate(rate),
+        buffer(data)
     {
         numFrames = size / (channels * byteWidth);
     }

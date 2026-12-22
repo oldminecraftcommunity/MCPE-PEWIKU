@@ -11,8 +11,8 @@ public:
 	static const int MODE_DELTA  = 2;
 
 	ControllerTurnInput(int controllerId, int mode_)
-		: cid(controllerId),
-		  mode(mode_) {
+		: mode(mode_),
+		  cid(controllerId) {
 	}
 
 	bool isTouched() { return Controller::isTouched(cid); }

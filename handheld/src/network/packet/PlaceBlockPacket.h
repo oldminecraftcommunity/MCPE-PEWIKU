@@ -19,8 +19,8 @@ public:
 	PlaceBlockPacket(int entityId, int x, int y, int z, int facing, int blockId, int blockData)
 	:	entityId(entityId),
 		x(x),
-		y((unsigned char)(y & 0xff)),
 		z(z),
+		y((unsigned char)(y & 0xff)),
 		facing ((unsigned char)(facing & 0xff)),
 		blockId((unsigned char)(blockId & 0xff)),
 		blockData((unsigned char)(blockData & 0xff))

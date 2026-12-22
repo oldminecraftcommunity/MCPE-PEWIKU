@@ -21,8 +21,8 @@ public:
 	:	Packet(RELIABLE_ORDERED),
 		entityId(p->entityId),
 		x(x),
-		y((unsigned char)(y & 0xff)),
-		z(z)
+		z(z),
+		y((unsigned char)(y & 0xff))
 	{
 	}
 

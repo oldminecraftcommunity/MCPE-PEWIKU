@@ -23,10 +23,10 @@ public:
 	//@todo: pointer parameter?
     ContainerSetSlotPacket(int containerId, int slot, const ItemInstance& item)
     :   Packet(RELIABLE_ORDERED),
+        setType(SETTYPE_SET),
         containerId(containerId),
         slot(slot),
-        item(item),
-		setType(SETTYPE_SET)
+		item(item)
 		//item(item? *item : ItemInstance())
     {
     }

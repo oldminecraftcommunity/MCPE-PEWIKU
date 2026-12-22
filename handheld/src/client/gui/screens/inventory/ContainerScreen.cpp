@@ -12,8 +12,8 @@
 static const int MinChargeMs = 200;
 
 ContainerScreen::ContainerScreen(BaseContainerMenu* menu)
-:	menu(menu),
-	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height)
+:	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height),
+	menu(menu)
 {
 	closeButton.onClick = [this] { minecraft->player->closeContainer(); };
 	buttons.push_back(&closeButton);

@@ -27,9 +27,9 @@ public:
         std::string name;
 
         ResultField(const std::string& name, float percentage, float globalPercentage)
-		:	name(name),
-			percentage(percentage),
-			globalPercentage(globalPercentage)
+		:	percentage(percentage),
+			globalPercentage(globalPercentage),
+			name(name)
 		{}
 
         bool operator<(const ResultField& rf) const {

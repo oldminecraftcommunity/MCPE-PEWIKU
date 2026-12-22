@@ -63,9 +63,9 @@ static void Transformed(int n, float* x, float* y, float* dx, float* dy, float x
 }
 
 TouchscreenInput_TestFps::TouchscreenInput_TestFps(Minecraft* mc, Options* options)
-	: _minecraft(mc),
+	: _boundingRectangle(0, 0, 1, 1),
 	  _options(options),
-	  _boundingRectangle(0, 0, 1, 1) {
+	  _minecraft(mc) {
 	releaseAllKeys();
 	onConfigChanged( createConfig(mc) );
 

@@ -58,15 +58,15 @@ public:
 	UnifiedTurnBuild(int turnMode, int width, int height, float maxMovementDelta, float sensitivity,
 					 IInputHolder* holder, Minecraft* minecraft)
 		: mode(turnMode),
-		  _holder(holder),
-		  _options(&minecraft->options),
-		  _maxMovement(maxMovementDelta),
 		  screenArea(-1, -1, 0, 0),
 		  moveArea(-1, -1, 0, 0),
 		  joyTouchArea(-1, -1, 0, 0),
 		  inventoryArea(-1, -1, 0, 0),
 		  pauseArea(-1, -1, 0, 0),
-		  chatArea(-1, -1, 0, 0) {
+		  chatArea(-1, -1, 0, 0),
+		  _holder(holder),
+		  _maxMovement(maxMovementDelta),
+		  _options(&minecraft->options) {
 		_area.deleteMe = false;
 		setSensitivity(sensitivity);
 		//((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
@@ -406,9 +406,9 @@ class TouchInputHolder: public IInputHolder
 {
 public:
 	TouchInputHolder(Minecraft* mc, Options* options)
-	:	_mc(mc),
-		_move(mc, options),
-		_turnBuild(UnifiedTurnBuild::MODE_DELTA, mc->width, mc->height, (float)MovementLimit, 1, this, mc)
+	:	_move(mc, options),
+		_turnBuild(UnifiedTurnBuild::MODE_DELTA, mc->width, mc->height, (float)MovementLimit, 1, this, mc),
+		_mc(mc)
 	{
 		onConfigChanged(createConfig(mc));
 	}

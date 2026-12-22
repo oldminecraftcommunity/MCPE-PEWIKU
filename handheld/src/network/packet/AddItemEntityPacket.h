@@ -16,12 +16,12 @@ public:
     AddItemEntityPacket(const ItemEntity* itemEntity)
     :	Packet(RELIABLE_ORDERED),
         id(itemEntity->entityId),
-        itemId(itemEntity->item.id),
-        itemCount(itemEntity->item.count),
-        auxValue(itemEntity->item.getAuxValue()),
         x(itemEntity->x),
-		y(itemEntity->y),
-		z(itemEntity->z),
+        y(itemEntity->y),
+        z(itemEntity->z),
+        itemId(itemEntity->item.id),
+		auxValue(itemEntity->item.getAuxValue()),
+		itemCount(itemEntity->item.count),
         _xa((signed char) (itemEntity->xd * 128.0)),
         _ya((signed char) (itemEntity->yd * 128.0)),
         _za((signed char) (itemEntity->zd * 128.0))

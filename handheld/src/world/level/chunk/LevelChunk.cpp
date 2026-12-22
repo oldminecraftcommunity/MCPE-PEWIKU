@@ -22,16 +22,16 @@ LevelChunk::LevelChunk( Level* level, int x, int z )
 }
 
 LevelChunk::LevelChunk( Level* level, unsigned char* blocks, int x, int z )
-:	level(level),
+:	blocksLength(ChunkBlockCount),
+	level(level),
+	data(ChunkBlockCount),
+	skyLight(ChunkBlockCount),
+	blockLight(ChunkBlockCount),
 	x(x),
 	z(z),
 	xt(x * CHUNK_WIDTH),
 	zt(z * CHUNK_DEPTH),
-	blocks(blocks),
-	data(ChunkBlockCount),
-	skyLight(ChunkBlockCount),
-	blockLight(ChunkBlockCount),
-	blocksLength(ChunkBlockCount)
+	blocks(blocks)
 {
 	init();
 }

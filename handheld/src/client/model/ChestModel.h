@@ -11,8 +11,8 @@ class ChestModel: public Model
 public:
     ChestModel()
     :   lid(0, 0),
-        lock(0, 0),
-        bottom(0, 19)
+        bottom(0, 19),
+        lock(0, 0)
     {
         lid.setModel(this);
         lid.setTexSize(64, 64);

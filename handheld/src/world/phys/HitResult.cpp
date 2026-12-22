@@ -15,15 +15,15 @@ HitResult::HitResult(int x, int y, int z, int f, const Vec3& pos)
 	z(z),
 	f(f),
 	pos(pos),
-	indirectHit(false),
-	entity(NULL)
+	entity(NULL),
+	indirectHit(false)
 {
 }
 
 HitResult::HitResult(Entity* entity)
 :	type(ENTITY),
-	entity(entity),
 	pos(entity->x, entity->y, entity->z),
+	entity(entity),
 	indirectHit(false)
 {
 }
@@ -35,8 +35,8 @@ HitResult::HitResult(const HitResult& hr)
 	z(hr.z),
 	f(hr.f),
 	pos(hr.pos),
-	indirectHit(hr.indirectHit),
-	entity(hr.entity)
+	entity(hr.entity),
+	indirectHit(hr.indirectHit)
 {
 }
 

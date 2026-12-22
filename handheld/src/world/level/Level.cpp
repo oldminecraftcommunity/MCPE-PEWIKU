@@ -41,8 +41,8 @@
 Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings,
 			 int generatorVersion, Dimension* fixedDimension /* = NULL */)
 	: lightEngine(this),
-	  levelStorage(levelStorage),
-	  random(1) {
+	  random(1),
+	  levelStorage(levelStorage) {
 	_init(levelName, settings, generatorVersion, fixedDimension);
 }
 

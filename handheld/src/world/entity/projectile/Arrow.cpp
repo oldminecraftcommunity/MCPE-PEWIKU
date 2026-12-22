@@ -39,8 +39,8 @@ Arrow::Arrow( Level* level, float x, float y, float z )
 
 Arrow::Arrow( Level* level, Mob* mob, float power )
 :   super(level),
-	ownerId(mob->entityId),
-	playerArrow(mob->isPlayer())
+	playerArrow(mob->isPlayer()),
+	ownerId(mob->entityId)
 {
 	_init();
 

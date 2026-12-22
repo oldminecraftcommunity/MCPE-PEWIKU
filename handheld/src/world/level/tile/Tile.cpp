@@ -333,17 +333,17 @@ int Tile::transformToValidBlockId( int blockId, int x, int y, int z ) {
 
 
 Tile::Tile(int id, const Material* material)
-:	id(id),
-	material(material),
-	tex(1),
-	category(-1),
-	turnedSides(0),
-	gravity(1.0f),
-	friction(0.6f),
+:	tex(1),
+	id(id),
+	xx0(0),
+	yy0(0),
+	zz0(0),
+	xx1(1),
+	yy1(1),
+	zz1(1),
 	soundType(&Tile::SOUND_NORMAL),
-	tmpBB(0,0,0,1,1,1),
-	xx0(0),yy0(0),zz0(0),
-	xx1(1),yy1(1),zz1(1)
+	gravity(1.0f),material(material),friction(0.6f),
+	category(-1),turnedSides(0),tmpBB(0,0,0,1,1,1)
 {
 	if (Tile::tiles[id]) {
 		printf("Slot %d is already occupied by %p when adding %p\n", id, &Tile::tiles[id], this);
@@ -351,17 +351,17 @@ Tile::Tile(int id, const Material* material)
 }
 
 Tile::Tile( int id, int tex, const Material* material )
-:	id(id),
-	tex(tex),
-	material(material),
-	category(-1),
-	turnedSides(0),
-	gravity(1.0f),
-	friction(0.6f),
+:	tex(tex),
+	id(id),
+	xx0(0),
+	yy0(0),
+	zz0(0),
+	xx1(1),
+	yy1(1),
+	zz1(1),
 	soundType(&Tile::SOUND_NORMAL),
-	tmpBB(0,0,0,1,1,1),
-	xx0(0),yy0(0),zz0(0),
-	xx1(1),yy1(1),zz1(1)
+	gravity(1.0f),material(material),friction(0.6f),
+	category(-1),turnedSides(0),tmpBB(0,0,0,1,1,1)
 {
 	if (Tile::tiles[id]) {
 		printf("Slot %d is already occupied by %p when adding %p\n", id, &Tile::tiles[id], this);

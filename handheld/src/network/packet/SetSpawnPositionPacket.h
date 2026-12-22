@@ -16,14 +16,14 @@ public:
 
 	SetSpawnPositionPacket(int x, int y, int z)
 	:	x(x),
-		y((unsigned char)(y & 0xff)),
-		z(z)
+		z(z),
+		y((unsigned char)(y & 0xff))
 	{
 	}
 	SetSpawnPositionPacket(const Pos& pos)
 	:	x(pos.x),
-		y((unsigned char)(pos.y & 0xff)),
-		z(pos.z)
+		z(pos.z),
+		y((unsigned char)(pos.y & 0xff))
 	{
 	}
 

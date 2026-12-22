@@ -47,8 +47,8 @@ public:
 		SoundType(const std::string& name, const std::string& breakSound, float volume, float pitch)
 		:	volume(volume),
 			pitch(pitch),
-			stepSound("step." + name),
-			breakSound(breakSound)
+			breakSound(breakSound),
+			stepSound("step." + name)
 		{}
 
         float getVolume() const {

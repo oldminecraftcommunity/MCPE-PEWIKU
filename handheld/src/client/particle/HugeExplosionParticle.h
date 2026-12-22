@@ -14,8 +14,8 @@ public:
 	HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
 		: super(level, x, y, z, 0, 0, 0),
 		  lifeTime(6 + sharedRandom.nextInt(4)),
-		  textures(textures),
-		  size(1 - xa * 0.5f) {
+		  size(1 - xa * 0.5f),
+		  textures(textures) {
 		rCol = gCol = bCol = sharedRandom.nextFloat() * 0.6f + 0.4f;
 	}
 

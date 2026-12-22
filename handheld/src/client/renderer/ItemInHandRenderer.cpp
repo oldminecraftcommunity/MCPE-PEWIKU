@@ -28,8 +28,8 @@
 //static StopwatchHandler handler;
 
 ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc)
-	: mc(mc),
-	  item(0, 1, 0) {
+	: item(0, 1, 0),
+	  mc(mc) {
 	GLuint ids[MaxNumRenderObjects];
 	glGenBuffers2(MaxNumRenderObjects, ids);
 
