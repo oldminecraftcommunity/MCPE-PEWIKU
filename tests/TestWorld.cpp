@@ -37,6 +37,13 @@ void generateWorld(Level& level) {
             level.updateLights();
         }
     }
+    for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x) {
+        for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z) {
+            LevelChunk* chunk = level.getChunk(x, z);
+            chunk->unsaved = false;
+            chunk->clearUpdateMap();
+        }
+    }
     level.setInitialSpawn();
 }
 

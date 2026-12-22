@@ -1,0 +1,200 @@
+#include <doctest/doctest.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <memory>
+#include <string>
+
+#include "Golden.h"
+#include "Hash.h"
+#include "SharedConstants.h"
+#include "TestWorld.h"
+#include "network/RakNetInstance.h"
+#include "server/ServerLevel.h"
+#include "world/entity/animal/Animal.h"
+#include "world/entity/animal/Chicken.h"
+#include "world/entity/item/ItemEntity.h"
+#include "world/entity/monster/Zombie.h"
+#include "world/entity/player/Inventory.h"
+#include "world/entity/player/Player.h"
+#include "world/item/Item.h"
+#include "world/item/ItemInstance.h"
+#include "world/level/LevelConstants.h"
+#include "world/level/LevelSettings.h"
+#include "world/level/chunk/ChunkSource.h"
+#include "world/level/storage/ExternalFileLevelStorage.h"
+#include "world/level/storage/LevelData.h"
+#include "world/level/tile/Tile.h"
+#include "world/level/tile/entity/ChestTileEntity.h"
+#include "world/level/tile/entity/FurnaceTileEntity.h"
+#include "world/level/tile/entity/SignTileEntity.h"
+
+namespace {
+
+const char* const Name = "world-save-test";
+const char* const Folder = "./world-save-test";
+const long Seed = -987654321;
+// A free place above the ground
+const int X = 128, Y = 110, Z = 128;
+
+class LocalTestPlayer : public Player {
+public:
+    explicit LocalTestPlayer(Level* level) : Player(level, false) {
+        // A debug build gives test items
+        inventory->clearInventory();
+        inventory->setHotbar({});
+    }
+    bool isLocalPlayer() const override { return true; }
+};
+
+struct World {
+    explicit World(const LevelSettings& settings)
+        : storage(Name, Folder), level(&storage, Name, settings, SharedConstants::GeneratorVersion) {
+        level.raknetInstance = &nobody;
+    }
+
+    ExternalFileLevelStorage storage;
+    IRakNetInstance nobody;
+    ServerLevel level;
+};
+
+template <class T> T* place(Level& level, int x, int tile) {
+    REQUIRE(level.isEmptyTile(x, Y, Z));
+    level.setTile(x, Y - 1, Z, Tile::rock->id);
+    level.setTile(x, Y, Z, tile);
+    T* entity = static_cast<T*>(level.getTileEntity(x, Y, Z));
+    REQUIRE(entity);
+    return entity;
+}
+
+void addTileEntities(Level& level) {
+    ItemInstance coal(Item::coal, 3), pickaxe(Item::pickAxe_iron, 1, 7), ore(Tile::ironOre, 2);
+
+    ChestTileEntity* chest = place<ChestTileEntity>(level, X, Tile::chest->id);
+    chest->setItem(0, &coal);
+    chest->setItem(26, &pickaxe);
+
+    FurnaceTileEntity* furnace = place<FurnaceTileEntity>(level, X + 2, Tile::furnace->id);
+    furnace->setItem(FurnaceTileEntity::SLOT_INGREDIENT, &ore);
+    furnace->setItem(FurnaceTileEntity::SLOT_FUEL, &coal);
+    furnace->litTime = 100;
+    furnace->tickCount = 50;
+
+    SignTileEntity* sign = place<SignTileEntity>(level, X + 4, Tile::sign->id);
+    sign->messages[0] = "Pewiku";
+    sign->messages[3] = "\xD0\x9C\xD0\xB8\xD1\x80";
+}
+
+void addEntities(Level& level) {
+    ItemEntity* item = new ItemEntity(&level, X + 0.5f, Y, Z + 2.5f, ItemInstance(Item::ironIngot, 5));
+    item->moveTo(item->x, item->y, item->z, 90, 0);
+    item->xd = item->zd = 0.25f;
+    level.addEntity(item);
+
+    Chicken* chicken = new Chicken(&level);
+    Zombie* zombie = new Zombie(&level);
+    chicken->moveTo(X + 2.5f, Y, Z + 2.5f, 45, 0);
+    zombie->moveTo(X + 2.5f, Y, Z + 2.5f, 45, 0);
+    level.addEntity(chicken);
+    level.addEntity(zombie);
+    zombie->startRiding(*chicken);
+}
+
+void addPlayer(Level& level) {
+    LocalTestPlayer* player = new LocalTestPlayer(&level);
+    player->moveTo(X + 0.5f, Y + 5, Z + 4.5f, 180, 30);
+    player->health = 13;
+    ItemInstance sword(Item::sword_iron, 1, 20), bread(Item::bread, 4);
+    player->inventory->add(&sword);
+    player->inventory->add(&bread);
+    level.addEntity(player);
+}
+
+// Which animals of the generator are babies depends on the worlds that the program has made before
+void growUp(Level& level) {
+    for (Entity* animal : level.getAllEntities())
+        static_cast<Animal*>(animal)->setAge(0);
+}
+
+// The end of Minecraft::prepareLevel for a new level
+void save(Level& level) {
+    level.saveLevelData();
+    level.getChunkSource()->saveAll(false);
+    level.saveGame();
+}
+
+// Minecraft::prepareLevel for a saved level, then its player
+void load(Level& level) {
+    for (int x = 8; x < LEVEL_WIDTH; x += CHUNK_WIDTH)
+        for (int z = 8; z < LEVEL_DEPTH; z += CHUNK_DEPTH)
+            level.getTile(x, 64, z);
+    level.updateLights();
+    level.loadEntities();
+    level.loadPlayer(new LocalTestPlayer(&level), true);
+}
+
+std::string pathOf(const char* file) { return std::string(Folder) + "/" + file; }
+
+// "<name> <size> <hash>" for every file. Only the time of the save differs between two runs, so it becomes 0.
+std::string savedFiles() {
+    std::string text;
+    for (const char* name : {"level.dat", "entities.dat", "chunks.dat"}) {
+        std::string bytes;
+        REQUIRE_MESSAGE(readFile(pathOf(name), bytes), name);
+        const std::string field = "LastPlayed";
+        const std::size_t at = bytes.find(field);
+        if (at != std::string::npos)
+            bytes.replace(at + field.size(), sizeof(std::int64_t), sizeof(std::int64_t), '\0');
+
+        Hash hash;
+        hash.add(bytes.data(), bytes.size());
+        text += std::string(name) + " " + std::to_string(bytes.size()) + " " + hash.hex() + "\n";
+    }
+    return text;
+}
+
+void removeFiles() {
+    for (const char* name : {"level.dat", "level.dat_old", "entities.dat", "chunks.dat"})
+        std::remove(pathOf(name).c_str());
+}
+
+} // namespace
+
+TEST_CASE("A saved world matches its golden file and loads back the same") {
+    initWorldStatics();
+    removeFiles();
+
+    std::string tiles;
+    {
+        const std::unique_ptr<World> world(new World(LevelSettings(Seed, GameType::Survival)));
+        REQUIRE(world->level.isNew());
+        generateWorld(world->level);
+        growUp(world->level);
+        addTileEntities(world->level);
+        addEntities(world->level);
+        addPlayer(world->level);
+        world->level.updateLights();
+        tiles = worldHashes(world->level);
+        save(world->level);
+    }
+    const std::string files = savedFiles();
+    bool same = checkGolden("saved-world", files);
+
+    {
+        // The seed and the game type are those of the file
+        const std::unique_ptr<World> world(new World(LevelSettings(1, GameType::Creative)));
+        REQUIRE_FALSE(world->level.isNew());
+        load(world->level);
+        const bool sameTiles = worldHashes(world->level) == tiles;
+        CHECK_MESSAGE(sameTiles, "the loaded tiles or their light differ");
+        same &= sameTiles;
+        save(world->level);
+    }
+    const std::string filesAgain = savedFiles();
+    CHECK(filesAgain == files);
+
+    // The files of a failed test stay for a look
+    if (same && filesAgain == files)
+        removeFiles();
+}

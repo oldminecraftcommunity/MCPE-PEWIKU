@@ -54,6 +54,7 @@ add_executable(pewiku_tests
     WindowStateTest.cpp
     WorldGenTest.cpp
     WorldListTest.cpp
+    WorldSaveTest.cpp
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
     # Only the client has these.

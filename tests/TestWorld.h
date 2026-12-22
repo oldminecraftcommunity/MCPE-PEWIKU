@@ -7,7 +7,7 @@ class Level;
 
 void initWorldStatics();
 
-// The loop of Minecraft::prepareLevel for a new level: every chunk with its light, then the spawn point.
+// The loop of Minecraft::prepareLevel for a new level: every chunk with its light and no changes, then the spawn point.
 void generateWorld(Level& level);
 
 // "spawn x y z", then "x z <blocks and data hash> <light and heightmap hash>" for every chunk.
