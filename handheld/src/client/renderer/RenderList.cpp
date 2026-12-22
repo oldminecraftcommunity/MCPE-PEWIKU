@@ -14,7 +14,7 @@ RenderList::RenderList()
 	rlists = new RenderChunk[MAX_NUM_OBJECTS];
 
 	for (int i = 0; i < MAX_NUM_OBJECTS; ++i)
-		rlists[i].vboId = -1;
+		rlists[i].vboId = static_cast<GLuint>(-1);
 }
 
 RenderList::~RenderList() {

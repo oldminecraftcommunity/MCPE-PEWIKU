@@ -139,7 +139,7 @@ void SynchedEntityData::writeDataItem( IDataOutput* output, const DataItem* data
 	// pack type and id
 	//LOGI("dataItem: %d\n", dataItem);
 	int header = ((dataItem->getType() << TYPE_SHIFT) | (dataItem->getId() & MAX_ID_VALUE)) & 0xff;
-	output->writeByte(header);
+	output->writeByte(static_cast<char>(header));
 
 	// write value
 	switch (dataItem->getType()) {
@@ -160,9 +160,9 @@ void SynchedEntityData::writeDataItem( IDataOutput* output, const DataItem* data
 		break;
 	case TYPE_ITEMINSTANCE: {
 		const ItemInstance& instance = ((DataItem2<ItemInstance>*)dataItem)->data;
-		output->writeShort(instance.id);
-		output->writeByte(instance.count);
-		output->writeShort(instance.getAuxValue());
+		output->writeShort(static_cast<short>(instance.id));
+		output->writeByte(static_cast<char>(instance.count));
+		output->writeShort(static_cast<short>(instance.getAuxValue()));
 		}
 		break;
 	case TYPE_POS: {

@@ -97,9 +97,9 @@ void WaterTexture::tick()
 		//	b = bb;
 		//}
 
-		pixels[i * 4 + 0] = r;
-		pixels[i * 4 + 1] = g;
-		pixels[i * 4 + 2] = b;
-		pixels[i * 4 + 3] = a;
+		pixels[i * 4 + 0] = static_cast<unsigned char>(r);
+		pixels[i * 4 + 1] = static_cast<unsigned char>(g);
+		pixels[i * 4 + 2] = static_cast<unsigned char>(b);
+		pixels[i * 4 + 3] = static_cast<unsigned char>(a);
 	}
 }

@@ -63,7 +63,7 @@ public:
 
         if (instance->count == 0) return false;
 
-        if (level->mayPlace(tileId, x, y, z, false, face)) {
+		if (level->mayPlace(tileId, x, y, z, false, static_cast<unsigned char>(face))) {
             Tile* tile = Tile::tiles[tileId];
 			int data = tile->getPlacedOnFaceDataValue(level, x, y, z, face, clickX, clickY, clickZ, getLevelDataForAuxValue(instance->getAuxValue()));
             if (level->setTileAndData(x, y, z, tileId, data)) {

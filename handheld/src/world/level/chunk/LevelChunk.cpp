@@ -115,7 +115,7 @@ bool LevelChunk::setTile(int x, int y, int z, int tile_) {
 }
 
 void LevelChunk::setTileRaw(int x, int y, int z, int tile) {
-	blocks[x << 11 | z << 7 | y] = tile;
+	blocks[x << 11 | z << 7 | y] = static_cast<unsigned char>(tile);
 }
 
 /*public*/

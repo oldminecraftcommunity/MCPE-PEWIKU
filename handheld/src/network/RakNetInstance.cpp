@@ -39,11 +39,12 @@ bool RakNetInstance::host(const std::string& localName, int port, int maxConnect
 		rakPeer->Shutdown(500);
 	}
 
-	RakNet::SocketDescriptor socket(port, 0);
+	RakNet::SocketDescriptor socket(static_cast<unsigned short>(port), 0);
 	socket.socketFamily = AF_INET;
 
-	rakPeer->SetMaximumIncomingConnections(maxConnections);
-	RakNet::StartupResult result = rakPeer->Startup(maxConnections, &socket, 1);
+	const auto connections = static_cast<unsigned short>(maxConnections);
+	rakPeer->SetMaximumIncomingConnections(connections);
+	RakNet::StartupResult result = rakPeer->Startup(connections, &socket, 1);
 
 	_isServer = true;
 	isPingingForServers = false;
@@ -93,7 +94,8 @@ bool RakNetInstance::connect(const char* host, int port)
 
 	if (result == RakNet::RAKNET_STARTED)
 	{
-		RakNet::ConnectionAttemptResult connectResult = rakPeer->Connect(host, port, NULL, 0, NULL, 0, 12, 500, 0);
+		RakNet::ConnectionAttemptResult connectResult =
+			rakPeer->Connect(host, static_cast<unsigned short>(port), NULL, 0, NULL, 0, 12, 500, 0);
 
 		return (connectResult == RakNet::CONNECTION_ATTEMPT_STARTED);
 	}
@@ -125,7 +127,7 @@ void RakNetInstance::pingForHosts(int basePort)
 	lastPingTime = RakNet::GetTimeMS();
 
 	for (int i = 0; i < 4; ++i)
-		rakPeer->Ping("255.255.255.255", basePort + i, true);
+		rakPeer->Ping("255.255.255.255", static_cast<unsigned short>(basePort + i), true);
 }
 
 void RakNetInstance::pingHost(const RakNet::SystemAddress& address)

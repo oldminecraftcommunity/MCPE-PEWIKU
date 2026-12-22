@@ -1370,7 +1370,7 @@ void Minecraft::_levelGenerated()
 		delete _commandServer;
 	}
 	_commandServer = new CommandServer(this);
-	_commandServer->init(commandPort);
+	_commandServer->init(static_cast<short>(commandPort));
 #endif
 
 	// Hack to (hopefully) get the players to show (note: in LevelListener

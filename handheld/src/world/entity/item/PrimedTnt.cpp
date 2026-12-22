@@ -83,7 +83,7 @@ void PrimedTnt::explode()
 }
 
 void PrimedTnt::addAdditonalSaveData(CompoundTag* entityTag) {
-    entityTag->putByte("Fuse", life);
+	entityTag->putByte("Fuse", static_cast<char>(life));
 }
 
 void PrimedTnt::readAdditionalSaveData(CompoundTag* tag) {

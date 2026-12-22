@@ -37,7 +37,7 @@ public:
 
         if (instance->count == 0) return false;
 
-        if (level->mayPlace(tileId, x, y, z, false, face)) {
+		if (level->mayPlace(tileId, x, y, z, false, static_cast<unsigned char>(face))) {
             //Tile* tile = Tile::tiles[tileId];
             if (level->setTile(x, y, z, tileId)) {
                 //Tile::tiles[tileId]->setPlacedOnFace(level, x, y, z, face);

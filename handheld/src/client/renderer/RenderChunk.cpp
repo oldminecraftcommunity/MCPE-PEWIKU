@@ -3,7 +3,7 @@
 int RenderChunk::runningId = 0;
 
 RenderChunk::RenderChunk() :
-	vboId(-1),
+	vboId(static_cast<GLuint>(-1)),
 	vertexCount(0)
 {
 	id = ++runningId;

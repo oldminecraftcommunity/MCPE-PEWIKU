@@ -30,7 +30,7 @@ public:
 	static bool v1_ClothIdToClothData(LevelChunk* c) {
 		bool changed = false;
 		unsigned char* blocks = c->getBlockData();
-		unsigned char newTile = Tile::cloth->id;
+		unsigned char newTile = static_cast<unsigned char>(Tile::cloth->id);
 
 		for (int i = 0; i < 16*16*128; ++i) {
 			unsigned char oldTile = blocks[i];
@@ -54,7 +54,7 @@ public:
 
 		for (int i = 0; i < 16*16*128; ++i) {
 			unsigned char oldTile = blocks[i];
-			unsigned char newTile = Tile::transformToValidBlockId(oldTile);
+			unsigned char newTile = static_cast<unsigned char>(Tile::transformToValidBlockId(oldTile));
 			if (oldTile != newTile) {
 				blocks[i] = newTile;
 				changed = true;

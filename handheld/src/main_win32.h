@@ -22,8 +22,8 @@ static HDC g_hdc = NULL;
 static int g_modalLoops = 0;
 static bool g_mouseGrabbed = false;
 static bool g_windowActive = false;
-static int g_centerX = 0;
-static int g_centerY = 0;
+static short g_centerX = 0;
+static short g_centerY = 0;
 static volatile LONG g_rawDeltaX = 0;
 static volatile LONG g_rawDeltaY = 0;
 static int g_savedMouseX = 0;
@@ -395,9 +395,9 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		if (wParam == 34) toggleResolutions(hWnd, +1);
 		unsigned char key = (unsigned char)wParam;
 		if (wParam >= VK_F1 && wParam <= VK_F12)
-			key = Keyboard::KEY_F1 + (wParam - VK_F1);
+			key = static_cast<unsigned char>(Keyboard::KEY_F1 + (wParam - VK_F1));
 		else if (wParam >= 'A' && wParam <= 'Z')
-			key = 'a' + (wParam - 'A');
+			key = static_cast<unsigned char>('a' + (wParam - 'A'));
 
 		Keyboard::feed(key, 1);
 		return 0;
@@ -405,9 +405,9 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	case WM_KEYUP: {
 		unsigned char key = (unsigned char)wParam;
 		if (wParam >= VK_F1 && wParam <= VK_F12)
-			key = Keyboard::KEY_F1 + (wParam - VK_F1);
+			key = static_cast<unsigned char>(Keyboard::KEY_F1 + (wParam - VK_F1));
 		else if (wParam >= 'A' && wParam <= 'Z')
-			key = 'a' + (wParam - 'A');
+			key = static_cast<unsigned char>('a' + (wParam - 'A'));
 
 		Keyboard::feed(key, 0);
 		return 0;
@@ -450,8 +450,8 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 	case WM_MOUSEMOVE: {
 		if (!g_mouseGrabbed) {
-			int x = GET_X_LPARAM(lParam);
-			int y = GET_Y_LPARAM(lParam);
+			short x = static_cast<short>(GET_X_LPARAM(lParam));
+			short y = static_cast<short>(GET_Y_LPARAM(lParam));
 			Mouse::feed(MouseAction::ACTION_MOVE, 0, x, y, 0, 0);
 			Multitouch::feed(MouseAction::ACTION_MOVE, 0, x, y, 0);
 		}
@@ -466,8 +466,8 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		pt.y = GET_Y_LPARAM(lParam);
 		ScreenToClient(hWnd, &pt);
 
-		int x = g_mouseGrabbed ? Mouse::getX() : pt.x;
-		int y = g_mouseGrabbed ? Mouse::getY() : pt.y;
+		short x = g_mouseGrabbed ? Mouse::getX() : static_cast<short>(pt.x);
+		short y = g_mouseGrabbed ? Mouse::getY() : static_cast<short>(pt.y);
 
 		if (delta > 0) {
 			Mouse::feed(3, 0, x, y, 0, 1);
@@ -562,8 +562,8 @@ void platform(HWND* result, int width, int height) {
 static void lockCursor() {
 	RECT rect;
 	GetClientRect(g_hwnd, &rect);
-	g_centerX = (rect.right - rect.left) / 2;
-	g_centerY = (rect.bottom - rect.top) / 2;
+	g_centerX = static_cast<short>((rect.right - rect.left) / 2);
+	g_centerY = static_cast<short>((rect.bottom - rect.top) / 2);
 
 	MapWindowPoints(g_hwnd, NULL, (LPPOINT)&rect, 2);
 	ClipCursor(&rect);
@@ -602,8 +602,10 @@ void platform_setMouseGrabbed(bool grab) {
 			pt.x = g_savedMouseX;
 			pt.y = g_savedMouseY;
 			ScreenToClient(g_hwnd, &pt);
-			Mouse::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0, 0);
-			Multitouch::feed(MouseAction::ACTION_MOVE, 0, pt.x, pt.y, 0);
+			const short x = static_cast<short>(pt.x);
+			const short y = static_cast<short>(pt.y);
+			Mouse::feed(MouseAction::ACTION_MOVE, 0, x, y, 0, 0);
+			Multitouch::feed(MouseAction::ACTION_MOVE, 0, x, y, 0);
 			SetCursorPos(g_savedMouseX, g_savedMouseY);
 		}
 		while (ShowCursor(TRUE) < 0);
@@ -616,7 +618,8 @@ void processMouseInput() {
 		LONG dy = InterlockedExchange(&g_rawDeltaY, 0);
 
 		if (dx != 0 || dy != 0) {
-			Mouse::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, (int)dx, (int)dy);
+			Mouse::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, static_cast<short>(dx),
+						static_cast<short>(dy));
 			Multitouch::feed(MouseAction::ACTION_MOVE, 0, g_centerX, g_centerY, 0);
 		}
 
