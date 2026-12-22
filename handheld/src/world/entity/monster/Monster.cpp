@@ -16,8 +16,8 @@ Monster::Monster(Level* level)
 	nightly(false)
 {
 	entityRendererId = ER_HUMANOID_RENDERER;
-	// After the goals of the kinds, which start from 1
-	targetSelector->addGoal(5, new SavedTargetGoal(this, savedTarget));
+	// Before the goals of the kinds, which start from 1 too
+	targetSelector->addGoal(1, new SavedTargetGoal(this, savedTarget));
 }
 
 // A monster in bright light idles faster, so it despawns sooner

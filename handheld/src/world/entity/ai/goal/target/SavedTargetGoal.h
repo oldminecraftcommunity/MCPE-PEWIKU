@@ -12,6 +12,7 @@ public:
 	SavedTargetGoal(PathfinderMob* mob, SavedTarget& saved);
 
 	bool canUse();
+	bool canContinueToUse();
 	void start();
 
 private:

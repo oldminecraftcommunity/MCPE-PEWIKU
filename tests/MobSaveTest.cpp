@@ -7,6 +7,7 @@
 #include "world/entity/animal/Chicken.h"
 #include "world/entity/animal/Pig.h"
 #include "world/entity/animal/Sheep.h"
+#include "world/entity/monster/Skeleton.h"
 #include "world/entity/monster/Zombie.h"
 #include "world/entity/player/Player.h"
 #include "world/level/storage/ExternalFileLevelStorage.h"
@@ -72,6 +73,43 @@ TEST_CASE("After a restart a monster goes on with the mob it hunted") {
     CHECK(target->getEntityTypeId() == pig);
     CHECK(target->z > 120);
     CHECK(target->z < 137);
+}
+
+TEST_CASE("After a restart mobs go on with each other though they see a player") {
+    MobArena first, second;
+    Skeleton* one = first.add(new Skeleton(&first.level), 128.5f, 128.5f);
+    Skeleton* two = first.add(new Skeleton(&first.level), 134.5f, 128.5f);
+    one->setTarget(two);
+    two->setTarget(one);
+
+    restart(first, second);
+    Player* player = second.addPlayer(131.5f, 124.5f);
+    player->abilities.invulnerable = false;
+    second.tick(3);
+    int skeletons = 0;
+    for (Entity* e : second.level.getAllEntities()) {
+        if (e->getEntityTypeId() != MobTypes::Skeleton) continue;
+        ++skeletons;
+        Mob* target = ((Mob*)e)->getTarget();
+        REQUIRE(target);
+        CHECK_FALSE(target->isPlayer());
+    }
+    CHECK(skeletons == 2);
+}
+
+TEST_CASE("After a restart a monster leaves the player for a mob that hurts it") {
+    MobArena first, second;
+    first.add(new Zombie(&first.level), 128.5f, 128.5f)->setTarget(addPlayer(first, "Alex"));
+
+    restart(first, second);
+    Player* alex = addPlayer(second, "Alex");
+    second.tick(3);
+    Mob* zombie = findMob(second, MobTypes::Zombie);
+    REQUIRE(zombie->getTarget() == alex);
+    Pig* pig = second.add(new Pig(&second.level), 126.5f, 128.5f);
+    zombie->hurt(hitBy(pig), 1);
+    second.tick(6);
+    CHECK(zombie->getTarget() == pig);
 }
 
 TEST_CASE("A new target replaces the one that was saved") {

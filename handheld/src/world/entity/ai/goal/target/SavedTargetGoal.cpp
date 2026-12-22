@@ -21,7 +21,18 @@ bool SavedTargetGoal::canUse()
 	// It need not be seen right away
 	if (!canAttack(mob, target, false, false)) return false;
 	targetId = target->entityId;
+	// Mobs go for each other only out of a grudge, and it lasts out of sight
+	mustSee = target->isPlayer();
 	return true;
+}
+
+// A player is left for a mob that hurt this one, as without a restart
+bool SavedTargetGoal::canContinueToUse()
+{
+	Mob* target = mob->getTarget();
+	Mob* attacker = mob->getLastHurtByMob();
+	if (target != NULL && target->isPlayer() && attacker != NULL && attacker != target) return false;
+	return super::canContinueToUse();
 }
 
 void SavedTargetGoal::start()
