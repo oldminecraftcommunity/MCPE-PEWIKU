@@ -9,13 +9,12 @@
 class FrustumCuller: public Culler {
     
 private:
-    FrustumData frustum;
+    Frustum frustum;
     float xOff, yOff, zOff;
 
 public:
-    FrustumCuller() {
-        frustum = Frustum::getFrustum();
-    }
+    FrustumCuller(const float* projection, const float* modelView)
+        : frustum(projection, modelView) {}
 
 	void prepare(float xOff, float yOff, float zOff) {
         this->xOff = xOff;

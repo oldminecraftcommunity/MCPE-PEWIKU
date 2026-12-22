@@ -86,8 +86,6 @@ GameRenderer::GameRenderer(Minecraft* mc)
 
 	  fr(0), fg(0), fb(0), linearFog(false), radialFogOn(false), radialFogTexture(0),
 	  _rotX(0), _rotY(0), _rotXlast(0), _rotYlast(0), viewWidth(1), viewHeight(1), isPicture(false) {
-	saveMatrices();
-
 	itemInHandRenderer = new ItemInHandRenderer(mc);
 
 	EntityRenderDispatcher* e = EntityRenderDispatcher::getInstance();
@@ -107,30 +105,22 @@ void GameRenderer::setupCamera(float a, int eye) {
 		renderDistance *= 0.8f;
 #endif
 
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity2();
+	const float eyeOffset = mc->options.anaglyph3d ? float(eye * 2 - 1) : 0;
+	_setupCameraFov = getFov(a, true);
+	projection = CameraMatrix::perspective(_setupCameraFov, viewWidth / (float)viewHeight, 0.05f, renderDistance, zoom,
+										   (zoom != 1 ? zoom_x : 0) - eyeOffset * 0.07f, zoom != 1 ? -zoom_y : 0);
 
-	float stereoScale = 0.07f;
-	if (mc->options.anaglyph3d)
-		glTranslatef2(-(eye * 2 - 1) * stereoScale, 0, 0);
-	if (zoom != 1) {
-		glTranslatef2((float)zoom_x, (float)-zoom_y, 0);
-		glScalef2(zoom, zoom, 1);
-		gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 0.05f, renderDistance);
-	} else {
-		gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 0.05f, renderDistance);
-	}
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity2();
-	if (mc->options.anaglyph3d)
-		glTranslatef2((eye * 2 - 1) * 0.10f, 0, 0);
-
-	bobHurt(a);
+	modelView = CameraMatrix{};
+	modelView.translate(eyeOffset * 0.1f, 0, 0);
+	bobHurt(a, modelView);
 	if (mc->options.bobView)
-		bobView(a);
-
+		bobView(a, modelView);
 	moveCameraToPlayer(a);
+
+	glMatrixMode(GL_PROJECTION);
+	glLoadMatrixf(projection.data);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadMatrixf(modelView.data);
 }
 
 extern int _t_keepPic;
@@ -272,7 +262,6 @@ void GameRenderer::renderLevel(float a) {
 
 		TIMER_POP_PUSH("camera");
 		setupCamera(a, i);
-		saveMatrices();
 
 		//         if(mc->options.fancyGraphics) {
 		// 			setupFog(-1);
@@ -291,7 +280,7 @@ void GameRenderer::renderLevel(float a) {
 		}
 
 		TIMER_POP_PUSH("frustrum");
-		FrustumCuller frustum;
+		FrustumCuller frustum(projection.data, modelView.data);
 		frustum.prepare(xOff, yOff, zOff);
 
 		TIMER_POP_PUSH("culling");
@@ -425,22 +414,22 @@ void GameRenderer::moveCameraToPlayer(float a) {
 	float z = player->zo + (player->z - player->zo) * a;
 
 	// printf("rot: %f %f\n", cameraRollO, cameraRoll);
-	glRotatef2(cameraRollO + (cameraRoll - cameraRollO) * a, 0, 0, 1);
+	modelView.rotateZ(cameraRollO + (cameraRoll - cameraRollO) * a);
 
 	// LOGI("player. alive, removed: %d, %d\n", player->isAlive(), player->removed);
 	if (player->isPlayer() && ((Player*)player)->isSleeping()) {
 		heightOffset += 1.0;
-		glTranslatef(0.0f, 0.3f, 0);
+		modelView.translate(0.0f, 0.3f, 0);
 		if (!mc->options.fixedCamera) {
 			int t = mc->level->getTile(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
 			if (t == Tile::bed->id) {
 				int data = mc->level->getData(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
 
 				int direction = data & 3;
-				glRotatef(float(direction * 90), 0, 1, 0);
+				modelView.rotateY(float(direction * 90));
 			}
-			glRotatef(player->yRotO + (player->yRot - player->yRotO) * a + 180, 0, -1, 0);
-			glRotatef(player->xRotO + (player->xRot - player->xRotO) * a, -1, 0, 0);
+			modelView.rotateY(-(player->yRotO + (player->yRot - player->yRotO) * a + 180));
+			modelView.rotateX(-(player->xRotO + (player->xRot - player->xRotO) * a));
 		}
 	} else if (mc->options.thirdPersonView /* || (player->isPlayer() && !player->isAlive())*/) {
 		float cameraDist = thirdDistanceO + (thirdDistance - thirdDistanceO) * a;
@@ -450,9 +439,9 @@ void GameRenderer::moveCameraToPlayer(float a) {
 			float rotationY = thirdRotationO + (thirdRotation - thirdRotationO) * a;
 			float xRot = thirdTiltO + (thirdTilt - thirdTiltO) * a;
 
-			glTranslatef2(0, 0, (float)-cameraDist);
-			glRotatef2(xRot, 1, 0, 0);
-			glRotatef2(rotationY, 0, 1, 0);
+			modelView.translate(0, 0, (float)-cameraDist);
+			modelView.rotateX(xRot);
+			modelView.rotateY(rotationY);
 		} else {
 			float yRot = player->yRot;
 			float xRot = player->xRot /* + 180.0f*/;
@@ -477,36 +466,33 @@ void GameRenderer::moveCameraToPlayer(float a) {
 						cameraDist = dist;
 				}
 			}
-
-			// glRotatef2(180, 0, 1, 0);
-
-			glRotatef2(player->xRot - xRot, 1, 0, 0);
-			glRotatef2(player->yRot - yRot, 0, 1, 0);
-			glTranslatef2(0, 0, (float)-cameraDist);
-			glRotatef2(yRot - player->yRot, 0, 1, 0);
-			glRotatef2(xRot - player->xRot, 1, 0, 0);
+			modelView.rotateX(player->xRot - xRot);
+			modelView.rotateY(player->yRot - yRot);
+			modelView.translate(0, 0, (float)-cameraDist);
+			modelView.rotateY(yRot - player->yRot);
+			modelView.rotateX(xRot - player->xRot);
 		}
 	} else {
-		glTranslatef2(0, 0, -0.1f);
+		modelView.translate(0, 0, -0.1f);
 	}
 
 	if (!mc->options.fixedCamera) {
-		glRotatef2(player->xRotO + (player->xRot - player->xRotO) * a, 1.0f, 0.0f, 0.0f);
-		glRotatef2(player->yRotO + (player->yRot - player->yRotO) * a + 180, 0, 1, 0);
+		modelView.rotateX(player->xRotO + (player->xRot - player->xRotO) * a);
+		modelView.rotateY(player->yRotO + (player->yRot - player->yRotO) * a + 180);
 		// if (_t_keepPic > 0)
 	}
-	glTranslatef2(0, heightOffset, 0);
+	modelView.translate(0, heightOffset, 0);
 }
 
 /*private*/
-void GameRenderer::bobHurt(float a) {
+void GameRenderer::bobHurt(float a, CameraMatrix& transform) {
 	Mob* player = mc->cameraTargetPlayer;
 
 	float hurt = player->hurtTime - a;
 
 	if (player->health <= 0) {
 		float duration = player->deathTime + a;
-		glRotatef2(40 - (40 * 200) / (duration + 200), 0, 0, 1);
+		transform.rotateZ(40 - (40 * 200) / (duration + 200));
 	}
 
 	if (player->hurtTime <= 0)
@@ -517,13 +503,13 @@ void GameRenderer::bobHurt(float a) {
 
 	float rr = player->hurtDir;
 
-	glRotatef2(-rr, 0, 1, 0);
-	glRotatef2(-hurt * 14, 0, 0, 1);
-	glRotatef2(+rr, 0, 1, 0);
+	transform.rotateY(-rr);
+	transform.rotateZ(-hurt * 14);
+	transform.rotateY(+rr);
 }
 
 /*private*/
-void GameRenderer::bobView(float a) {
+void GameRenderer::bobView(float a, CameraMatrix& transform) {
 	// if (mc->options.thirdPersonView) return;
 	if (!(mc->cameraTargetPlayer->isPlayer())) {
 		return;
@@ -534,10 +520,10 @@ void GameRenderer::bobView(float a) {
 	float b = -(player->walkDist + wda * a);
 	float bob = player->oBob + (player->bob - player->oBob) * a;
 	float tilt = player->oTilt + (player->tilt - player->oTilt) * a;
-	glTranslatef2((float)Mth::sin(b * Mth::PI) * bob * 0.5f, -(float)std::abs(Mth::cos(b * Mth::PI) * bob), 0);
-	glRotatef2((float)Mth::sin(b * Mth::PI) * bob * 3, 0, 0, 1);
-	glRotatef2((float)std::abs(Mth::cos(b * Mth::PI - 0.2f) * bob) * 5, 1, 0, 0);
-	glRotatef2((float)tilt, 1, 0, 0);
+	transform.translate((float)Mth::sin(b * Mth::PI) * bob * 0.5f, -(float)std::abs(Mth::cos(b * Mth::PI) * bob), 0);
+	transform.rotateZ((float)Mth::sin(b * Mth::PI) * bob * 3);
+	transform.rotateX((float)std::abs(Mth::cos(b * Mth::PI - 0.2f) * bob) * 5);
+	transform.rotateX((float)tilt);
 }
 
 /*private*/
@@ -788,12 +774,12 @@ bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
 
 	// sw.start();
 
-	if (!glhUnProjectf(x, y, 1, lastModelMatrix, lastProjMatrix, vp, pt)) {
+	if (!glhUnProjectf(x, y, 1, modelView.data, projection.data, vp, pt)) {
 		return false;
 	}
 	Vec3 p1(pt[0] + c.x, pt[1] + c.y, pt[2] + c.z);
 
-	glhUnProjectf(x, y, 0, lastModelMatrix, lastProjMatrix, vp, pt);
+	glhUnProjectf(x, y, 0, modelView.data, projection.data, vp, pt);
 	Vec3 p0(pt[0] + c.x, pt[1] + c.y, pt[2] + c.z);
 
 	outDir = (p1 - p0).normalized();
@@ -1036,9 +1022,11 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 		glTranslatef2((eye * 2 - 1) * 0.10f, 0, 0);
 
 	glPushMatrix2();
-	bobHurt(a);
+	CameraMatrix hand;
+	bobHurt(a, hand);
 	if (mc->options.bobView)
-		bobView(a);
+		bobView(a, hand);
+	glMultMatrixf(hand.data);
 
 	if (!mc->options.thirdPersonView &&
 		(mc->cameraTargetPlayer->isPlayer() && !((Player*)mc->cameraTargetPlayer)->isSleeping())) {
@@ -1059,30 +1047,13 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 	if (!mc->options.thirdPersonView &&
 		(mc->cameraTargetPlayer->isPlayer() && !((Player*)mc->cameraTargetPlayer)->isSleeping())) {
 		itemInHandRenderer->renderScreenEffect(a);
-		bobHurt(a);
 	}
-	if (mc->options.bobView)
-		bobView(a);
 }
 
 void GameRenderer::onGraphicsReset() {
 	if (itemInHandRenderer)
 		itemInHandRenderer->onGraphicsReset();
 	radialFogTexture = 0;
-}
-
-void GameRenderer::saveMatrices() {
-#if defined(RPI)
-	return;
-#endif
-
-	static bool saved = false;
-	// if (saved) return;
-
-	saved = true;
-
-	glGetFloatv(GL_PROJECTION_MATRIX, lastProjMatrix);
-	glGetFloatv(GL_MODELVIEW_MATRIX, lastModelMatrix);
 }
 
 void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a) {

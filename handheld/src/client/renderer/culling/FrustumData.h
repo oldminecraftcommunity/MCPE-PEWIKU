@@ -25,10 +25,7 @@ public:
     static const int C = 2; // The Z value of the plane's normal
     static const int D = 3; // The distance the plane is from the origin
 
-    float m_Frustum[16][16];
-    float proj[16];
-    float modl[16];
-    float clip[16];
+    float m_Frustum[6][4];
 
 	bool pointInFrustum(float x, float y, float z)
     {

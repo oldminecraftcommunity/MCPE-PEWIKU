@@ -4,6 +4,7 @@
 //package net.minecraft.client.renderer;
 
 #include "gles.h"
+#include "CameraMatrix.h"
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
 #include "../../world/phys/Vec3.h"
@@ -65,8 +66,8 @@ private:
 	float fogBrightnessTarget();
 	
 
-	void bobHurt(float a);
-	void bobView(float a);
+	void bobHurt(float a, CameraMatrix& transform);
+	void bobView(float a, CameraMatrix& transform);
 
 	bool updateFreeformPickDirection(float a, Vec3& outDir);
 	void prepareAndRenderClouds(LevelRenderer* levelRenderer, float a);
@@ -130,9 +131,8 @@ private:
 	float _rotYlast;
 	float _lastTickT;
 
-	void saveMatrices();
-	float lastProjMatrix[16];
-	float lastModelMatrix[16];
+	CameraMatrix projection;
+	CameraMatrix modelView;
 
 	int viewWidth, viewHeight; // in pixels of what is drawn to
 	bool isPicture;

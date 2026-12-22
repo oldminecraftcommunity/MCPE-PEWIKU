@@ -27,18 +27,11 @@
 
 #include "FrustumData.h"
 #include "../../../util/Mth.h"
-#include "../gles.h"
 
 class Frustum: public FrustumData
 {
-private:
-    static Frustum frustum;
-
 public:
-    static FrustumData& getFrustum() {
-        frustum.calculateFrustum();
-        return frustum;
-    }
+    Frustum(const float* projection, const float* modelView);
 
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
     /////
@@ -46,7 +39,7 @@ public:
     /////
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
 private:
-    void normalizePlane(float frustum[16][16], int side)
+    void normalizePlane(float frustum[6][4], int side)
     {
         // Here we calculate the magnitude of the normal to the plane (point A B C)
         // Remember that (A, B, C) is that same thing as the normal's (X, Y, Z).
@@ -61,23 +54,9 @@ private:
         frustum[side][D] *= invMagnitude;
     }
 
-    float _proj[16];
-    float _modl[16];
-    float _clip[16];
-
-    void calculateFrustum()
+    void calculateFrustum(const float* proj, const float* modl)
     {
-        // glGetFloatv() is used to extract information about our OpenGL world.
-        // Below, we pass in GL_PROJECTION_MATRIX to abstract our projection matrix.
-        // It then stores the matrix into an array of [16].
-        glGetFloatv(GL_PROJECTION_MATRIX, proj);
-
-        // By passing in GL_MODELVIEW_MATRIX, we can abstract our model view matrix.
-        // This also stores it in an array of [16].
-        glGetFloatv(GL_MODELVIEW_MATRIX, modl);
-        // Now that we have our modelview and projection matrix, if we combine these 2 matrices,
-        // it will give us our clipping planes.  To combine 2 matrices, we multiply them.
-
+        float clip[16];
         clip[0] = modl[0] * proj[0] + modl[1] * proj[4] + modl[2] * proj[8] + modl[3] * proj[12];
         clip[1] = modl[0] * proj[1] + modl[1] * proj[5] + modl[2] * proj[9] + modl[3] * proj[13];
         clip[2] = modl[0] * proj[2] + modl[1] * proj[6] + modl[2] * proj[10] + modl[3] * proj[14];

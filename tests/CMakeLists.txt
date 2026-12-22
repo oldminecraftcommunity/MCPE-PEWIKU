@@ -3,6 +3,7 @@ add_executable(pewiku_tests
     AnimalTest.cpp
     ArrowTest.cpp
     BabyMobTest.cpp
+    CameraTest.cpp
     ChatTest.cpp
     ChestTest.cpp
     CraftingOrderTest.cpp
@@ -62,6 +63,7 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/culling/Frustum.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
