@@ -13,7 +13,7 @@ void CropTile::tick( Level* level, int x, int y, int z, Random* random ) {
 	super::tick(level, x, y, z, random);
 	if(level->getRawBrightness(x, y, z) >= Level::MAX_BRIGHTNESS - 6) {
 		int age = level->getData(x, y, z);
-		if(age < 7) {
+		if(age < RipeData) {
 			float growthSpeed = getGrowthSpeed(level, x, y, z);
 			if(random->nextInt(int(25 / growthSpeed)) == 0) {
 				age++;
@@ -24,7 +24,7 @@ void CropTile::tick( Level* level, int x, int y, int z, Random* random ) {
 }
 
 void CropTile::growCropsToMax( Level* level, int x, int y, int z ) {
-	level->setData(x, y, z, 7);
+	level->setData(x, y, z, RipeData);
 }
 
 float CropTile::getGrowthSpeed( Level* level, int x, int y, int z ) {
@@ -65,13 +65,14 @@ float CropTile::getGrowthSpeed( Level* level, int x, int y, int z ) {
 }
 
 int CropTile::getTexture( LevelSource* level, int x, int y, int z, int face ) {
-	int data = level->getData(x, y, z);
-	if (data < 0) data = 7;
-	return tex + data;
+	return getTexture(face, level->getData(x, y, z));
 }
 
 int CropTile::getTexture( int face, int data ) {
-	if (data < 0) data = 7;
+	return getStageTexture(data < 0 ? RipeData : data);
+}
+
+int CropTile::getStageTexture( int data ) {
 	return tex + data;
 }
 
@@ -87,21 +88,37 @@ void CropTile::spawnResources( Level* level, int x, int y, int z, int data, floa
 	int count = 3;
 	for (int i = 0; i < count; i++) {
 		if (level->random.nextInt(5 * 3) > data) continue;
-		float s = 0.7f;
-		float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		float yo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		ItemEntity* item = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, ItemInstance(Item::seeds_wheat));
-		item->throwTime = 10;
-		level->addEntity(item);
+		spawnItem(level, x, y, z, ItemInstance(getBaseSeed()));
 	}
 }
 
+void CropTile::spawnItem( Level* level, int x, int y, int z, const ItemInstance& item ) {
+	float s = 0.7f;
+	float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+	float yo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+	float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+	ItemEntity* entity = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, item);
+	entity->throwTime = 10;
+	level->addEntity(entity);
+}
+
 int CropTile::getResource( int data, Random* random ) {
-	if (data == 7) {
-		return Item::wheat->id;
+	if (data == RipeData) {
+		return getBasePlant()->id;
 	}
 	return -1;
+}
+
+Item* CropTile::getBaseSeed() {
+	return Item::seeds_wheat;
+}
+
+Item* CropTile::getBasePlant() {
+	return Item::wheat;
+}
+
+bool CropTile::isCrop( int tile ) {
+	return tile == Tile::crops->id || tile == Tile::carrots->id || tile == Tile::potatoes->id || tile == Tile::beetroot->id;
 }
 
 int CropTile::getResourceCount( Random* random ) {

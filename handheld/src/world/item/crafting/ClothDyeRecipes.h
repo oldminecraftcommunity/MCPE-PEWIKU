@@ -35,6 +35,8 @@ public:
 		// some dye recipes
         r->addShapelessRecipe(ItemInstance(Item::dye_powder, 2, DyePowderItem::YELLOW),
 			definition(0, Tile::flower));
+        r->addShapelessRecipe(ItemInstance(Item::dye_powder, 2, DyePowderItem::RED),
+			definition(0, Item::beetroot));
         //r->addShapelessRecipe(ItemInstance(Item::dye_powder, 2, DyePowderItem::RED),
 			//definition(Tile*)Tile::rose));
         r->addShapelessRecipe(ItemInstance(Item::dye_powder, 3, DyePowderItem::WHITE),

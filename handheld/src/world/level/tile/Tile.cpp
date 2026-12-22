@@ -115,6 +115,9 @@ Tile* Tile::emeraldBlock= NULL;
 Tile* Tile::workBench   = NULL;
 Tile* Tile::stonecutterBench = NULL;
 Tile* Tile::crops		= NULL;
+Tile* Tile::carrots		= NULL;
+Tile* Tile::potatoes	= NULL;
+Tile* Tile::beetroot	= NULL;
 Tile* Tile::furnace     = NULL;
 Tile* Tile::furnace_lit = NULL;
 Tile* Tile::chest		= NULL;
@@ -207,6 +210,10 @@ void Tile::initTiles() {
 	emeraldBlock= (new MetalTile(57, 40 - 16))->init()->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Decorations)->setDescriptionId("blockDiamond");
 	workBench   = (new WorkbenchTile(58))->init()->setDestroyTime(2.5f)->setSoundType(SOUND_WOOD)->setCategory(ItemCategory::Structures)->setDescriptionId("workbench");
 	crops		= (new CropTile(59, 8 + 5 * 16))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Structures)->setDescriptionId("crops");//->sendTileData();
+	// Their stages are in cells of terrain.png that MCPE leaves empty
+	carrots		= (new VegetableTile(141, 8 + 11 * 16, &Item::carrot))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Structures)->setDescriptionId("carrots");
+	potatoes	= (new VegetableTile(142, 12 + 11 * 16, &Item::potato))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Structures)->setDescriptionId("potatoes");
+	beetroot	= (new BeetrootTile(244, 8 + 12 * 16))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRASS)->setCategory(ItemCategory::Structures)->setDescriptionId("beetroot");
 	farmland    = (new FarmTile(60))->init()->setDestroyTime(0.6f)->setSoundType(SOUND_GRAVEL)->setCategory(ItemCategory::Structures)->setDescriptionId("farmland");
 	furnace		= (new FurnaceTile(61, false))->init()->setDestroyTime(3.5f)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("furnace");//.sendTileData();
 	furnace_lit = (new FurnaceTile(62, true))->init()->setDestroyTime(3.5f)->setSoundType(SOUND_STONE)->setLightEmission(14 / 16.0f)->setCategory(ItemCategory::Structures)->setDescriptionId("furnace");//.sendTileData();

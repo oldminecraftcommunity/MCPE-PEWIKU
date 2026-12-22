@@ -182,6 +182,13 @@ public:
 	static Item* melon;
 	static Item* seeds_melon;
 
+	static Item* carrot;
+	static Item* potato;
+	static Item* potatoBaked;
+	static Item* beetroot;
+	static Item* seeds_beetroot;
+	static Item* beetrootSoup;
+
     static Item* dye_powder;
     static Item* bone;
     static Item* sugar;
@@ -324,6 +331,10 @@ public:
         return false;
     }
 
+	// Chickens follow and breed with seeds
+	virtual bool isSeed() const {
+		return false;
+	}
 	virtual bool isFood() const {
 		return false;
 	}

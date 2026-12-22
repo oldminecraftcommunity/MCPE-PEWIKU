@@ -7,6 +7,7 @@
 #include "../material/Material.h"
 #include "../Level.h"
 
+#include "CropTile.h"
 #include "Tile.h"
 
 class FarmTile: public Tile {
@@ -86,7 +87,7 @@ private:
         int r = 0;
         for (int xx = x - r; xx <= x + r; xx++)
             for (int zz = z - r; zz <= z + r; zz++) {
-                if (level->getTile(xx, y + 1, zz) == Tile::crops->id) {
+                if (CropTile::isCrop(level->getTile(xx, y + 1, zz))) {
                     return true;
                 }
             }

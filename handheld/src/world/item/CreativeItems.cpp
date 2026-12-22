@@ -100,11 +100,13 @@ static ItemList getTools()
 // What works in creative mode comes first: seeds and dyes
 static ItemList getOtherItems()
 {
-	ItemList items = { Item::seeds_wheat, Item::seeds_melon };
+	ItemList items;
+	for (Item* seeds : { Item::seeds_wheat, Item::seeds_melon, Item::seeds_beetroot, Item::carrot, Item::potato }) items.push_back(seeds);
 	for (int color : DyeColors) items.push_back({ Item::dye_powder, color });
 
 	const ItemList materials = {
-		Item::apple, Item::bread, Item::mushroomStew, Item::melon,
+		Item::apple, Item::bread, Item::mushroomStew, Item::beetrootSoup, Item::melon,
+		Item::potatoBaked, Item::beetroot,
 		Item::porkChop_raw, Item::porkChop_cooked, Item::beef_raw, Item::beef_cooked,
 		Item::chicken_raw, Item::chicken_cooked, Item::wheat, Item::sugar,
 

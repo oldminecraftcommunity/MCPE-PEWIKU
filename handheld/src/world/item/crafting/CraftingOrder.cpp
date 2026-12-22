@@ -40,7 +40,7 @@ static std::vector<ListedItem> createList()
 		Item::pickAxe_gold, Item::sword_gold, Item::hatchet_gold, Item::shovel_gold, Item::hoe_gold,
 
 		// Food and armor, the best material first
-		Item::bread, Item::mushroomStew, Item::bowl,
+		Item::bread, Item::mushroomStew, Item::beetrootSoup, Item::bowl,
 		Item::chestplate_diamond, Item::leggings_diamond, Item::helmet_diamond, Item::boots_diamond,
 		Item::chestplate_iron, Item::leggings_iron, Item::helmet_iron, Item::boots_iron,
 		Item::chestplate_gold, Item::leggings_gold, Item::helmet_gold, Item::boots_gold,

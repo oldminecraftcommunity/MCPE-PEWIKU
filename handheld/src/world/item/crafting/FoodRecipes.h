@@ -15,6 +15,14 @@ public:
         r->addShapelessRecipe(ItemInstance(Item::mushroomStew), //
                 definition(0, Tile::mushroom1, 0, Tile::mushroom2, 0, Item::bowl));
 
+        // As in 0.8: four beetroots, the bowl under them on the left
+        r->addShapedRecipe(ItemInstance(Item::beetrootSoup), //
+                "BB", //
+                "BB", //
+                "# ", //
+
+                definition('B', Item::beetroot, '#', Item::bowl));
+
         //r->addShapedRecipe(/*new*/ ItemInstance(Item::cookie, 8), //
         //        "#X#", //
 

@@ -11,6 +11,7 @@
 #include "ClayTile.h"
 #include "ChestTile.h"
 #include "ClothTile.h"
+#include "BeetrootTile.h"
 #include "CropTile.h"
 #include "DirtTile.h"
 #include "DoorTile.h"
@@ -56,6 +57,7 @@
 #include "TrapDoorTile.h"
 #include "TreeTile.h"
 #include "TntTile.h"
+#include "VegetableTile.h"
 #include "WebTile.h"
 #include "WorkbenchTile.h"
 

@@ -3,6 +3,10 @@
 
 #include "Bush.h"
 
+class Item;
+class ItemInstance;
+
+// Wheat: grows on farmland in eight stages, from seeds
 class CropTile : public Bush
 {
 	typedef Bush super;
@@ -21,6 +25,21 @@ public:
 	int getResourceCount(Random* random);
 
 	void growCropsToMax(Level* level, int x, int y, int z);
+
+	// Any crop on farmland: wheat, carrots, potatoes or beetroots
+	static bool isCrop(int tile);
+
+protected:
+	// What it is planted from and what it gives when ripe
+	virtual Item* getBaseSeed();
+	virtual Item* getBasePlant();
+	// The texture for a growth stage, from 0 to 7
+	virtual int getStageTexture(int data);
+	// An item that pops out of the tile, as a crop drops it
+	void spawnItem(Level* level, int x, int y, int z, const ItemInstance& item);
+
+	static const int RipeData = 7;
+
 private:
 	float getGrowthSpeed(Level* level, int x, int y, int z);
 	

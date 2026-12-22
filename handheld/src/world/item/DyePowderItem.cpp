@@ -65,9 +65,9 @@ bool DyePowderItem::useOn( ItemInstance* itemInstance, Player* player, Level* le
 			  }
 			  itemInstance->count--;
 			  return true;
-		  } else if (tile == Tile::crops->id) {
+		  } else if (CropTile::isCrop(tile)) {
 			  if (!level->isClientSide) {
-				  ((CropTile*) Tile::crops)->growCropsToMax(level, x, y, z);
+				  ((CropTile*) Tile::tiles[tile])->growCropsToMax(level, x, y, z);
 			  }
 			  itemInstance->count--;
 		  } else if (tile == Tile::grass->id) {

@@ -2,6 +2,7 @@
 #include "../level/tile/Tile.h"
 #include "../level/Level.h"
 #include "../entity/item/ItemEntity.h"
+#include "../Facing.h"
 
 HoeItem::HoeItem( int id, Tier tier ) : super(id), tier(tier) {
 	maxStackSize = 1;
@@ -14,7 +15,8 @@ bool HoeItem::useOn( ItemInstance* itemInstance, Player* player, Level* level, i
 	int targetType = level->getTile(x, y, z);
 	int above = level->getTile(x, y + 1, z);
 	
-	if (face != 0 && above == 0 && targetType == Tile::grass->id || targetType == Tile::dirt->id) {
+	const bool isSoil = targetType == Tile::grass->id || targetType == Tile::dirt->id;
+	if (face != Facing::DOWN && above == 0 && isSoil) {
 		Tile* tile = Tile::farmland;
 		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, tile->soundType->getStepSound(), (tile->soundType->getVolume() + 1) / 2, tile->soundType->getPitch() * 0.8f);
 		itemInstance->hurtAndBreak(1, player);
@@ -25,7 +27,8 @@ bool HoeItem::useOn( ItemInstance* itemInstance, Player* player, Level* level, i
 			float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
 			float yo = level->random.nextFloat() * s + (1 - s) * 2.5f;
 			float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-			ItemEntity* item = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, ItemInstance(Item::seeds_wheat));
+			Item* seed = level->random.nextInt(15) == 0 ? Item::seeds_beetroot : Item::seeds_wheat;
+			ItemEntity* item = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, ItemInstance(seed));
 			item->throwTime = 10;
 			level->addEntity(item);
 		}

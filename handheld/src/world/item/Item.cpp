@@ -134,6 +134,13 @@ Item* Item::yellowDust = NULL;
 Item* Item::melon = NULL;
 Item* Item::seeds_melon = NULL;
 
+Item* Item::carrot = NULL;
+Item* Item::potato = NULL;
+Item* Item::potatoBaked = NULL;
+Item* Item::beetroot = NULL;
+Item* Item::seeds_beetroot = NULL;
+Item* Item::beetrootSoup = NULL;
+
 Item* Item::dye_powder = NULL;
 Item* Item::bone = NULL;
 Item* Item::sugar = NULL;
@@ -275,6 +282,15 @@ void Item::initItems() {
 	Item::shears = (ShearsItem*)(new ShearsItem(103))->setIcon(13, 5)->setCategory(ItemCategory::Tools)->setDescriptionId("shears");
 	Item::melon = (new FoodItem(104, 2, false))->setIcon(13, 6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("melon");
 	Item::seeds_melon = (new SeedItem(106, Tile::melonStem->id, Tile::farmland->id))->setIcon(14, 3)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("seeds_melon");
+
+	// From 0.8; their icons are in a row of gui/items.png that MCPE leaves empty
+	Item::carrot = (new SeedFoodItem(135, 4, Tile::carrots->id, Tile::farmland->id))->setIcon(0, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("carrots");
+	Item::potato = (new SeedFoodItem(136, 1, Tile::potatoes->id, Tile::farmland->id))->setIcon(1, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("potato");
+	Item::potatoBaked = (new FoodItem(137, 6, false))->setIcon(2, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("potatoBaked");
+	Item::beetroot = (new FoodItem(201, 1, false))->setIcon(3, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beetroot");
+	Item::seeds_beetroot = (new SeedItem(202, Tile::beetroot->id, Tile::farmland->id))->setIcon(4, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("seeds_beetroot");
+	Item::beetrootSoup = (new BowlFoodItem(203, 8))->setIcon(5, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beetrootSoup");
+
 	Item::beef_raw = (new FoodItem(107, 3, /*FoodConstants.FOOD_SATURATION_LOW,*/ true))->setIcon(9, 6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beefRaw");
 	Item::beef_cooked = (new FoodItem(108, 8, /*FoodConstants.FOOD_SATURATION_GOOD,*/ true))->setIcon(10, 6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beefCooked");
 	Item::chicken_raw = (new FoodItem(109, 2, /*FoodConstants.FOOD_SATURATION_LOW,*/ true))->setIcon(9, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("chickenRaw");
