@@ -16,6 +16,7 @@ add_executable(pewiku_tests
     FillingContainerTest.cpp
     FireTest.cpp
     FontGlyphsTest.cpp
+    Golden.cpp
     GuestTest.cpp
     GuiLayoutTest.cpp
     GuiScaleTest.cpp
