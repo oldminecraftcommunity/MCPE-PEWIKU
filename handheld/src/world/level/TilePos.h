@@ -15,21 +15,8 @@ public:
 	{
     }
 
-	TilePos(const TilePos& rhs)
-	:	x(rhs.x),
-		y(rhs.y),
-		z(rhs.z)
-	{}
-
 	bool operator<(const TilePos& rhs) const {
 		return hashCode() < rhs.hashCode();
-	}
-
-	TilePos& operator=(const TilePos& rhs) {
-		x = rhs.x;
-		y = rhs.y;
-		z = rhs.z;
-		return *this;
 	}
 
 	bool operator==(const TilePos& rhs) const {

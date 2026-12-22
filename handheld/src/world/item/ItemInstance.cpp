@@ -38,13 +38,6 @@ ItemInstance::ItemInstance(int id, int count, int damage) {
 	init(id, count, damage);
 }
 
-ItemInstance::ItemInstance(const ItemInstance& rhs) {
-	this->auxValue	= rhs.auxValue;
-	this->count		= rhs.count;
-	//this->popTime	= rhs.popTime;
-	this->id		= rhs.id;
-}
-
 void ItemInstance::init(int id, int count, int damage) {
 	this->id = id;
 	this->count = count;

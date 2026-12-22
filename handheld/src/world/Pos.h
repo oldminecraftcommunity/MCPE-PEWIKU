@@ -20,12 +20,6 @@ public:
 		z(z)
 	{}
 
-    Pos(const Pos& position)
-	:	x(position.x),
-		y(position.y),
-		z(position.z)
-	{}
-
     __inline bool operator==(const Pos& rhs) const {
         return x == rhs.x && y == rhs.y && z == rhs.z;
     }

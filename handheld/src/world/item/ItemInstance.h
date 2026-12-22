@@ -27,7 +27,6 @@ public:
     ItemInstance(const Item* item, int count);
     ItemInstance(const Item* item, int count, int auxValue);
     ItemInstance(int id, int count, int damage);
-	ItemInstance(const ItemInstance& rhs);
 
 	void init(int id, int count, int damage);
 	bool isNull() const;
