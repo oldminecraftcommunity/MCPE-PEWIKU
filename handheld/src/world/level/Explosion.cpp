@@ -2,8 +2,18 @@
 
 #include "Level.h"
 #include "tile/Tile.h"
+#include "../entity/DamageSource.h"
 #include "../entity/Entity.h"
 
+// Those hurt blame who lit the TNT, or the mob that blew up
+static DamageSource getDamageSource(Level* level, Entity* source)
+{
+	if (source != NULL) {
+		Entity* owner = level->getEntity(source->getOwnerId());
+		if (owner != NULL || source->isMob()) return DamageSource(DamageCause::EntityExplosion, source, owner);
+	}
+	return DamageSource(DamageCause::BlockExplosion);
+}
 
 Explosion::Explosion(Level* level, Entity* source, float x, float y, float z, float r)
 :	level(level),
@@ -69,6 +79,7 @@ void Explosion::explode()
 	int z1 = Mth::floor(z + r + 1);
 	EntityList& entities = level->getEntities(source, AABB((float)x0, (float)y0, (float)z0, (float)x1, (float)y1, (float)z1));
 	Vec3 center(x, y, z);
+	const DamageSource damageSource = getDamageSource(level, source);
 	for (unsigned int i = 0; i < entities.size(); i++) {
 		Entity* e = entities[i];
 		float dist = e->distanceTo(x, y, z) / r;
@@ -85,7 +96,7 @@ void Explosion::explode()
 
 			float sp = level->getSeenPercent(center, e->bb);
 			float pow = (1 - dist) * sp;
-			e->hurt(DamageSource(source ? DamageCause::EntityExplosion : DamageCause::BlockExplosion, source), (int) ((pow * pow + pow) / 2 * 8 * r + 1));
+			e->hurt(damageSource, (int) ((pow * pow + pow) / 2 * 8 * r + 1));
 
 			float push = pow;
 			e->xd += xa * push;
@@ -159,7 +170,7 @@ void Explosion::finalizeExplosion()
 			if (level->setTileNoUpdate(xt, yt, zt, 0))
 				level->updateNeighborsAt(xt, yt, zt, 0);
 			level->setTileDirty(xt, yt, zt);
-			if (!level->isClientSide) Tile::tiles[t]->wasExploded(level, xt, yt, zt);
+			if (!level->isClientSide) Tile::tiles[t]->wasExploded(level, xt, yt, zt, source);
 		}
 	}
 }

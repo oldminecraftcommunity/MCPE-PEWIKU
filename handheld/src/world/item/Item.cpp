@@ -141,6 +141,8 @@ Item* Item::beetroot = NULL;
 Item* Item::seeds_beetroot = NULL;
 Item* Item::beetrootSoup = NULL;
 
+Item* Item::spawnEgg = NULL;
+
 Item* Item::dye_powder = NULL;
 Item* Item::bone = NULL;
 Item* Item::sugar = NULL;
@@ -291,6 +293,7 @@ void Item::initItems() {
 	Item::seeds_beetroot = (new SeedItem(202, Tile::beetroot->id, Tile::farmland->id))->setIcon(4, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("seeds_beetroot");
 	Item::beetrootSoup = (new BowlFoodItem(203, 8))->setIcon(5, 12)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beetrootSoup");
 
+	Item::spawnEgg = (new MonsterPlacerItem(127))->setIcon(0, 13)->setCategory(ItemCategory::Tools)->setDescriptionId("monsterPlacer");
 	Item::beef_raw = (new FoodItem(107, 3, /*FoodConstants.FOOD_SATURATION_LOW,*/ true))->setIcon(9, 6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beefRaw");
 	Item::beef_cooked = (new FoodItem(108, 8, /*FoodConstants.FOOD_SATURATION_GOOD,*/ true))->setIcon(10, 6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("beefCooked");
 	Item::chicken_raw = (new FoodItem(109, 2, /*FoodConstants.FOOD_SATURATION_LOW,*/ true))->setIcon(9, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("chickenRaw");

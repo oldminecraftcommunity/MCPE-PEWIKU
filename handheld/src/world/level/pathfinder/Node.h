@@ -59,21 +59,4 @@ private:
 	int hash;
 };
 
-class TNode {
-public:
-	TNode(Node* node)
-	:	node(node)
-	{}
-
-	bool operator==(const TNode& rhs) const {
-		return node->operator==(*rhs.node);
-	}
-	bool operator<(const TNode& rhs) const {
-		if (node->z != rhs.node->z) return node->z < rhs.node->z;
-		if (node->x != rhs.node->x) return node->x < rhs.node->x;
-		return node->y < rhs.node->y;
-	}
-	Node* node;
-};
-
 #endif /*NET_MINECRAFT_WORLD_LEVEL_PATHFINDER__Node_H__*/

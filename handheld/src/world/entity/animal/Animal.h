@@ -3,13 +3,17 @@
 
 //package net.minecraft.world.entity.animal;
 
+#include <functional>
+
 #include "../AgableMob.h"
 #include "../Creature.h"
 
 class Level;
 class Entity;
 class CompoundTag;
+class ItemInstance;
 
+// A farm animal: it follows a player holding its food, and fed it breeds
 class Animal:   public AgableMob,
                 public Creature
 {
@@ -18,21 +22,47 @@ class Animal:   public AgableMob,
 public:
     Animal(Level* level);
 
-	//@Override
-	bool hurt(const DamageSource& source, int dmg);
-
     bool canSpawn();
-
     int getAmbientSoundInterval();
-
 	int getCreatureBaseType() const;
-
 	bool removeWhenFarAway();
+
+	void aiStep();
+	bool hurt(const DamageSource& source, int dmg);
+	void handleEntityEvent(char id);
+	// An adult fed its food falls in love
+	bool interact(Player* player);
+
+	// What tempts the animal and what it breeds with
+	virtual bool isFood(const ItemInstance* item);
+	bool isInLove();
+	void setInLove();
+	void resetLove();
+	// Another animal of the same kind, both in love
+	bool canMate(Animal* other);
+	// A new baby of the same kind
+	virtual Animal* getBreedOffspring(Animal* partner);
+	// A burst of hearts, for the guests too
+	void showLoveHearts();
+	// The nearest live animal of the same kind in the box around, that accept takes
+	Animal* findNearestOfKind(float xzRange, float yRange, const std::function<bool(Animal&)>& accept);
+
+	void addAdditonalSaveData(CompoundTag* tag);
+	void readAdditionalSaveData(CompoundTag* tag);
 
 protected:
 	float getWalkTargetValue(int x, int y, int z);
-	Entity* findAttackTarget();
+
+	// The goals of every farm animal, in the order of 0.12;
+	// a kind puts its own goals at the free priorities
+	void addAnimalGoals(float panicSpeed, float temptSpeed, float strollSpeed);
+	static const int RiderGoalPriority = 1;
+	static const int GrazeGoalPriority = 6;
+
 private:
+	void spawnHearts(int count);
+
+	// Counts down; a guest counts from the time it sees the love begin
 	int inLove;
 };
 

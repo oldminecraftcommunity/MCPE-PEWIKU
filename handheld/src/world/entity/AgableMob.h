@@ -5,26 +5,37 @@
 
 //package net.minecraft.world.entity;
 
+// A mob that is born young and grows up
 class AgableMob: public PathfinderMob
 {
     typedef PathfinderMob super;
 public:
     AgableMob(Level* level);
 
+    // Below zero while young, above zero while an adult rests after breeding.
+    // A guest knows only the sign
     int getAge();
     void setAge(int age);
     bool isBaby();
 
+    void aiStep();
+
     void addAdditonalSaveData(CompoundTag* tag);
     void readAdditionalSaveData(CompoundTag* tag);
 
-    void aiStep();
-private:
-    int age;
+protected:
+    bool getAgableFlag(int flag);
+    void setAgableFlag(int flag, bool value);
 
-	static const int DATA_FLAGS_ID = 14;
-	// Flags values are bit shifted
-	static const int DATAFLAG_ISBABY = 0;
+    // Bits of the flags that the guests get
+    static const int DATAFLAG_ISBABY = 0;
+    static const int DATAFLAG_RESTING = 1;
+    static const int DATAFLAG_INLOVE = 2;
+
+private:
+    static const int DATA_FLAGS_ID = 14;
+
+    int age;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__AgableMob_H__*/

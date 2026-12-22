@@ -1,6 +1,8 @@
 #include "Sheep.h"
+#include "../ai/PathNavigation.h"
+#include "../ai/goal/EatTileGoal.h"
+#include "../ai/goal/GoalSelector.h"
 #include "../../item/DyePowderItem.h"
-#include "../../level/tile/LevelEvent.h"
 
 const float Sheep::COLOR[][3] = {
     { 1.0f, 1.0f, 1.0f }, // white
@@ -20,20 +22,27 @@ const float Sheep::COLOR[][3] = {
     { 0.8f, 0.3f, 0.3f }, // red
     { 0.1f, 0.1f, 0.1f }, // black
 };
-const int Sheep::NumColors = sizeof(Sheep::COLOR) / sizeof(Sheep*);
+const int Sheep::NumColors = sizeof(Sheep::COLOR) / sizeof(Sheep::COLOR[0]);
 
 
 Sheep::Sheep( Level* level )
 :   super(level),
-	eatAnimationTick(0)
+	eatAnimationTick(0),
+	eatTileGoal(new EatTileGoal(this))
 {
 	entityRendererId = ER_SHEEP_RENDERER;
 
 	this->textureName = "mob/sheep.png";
-	this->setSize(0.9f, 1.3f);
+	setAdultSize(0.9f, 1.3f);
+	attributes.movementSpeed.setBase(0.23f);
+	walkAnimFactor = 1.2f;
 
 	// sheared and color share a char
 	entityData.define(DATA_WOOL_ID, (SynchedEntityData::TypeChar) 0);
+
+	navigation->setAvoidWater(true);
+	addAnimalGoals(1.25f, 1.2f, 1.0f);
+	goalSelector->addGoal(GrazeGoalPriority, eatTileGoal);
 }
 
 int Sheep::getMaxHealth()
@@ -41,13 +50,17 @@ int Sheep::getMaxHealth()
 	return 8;
 }
 
+// The host takes the animation from the goal, a guest counts it down after the event
 void Sheep::aiStep()
 {
+	if (level->isClientSide) eatAnimationTick = Mth::Max(0, eatAnimationTick - 1);
 	super::aiStep();
+}
 
-	if (eatAnimationTick > 0) {
-		eatAnimationTick--;
-	}
+void Sheep::newServerAiStep()
+{
+	eatAnimationTick = eatTileGoal->getEatAnimationTick();
+	super::newServerAiStep();
 }
 
 void Sheep::handleEntityEvent( char id )
@@ -87,22 +100,45 @@ float Sheep::getHeadEatAngleScale( float a )
 
 bool Sheep::interact( Player* player )
 {
-	ItemInstance* item = player->inventory->getSelected();
-	if (item && item->id == ((Item*)Item::shears)->id && !isSheared() && !isBaby()) {
-		if (!level->isClientSide) {
-			setSheared(true);
-			int count = 1 + random.nextInt(3);
-			for (int i = 0; i < count; i++) {
-				ItemEntity* ie = spawnAtLocation(new ItemInstance(Tile::cloth->id, 1, getColor()), 1);
-				ie->yd += random.nextFloat() * 0.05f;
-				ie->xd += (random.nextFloat() - random.nextFloat()) * 0.1f;
-				ie->zd += (random.nextFloat() - random.nextFloat()) * 0.1f;
-			}
-		}
-		item->hurt(1);
-	}
+	if (super::interact(player)) return true;
 
-	return super::interact(player);
+	ItemInstance* item = player->inventory->getSelected();
+	if (item == NULL || item->id != ((Item*)Item::shears)->id || isSheared() || isBaby()) return false;
+	level->playSound(this, "mob.sheep.shear", 1, 1);
+	if (!level->isClientSide) shear();
+	item->hurtAndBreak(1, player);
+	return true;
+}
+
+void Sheep::shear()
+{
+	setSheared(true);
+	int count = 1 + random.nextInt(3);
+	for (int i = 0; i < count; i++) {
+		ItemEntity* ie = spawnAtLocation(new ItemInstance(Tile::cloth->id, 1, getColor()), 1);
+		ie->yd += random.nextFloat() * 0.05f;
+		ie->xd += (random.nextFloat() - random.nextFloat()) * 0.1f;
+		ie->zd += (random.nextFloat() - random.nextFloat()) * 0.1f;
+	}
+}
+
+void Sheep::finalizeMobSpawn()
+{
+	setColor(getSheepColor(&level->random));
+}
+
+// A lamb has the color of one of its parents
+Animal* Sheep::getBreedOffspring(Animal* partner)
+{
+	Sheep* lamb = (Sheep*) super::getBreedOffspring(partner);
+	lamb->setColor(level->random.nextBoolean() ? getColor() : ((Sheep*) partner)->getColor());
+	return lamb;
+}
+
+void Sheep::ate()
+{
+	setSheared(false);
+	if (isBaby()) setAge(Mth::Min(getAge() + SharedConstants::TicksPerSecond * 60, 0));
 }
 
 void Sheep::addAdditonalSaveData( CompoundTag* tag )
@@ -186,54 +222,6 @@ void Sheep::jumpFromGround()
 	if (eatAnimationTick <= 0) {
 		super::jumpFromGround();
 	}
-}
-
-void Sheep::updateAi()
-{
-	super::updateAi();
-
-	if (!isPathFinding() && eatAnimationTick <= 0 && ((isBaby() && random.nextInt(50) == 0) || random.nextInt(1000) == 0)) {
-
-		int xx = Mth::floor(x);
-		int yy = Mth::floor(y);
-		int zz = Mth::floor(z);
-
-		if (/*(level->getTile(xx, yy, zz) == Tile::tallgrass->id && level->getData(xx, yy, zz) == TallGrass::TALL_GRASS) || */ level->getTile(xx, yy - 1, zz) == ((Tile*)Tile::grass)->id) {
-			eatAnimationTick = EAT_ANIMATION_TICKS;
-			level->broadcastEntityEvent(this, EntityEvent::EAT_GRASS);
-		}
-	} else if (eatAnimationTick == 4) {
-		int xx = Mth::floor(x);
-		int yy = Mth::floor(y);
-		int zz = Mth::floor(z);
-
-		bool ate = false;
-		/*            if (level->getTile(xx, yy, zz) == Tile::tallgrass->id) {
-		level->levelEvent(LevelEvent::PARTICLES_DESTROY_BLOCK, xx, yy, zz, Tile::tallgrass->id + TallGrass::TALL_GRASS * 256);
-		level->setTile(xx, yy, zz, 0);
-		ate = true;
-		} else */if (level->getTile(xx, yy - 1, zz) == ((Tile*)Tile::grass)->id) {
-			level->levelEvent(NULL, LevelEvent::PARTICLES_DESTROY_BLOCK, xx, yy - 1, zz, ((Tile*)Tile::grass)->id);
-			level->setTile(xx, yy - 1, zz, Tile::dirt->id);
-			ate = true;
-		}
-		if (ate) {
-			setSheared(false);
-			if (isBaby()) {
-				// remove a minute from aging
-				int age = getAge() + SharedConstants::TicksPerSecond * 60;
-				if (age > 0) {
-					age = 0;
-				}
-				setAge(age);
-			}
-		}
-	}
-}
-
-bool Sheep::shouldHoldGround()
-{
-	return eatAnimationTick > 0;
 }
 
 const char* Sheep::getAmbientSound()

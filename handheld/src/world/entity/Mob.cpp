@@ -4,10 +4,13 @@
 
 #include "player/Player.h"
 #include "SharedFlags.h"
+#include "item/ItemEntity.h"
+#include "../Difficulty.h"
 #include "../entity/EntityEvent.h"
 #include "../level/Level.h"
 #include "../level/material/Material.h"
 #include "../level/tile/Tile.h"
+#include "../../util/Mth.h"
 #include "../../util/Random.h"
 #include "../../util/PerfTimer.h"
 #include "../../platform/time.h"
@@ -16,14 +19,19 @@
 
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/MoveEntityPacket.h"
-#include "ai/control/MoveControl.h"
+#include "ai/control/BodyControl.h"
 #include "ai/control/JumpControl.h"
+#include "ai/control/LookControl.h"
+#include "ai/control/MoveControl.h"
 #include "ai/PathNavigation.h"
 #include "ai/Sensing.h"
 #include "ai/goal/GoalSelector.h"
 #include "../../network/packet/SetEntityMotionPacket.h"
 #include "../item/ArmorItem.h"
 
+static const int BurnTimeAtGuest = 8 * SharedConstants::TicksPerSecond;
+static const int GrudgeTime = 3 * SharedConstants::TicksPerSecond;
+static const int HurtByPlayerTime = 5 * SharedConstants::TicksPerSecond;
 
 Mob::Mob(Level* level)
 :	super(level),
@@ -36,14 +44,10 @@ Mob::Mob(Level* level)
 	deathScore(0),
 	renderOffset(0),
 	//interpolateOnly(false),
-	lookingAtId(0),
 	jumping(false),
-	defaultLookAngle(0.0f),
-	runSpeed(0.7f),
 	walkingSpeed(0.1f),
 	flyingSpeed(0.02f),
-	run(0), oRun(0),
-	animStep(0), animStepO(0),
+	walkAnimFactor(1),
 	lx(0), ly(0), lz(0), lxr(0), lyr(0),
 	lSteps(0),
 	walkAnimSpeed(0), walkAnimSpeedO(0), walkAnimPos(0),
@@ -58,16 +62,19 @@ Mob::Mob(Level* level)
 	arrowCount(0),
 	removeArrowTime(0),
 	speed(0),
-	moveControl(NULL),
-	jumpControl(NULL),
-	navigation(NULL),
-	goalSelector(NULL),
-	targetSelector(NULL),
-	sensing(NULL),
+	noJumpDelay(0),
+	targetId(0),
+	lastHurtByMobId(0),
+	lastHurtByMobTime(0),
+	hurtByPlayerTime(0),
 	swinging(false),
 	swingTime(0),
 	lastHurt(0),
-	dmgSpill(0)
+	dmgSpill(0),
+	adultWidth(0),
+	adultHeight(0),
+	sizedAsBaby(false),
+	persistent(false)
 {
 	entityData.define(SharedFlagsInformation::DATA_SHARED_FLAGS_ID, (SynchedEntityData::TypeChar) 0);
 	entityData.define(DATA_AIR_SUPPLY_ID, (SynchedEntityData::TypeShort) TOTAL_AIR_SUPPLY);
@@ -82,6 +89,7 @@ Mob::Mob(Level* level)
 	setPos(x, y, z);
 	timeOffs = (float) Mth::random() * 12398;
 	yRot = (float) (Mth::random() * Mth::PI * 2);
+	alignToRotation();
 
 	this->footSize = 0.5f;
 }
@@ -119,7 +127,33 @@ bool Mob::isPickable()
 
 bool Mob::isPushable()
 {
-	return !removed;
+	return !removed && !isImmobile();
+}
+
+// Two mobs against a wall would push each other back for ever, so there only the newer one gives way
+void Mob::push( Entity* e )
+{
+	const bool atWall = horizontalCollision || e->horizontalCollision;
+	if (!atWall || !e->isMob() || isPlayer() || e->isPlayer()) {
+		super::push(e);
+		return;
+	}
+	Entity* older = entityId < e->entityId ? this : e;
+	const float xd = older->xd, zd = older->zd;
+	super::push(e);
+	older->xd = xd;
+	older->zd = zd;
+}
+
+// A player pushes the mobs around it, and mobs leave that to the player
+void Mob::pushEntities()
+{
+	if (isImmobile()) return;
+	const EntityList& nearby = level->getEntities(this, bb.grow(0.2f, 0, 0.2f));
+	for (Entity* e : nearby) {
+		if (!e->isPushable() || (e->isPlayer() && !isPlayer())) continue;
+		e->push(this);
+	}
 }
 
 float Mob::getHeadHeight()
@@ -149,16 +183,21 @@ void Mob::playAmbientSound()
 
 void Mob::baseTick()
 {
+	const int fireTime = onFire;
 	if (!level->isClientSide) {
 		setSharedFlag(SharedFlagsInformation::FLAG_ONFIRE, onFire > 0);
 	}
 
 	oAttackAnim = attackAnim;
 	super::baseTick();
+	// A guest hears only that the mob burns, and counts the time itself
+	if (level->isClientSide && getSharedFlag(SharedFlagsInformation::FLAG_ONFIRE)) {
+		onFire = fireTime > 1 ? fireTime - 1 : BurnTimeAtGuest;
+	}
 
 	TIMER_PUSH("mobBaseTick");
 
-	if (((ambientSoundTime++ & 15) == 0) && random.nextInt(2000) < ambientSoundTime) {
+	if (isAlive() && ((ambientSoundTime++ & 15) == 0) && random.nextInt(2000) < ambientSoundTime) {
 	    ambientSoundTime = -getAmbientSoundInterval();
 	    playAmbientSound();
 	}
@@ -179,6 +218,7 @@ void Mob::baseTick()
 			}
 			hurt(DamageSource(DamageCause::Drowning), 2);
 		}
+		if (!level->isClientSide && isRiding() && getRiding()->isMob()) stopRiding();
 	} else {
 		airSupply = airCapacity;
 	}
@@ -187,6 +227,7 @@ void Mob::baseTick()
 	if (attackTime > 0) attackTime--;
 	if (hurtTime > 0) hurtTime--;
 	if (invulnerableTime > 0) invulnerableTime--;
+	if (hurtByPlayerTime > 0) hurtByPlayerTime--;
 
 	if (health <= 0) {
 	    deathTime++;
@@ -202,11 +243,12 @@ void Mob::baseTick()
 	    }
 	}
 
-	animStepO = animStep;
-
 	yBodyRotO = yBodyRot;
+	yHeadRotO = yHeadRot;
 	yRotO = yRot;
 	xRotO = xRot;
+
+	forgetLastHurtByMob();
 
 	TIMER_POP();
 
@@ -214,17 +256,20 @@ void Mob::baseTick()
 		// Movement packets are unreliable, so the state of a still mob is repeated once a second.
 		const int sendInterval = autoSendPosRot ? getSendInterval() : 1;
 		if (autoSendPosRot) {
+			// The protocol has one yaw; guests turn the body after the walk themselves
+			const float yaw = controlsBody() ? yHeadRot : yRot;
 			const bool changed = std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f
-				|| std::abs(sentRotX - xRot) > MinSentTurn || std::abs(sentRotY - yRot) > MinSentTurn;
+				|| std::abs(sentRotX - xRot) > MinSentTurn || std::abs(sentRotY - yaw) > MinSentTurn;
 			++sentPosAge;
 			if (sentPosAge >= SharedConstants::TicksPerSecond || (changed && sentPosAge >= sendInterval)) {
 				MoveEntityPacket_PosRot packet(this);
+				packet.yRot = yaw;
 				level->raknetInstance->send(packet);
 				sentX = x;
 				sentY = y;
 				sentZ = z;
 				sentRotX = xRot;
-				sentRotY = yRot;
+				sentRotY = yaw;
 				sentPosAge = 0;
 			}
 		}
@@ -300,6 +345,7 @@ void Mob::superTick()
 
 void Mob::tick()
 {
+	updateBabySize();
 	super::tick();
 
 	if (arrowCount > 0) {
@@ -346,66 +392,22 @@ void Mob::tick()
 	// Its own physics would only move it away from where the other instance says it is
 	if (moved) setPos(shown.x, shown.y, shown.z);
 
-	updateWalkAnim();
-
-	float xd = x - xo;
-	float zd = z - zo;
-
-	float sideDist = (float) Mth::sqrt(xd * xd + zd * zd);
-
-	float yBodyRotT = yBodyRot;
-
-	float walkSpeed = 0;
-	oRun = run;
-	float tRun = 0;
-	if (sideDist <= 0.05f) {
-		// animStep = 0;
+	if (controlsBody()) {
+		bodyControl->clientTick();
 	} else {
-		tRun = 1;
-		walkSpeed = sideDist * 3;
-		yBodyRotT = Mth::atan2(zd, xd) * Mth::RADDEG - 90;
-	}
-	if (attackAnim > 0) {
-		yBodyRotT = yRot;
-	}
-	if (!onGround) {
-		tRun = 0;
-	}
-	run = run + (tRun - run) * 0.3f;
-
-	/*
-	* float yBodyRotD = yRot-yBodyRot; while (yBodyRotD < -180) yBodyRotD
-	* += 360; while (yBodyRotD >= 180) yBodyRotD -= 360; yBodyRot +=
-	* yBodyRotD * 0.1f;
-	*/
-
-	float yBodyRotD = yBodyRotT - yBodyRot;
-	while (yBodyRotD < -180)
-		yBodyRotD += 360;
-	while (yBodyRotD >= 180)
-		yBodyRotD -= 360;
-	yBodyRot += yBodyRotD * 0.3f;
-
-	float headDiff = yRot - yBodyRot;
-	while (headDiff < -180)
-		headDiff += 360;
-	while (headDiff >= 180)
-		headDiff -= 360;
-	bool behind = headDiff < -90 || headDiff >= 90;
-	if (headDiff < -75) headDiff = -75;
-	if (headDiff >= 75) headDiff = +75;
-	yBodyRot = yRot - headDiff;
-	if (headDiff * headDiff > 50 * 50) {
-		yBodyRot += headDiff * 0.2f;
+		updateBodyRot();
+		yHeadRot = yRot;
 	}
 
-	if (behind) {
-		walkSpeed *= -1;
-	}
 	while (yRot - yRotO < -180)
 		yRotO -= 360;
 	while (yRot - yRotO >= 180)
 		yRotO += 360;
+
+	while (yHeadRot - yHeadRotO < -180)
+		yHeadRotO -= 360;
+	while (yHeadRot - yHeadRotO >= 180)
+		yHeadRotO += 360;
 
 	while (yBodyRot - yBodyRotO < -180)
 		yBodyRotO -= 360;
@@ -416,7 +418,31 @@ void Mob::tick()
 		xRotO -= 360;
 	while (xRot - xRotO >= 180)
 		xRotO += 360;
-	animStep += walkSpeed;
+
+	updateWalkAnim();
+}
+
+// The body turns after the walk, and keeps within 75 degrees of the head
+void Mob::updateBodyRot()
+{
+	const float xd = x - xo;
+	const float zd = z - zo;
+	float yBodyRotT = yBodyRot;
+	if (xd * xd + zd * zd > 0.05f * 0.05f) {
+		yBodyRotT = Mth::atan2(zd, xd) * Mth::RADDEG - 90;
+	}
+	if (attackAnim > 0) {
+		yBodyRotT = yRot;
+	}
+	yBodyRot += Mth::wrapDegrees(yBodyRotT - yBodyRot) * 0.3f;
+
+	float headDiff = Mth::wrapDegrees(yRot - yBodyRot);
+	if (headDiff < -75) headDiff = -75;
+	if (headDiff >= 75) headDiff = +75;
+	yBodyRot = yRot - headDiff;
+	if (headDiff * headDiff > 50 * 50) {
+		yBodyRot += headDiff * 0.2f;
+	}
 }
 
 void Mob::setSize( float w, float h )
@@ -424,11 +450,32 @@ void Mob::setSize( float w, float h )
 	super::setSize(w, h);
 }
 
+void Mob::setAdultSize(float w, float h)
+{
+	adultWidth = w;
+	adultHeight = h;
+	setSize(w, h);
+	updateBabySize();
+}
+
+void Mob::updateBabySize()
+{
+	if (adultWidth <= 0 || isBaby() == sizedAsBaby) return;
+	sizedAsBaby = !sizedAsBaby;
+	const float scale = sizedAsBaby ? 0.5f : 1.0f;
+	setSize(adultWidth * scale, adultHeight * scale);
+}
+
+void Mob::rideTick()
+{
+	super::rideTick();
+	fallDistance = 0;
+}
+
 void Mob::heal( int heal )
 {
 	if (health <= 0) return;
-	health += heal;
-	if (health > 20) health = 20;
+	health = Mth::Min(health + heal, getMaxHealth());
 	invulnerableTime = invulnerableDuration / 2;
 }
 
@@ -439,6 +486,9 @@ bool Mob::hurt( const DamageSource& source, int dmg )
 	if (health <= 0) return false;
 
 	this->walkAnimSpeed = 1.5f;
+
+	// Also of a hit that does nothing because it comes too soon after another
+	rememberAttacker(source);
 
 	bool sound = true;
 	if (invulnerableTime > invulnerableDuration / 2.0f) {
@@ -456,6 +506,8 @@ bool Mob::hurt( const DamageSource& source, int dmg )
 	}
 
 	hurtDir = 0;
+
+	catchFireFrom(source);
 
 	if (sound) {
 		level->broadcastEntityEvent(this, EntityEvent::HURT);
@@ -483,6 +535,23 @@ bool Mob::hurt( const DamageSource& source, int dmg )
 	}
 
 	return true;
+}
+
+void Mob::rememberAttacker( const DamageSource& source )
+{
+	Entity* attacker = source.getAttacker();
+	if (attacker == NULL) return;
+	if (attacker != this && attacker->isMob()) setLastHurtByMob((Mob*) attacker);
+	if (!attacker->isPlayer()) return;
+	hurtByPlayerTime = HurtByPlayerTime;
+	if (level->difficulty == Difficulty::NIGHTMARE) persistent = true;
+}
+
+void Mob::catchFireFrom( const DamageSource& source )
+{
+	const bool isBurning = (source.getEntity() != NULL && source.getEntity()->isOnFire())
+		|| (source.getAttacker() != NULL && source.getAttacker()->isOnFire());
+	if (isBurning) setOnFire(2 * Difficulty::getDanger(level->difficulty));
 }
 
 void Mob::actuallyHurt( const DamageSource& source, int dmg )
@@ -515,6 +584,8 @@ std::string Mob::getDeathSound()
 
 void Mob::knockback( Entity* source, int dmg, float xd, float zd )
 {
+	if (random.nextFloat() < attributes.knockbackResistance.getValue()) return;
+
 	float dd = Mth::invSqrt(xd * xd + zd * zd);
 	float pow = 0.4f;
 
@@ -535,9 +606,7 @@ void Mob::die( Entity* source )
 	if (deathScore > 0 && source != NULL) source->awardKillScore(this, deathScore);
 
 	if (!level->isClientSide) {
-		if (!isBaby()) {
-			dropDeathLoot();
-		}
+		if (givesLoot()) dropDeathLoot();
 		level->broadcastEntityEvent(this, EntityEvent::DEATH);
 	}
 }
@@ -555,6 +624,16 @@ void Mob::dropDeathLoot()
 int Mob::getDeathLoot()
 {
 	return 0;
+}
+
+void Mob::moveTo(float x, float y, float z, float yRot, float xRot) {
+	super::moveTo(x, y, z, yRot, xRot);
+	alignToRotation();
+}
+
+void Mob::alignToRotation() {
+	yBodyRot = yBodyRotO = yRot;
+	yHeadRot = yHeadRotO = yRot;
 }
 
 void Mob::reset() {
@@ -575,7 +654,6 @@ void Mob::_init() {
 	hurtDuration = 0;
 	hurtTime = 0;
 	hurtDir = 0;
-	lookTime = 0;
 	noActionTime = 0;
 	xxa = 0; yya = 0;
 	yRotA = 0;
@@ -629,26 +707,12 @@ void Mob::travel( float xa, float ya )
 			yd = 0.3f;
 		}
 	} else {
-		float friction = 0.91f;
-		if (onGround) {
-			friction = 0.6f * 0.91f;
-			int t = level->getTile(Mth::floor(x), Mth::floor(bb.y0 - 0.5f), Mth::floor(z));
-			if (t > 0) {
-				friction = Tile::tiles[t]->friction * 0.91f;
-			}
-		}
-
+		const float friction = getFriction();
 		float friction2 = (0.6f * 0.6f * 0.91f * 0.91f * 0.6f * 0.91f) / (friction * friction * friction);
-		moveRelative(xa, ya, (onGround ? walkingSpeed * friction2 : flyingSpeed));
+		// MoveControl sets the speed of an AI mob
+		const float landSpeed = useNewAi() ? speed : walkingSpeed;
+		moveRelative(xa, ya, (onGround ? landSpeed * friction2 : flyingSpeed));
 
-		friction = 0.91f;
-		if (onGround) {
-			friction = 0.6f * 0.91f;
-			int t = level->getTile(Mth::floor(x), Mth::floor(bb.y0 - 0.5f), Mth::floor(z));
-			if (t > 0) {
-				friction = Tile::tiles[t]->friction * 0.91f;
-			}
-		}
 		//@todo: make it easier to climb ladders
 		if (onLadder()) {
 			this->fallDistance = 0;
@@ -671,14 +735,36 @@ void Mob::travel( float xa, float ya )
 
 }
 
+// The share of its speed that a mob keeps for the next tick
+float Mob::getFriction()
+{
+	const float airFriction = 0.91f;
+	if (!onGround) return airFriction;
+
+	const int xt = Mth::floor(x);
+	const int zt = Mth::floor(z);
+	// Snow has no box, so the feet stand in it, on what it covers
+	int t = level->getTile(xt, Mth::floor(bb.y0 + 0.1f), zt);
+	if (t != Tile::topSnow->id) t = level->getTile(xt, Mth::floor(bb.y0 - 0.1f), zt);
+	return (t > 0 ? Tile::tiles[t]->friction : 0.6f) * airFriction;
+}
+
 void Mob::updateWalkAnim()
 {
 	walkAnimSpeedO = walkAnimSpeed;
+	if (isRiding()) return;
+
+	float factor = walkAnimFactor;
+	if (isOnFire() || hurtTime > 0) factor *= 1.5f;
+	if (!onGround && yd > 0) factor *= 0.35f;
+
 	float xxd = x - xo;
 	float zzd = z - zo;
 	float wst = Mth::sqrt(xxd * xxd + zzd * zzd) * 4;
+	// The legs also move while it turns on the spot
+	if (wst == 0) wst = Mth::Min(Mth::abs(yBodyRot - yBodyRotO) * 0.05f, 0.5f);
 	if (wst > 1) wst = 1;
-	walkAnimSpeed += (wst - walkAnimSpeed) * 0.4f;
+	walkAnimSpeed += (wst * factor - walkAnimSpeed) * 0.4f;
 	walkAnimPos += walkAnimSpeed;
 }
 
@@ -701,16 +787,31 @@ void Mob::addAdditonalSaveData( CompoundTag* entityTag )
 	entityTag->putShort("HurtTime", (short) hurtTime);
 	entityTag->putShort("DeathTime", (short) deathTime);
 	entityTag->putShort("AttackTime", (short) attackTime);
+	entityTag->putBoolean("Persistent", persistent);
+	if (useNewAi()) {
+		entityTag->putFloat("BodyRot", yBodyRot);
+		entityTag->put("Attributes", attributes.save());
+	}
+	for (int i = 0; i < NUM_ARMOR; i++) {
+		if (armor[i].isNull()) continue;
+		entityTag->put("Armor", ItemInstance::saveList(armor, NUM_ARMOR));
+		break;
+	}
 
 	//if (isPlayer()) LOGI("Saving %d, %d, %d, %d\n", health, hurtTime, deathTime, attackTime);
 }
 
 void Mob::readAdditionalSaveData( CompoundTag* tag )
 {
+	alignToRotation();
+	if (tag->contains("BodyRot", Tag::TAG_Float)) yBodyRot = yBodyRotO = tag->getFloat("BodyRot");
+	attributes.load(*tag->getList("Attributes"));
 	health = tag->getShort("Health");
 	hurtTime = tag->getShort("HurtTime");
 	deathTime = tag->getShort("DeathTime");
 	attackTime = tag->getShort("AttackTime");
+	persistent = tag->getBoolean("Persistent");
+	if (tag->contains("Armor", Tag::TAG_List)) ItemInstance::loadList(tag->getList("Armor"), armor, NUM_ARMOR);
 
 	//if (isPlayer()) LOGI("Reading %d, %d, %d, %d\n", health, hurtTime, deathTime, attackTime);
 }
@@ -760,124 +861,74 @@ void Mob::aiStep()
 	bool inWater = isInWater();
 	bool inLava = isInLava();
 
+	// An AI mob jumps again no sooner than 10 ticks after leaving the ground
+	const bool jumpDelayed = useNewAi();
+	if (noJumpDelay > 0) noJumpDelay--;
 	if (jumping) {
 		if (inWater) {
 			yd += 0.04f;
 		} else if (inLava) {
 			yd += 0.04f;
-		} else if (onGround) {
+		} else if (onGround && (!jumpDelayed || noJumpDelay == 0)) {
 			jumpFromGround();
+			if (jumpDelayed) noJumpDelay = 10;
 		}
+	} else {
+		noJumpDelay = 0;
 	}
 
 	xxa *= 0.98f;
 	yya *= 0.98f;
 	yRotA *= 0.9f;
 
-	float normalSpeed = walkingSpeed;
-	float normalAirControllSpeed = flyingSpeed;
-	walkingSpeed *= getWalkingSpeedModifier();
-	flyingSpeed  *= getWalkingSpeedModifier();
-	travel(xxa, yya);
-	walkingSpeed = normalSpeed;
-	flyingSpeed = normalAirControllSpeed;
+	if (isRiding()) {
+		// The mount carries it
+	} else if (useNewAi()) {
+		travel(xxa, yya);
+	} else {
+		float normalSpeed = walkingSpeed;
+		float normalAirControllSpeed = flyingSpeed;
+		walkingSpeed *= getWalkingSpeedModifier();
+		flyingSpeed  *= getWalkingSpeedModifier();
+		travel(xxa, yya);
+		walkingSpeed = normalSpeed;
+		flyingSpeed = normalAirControllSpeed;
+	}
 
 	TIMER_POP_PUSH("push");
-	Player* player = NULL;
-	if(isPlayer()) {
-		player = (Player*)this;
-	}
-	if(player == NULL || !player->isSleeping())  {
-		EntityList& entities = level->getEntities(this, this->bb.grow(0.2f, 0, 0.2f));
-		for (unsigned int i = 0; i < entities.size(); i++) {
-			Entity* e = entities[i];
-			if(e->isPlayer()) {
-				Player* p = (Player*)e;
-				if(p->isSleeping())
-					continue;
-			}
-			if (e->isPushable()) e->push(this);
-		}
-	}
+	pushEntities();
 	TIMER_POP();
 }
 
 /*protected*/
+// A mob without goals stands still; the player reads its input here
 void Mob::updateAi() {
-    noActionTime++;
-
-	Player* player = level->getNearestPlayer(this, -1);
-	checkDespawn(player);
-
-    xxa = 0;
-    yya = 0;
-
-    float lookDistance = 8;
-    if (random.nextFloat() < 0.02f) {
-        player = level->getNearestPlayer(this, lookDistance);
-        if (player != NULL) {
-            lookingAtId = player->entityId;
-            lookTime = 10 + random.nextInt(20);
-        } else {
-            yRotA = (random.nextFloat() - 0.5f) * 20;
-        }
-    }
-
-    if (lookingAtId != 0) {
-		Entity* lookingAt = level->getEntity(lookingAtId);
-		lookingAtId = 0;
-		if (lookingAt != NULL) {
-			lookAt(lookingAt, 10, (float)getMaxHeadXRot());
-			if (lookTime-- <= 0 || lookingAt->removed || lookingAt->distanceToSqr(this) > lookDistance * lookDistance) {
-	            lookingAtId = 0;
-		    } else {
-				lookingAtId = lookingAt->entityId;
-			}
-		}
-    } else {
-        if (random.nextFloat() < 0.05f) {
-            yRotA = (random.nextFloat() - 0.5f) * 20;
-        }
-        yRot += yRotA;
-        xRot = defaultLookAngle;
-    }
-
-    bool inWater = isInWater();
-    bool inLava = isInLava();
-    if (inWater || inLava) jumping = random.nextFloat() < 0.8f;
 }
 
 void Mob::newServerAiStep() {
 	noActionTime++;
+	turnEasing.tick();
 
 	TIMER_PUSH("checkDespawn");
 	checkDespawn();
 	jumping = false;
 
 	TIMER_POP_PUSH("sensing");
-	if (sensing) sensing->tick();
+	sensing->tick();
 
-	if (random.nextInt(5) == 0) {
-		TIMER_POP_PUSH("targetSelector");
-		//LOGI("tg1\n");
-		if (targetSelector) targetSelector->tick();
-		//LOGI("tg2\n");
+	TIMER_POP_PUSH("targetSelector");
+	targetSelector->tick();
 
-		TIMER_POP_PUSH("goalSelector");
-		//LOGI("gs1\n");
-		if (goalSelector) goalSelector->tick();
-		//LOGI("gs2\n");
-	}
+	TIMER_POP_PUSH("goalSelector");
+	goalSelector->tick();
 
 	TIMER_POP_PUSH("navigation");
-	if (navigation) navigation->tick();
-
-	//TIMER_POP_PUSH("mob tick");
-	//serverAiMobStep();
+	navigation->tick();
 
 	TIMER_POP_PUSH("controls");
-	if (moveControl) moveControl->tick(); //@todo; we shouldn't be here if not
-	if (jumpControl) jumpControl->tick();
+	moveControl->tick();
+	lookControl->tick();
+	jumpControl->tick();
 
 	TIMER_POP();
 }
@@ -897,56 +948,14 @@ bool Mob::removeWhenFarAway()
 	return true;
 }
 
+void Mob::setPersistent()
+{
+	persistent = true;
+}
+
 int Mob::getMaxHeadXRot()
 {
-	return 10;
-}
-
-void Mob::lookAt( Entity* e, float yMax, float xMax )
-{
-	float xd = e->x - x;
-	float yd;
-	float zd = e->z - z;
-
-	if (false) { //if (e->isMob()) { //@todo?
-		Mob* mob = (Mob*) e;
-		yd = (y + getHeadHeight()) - (mob->y + mob->getHeadHeight());
-	} else {
-		yd = (e->bb.y0 + e->bb.y1) / 2 - (y + getHeadHeight());
-	}
-
-	float sd = Mth::sqrt(xd * xd + zd * zd);
-
-	float yRotD = (float) (atan2(zd, xd) * 180 / Mth::PI) - 90;
-	float xRotD = (float) (atan2(yd, sd) * 180 / Mth::PI);
-	xRot = -rotlerp(xRot, xRotD, xMax);
-	yRot = rotlerp(yRot, yRotD, yMax);
-}
-
-bool Mob::isLookingAtAnEntity()
-{
-	return lookingAtId != 0;
-}
-
-//Entity* Mob::getLookingAt()
-//{
-//	return lookingAt;
-//}
-
-float Mob::rotlerp( float a, float b, float max )
-{
-	float diff = b - a;
-	while (diff < -180)
-		diff += 360;
-	while (diff >= 180)
-		diff -= 360;
-	if (diff > max) {
-		diff = max;
-	}
-	if (diff < -max) {
-		diff = -max;
-	}
-	return a + diff;
+	return 40;
 }
 
 void Mob::beforeRemove()
@@ -955,7 +964,7 @@ void Mob::beforeRemove()
 
 bool Mob::canSpawn()
 {
-	return level->isUnobstructed(bb) && level->getCubes(this, bb).size() == 0 && !level->containsAnyLiquid(bb);
+	return level->getCubes(this, bb).empty() && !level->containsAnyLiquid(bb);
 }
 
 void Mob::outOfWorld()
@@ -1018,11 +1027,6 @@ HitResult Mob::pick( float range, float a )
 	return level->clip(from, from + getViewVector(a) * range);
 }
 
-int Mob::getMaxSpawnClusterSize()
-{
-	return 4;
-}
-
 bool Mob::interpolateOnly()
 {
 	return level->isClientSide;
@@ -1060,11 +1064,53 @@ const SynchedEntityData* Mob::getEntityData() const {
 }
 
 MoveControl* Mob::getMoveControl() {
-	return moveControl;
+	return moveControl.get();
 }
 
 JumpControl* Mob::getJumpControl() {
-	return jumpControl;
+	return jumpControl.get();
+}
+
+LookControl* Mob::getLookControl() {
+	return lookControl.get();
+}
+
+PathNavigation* Mob::getNavigation() {
+	return navigation.get();
+}
+
+Sensing* Mob::getSensing() {
+	return sensing.get();
+}
+
+bool Mob::controlsBody() {
+	return useNewAi() && !level->isClientSide;
+}
+
+Mob* Mob::getTarget() {
+	return targetId != 0 ? level->getMob(targetId) : NULL;
+}
+
+void Mob::setTarget(Mob* mob) {
+	const int id = mob ? mob->entityId : 0;
+	if (id != 0 && id != targetId) turnEasing.start();
+	targetId = id;
+}
+
+Mob* Mob::getLastHurtByMob() {
+	return lastHurtByMobId != 0 ? level->getMob(lastHurtByMobId) : NULL;
+}
+
+void Mob::setLastHurtByMob(Mob* mob) {
+	lastHurtByMobId = mob ? mob->entityId : 0;
+	lastHurtByMobTime = tickCount;
+}
+
+void Mob::forgetLastHurtByMob() {
+	if (lastHurtByMobId == 0) return;
+	Mob* hurtBy = getLastHurtByMob();
+	if (hurtBy == NULL || !hurtBy->isAlive() || tickCount - lastHurtByMobTime > GrudgeTime)
+		setLastHurtByMob(NULL);
 }
 
 void Mob::setYya( float yya )
@@ -1095,7 +1141,7 @@ void Mob::checkDespawn() {
 
 void Mob::checkDespawn(Mob* nearestBlocking) {
 	if (nearestBlocking != NULL) {
-		const bool removeIfFar = removeWhenFarAway();
+		const bool removeIfFar = !persistent && removeWhenFarAway();
 		float xd = nearestBlocking->x - x;
 		float yd = nearestBlocking->y - y;
 		float zd = nearestBlocking->z - z;
@@ -1178,23 +1224,54 @@ int Mob::getDamageAfterArmorAbsorb(int damage) {
     return damage;
 }
 
-static std::vector<ItemInstance*> getEquipmentSlots() {
-	return std::vector<ItemInstance*>();
+ItemInstance* Mob::getArmor(int slot) {
+	if (slot < 0 || slot >= NUM_ARMOR || armor[slot].isNull()) return NULL;
+	return &armor[slot];
+}
+
+void Mob::setArmor(int slot, const ItemInstance* item) {
+	if (slot < 0 || slot >= NUM_ARMOR) return;
+	if (item == NULL) armor[slot].setNull();
+	else armor[slot] = *item;
 }
 
 int Mob::getArmorValue() {
-	int val = 0;
-    /*
-	const std::vector<ItemInstance*> items = getEquipmentSlots();
-	for (unsigned int i = 0; i < items.size(); ++i) {
-		ItemInstance* item = items[i];
-        if (item != NULL && ItemInstance::isArmorItem(item)) {
-            int baseProtection = ((ArmorItem*) item->getItem())->defense;
-            val += baseProtection;
-        }
-    }
-    */
-    return val;
+	int value = 0;
+	for (int i = 0; i < NUM_ARMOR; i++)
+		if (ItemInstance::isArmorItem(&armor[i])) value += ((ArmorItem*) armor[i].getItem())->defense;
+	return value;
 }
 
-void Mob::hurtArmor(int damage) {}
+void Mob::hurtArmor(int damage) {
+	damage = Mth::Max(1, damage / 4);
+	for (int i = 0; i < NUM_ARMOR; i++) {
+		ItemInstance& item = armor[i];
+		if (!ItemInstance::isArmorItem(&item)) continue;
+		item.hurtAndBreak(damage, this);
+		if (item.count == 0) item.setNull();
+	}
+}
+
+void Mob::drop(ItemInstance* item, bool randomly)
+{
+	if (item == NULL || item->isNull()) return;
+	ItemEntity* thrown = new ItemEntity(level, x, y - 0.3f + getHeadHeight(), z, *item);
+	delete item;
+	thrown->throwTime = 2 * SharedConstants::TicksPerSecond;
+
+	const float dir = random.nextFloat() * Mth::PI * 2;
+	if (randomly) {
+		const float speed = random.nextFloat() * 0.5f;
+		thrown->xd = -Mth::sin(dir) * speed;
+		thrown->yd = 0.2f;
+		thrown->zd = Mth::cos(dir) * speed;
+	} else {
+		const float speed = 0.3f;
+		const float spread = random.nextFloat() * 0.02f;
+		const Vec3 look = getLookAngle();
+		thrown->xd = look.x * speed + Mth::cos(dir) * spread;
+		thrown->yd = look.y * speed + 0.1f + (random.nextFloat() - random.nextFloat()) * 0.1f;
+		thrown->zd = look.z * speed + Mth::sin(dir) * spread;
+	}
+	level->addEntity(thrown);
+}

@@ -31,9 +31,10 @@ class Path;
 class TripodCamera;
 class Player;
 class PathFinder;
+class TilePos;
+struct PathOptions;
 class LevelListener;
 class IRakNetInstance;
-class Zombie;
 class TileEntity;
 
 typedef std::vector<Entity*> EntityList;
@@ -90,6 +91,8 @@ public:
 	int getTopTile(int x, int z);
 	int getTopTileY(int x, int z);
     int getTopSolidBlock(int x, int z);
+	// Moves pos down past the tiles it is in and the air below them, onto a solid tile
+	bool findNextTopSolidTileUnder(TilePos& pos);
 
 	bool isEmptyTile(int x, int y, int z);
 	bool isSolidRenderTile(int x, int y, int z);
@@ -157,8 +160,6 @@ public:
 	Mob* getMob(int entityId);
 
 	Biome::MobSpawnerData getRandomMobSpawnAt(const MobCategory& mobCategory, int x, int y, int z);
-	// Never added to the level: MobSpawner moves it around to call canSpawn()
-	Mob* getSpawnTestMob(int mobType);
 
 	void addListener(LevelListener* listener);
     void removeListener(LevelListener* listener);
@@ -170,6 +171,10 @@ public:
 
     bool isDay();
     float getTimeOfDay(float a);
+	// 1 at full moon down to 0 at new moon; the phase turns each day
+	float getMoonBrightness();
+	// From 0 on easy to 1 on hard: how often monsters spawn with armour, the "special multiplier" of 0.12
+	float getSpecialMultiplier();
 
 	float getSunAngle(float a);
 	int getSkyDarken(float a);
@@ -230,8 +235,8 @@ public:
 	bool mayPlace(int tileId, int x, int y, int z, bool ignoreEntities, unsigned char face);
 	bool mayInteract(Player* player, int xt, int yt, int zt);
 
-	bool findPath(Path* path, Entity* from, Entity* to, float maxDist, bool canOpenDoors, bool avoidWater);
-    bool findPath(Path* path, Entity* from, int xBest, int yBest, int zBest, float maxDist, bool canOpenDoors, bool avoidWater);
+	bool findPath(Path* path, Entity* from, Entity* to, float maxDist, const PathOptions& options);
+	bool findPath(Path* path, Entity* from, int x, int y, int z, float maxDist, const PathOptions& options);
 
     bool getDirectSignal(int x, int y, int z, int dir);
     bool hasDirectSignal(int x, int y, int z);
@@ -240,9 +245,10 @@ public:
 
 	Player* getNearestPlayer(Entity* source, float maxDist);
 	Player* getNearestPlayer(float x, float y, float z, float maxDist);
+	// The nearest player a monster goes for: not invulnerable, noticed closer when sneaking
+	Player* getNearestAttackablePlayer(Entity* source, float maxDist);
 	int getEntitiesOfType(int entityType, const AABB& bb, EntityList& list);
 	int getEntitiesOfClass(int type, const AABB& bb, EntityList& list);
-	int countInstanceOfType(int typeId);
 	int countInstanceOfBaseType(int baseTypeId);
 	
 	// Not currently used in MC either but will perhaps be used later.
@@ -270,6 +276,8 @@ public:
     void levelEvent(Player* source, int type, int x, int y, int z, int data);
 	void tileEvent(int x, int y, int z, int b0, int b1);
 	void broadcastEntityEvent(Entity* e, char eventId);
+	// Tells the guests whom the rider rides now
+	void broadcastRiding(Entity& rider);
 
 	void awakenAllPlayers();
 
@@ -281,7 +289,6 @@ public:
 	/*virtual*/ void setInitialSpawn();
 	bool inRange(int x, int y, int z);
 protected:
-	void setZombieAi(std::vector<Zombie*>& zombies);
 	/*virtual*/ void entityAdded(Entity* e);
 	/*virtual*/ void entityRemoved(Entity* e);
 	/*virtual*/ void tileUpdated(int x, int y, int z, int tile);
@@ -348,7 +355,6 @@ private:
 
 	double _lastSavedPlayerTime;
 	PendingList _pendingPlayerRemovals;
-	std::map<int, std::unique_ptr<Mob>> _spawnTestMobs;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__Level_H__*/

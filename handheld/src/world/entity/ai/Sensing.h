@@ -5,34 +5,22 @@
 
 #include <set>
 
-class Sensing {
-    typedef std::set<Entity*> EntitySet;
+class Entity;
+class Mob;
+
+// Remembers for one tick which entities the mob can see, so goals share one ray test
+class Sensing
+{
 public:
-    Sensing(Mob* mob)
-    :   mob(mob)
-    {}
+	Sensing(Mob* mob);
 
-    void tick() {
-        seen.clear();
-        unseen.clear();
-    }
+	void tick();
+	bool canSee(Entity* target);
 
-    bool canSee(Entity* target) {
-        EntitySet::const_iterator cSeen = seen.find(target);
-        if (cSeen != seen.end()) return true;
-
-        EntitySet::const_iterator cUnseen = unseen.find(target);
-        if (cUnseen != unseen.end()) return false;
-
-        bool canSee = mob->canSee(target);
-        if (canSee) seen.insert(target);
-        else unseen.insert(target);
-        return canSee;
-    }
 private:
-    Mob* mob;
-    EntitySet seen;
-    EntitySet unseen;
+	Mob* mob;
+	std::set<Entity*> seen;
+	std::set<Entity*> unseen;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_SENSING__Sensing_H__*/

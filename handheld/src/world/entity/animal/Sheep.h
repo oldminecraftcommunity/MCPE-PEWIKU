@@ -17,6 +17,8 @@
 
 #include "../../../nbt/CompoundTag.h"
 
+class EatTileGoal;
+
 class Sheep: public Animal
 {
 	typedef Animal super;
@@ -45,6 +47,12 @@ public:
     /*@Override*/
     bool interact(Player* player);
 
+	void newServerAiStep();
+	void finalizeMobSpawn();
+	Animal* getBreedOffspring(Animal* partner);
+	// The sheep ate grass: its wool grows back, and a lamb grows up a minute sooner
+	void ate();
+
     void addAdditonalSaveData(CompoundTag* tag);
     void readAdditionalSaveData(CompoundTag* tag);
 
@@ -66,26 +74,15 @@ protected:
     /*@Override*/
     void jumpFromGround();
 
-    /*@Override*/
-    void updateAi();
-
-    /*@Override*/
-    bool shouldHoldGround();
-
     const char* getAmbientSound();
     std::string getHurtSound();
     std::string getDeathSound();
 
-//     /*@Override*/
-//     Animal getBreedOffspring(Animal target) {
-//         Sheep otherSheep = (Sheep) target;
-//         Sheep sheep = /*new*/ Sheep(level);
-//         if (random.nextBoolean()) sheep.setColor(getColor());
-//         else sheep.setColor(otherSheep.getColor());
-//         return sheep;
-//     }
 private:
+	void shear();
+
     int eatAnimationTick;
+	EatTileGoal* eatTileGoal;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Sheep_H__*/

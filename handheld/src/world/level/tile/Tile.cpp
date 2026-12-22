@@ -609,6 +609,11 @@ int Tile::getResource( int data, Random* random )
 	return id;
 }
 
+bool Tile::isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z)
+{
+	return !material->blocksMotion();
+}
+
 float Tile::getExplosionResistance( Entity* source )
 {
 	return explosionResistance / 5.0f;

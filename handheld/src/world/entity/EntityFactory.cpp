@@ -41,6 +41,10 @@ Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
 
 	if (e) {
 		e->load(tag);
+		if (e->removed) {
+			delete e;
+			return NULL;
+		}
 
 		// Add "fixes" here :p
 		if (e->isItemEntity()) {

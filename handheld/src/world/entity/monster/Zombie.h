@@ -1,44 +1,54 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_MONSTER__Zombie_H__
 #define NET_MINECRAFT_WORLD_ENTITY_MONSTER__Zombie_H__
 
-//package net.minecraft.world.entity->monster;
+//package net.minecraft.world.entity.monster;
 
-#include "Monster.h"
+#include "HumanoidMonster.h"
 #include <string>
 
 class Level;
 
-class Zombie: public Monster
+class Zombie: public HumanoidMonster
 {
-	typedef Monster super;
+	typedef HumanoidMonster super;
 public:
-    Zombie(Level* level);
+	Zombie(Level* level);
 
-	~Zombie();
+	int getMaxHealth();
+	int getEntityTypeId() const;
 
-    /*@Override*/
-    int getMaxHealth();
+	void aiStep();
 
-    void aiStep();
-	virtual int getEntityTypeId() const;
-	void setUseNewAi(bool use);
-	virtual void die(Entity* source);
-	virtual int getAttackDamage(Entity* target);
+	bool isBaby();
+	void setBaby(bool baby);
+	// A few spawn as babies, and some of those ride a chicken
+	void finalizeMobSpawn();
+
+	void addAdditonalSaveData(CompoundTag* entityTag);
+	void readAdditionalSaveData(CompoundTag* tag);
+
 protected:
-	/*@Override*/
+	// For zombies that choose their targets their own way
+	Zombie(Level* level, bool addTargetGoals);
+
 	int getArmorValue();
+	// A few hold an iron sword or shovel
+	void determineStartingGear();
+
+	// A baby gives as much as an adult
+	bool givesLoot();
+	void dropDeathLoot();
 
 	const char* getAmbientSound();
-    std::string getHurtSound();
-    std::string getDeathSound();
-	
-	//@todo
-    int getDeathLoot();
+	std::string getHurtSound();
+	std::string getDeathSound();
 
-	virtual bool useNewAi();
+private:
+	static const int DATA_BABY_ID = 12;
 
-	int fireCheckTick;
-	bool _useNewAi;
+	void addGoals();
+	void addTargetGoals();
+	void rideChicken();
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Zombie_H__*/

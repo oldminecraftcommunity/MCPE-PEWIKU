@@ -20,6 +20,12 @@ public:
     int getMaxHealth();
 
     void aiStep();
+	bool isFood(const ItemInstance* item);
+
+	// A chicken that a baby zombie rides lays no eggs
+	bool isChickenJockey() const;
+	void setChickenJockey(bool jockey);
+	void positionRider(Entity& rider);
 
     void addAdditonalSaveData(CompoundTag* tag);
     void readAdditionalSaveData(CompoundTag* tag);
@@ -30,20 +36,23 @@ protected:
     std::string getHurtSound();
     std::string getDeathSound();
 
-    //int getDeathLoot();
-
     //@Override
     void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/);
 
-    //@Override
-    Animal* getBreedOffspring(Animal* target);
+private:
+	void updateFlap();
+	void layEggs();
+	void resetEggTime();
+
 public:
-	bool sheared;
 	float flap;
 	float flapSpeed;
 	float oFlapSpeed, oFlap;
 	float flapping;
+
+private:
 	int eggTime;
+	bool chickenJockey;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Chicken_H__*/

@@ -6,6 +6,7 @@
 #include "../biome/Biome.h"
 #include "../material/Material.h"
 #include "../Level.h"
+#include "../../Difficulty.h"
 
 FireTile::FireTile(int id, int tex)
 :	Tile(id, tex, Material::fire)
@@ -113,7 +114,7 @@ void FireTile::tick(Level* level, int x, int y, int z, Random* random) {
 				const int odds = getFireOdds(level, x + xx, y + yy, z + zz);
 				if (odds <= 0) continue;
 
-				int chance = (odds + 40 + level->difficulty * 7) / (age + 30);
+				int chance = (odds + 40 + Difficulty::getDanger(level->difficulty) * 7) / (age + 30);
 				if (humid) chance /= 2;
 				// Rain in 0.12: && !(Weather::isRaining() && isNearRain(x + xx, y + yy, z + zz))
 				if (chance > 0 && random->nextInt(rate) <= chance) {

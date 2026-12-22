@@ -3,11 +3,14 @@
 
 //package net.minecraft.world.entity;
 
+#include <memory>
 #include <string>
 #include "Entity.h"
 #include "EntityTypes.h"
 #include "SynchedEntityData.h"
+#include "MobAttributes.h"
 #include "MovementBuffer.h"
+#include "ai/control/TurnEasing.h"
 
 
 class CompoundTag;
@@ -17,6 +20,8 @@ class CompundTag;
 
 class MoveControl;
 class JumpControl;
+class LookControl;
+class BodyControl;
 class PathNavigation;
 class GoalSelector;
 class Sensing;
@@ -26,13 +31,15 @@ class Mob: public Entity
 	typedef Entity super;
 public:
     static const int ATTACK_DURATION = 5;
-	static const int SWING_DURATION = 8;
+	static const int SWING_DURATION = 6;
 
     Mob(Level* level);
 	virtual ~Mob();
 
 	void _init();
 	virtual void reset();
+
+	void moveTo(float x, float y, float z, float yRot, float xRot);
 
 	virtual void knockback(Entity* source, int dmg, float xd, float zd);
 	virtual void die(Entity* source);
@@ -49,8 +56,32 @@ public:
     virtual bool isPushable();
 	virtual bool isShootable();
 
+	using Entity::push;
+	void push(Entity* e);
+
 	MoveControl* getMoveControl();
 	JumpControl* getJumpControl();
+	LookControl* getLookControl();
+	PathNavigation* getNavigation();
+	Sensing* getSensing();
+	const TurnEasing& getTurnEasing() const { return turnEasing; }
+	// Head and body turn apart, as goals and BodyControl turn them
+	bool controlsBody();
+
+	// What the mob goes for, and who hurt it last
+	virtual Mob* getTarget();
+	virtual void setTarget(Mob* mob);
+	Mob* getLastHurtByMob();
+	void setLastHurtByMob(Mob* mob);
+	virtual bool canAttack(Mob* target) { return true; }
+	virtual bool doHurtTarget(Entity* target) { return false; }
+
+	// Once a new mob is in the level: what it is born with, such as a baby or a jockey
+	virtual void finalizeMobSpawn() {}
+	// Kept when players are far away, as one from a spawn egg or with loot
+	void setPersistent();
+	bool isPersistent() const { return persistent; }
+	virtual int getMaxHeadXRot();
 
 	virtual bool isSleeping();
 	virtual bool isWaterMob();
@@ -75,10 +106,13 @@ public:
 	float	getSpeed();
 	void	setSpeed(float speed);
 	void	setJumping(bool jump);
+	float	getMovementSpeed() const { return attributes.movementSpeed.getValue(); }
+	float	getFollowRange() const { return attributes.followRange.getValue(); }
 
 	virtual void tick();
 	virtual void baseTick();
     virtual void superTick();
+	virtual void rideTick();
 
     virtual void heal(int heal);
     virtual int  getMaxHealth() { return 10; }
@@ -86,6 +120,13 @@ public:
     virtual void actuallyHurt(const DamageSource& source, int dmg);
     virtual void animateHurt();
     virtual int getArmorValue();
+
+	static const int NUM_ARMOR = 4;
+	// The armour in a slot of ArmorItem, NULL when there is none
+	ItemInstance* getArmor(int slot);
+	void setArmor(int slot, const ItemInstance* item);
+	// Wears down each piece of armour by a quarter of the damage
+	virtual void hurtArmor(int damage);
 
 	virtual bool isOnFire();
 	virtual void setOnFire(int seconds);
@@ -103,21 +144,19 @@ public:
 	virtual void addAdditonalSaveData(CompoundTag* entityTag);
 	virtual void readAdditionalSaveData(CompoundTag* tag);
 
-	virtual void lookAt(Entity* e, float yMax, float xMax);
-	virtual bool isLookingAtAnEntity();
-	//virtual Entity* getLookingAt();
-
 	virtual void beforeRemove();
 
 	virtual bool canSpawn();
+	// Counted against the surface spawn cap rather than the underground one
+	virtual bool isSurfaceMob() { return true; }
+	// Whether the spawner's despawn check removes this mob now
+	virtual bool shouldDespawn() { return false; }
 
 	virtual float getAttackAnim(float a);
 
 	virtual Vec3 getPos(float a);
 	virtual Vec3 getLookAngle();
 	virtual Vec3 getViewVector(float a);
-
-	virtual int getMaxSpawnClusterSize();
 
 	virtual bool isMob() { return true; }
 	virtual bool isBaby() { return false; }
@@ -126,6 +165,9 @@ public:
 	virtual ItemInstance* getCarriedItem() {return NULL;}
 	virtual int getUseItemDuration() {return 0;}
 	virtual void swing();
+
+	// Throws an item from the head, ahead or to a random side, and takes it over
+	virtual void drop(ItemInstance* item, bool randomly);
 protected:
 	virtual void causeFallDamage(float distance);
 
@@ -134,6 +176,7 @@ protected:
 
 	virtual int getDeathLoot();
     virtual void dropDeathLoot();
+	virtual bool givesLoot() { return !isBaby(); }
 
     virtual bool isImmobile();
 
@@ -143,8 +186,9 @@ protected:
 	virtual void newServerAiStep();
 	
 	virtual void setSize(float w, float h);
-
-	virtual int getMaxHeadXRot();
+	// For a mob half as big while a baby; the size then follows isBaby(), on guests too
+	void setAdultSize(float w, float h);
+	void updateBabySize();
 
 	virtual float getSoundVolume();
 	virtual const char* getAmbientSound();
@@ -154,7 +198,6 @@ protected:
 	virtual float getWalkingSpeedModifier();
 
     virtual int getDamageAfterArmorAbsorb(int damage);
-    virtual void hurtArmor(int damage);
 
 	bool interpolateOnly();
 	virtual bool useNewAi();
@@ -163,8 +206,10 @@ protected:
 	void checkDespawn(Mob* nearestBlocking);
 	void checkDespawn();
 	void updateAttackAnim();
-private:
-	float rotlerp(float a, float b, float max);
+	// A player did so in the last 5 seconds
+	bool wasHurtByPlayer() const { return hurtByPlayerTime > 0; }
+	// Turns the head and the body to where the mob faces
+	void alignToRotation();
 public:
 	int invulnerableDuration;
 
@@ -172,6 +217,7 @@ public:
 
 	float rotA;
 	float yBodyRot, yBodyRotO;
+	float yHeadRot, yHeadRotO;
 	//bool interpolateOnly;
 
 	float oAttackAnim, attackAnim;
@@ -187,7 +233,6 @@ public:
 	int attackTime;
 	float oTilt, tilt;
 
-	int lookTime;
 	float fallTime;
 
 	float walkAnimSpeedO;
@@ -199,24 +244,23 @@ public:
 	int removeArrowTime;
 
 	Random random;
-	Sensing* sensing;
 protected:
 	SynchedEntityData entityData;
+	ItemInstance armor[NUM_ARMOR];
 	bool swinging;
 	int swingTime;
 	int noActionTime;
 	float xxa, yya, yRotA;
-	float defaultLookAngle;
 
-	float runSpeed;
 	float walkingSpeed;
 	float flyingSpeed;
+	MobAttributes attributes;
+	// How far the legs go with a step
+	float walkAnimFactor;
 
 	std::string textureName;
 	std::string modelName;
 	int deathScore;
-	float oRun, run;
-	float animStep, animStepO;
 	float rotOffs;
 	float bobStrength;
 	float renderOffset;
@@ -245,16 +289,36 @@ protected:
 	bool jumping;
 	bool autoSendPosRot;
 
-	MoveControl* moveControl;
-	JumpControl* jumpControl;
-	PathNavigation* navigation;
-	GoalSelector* goalSelector;
-	GoalSelector* targetSelector;
+	std::unique_ptr<MoveControl> moveControl;
+	std::unique_ptr<JumpControl> jumpControl;
+	std::unique_ptr<LookControl> lookControl;
+	std::unique_ptr<BodyControl> bodyControl;
+	std::unique_ptr<PathNavigation> navigation;
+	std::unique_ptr<Sensing> sensing;
+	TurnEasing turnEasing;
+	std::unique_ptr<GoalSelector> goalSelector;
+	std::unique_ptr<GoalSelector> targetSelector;
 private:
-	int lookingAtId;
+	void updateBodyRot();
+	float getFriction();
+	void forgetLastHurtByMob();
+	void rememberAttacker(const DamageSource& source);
+	// Fire goes over from a burning attacker or its projectile
+	void catchFireFrom(const DamageSource& source);
+	void pushEntities();
+
+	float adultWidth, adultHeight;
+	bool sizedAsBaby;
+	bool persistent;
+
 	int ambientSoundTime;
+	int noJumpDelay;
 
 	float speed;
+	int targetId;
+	int lastHurtByMobId;
+	int lastHurtByMobTime;
+	int hurtByPlayerTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Mob_H__*/

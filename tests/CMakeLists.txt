@@ -1,11 +1,16 @@
 add_executable(pewiku_tests
     main.cpp
+    AnimalTest.cpp
+    ArrowTest.cpp
+    BabyMobTest.cpp
     ChatTest.cpp
     ChestTest.cpp
     CraftingOrderTest.cpp
     CreativeItemsTest.cpp
     DifficultyTest.cpp
+    DoorTest.cpp
     DragScrollTest.cpp
+    EntityWaterTest.cpp
     ExplosionTest.cpp
     FillingContainerTest.cpp
     FireTest.cpp
@@ -13,6 +18,14 @@ add_executable(pewiku_tests
     GuestTest.cpp
     GuiLayoutTest.cpp
     GuiScaleTest.cpp
+    MobArena.cpp
+    MobCombatTest.cpp
+    MobGearTest.cpp
+    MobMovementTest.cpp
+    MobPathTest.cpp
+    MobRidingTest.cpp
+    MobSaveTest.cpp
+    MobSpawnerTest.cpp
     MouseBuildInputTest.cpp
     MthTest.cpp
     LocalizationTest.cpp
@@ -30,6 +43,7 @@ add_executable(pewiku_tests
     NbtTest.cpp
     MovementBufferTest.cpp
     NearChunksTest.cpp
+    NodeTableTest.cpp
     PortForwardingTest.cpp
     RandomTest.cpp
     RakNetWindowTest.cpp

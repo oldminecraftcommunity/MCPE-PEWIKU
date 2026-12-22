@@ -24,6 +24,20 @@ public:
         return NULL;
     }
 
+    // A low layer is stepped over; a high one only from a tile less than a tile below its top
+    bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) {
+        const int height = (level->getData(x, y, z) & 7) + 1;
+        if (height == 8) return false;
+        if (y <= from.y) return true;
+        if (y - from.y > 1) return false;
+        if (height <= 3) return true;
+
+        Tile* under = Tile::tiles[level->getTile(from.x, from.y, from.z)];
+        if (under == NULL) return false;
+        under->updateShape(level, from.x, from.y, from.z);
+        return y + height / 8.0f - (from.y + under->yy1) <= 1;
+    }
+
     bool blocksLight() {
         return false;
     }

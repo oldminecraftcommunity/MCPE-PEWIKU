@@ -52,6 +52,11 @@ public:
 		}
 		return mob;
     }
+
+	// Puts a new mob into the level and lets it pick what it is born with, such as a rider
+	static void AddNewMob(Level* level, Mob* mob);
+	// A new mob of the type, standing at the place
+	static Mob* SpawnMob(int mobType, Level* level, float x, float y, float z, float yRot);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__MobFactory_H__*/

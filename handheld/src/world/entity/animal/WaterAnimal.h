@@ -15,7 +15,7 @@ class CompoundTag;
  * {@link MobCategory}
  *
  * Note: Can't extend Animal because then water animals would prevent normal
- * animals to spawn, due to MobCategory.getMaxInstancesPerChunk(). This class is
+ * animals to spawn, due to the spawn caps of MobCategory. This class is
  * otherwise similar to Animal
  *
  */

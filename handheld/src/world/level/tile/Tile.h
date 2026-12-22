@@ -6,6 +6,7 @@
 #include <string>
 #include "../../phys/AABB.h"
 #include "../CellLight.h"
+#include "../TilePos.h"
 
 class Entity;
 class Mob;
@@ -303,7 +304,7 @@ public:
 
     virtual HitResult clip(Level* level, int xt, int yt, int zt, const Vec3& a, const Vec3& b);
 
-	virtual void wasExploded(Level* level, int x, int y, int z) {}
+	virtual void wasExploded(Level* level, int x, int y, int z, Entity* source) {}
 
     virtual int getRenderLayer();
 
@@ -321,6 +322,9 @@ public:
     virtual void attack(Level* level, int x, int y, int z, Player* player) {}
 
     virtual void handleEntityInside(Level* level, int x, int y, int z, Entity* e, Vec3& current) {}
+
+	// Whether a mob stepping from `from` may walk through it
+	virtual bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z);
 
     virtual int getColor(LevelSource* level, int x, int y, int z);
 	// Of the tile as an item

@@ -1,43 +1,40 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_MONSTER__Skeleton_H__
 #define NET_MINECRAFT_WORLD_ENTITY_MONSTER__Skeleton_H__
 
-//package net.minecraft.world.entity->monster;
+//package net.minecraft.world.entity.monster;
 
-#include "Monster.h"
+#include "HumanoidMonster.h"
 #include <string>
-#include "../../item/ItemInstance.h"
 
 class Level;
-class Entity;
 
-class Skeleton: public Monster
+class Skeleton: public HumanoidMonster
 {
-    typedef Monster super;
+	typedef HumanoidMonster super;
 public:
-    Skeleton(Level* level);
+	Skeleton(Level* level);
 
-    /*@Override*/
-    int getMaxHealth();
+	int getMaxHealth();
+	int getEntityTypeId() const;
 
-    void aiStep();
+	void aiStep();
+	void rideTick();
 
-    int getDeathLoot();
+	float getRidingHeight();
 
-    ItemInstance* getCarriedItem();
-
-	virtual int getEntityTypeId() const;
 protected:
-    const char* getAmbientSound();
-    std::string getHurtSound();
-    std::string getDeathSound();
+	// A few hold a stone or iron sword instead of a bow
+	void determineStartingGear();
+	bool isBornArcher() const { return true; }
 
-    void checkHurtTarget(Entity* target, float d);
-    /*@Override*/
-    void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/);
-	virtual int getUseDuration();
-private:
-	ItemInstance bow;
-	int fireCheckTick;
+	void playStepSound(int xt, int yt, int zt, int t);
+
+	const char* getAmbientSound();
+	std::string getHurtSound();
+	std::string getDeathSound();
+
+	int getDeathLoot();
+	void dropDeathLoot();
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Skeleton_H__*/

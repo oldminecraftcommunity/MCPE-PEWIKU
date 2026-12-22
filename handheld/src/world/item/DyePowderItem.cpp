@@ -108,7 +108,7 @@ bool DyePowderItem::useOn( ItemInstance* itemInstance, Player* player, Level* le
 	return false;
 }
 
-void DyePowderItem::interactEnemy( ItemInstance* itemInstance, Mob* mob )
+void DyePowderItem::interactEnemy( ItemInstance* itemInstance, Mob* mob, Mob* attacker )
 {
 	if (mob->getEntityTypeId() == MobTypes::Sheep) {
 		Sheep* sheep = (Sheep*) mob;

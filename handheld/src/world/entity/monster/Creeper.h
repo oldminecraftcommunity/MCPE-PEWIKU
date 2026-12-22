@@ -6,40 +6,42 @@
 #include "Monster.h"
 #include <string>
 
-class Entity;
-
 class Creeper: public Monster
 {
 	typedef Monster super;
 public:
-    Creeper(Level* level);
+	Creeper(Level* level);
 
-    /*@Override*/
-    int getMaxHealth();
+	int getMaxHealth();
+	int getEntityTypeId() const;
 
-    void tick();
+	void tick();
 
-    float getSwelling(float a);
+	float getSwelling(float a);
+	bool isSwelling();
+	// 1 swells towards the explosion, -1 calms down, as a killed one does
+	int getSwellDir();
+	void setSwellDir(int dir);
 
-	virtual int getEntityTypeId() const;
+	// Flint and steel starts a swell that nothing stops
+	bool interact(Player* player);
+	bool isIgnited();
+
 protected:
-    int getDeathLoot();
-
-	void checkCantSeeTarget(Entity* target, float d);
-	void checkHurtTarget(Entity* target, float d);
+	int getDeathLoot();
 
 	std::string getHurtSound();
 	std::string getDeathSound();
+
 private:
-    int getSwellDir();
-    void setSwellDir(int dir);
+	// Host and guests both count the swell from the synced direction; the host explodes
+	void updateSwell();
 
 	int swell;
 	int oldSwell;
 
-	int swellDir;
-
 	static const int DATA_SWELL_DIR = 16;
+	static const int DATA_IGNITED = 20;
 	static const int MAX_SWELL = 30;
 };
 

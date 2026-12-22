@@ -189,6 +189,8 @@ public:
 	static Item* seeds_beetroot;
 	static Item* beetrootSoup;
 
+	static Item* spawnEgg;
+
     static Item* dye_powder;
     static Item* bone;
     static Item* sugar;

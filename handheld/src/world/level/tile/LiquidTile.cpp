@@ -47,6 +47,10 @@ AABB* LiquidTile::getAABB(Level* level, int x, int y, int z) {
     return NULL;
 }
 
+bool LiquidTile::isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) {
+    return material != Material::lava;
+}
+
 int LiquidTile::getRenderShape() {
     return Tile::SHAPE_WATER;
 }

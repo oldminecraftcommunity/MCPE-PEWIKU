@@ -47,7 +47,7 @@ public:
     bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ);
 
     ///*@Override*/
-    void interactEnemy(ItemInstance* itemInstance, Mob* mob);
+    void interactEnemy(ItemInstance* itemInstance, Mob* mob, Mob* attacker) override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__DyePowderItem_H__*/

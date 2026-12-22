@@ -27,9 +27,8 @@ public:
     //    setSaddle(tag->getBoolean("Saddle"));
     //}
 
-    bool interact(Player* player);
-
 	int getMaxHealth();
+	bool isFood(const ItemInstance* item);
 
     bool hasSaddle();
     void setSaddle(bool value);
@@ -40,9 +39,6 @@ protected:
     std::string getDeathSound();
 
 	int getDeathLoot();
-
-    //@Override
-    Animal* getBreedOffspring(Animal* target);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Pig_H__*/

@@ -47,7 +47,6 @@ public:
 	static const float DEFAULT_FLY_SPEED;
 	static const int SLEEP_DURATION = 100;
 	static const int WAKE_UP_DURATION = 10;
-	static const int NUM_ARMOR = 4;
 
 	Player(Level* level, bool isCreative);
 	virtual ~Player();
@@ -99,9 +98,8 @@ public:
 
 	virtual void take(Entity* e, int orgCount);
 	//void drop();
+	using Mob::drop;
 	virtual void drop(ItemInstance* item);
-	virtual void drop(ItemInstance* item, bool randomly);
-	void reallyDrop(ItemEntity* thrownItem);
 
     bool canDestroy(Tile* tile);
 	float getDestroySpeed(Tile* tile);
@@ -110,9 +108,6 @@ public:
 	bool isHurt();
 
 	bool hurt(const DamageSource& source, int dmg);
-	void hurtArmor(int dmg);
-	void setArmor(int slot, const ItemInstance* item);
-	ItemInstance* getArmor(int slot);
 	int getArmorTypeHash();
 
     void interact(Entity* entity);
@@ -150,7 +145,6 @@ public:
 	BaseContainerMenu* getMenu(int containerId);
 	bool hasRespawnPosition();
 	virtual void openTextEdit( TileEntity* tileEntity );
-    int getArmorValue();
 protected:
 	bool isImmobile();
 	void updateAi();
@@ -203,7 +197,6 @@ private:
 	bool playerIsSleeping;
 	bool allPlayersSleeping;
 
-    ItemInstance armor[NUM_ARMOR];
 	//FishingHook fishing = NULL;
 };
 

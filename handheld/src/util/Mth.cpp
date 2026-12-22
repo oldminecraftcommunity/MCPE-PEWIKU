@@ -144,4 +144,15 @@ namespace Mth
 	float absMaxSigned(float a, float b) {
 		return abs(a) > abs(b)? a : b;
 	}
+
+	float wrapDegrees(float angle) {
+		angle = std::fmod(angle, 360.0f);
+		if (angle >= 180) angle -= 360;
+		if (angle < -180) angle += 360;
+		return angle;
+	}
+
+	float turnTowards(float from, float to, float maxStep) {
+		return from + clamp(wrapDegrees(to - from), -maxStep, maxStep);
+	}
 };

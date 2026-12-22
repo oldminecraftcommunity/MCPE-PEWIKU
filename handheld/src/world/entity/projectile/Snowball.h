@@ -36,8 +36,7 @@ public:
 
     /*@Override*/
 	void onHit(const HitResult& res) {
-        if (res.type == ENTITY)
-            res.entity->hurt(DamageSource(DamageCause::Projectile, this), 0);
+        if (res.type == ENTITY) bump(res.entity);
 
 		for (int i = 0; i < 6; i++)
             level->addParticle(PARTICLETYPE(snowballpoof), x, y, z, 0, 0, 0);

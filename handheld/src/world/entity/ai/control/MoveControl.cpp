@@ -1,70 +1,62 @@
 #include "MoveControl.h"
-#include "JumpControl.h"
 
-const float MoveControl::MAX_TURN = 30;
+#include <cmath>
+
+#include "JumpControl.h"
+#include "TurnEasing.h"
+#include "../../Mob.h"
+#include "../../../../util/Mth.h"
+
+static const float MaxTurn = 30;
 
 const float MoveControl::MIN_SPEED = 0.0005f;
 const float MoveControl::MIN_SPEED_SQR = MIN_SPEED * MIN_SPEED;
 
-
-MoveControl::MoveControl( Mob* mob )
-:   mob(mob),
+MoveControl::MoveControl(Mob* mob)
+:	mob(mob),
 	wantedX(mob->x),
 	wantedY(mob->y),
 	wantedZ(mob->z),
+	speedModifier(0),
 	_hasWanted(false)
 {
 }
 
-bool MoveControl::hasWanted() {
+bool MoveControl::hasWanted() const
+{
 	return _hasWanted;
 }
 
-float MoveControl::getSpeed() {
-	return speed;
+float MoveControl::getSpeedModifier() const
+{
+	return speedModifier;
 }
 
-void MoveControl::setWantedPosition( float x, float y, float z, float speed ) {
-	//LOGI("> %f, %f, %f\n", x, y, z);
+void MoveControl::setWantedPosition(float x, float y, float z, float speedModifier)
+{
 	wantedX = x;
 	wantedY = y;
 	wantedZ = z;
-	this->speed = speed;
+	this->speedModifier = speedModifier;
 	_hasWanted = true;
 }
 
-void MoveControl::tick() {
+void MoveControl::tick()
+{
 	mob->setYya(0);
 	if (!_hasWanted) return;
 	_hasWanted = false;
 
-	int yFloor = Mth::floor(mob->bb.y0 + 0.5f);
+	const int yFloor = Mth::floor(mob->bb.y0 + 0.01f);
+	const float xd = wantedX - mob->x;
+	const float zd = wantedZ - mob->z;
+	const float yd = wantedY - yFloor;
+	if (xd * xd + yd * yd + zd * zd < MIN_SPEED_SQR) return;
 
-	float xd = wantedX - mob->x;
-	float zd = wantedZ - mob->z;
-	float yd = wantedY - yFloor;
-	float dd = xd * xd + yd * yd + zd * zd;
-	if (dd < MIN_SPEED_SQR) return;
-
-	float yRotD = (float) (std::atan2(zd, xd) * 180 / Mth::PI) - 90;
-
-	mob->yRot = rotlerp(mob->yRot, yRotD, MAX_TURN);
-	mob->setSpeed(speed);
+	const float yRotD = std::atan2(zd, xd) * Mth::RADDEG - 90;
+	const TurnEasing& easing = mob->getTurnEasing();
+	mob->yRot = Mth::turnTowards(mob->yRot, yRotD, easing.limit(MaxTurn));
+	mob->setSpeed(speedModifier * mob->getMovementSpeed() * easing.getWalkShare(yRotD - mob->yRot));
 
 	if (yd > 0 && xd * xd + zd * zd < 1) mob->getJumpControl()->jump();
-}
-
-float MoveControl::rotlerp( float a, float b, float max ) {
-	float diff = b - a;
-	while (diff < -180)
-		diff += 360;
-	while (diff >= 180)
-		diff -= 360;
-	if (diff > max) {
-		diff = max;
-	}
-	if (diff < -max) {
-		diff = -max;
-	}
-	return a + diff;
 }

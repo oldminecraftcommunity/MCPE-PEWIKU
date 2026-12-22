@@ -49,6 +49,11 @@ namespace Mth {
 	float absMax(float a, float b);
 	float absMaxSigned(float a, float b);
 
+	// An angle in degrees brought into [-180, 180)
+	float wrapDegrees(float angle);
+	// Turns the angle `from` towards `to` by at most `maxStep` degrees
+	float turnTowards(float from, float to, float maxStep);
+
 	int intFloorDiv(int a, int b);
 };
 

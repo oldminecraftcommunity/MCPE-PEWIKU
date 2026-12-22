@@ -1,4 +1,5 @@
 #include "Cow.h"
+#include "../ai/PathNavigation.h"
 #include "../player/Player.h"
 #include "../../level/Level.h"
 #include "../../item/Item.h"
@@ -9,7 +10,12 @@ Cow::Cow( Level* level )
 	entityRendererId = ER_COW_RENDERER;
 
 	textureName = "mob/cow.png";
-	setSize(0.9f, 1.3f);
+	setAdultSize(0.9f, 1.3f);
+	attributes.movementSpeed.setBase(0.2f);
+	walkAnimFactor = 1.8f;
+
+	navigation->setAvoidWater(true);
+	addAnimalGoals(2.0f, 1.25f, 0.8f);
 }
 
 int Cow::getEntityTypeId() const {
@@ -72,8 +78,4 @@ void Cow::dropDeathLoot( /*bool wasKilledByPlayer, int playerBonusLevel*/ ) {
 	        spawnAtLocation(Item::beef_raw->id, 1);
 	    }
 	}
-}
-
-Animal* Cow::getBreedOffspring( Animal* target ) {
-	return new Cow(level);
 }

@@ -1,38 +1,40 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombie_H__
 #define NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombie_H__
 
+//package net.minecraft.world.entity.monster;
+
 #include "Zombie.h"
-class ItemInstance;
-class PigZombie : public Zombie {
+
+// Attacks players on sight; a hit on one rouses the pig zombies around
+class PigZombie: public Zombie
+{
 	typedef Zombie super;
 public:
 	PigZombie(Level* level);
-	bool useNewAi();
+
+	int getEntityTypeId() const;
+
 	void tick();
-	std::string getTexture();
 	bool canSpawn();
-	void addAdditonalSaveData(CompoundTag* entityTag);
-	void readAdditionalSaveData(CompoundTag* tag);
 	bool hurt(const DamageSource& source, int dmg);
 	bool interact(Player* player);
-	int getEntityTypeId() const;
-	virtual int getAttackTime();
-	ItemInstance* getCarriedItem();
+
+	// Turns on the attacker and soon squeals
+	void alert(Mob* attacker);
+
 protected:
-	Entity* findAttackTarget();
+	// Armour only: it holds its gold sword from birth
+	void determineStartingGear();
+
 	const char* getAmbientSound();
 	std::string getHurtSound();
 	std::string getDeathSound();
+
 	void dropDeathLoot();
 	int getDeathLoot();
+
 private:
-	void alert(Entity* target);
-	
-private:
-	int angerTime;
 	int playAngrySoundIn;
-	int stunedTime;
-	ItemInstance weapon;
 };
 
-#endif /* NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombie_H__ */
+#endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombie_H__*/

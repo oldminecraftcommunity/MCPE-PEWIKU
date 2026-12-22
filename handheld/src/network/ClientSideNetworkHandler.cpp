@@ -451,6 +451,16 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, EntityEv
 	if (e) e->handleEntityEvent(packet->eventId);
 }
 
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityLinkPacket* packet) {
+	if (!level) return;
+
+	Entity* rider = level->getEntity(packet->riderId);
+	if (!rider) return;
+	Entity* mount = packet->riddenId ? level->getEntity(packet->riddenId) : NULL;
+	if (mount) rider->startRiding(*mount);
+	else rider->stopRiding();
+}
+
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDataPacket* packet)
 {
 	if (!level) {

@@ -1,4 +1,5 @@
 #include "SynchedEntityData.h"
+#include "../../network/Packet.h"
 
 
 SynchedEntityData::SynchedEntityData()
@@ -86,7 +87,7 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 			int id = input->readShort();
 			int count = input->readByte();
 			int auxValue = input->readShort();
-			item = new DataItem2<ItemInstance>(itemType, itemId, ItemInstance(id, count, auxValue));
+			item = new DataItem2<ItemInstance>(itemType, itemId, PacketUtil::makeItemInstance(id, count, auxValue));
 			}
 			break;
 		case TYPE_POS: {
@@ -159,7 +160,7 @@ void SynchedEntityData::writeDataItem( IDataOutput* output, const DataItem* data
 		break;
 	case TYPE_ITEMINSTANCE: {
 		const ItemInstance& instance = ((DataItem2<ItemInstance>*)dataItem)->data;
-		output->writeShort(instance.getItem()->id);
+		output->writeShort(instance.id);
 		output->writeByte(instance.count);
 		output->writeShort(instance.getAuxValue());
 		}

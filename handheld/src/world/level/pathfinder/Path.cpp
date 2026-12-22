@@ -4,6 +4,7 @@ int Path::p = 0;
 
 Path::Path()
 :	nodes(NULL),
+	capacity(0),
 	length(0),
 	index(0),
 	id(++p)
@@ -24,6 +25,7 @@ void Path::copyNodes( Node** nodes, int length )
 {
 	destroy();
 
+	this->capacity = length;
 	this->length = length;
 	this->nodes = new Node*[length];
 
@@ -34,12 +36,12 @@ void Path::copyNodes( Node** nodes, int length )
 void Path::destroy()
 {
 	if (nodes) {
-		for (int i = 0; i < length; ++i)
+		for (int i = 0; i < capacity; ++i)
 			delete nodes[i];
 		delete[] nodes;
 
 		nodes = NULL;
-		index = length = 0;
+		index = length = capacity = 0;
 	}
 }
 
@@ -60,7 +62,7 @@ void Path::next()
 
 void Path::setSize( int size )
 {
-	length = size;
+	length = Mth::clamp(size, 0, capacity);
 }
 
 int Path::getSize() const

@@ -151,22 +151,20 @@ void DoorTile::setOpen(Level* level, int x, int y, int z, bool shouldOpen) {
 void DoorTile::neighborChanged(Level* level, int x, int y, int z, int type) {
 	int data = level->getData(x, y, z);
 	if ((data & UPPER_BIT) == 0) {
-		bool spawn = false;
+		bool broken = false;
 		if (level->getTile(x, y + 1, z) != id) {
 			level->setTile(x, y, z, 0);
-			spawn = true;
+			broken = true;
 		}
 		if (!level->isSolidBlockingTile(x, y - 1, z)) {
 			level->setTile(x, y, z, 0);
-			spawn = true;
+			broken = true;
 			if (level->getTile(x, y + 1, z) == id) {
 				level->setTile(x, y + 1, z, 0);
 			}
 		}
-		if (spawn) {
-			if (!level->isClientSide) {
-				spawnResources(level, x, y, z, data, 0);
-			}
+		if (broken) {
+			popResource(level, x, y, z, ItemInstance(getResource(data, &level->random), 1, 0));
 		} else {
 			bool signal = level->hasNeighborSignal(x, y, z) || level->hasNeighborSignal(x, y + 1, z);
 			if ((signal || ((type > 0 && Tile::tiles[type]->isSignalSource()) || type == 0)) && type != id) {
@@ -174,15 +172,10 @@ void DoorTile::neighborChanged(Level* level, int x, int y, int z, int type) {
 			}
 		}
 	} else {
+		// The lower half drops the door
 		if (level->getTile(x, y - 1, z) != id) {
 			level->setTile(x, y, z, 0);
-			if(material == Material::metal) {
-				popResource(level, x, y, z, ItemInstance(Item::door_iron));
-			} else {
-				popResource(level, x, y, z, ItemInstance(Item::door_wood));
-			}
-		}
-		if (type > 0 && type != id) {
+		} else if (type > 0 && type != id) {
 			neighborChanged(level, x, y - 1, z, type);
 		}
 	}

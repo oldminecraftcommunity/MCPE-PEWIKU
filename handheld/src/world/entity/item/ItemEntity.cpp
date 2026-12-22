@@ -95,9 +95,9 @@ void ItemEntity::tick()
 	}
 }
 
-bool ItemEntity::isInWater()
+AABB ItemEntity::getWaterBox()
 {
-	return level->checkAndHandleWater(bb, Material::water, this);
+	return bb;
 }
 
 bool ItemEntity::hurt( const DamageSource& source, int damage )

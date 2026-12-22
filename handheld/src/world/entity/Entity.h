@@ -61,7 +61,7 @@ public:
     virtual bool isFree(float xa, float ya, float za, float grow);
     virtual bool isFree(float xa, float ya, float za);
 	virtual bool isInWall();
-    virtual bool isInWater();
+    bool isInWater() const;
 	bool isInWaterOrRain();
 	virtual bool isInLava();
     virtual bool isUnderLiquid(const Material* material);
@@ -75,6 +75,7 @@ public:
     virtual bool findLightCell(int& x, int& y, int& z);
     // For what the entity does. Drawing takes getLight
     float getBrightness(float a);
+    // Between the cells above each other, so that a swimmer does not flicker
     virtual CellLight getLight();
 
     float distanceTo(Entity* e);
@@ -90,6 +91,19 @@ public:
     virtual void push(float xa, float ya, float za);
 	// On the host: a hit or an explosion changed the motion
 	virtual void onPushed() {}
+
+	// A rider is ticked and placed by its mount
+	bool isRiding() const { return riding != NULL; }
+	Entity* getRiding() const { return riding; }
+	Entity* getRider() const { return rider; }
+	// Not onto a mount that carries another rider
+	void startRiding(Entity& mount);
+	void stopRiding();
+	virtual void rideTick();
+	virtual void positionRider(Entity& rider);
+	// The seat of a mount above its feet, and how far a rider sits above a seat
+	virtual float getRideHeight();
+	virtual float getRidingHeight();
     
     virtual bool isPickable();
     virtual bool isPushable();
@@ -123,6 +137,8 @@ public:
 	virtual void setEquippedSlot(int slot, int item, int auxValue);
 
 	virtual bool save(CompoundTag* entityTag);
+	// Saves the entity even while it carries a rider
+	bool saveAsMount(CompoundTag* entityTag);
 	virtual void saveWithoutId(CompoundTag* entityTag);
 	virtual bool load(CompoundTag* entityTag);
 	virtual SynchedEntityData* getEntityData();
@@ -140,6 +156,8 @@ public:
 	virtual bool isHangingEntity();
 
 	virtual int getAuxData();
+	// The entity that shot, threw or lit this one, 0 if none
+	virtual int getOwnerId() const { return 0; }
 
 	Vec3 getRandomPointInAABB(Random& random);
 
@@ -150,6 +168,11 @@ protected:
 	// Lifts the entity out of blocks and stops it; clearMore (a respawn) also levels its look
 	virtual void resetPos(bool clearMore);
 	virtual void outOfWorld();
+
+	// What of the entity water can reach
+	virtual AABB getWaterBox();
+	// Once a tick, as every call adds the push of a current
+	void updateWaterState();
 
 	virtual void checkFallDamage(float ya, bool onGround);
 	virtual void causeFallDamage(float fallDamage2);
@@ -228,7 +251,7 @@ protected:
 	static Random sharedRandom;
 	int airCapacity;
 	bool makeStepSound;
-	bool wasInWater;
+	bool inWater;
 	bool fireImmune;
 
 protected:
@@ -236,6 +259,16 @@ protected:
 	int nextStep;
 	static const int DATA_AIR_SUPPLY_ID = 1;
 	bool isStuckInWeb;
+
+private:
+	void stepOff(const Entity& mount);
+	float getLightHeight() const;
+	void splash();
+	void landOnTile();
+	void addLandingDust(int tileId, int data);
+
+	Entity* riding;
+	Entity* rider;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Entity_H__*/

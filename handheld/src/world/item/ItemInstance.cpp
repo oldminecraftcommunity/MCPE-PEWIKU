@@ -4,6 +4,7 @@
 #include "../level/tile/Tile.h"
 #include "../entity/Mob.h"
 #include "../../nbt/CompoundTag.h"
+#include "../../nbt/ListTag.h"
 
 ItemInstance::ItemInstance() {
 	init(0, 0, 0);
@@ -248,6 +249,20 @@ void ItemInstance::load(CompoundTag* compoundTag) {
     id = compoundTag->getShort("id");
     count = (unsigned char) compoundTag->getByte("Count");
     auxValue = compoundTag->getShort("Damage");
+}
+
+ListTag* ItemInstance::saveList(ItemInstance* items, int count) {
+	ListTag* list = new ListTag();
+	for (int i = 0; i < count; ++i) list->add(items[i].save(new CompoundTag()));
+	return list;
+}
+
+void ItemInstance::loadList(ListTag* list, ItemInstance* items, int count) {
+	if (list == NULL) return;
+	for (int i = 0; i < count && i < list->size(); ++i) {
+		Tag* tag = list->get(i);
+		if (tag->getId() == Tag::TAG_Compound) items[i].load((CompoundTag*) tag);
+	}
 }
 
 bool ItemInstance::operator==( const ItemInstance& rhs ) const {

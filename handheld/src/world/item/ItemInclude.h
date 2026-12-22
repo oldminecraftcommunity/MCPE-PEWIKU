@@ -29,6 +29,7 @@
 #include "ShearsItem.h"
 #include "WeaponItem.h"
 
+#include "MonsterPlacerItem.h"
 #include "SeedFoodItem.h"
 #include "SeedItem.h"
 #include "HangingEntityItem.h"

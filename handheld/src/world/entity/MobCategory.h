@@ -5,6 +5,7 @@
 
 #include "../../platform/log.h"
 
+class Entity;
 class Material;
 
 class MobCategory
@@ -16,20 +17,18 @@ public:
     static const MobCategory monster;
     static const MobCategory creature;
     static const MobCategory waterCreature;
-	//@todo: rewrite to std::vector with [] init
-	static const MobCategory* const values[];
-	static const int numValues;
+	static const int numValues = 3;
+	static const MobCategory* const values[numValues];
 
     int getBaseClassId() const {
         return _baseClassId;
     }
 
-    int getMaxInstancesPerChunk() const {
-        return _max;
-    }
+	bool contains(const Entity& entity) const;
 
-	int getMaxInstancesPerLevel() const {
-		return _maxPerLevel;
+	// The 0.11 cap for 50 chunks around a player, on the surface or underground
+	int getSpawnCap(bool surface) const {
+		return surface ? _surfaceCap : _undergroundCap;
 	}
 
     const Material* getSpawnPositionMaterial() const {
@@ -42,20 +41,18 @@ public:
 
 private:
     const int _baseClassId;
-    const int _max;
-	const int _maxPerLevel;
+	const int _surfaceCap;
+	const int _undergroundCap;
     mutable const Material* _spawnPositionMaterial;
     const bool _isFriendly;
 
-    MobCategory(int baseClassId, int max, int maxPerLevel, bool isFriendly)
+    MobCategory(int baseClassId, int surfaceCap, int undergroundCap, bool isFriendly)
     :   _baseClassId(baseClassId),
-        _max(max),
-		_maxPerLevel(maxPerLevel),
-		_spawnPositionMaterial(NULL),
+		_surfaceCap(surfaceCap),
+		_undergroundCap(undergroundCap),
+		_spawnPositionMaterial(nullptr),
         _isFriendly(isFriendly)
-    {
-		//LOGI("Creating a Mobcategory: %d, %d, %p, %d    ", _baseClassId, _max, _spawnPositionMaterial, _isFriendly);
-	}
+    {}
 
 	void setMaterial(const Material* material) const {
 		_spawnPositionMaterial = material;

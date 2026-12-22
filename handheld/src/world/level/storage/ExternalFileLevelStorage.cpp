@@ -505,6 +505,21 @@ void ExternalFileLevelStorage::saveEntities( Level* level, LevelChunk* levelChun
 	base.deleteChildren();
 }
 
+// A mount is saved inside the tag of its rider
+static void addLoadedEntity(Level* level, CompoundTag* tag) {
+	Entity* rider = EntityFactory::loadEntity(tag, level);
+	if (!rider) return;
+	level->addEntity(rider);
+
+	for (; tag->contains("Riding", Tag::TAG_Compound); tag = tag->getCompound("Riding")) {
+		Entity* mount = EntityFactory::loadEntity(tag->getCompound("Riding"), level);
+		if (!mount) return;
+		level->addEntity(mount);
+		rider->startRiding(*mount);
+		rider = mount;
+	}
+}
+
 void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 	lastSavedEntitiesTick = tickCount;
 	FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "rb");
@@ -539,10 +554,7 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 						LOGE("Entity tag is either NULL or not a compoundTag: %p : %d!\n", _et, _et?_et->getId() : -1);
 						continue;
 					}
-					CompoundTag* et = (CompoundTag*)_et;
-					if (Entity* e = EntityFactory::loadEntity(et, level)) {
-						level->addEntity(e);
-					}
+					addLoadedEntity(level, (CompoundTag*)_et);
 				}
 			}
 			//

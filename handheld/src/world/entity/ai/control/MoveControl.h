@@ -5,34 +5,30 @@
 
 #include "Control.h"
 
-#include "../../Mob.h"
-#include "../../../../util/Mth.h"
+class Mob;
 
+// Walks the mob towards one point a tick, set by its PathNavigation
 class MoveControl: public Control
 {
-    static const float MAX_TURN;
 public:
-    static const float MIN_SPEED;
-    static const float MIN_SPEED_SQR;
+	static const float MIN_SPEED;
+	static const float MIN_SPEED_SQR;
 
-    MoveControl(Mob* mob);
+	MoveControl(Mob* mob);
+	virtual ~MoveControl() {}
 
-    bool hasWanted();
+	bool hasWanted() const;
+	// The speed is a factor of the mob's movement speed
+	float getSpeedModifier() const;
+	void setWantedPosition(float x, float y, float z, float speedModifier);
 
-    float getSpeed();
+	virtual void tick();
 
-    void setWantedPosition(float x, float y, float z, float speed);
-
-    void tick();
-private:
-    float rotlerp(float a, float b, float max);
-
-    Mob* mob;
-    float wantedX;
-    float wantedY;
-    float wantedZ;
-    float speed;
-    bool _hasWanted;
+protected:
+	Mob* mob;
+	float wantedX, wantedY, wantedZ;
+	float speedModifier;
+	bool _hasWanted;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__MoveControl_H__*/

@@ -3,7 +3,8 @@
 
 PrimedTnt::PrimedTnt( Level* level )
 :	super(level),
-	life(80)
+	life(80),
+	ownerId(0)
 {
 	entityRendererId = ER_TNT_RENDERER ;
 
@@ -12,10 +13,13 @@ PrimedTnt::PrimedTnt( Level* level )
 	heightOffset = bbHeight / 2.0f;
 }
 
-PrimedTnt::PrimedTnt( Level* level, float x, float y, float z )
+PrimedTnt::PrimedTnt( Level* level, float x, float y, float z, Entity* igniter )
 :	super(level),
-	life(80)
+	life(80),
+	ownerId(0)
 {
+	if (igniter != NULL) ownerId = igniter->getOwnerId() ? igniter->getOwnerId() : igniter->entityId;
+
 	entityRendererId = ER_TNT_RENDERER ;
 
 	blocksBuilding = true;
@@ -75,7 +79,7 @@ float PrimedTnt::getShadowHeightOffs()
 void PrimedTnt::explode()
 {
 	float r = 3.1f;
-	level->explode(NULL, x, y, z, r);
+	level->explode(this, x, y, z, r);
 }
 
 void PrimedTnt::addAdditonalSaveData(CompoundTag* entityTag) {

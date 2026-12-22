@@ -38,15 +38,14 @@ public:
     /*@Override*/
 protected:
 	void onHit(const HitResult& res) {
-        if (res.type == ENTITY)
-            res.entity->hurt(DamageSource(DamageCause::Projectile, this), 0);
+        if (res.type == ENTITY) bump(res.entity);
 
 		if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {
             int count = 1;
             if (sharedRandom.nextInt(32) == 0) count = 4;
             for (int i = 0; i < count; i++) {
                 Chicken* chicken = new Chicken(level);
-                //chicken.setAge(-20 * 60 * 20);
+                chicken->setAge(-20 * 60 * 20);
                 chicken->moveTo(x, y, z, yRot, 0);
                 level->addEntity(chicken);
             }

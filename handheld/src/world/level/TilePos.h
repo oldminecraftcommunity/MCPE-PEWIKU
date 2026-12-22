@@ -36,6 +36,10 @@ public:
 		return x == rhs.x && y == rhs.y && z == rhs.z;
 	}
 
+	TilePos below() const {
+		return TilePos(x, y - 1, z);
+	}
+
     int hashCode() const {
         return x * 8976890 + y * 981131 + z;
     }

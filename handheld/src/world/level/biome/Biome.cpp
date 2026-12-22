@@ -85,6 +85,12 @@ Biome* Biome::setHumid()
 	return this;
 }
 
+Biome* Biome::addFriendly( const MobSpawnerData& data )
+{
+	_friendlies.push_back(data);
+	return this;
+}
+
 Biome* Biome::clearMobs( bool friendlies /*= true*/, bool waterFriendlies /*= true*/, bool enemies /*= true*/ )
 {
 	if (friendlies) _friendlies.clear();
@@ -109,10 +115,10 @@ void Biome::recalc()
 
 /*static*/
 void Biome::initBiomes() {
-	rainForest		= (new RainforestBiome())->setName("Rainforest")->setLeafColor(0x1FF458)->setHumid();
+	rainForest		= (new RainforestBiome())->setName("Rainforest")->setLeafColor(0x1FF458)->setHumid()->addFriendly(MobSpawnerData(MobTypes::Chicken, 10, 4, 4));
 	swampland		= (new SwampBiome())->setName("Swampland")->setLeafColor(0x8BAF48)->setHumid();
-	seasonalForest	= (new Biome())->setName("Seasonal Forest");
-	forest			= (new ForestBiome())->setName("Forest")->setLeafColor(0x4EBA31);
+	seasonalForest	= (new Biome())->setName("Seasonal Forest")->addFriendly(MobSpawnerData(MobTypes::Sheep, 5, 4, 4));
+	forest			= (new ForestBiome())->setName("Forest")->setLeafColor(0x4EBA31)->addFriendly(MobSpawnerData(MobTypes::Sheep, 5, 4, 4));
 	savanna			= (new FlatBiome())->setName("Savanna");
 	shrubland		= (new Biome())->setName("Shrubland");
 	taiga			= (new TaigaBiome())->setName("Taiga")->setSnowCovered()->setLeafColor(0x7BB731);

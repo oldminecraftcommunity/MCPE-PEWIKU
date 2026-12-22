@@ -4,28 +4,21 @@
 //package net.minecraft.world.entity.ai.control;
 
 #include "Control.h"
-#include "../../Mob.h"
 
+class Mob;
+
+// Makes the mob jump on its next AI tick
 class JumpControl: public Control
 {
 public:
-    JumpControl(Mob* mob)
-    :   mob(mob),
-        _jump(false)
-    {
-    }
+	JumpControl(Mob* mob);
 
-    void jump() {
-        _jump = true;
-    }
+	void jump();
+	void tick();
 
-    void tick() {
-        mob->setJumping(_jump);
-        _jump = false;
-    }
 private:
-    Mob* mob;
-    bool _jump;
+	Mob* mob;
+	bool _jump;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__JumpControl_H__*/

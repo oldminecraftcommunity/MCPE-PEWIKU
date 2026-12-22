@@ -2,6 +2,7 @@
 #include "Item.h"
 #include "CoalItem.h"
 #include "DyePowderItem.h"
+#include "MonsterPlacerItem.h"
 #include "ShearsItem.h"
 #include "../level/tile/Tile.h"
 #include "../level/tile/ClothTile.h"
@@ -97,10 +98,11 @@ static ItemList getTools()
 	};
 }
 
-// What works in creative mode comes first: seeds and dyes
+// What works in creative mode comes first: spawn eggs, seeds and dyes
 static ItemList getOtherItems()
 {
 	ItemList items;
+	for (int i = 0; i < MonsterPlacerItem::NumEggs; ++i) items.push_back({ Item::spawnEgg, MonsterPlacerItem::Eggs[i].mobType });
 	for (Item* seeds : { Item::seeds_wheat, Item::seeds_melon, Item::seeds_beetroot, Item::carrot, Item::potato }) items.push_back(seeds);
 	for (int color : DyeColors) items.push_back({ Item::dye_powder, color });
 

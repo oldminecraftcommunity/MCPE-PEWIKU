@@ -26,16 +26,19 @@ enum class DamageCause {
 class DamageSource
 {
 public:
-	explicit DamageSource(DamageCause cause, Entity* entity = nullptr);
+	// The attacker is the one behind the entity, such as the shooter of an arrow
+	explicit DamageSource(DamageCause cause, Entity* entity = nullptr, Entity* attacker = nullptr);
 
 	DamageCause getCause() const { return cause; }
 	Entity* getEntity() const { return entity; }
+	Entity* getAttacker() const { return attacker ? attacker : entity; }
 
 	bool bypassesArmor() const;
 
 private:
 	DamageCause cause;
 	Entity* entity;
+	Entity* attacker;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__DamageSource_H__*/

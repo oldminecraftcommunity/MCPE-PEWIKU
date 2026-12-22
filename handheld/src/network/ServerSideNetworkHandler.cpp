@@ -318,6 +318,14 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 			delete packet;
 		}
 	}
+	// Then who rides whom, once both are there
+	for (unsigned int i = 0; i < level->entities.size(); ++i) {
+		Entity* e = level->entities[i];
+		if (!e->isRiding()) continue;
+		bitStream.Reset();
+		SetEntityLinkPacket(SetEntityLinkPacket::RIDING, e->entityId, e->getRiding()->entityId).write(&bitStream);
+		rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+	}
 
 	sendInventory(*newPlayer);
 	if (newPlayer->hasRespawnPosition()) {

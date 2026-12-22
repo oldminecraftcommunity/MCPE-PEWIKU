@@ -13,6 +13,7 @@ class Mob;
 class Player;
 class CompoundTag;
 class Item;
+class ListTag;
 
 /*final*/
 class ItemInstance
@@ -101,6 +102,9 @@ public:
 	CompoundTag* save(CompoundTag* compoundTag);
 	void load(CompoundTag* compoundTag);
 	static ItemInstance* fromTag( CompoundTag* tag );
+	// Slots as a list, the empty ones included, so that each item loads back into its slot
+	static ListTag* saveList(ItemInstance* items, int count);
+	static void loadList(ListTag* list, ItemInstance* items, int count);
 	void releaseUsing( Level* level, Player* player, int durationLeft );
 	int getUseDuration();
 	UseAnim::UseAnimation getUseAnimation() const;

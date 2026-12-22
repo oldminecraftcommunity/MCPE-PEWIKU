@@ -1,5 +1,7 @@
 #include "Entity.h"
 
+#include <cmath>
+
 #include "EntityPos.h"
 #include "../level/Level.h"
 #include "../level/material/Material.h"
@@ -8,6 +10,12 @@
 #include "../item/ItemInstance.h"
 #include "../../nbt/CompoundTag.h"
 #include "../../util/PerfTimer.h"
+
+// How far from its mount a rider gets off, and how many tiles up it may look for room
+static const float StepOffDistance = 1.6f;
+static const int StepOffHeight = 2;
+// Of the box: a tile that only borders on it is not touched
+static const float TouchDepth = 0.001f;
 
 int
 	Entity::entityCounter = 0;
@@ -19,7 +27,7 @@ Entity::Entity( Level* level )
 	viewScale(1.0f),
 	blocksBuilding(false),
 	onGround(false),
-	wasInWater(false),
+	inWater(false),
 	collision(false),
 	hurtMarked(false),
 	slide(true),
@@ -62,7 +70,9 @@ Entity::Entity( Level* level )
 	entityRendererId(ER_DEFAULT_RENDERER),
 	nextStep(1),
 	makeStepSound(true),
-	invisible(false)
+	invisible(false),
+	riding(NULL),
+	rider(NULL)
 {
 	_init();
 
@@ -104,13 +114,47 @@ void Entity::resetPos(bool clearMore) {
     if (clearMore) xRot = 0;
 }
 
-bool Entity::isInWater() {
-    return level->checkAndHandleWater(bb.grow(0, -0.4f, 0), Material::water, this);
+bool Entity::isInWater() const {
+	return inWater;
+}
+
+/*virtual*/
+AABB Entity::getWaterBox() {
+	// Cutting 0.4 off both ends would leave nothing of a low box
+	const float cut = bb.y1 - bb.y0 > 0.8f ? 0.4f : 0.1f;
+	return bb.grow(0, -cut, 0);
+}
+
+void Entity::updateWaterState() {
+	const bool wasInWater = inWater;
+	inWater = level->checkAndHandleWater(getWaterBox(), Material::water, this);
+	if (!inWater) return;
+
+	if (!wasInWater && !firstTick) splash();
+	fallDistance = 0;
+	onFire = 0;
+}
+
+void Entity::splash() {
+	float speed = sqrt(xd * xd * 0.2f + yd * yd + zd * zd * 0.2f) * 0.2f;
+	if (speed > 1) speed = 1;
+	level->playSound(this, "random.splash", speed, 1 + (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.4f);
+	float yt = floorf(bb.y0);
+	for (int i = 0; i < 1 + bbWidth * 20; i++) {
+		float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		level->addParticle(PARTICLETYPE(bubble), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
+	}
+	for (int i = 0; i < 1 + bbWidth * 20; i++) {
+		float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
+		level->addParticle(PARTICLETYPE(splash), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
+	}
 }
 
 bool Entity::isInWaterOrRain() {
 	// Rain in 0.12: || Weather::isRainingAt(TilePos(x, y + bbHeight, z))
-	return wasInWater;
+	return inWater;
 }
 
 bool Entity::isInLava() {
@@ -332,12 +376,13 @@ void Entity::move(float xa, float ya, float za) {
 
 void Entity::checkTileCollisions()
 {
-    int x0 = Mth::floor(bb.x0);
-    int y0 = Mth::floor(bb.y0);
-    int z0 = Mth::floor(bb.z0);
-    int x1 = Mth::floor(bb.x1);
-    int y1 = Mth::floor(bb.y1);
-    int z1 = Mth::floor(bb.z1);
+    const AABB box = bb.grow(-TouchDepth, -TouchDepth, -TouchDepth);
+    int x0 = Mth::floor(box.x0);
+    int y0 = Mth::floor(box.y0);
+    int z0 = Mth::floor(box.z0);
+    int x1 = Mth::floor(box.x1);
+    int y1 = Mth::floor(box.y1);
+    int z1 = Mth::floor(box.z1);
 
     if (level->hasChunksAt(x0, y0, z0, x1, y1, z1)) {
         for (int x = x0; x <= x1; x++)
@@ -394,9 +439,8 @@ void Entity::setPos( float x, float y, float z )
 
 /*virtual*/
 bool Entity::findLightCell(int& xTile, int& yTile, int& zTile) {
-    const float hh = (bb.y1 - bb.y0) * 0.66f;
     xTile = Mth::floor(x);
-    yTile = Mth::floor(y - this->heightOffset + hh);
+    yTile = Mth::floor(getLightHeight());
     zTile = Mth::floor(z);
     return level->hasChunksAt(Mth::floor(bb.x0), Mth::floor(bb.y0), Mth::floor(bb.z0), Mth::floor(bb.x1), Mth::floor(bb.y1), Mth::floor(bb.z1));
 }
@@ -406,10 +450,22 @@ float Entity::getBrightness(float a) {
     return findLightCell(xTile, yTile, zTile) ? level->getBrightness(xTile, yTile, zTile) : 0;
 }
 
+float Entity::getLightHeight() const {
+    return y - heightOffset + (bb.y1 - bb.y0) * 0.66f;
+}
+
 /*virtual*/
 CellLight Entity::getLight() {
     int xTile, yTile, zTile;
-    return findLightCell(xTile, yTile, zTile) ? level->getLight(xTile, yTile, zTile) : CellLight();
+    if (!findLightCell(xTile, yTile, zTile)) return CellLight();
+
+    // The light of a cell is that of its middle; between two middles it changes evenly
+    const float height = getLightHeight() - 0.5f;
+    const int below = Mth::floor(height);
+    if (level->isSolidBlockingTile(xTile, below, zTile)) return level->getLight(xTile, below + 1, zTile);
+    if (level->isSolidBlockingTile(xTile, below + 1, zTile)) return level->getLight(xTile, below, zTile);
+    const float share = height - below;
+    return level->getLight(xTile, below, zTile) * (1 - share) + level->getLight(xTile, below + 1, zTile) * share;
 }
 
 bool Entity::operator==( Entity& rhs )
@@ -429,8 +485,15 @@ void Entity::remove()
 
 void Entity::setSize( float w, float h )
 {
+	if (w == bbWidth && h == bbHeight) return;
+	const float oldWidth = bbWidth;
 	bbWidth = w;
 	bbHeight = h;
+	const float inset = Mth::Max((oldWidth - w) / 2, 0.0f);
+	bb.set(bb.x0 + inset, bb.y0, bb.z0 + inset, bb.x0 + inset + w, bb.y0 + h, bb.z0 + inset + w);
+
+	// Growing beside a wall must not leave the entity inside it
+	if (w > oldWidth && !firstTick && !level->isClientSide) move(oldWidth - w, 0, oldWidth - w);
 }
 
 void Entity::setRot( float yRot, float xRot )
@@ -478,29 +541,7 @@ void Entity::baseTick()
 	xRotO = xRot;
 	yRotO = yRot;
 
-	if (isInWater()) {
-		if (!wasInWater && !firstTick) {
-		    float speed = sqrt(xd * xd * 0.2f + yd * yd + zd * zd * 0.2f) * 0.2f;
-		    if (speed > 1) speed = 1;
-		    level->playSound(this, "random.splash", speed, 1 + (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.4f);
-		    float yt = floorf(bb.y0);
-		    for (int i = 0; i < 1 + bbWidth * 20; i++) {
-		        float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		        float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		        level->addParticle(PARTICLETYPE(bubble), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
-		    }
-		    for (int i = 0; i < 1 + bbWidth * 20; i++) {
-		        float xo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		        float zo = (sharedRandom.nextFloat() * 2 - 1) * bbWidth;
-		        level->addParticle(PARTICLETYPE(splash), x + xo, yt + 1, z + zo, xd, yd - sharedRandom.nextFloat() * 0.2f, zd);
-		    }
-		}
-		fallDistance = 0;
-		wasInWater = true;
-		onFire = 0;
-	} else {
-		wasInWater = false;
-	}
+	updateWaterState();
 
 	if (!fireImmune) {
 		const bool wet = isInWaterOrRain();
@@ -554,26 +595,44 @@ void Entity::outOfWorld()
 
 void Entity::checkFallDamage( float ya, bool onGround )
 {
-	if (onGround) {
-		if (fallDistance > 0) {
-			if(isMob()) {
-				int xt = Mth::floor(x);
-				int yt = Mth::floor(y - 0.2f - heightOffset);
-				int zt = Mth::floor(z);
-				int t = level->getTile(xt, yt, zt);
-				if (t == 0 && level->getTile(xt, yt - 1, zt) == Tile::fence->id) {
-					t = level->getTile(xt, yt - 1, zt);
-				}
+	// Shallow water breaks a fall before the next tick
+	if (!isInWater()) updateWaterState();
 
-				if (t > 0) {
-					Tile::tiles[t]->fallOn(level, xt, yt, zt, this, fallDistance);
-				}
-			}
-			causeFallDamage(fallDistance);
-			fallDistance = 0;
-		}
-	} else {
+	if (!onGround) {
 		if (ya < 0) fallDistance -= ya;
+		return;
+	}
+	if (fallDistance <= 0) return;
+	if (isMob()) landOnTile();
+	causeFallDamage(fallDistance);
+	fallDistance = 0;
+}
+
+void Entity::landOnTile()
+{
+	const int xt = Mth::floor(x);
+	int yt = Mth::floor(y - 0.2f - heightOffset);
+	const int zt = Mth::floor(z);
+	int t = level->getTile(xt, yt, zt);
+	int dustY = yt;
+	if (t == 0 && level->getTile(xt, yt - 1, zt) == Tile::fence->id) {
+		t = Tile::fence->id;
+		dustY = yt - 1;
+	}
+	if (t <= 0) return;
+
+	Tile::tiles[t]->fallOn(level, xt, yt, zt, this, fallDistance);
+	if (fallDistance > 3) addLandingDust(t, level->getData(xt, dustY, zt));
+}
+
+void Entity::addLandingDust( int tileId, int data )
+{
+	const int count = (int) (Mth::Min(0.2f + std::ceil(fallDistance - 3) / 15, 2.5f) * 150);
+	for (int i = 0; i < count; ++i) {
+		const float xa = sharedRandom.nextFloat() * 0.2f - 0.1f;
+		const float ya = sharedRandom.nextFloat() * 0.1f;
+		const float za = sharedRandom.nextFloat() * 0.2f - 0.1f;
+		level->addParticle(PARTICLETYPE(blockdust), x, bb.y0, z, xa, ya, za, tileId | data << 8);
 	}
 }
 
@@ -656,6 +715,8 @@ void Entity::playerTouch( Player* player )
 
 void Entity::push( Entity* e )
 {
+	if (e->rider == this || e->riding == this) return;
+
 	float xa = e->x - x;
 	float za = e->z - z;
 
@@ -680,6 +741,65 @@ void Entity::push( Entity* e )
 		this->push(-xa, 0, -za);
 		e->push(xa, 0, za);
 	}
+}
+
+void Entity::startRiding(Entity& mount)
+{
+	if (mount.rider) return;
+	if (riding) riding->rider = NULL;
+	riding = &mount;
+	mount.rider = this;
+	level->broadcastRiding(*this);
+}
+
+void Entity::stopRiding()
+{
+	if (!riding) return;
+	Entity* mount = riding;
+	mount->rider = NULL;
+	riding = NULL;
+	stepOff(*mount);
+	level->broadcastRiding(*this);
+}
+
+// Up and a little to where it looks, onto the first free place; with none it stays where it sat
+void Entity::stepOff(const Entity& mount)
+{
+	const Vec3 seat(x, y, z);
+	const float flat = Mth::cos(xRot * Mth::DEGRAD);
+	const Vec3 way(-Mth::sin(yRot * Mth::DEGRAD) * flat, getHeadHeight() + 1, Mth::cos(yRot * Mth::DEGRAD) * flat);
+	const Vec3 place = Vec3(mount.x, mount.y, mount.z) + way.normalized() * StepOffDistance;
+	for (int up = 0; up <= StepOffHeight; ++up) {
+		setPos(place.x, place.y + up, place.z);
+		if (level->getCubes(this, bb).empty()) return;
+	}
+	setPos(seat.x, seat.y, seat.z);
+}
+
+void Entity::rideTick()
+{
+	if (riding->removed) {
+		stopRiding();
+		return;
+	}
+	xd = yd = zd = 0;
+	tick();
+	if (riding) riding->positionRider(*this);
+}
+
+void Entity::positionRider(Entity& rider)
+{
+	rider.setPos(x, y + getRideHeight() + rider.getRidingHeight(), z);
+}
+
+float Entity::getRideHeight()
+{
+	return bbHeight * 0.75f;
+}
+
+float Entity::getRidingHeight()
+{
+	return heightOffset;
 }
 
 void Entity::push( float xa, float ya, float za )
@@ -847,6 +967,12 @@ void Entity::burn(int dmg) {
 //   }
 
 bool Entity::save(CompoundTag* entityTag) {
+	// A mount is kept in the tag of its rider
+	if (rider && !rider->removed) return false;
+	return saveAsMount(entityTag);
+}
+
+bool Entity::saveAsMount(CompoundTag* entityTag) {
 	int id = getEntityTypeId();
 
     if (removed || id == 0) {
@@ -868,6 +994,10 @@ void Entity::saveWithoutId(CompoundTag* entityTag) {
     entityTag->putBoolean("OnGround", onGround);
 
     addAdditonalSaveData(entityTag);
+
+	CompoundTag* mountTag = new CompoundTag();
+	if (riding && riding->saveAsMount(mountTag)) entityTag->put("Riding", mountTag);
+	else delete mountTag;
 }
 
 bool Entity::load( CompoundTag* tag )

@@ -35,6 +35,7 @@ public:
 	float getShadowHeightOffs();
 
     int getAuxData();
+	int getOwnerId() const { return ownerId; }
 protected:
 	virtual float getThrowPower();
 	virtual float getThrowUpAngleOffset();
@@ -42,6 +43,8 @@ protected:
 	virtual float getGravity();
 
 	virtual void onHit(const HitResult& res) = 0;
+	// Does no damage, but the entity knows who threw it
+	void bump(Entity* entity);
 
 private:
 	void _init();

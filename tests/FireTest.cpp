@@ -17,22 +17,26 @@ TEST_CASE("fire spreads in a new world at once") {
     level.raknetInstance = &nobody;
     generateWorld(level);
 
+    // A single fire goes out half the time, so nine are lit
     const int y = 100;
-    for (int x = 95; x <= 105; ++x)
-        for (int z = 95; z <= 105; ++z)
+    const int first = 85, last = 115;
+    const auto isLit = [](int x, int z) { return x % 10 == 0 && z % 10 == 0; };
+    for (int x = first; x <= last; ++x)
+        for (int z = first; z <= last; ++z) {
             REQUIRE(level.setTile(x, y, z, Tile::wood->id));
-    REQUIRE(level.setTile(100, y + 1, 100, Tile::fire->id));
+            if (isLit(x, z)) REQUIRE(level.setTile(x, y + 1, z, Tile::fire->id));
+        }
 
     for (int t = 0; t < 400; ++t)
         level.tick();
 
-    int fire = 0;
-    int planks = 0;
-    for (int x = 95; x <= 105; ++x)
-        for (int z = 95; z <= 105; ++z) {
-            fire += level.getTile(x, y + 1, z) == Tile::fire->id;
-            planks += level.getTile(x, y, z) == Tile::wood->id;
+    int spread = 0;
+    int burnt = 0;
+    for (int x = first; x <= last; ++x)
+        for (int z = first; z <= last; ++z) {
+            spread += !isLit(x, z) && level.getTile(x, y + 1, z) == Tile::fire->id;
+            burnt += level.getTile(x, y, z) != Tile::wood->id;
         }
-    CHECK(fire > 1);
-    CHECK(planks < 121);
+    CHECK(spread > 0);
+    CHECK(burnt > 0);
 }

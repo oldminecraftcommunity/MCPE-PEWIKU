@@ -20,10 +20,6 @@
 const float Player::DEFAULT_WALK_SPEED = 0.1f;
 const float Player::DEFAULT_FLY_SPEED = 0.02f;
 
-// @todo: Move out to ArmorInventory
-static ListTag* saveArmor(ItemInstance* armor);
-static void loadArmor(ItemInstance* armor, ListTag* listTag);
-
 Player::Player(Level* level, bool isCreative)
 :	super(level),
 	userType(0),
@@ -574,47 +570,6 @@ void Player::drop(ItemInstance* item) {
     drop(item, false);
 }
 
-void Player::drop(ItemInstance* item, bool randomly) {
-    if (item == NULL || item->isNull())
-        return;
-
-    ItemEntity* thrownItem = new ItemEntity(level, x, y - 0.3f + getHeadHeight(), z, *item);
-	{ //@todo:itementity
-		delete item;
-		item = NULL;
-	}
-    thrownItem->throwTime = 20 * 2;
-
-    float pow = 0.1f;
-    if (randomly) {
-        float _pow = random.nextFloat() * 0.5f;
-        float dir = random.nextFloat() * Mth::PI * 2;
-        thrownItem->xd = -Mth::sin(dir) * _pow;
-        thrownItem->zd = Mth::cos(dir) * _pow;
-        thrownItem->yd = 0.2f;
-
-    } else {
-        pow = 0.3f;
-        thrownItem->xd = -Mth::sin(yRot / 180 * Mth::PI) * Mth::cos(xRot / 180 * Mth::PI) * pow;
-        thrownItem->zd = Mth::cos(yRot / 180 * Mth::PI) * Mth::cos(xRot / 180 * Mth::PI) * pow;
-        thrownItem->yd = -Mth::sin(xRot / 180 * Mth::PI) * pow + 0.1f;
-        pow = 0.02f;
-
-        float dir = random.nextFloat() * Mth::PI * 2;
-        pow *= random.nextFloat();
-        thrownItem->xd += Mth::cos(dir) * pow;
-        thrownItem->yd += (random.nextFloat() - random.nextFloat()) * 0.1f;
-        thrownItem->zd += Mth::sin(dir) * pow;
-    }
-
-    reallyDrop(thrownItem);
-}
-
-/*protected*/
-void Player::reallyDrop(ItemEntity* thrownItem) {
-    level->addEntity(thrownItem);
-}
-
 float Player::getDestroySpeed(Tile* tile) {
     float speed = inventory->getDestroySpeed(tile);
     //if (isUnderLiquid(Material.water)) speed /= 5;
@@ -633,9 +588,6 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 	if (entityTag->contains("Inventory", Tag::TAG_List)) {
 		ListTag* inventoryList = entityTag->getList("Inventory");
 		inventory->load(inventoryList);
-	}
-	if (entityTag->contains("Armor", Tag::TAG_List)) {
-		loadArmor(armor, entityTag->getList("Armor"));
 	}
 
     dimension = entityTag->getInt("Dimension");
@@ -675,8 +627,6 @@ void Player::addAdditonalSaveData(CompoundTag* entityTag) {
 	//else
 	//	delete inventoryTag;
 
-	ListTag* armorTag = saveArmor(armor);
-	entityTag->put("Armor", armorTag);
 
     entityTag->putInt("Dimension", dimension);
 	//return;
@@ -912,85 +862,10 @@ void Player::openTextEdit( TileEntity* tileEntity ) {
 }
 
 //
-// Armor code. Move this out to an ArmorInventory
-//
-static ListTag* saveArmor(ItemInstance* armor) {
-	ListTag* listTag = new ListTag();
-	for (int i = 0; i < 4; ++i) {
-		CompoundTag* tag = new CompoundTag();
-		armor[i].save(tag);
-		listTag->add(tag);
-	}
-	return listTag;
-}
-
-static void loadArmor(ItemInstance* armor, ListTag* listTag) {
-	if (!listTag)
-		return;
-
-	const int count = Mth::Min(4, listTag->size());
-	for (int i = 0; i < count; ++i) {
-		Tag* tag = listTag->get(i);
-		if (tag->getId() != Tag::TAG_Compound) continue;
-
-		armor[i].load((CompoundTag*) tag);
-	}
-}
-
-ItemInstance* Player::getArmor(int slot) {
-	if (slot < 0 || slot >= NUM_ARMOR)
-		return NULL;
-
-	if (armor[slot].isNull())
-		return NULL;
-
-	return &armor[slot];
-}
-
-void Player::setArmor(int slot, const ItemInstance* item) {
-	if (slot < 0 || slot >= NUM_ARMOR)
-		return;
-
-	if (item == NULL)
-		armor[slot].setNull();
-	else {
-		armor[slot] = *item;
-	}
-}
-
-void Player::hurtArmor( int dmg ) {
-	dmg = Mth::Max(1, dmg / 4);
-
-	for (int i = 0; i < NUM_ARMOR; i++) {
-		ItemInstance& item = armor[i];
-		if (!ItemInstance::isArmorItem(&item))
-			continue;
-
-		item.hurtAndBreak(dmg, this);
-		if (item.count == 0) {
-			item.setNull();
-		}
-	}
-}
-
 int Player::getArmorTypeHash() {
 	return	(armor[0].id      ) +
 			(armor[1].id <<  8) +
 			(armor[2].id << 16) +
 			(armor[3].id << 24);
-}
-
-int Player::getArmorValue() {
-    int val = 0;
-
-    for (int i = 0; i < NUM_ARMOR; i++) {
-        ItemInstance& item = armor[i];
-        if (!ItemInstance::isArmorItem(&item))
-            continue;
-
-        int baseProtection = ((ArmorItem*) item.getItem())->defense;
-        val += baseProtection;
-    }
-    return val;
 }
 

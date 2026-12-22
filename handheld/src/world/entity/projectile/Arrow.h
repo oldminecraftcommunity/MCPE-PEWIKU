@@ -38,6 +38,7 @@ public:
     float getShadowHeightOffs();
 
 	int getAuxData();
+	int getOwnerId() const { return ownerId; }
 	bool isInGround() const { return inGround; }
 public:
     bool playerArrow;
@@ -45,6 +46,9 @@ public:
     int ownerId;
     bool critArrow;
 private:
+	Entity* findHitEntity(const Vec3& from, const Vec3& to);
+	void bounceOff();
+
     int xTile;
     int yTile;
     int zTile;

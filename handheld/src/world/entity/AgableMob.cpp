@@ -1,53 +1,58 @@
 #include "AgableMob.h"
 
+#include "../level/Level.h"
+#include "../../nbt/CompoundTag.h"
+
+// 0.12.3 counts the age twice a tick: a baby grows up in 10 minutes
+static const int AgingPerTick = 2;
+
 AgableMob::AgableMob( Level* level )
 :   super(level),
-	age(-1)
+	age(0)
 {
 	entityData.define(DATA_FLAGS_ID, (SynchedEntityData::TypeChar)0);
-	setAge(0);
 }
 
 int AgableMob::getAge() {
-	return age;
+	if (!level->isClientSide) return age;
+	if (getAgableFlag(DATAFLAG_ISBABY)) return -1;
+	return getAgableFlag(DATAFLAG_RESTING) ? 1 : 0;
 }
 
 void AgableMob::setAge( int age ) {
-	if (this->age < 0 && age >= 0) {
-		entityData.clearFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, DATAFLAG_ISBABY);
-	}
-	else if (this->age >= 0 && age < 0) {
-		entityData.setFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, DATAFLAG_ISBABY);
-	}
 	this->age = age;
+	setAgableFlag(DATAFLAG_ISBABY, age < 0);
+	setAgableFlag(DATAFLAG_RESTING, age > 0);
+	updateBabySize();
 }
 
-void AgableMob::addAdditonalSaveData( CompoundTag* tag ) {
-    super::addAdditonalSaveData(tag);
-    tag->putInt("Age", getAge());
-}
-
-void AgableMob::readAdditionalSaveData( CompoundTag* tag ) {
-    super::readAdditionalSaveData(tag);
-    setAge(tag->getInt("Age"));
+bool AgableMob::isBaby() {
+	return getAge() < 0;
 }
 
 void AgableMob::aiStep() {
 	super::aiStep();
 
-	//@note: keeping this for now, since we don't use breeding anyway
-	//       and it feels better to have animals at age 0 then 99999999
-	//       if we decide to actually use it.
-	if (age < 0)
-		setAge(age + 1);
-	else if (age > 0)
-		setAge(age - 1);
+	if (level->isClientSide || age == 0) return;
+	const int step = Mth::Min(AgingPerTick, Mth::abs(age));
+	setAge(age < 0 ? age + step : age - step);
 }
 
-bool AgableMob::isBaby() {
-	if (!level->isClientSide) {
-		return age < 0;
-	} else {
-		return entityData.getFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, DATAFLAG_ISBABY);
-	}
+bool AgableMob::getAgableFlag(int flag) {
+	return entityData.getFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, flag);
+}
+
+void AgableMob::setAgableFlag(int flag, bool value) {
+	if (value) entityData.setFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, flag);
+	else entityData.clearFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, flag);
+}
+
+void AgableMob::addAdditonalSaveData( CompoundTag* tag ) {
+    super::addAdditonalSaveData(tag);
+    tag->putInt("Age", age);
+}
+
+void AgableMob::readAdditionalSaveData( CompoundTag* tag ) {
+    super::readAdditionalSaveData(tag);
+    setAge(tag->getInt("Age"));
 }

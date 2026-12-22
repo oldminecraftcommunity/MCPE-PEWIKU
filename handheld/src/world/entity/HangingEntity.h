@@ -23,6 +23,7 @@ public:
 	virtual void dropItem() = 0;
 	virtual bool isHangingEntity();
 	virtual bool findLightCell(int& x, int& y, int& z);
+	virtual CellLight getLight();
 	virtual bool hurt(const DamageSource& source, int damage);
 private:
 	float offs(int w);

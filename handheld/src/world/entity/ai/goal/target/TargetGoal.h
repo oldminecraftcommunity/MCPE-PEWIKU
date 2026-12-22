@@ -1,57 +1,43 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__TargetGoal_H__
 #define NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__TargetGoal_H__
 
-//package net.minecraft.world.entity->ai.goal.target;
+//package net.minecraft.world.entity.ai.goal.target;
 
-/* import net.minecraft.world.entity->* */
 #include "../Goal.h"
-/* import net.minecraft.world.entity->monster.* */
-#include "../../../player/Player.h"
 
-class Monster;
+class Mob;
+class PathfinderMob;
 
+// The shared part of goals that choose what a mob attacks: it keeps the target
+// while it lives, stays in range and, for a mob that must see it, is not hidden too long
 class TargetGoal: public Goal
 {
 public:
-    static const int TargetFlag = 1;
+	TargetGoal(PathfinderMob* mob, bool mustSee, bool mustReach = false);
 
-    TargetGoal(Monster* mob, float within, bool mustSee)
-    :   mob(mob),
-        within(within),
-        mustSee(mustSee)
-    {}
+	bool canContinueToUse();
+	void start();
+	void stop();
 
-    bool canContinueToUse() {
-        Mob* target = mob->getTarget();
-        if (target == NULL) return false;
-        if (!target->isAlive()) return false;
-        if (mob->distanceToSqr(target) > within * within) return false;
-        if (mustSee && !mob->sensing->canSee(target)) return false;
-        return true;
-    }
-
-    void stop() {
-        mob->setTarget(NULL);
-    }
+	// Whether `target` is something `mob` may attack at all
+	static bool canAttack(Mob* mob, Mob* target, bool allowInvulnerable, bool mustSee);
 
 protected:
-    bool canAttack(Mob* target, bool allowInvulnerable) {
-        if (target == NULL) return false;
-        if (target == mob) return false;
-        if (!target->isAlive()) return false;
-        if (target->bb.y1 <= mob->bb.y0 || target->bb.y0 >= mob->bb.y1) return false;
-        //if (target instanceof Creeper || target instanceof Ghast) return false;
+	// Also checks the home area, and the path for a mob that must reach the target
+	bool canAttack(Mob* target, bool allowInvulnerable);
 
-        if (target->isPlayer()) {
-            if (!allowInvulnerable && ((Player*) target)->abilities.invulnerable) return false;
-        }
-        if (mustSee && !mob->sensing->canSee(target)) return false;
+	PathfinderMob* mob;
+	bool mustSee;
 
-        return true;
-    }
-    Monster* mob;
-    float within;
-    bool mustSee;
+private:
+	enum ReachCache { ReachUnknown, ReachCanReach, ReachCantReach };
+
+	bool canReach(Mob* target);
+
+	bool mustReach;
+	ReachCache reachCache;
+	int reachCacheTime;
+	int unseenTicks;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__TargetGoal_H__*/

@@ -76,6 +76,10 @@ float Throwable::getThrowUpAngleOffset() {
 	return 0;
 }
 
+void Throwable::bump(Entity* entity) {
+	entity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), 0);
+}
+
 float Throwable::getGravity() {
 	return 0.03f;
 }

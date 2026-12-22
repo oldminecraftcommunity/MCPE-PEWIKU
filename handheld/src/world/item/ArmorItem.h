@@ -47,6 +47,10 @@ public:
 
     ArmorItem(int id, const ArmorMaterial& armorType, int icon, int slot);
 
+	static const int NumTiers = 5;
+	// The armour a mob spawns with, by tier: cloth, gold, chain, iron, diamond
+	static Item* getArmorForSlot(int slot, int tier);
+
 	bool isArmor() const;
 /*
     int getEnchantmentValue() const {

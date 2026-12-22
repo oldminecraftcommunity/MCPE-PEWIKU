@@ -218,8 +218,8 @@ public:
         return base->use(level, x, y, z, player);
     }
 
-    void wasExploded(Level* level, int x, int y, int z) {
-        base->wasExploded(level, x, y, z);
+    void wasExploded(Level* level, int x, int y, int z, Entity* source) {
+        base->wasExploded(level, x, y, z, source);
     }
 
     void setPlacedBy(Level* level, int x, int y, int z, Mob* by) {

@@ -1,58 +1,58 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_MONSTER__Monster_H__
 #define NET_MINECRAFT_WORLD_ENTITY_MONSTER__Monster_H__
 
-//package net.minecraft.world.entity->monster;
+//package net.minecraft.world.entity.monster;
 
 #include "../PathfinderMob.h"
+#include "../ai/SavedTarget.h"
 
 class Level;
 class Entity;
-//class DamageSource;
-class CompoundTag;
 
-class Monster: public PathfinderMob//implements Enemy
+class Monster: public PathfinderMob
 {
 	typedef PathfinderMob super;
 public:
-    Monster(Level* level);
+	// Monsters spawn at this raw brightness or darker
+	static const int MaxSpawnBrightness = 8;
+
+	Monster(Level* level);
 
 	void aiStep();
-    void tick();
+	void tick();
 
-    //bool hurt(DamageSource* source, int dmg) {
-	bool hurt(const DamageSource& source, int dmg);
-
-    /*@Override*/
-    bool canSpawn();
+	bool canSpawn();
+	// Spawned on the surface at night: counted there and removed by day
+	void setNightly();
+	bool isSurfaceMob();
+	bool shouldDespawn();
 
 	int getCreatureBaseType() const;
-	float getSoundVolume();
 
-	bool doHurtTarget(Entity* target);
+	// A new target replaces the saved one
 	void setTarget(Mob* mob);
-	Mob* getTarget();
+	bool doHurtTarget(Entity* target);
+	int getAttackDamage(Entity* target);
+	// NULL for an empty hand; an item that is no weapon adds nothing
+	int getDamageWith(ItemInstance* item);
 
-	Mob* getLastHurtByMob();
-	void setLastHurtByMob(Mob* mob);
-	virtual int getAttackDamage(Entity* target);
+	float getWalkTargetValue(int x, int y, int z);
+
+	void addAdditonalSaveData(CompoundTag* entityTag);
+	void readAdditionalSaveData(CompoundTag* tag);
+
 protected:
-	Entity* findAttackTarget();
+	// For the undead: catches fire under the open sky by day, unless it wears a helmet
+	void burnInDaylight();
+	virtual void leavePeacefulLevel();
+	bool givesLoot();
 
-	bool isDarkEnoughToSpawn();
-    /**
-     * Performs hurt action, returns if successful
-     * 
-     * @param target
-     * @return
-     */
-    void checkHurtTarget(Entity* target, float distance);
-
-    float getWalkTargetValue(int x, int y, int z);
-	virtual int getAttackTime();
 	int attackDamage;
-	int targetId;
 
-	int lastHurtByMobId;
+private:
+	int fireCheckTick;
+	bool nightly;
+	SavedTarget savedTarget;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Monster_H__*/

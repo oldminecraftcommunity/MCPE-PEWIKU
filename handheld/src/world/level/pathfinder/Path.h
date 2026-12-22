@@ -12,6 +12,8 @@ class Path
 public:
 	Path();
 	~Path();
+	Path(const Path&) = delete;
+	Path& operator=(const Path&) = delete;
 
 	void  copyNodes(Node** nodes, int length);
 
@@ -44,6 +46,8 @@ public:
 	int id;
 private:
 	Node** nodes;
+	// setSize may cut the path; the nodes cut off are still owned
+	int capacity;
 	int length;
     int index;
 

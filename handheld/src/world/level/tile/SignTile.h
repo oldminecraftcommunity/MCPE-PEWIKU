@@ -66,7 +66,7 @@ public:
     }
 
     /*@Override*/
-    bool isPathfindable(LevelSource* level, int x, int y, int z) {
+    bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) {
         return true;
     }
 

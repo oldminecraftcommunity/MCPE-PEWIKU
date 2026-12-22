@@ -5,9 +5,12 @@
 #include "../../item/ItemInstance.h"
 #include "../../level/Level.h"
 #include "../../level/tile/Tile.h"
+#include "../../level/tile/TntTile.h"
 #include "../../../util/Mth.h"
 
 #include "../../../nbt/CompoundTag.h"
+#include "../../../network/RakNetInstance.h"
+#include "../../../network/packet/SetEntityMotionPacket.h"
 
 const float Arrow::ARROW_BASE_DAMAGE = 2.0f;
 
@@ -140,17 +143,14 @@ void Arrow::tick()
 	if (shakeTime > 0) shakeTime--;
 
 	if (inGround) {
-		// xd = 0;
-		// yd = 0;
-		// zd = 0;
+		xd = yd = zd = 0;
 		int tile = level->getTile(xTile, yTile, zTile);
 		int data = level->getData(xTile, yTile, zTile);
+		if (tile == Tile::tnt->id && isOnFire() && !level->isClientSide) {
+			TntTile::ignite(level, xTile, yTile, zTile, this);
+		}
 		if (tile != lastTile || data != lastData) {
 			inGround = false;
-
-			xd *= sharedRandom.nextFloat() * 0.2f;
-			yd *= sharedRandom.nextFloat() * 0.2f;
-			zd *= sharedRandom.nextFloat() * 0.2f;
 			life = 0;
 			flightTime = 0;
 			return;
@@ -171,25 +171,8 @@ void Arrow::tick()
 	if (res.isHit()) {
 		to.set(res.pos.x, res.pos.y, res.pos.z);
 	}
-	Entity* hitEntity = NULL;
-	EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
-	float nearest = 0;
-	for (unsigned int i = 0; i < objects.size(); i++) {
-		Entity* e = objects[i];
-		if (!e->isPickable() || (e->entityId == ownerId && flightTime < 5)) continue;
-
-		float rr = 0.3f;
-		AABB bb = e->bb.grow(rr, rr, rr);
-		HitResult p = bb.clip(from, to);
-		if (p.isHit()) {
-			float dd = from.distanceTo(p.pos);
-			if (dd < nearest || nearest == 0) {
-				hitEntity = e;
-				nearest = dd;
-			}
-		}
-	}
-
+	// On a guest it flies on until the host removes it, which comes as late as the arrow itself did
+	Entity* hitEntity = level->isClientSide ? NULL : findHitEntity(from, to);
 	if (hitEntity != NULL) {
 		res = HitResult(hitEntity);
 	}
@@ -212,19 +195,15 @@ void Arrow::tick()
 			//if (res.entity->hurt(damageSource, dmg)) {
 			//    if (res.entity instanceof Mob) {
 
-			if (res.entity->hurt(DamageSource(DamageCause::Projectile, this), dmg)) {
+			if (res.entity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), dmg)) {
 				if (res.entity->isMob()) {
 					((Mob*) res.entity)->arrowCount++;
+					if (isOnFire()) ((Mob*) res.entity)->setOnFire(5);
 				}
 				level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
 				remove();
 			} else {
-				xd *= -0.1f;
-				yd *= -0.1f;
-				zd *= -0.1f;
-				yRot += 180;
-				yRotO += 180;
-				flightTime = 0;
+				bounceOff();
 			}
 		} else {
 			xTile = res.x;
@@ -236,9 +215,12 @@ void Arrow::tick()
 			yd = (float) (res.pos.y - y);
 			zd = (float) (res.pos.z - z);
 			float dd = Mth::sqrt(xd * xd + yd * yd + zd * zd);
-			x -= (xd / dd) * 0.05f;
-			y -= (yd / dd) * 0.05f;
-			z -= (zd / dd) * 0.05f;
+			// 0 when it was shot from the very face of the tile
+			if (dd > 0) {
+				x -= (xd / dd) * 0.05f;
+				y -= (yd / dd) * 0.05f;
+				z -= (zd / dd) * 0.05f;
+			}
 
 			level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
 			inGround = true;
@@ -284,7 +266,7 @@ void Arrow::tick()
 			float s = 1 / 4.0f;
 			level->addParticle(PARTICLETYPE(bubble), x - xd * s, y - yd * s, z - zd * s, xd, yd, zd);
 		}
-		inertia = 0.80f;
+		inertia = 0.60f;
 	}
 
 	xd *= inertia;
@@ -293,6 +275,43 @@ void Arrow::tick()
 	yd -= gravity;
 
 	setPos(x, y, z);
+}
+
+Entity* Arrow::findHitEntity( const Vec3& from, const Vec3& to )
+{
+	Entity* hitEntity = NULL;
+	EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
+	float nearest = 0;
+	for (unsigned int i = 0; i < objects.size(); i++) {
+		Entity* e = objects[i];
+		if (!e->isPickable() || (e->entityId == ownerId && flightTime < 5)) continue;
+
+		float rr = 0.3f;
+		AABB bb = e->bb.grow(rr, rr, rr);
+		HitResult p = bb.clip(from, to);
+		if (p.isHit()) {
+			float dd = from.distanceTo(p.pos);
+			if (dd < nearest || nearest == 0) {
+				hitEntity = e;
+				nearest = dd;
+			}
+		}
+	}
+	return hitEntity;
+}
+
+// Off an entity that takes no damage, such as one hit a moment ago
+void Arrow::bounceOff()
+{
+	xd *= -0.1f;
+	yd *= -0.1f;
+	zd *= -0.1f;
+	yRot += 180;
+	yRotO += 180;
+	flightTime = 0;
+
+	SetEntityMotionPacket packet(this);
+	level->raknetInstance->send(packet);
 }
 
 void Arrow::addAdditonalSaveData( CompoundTag* tag )

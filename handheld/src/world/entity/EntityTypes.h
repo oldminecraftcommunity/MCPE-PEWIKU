@@ -70,7 +70,9 @@ struct ParticleType {
 		hugeexplosion,
 		splash,
 		dripWater,
-		dripLava
+		dripLava,
+		// The tile in data, its data in the bits above 8
+		blockdust
 	};
 };
 

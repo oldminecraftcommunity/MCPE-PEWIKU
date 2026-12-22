@@ -1,149 +1,132 @@
 #include "Monster.h"
 
-#include "../player/Player.h"
+#include "../ai/goal/GoalSelector.h"
+#include "../ai/goal/target/SavedTargetGoal.h"
 #include "../../level/Level.h"
+#include "../../item/ArmorItem.h"
+#include "../../item/ItemInstance.h"
 #include "../../Difficulty.h"
+#include "../../../nbt/CompoundTag.h"
 #include "../../../util/Mth.h"
-//#include "../../effect/MobEffect.h"
 
 Monster::Monster(Level* level)
 :	super(level),
 	attackDamage(2),
-	targetId(0),
-	lastHurtByMobId(0)
+	fireCheckTick(0),
+	nightly(false)
 {
 	entityRendererId = ER_HUMANOID_RENDERER;
-	//xpReward = Enemy.XP_REWARD_MEDIUM;
+	// After the goals of the kinds, which start from 1
+	targetSelector->addGoal(5, new SavedTargetGoal(this, savedTarget));
 }
 
+// A monster in bright light idles faster, so it despawns sooner
 void Monster::aiStep()
 {
 	updateAttackAnim();
-
-	float br = getBrightness(1);
-	if (br > 0.5f) {
-		noActionTime += 2;
-	}
+	if (getBrightness(1) > 0.5f) noActionTime += 2;
 	super::aiStep();
 }
 
 void Monster::tick()
 {
 	super::tick();
-	if (!level->isClientSide && level->difficulty == Difficulty::PEACEFUL) remove();
+	if (!level->isClientSide && level->difficulty == Difficulty::PEACEFUL) leavePeacefulLevel();
 }
 
-bool Monster::hurt( const DamageSource& source, int dmg )
+void Monster::leavePeacefulLevel()
 {
-	if (super::hurt(source, dmg)) {
-		Entity* sourceEntity = source.getEntity();
-		if (sourceEntity != this) {
-			attackTargetId = 0;
-			if (sourceEntity != NULL) {
-				attackTargetId = sourceEntity->entityId;
-				if (sourceEntity->isMob())
-					lastHurtByMobId = sourceEntity->entityId;
-			}
-		}
-		return true;
-	}
-	return false;
+	remove();
+}
+
+static bool isDarkAt(Level* level, float x, float y, float z)
+{
+	return level->getRawBrightness(Mth::floor(x), Mth::floor(y), Mth::floor(z)) <= Monster::MaxSpawnBrightness;
 }
 
 bool Monster::canSpawn()
 {
-	return isDarkEnoughToSpawn() && super::canSpawn();
+	return isDarkAt(level, x, y, z) && super::canSpawn();
 }
 
-Entity* Monster::findAttackTarget()
+void Monster::setNightly()
 {
-	//Player* player = level->getNearestAttackablePlayer(this, 16);
-	Player* player = level->getNearestPlayer(this, 16);
-	//LOGI("playuer: %p\n", player);
-	if (player != NULL && canSee(player)) return player;
-	return NULL;
+	nightly = true;
 }
 
-bool Monster::isDarkEnoughToSpawn()
+bool Monster::isSurfaceMob()
 {
-	//static int st = getTimeMs();
-	//return getTimeMs() - st > 10000;
-
-	int xt = Mth::floor(x);
-	int yt = Mth::floor(bb.y0);
-	int zt = Mth::floor(z);
-	if (level->getBrightness(LightLayer::Sky, xt, yt, zt) > random.nextInt(32)) return false;
-
-	int br = level->getRawBrightness(xt, yt, zt);
-
-	//if (level->isThundering()) {
-	//	int tmp = level->skyDarken;
-	//	level->skyDarken = 10;
-	//	br = level->getRawBrightness(xt, yt, zt);
-	//	level->skyDarken = tmp;
-	//}
-	//LOGI("br: %d\n", br);
-	return br <= random.nextInt(8); // was 8
+	return nightly;
 }
 
-bool Monster::doHurtTarget( Entity* target )
+bool Monster::shouldDespawn()
+{
+	if (isPersistent() || (nightly && level->difficulty == Difficulty::NIGHTMARE)) return false;
+	return !isDarkAt(level, x, y, z) || (nightly && level->isDay()) || isInWater();
+}
+
+void Monster::burnInDaylight()
+{
+	if (fireImmune || !(++fireCheckTick & 1)) return;
+	if (level->isClientSide || !level->isDay() || isBaby()) return;
+
+	const float br = getBrightness(1) - level->skyDarken / (float) Level::MAX_BRIGHTNESS;
+	if (br <= 0.5f || isOnFire()) return;
+	if (!level->canSeeSky(Mth::floor(x), Mth::floor(y), Mth::floor(z))) return;
+	if (getArmor(ArmorItem::SLOT_HEAD) != NULL) return;
+	setOnFire(8);
+}
+
+void Monster::setTarget(Mob* mob)
+{
+	super::setTarget(mob);
+	if (mob != NULL) savedTarget = SavedTarget();
+}
+
+bool Monster::doHurtTarget(Entity* target)
 {
 	swing();
-	//if (target->isMob()) setLastHurtMob(target);
-	//@todo
-	int dmg = attackDamage;
-	//if (hasEffect(MobEffect.damageBoost)) {
-	//    dmg += (3 << getEffect(MobEffect.damageBoost).getAmplifier());
-	//}
-	//if (hasEffect(MobEffect.weakness)) {
-	//    dmg -= (2 << getEffect(MobEffect.weakness).getAmplifier());
-	//}
-
-	return target->hurt(DamageSource(DamageCause::EntityAttack, this), dmg);
+	return target->hurt(DamageSource(DamageCause::EntityAttack, this), getAttackDamage(target));
 }
 
-void Monster::checkHurtTarget( Entity* target, float distance ) {
-	if (attackTime <= 0 && distance < 2.0f && target->bb.y1 > bb.y0 && target->bb.y0 < bb.y1) {
-		attackTime = getAttackTime();
-		doHurtTarget(target);
-	}
+int Monster::getAttackDamage(Entity* target)
+{
+	return getDamageWith(getCarriedItem());
 }
 
-float Monster::getWalkTargetValue( int x, int y, int z )
+int Monster::getDamageWith(ItemInstance* item)
+{
+	const int bonus = item != NULL ? item->getAttackDamage(this) : 0;
+	return bonus > 1 ? attackDamage + bonus : attackDamage;
+}
+
+float Monster::getWalkTargetValue(int x, int y, int z)
 {
 	return 0.5f - level->getBrightness(x, y, z);
 }
 
-int Monster::getCreatureBaseType() const {
+int Monster::getCreatureBaseType() const
+{
 	return MobTypes::BaseEnemy;
 }
 
-float Monster::getSoundVolume() {
-	return 0.8f;
+bool Monster::givesLoot()
+{
+	return wasHurtByPlayer() && super::givesLoot();
 }
 
-Mob* Monster::getTarget() {
-	if (targetId == 0) return NULL;
-	return level->getMob(targetId);
+void Monster::addAdditonalSaveData(CompoundTag* entityTag)
+{
+	super::addAdditonalSaveData(entityTag);
+	entityTag->putBoolean("SpawnedByNight", nightly);
+	// One saved before is still awaited
+	const SavedTarget target = getTarget() ? SavedTarget(*getTarget()) : savedTarget;
+	target.save(entityTag);
 }
 
-void Monster::setTarget(Mob* mob) {
-	targetId = mob? mob->entityId : 0;
-}
-
-Mob* Monster::getLastHurtByMob() {
-	if (targetId == 0) return NULL;
-	return level->getMob(lastHurtByMobId);
-}
-
-void Monster::setLastHurtByMob(Mob* mob) {
-	lastHurtByMobId = mob? mob->entityId : 0;
-}
-
-int Monster::getAttackDamage( Entity* target ) {
-	return attackDamage;
-}
-
-int Monster::getAttackTime() {
-	return 20;
+void Monster::readAdditionalSaveData(CompoundTag* tag)
+{
+	super::readAdditionalSaveData(tag);
+	nightly = tag->getBoolean("SpawnedByNight");
+	savedTarget.load(tag);
 }

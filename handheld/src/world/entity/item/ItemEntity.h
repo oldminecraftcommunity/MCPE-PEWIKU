@@ -21,13 +21,13 @@ public:
 	~ItemEntity();
 
     void tick();
-    bool isInWater();
     bool hurt(const DamageSource& source, int damage);
     void playerTouch(Player* player);
 	bool isItemEntity();
 	int getEntityTypeId() const;
 	int getLifeTime() const;
 protected:
+	AABB getWaterBox();
 	void burn(int dmg);
 
 	void addAdditonalSaveData(CompoundTag* entityTag);

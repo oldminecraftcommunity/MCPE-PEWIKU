@@ -12,11 +12,13 @@
 #include "chunk/ChunkCache.h"
 #include "storage/LevelStorage.h"
 #include "Region.h"
+#include "material/Material.h"
 #include "Explosion.h"
 #include "LevelConstants.h"
 #include "pathfinder/PathFinder.h"
 
 #include "../Facing.h"
+#include "../../util/Mth.h"
 #include "../../util/PerfTimer.h"
 
 #include "tile/FireTile.h"
@@ -26,12 +28,12 @@
 
 #include "biome/Biome.h"
 #include "MobSpawner.h"
+#include "TilePos.h"
 #include "../../network/packet/SetEntityDataPacket.h"
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/EntityEventPacket.h"
+#include "../../network/packet/SetEntityLinkPacket.h"
 #include "../../network/packet/SetTimePacket.h"
-#include "../entity/MobFactory.h"
-#include "../entity/monster/Zombie.h"
 #include "../inventory/BaseContainerMenu.h"
 #include "../Difficulty.h"
 #include "../../network/packet/ExplodePacket.h"
@@ -157,7 +159,7 @@ bool Level::checkAndHandleWater(const AABB& box, const Material* material, Entit
             }
     float len = current.length();
     if (len > 0) {
-        const float pow = 0.004f / len;
+        const float pow = 0.014f / len;
         e->xd += current.x * pow;
         e->yd += current.y * pow;
         e->zd += current.z * pow;
@@ -187,16 +189,30 @@ Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
     return result;
 }
 
+Player* Level::getNearestAttackablePlayer(Entity* source, float maxDist) {
+	float best = -1;
+	Player* result = NULL;
+	for (unsigned int i = 0; i < players.size(); i++) {
+		Player* p = players[i];
+		if (p->removed || p->abilities.invulnerable || !p->isAlive()) continue;
+		const float range = p->isSneaking() ? maxDist * 0.8f : maxDist;
+		const float dist = p->distanceToSqr(source->x, source->y, source->z);
+		if ((maxDist < 0 || dist < range * range) && (best == -1 || dist < best)) {
+			best = dist;
+			result = p;
+		}
+	}
+	return result;
+}
+
 /*public*/
 void Level::tick() {
 	if (!isClientSide && levelData.getSpawnMobs()) {
 		static int _mobSpawnTick = 0;
-		const int MobSpawnInterval = 2;
-		if (++_mobSpawnTick >= MobSpawnInterval) {
+		if (++_mobSpawnTick >= MobSpawner::TickInterval) {
 			_mobSpawnTick = 0;
 			TIMER_PUSH("mobSpawner");
-			MobSpawner::tick(this,	_spawnEnemies && difficulty > Difficulty::PEACEFUL,
-									_spawnFriendlies && (levelData.getTime() % 400) < MobSpawnInterval);
+			MobSpawner::tick(this, _spawnEnemies && difficulty > Difficulty::PEACEFUL, _spawnFriendlies);
 			TIMER_POP();
 		}
 	}
@@ -403,50 +419,33 @@ void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
     //}
 }
 
-bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, bool canOpenDoors, bool avoidWater) {
-    TIMER_PUSH("pathfind");
-	int x = Mth::floor(from->x);
-    int y = Mth::floor(from->y);
-    int z = Mth::floor(from->z);
-
-    int r = (int) (maxDist + 16);
-    int x1 = x - r;
-    int y1 = y - r;
-    int z1 = z - r;
-    int x2 = x + r;
-    int y2 = y + r;
-    int z2 = z + r;
-	//LOGI("trying to move! 1: %ld\n", levelData.getTime());
-    Region region(this, x1, y1, z1, x2, y2, z2);
+// The search only reads tiles within its reach, copied into a Region
+bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const PathOptions& options) {
+	TIMER_PUSH("pathfind");
+	const int r = (int) (maxDist + 16);
+	const int x = Mth::floor(from->x);
+	const int y = Mth::floor(from->y);
+	const int z = Mth::floor(from->z);
+	Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
 	_pathFinder->setLevelSource(&region);
-	_pathFinder->canOpenDoors = canOpenDoors;
-	_pathFinder->avoidWater = avoidWater;
-	_pathFinder->findPath(path, from, to, maxDist);
+	_pathFinder->setOptions(options);
+	const bool found = _pathFinder->findPath(*path, from, to, maxDist);
 	TIMER_POP();
-	return true;
+	return found;
 }
 
-bool Level::findPath(Path* path, Entity* from, int xBest, int yBest, int zBest, float maxDist, bool canOpenDoors, bool avoidWater) {
-    TIMER_PUSH("pathfind");
-	int x = Mth::floor(from->x);
-    int y = Mth::floor(from->y);
-    int z = Mth::floor(from->z);
-
-    int r = (int) (maxDist + 8);
-    int x1 = x - r;
-    int y1 = y - r;
-    int z1 = z - r;
-    int x2 = x + r;
-    int y2 = y + r;
-    int z2 = z + r;
-    Region region(this, x1, y1, z1, x2, y2, z2);
-	//LOGI("trying to move! 2: %ld\n", levelData.getTime());
+bool Level::findPath(Path* path, Entity* from, int xt, int yt, int zt, float maxDist, const PathOptions& options) {
+	TIMER_PUSH("pathfind");
+	const int r = (int) (maxDist + 8);
+	const int x = Mth::floor(from->x);
+	const int y = Mth::floor(from->y);
+	const int z = Mth::floor(from->z);
+	Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
 	_pathFinder->setLevelSource(&region);
-	_pathFinder->canOpenDoors = canOpenDoors;
-	_pathFinder->avoidWater = avoidWater;
-    _pathFinder->findPath(path, from, xBest, yBest, zBest, maxDist);
+	_pathFinder->setOptions(options);
+	const bool found = _pathFinder->findPath(*path, from, xt, yt, zt, maxDist);
 	TIMER_POP();
-	return true;
+	return found;
 }
 
 /**
@@ -854,6 +853,23 @@ bool Level::isDay() {
     return this->skyDarken < 4;
 }
 
+float Level::getMoonBrightness() {
+	static const float BrightnessPerPhase[8] = { 1, 0.75f, 0.5f, 0.25f, 0, 0.25f, 0.5f, 0.75f };
+	return BrightnessPerPhase[(getTime() / TICKS_PER_DAY) % 8];
+}
+
+float Level::getSpecialMultiplier() {
+	const int danger = Difficulty::getDanger(difficulty);
+	if (danger == Difficulty::PEACEFUL) return 0;
+	// 0.12 clamps the age of the world in ticks rather than in hours, so this part is full at once
+	const float worldAge = 0.25f;
+	// 0.12 counts every chunk as lived in for half the time
+	float local = (danger == Difficulty::HARD ? 0.5f : 0.375f) + Mth::clamp(getMoonBrightness() * 0.25f, 0.0f, worldAge);
+	if (danger == Difficulty::EASY) local *= 0.5f;
+	const float scaled = danger * (0.75f + worldAge + local);
+	return Mth::clamp((scaled - 2) / 2, 0.0f, 1.0f);
+}
+
 //HitResult Level::clip(const Vec3& a, const Vec3& b) {
 //    return clip(a, b, false);
 //}
@@ -1119,12 +1135,6 @@ Biome::MobSpawnerData Level::getRandomMobSpawnAt(const MobCategory& mobCategory,
     return *data;
 }
 
-Mob* Level::getSpawnTestMob(int mobType) {
-	std::unique_ptr<Mob>& mob = _spawnTestMobs[mobType];
-	if (!mob) mob.reset(MobFactory::CreateMob(mobType, this));
-	return mob.get();
-}
-
 void Level::addListener(LevelListener* listener) {
     _listeners.push_back(listener);
 }
@@ -1285,6 +1295,15 @@ Vec3 Level::getFogColor(float a) {
     return dimension->getFogColor(td, a);
 }
 
+bool Level::findNextTopSolidTileUnder(TilePos& pos) {
+	if (!hasChunk(pos.x >> 4, pos.z >> 4)) return false;
+	while (getTile(pos.x, pos.y--, pos.z) != 0)
+		if (pos.y < 0) return false;
+	for (; pos.y >= 0; --pos.y)
+		if (getMaterial(pos.x, pos.y, pos.z)->isSolidBlocking()) return true;
+	return false;
+}
+
 int Level::getTopSolidBlock(int x, int z) {
     LevelChunk* levelChunk = getChunkAt(x, z);
 
@@ -1370,18 +1389,18 @@ void Level::tickEntities() {
  //   _entitiesToRemove.clear();
 
 	EntityList pendingRemovedEntities;
-	std::vector<Zombie*> zombies;
 
 	TIMER_POP_PUSH("regular");
     for (unsigned int i = 0; i < entities.size(); i++) {
         Entity* e = entities[i];
 
+		// A mount ticks its rider
+		Entity* mount = e->getRiding();
+		if (mount && !mount->removed && !e->removed) continue;
+		if (mount) e->stopRiding();
+
         if (!e->removed) {
             tick(e);
-			if (e->getEntityTypeId() == MobTypes::Zombie) {
-				zombies.push_back((Zombie*)e);
-				((Zombie*)e)->setUseNewAi(false); // @note: this is set under
-			}
         }
 
 		TIMER_PUSH("remove");
@@ -1393,6 +1412,8 @@ void Level::tickEntities() {
             }
 			entityIdLookup.erase(e->entityId);
 			entities.erase(entities.begin() + (i--));
+			e->stopRiding();
+			if (Entity* rider = e->getRider()) rider->stopRiding();
             entityRemoved(e);
 			pendingRemovedEntities.push_back(e);
         }
@@ -1420,8 +1441,6 @@ void Level::tickEntities() {
 			_pendingPlayerRemovals.erase(_pendingPlayerRemovals.begin() + i);
 		}
 	}
-
-	//setZombieAi(zombies);
 
 	TIMER_POP_PUSH("tileEntities");
 	updatingTileEntities = true;
@@ -1488,36 +1507,6 @@ void Level::tickEntities() {
 	TIMER_POP();
 }
 
-class DistanceEntitySorter {
-	Vec3 c;
-public:
-	DistanceEntitySorter(float x, float y, float z) : c(x, y, z) {}
-	bool operator() (const Entity* c0, const Entity* c1) {
-		const float d0 = c.distanceToSqr(c0->x, c0->y, c0->z);
-		const float d1 = c.distanceToSqr(c1->x, c1->y, c1->z);
-		return d0 < d1;
-	}
-};
-
-void Level::setZombieAi(std::vector<Zombie*>& zombies) {
-	unsigned int size = zombies.size();
-	const int NumSmartZombiesPerPlayer = 0;
-	if (size <= NumSmartZombiesPerPlayer) {
-		for (unsigned int i = 0; i < size; ++i)
-			zombies[i]->setUseNewAi(true);
-		return;
-	}
-
-	for (unsigned int i = 0; i < players.size(); ++i) {
-		Player* p = players[i];
-		DistanceEntitySorter sorter(p->x, p->y, p->z);
-		std::nth_element(zombies.begin(), zombies.begin() + NumSmartZombiesPerPlayer, zombies.end(), sorter);
-		for (int j = 0; j < NumSmartZombiesPerPlayer; ++j)
-			if (zombies[j]->distanceToSqr(p) < 32*32)
-				zombies[j]->setUseNewAi(true);
-	}
-}
-
 void Level::tick(Entity* e) {
     tick(e, true);
 }
@@ -1537,7 +1526,8 @@ void Level::tick(Entity* e, bool actual) {
     e->xRotO = e->xRot;
 
     if (actual && e->inChunk) {
-        e->tick();
+		if (e->isRiding()) e->rideTick();
+		else e->tick();
     }
 
 	TIMER_PUSH("chunkCheck");
@@ -1565,6 +1555,12 @@ void Level::tick(Entity* e, bool actual) {
         }
     }
 	TIMER_POP();
+
+	Entity* rider = e->getRider();
+	if (actual && e->inChunk && rider) {
+		if (rider->removed) rider->stopRiding();
+		else tick(rider);
+	}
 
 	// Save player info every n:th second
 	const double now = getTimeS();
@@ -2004,6 +2000,14 @@ void Level::broadcastEntityEvent(Entity* e, char eventId) {
 	raknetInstance->send(packet);
 }
 
+void Level::broadcastRiding(Entity& rider) {
+	if (isClientSide) return;
+
+	Entity* mount = rider.getRiding();
+	SetEntityLinkPacket packet(SetEntityLinkPacket::RIDING, rider.entityId, mount ? mount->entityId : 0);
+	raknetInstance->send(packet);
+}
+
 /*
 void Level::removeAllPendingEntityRemovals() {
 	//Util::removeAll(entities, _entitiesToRemove);
@@ -2090,14 +2094,6 @@ int Level::getEntitiesOfClass( int type, const AABB& bb, EntityList& list ) {
 			}
 		}
 	return static_cast<int>(list.size()) + count;
-}
-
-int Level::countInstanceOfType( int typeId ) {
-	int n = 0;
-	for (unsigned int i = 0; i < entities.size(); ++i)
-		if (typeId == entities[i]->getEntityTypeId())
-			++n;
-	return n;
 }
 
 int Level::countInstanceOfBaseType( int baseTypeId ) {

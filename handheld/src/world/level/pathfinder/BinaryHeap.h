@@ -4,6 +4,8 @@
 //package net.minecraft.world.level->pathfinder;
 
 #include "Node.h"
+#include "../../../platform/log.h"
+#include <cfloat>
 #include <vector>
 
 class BinaryHeap

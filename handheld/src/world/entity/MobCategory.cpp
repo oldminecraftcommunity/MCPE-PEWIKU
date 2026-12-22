@@ -1,12 +1,13 @@
 #include "EntityTypes.h"
 #include "MobCategory.h"
+#include "Entity.h"
 #include "../level/material/Material.h"
 
 
 const MobCategory MobCategory::monster(
     MobTypes::BaseEnemy,
-    10,
-	20,
+    20,
+	30,
     false);
 
 	//
@@ -14,21 +15,21 @@ const MobCategory MobCategory::monster(
 const MobCategory MobCategory::creature(
     MobTypes::BaseCreature,
     10,
-	15,
+	0,
     true);
 
     //
 
 const MobCategory MobCategory::waterCreature(
     MobTypes::BaseWaterCreature,
-    5,
-	10,
+    3,
+	0,
     true);
 
 //
 // Init an array with all defined MobCategory'ies
 //
-const MobCategory* const MobCategory::values[] = {
+const MobCategory* const MobCategory::values[numValues] = {
 	&MobCategory::monster,
 	&MobCategory::creature,
 	&MobCategory::waterCreature
@@ -41,6 +42,6 @@ void MobCategory::initMobCategories() {
 	waterCreature.setMaterial(Material::water);
 }
 
-
-const int MobCategory::numValues = sizeof(values) / sizeof(values[0]);
-
+bool MobCategory::contains(const Entity& entity) const {
+	return entity.getCreatureBaseType() == _baseClassId;
+}

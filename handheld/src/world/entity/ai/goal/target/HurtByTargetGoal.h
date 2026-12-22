@@ -1,40 +1,27 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__HurtByTargetGoal_H__
 #define NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__HurtByTargetGoal_H__
 
-//package net.minecraft.world.entity->ai.goal.target;
+//package net.minecraft.world.entity.ai.goal.target;
 
 #include "TargetGoal.h"
-#include "../../../../phys/AABB.h"
 
+// Turns on whoever hurt the mob, and may call the same kind of mobs nearby to help
 class HurtByTargetGoal: public TargetGoal
 {
-    typedef TargetGoal super;
+	typedef TargetGoal super;
 public:
-    HurtByTargetGoal(Monster* mob, bool alertSameType)
-    :   super(mob, 16, false),
-        alertSameType(alertSameType)
-    {
-        setRequiredControlFlags(TargetGoal::TargetFlag);
-    }
+	HurtByTargetGoal(PathfinderMob* mob, bool alertSameType);
 
-    bool canUse() {
-        return canAttack(mob->getLastHurtByMob(), true);
-    }
+	bool canUse();
+	void start();
 
-    void start() {
-        mob->setTarget(mob->getLastHurtByMob());
+protected:
+	// Turns a mob nearby on the attacker
+	virtual void alertOther(Mob* other, Mob* attacker);
 
-//         if (alertSameType) {
-//             List<Entity> nearby = mob.level->getEntitiesOfClass(mob.getClass(), AABB.newTemp(mob.x, mob.y, mob.z, mob.x + 1, mob.y + 1, mob.z + 1).grow(within, 4, within));
-//             for (Entity* ent : nearby) {
-//                 Mob other = (Mob) ent;
-//                 if (this->mob == other) continue;
-//                 if (other.getTarget() != NULL) continue;
-//                 other.setTarget(mob.getLastHurtByMob());
-//             }
-//         }
-    }
 private:
+	void alertOthers(Mob* attacker);
+
 	bool alertSameType;
 };
 

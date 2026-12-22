@@ -17,6 +17,7 @@ public:
     bool mayPick(int data, bool liquid);
     bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face);
     AABB* getAABB(Level* level, int x, int y, int z);
+    bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z);
     int getRenderShape();
     int getResource(int data, Random* random);
     int getResourceCount(Random* random);

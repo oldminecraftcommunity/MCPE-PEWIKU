@@ -53,6 +53,8 @@ protected:
 	Biome* setLeafColor(int leafColor);
 	Biome* setSnowCovered();
 	Biome* setHumid();
+	// On top of the animals of every biome
+	Biome* addFriendly(const MobSpawnerData& data);
 	Biome* clearMobs(bool friendlies = true, bool waterFriendlies = true, bool enemies = true);
 
 	MobList _enemies;

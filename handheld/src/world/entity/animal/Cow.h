@@ -34,9 +34,6 @@ protected:
     int getDeathLoot();
     /*@Override*/
     void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/);
-
-    /*@Override*/
-    Animal* getBreedOffspring(Animal* target);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Cow_H__*/

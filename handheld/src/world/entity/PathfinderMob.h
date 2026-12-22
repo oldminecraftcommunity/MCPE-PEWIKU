@@ -4,62 +4,39 @@
 //package net.minecraft.world.entity;
 
 #include "Mob.h"
-#include "ai/PathNavigation.h"
-#include "../level/pathfinder/Path.h"
+#include "../level/TilePos.h"
 
 class Level;
-class Sensing;
 
-typedef struct AIData {
-	AIData():
-	target(NULL)
-	{}
-
-	Mob* target;
-} AIData;
-
+// A mob run by goals that walks by paths
 class PathfinderMob: public Mob
 {
-    typedef Mob super;
-    static const int MAX_TURN = 30;
+	typedef Mob super;
 public:
-    PathfinderMob(Level* level);
+	PathfinderMob(Level* level);
 	~PathfinderMob();
 
-    bool canSpawn();
+	bool canSpawn();
 
-    bool isPathFinding();
-    void setPath(Path& path);
-
-    virtual Entity* getAttackTarget();
-    virtual void	setAttackTarget(Entity* attacker);
-
-	virtual float	getWalkTargetValue(int x, int y, int z);
+	// How much the mob likes to walk to a tile; RandomPos picks the best
+	virtual float getWalkTargetValue(int x, int y, int z);
 	int getNoActionTime();
 
-	PathNavigation* getNavigation();
+	// A home area the mob keeps to; it has none unless given one
+	void restrictTo(const TilePos& center, float radius);
+	void clearRestriction();
+	bool hasRestriction() const;
+	bool isWithinRestriction();
+	bool isWithinRestriction(const TilePos& pos) const;
+	const TilePos& getRestrictCenter() const;
+	float getRestrictRadius() const;
+
 protected:
-	virtual Entity* findAttackTarget();
+	bool useNewAi();
 
-    virtual void checkHurtTarget(Entity* target, float d);
-    virtual void checkCantSeeTarget(Entity* target, float d);
-
-    virtual float getWalkingSpeedModifier();
-
-	virtual bool shouldHoldGround();
-
-	void updateAi();
-
-	virtual void findRandomStrollLocation();
-	int attackTargetId;
-    bool holdGround;
-    int fleeTime;
-public:
-	static const int CAN_OPEN_DOORS = 1;
-	static const int AVOID_WATER    = 2;
-	//int pathfinderMask;
 private:
-    Path path;
+	TilePos restrictCenter;
+	float restrictRadius;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__PathfinderMob_H__*/

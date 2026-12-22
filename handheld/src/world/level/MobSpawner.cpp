@@ -1,282 +1,214 @@
 #include "MobSpawner.h"
 
-#include <algorithm>
+#include <vector>
 
 #include "Level.h"
+#include "MobPopulation.h"
 #include "TilePos.h"
 #include "biome/Biome.h"
 #include "material/Material.h"
+#include "tile/LeafTile.h"
 #include "../entity/EntityTypes.h"
-#include "../entity/MobFactory.h"
 #include "../entity/MobCategory.h"
+#include "../entity/MobFactory.h"
+#include "../entity/animal/Animal.h"
+#include "../entity/monster/Monster.h"
 #include "../entity/player/Player.h"
+#include "../../util/Mth.h"
+#include "../../util/WeighedRandom.h"
 
-//#include "../entity/animal/Sheep.h"
-//#include "tile/BedTile.h"
+// Mobs spawn 24 to 54 blocks from the player and may despawn further out, up to
+// where Mob::checkDespawn removes them anyway
+static const float SpawnRingMin = 24, SpawnRingMax = 54, DespawnRingMax = 96;
+// Each try picks a tile 2 back to 1 ahead of the floor tile on x and z
+static const int ClusterTries = 5, ClusterSpread = 4;
+static const int MaxLeafSpiderBrightness = 7;
+static const float NaturalBabyChance = 0.5f;
 
-std::map<ChunkPos, bool> MobSpawner::chunksToPoll;
+// A mob type and the category it spawns in
+struct SpawnChoice
+{
+	SpawnChoice(): category(nullptr), mobType(0) {}
+	SpawnChoice(const MobCategory& category, int mobType): category(&category), mobType(mobType) {}
 
-static int _bedEnemies[] = {
-	MobTypes::Spider,
-	MobTypes::Zombie,
-	MobTypes::Skeleton,
-	MobTypes::PigZombie
+	const MobCategory* category;
+	int mobType;
 };
 
-static const std::vector<int> bedEnemies(_bedEnemies, _bedEnemies + sizeof(_bedEnemies) / sizeof(_bedEnemies[0]));
+static const MobCategory& getCategoryOn(Level* level, int tile, int x, int y, int z)
+{
+	if (level->getMaterial(x, y, z)->isLiquid()) return MobCategory::waterCreature;
+	const bool daylight = level->getRawBrightness(x, y + 1, z) > Monster::MaxSpawnBrightness && level->canSeeSky(x, y + 1, z);
+	return tile == Tile::grass->id && daylight ? MobCategory::creature : MobCategory::monster;
+}
+
+// What spawns on top of a tile (Tile::getMobToSpawn in 0.11): only spiders on
+// dark leaves, animals on grass by day under the sky, monsters on the rest
+static SpawnChoice chooseMobOn(Level* level, int x, int y, int z)
+{
+	const int tile = level->getTile(x, y, z);
+	if (tile == 0) return SpawnChoice();
+	if (tile == Tile::leaves->id) {
+		if (level->getRawBrightness(x, y, z) > MaxLeafSpiderBrightness) return SpawnChoice();
+		return SpawnChoice(MobCategory::monster, MobTypes::Spider);
+	}
+	const MobCategory& category = getCategoryOn(level, tile, x, y, z);
+	Biome::MobSpawnerData data = level->getRandomMobSpawnAt(category, x, y, z);
+	return data.isValid() ? SpawnChoice(category, data.mobClassId) : SpawnChoice();
+}
+
+// The rings are around one player, and must not reach into sight of the others
+static bool isNearOtherPlayer(Level* level, const Player& player, float x, float y, float z, float range)
+{
+	for (Player* other : level->players)
+		if (other != &player && !other->removed && other->distanceToSqr(x, y, z) < range * range) return true;
+	return false;
+}
 
 /*static*/
-int MobSpawner::tick(Level* level, bool spawnEnemies, bool spawnFriendlies) {
+void MobSpawner::tick(Level* level, bool spawnEnemies, bool spawnFriendlies)
+{
+	if (level->players.empty()) return;
+	const Player& player = *level->players[level->random.nextInt((int)level->players.size())];
+	const MobPopulation population(level, player, spawnEnemies, spawnFriendlies);
 
-	//return 0;
+	TilePos floor = getRingPos(level, player, SpawnRingMin, SpawnRingMax);
+	if (!level->hasChunk(floor.x >> 4, floor.z >> 4)) return;
+	// The surface first, then the floor of every cave under it
+	bool surface = true;
+	do {
+		spawnCluster(level, player, population, floor, surface);
+		surface = false;
+	} while (level->findNextTopSolidTileUnder(floor));
 
-	if (!spawnEnemies && !spawnFriendlies) {
-        return 0;
-    }
+	despawnOne(level, player);
+}
 
-    chunksToPoll.clear();
-	// Add all chunks as a quick-and-dirty test
-	// (The code above is the same as in the java version)
-	// This code goes over the whole map one "row" at a time
+// Each try may spawn one mob, chosen on its own
+/*static*/
+void MobSpawner::spawnCluster(Level* level, const Player& player, const MobPopulation& population, const TilePos& floor, bool surface)
+{
+	Random& random = level->random;
+	for (int i = 0; i < ClusterTries; ++i) {
+		const int z = floor.z + random.nextInt(ClusterSpread) - ClusterSpread / 2;
+		const int x = floor.x + random.nextInt(ClusterSpread) - ClusterSpread / 2;
+		const SpawnChoice choice = chooseMobOn(level, x, floor.y, z);
+		if (!choice.category || !population.allows(*choice.category, surface, random)) continue;
+		const int y = floor.y + 1;
+		if (!isSpawnPositionOk(*choice.category, level, x, y, z)) continue;
+		if (isNearOtherPlayer(level, player, (float)x, (float)y, (float)z, SpawnRingMin)) continue;
 
-	// Spawn friendlies == loop over whole map, and disable Monster spawning this tick
-	if (spawnFriendlies) {
-		spawnEnemies = false;
-		for (int i = 0; i < 256; ++i)
-			chunksToPoll.insert( std::make_pair( ChunkPos(i>>4, i&15), false) );
+		Mob* mob = MobFactory::CreateMob(choice.mobType, level);
+		if (!mob) continue;
+		// On the corner of the tile, as in 0.11
+		mob->moveTo((float)x, (float)y, (float)z, random.nextFloat() * 360, 0);
+		if (!mob->canSpawn()) {
+			delete mob;
+			continue;
+		}
+		if (surface && MobCategory::monster.contains(*mob)) ((Monster*)mob)->setNightly();
+		addNewMob(level, mob);
+	}
+}
 
-	} else {
-		// Only spawn mobs, check around one player per tick (@todo: optimize the "count instances of"?)
-		static unsigned int _pid = 0;
-		if (++_pid >= level->players.size()) _pid = 0;
-		if (level->players.size()) {
-			Player* p = level->players[_pid];
-			int xx = Mth::floor(p->x / 16);
-			int zz = Mth::floor(p->z / 16);
-			int r = 128 / 16;
-			for (int x = -r; x <= r; x++)
-			for (int z = -r; z <= r; z++) {
-				const int cx = xx + x;
-				const int cz = zz + z;
-				if (cx >= 0 && cx < 16 && cz >= 0 && cz < 16)
-					chunksToPoll.insert(std::make_pair(ChunkPos(cx, cz), false ));
+// A random entity in a chunk beyond the spawn ring leaves if it should
+/*static*/
+void MobSpawner::despawnOne(Level* level, const Player& player)
+{
+	const TilePos pos = getRingPos(level, player, SpawnRingMax, DespawnRingMax);
+	const int xc = pos.x >> 4, zc = pos.z >> 4;
+	if (!level->hasChunk(xc, zc)) return;
+
+	std::vector<Entity*> inChunk;
+	for (Entity* e : level->getAllEntities())
+		if (Mth::floor(e->x) >> 4 == xc && Mth::floor(e->z) >> 4 == zc) inChunk.push_back(e);
+	if (inChunk.empty()) return;
+
+	Entity* e = inChunk[level->random.nextInt((int)inChunk.size())];
+	if (!e->isMob() || !((Mob*)e)->shouldDespawn()) return;
+	if (!isNearOtherPlayer(level, player, e->x, e->y, e->z, SpawnRingMax)) e->remove();
+}
+
+// A point at a random angle, its distance more often in the middle of the
+// range, moved down onto the top solid tile
+/*static*/
+TilePos MobSpawner::getRingPos(Level* level, const Player& player, float minDist, float maxDist)
+{
+	Random& random = level->random;
+	const float dist = minDist + (maxDist - minDist) * (random.nextFloat() + random.nextFloat()) * 0.5f;
+	const float angle = random.nextFloat() * Mth::TWO_PI;
+	TilePos pos(Mth::floor(player.x + Mth::cos(angle) * dist), Level::DEPTH, Mth::floor(player.z - Mth::sin(angle) * dist));
+	level->findNextTopSolidTileUnder(pos);
+	return pos;
+}
+
+/*static*/
+void MobSpawner::postProcessSpawnMobs(Level* level, Biome* biome, int xo, int zo, int cellWidth, int cellHeight, Random* random)
+{
+	Biome::MobList& mobs = biome->getMobs(MobCategory::creature);
+	if (mobs.empty()) return;
+
+	while (random->nextFloat() < biome->getCreatureProbability()) {
+		const Biome::MobSpawnerData* type = (const Biome::MobSpawnerData*) WeighedRandom::getRandomItem(random, mobs);
+		const int count = type->minCount + random->nextInt(1 + type->maxCount - type->minCount);
+		const int startX = xo + random->nextInt(cellWidth);
+		const int startZ = zo + random->nextInt(cellHeight);
+		int x = startX, z = startZ;
+
+		for (int c = 0; c < count; c++) {
+			bool success = false;
+			for (int attempts = 0; !success && attempts < 4; attempts++) {
+				// These mobs always spawn on the top solid tile
+				const int y = level->getTopSolidBlock(x, z);
+				if (isSpawnPositionOk(MobCategory::creature, level, x, y, z)) {
+					if (Mob* mob = MobFactory::CreateMob(type->mobClassId, level)) {
+						mob->moveTo(x + 0.5f, (float)y, z + 0.5f, random->nextFloat() * 360, 0);
+						addNewMob(level, mob);
+						success = true;
+					}
+				}
+
+				x += random->nextInt(5) - random->nextInt(5);
+				z += random->nextInt(5) - random->nextInt(5);
+				while (x < xo || x >= xo + cellWidth || z < zo || z >= zo + cellHeight) {
+					x = startX + random->nextInt(5) - random->nextInt(5);
+					z = startZ + random->nextInt(5) - random->nextInt(5);
+				}
 			}
 		}
 	}
-
-    int count = 0;
-    Pos spawnPos = level->getSharedSpawnPos();
-
-	for (int i = 0; i < MobCategory::numValues; ++i) {
-		const MobCategory& mobCategory = *MobCategory::values[i];
-
-        if ((mobCategory.isFriendly() && !spawnFriendlies) || (!mobCategory.isFriendly() && !spawnEnemies))
-            continue;
-
-		int numMobs = level->countInstanceOfBaseType(mobCategory.getBaseClassId());
-		if (numMobs > mobCategory.getMaxInstancesPerLevel())
-		    continue;
-		//LOGI("NumMobs: %d of Category: %d\n", numMobs, mobCategory.getBaseClassId());
-chunkLoop:
-		for(std::map<ChunkPos, bool>::iterator it = chunksToPoll.begin(); it != chunksToPoll.end(); ++it) {
-			const ChunkPos& cp = it->first;
-            TilePos start = getRandomPosWithin(level, cp.x * 16, cp.z * 16);
-            int xStart = start.x;
-            int yStart = start.y;
-            int zStart = start.z;
-
-			if (level->isSolidBlockingTile(xStart, yStart, zStart)) continue;
-
-            if (level->getMaterial(xStart, yStart, zStart) != mobCategory.getSpawnPositionMaterial()) continue;
-
-            int clusterSize = 0;
-
-            for (int dd = 0; dd < 3; dd++) {
-                int x = xStart;
-                int y = yStart;
-                int z = zStart;
-                int ss = 6;
-
-                Biome::MobSpawnerData currentMobType;
-				int maxCreatureCount = 999;
-				int currentCreatureCount = 0;
-
-                for (int ll = 0; ll < 4; ll++) {
-					if (currentCreatureCount > maxCreatureCount)
-						break;
-
-					x += level->random.nextInt(ss) - level->random.nextInt(ss);
-                    y += level->random.nextInt(1) - level->random.nextInt(1);
-                    z += level->random.nextInt(ss) - level->random.nextInt(ss);
-                    // int y = heightMap[x + z * w] + 1;
-
-                    if (isSpawnPositionOk(mobCategory, level, x, y, z)) {
-                        float xx = (float)x + 0.5f;
-                        float yy = (float)y;
-                        float zz = (float)z + 0.5f;
-                        if (level->getNearestPlayer(xx, yy, zz, (float)MIN_SPAWN_DISTANCE) != NULL) {
-                            continue;
-                        } else {
-                            float xd = xx - spawnPos.x;
-                            float yd = yy - spawnPos.y;
-                            float zd = zz - spawnPos.z;
-                            float sd = xd * xd + yd * yd + zd * zd;
-                            if (sd < MIN_SPAWN_DISTANCE * MIN_SPAWN_DISTANCE) {
-                                continue;
-                            }
-                        }
-
-						static Stopwatch sw;
-						sw.start();
-
-						if (!currentMobType.isValid()) {
-                            currentMobType = level->getRandomMobSpawnAt(mobCategory, x, y, z);
-							if (!currentMobType.isValid())
-                                break;
-
-							// Don't allow monster to spawn (much) more than their defined
-							// probability weight.
-							if (&mobCategory == &MobCategory::monster) {
-								int typeCount = level->countInstanceOfType(currentMobType.mobClassId);
-								int typeMax = (int)(1.5f * currentMobType.randomWeight * mobCategory.getMaxInstancesPerLevel()) / Biome::defaultTotalEnemyWeight;
-								//LOGI("Has %d (max %d) of type: %d\n", typeCount, typeMax, currentMobType.mobClassId);
-								if (typeCount >= typeMax)
-									break;
-							}
-							
-							maxCreatureCount = currentMobType.minCount + level->random.nextInt(1 + currentMobType.maxCount - currentMobType.minCount);
-                        }
-
-						Mob* tmp = level->getSpawnTestMob(currentMobType.mobClassId);
-						if (!tmp) continue;
-
-						tmp->moveTo(xx, yy, zz, 0, 0);
-						if (!tmp->canSpawn()) continue;
-
-						Mob* mob = MobFactory::CreateMob(currentMobType.mobClassId, level);
-						if (!mob) continue;
-
-						if (addMob(level, mob, xx, yy, zz, level->random.nextFloat() * 360, 0, false)) {
-							++currentCreatureCount;
-							if (++clusterSize >= mob->getMaxSpawnClusterSize()) goto chunkLoop;
-						}
-						else
-							delete mob;
-
-                        count += clusterSize;
-                    }
-                }
-            }
-        }
-    }
-    return count;
 }
 
+// The tile a mob spawns in: free of solid tiles with room for the head, and in
+// water for water mobs, out of liquid for the rest
 /*static*/
-void MobSpawner::postProcessSpawnMobs(Level* level, Biome* biome, int xo, int zo, int cellWidth, int cellHeight, Random* random) {
-
-	//return;
-
-    Biome::MobList mobs = biome->getMobs(MobCategory::creature);
-    if (mobs.empty()) {
-        return;
-    }
-
-    while (random->nextFloat() < biome->getCreatureProbability()) {
-
-        Biome::MobSpawnerData* type = (Biome::MobSpawnerData*) WeighedRandom::getRandomItem(&level->random, mobs);
-        int count = type->minCount + random->nextInt(1 + type->maxCount - type->minCount);
-
-        int x = xo + random->nextInt(cellWidth);
-        int z = zo + random->nextInt(cellHeight);
-        int startX = x, startZ = z;
-
-        for (int c = 0; c < count; c++) {
-            bool success = false;
-            for (int attempts = 0; !success && attempts < 4; attempts++) {
-                // these mobs always spawn at the topmost position
-                int y = level->getTopSolidBlock(x, z);
-                if (isSpawnPositionOk(MobCategory::creature, level, x, y, z)) {
-
-                    float xx = (float)x + 0.5f;
-                    float yy = (float)y;
-                    float zz = (float)z + 0.5f;
-
-                    Mob* mob = MobFactory::CreateMob(type->mobClassId, level);
-					if (!mob) continue;
-
-                    // System.out.println("Placing night mob");
-                    mob->moveTo(xx, yy, zz, random->nextFloat() * 360, 0);
-
-                    level->addEntity(mob);
-                    finalizeMobSettings(mob, level, xx, yy, zz);
-                    success = true;
-                }
-
-                x += random->nextInt(5) - random->nextInt(5);
-                z += random->nextInt(5) - random->nextInt(5);
-                while (x < xo || x >= (xo + cellWidth) || z < zo || z >= (zo + cellWidth)) {
-                    x = startX + random->nextInt(5) - random->nextInt(5);
-                    z = startZ + random->nextInt(5) - random->nextInt(5);
-                }
-            }
-        }
-    }
-}
-
-/*static*/
-TilePos MobSpawner::getRandomPosWithin(Level* level, int xo, int zo) {
-    int x = xo + level->random.nextInt(16);
-	int y = level->random.nextInt(Level::DEPTH); //@note: level->depth);
-    int z = zo + level->random.nextInt(16);
-
-    return TilePos(x, y, z);
-}
-
-/*static*/
-bool MobSpawner::isSpawnPositionOk(const MobCategory& category, Level* level, int x, int y, int z) {
-    if (category.getSpawnPositionMaterial() == Material::water) {
-        return level->getMaterial(x, y, z)->isLiquid() && !level->isSolidBlockingTile(x, y + 1, z);
-    } else {
-        return level->isSolidBlockingTile(x, y - 1, z) && !level->isSolidBlockingTile(x, y, z) && !level->getMaterial(x, y, z)->isLiquid() && !level->isSolidBlockingTile(x, y + 1, z);
-    }
-}
-
-/*static*/
-void MobSpawner::finalizeMobSettings(Mob* mob, Level* level, float xx, float yy, float zz) {
-	// @todo
-//         if (mob instanceof Spider && level->random->nextInt(100) == 0) {
-//             Skeleton skeleton = /*new*/ Skeleton(level);
-//             skeleton.moveTo(xx, yy, zz, mob.yRot, 0);
-//             level->addEntity(skeleton);
-//             skeleton.ride(mob);
-//         } else if (mob instanceof Sheep) {
-//             ((Sheep) mob).setColor(Sheep.getSheepColor(level->random));
-//         }
-
-	if (mob->getEntityTypeId() == MobTypes::Sheep) {
-		((Sheep*) mob)->setColor(Sheep::getSheepColor(&level->random));
-	}
-
-	makeBabyMob(mob, 0.5f);
-}
-
-/*static*/
-bool MobSpawner::addMob(Level* level, Mob* mob, float xx, float yy, float zz, float yRot, float xRot, bool force)
+bool MobSpawner::isSpawnPositionOk(const MobCategory& category, Level* level, int x, int y, int z)
 {
-	mob->moveTo(xx, yy, zz, yRot, xRot);
-
-	if (force || mob->canSpawn()) {
-		level->addEntity(mob);
-		finalizeMobSettings(mob, level, xx, yy, zz);
-		return true;
-	} else {
-		//LOGI("Couldn't add the entity\n");
-		return false;
-	}	
+	if (level->isSolidBlockingTile(x, y + 1, z)) return false;
+	const bool inLiquid = level->getMaterial(x, y, z)->isLiquid();
+	if (category.getSpawnPositionMaterial() == Material::water) return inLiquid;
+	return !inLiquid && !level->isSolidBlockingTile(x, y, z);
 }
 
-void MobSpawner::makeBabyMob( Mob* mob, float probability ) {
+/*static*/
+bool MobSpawner::addMob(Level* level, Mob* mob, float x, float y, float z, float yRot, float xRot, bool force)
+{
+	mob->moveTo(x, y, z, yRot, xRot);
+	if (!force && !mob->canSpawn()) return false;
+	addNewMob(level, mob);
+	return true;
+}
+
+/*static*/
+void MobSpawner::addNewMob(Level* level, Mob* mob)
+{
+	MobFactory::AddNewMob(level, mob);
+	makeBabyMob(mob, NaturalBabyChance);
+}
+
+/*static*/
+void MobSpawner::makeBabyMob(Mob* mob, float probability)
+{
 	static Random babyRandom(98495119L);
 	if (MobTypes::BaseCreature == mob->getCreatureBaseType()) {
 		if (babyRandom.nextFloat() < probability)

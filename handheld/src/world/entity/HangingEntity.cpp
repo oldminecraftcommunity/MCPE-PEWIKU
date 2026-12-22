@@ -213,6 +213,11 @@ bool HangingEntity::findLightCell( int& xTile, int& yTile, int& zTile ) {
 	return level->hasChunkAt(xTile, 0, zTile);
 }
 
+CellLight HangingEntity::getLight() {
+	int xTile, yTile, zTile;
+	return findLightCell(xTile, yTile, zTile) ? level->getLight(xTile, yTile, zTile) : CellLight();
+}
+
 bool HangingEntity::hurt( const DamageSource& source, int damage ) {
 	if(!removed && !level->isClientSide) {
 		remove();

@@ -1,8 +1,9 @@
 #include "DamageSource.h"
 
-DamageSource::DamageSource(DamageCause cause, Entity* entity)
+DamageSource::DamageSource(DamageCause cause, Entity* entity, Entity* attacker)
 :	cause(cause),
-	entity(entity)
+	entity(entity),
+	attacker(attacker)
 {
 }
 

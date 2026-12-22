@@ -57,6 +57,7 @@ public:
 	virtual void handle(const RakNet::RakNetGUID& source, LevelEventPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, TileEventPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, EntityEventPacket* packet);
+	virtual void handle(const RakNet::RakNetGUID& source, SetEntityLinkPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, ChunkDataPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, PlayerEquipmentPacket* packet);
 	virtual void handle(const RakNet::RakNetGUID& source, PlayerArmorEquipmentPacket* packet);
