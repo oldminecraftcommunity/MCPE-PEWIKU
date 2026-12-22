@@ -454,6 +454,12 @@ float Entity::getLightHeight() const {
     return y - heightOffset + (bb.y1 - bb.y0) * 0.66f;
 }
 
+// What lies on ice or TNT is lit from above, not from the dark inside of the block
+static bool isFullBlock(Level* level, int x, int y, int z) {
+    Tile* tile = Tile::tiles[level->getTile(x, y, z)];
+    return tile != NULL && tile->material->blocksMotion() && tile->isCubeShaped();
+}
+
 /*virtual*/
 CellLight Entity::getLight() {
     int xTile, yTile, zTile;
@@ -462,8 +468,8 @@ CellLight Entity::getLight() {
     // The light of a cell is that of its middle; between two middles it changes evenly
     const float height = getLightHeight() - 0.5f;
     const int below = Mth::floor(height);
-    if (level->isSolidBlockingTile(xTile, below, zTile)) return level->getLight(xTile, below + 1, zTile);
-    if (level->isSolidBlockingTile(xTile, below + 1, zTile)) return level->getLight(xTile, below, zTile);
+    if (isFullBlock(level, xTile, below, zTile)) return level->getLight(xTile, below + 1, zTile);
+    if (isFullBlock(level, xTile, below + 1, zTile)) return level->getLight(xTile, below, zTile);
     const float share = height - below;
     return level->getLight(xTile, below, zTile) * (1 - share) + level->getLight(xTile, below + 1, zTile) * share;
 }
