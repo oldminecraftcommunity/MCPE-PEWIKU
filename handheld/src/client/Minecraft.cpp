@@ -997,6 +997,8 @@ void Minecraft::handleMouseClick(int button) {
 	BuildActionIntention bai;
 	
 	if (button == MouseAction::ACTION_LEFT) {
+		// Only a held button waits after a swing into the air
+		missTime = 0;
 		bai = BuildActionIntention(BuildActionIntention::BAI_REMOVE | BuildActionIntention::BAI_ATTACK);
 	} else if (button == MouseAction::ACTION_RIGHT) {
 		bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_INTERACT);
@@ -1008,7 +1010,7 @@ void Minecraft::handleMouseClick(int button) {
 void Minecraft::handleBuildAction(BuildActionIntention* action) {
 #ifndef STANDALONE_SERVER
 	if (action->isRemove()) {
-		if (missTime > 0) return;
+		if (missTime > 0 && hitResult.type != ENTITY) return;
 		player->swing();
 	}
 	if(player->isUsingItem())
