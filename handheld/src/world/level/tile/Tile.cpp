@@ -894,9 +894,6 @@ float Tile::getDestroyProgress(Player* player) {
 HitResult Tile::clip(Level* level, int xt, int yt, int zt, const Vec3& A, const Vec3& B) {
     updateShape(level, xt, yt, zt);
 
-    //Stopwatch sw;
-    //sw.start();
-
     Vec3 sub((float)xt, (float)yt, (float)zt);
     Vec3 a = A - sub; //a.add((float)-xt, (float)-yt, (float)-zt);
     Vec3 b = B - sub; //b.add((float)-xt, (float)-yt, (float)-zt);
@@ -939,9 +936,6 @@ HitResult Tile::clip(Level* level, int xt, int yt, int zt, const Vec3& A, const 
     if (closest == &yh1) face = 1;
     if (closest == &zh0) face = 2;
     if (closest == &zh1) face = 3;
-
-    //sw.stop();
-    //sw.printEvery(5, ">>> ");
 
     return HitResult(xt, yt, zt, face, closest->add((float)xt, (float)yt, (float)zt));
 }

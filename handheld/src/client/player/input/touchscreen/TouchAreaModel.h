@@ -3,7 +3,6 @@
 
 #include "ITouchScreenModel.h"
 #include <vector>
-#include "../../../../platform/time.h"
 
 /// Interface for an area that can be point tested
 class IArea
@@ -38,18 +37,13 @@ public:
     int getPointerId(const MouseAction& m) override { return getPointerId(m.x, m.y, m.pointerId); }
 
     int getPointerId(int x, int y, int pid) override {
-        //static Stopwatch w;
-        //w.printEvery(200, "IArea");
-        //w.start();
         float fx = (float)x, fy = (float)y;
         for (unsigned int i = 0; i < _areas.size(); ++i) {
             const Area* a = _areas[i];
             if (a->area->isInside(fx, fy)) {
-                //w.stop();
                 return a->areaId;
             }
         }
-        //w.stop();
         return pid;
     }
 

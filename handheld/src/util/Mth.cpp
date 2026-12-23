@@ -5,8 +5,6 @@
 #include <cmath>
 #include <vector>
 
-#include "../Performance.h"
-
 static Random _rand;
 
 namespace Mth {
@@ -19,10 +17,7 @@ void initMth() {
 }
 
 float sqrt(float x) {
-    //Stopwatch& w = Performance::watches.get("sqrt");
-    //w.start();
     float ret = ::sqrt(x);
-    //w.stop();
     return ret;
 }
 
@@ -48,32 +43,24 @@ int floor(float v) {
 }
 
 float cos(float x) {
-    //Performance::watches.get("cos").start();
     //float ret = ::cos(x);
     float ret = _sin[toIntSaturating(x * _sinScale + 65536 / 4) & 65535];
-    //Performance::watches.get("cos").stop();
     return ret;
 }
 
 float sin(float x) {
-    //Performance::watches.get("sin").start();
     //float ret = ::sin(x);
     float ret = _sin[toIntSaturating(x * _sinScale) & 65535];
-    //Performance::watches.get("sin").stop();
     return ret;
 }
 
 float atan(float x) {
-    //Performance::watches.get("atan").start();
     float ret = ::atan(x);
-    //Performance::watches.get("atan").stop();
     return ret;
 }
 
 float atan2(float dy, float dx) {
-    //Performance::watches.get("atan2").start();
     float ret = ::atan2(dy, dx);
-    //Performance::watches.get("atan2").stop();
     return ret;
 }
 

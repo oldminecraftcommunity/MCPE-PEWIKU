@@ -404,8 +404,6 @@ void SoundSystemAL::playAt(const SoundDesc& sound, float x, float y, float z, fl
     if (!available) return;
     if (pitch < 0.01f) pitch = 1;
 
-    //LOGI("playing sound '{}' with volume/pitch: {:f}, {:f} @ {:f}, {:f}, {:f}\n", sound.name, volume, pitch, x, y, z);
-
     ALuint bufferID;
     if (!getBufferId(sound, &bufferID)) {
         errIdString = "Get buffer (failed)";
@@ -415,7 +413,6 @@ void SoundSystemAL::playAt(const SoundDesc& sound, float x, float y, float z, fl
     }
     errIdString = "Get buffer";
     checkError();
-    //LOGI("playing sound {} - '{}' with volume/pitch: {:f}, {:f} @ {:f}, {:f}, {:f}\n", bufferID, sound.name, volume, pitch, x, y, z);
 
     int sourceIndex;
     errIdString = "Get free index";
@@ -537,7 +534,6 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
     for (int i = 0; i < (int)_buffers.size(); ++i) {
         // Points to the same data buffer -> sounds equal
         if (_buffers[i].framePtr == sound.frames) {
-            //LOGI("Found {} for {}!\n", static_cast<const void*>(sound.frames), sound.name);
             *buf = _buffers[i].bufferID;
             return true;
         }
@@ -557,12 +553,8 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
                                            : (sound.channels == 2 ? AL_FORMAT_STEREO8 : AL_FORMAT_MONO8);
 
     alBufferData(bufferID, format, sound.frames, sound.size, sound.frameRate);
-    //LOGI("Creating {} ({}) from sound: '{}'\n", bufferID, static_cast<const void*>(sound.frames), sound.name);
     errIdString = "Buffer data";
-    //LOGI("Creating buffer with data: {} ({}), {}, {}, {}\n", format, sound.byteWidth, static_cast<const void*>(sound.frames), sound.size, sound.frameRate);
     checkError();
-
-    //LOGI("Sound ch: {}, fmt: {}, frames: {}, len: {:f}, fr: {}, sz: {}, numfr: {}\n", sound.channels, format, static_cast<const void*>(sound.frames), sound.length(), sound.frameRate, sound.size, sound.numFrames);
 
     Buffer buffer;
     buffer.inited = true;

@@ -56,10 +56,6 @@ Transformed(int n, float* x, float* y, float* dx, float* dy, float xt, float yt,
     Copy(n, x, y, dx, dy);
     Scale(n, dx, dy, sx, sy);
     Translate(n, dx, dy, xt, yt);
-
-    //for (int i = 0; i < n; ++i) {
-    //  LOGI("{}. ({:f}, {:f})\n", i, dx[i], dy[i]);
-    //}
 }
 
 TouchscreenInput_TestFps::TouchscreenInput_TestFps(Minecraft* mc, Options* options)
@@ -308,7 +304,6 @@ void TouchscreenInput_TestFps::tick(Player* player) {
         xa *= 0.3f;
         ya *= 0.3f;
     }
-    //printf("\n>- %f %f\n", xa, ya);
     _pressedJump = heldJump;
 
     // Opening a screen resets the pointers
@@ -356,9 +351,6 @@ static void drawPolygonArea(Tesselator& t, PolygonArea* a, int x, int y) {
 void TouchscreenInput_TestFps::render(float a) {
     //return;
 
-    //static Stopwatch sw;
-    //sw.start();
-
     //glColor4f2(1, 0, 1, 1.0f);
     //glDisable2(GL_CULL_FACE);
     glDisable2(GL_ALPHA_TEST);
@@ -375,9 +367,6 @@ void TouchscreenInput_TestFps::render(float a) {
     glDisable2(GL_BLEND);
     //glEnable2(GL_TEXTURE_2D);
     //glEnable2(GL_CULL_FACE);
-
-    //sw.stop();
-    //sw.printEvery(100, "buttons");
 }
 
 const RectangleArea& TouchscreenInput_TestFps::getRectangleArea() {
@@ -391,7 +380,6 @@ void TouchscreenInput_TestFps::rebuild() {
     if (_options->hideGui) return;
 
     Tesselator& t = Tesselator::instance;
-    //LOGI("instance is: {}, {}, {}, {}, {}, {} FOR {}\n", static_cast<const void*>(&t), static_cast<const void*>(aLeft), static_cast<const void*>(aRight), static_cast<const void*>(aUp), static_cast<const void*>(aDown), static_cast<const void*>(aJump), _bufferId);
     //t.setAccessMode(Tesselator::ACCESS_DYNAMIC);
     t.begin();
 

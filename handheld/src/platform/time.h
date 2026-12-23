@@ -3,7 +3,6 @@
 
 #include <cstdint>
 #include <string>
-#include <map>
 #include "log.h"
 
 // Both count from the first call of either.
@@ -18,13 +17,12 @@ class Stopwatch
 {
 public:
     Stopwatch();
-    virtual ~Stopwatch() = default;
 
     void start();
     /** Returns the total number of seconds and stops the clock */
-    virtual float stop();
+    float stop();
     /* Returns the total number of seconds, but wont stop the clock */
-    virtual float stopContinue();
+    float stopContinue();
     /** Returns the last measured time interval in seconds */
     float getLast();
     /** Returns the total measured time in seconds */
@@ -36,7 +34,7 @@ public:
 
     void reset();
     void printEvery(int n, const std::string& prepend = "");
-    virtual void print(const std::string& prepend = "");
+    void print(const std::string& prepend = "");
 
 private:
     double _st;
@@ -67,43 +65,6 @@ public:
 
 private:
     Stopwatch& _stopwatch;
-};
-
-class StopwatchHandler
-{
-    using Map = std::map<std::string, Stopwatch*>;
-
-public:
-    StopwatchHandler() : _printcounter(0) {}
-    ~StopwatchHandler() { clearAll(); }
-    Stopwatch& get(const std::string& s);
-    void clear(const std::string& s);
-    void clearAll();
-    void print();
-    void printEvery(int n);
-
-private:
-    Map _map;
-    int _printcounter;
-};
-
-class StopwatchNLast : public Stopwatch
-{
-public:
-    StopwatchNLast(int numMeasurements);
-    ~StopwatchNLast() override;
-
-    float stop() override;
-
-    void print(const std::string& prepend = "") override;
-
-private:
-    int n;
-    int k;
-    float* t;
-    float sum;
-
-    Stopwatch sw;
 };
 
 #endif /*TIME_H__*/

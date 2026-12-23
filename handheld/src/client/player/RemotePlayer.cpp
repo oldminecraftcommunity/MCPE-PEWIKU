@@ -16,11 +16,9 @@ void RemotePlayer::tick() {
             Item* item = Item::items[instance->id];
             if (item) {
                 startUsingItem(*instance, item->getUseDuration(instance));
-                //LOGI("Start using item! {}\n", instance->getDescriptionId());
             }
         }
     } else if (hasStartedUsingItem && !getSharedFlag(SharedFlagsInformation::FLAG_USINGITEM)) {
-        //      LOGI("Stop using item! {}\n", useItem.getDescriptionId());
         stopUsingItem();
         hasStartedUsingItem = false;
     }

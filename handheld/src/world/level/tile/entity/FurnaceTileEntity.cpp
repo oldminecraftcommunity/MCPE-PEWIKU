@@ -10,13 +10,9 @@
 #include "../../../../nbt/Tag.h"
 #include "../../../item/crafting/FurnaceRecipes.h"
 
-FurnaceTileEntity::FurnaceTileEntity() : super(TileEntityType::Furnace), Container(ContainerType::FURNACE) {
-    //LOGI("CREATING FurnaceTileEntity! {}\n", static_cast<const void*>(this));
-}
+FurnaceTileEntity::FurnaceTileEntity() : super(TileEntityType::Furnace), Container(ContainerType::FURNACE) {}
 
-FurnaceTileEntity::~FurnaceTileEntity() {
-    //LOGI("DELETING FurnaceTileEntity! {} @ {}, {}, {}\n", static_cast<const void*>(this), x, y, z);
-}
+FurnaceTileEntity::~FurnaceTileEntity() {}
 
 ItemInstance* FurnaceTileEntity::getItem(int slot) { // @todo @container @fix
     return &items[slot];
@@ -40,7 +36,6 @@ ItemInstance FurnaceTileEntity::removeItem(int slot, int count) {
 void FurnaceTileEntity::setItem(int slot, ItemInstance* item) {
     items[slot] = *item;
     if (item != nullptr && item->count > getMaxStackSize()) items[slot].count = getMaxStackSize();
-    //LOGI("Furnace: Setting slot {} : {}\n", slot, item->getDescriptionId());
 }
 
 std::string FurnaceTileEntity::getName() const {
@@ -110,15 +105,11 @@ bool FurnaceTileEntity::isLit() {
 }
 
 void FurnaceTileEntity::tick() {
-    //LOGI("lit|time, tick, dur: {}, {}, {}\n", litTime, tickCount, litDuration);
-
     bool wasLit = litTime > 0;
     bool changed = false;
     if (litTime > 0) {
         --litTime;
     }
-
-    //LOGI("Ticking FurnaceTileEntity: {}\n", litTime);
 
     if (!level->isClientSide) {
         if (litTime == 0 && canBurn()) {

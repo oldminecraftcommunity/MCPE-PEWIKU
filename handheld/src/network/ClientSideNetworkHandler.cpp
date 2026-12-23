@@ -198,7 +198,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntit
         e->zd = packet->zd;
         */
         e->lerpMotion(packet->xd, packet->yd, packet->zd);
-        //LOGI("Client: reading entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
     }
 
     mpcast(level)->putEntity(packet->entityId, e);
@@ -308,7 +307,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemE
     entity->xd = packet->xa();
     entity->yd = packet->ya();
     entity->zd = packet->za();
-    //LOGI("item-entity @ client: {:f}, {:f}, {:f}\n", entity->xd, entity->yd, entity->zd);
 
     mpcast(level)->putEntity(packet->id, entity);
 }
@@ -342,7 +340,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, TakeItem
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlayerPacket* packet) {
     if (!level) return;
 
-    //printf("MovePlayerPacket\n");
     Entity* entity = level->getEntity(packet->entityId);
     if (entity) {
         entity->lerpTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot, 3);
@@ -352,7 +349,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlay
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MoveEntityPacket* packet) {
     if (!level) return;
 
-    //printf("MovePlayerPacket\n");
     Entity* entity = level->getEntity(packet->entityId);
     if (entity) {
         float xRot = packet->hasRot ? packet->xRot : entity->xRot;
@@ -364,13 +360,9 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MoveEnti
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UpdateBlockPacket* packet) {
     if (!level) return;
 
-    //LOGI("UpdateBlockPacket @ {}, {}, {}\n", packet->x, packet->y, packet->z);
-
     int x = packet->x, z = packet->z;
 
     if (isChunkLoaded(x >> 4, z >> 4)) {
-        //LOGI("chunk is loaded - UPDATE @ {}, {}, {} -- {}, {}\n", x, packet->y, z, packet->blockId, packet->blockData);
-
         int y = packet->y;
         int tileId = Tile::transformToValidBlockId(packet->blockId, x, y, z);
         level->setTileAndData(x, y, z, tileId, packet->blockData);
@@ -760,7 +752,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, HurtArmo
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RespawnPacket* packet) {
     if (level) {
-        //LOGI("RespawnPacket! {}\n", static_cast<const void*>(findPlayer(level, packet->entityId, NULL)));
         NetEventCallback::handle(level, source, packet);
     }
 }
@@ -815,10 +806,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetDataPacket* packet) {
-    //LOGI("ContainerSetData\n");
     if (minecraft->player && minecraft->player->containerMenu &&
         minecraft->player->containerMenu->containerId == packet->containerId) {
-        //LOGI("client: SetData2 {}, {}\n", packet->id, packet->value);
         minecraft->player->containerMenu->setData(packet->id, packet->value);
     }
 }

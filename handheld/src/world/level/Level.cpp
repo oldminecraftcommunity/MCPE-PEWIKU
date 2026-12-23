@@ -270,8 +270,6 @@ void Level::tickTiles() {
     const int pollChunkOffsetsSize = sizeof(pollChunkOffsets) / sizeof(int);
 
     TIMER_PUSH("buildList");
-    //static Stopwatch w;
-    //w.start();
     for (const Player* player : players) {
         int xx = Mth::floor(player->x / 16);
         int zz = Mth::floor(player->z / 16);
@@ -332,8 +330,6 @@ void Level::tickTiles() {
         TIMER_POP();
     }
     TIMER_POP();
-    //w.stop();
-    //w.printEvery(30, "ticktiles");
 }
 
 bool Level::tickPendingTicks(bool force) {
@@ -520,10 +516,6 @@ int Level::getTile(int x, int y, int z) {
     //}
     if (y < 0) return 0;
     if (y >= DEPTH) return 0;
-    //if (z == 128) {
-    //  int a = 0;
-    //}
-    //LOGI("{} ", z);
     return getChunk(x >> 4, z >> 4)->getTile(x & 15, y, z & 15);
 }
 
@@ -643,7 +635,6 @@ bool Level::setDataNoUpdate(int x, int y, int z, int data) {
 
 bool Level::setTile(int x, int y, int z, int tile) {
     if (setTileNoUpdate(x, y, z, tile)) {
-        //printf("TILE UPDATED %d, %d, %d\n", x, y, z);
         tileUpdated(x, y, z, tile);
         return true;
     }
@@ -1231,10 +1222,6 @@ Vec3 Level::getCloudColor(float a) {
 float Level::getTimeOfDay(float a) {
     if (levelData.getStopTime() >= 0) return dimension->getTimeOfDay(levelData.getStopTime(), 0);
     return dimension->getTimeOfDay(levelData.getTime(), a);
-    //int time = 20 * levelData.getTime();
-    //float out = dimension->getTimeOfDay(time, a);
-    //LOGI("getTime: {}, dayTime: {:f}\n", time, out);
-    //return out;
 }
 
 float Level::getSunAngle(float a) {
@@ -1351,9 +1338,7 @@ void Level::tickEntities() {
     //   }
     //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
     //       entityRemoved(_entitiesToRemove[j]);
-    //  //LOGI("a1 &e@delt: {}", static_cast<const void*>(_entitiesToRemove[j]));
     //  delete _entitiesToRemove[j];
-    //  //LOGI("a2");
     //   }
     //   _entitiesToRemove.clear();
 
@@ -1413,7 +1398,6 @@ void Level::tickEntities() {
 
     TIMER_POP_PUSH("tileEntities");
     updatingTileEntities = true;
-    //LOGI("num tile entities {}\n", tileEntities.size());
     for (unsigned int i = 0; i < tileEntities.size(); ++i) {
         TileEntity* te = tileEntities[i];
         if (!te->isRemoved() && te->level != nullptr) {

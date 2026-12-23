@@ -18,7 +18,6 @@
  
 */
 
-#include "../platform/time.h"
 #include <cmath>
 #include <random>
 
@@ -140,8 +139,6 @@ public:
         /* mag01[x] = x * MATRIX_A  for x=0,1 */
 
         if (_mti >= N) { /* generate N words at one time */
-            //static Stopwatch sw;
-            //sw.start();
             int kk;
 
             if (_mti == N + 1)        /* if init_genrand() has not been called, */
@@ -159,8 +156,6 @@ public:
             _mt[N - 1] = _mt[M - 1] ^ (y >> 1) ^ mag01[y & 0x1UL];
 
             _mti = 0;
-            //sw.stop();
-            //sw.printEvery(100, "genrand:");
         }
 
         y = _mt[_mti++];

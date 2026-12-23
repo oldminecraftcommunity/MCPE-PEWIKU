@@ -50,8 +50,6 @@ ServerSideNetworkHandler::~ServerSideNetworkHandler() {
 }
 
 void ServerSideNetworkHandler::tileChanged(int x, int y, int z) {
-    //LOGI("tileChanged({}, {}, {})\n", x, y, z);
-
     // broadcast change event
     UpdateBlockPacket packet(x, y, z, level->getTile(x, y, z), level->getData(x, y, z));
     RakNet::BitStream bitStream;
@@ -73,7 +71,6 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity(Entity* entity) {
         entity->xd = packet->xa();
         entity->yd = packet->ya();
         entity->zd = packet->za();
-        //LOGI("item-entity @ server: {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
         return packet;
     } else if (entity->isHangingEntity()) {
         return new AddPaintingPacket((Painting*)entity);
@@ -86,7 +83,6 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity(Entity* entity) {
             data = -(ft->tile | (ft->data << 16));
         }
 
-        //LOGI("Server: adding entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
         AddEntityPacket* packet = new AddEntityPacket(entity, data);
         /*
         entity->xd = packet->xd;
@@ -395,8 +391,6 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RequestC
     RakNet::BitStream bitStream;
     cpacket.write(&bitStream);
     rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
-    //LOGI("RequestChunkPacket @ ({}, {}). {} bytes\n", packet->x, packet->z, cpacket.chunkData.GetNumberOfBytesUsed());
-    //LOGI("size: {}\n", bitStream.GetNumberOfBytesUsed());
 
     const LevelChunk::TEMap& teMap = chunk->getTileEntityMap();
     for (LevelChunk::TEMapCIterator cit = teMap.begin(); cit != teMap.end(); ++cit) {

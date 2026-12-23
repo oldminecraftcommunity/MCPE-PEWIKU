@@ -39,7 +39,6 @@ public:
 
         if (passedSeconds < 0) passedSeconds = 0;
         if (passedSeconds > 1) passedSeconds = 1;
-        //LOGI("passed s: {:f}\n", passedSeconds);
 
         passedTime += passedSeconds * timeScale * ticksPerSecond;
 

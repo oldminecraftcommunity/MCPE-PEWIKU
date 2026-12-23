@@ -60,9 +60,7 @@ Mob::Mob(Level* level)
     this->footSize = 0.5f;
 }
 
-Mob::~Mob() {
-    //LOGI("destroying an entity! {}\n", static_cast<const void*>(this));
-}
+Mob::~Mob() {}
 
 float Mob::getWalkingSpeedModifier() {
     float speed = 0.7f; // is 1.0f in desktop Minecraft
@@ -253,7 +251,6 @@ void Mob::baseTick() {
             sentMotionAge = 0;
             SetEntityMotionPacket packet(this);
             level->raknetInstance->send(packet);
-            //LOGI("Motion-packet: {}\n", entityId);
         }
     }
 }
@@ -755,8 +752,6 @@ void Mob::addAdditonalSaveData(CompoundTag& entityTag) {
         entityTag.put("Armor", ItemInstance::saveList(armor, NUM_ARMOR));
         break;
     }
-
-    //if (isPlayer()) LOGI("Saving {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }
 
 void Mob::readAdditionalSaveData(const CompoundTag& tag) {
@@ -769,8 +764,6 @@ void Mob::readAdditionalSaveData(const CompoundTag& tag) {
     attackTime = tag.getShort("AttackTime");
     persistent = tag.getBoolean("Persistent");
     if (tag.contains("Armor", TagType::List)) ItemInstance::loadList(tag.getList("Armor"), armor, NUM_ARMOR);
-
-    //if (isPlayer()) LOGI("Reading {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }
 
 void Mob::animateHurt() {
@@ -1082,7 +1075,6 @@ void Mob::checkDespawn(Mob* nearestBlocking) {
         float sd = xd * xd + yd * yd + zd * zd;
 
         if (removeIfFar && sd > 96 * 96) {
-            //LOGI("removed some angry mob more than 10 meters away!\n");
             remove();
         }
 
@@ -1124,7 +1116,6 @@ void Mob::updateAttackAnim() {
         if (++swingTime >= SWING_DURATION) {
             swingTime = 0;
             swinging = false;
-            //LOGI("Swinging! {}/{} ({:f})\n", swingTime, SWING_DURATION, attackAnim);
         }
     } else {
         swingTime = 0;

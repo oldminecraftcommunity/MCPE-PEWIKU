@@ -8,10 +8,8 @@
 #include "../../world/level/Region.h"
 #include "../../world/level/chunk/LevelChunk.h"
 #include "../../util/Mth.h"
-//#include "../../platform/time.h"
 
 /*static*/ int Chunk::updates = 0;
-//static Stopwatch swRebuild;
 //int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
 //int _layerChunkCount[3] = {0, 0, 0};
 
@@ -57,9 +55,6 @@ void Chunk::rebuild() {
     //}
     //for (int i = 0; i < NumLayers; ++i)
     //    _layerChunkCount[i] = 0;
-
-    //Stopwatch& sw = swRebuild;
-    //sw.start();
 
     int x0 = x;
     int y0 = y;
@@ -130,8 +125,6 @@ void Chunk::rebuild() {
         if (!renderNextLayer) break;
     }
 
-    //sw.stop();
-    //sw.printEvery(1, "rebuild-");
     compiled = true;
     return;
 }
@@ -187,5 +180,4 @@ bool Chunk::isDirty() {
 
 void Chunk::resetUpdates() {
     updates = 0;
-    //swRebuild.reset();
 }

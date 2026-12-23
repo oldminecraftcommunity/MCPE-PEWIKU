@@ -171,8 +171,6 @@ Biome* Biome::getBiome(float temperature, float downfall) {
     int a = (int)(temperature * 63);
     int b = (int)(downfall * 63);
 
-    //printf("Getting biome: %s\n", map[a + b * 64]->name.c_str());
-
     return map[a + b * 64];
 }
 

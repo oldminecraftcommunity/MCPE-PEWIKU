@@ -53,9 +53,6 @@ public:
     LevelChunk* create(int x, int z) override { return getChunk(x, z); }
 
     LevelChunk* getChunk(int x, int z) override {
-        //static Stopwatch sw;
-        //sw.start();
-
         if (x == xLast && z == zLast && last != nullptr) {
             return last;
         }
@@ -101,9 +98,6 @@ public:
         xLast = x;
         zLast = z;
         last = chunks[slot];
-
-        //sw.stop();
-        //sw.printEvery(500000, "ChunkCache::load: ");
 
         return chunks[slot];
     }

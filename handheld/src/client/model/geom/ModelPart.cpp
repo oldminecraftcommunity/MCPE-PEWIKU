@@ -95,7 +95,6 @@ void ModelPart::render(float scale) {
         if (yRot != 0) glRotatef2(yRot * c, 0.0f, 1.0f, 0.0f);
         if (xRot != 0) glRotatef2(xRot * c, 1.0f, 0.0f, 0.0f);
 
-        //LOGI("A");
         draw();
         if (!children.empty()) {
             for (unsigned int i = 0; i < children.size(); i++) {
@@ -106,7 +105,6 @@ void ModelPart::render(float scale) {
         glPopMatrix2();
     } else if (x != 0 || y != 0 || z != 0) {
         glTranslatef2(x * scale, y * scale, z * scale);
-        //LOGI("B");
         draw();
         if (!children.empty()) {
             for (unsigned int i = 0; i < children.size(); i++) {
@@ -116,7 +114,6 @@ void ModelPart::render(float scale) {
 
         glTranslatef2(-x * scale, -y * scale, -z * scale);
     } else {
-        //LOGI("C");
         draw();
         if (!children.empty()) {
             for (unsigned int i = 0; i < children.size(); i++) {

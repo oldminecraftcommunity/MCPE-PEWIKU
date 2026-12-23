@@ -22,8 +22,6 @@ public:
         y += (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.05f;
         z += (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.05f;
 
-        //printf("xd, yd, zd: %f, %f, %f\n", xd, yd, zd);
-
         oSize = size;
         rCol = gCol = bCol = 1.0f;
 

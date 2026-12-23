@@ -31,8 +31,6 @@ void TripodCameraRenderer::render(Entity* cam_, float x, float y, float z, float
     Tesselator& t = Tesselator::instance;
     t.color(1.0f, 1.0f, 1.0f);
 
-    //printf("xyz: %f, %f, %f\n", x, y, z);
-
     // Render tripod legs
     bindTexture("gui/items.png");
     t.begin();

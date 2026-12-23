@@ -283,7 +283,6 @@ int RakNetInstance::handleUnconnectedPong(
             else {
                 availableServers[i].name = data.SubStr(idLength, length - idLength);
             }
-            //LOGI("Swapping name: {}\n", availableServers[i].name.C_String());
             return i;
         }
     }

@@ -109,14 +109,11 @@ public:
             chatArea._y0 -= border;
             chatArea._y1 += border;
 
-            //LOGI("move: {:f}, {:f}, {:f}, {:f}\n", moveArea._x0, moveArea._y0, moveArea._x1, moveArea._y1);
-
             _area.clear();
             _area.include(&screenArea);
             _area.exclude(&moveArea);
             _area.exclude(&inventoryArea);
             _area.exclude(&chatArea);
-            //LOGI("Movearea: {:f} {:f} {:f} {:f}\n", moveArea._x0, moveArea._x1, moveArea._y0, moveArea._y1);
 
             _model.clear();
             _model.addArea(AREA_TURN, &_area);
@@ -191,7 +188,6 @@ public:
                 dy = _sensitivity * linearTransform(cy - cyO, DeadZone); // * MaxTurnY;
 
                 float moveDelta = (Mth::abs(dx) + Mth::abs(dy));
-                //LOGI("moveDelta is : {:f}\n", moveDelta);
 
                 if (moveDelta > _maxMovement) {
                     dx = 0;
@@ -207,7 +203,6 @@ public:
                 // we've moved enough to prevent removal state to become activated
                 const float since = static_cast<float>(now - _startTurnTime);
                 if (state == State_Deciding && (since >= (0.001f * RemovalMilliseconds))) {
-                    //LOGI("DECIDED!: {:f}\n", _totalMoveDelta);
                     bool isInMovement = _lastPlayer ? getSpeedSquared(_lastPlayer) > 0.01f /*.25f*/ : false;
                     if (!_forceCanUse && (_totalMoveDelta > 20.0f || isInMovement)) {
                         state = State_Turn;
@@ -224,7 +219,6 @@ public:
 
                 cxO = cx;
                 cyO = cy;
-                //LOGI("move delta: {:f} ({:f}, {:f}), {}\n", moveDelta, dx, dy, state);
             }
         } else {
             // Wasn't active, and isn't active!
@@ -255,8 +249,6 @@ public:
         } else {
             _holder->alpha = MinAlphaValue;
         }
-        //LOGI("state: {}, canDestroy: {} {}\n", state, _canDestroy, _forceCanUse);
-        //LOGI("alpha: {:f}\n", _holder->alpha);
     }
 
     bool isInsideArea(float x, float y) { return _area.isInside(x, y); }
@@ -314,11 +306,9 @@ public:
             if (areaId != AREA_TURN) continue;
 
             allowPicking = true;
-            //LOGI("down? {}, up? {} ({}, {})\n", z && (m.data == MouseAction::DATA_DOWN), z && (m.data == MouseAction::DATA_UP), m.x, m.y);
 
             if (_totalMoveDelta <= MaxBuildMovement && (m.data == MouseAction::DATA_UP && !handled)) {
                 const float since = static_cast<float>(now - _lastBuildDownTime);
-                //LOGI("move: ({}) {:.2f} - {:f}\n", state, _totalMoveDelta, since);
                 if (state <= State_Deciding) {
                     if (since >= 0.0f && since < 0.25f) {
                         // We've pressed and released in haste; Let's build!

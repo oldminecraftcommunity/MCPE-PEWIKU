@@ -83,13 +83,11 @@ void LevelRenderer::generateSky() {
             t.vertex((float)(xx + s), yy, (float)zz + 0);
             t.vertex((float)(xx + s), yy, (float)(zz + s));
             t.vertex((float)xx + 0, yy, (float)(zz + s));
-            //LOGI("x, z: {}, {}\n", xx, zz);
             skyVertexCount += 4;
         }
     }
 
     t.end(true, skyBuffer);
-    //LOGI("skyvertexcount: {}\n", skyVertexCount);
     //glEndList();
 }
 
@@ -535,7 +533,6 @@ bool LevelRenderer::updateDirtyChunks(Mob* player, bool force) {
 
                 float ttt = chunkWatch.stopContinue();
                 if (ttt >= MaxFrameTime) {
-                    //LOGI("Too much work, I quit2!\n");
                     break;
                 }
 
@@ -965,9 +962,6 @@ Particle* LevelRenderer::createParticle(
     const float particleDistance = 16;
     if (distanceSquared > particleDistance * particleDistance) return nullptr;
 
-    //static Stopwatch sw;
-    //sw.start();
-
     Particle* p = nullptr;
     if (name == "bubble")
         p = new BubbleParticle(level, x, y, z, xa, ya, za);
@@ -1008,9 +1002,6 @@ Particle* LevelRenderer::createParticle(
     //else if (name == "snowballpoof") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::snowBall));
     //else if (name == "slime") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::slimeBall));
 
-    //sw.stop();
-    //sw.printEvery(50, "add-particle-string");
-
     if (p) mc->particleEngine->add(p);
     return p;
 }
@@ -1029,9 +1020,6 @@ void LevelRenderer::addParticle(ParticleType::Id name, float x, float y, float z
 
     const float particleDistance = 16;
     if (xd * xd + yd * yd + zd * zd > particleDistance * particleDistance) return;
-
-    //static Stopwatch sw;
-    //sw.start();
 
     //Particle* p = NULL;
 
@@ -1067,9 +1055,6 @@ void LevelRenderer::addParticle(ParticleType::Id name, float x, float y, float z
     //if (p) {
     //  mc->particleEngine->add(p);
     //}
-
-    //sw.stop();
-    //sw.printEvery(50, "add-particle-enum");
 }
 */
 
@@ -1111,8 +1096,6 @@ void LevelRenderer::renderHitOutlineBold(
 void LevelRenderer::renderHitSelect(
     Player* player, const HitResult& h, int mode, /*ItemInstance*/ void* inventoryItem, float a
 ) {
-    //if (h.type == TILE) LOGI("type: {} @ ({}, {}, {})\n", Tile::tiles[level->getTile(h.x, h.y, h.z)]->getDescriptionId(), h.x, h.y, h.z);
-
     if (mode == 0) {
 
         Tesselator& t = Tesselator::instance;
@@ -1127,8 +1110,6 @@ void LevelRenderer::renderHitSelect(
         int tileId = level->getTile(h.x, h.y, h.z);
         Tile* tile = tileId > 0 ? Tile::tiles[tileId] : nullptr;
         glDisable2(GL_ALPHA_TEST);
-
-        //LOGI("block: {} - {} ({})\n", tileId, level->getData(h.x, h.y, h.z), tile==NULL?"null" : tile->getDescriptionId().c_str() );
 
         const float br = 0.65f;
         glColor4f2(br * 1.0f, br * 1.0f, br * 1.0f, br * 1.0f);

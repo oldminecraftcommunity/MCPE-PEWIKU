@@ -79,12 +79,8 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
                 float zo = (random.nextFloat() * 2 - 1) * 0.2f / s;
                 glTranslatef2(xo, yo, zo);
             }
-            //static Stopwatch w;
-            //w.start();
             entityRenderDispatcher->itemInHandRenderer->renderItem(nullptr, item, light);
             //tileRenderer->renderTile(Tile::tiles[item->id], item->getAuxValue());
-            //w.stop();
-            //w.printEvery(100, "render-item");
             if (i > 0) glPopMatrix2();
         }
     } else {

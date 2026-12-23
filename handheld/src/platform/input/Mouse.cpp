@@ -190,7 +190,6 @@ void Mouse::feed(char actionButtonId, char buttonData, short x, short y) {
     feed(actionButtonId, buttonData, x, y, 0, 0);
 }
 void Mouse::feed(char actionButtonId, char buttonData, short x, short y, short dx, short dy) {
-    //LOGI("Mouse::feed: {}, {}, xy: {}, {}\n", actionButtonId, buttonData, x, y);
     return _instance.feed(actionButtonId, buttonData, x, y, dx, dy);
 }
 

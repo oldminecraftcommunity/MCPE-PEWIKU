@@ -63,7 +63,6 @@ public:
     static bool isReleasedThisUpdate(int pointerId) { return _wasReleasedThisUpdate[_clampPointerId(pointerId)]; }
 
     static void reset() {
-        //LOGI("mtouch is reset\n");
         _inputs.clear();
         _index = -1;
 
@@ -102,11 +101,9 @@ public:
             if (buttonData == MouseAction::DATA_DOWN) {
                 _wasPressed[pointerId] = true;
                 _wasPressedThisUpdate[pointerId] = true;
-                //LOGI("isPressed {} {}\n", pointerId, isPressed(pointerId));
             } else if (buttonData == MouseAction::DATA_UP) {
                 _wasReleased[pointerId] = true;
                 _wasReleasedThisUpdate[pointerId] = true;
-                //LOGI("isReleased {} {}\n", pointerId, isReleased(pointerId));
             }
         }
     }

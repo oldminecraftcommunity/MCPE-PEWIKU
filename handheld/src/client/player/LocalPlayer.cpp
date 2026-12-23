@@ -117,16 +117,6 @@ void LocalPlayer::tick() {
         inventoryMirror.tick();
         updateSelectedItem();
     }
-    /*
-    for (int i = 0; i < 4; ++i) {
-        ItemInstance* a = getArmor(i);
-        if (!a) continue;
-
-        ArmorItem* item = (ArmorItem*) a->getItem();
-
-        printf("armor %d: %d\n", i, a->getAuxValue());
-    }
-*/
 
     updateArmorTypeHash();
 #ifndef STANDALONE_SERVER
@@ -138,7 +128,6 @@ void LocalPlayer::tick() {
         }
     }
 #endif
-    //LOGI("biome: {}\n", level->getBiomeSource()->getBiome((int)x >> 4, (int)z >> 4)->name);
 }
 
 /*public*/

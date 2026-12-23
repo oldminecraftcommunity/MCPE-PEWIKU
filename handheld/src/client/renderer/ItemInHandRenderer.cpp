@@ -18,14 +18,11 @@
 #include "../../util/Mth.h"
 #include "../../world/entity/player/Inventory.h"
 
-#include "../../platform/time.h"
 #include "Textures.h"
 #include "../../world/item/UseAnim.h"
 #include "../../world/item/BowItem.h"
 #include "../../world/level/tile/LeafTile.h"
 #include "entity/HumanoidMobRenderer.h"
-
-//static StopwatchHandler handler;
 
 ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc) : item(0, 1, 0), mc(mc) {
     GLuint ids[MaxNumRenderObjects];
@@ -34,10 +31,7 @@ ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc) : item(0, 1, 0), mc(mc) {
     for (int i = 0; i < MaxNumRenderObjects; ++i) {
         renderObjects[i].itemId = -1;
         renderObjects[i].chunk.vboId = ids[i];
-        //LOGI("IDS: {}\n", ids[i]);
     }
-
-    //LOGI("SizeOf :{} (256 * {})\n", sizeof(renderObjects), sizeof(RenderCall));
 }
 
 void ItemInHandRenderer::tick() {
@@ -60,9 +54,6 @@ void ItemInHandRenderer::tick() {
 }
 
 void ItemInHandRenderer::renderItem(Mob* mob, ItemInstance* item, const LightTexture::Color& light) {
-    //Stopwatch& w = handler.get("item:" + Tile::tiles[item->id]->getDescriptionId());
-    //w.start();
-
     if (item->id < 256 && Tile::tiles[item->id]->getRenderShape() == Tile::SHAPE_ENTITYTILE_ANIMATED) {
         glColor4f2(light.r, light.g, light.b, 1);
         EntityTileRenderer::instance->render();
@@ -224,15 +215,10 @@ void ItemInHandRenderer::renderItem(Mob* mob, ItemInstance* item, const LightTex
         glColor4f2(light.r, light.g, light.b, 1);
         if (renderObject.isFlat) glPopMatrix2();
     }
-    //w.stop();
-    //handler.printEvery(100);
 }
 
 void ItemInHandRenderer::render(float a) {
     //return;
-
-    //Stopwatch& w = handler.get("render");
-    //w.start();
 
     float h = oHeight + (height - oHeight) * a;
     Player* player = mc->player;
@@ -370,7 +356,6 @@ void ItemInHandRenderer::render(float a) {
     }
     //glDisable2(GL_RESCALE_NORMAL);
     //Lighting.turnOff();
-    //w.stop();
 }
 
 void ItemInHandRenderer::renderScreenEffect(float a) {

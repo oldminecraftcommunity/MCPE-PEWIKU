@@ -31,7 +31,6 @@
 #include "../platform/CThread.h"
 #include "../platform/input/Mouse.h"
 #include "../AppPlatform.h"
-#include "../Performance.h"
 #include "../util/PerfTimer.h"
 #include "../util/PerfRenderer.h"
 #include "player/input/MouseBuildInput.h"
@@ -73,7 +72,6 @@
 #include "../network/packet/SetSpawnPositionPacket.h"
 #include "../network/command/CommandServer.h"
 #include "gamemode/CreatorMode.h"
-#include "../world/level/levelgen/synth/ImprovedNoise.h"
 #ifndef STANDALONE_SERVER
 #include "renderer/tileentity/TileEntityRenderDispatcher.h"
 #endif
@@ -326,7 +324,6 @@ void Minecraft::prepareLevel(const std::string& title) {
     for (int x = 8; x < (CHUNK_CACHE_WIDTH * CHUNK_WIDTH); x += CHUNK_WIDTH) {
         for (int z = 8; z < (CHUNK_CACHE_WIDTH * CHUNK_WIDTH); z += CHUNK_WIDTH) {
             progressStagePercentage = 100 * pp++ / Max;
-            //printf("level generation progress %d\n", progressStagePercentage);
             B.start();
             level->getTile(x, 64, z);
             B.stop();
@@ -377,20 +374,10 @@ void Minecraft::update() {
     double now = getTimeS();
     deltaTime = now - lastUpdateTime;
     lastUpdateTime = now;
-    //LOGI("Enter Update\n");
 
     if (Options::debugGl) LOGV(">>>>>>>>>>\n");
 
     TIMER_PUSH("root");
-
-    //if (level) {
-    //  LOGI("numplayers: {}\n", level->players.size());
-    //  for (int i = 0; i < level->players.size(); ++i) {
-    //      Player* p = level->players[i];
-    //      bool inEnt = std::find(level->entities.begin(), level->entities.end(), p) != level->entities.end();
-    //      LOGI("  {}, {}, {} - in? {}\n", static_cast<const void*>(p), p->entityId, p->owner.ToUint32(p->owner), inEnt);
-    //  }
-    //}
 
     if (pause && level != nullptr) {
         float lastA = timer.a;
@@ -446,7 +433,6 @@ void Minecraft::update() {
         PerfTimer::enabled = false;
     }
 #endif
-    //LOGI("Exit Update\n");
 }
 
 void Minecraft::tick(int nTick, int maxTick) {
@@ -599,8 +585,6 @@ void Minecraft::tickInput() {
 
     TIMER_PUSH("mouse");
     while (Mouse::next()) {
-        //if (Mouse::getButtonState(MouseAction::ACTION_LEFT))
-        //  LOGI("mouse-down-at: {}, {}\n", Mouse::getX(), Mouse::getY());
         const MouseAction e = Mouse::getEvent();
         gui.hotbar.trackHold(e);
         const int64_t passedTime = getTimeMs() - lastTickTime;
@@ -700,11 +684,6 @@ void Minecraft::tickInput() {
 
             if (key == Keyboard::KEY_F5) {
                 options.thirdPersonView = !options.thirdPersonView;
-                /*
-                    ImprovedNoise noise;
-                    for (int i = 0; i < 16; ++i)
-                        printf("%d\t%f\n", i, noise.grad2(i, 3, 8));
-                    */
             }
 
             if (key == Keyboard::KEY_O) {
@@ -804,8 +783,6 @@ void Minecraft::tickInput() {
 
             if (key == Keyboard::KEY_ESCAPE) pauseGame(false);
         }
-
-        //if (!isPressed) LOGI("Key released: {}\n", key);
 
         if (useTouchscreen() && !options.useMouseForDigging) {
             const int64_t passedTime = getTimeMs() - lastTickTime;
@@ -914,13 +891,11 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
     } else if (hitResult.type == ENTITY) {
         if (action->isAttack()) {
             player->swing();
-            //LOGI("attacking!\n");
             InteractPacket packet(InteractPacket::Attack, player->entityId, hitResult.entity->entityId);
             raknetInstance->send(packet);
             gameMode->attack(player, hitResult.entity);
         } else if (action->isInteract()) {
             if (hitResult.entity->interactPreventDefault()) mayUse = false;
-            //LOGI("interacting!\n");
             InteractPacket packet(InteractPacket::Interact, player->entityId, hitResult.entity->entityId);
             raknetInstance->send(packet);
             gameMode->interact(player, hitResult.entity);
@@ -939,7 +914,6 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
         if (action->isRemove()) {
             if (!oldTile) return;
 
-            //LOGI("tile: {} - {}, {}, {}. b: {:f} - {:f}\n", oldTile->getDescriptionId(), x, y, z, oldTile->getBrightness(level, x, y, z), oldTile->getBrightness(level, x, y+1, z));
             gameMode->startDestroyBlock(x, y, z, hitResult.f);
         } else {
             ItemInstance* item = player->inventory->getSelected();
@@ -1319,12 +1293,6 @@ void Minecraft::resetPlayer(Player* player) {
 
 void Minecraft::respawnPlayer() {
     // RESET THE FRACKING PLAYER HERE
-    //bool slowCheck = false;
-    //for (int i = 0; i < level->entities.size(); ++i)
-    //  if (level->entities[i] == player) slowCheck = true;
-    //
-    //LOGI("Has entity? {}, {}\n", static_cast<const void*>(level->getEntity(player->entityId)), slowCheck);
-
     resetPlayer(player);
 
     // tell server (or other client) that we re-spawned

@@ -23,7 +23,6 @@ void HangingEntity::init() {
 }
 
 void HangingEntity::setDir(int dir) {
-    //printf("HangingEntity dir: %d\n", dir);
     this->dir = dir;
     yRotO = yRot = float(dir * 90);
 

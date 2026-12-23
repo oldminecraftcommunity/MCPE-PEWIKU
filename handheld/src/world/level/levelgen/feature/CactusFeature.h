@@ -21,7 +21,6 @@ public:
                 int h = 1 + random->nextInt(random->nextInt(3) + 1);
                 for (int yy = 0; yy < h; yy++) {
                     if (Tile::cactus->canSurvive(level, x2, y2 + yy, z2)) {
-                        //LOGI("Creating cactus part at  {}, {}, {}\n", x, y, z);
                         level->setTileNoUpdate(x2, y2 + yy, z2, Tile::cactus->id);
                     }
                 }

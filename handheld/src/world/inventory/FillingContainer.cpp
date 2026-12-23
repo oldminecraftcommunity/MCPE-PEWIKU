@@ -170,7 +170,6 @@ ListTag FillingContainer::save() {
 }
 
 void FillingContainer::load(const ListTag& inventoryList) {
-    //LOGI("Load.inv-creative? {}. Size {}\n", _isCreative, items.size());
     if (_isCreative) {
         survivalItems = inventoryList;
         return;
@@ -186,7 +185,6 @@ void FillingContainer::load(const ListTag& inventoryList) {
 
         ItemInstance* item = ItemInstance::fromTag(*tag);
         if (item != nullptr) {
-            //LOGI("Loading {} as : {}@{}:{}\n", slot, item->id, item->getAuxValue(), item->count);
             // Special case! (don't we love them!). item->count == 255 means
             // we POINT to our real inventory item (from a selection slot).
             // This is ONLY AND ALWAYS used in Selection Slots at this moment.
@@ -445,7 +443,6 @@ void FillingContainer::replace(std::vector<ItemInstance> newItems, int maxCount 
     const int iMax = Mth::Min(getContainerSize() - base, maxCount);
     for (int i = 0; i < iMax; ++i) {
         replaceSlot(base + i, newItems[i].isNull() ? nullptr : &newItems[i]);
-        //LOGI("Adding to slot: {} - {}\n", base + i, newItems[i].toString());
     }
 }
 

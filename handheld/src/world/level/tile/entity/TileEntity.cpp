@@ -77,10 +77,8 @@ TileEntity* TileEntity::loadStatic(const CompoundTag& tag) {
     std::string id = tag.getString("id");
     MapIdType::const_iterator cit = idClassMap.find(id);
     if (cit != idClassMap.end()) {
-        // LOGI("Loading Tile Entity @ {},{},{}\n", tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
         entity = TileEntityFactory::createTileEntity(cit->second);
         if (entity) {
-            //LOGI("Loading TileEntity: {}\n", entity->type);
             entity->load(tag);
         } else
             LOGE("Couldn't create TileEntity of type: '{}'\n", cit->second);

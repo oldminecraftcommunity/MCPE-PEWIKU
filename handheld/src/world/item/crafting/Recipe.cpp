@@ -33,11 +33,9 @@ int ItemPack::getMaxMultipliesOf(ItemPack& v) const {
 
         Map::const_iterator jt = items.find(it->first);
         if (jt == items.end()) {
-            //LOGI("shotto: {} ({}) wasn't found!\n", it->first, getItemInstanceForId(it->first).toString());
             return 0;
         }
         if (it->second == 0) {
-            //LOGE("getMaxMultipliesOf: Can't have count 0 of item: {}\n", it->first);
             return 0;
         }
 

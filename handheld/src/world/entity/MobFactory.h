@@ -9,8 +9,6 @@ class MobFactory
 {
 public:
     static Mob* CreateMob(int mobType, Level* level) {
-        //LOGI("Trying to create a mob with type: {}!\n", mobType);
-
         Mob* mob = nullptr;
         switch (mobType) {
             // Animals

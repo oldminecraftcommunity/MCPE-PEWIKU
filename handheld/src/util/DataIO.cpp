@@ -9,7 +9,6 @@ void BytesDataOutput::writeString(const std::string& v) {
     const size_t length = v.length() < static_cast<size_t>(SHRT_MAX) ? v.length() : SHRT_MAX;
     writeShort(static_cast<short>(length));
     writeBytes(v.data(), static_cast<int>(length));
-    //LOGI("Writing: {} bytes as String: {}\n", v.length(), v);
 }
 
 //

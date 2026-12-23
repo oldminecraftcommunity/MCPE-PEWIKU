@@ -874,8 +874,6 @@ bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
     }
     isSideSmooth = false;
 
-    //printf("w: %d ", (dirs[0] + dirs[1] + dirs[2] + dirs[3] + up + down));
-
     tt->yy0 = yo0;
     tt->yy1 = yo1;
 

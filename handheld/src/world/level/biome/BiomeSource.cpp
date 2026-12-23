@@ -74,7 +74,6 @@ Biome** BiomeSource::getBiomeBlock(Biome** biomes__, int x, int z, int w, int h)
     //for (int i = 0; i < w*h; ++i) biomes__[i] = Biome::tundra;
     //const int size = w * h;
     //if (lenBiomes < size) {
-    //  //printf("changing to size: %d (was %d). %d, %d (%d, %d)\n", size, lenBiomes, x, z, w, h);
     //  if (biomes) delete[] biomes;
     //  biomes = new Biome*[size];
     //  lenBiomes = size;
@@ -112,7 +111,6 @@ Biome** BiomeSource::getBiomeBlock(Biome** biomes__, int x, int z, int w, int h)
 }
 
 float* BiomeSource::getTemperatureBlock(/*float* temperatures__, */ int x, int z, int w, int h) {
-    //LOGI("gTempBlock: 1\n");
     //const int size = w * h;
     //if (lenTemperatures < size) {
     //  if (temperatures) delete[] temperatures;

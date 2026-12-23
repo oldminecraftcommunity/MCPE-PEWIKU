@@ -59,8 +59,6 @@ public:
 
     // Replacing unavailable blocks with "Update!" blocks
     static bool ReplaceUnavailableBlocks(LevelChunk* c) {
-        //int st = getTimeMs();
-
         bool changed = false;
         unsigned char* blocks = c->getBlockData();
 
@@ -73,8 +71,6 @@ public:
             }
         }
 
-        //int et = getTimeMs();
-        //LOGI("time: {}\n", et - st);
         return changed;
     }
 
@@ -234,8 +230,6 @@ void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk) {
     regionFile->writeChunk(levelChunk->x, levelChunk->z, chunkData);
 
     // Write entities
-
-    //LOGI("Saved chunk ({}, {})\n", levelChunk->x, levelChunk->z);
 }
 
 LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
@@ -265,28 +259,9 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
     if (bytes.size() >= SizeWithoutLight + LightSize) chunkData.IgnoreBytes(LightSize);
     chunkData.Read((char*)levelChunk->updateMap, CHUNK_COLUMNS);
 
-    //bool dbg = (x == 7 && z == 9);
-
-    //int t = 0;
-    //for (int i = 0; i < CHUNK_COLUMNS; ++i) {
-    //  char bits = levelChunk->updateMap[i];
-    //  t += (bits != 0);
-    //  int xx = x * 16 + i%16;
-    //  int zz = z * 16 + i/16;
-    //  if (dbg && xx == 125 && zz == 152) {
-    //      LOGI("xz: {}, {}: {}\n", xx, zz, bits);
-    //      for (int j = 0; j < 8; ++j) {
-    //          if (bits & (1 << j)) {
-    //              LOGI("{} - {}\n", j << 4, ((j+1) << 4) - 1);
-    //          }
-    //      }
-    //  }
-    //}
-
     //
     // Convert LevelChunks here if necessary
     //
-    //LOGI("level version: {}: upd: {} - ({}, {})\n", loadedStorageVersion, t, x, z);
     bool changed = false;
 
     // Loaded level has old Cloth types (one Tile* per color)

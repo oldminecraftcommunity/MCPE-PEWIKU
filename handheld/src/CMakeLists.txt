@@ -59,7 +59,6 @@ list(REMOVE_ITEM PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"
 )
 list(APPEND PEWIKU_COMMON_SOURCES
-    "${SRC_DIR}/Performance.cpp"
     "${SRC_DIR}/SharedConstants.cpp"
     "${SRC_DIR}/client/ClientId.cpp"
     "${SRC_DIR}/client/OptionsFile.cpp"

@@ -59,7 +59,6 @@ void ServerPlayer::tick() {
     // The guest moves itself and does not know what the tiles do to it
     checkTileCollisions();
 
-    //LOGI("Server:tick. Cmenu: {}\n", static_cast<const void*>(containerMenu));
     if (containerMenu) containerMenu->broadcastChanges();
 
     if (health != _sentHealth) {
@@ -130,20 +129,17 @@ void ServerPlayer::doCloseContainer() {
 void ServerPlayer::setContainerData(BaseContainerMenu* menu, int id, int value) {
     ContainerSetDataPacket p(menu->containerId, id, value);
     _mc->raknetInstance->send(owner, p);
-    //LOGI("Setting container data for id {}: {}\n", id, value);
 }
 
 void ServerPlayer::slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) {
     if (isResultSlot) return;
     ContainerSetSlotPacket p(menu->containerId, slot, item);
     _mc->raknetInstance->send(owner, p);
-    //LOGI("Slot {} changed\n", slot);
 }
 
 void ServerPlayer::refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) {
     ContainerSetContentPacket p(menu->containerId, menu->getItems());
     _mc->raknetInstance->send(owner, p);
-    //LOGI("Refreshing container with {} items\n", items.size());
 }
 
 void ServerPlayer::nextContainerCounter() {

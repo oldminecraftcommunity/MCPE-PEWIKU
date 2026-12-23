@@ -17,7 +17,6 @@ void KeyboardInput::setKey(int key, bool state) {
     if (key == options->keyJump.key) id = KEY_JUMP;
     if (key == options->keySneak.key) id = KEY_SNEAK;
     if (key == options->keyCraft.key) id = KEY_CRAFT;
-    //printf("key: %d\n", id);
     if (id >= 0) {
         keys[id] = state;
     }
@@ -52,6 +51,4 @@ void KeyboardInput::tick(Player* player) {
     wantDown = sneaking;
 
     if (keys[KEY_CRAFT]) player->startCrafting((int)player->x, (int)player->y, (int)player->z, Recipe::SIZE_2X2);
-
-    //printf("\n>- %f %f\n", xa, ya);
 }

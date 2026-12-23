@@ -3,7 +3,6 @@
 #include "TextureData.h"
 #include "ptexture/DynamicTexture.h"
 #include "../Options.h"
-#include "../../platform/time.h"
 #include "../../AppPlatform.h"
 
 /*static*/ bool Textures::MIPMAP = false;
@@ -33,14 +32,8 @@ void Textures::clear() {
 }
 
 TextureId Textures::loadAndBindTexture(const std::string& resourceName) {
-    //static Stopwatch t;
-
-    //t.start();
     TextureId id = loadTexture(resourceName);
-    //t.stop();
     if (id != Textures::InvalidId) bind(id);
-
-    //t.printEvery(1000);
 
     return id;
 }
@@ -53,7 +46,6 @@ TextureId Textures::loadTexture(const std::string& resourceName, bool inTextureF
     if (texdata.data)
         return assignTexture(resourceName, texdata, isSmooth);
     else if (static_cast<TextureId>(texdata.identifier) != InvalidId) {
-        //LOGI("Adding id: {} for {}\n", texdata.identifier, resourceName);
         idMap.insert(std::make_pair(resourceName, texdata.identifier));
     } else {
         idMap.insert(std::make_pair(resourceName, Textures::InvalidId));
@@ -88,7 +80,6 @@ TextureId Textures::assignTexture(const std::string& resourceName, const Texture
     const GLint mode = img.transparent ? GL_RGBA : GL_RGB;
     glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_BYTE, img.data);
 
-    //LOGI("Adding id: {} to map\n", id);
     idMap.insert(std::make_pair(resourceName, id));
     loadedImages.insert(std::make_pair(id, img));
 

@@ -238,7 +238,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     //        int z = zo + random.nextInt(16) + 8;
     //        LakeFeature feature(Tile::calmWater->id);
     //      feature.place(level, &random, x, y, z);
-    //        LOGI("Adding underground lake @ ({},{},{})\n", x, y, z);
     //    }
 
     ////@todo: hide those chunks if they are aren't visible
@@ -251,9 +250,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     //      feature.place(level, &random, x, y, z);
     //  }
     //   }
-
-    static float totalTime = 0;
-    const double st = getTimeS();
 
     //for (int i = 0; i < 8; i++) {
     //    int x = xo + random.nextInt(16) + 8;
@@ -345,7 +341,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     if (biome == Biome::seasonalForest) forests += oFor + 1; // 2
     if (biome == Biome::taiga) {
         forests += oFor + 1; // + 5
-                             //LOGI("Biome is taiga!\n");
     }
 
     if (biome == Biome::desert) forests -= 20;
@@ -362,7 +357,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
             tree->place(level, &random, x, y, z);
             delete tree;
         }
-        //printf("placing tree at %d, %d, %d\n", x, y, z);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -430,7 +424,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         CactusFeature feature;
-        //LOGI("Tried creating a cactus at {}, {}, {}\n", x, y, z);
         feature.place(level, &random, x, y, z);
     }
 
@@ -453,7 +446,6 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     if (spawnMobs && !level->isClientSide)
         MobSpawner::postProcessSpawnMobs(level, biome, xo + 8, zo + 8, 16, 16, &random);
 
-    //LOGI("Reading temp: 1\n");
     float* temperatures = level->getBiomeSource()->getTemperatureBlock(/*NULL,*/ xo + 8, zo + 8, 16, 16);
     for (int x = xo + 8; x < xo + 8 + 16; x++)
         for (int z = zo + 8; z < zo + 8 + 16; z++) {
@@ -468,15 +460,9 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
                 }
             }
         }
-    //LOGI("Reading temp: 0 END\n");
 
     level->tickAllPendingTicks(decorationTicks);
     level->setTickQueue(levelTicks);
-
-    const double et = getTimeS();
-    totalTime += static_cast<float>(et - st);
-
-    //printf("Time to place features: %f. Total %f\n", et - st, totalTime);
 
     HeavyTile::instaFall = false;
 
@@ -688,10 +674,7 @@ Biome::MobList RandomLevelSource::getMobsAt(const MobCategory& mobCategory, int 
     if (biomeSource == nullptr) {
         return Biome::MobList();
     }
-    //    static Stopwatch sw; sw.start();
     Biome* biome = biomeSource->getBiome(x, z);
-    //    sw.stop();
-    //    sw.printEvery(10, "getBiome::");
     if (biome == nullptr) {
         return Biome::MobList();
     }

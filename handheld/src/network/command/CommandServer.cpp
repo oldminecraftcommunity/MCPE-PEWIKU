@@ -491,10 +491,8 @@ bool CommandServer::handleCheckpoint(bool doRestore) {
             if (!c) continue;
 
             if (doRestore) {
-                //LOGI("restoring: {}, {}\n", x, z);
                 c->setBlocksAndData(restoreBuffer, 0, y0, 0, CSize, y1, CSize, offset);
             } else {
-                //LOGI("saving: {}, {}\n", x, z);
                 c->getBlocksAndData(restoreBuffer, 0, y0, 0, CSize, y1, CSize, offset);
             }
             offset += numChunkBytes;

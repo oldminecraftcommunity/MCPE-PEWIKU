@@ -31,8 +31,6 @@ void FurnaceMenu::broadcastChanges() {
 
     if (!listener) return;
 
-    //LOGI("broadcast: Derived: data: {}, {} : {}, {}\n", furnace->tickCount, lastTickCount, furnace->litTime, lastLitTime);
-
     if (furnace->tickCount != lastTickCount) {
         listener->setContainerData(this, 0, furnace->tickCount);
         lastTickCount = furnace->tickCount;

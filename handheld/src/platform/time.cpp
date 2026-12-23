@@ -43,34 +43,6 @@ int64_t getEpochTimeS() {
     return std::time(nullptr);
 }
 
-StopwatchNLast::StopwatchNLast(int numMeasurements) : n(numMeasurements), k(0), sum(0) {
-    t = new float[n];
-    memset(t, 0, n * sizeof(float));
-}
-
-StopwatchNLast::~StopwatchNLast() {
-    delete[] t;
-}
-
-float StopwatchNLast::stop() {
-    float total = Stopwatch::stop();
-    float curr = Stopwatch::getLast();
-
-    float toDelete = t[k];
-    if (++k == n) k = 0;
-    t[k] = curr;
-
-    sum += (curr - toDelete);
-
-    return total;
-}
-
-void StopwatchNLast::print(const std::string& prepend /*= ""*/) {
-    LOGV(
-        "{}\tTime (AVGms for the last {} runs): {:f} (Max: {:f})\n", prepend, n, (1000.0f * sum / n), 1000.0f * getMax()
-    );
-}
-
 //
 // Stopwatch
 //
@@ -138,43 +110,4 @@ void Stopwatch::print(const std::string& prepend /*= ""*/) {
         "{}\tTime (AVGms/LTs(MAXs)/TTs, C) : {:.3f}/{:.6f}({:.6f})/{:.4f}, {}\n", prepend, (1000.0f * _tt / _count),
         _last, _max, _tt, _count
     );
-}
-
-//
-// StopwatchHandler - a collection of StopWatch:es
-//
-Stopwatch& StopwatchHandler::get(const std::string& s) {
-    Map::iterator it = _map.find(s);
-    if (it != _map.end()) return *it->second;
-
-    Stopwatch* watch = new Stopwatch;
-    _map.insert(make_pair(s, watch));
-    return *watch;
-}
-
-void StopwatchHandler::clear(const std::string& s) {
-    Map::iterator it = _map.find(s);
-    if (it != _map.end()) {
-        delete it->second;
-    }
-    _map.erase(s);
-}
-
-void StopwatchHandler::clearAll() {
-    for (Map::iterator it = _map.begin(); it != _map.end(); ++it)
-        delete it->second;
-    _map.clear();
-}
-
-void StopwatchHandler::print() {
-    for (Map::iterator it = _map.begin(); it != _map.end(); ++it) {
-        it->second->print(it->first.c_str());
-    }
-}
-
-void StopwatchHandler::printEvery(int n) {
-    if (++_printcounter >= n) {
-        _printcounter = 0;
-        print();
-    }
 }

@@ -11,7 +11,6 @@ void BaseContainerMenu::setListener(IContainerListener* listener) {
 }
 
 void BaseContainerMenu::broadcastChanges() {
-    //LOGI("broadcast: Base. Listener: {}\n", static_cast<const void*>(listener));
     if (!listener) return;
 
     ItemList slots = getItems();
@@ -25,7 +24,6 @@ void BaseContainerMenu::broadcastChanges() {
         ItemInstance& expected = lastSlots[i];
         if (!ItemInstance::matches(&expected, &current)) {
             expected = current;
-            //LOGI("Broadcasting a change!\n");
             listener->slotChanged(this, i, expected, isResultSlot(i));
         }
     }

@@ -125,7 +125,6 @@ int RegionFile::findFreeSectors(int count) const {
 
 bool RegionFile::write(int sector, RakNet::BitStream& chunkData) {
     fseek(file, sector * SECTOR_BYTES, SEEK_SET);
-    //LOGI("writing {} B to sector {}\n", chunkData.GetNumberOfBytesUsed(), sector);
     int size = chunkData.GetNumberOfBytesUsed() + sizeof(int);
     logAssert(fwrite(&size, sizeof(int), 1, file), 1);
     logAssert(fwrite(chunkData.GetData(), 1, chunkData.GetNumberOfBytesUsed(), file), chunkData.GetNumberOfBytesUsed());

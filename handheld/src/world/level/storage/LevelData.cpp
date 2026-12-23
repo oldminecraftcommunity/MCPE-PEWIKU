@@ -21,7 +21,6 @@ void LevelData::v1_write(RakNet::BitStream& bitStream) {
     bitStream.Write(static_cast<int>(getEpochTimeS()));
     RakNet::RakString rakName = levelName.c_str();
     bitStream.Write(rakName);
-    //LOGI("WBS: {}, {}, {}, {}, {}, {}\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
 }
 
 void LevelData::v1_read(RakNet::BitStream& bitStream, int storageVersion) {
@@ -41,7 +40,6 @@ void LevelData::v1_read(RakNet::BitStream& bitStream, int storageVersion) {
     RakNet::RakString rakName;
     bitStream.Read(rakName);
     levelName = rakName.C_String();
-    //LOGI("RBS: {}, {}, {}, {}, {}, {}\n", seed, xSpawn, ySpawn, zSpawn, time, sizeOnDisk);
 }
 
 CompoundTag LevelData::createTag() const {

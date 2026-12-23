@@ -35,7 +35,6 @@ public:
     void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(clientName);
         // First versions didn't send the client version
-        //LOGI("unread: {}\n", bitStream->GetNumberOfUnreadBits());
         if (bitStream->GetNumberOfUnreadBits() > 0) {
             bitStream->Read(clientNetworkVersion);
             bitStream->Read(clientNetworkLowestSupportedVersion);

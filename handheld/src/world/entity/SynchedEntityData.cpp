@@ -54,8 +54,6 @@ SynchedEntityData::DataList SynchedEntityData::unpack(IDataInput* input) {
         int itemType = (currentHeader & TYPE_MASK) >> TYPE_SHIFT;
         int itemId = (currentHeader & MAX_ID_VALUE);
 
-        //LOGI("unpacking: {}, {}\n", itemId, itemType);
-
         DataItem* item = nullptr;
         switch (itemType) {
         case TYPE_BYTE: item = new DataItem2<TypeChar>(itemType, itemId, input->readByte()); break;
@@ -108,10 +106,7 @@ void SynchedEntityData::assignValues(DataList* items) {
 }
 
 void SynchedEntityData::writeDataItem(IDataOutput* output, const DataItem* dataItem) {
-    //LOGI("write: {}, {}\n", dataItem->getId(), dataItem->getType());
-
     // pack type and id
-    //LOGI("dataItem: {}\n", static_cast<const void*>(dataItem));
     int header = ((dataItem->getType() << TYPE_SHIFT) | (dataItem->getId() & MAX_ID_VALUE)) & 0xff;
     output->writeByte(static_cast<char>(header));
 

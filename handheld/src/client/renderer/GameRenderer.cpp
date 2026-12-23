@@ -119,7 +119,6 @@ void GameRenderer::render(float a) {
     TIMER_PUSH("mouse");
     if (mc->player && mc->mouseGrabbed) {
         mc->mouseHandler.poll();
-        // printf("Controller.x,y : %f,%f\n", Controller::getX(0), Controller::getY(0));
 
         float ss = mc->options.sensitivity * 0.6f + 0.2f;
         float sens = (ss * ss * ss) * 8;
@@ -385,13 +384,10 @@ void GameRenderer::moveCameraToPlayer(float a) {
 
     float x = player->xo + (player->x - player->xo) * a;
     float y = player->yo + (player->y - player->yo) * a - heightOffset;
-    // printf("camera y: %f\n", y);
     float z = player->zo + (player->z - player->zo) * a;
 
-    // printf("rot: %f %f\n", cameraRollO, cameraRoll);
     modelView.rotateZ(cameraRollO + (cameraRoll - cameraRollO) * a);
 
-    // LOGI("player. alive, removed: {}, {}\n", player->isAlive(), player->removed);
     if (player->isPlayer() && ((Player*)player)->isSleeping()) {
         heightOffset += 1.0;
         modelView.translate(0.0f, 0.3f, 0);
@@ -749,8 +745,6 @@ bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
     float x = mc->inputHolder->mousex;
     float y = mc->height - mc->inputHolder->mousey;
 
-    // sw.start();
-
     if (!glhUnProjectf(x, y, 1, modelView.data, projection.data, vp, pt)) {
         return false;
     }
@@ -761,9 +755,6 @@ bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
 
     outDir = (p1 - p0).normalized();
     p1 = p0 + outDir * PickingDistance;
-
-    // sw.stop();
-    // sw.printEvery(30, "unproject ");
 
     const HitResult& hit = mc->hitResult = mc->level->clip(p0, p1, false);
 
@@ -826,7 +817,6 @@ void GameRenderer::pick(float a) {
         float rr = e->getPickRadius();
         AABB bb = e->bb.grow(rr, rr, rr);
         HitResult p = bb.clip(from, to);
-        // printf("Clip Hitresult %d (%d)\n", p.type, p.isHit());
 
         if (bb.contains(from)) {
             hovered = e;
@@ -845,7 +835,6 @@ void GameRenderer::pick(float a) {
     } else if (isPicking && !mc->hitResult.isHit()) {
         // if we don't have a hit result, attempt to hit the edge of the block we are standing on
         // (this is an pocket edition simplification to help building floors)
-        // LOGI("hovered : {} ({:f})\n", mc->hitResult.type, viewVec.y);
         if (pickDirection.y < -.7f) {
             // looking down by more than roughly 45 degrees, fetch a hit to the block standing on
             Vec3 below = from.add(0, -2.0f, 0);
@@ -876,8 +865,6 @@ void GameRenderer::tick(int nTick, int maxTick) {
 
     //_rotXlast = _rotX;
     //_rotYlast = _rotY;
-
-    // LOGI("x: {:f}\n", _rotX);
 
     if (nTick == maxTick) {
         const float tickMult = 1.0f / (float)(1 + maxTick);

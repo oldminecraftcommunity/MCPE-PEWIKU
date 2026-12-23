@@ -59,7 +59,6 @@ protected:
         if (!canSurvive(level, x, y, z)) {
             this->spawnResources(level, x, y, z, level->getData(x, y, z));
             level->setTile(x, y, z, 0);
-            //printf("died! @ %d,%d,%d\n", x, y, z);
         }
     }
 };
