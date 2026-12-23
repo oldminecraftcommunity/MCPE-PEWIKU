@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <GL/glew.h>
+#include <GL/wglew.h>
 #include <png.h>
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
@@ -677,6 +678,8 @@ int main(void) {
 
     glewExperimental = GL_TRUE;
     glInit();
+    // Without VSync a fullscreen picture is torn
+    if (WGLEW_EXT_swap_control) wglSwapIntervalEXT(1);
 
 #endif
     App* app = new MAIN_CLASS();
