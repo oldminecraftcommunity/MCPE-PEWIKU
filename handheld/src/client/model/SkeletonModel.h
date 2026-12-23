@@ -44,6 +44,22 @@ public:
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
         bowAndArrow = holdsBow;
         HumanoidModel::setupAnim(time, r, bob, yRot, xRot, scale);
+        if (!holdsBow) strike();
+    }
+
+private:
+    // The turns of the right arm in a blow, in radians
+    static constexpr float BlowMiddle = 1.0f;
+    static constexpr float BlowReach = 1.1f;
+    static constexpr float BlowInward = 0.2f;
+
+    // Up and then down, out of the step and back into it
+    void strike() {
+        const float fromMiddle = attackTime * 2 - 1;
+        const float share = 1 - fromMiddle * fromMiddle * fromMiddle * fromMiddle;
+        const float blow = -BlowMiddle - Mth::sin(attackTime * Mth::PI * 2) * BlowReach;
+        arm0.xRot += (blow - arm0.xRot) * share;
+        arm0.yRot -= BlowInward * share;
     }
 };
 
