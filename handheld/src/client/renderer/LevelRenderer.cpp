@@ -998,7 +998,8 @@ Particle* LevelRenderer::createParticle(
         TerrainParticle* dust = new TerrainParticle(level, x, y, z, 0, 0, 0, Tile::tiles[data & 0xff], data >> 8);
         dust->push(xa * 0.2f, ya * 0.2f, za * 0.2f);
         p = dust->init(Mth::floor(x), Mth::floor(y), Mth::floor(z));
-    }
+    } else
+        LOGW("Couldn't find particle of type: {}\n", name);
     //else if (name == "snowballpoof") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::snowBall));
     //else if (name == "slime") mc->particleEngine->add(new BreakingItemParticle(level, x, y, z, Item::slimeBall));
 
@@ -1048,9 +1049,6 @@ void LevelRenderer::addParticle(ParticleType::Id name, float x, float y, float z
     //  //case ParticleType::snowballpoof: p = new BreakingItemParticle(level, x, y, z, Item::snowBall); break;
     //  //case ParticleType::slime: p = new BreakingItemParticle(level, x, y, z, Item::slimeBall); break;
     //  //case ParticleType::heart: p = new HeartParticle(level, x, y, z, xa, ya, za); break;
-    //  default:
-    //      LOGW("Couldn't find particle of type: {}\n", name);
-    //      break;
     //}
     //if (p) {
     //  mc->particleEngine->add(p);
