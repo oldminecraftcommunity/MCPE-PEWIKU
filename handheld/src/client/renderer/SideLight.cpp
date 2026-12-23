@@ -186,63 +186,69 @@ void SideLight::calculate(LevelSource* level, Tile* tile, int x, int y, int z, i
     calculateShade(level, tile, cells, depth);
 }
 
-// The mean of the open cells around a corner, in the two layers by the depth of the side
+// The mean of the cells around a corner, in the two layers by the depth of the side. Only those of one room count: light
+// gets to them from the cell in front of the side without leaving the corner.
 void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth) {
-    for (int layer = depth < 1 ? 0 : 1; layer < Layers; ++layer) {
-        bool isOpen[3][3];
-        int parts[3][3] = {};
-        CellLight light[3][3];
+    struct Cell {
+        bool isOpen = false, isLit = false;
+        int parts = 0;
+        CellLight light;
+    };
+    Cell around[Layers][3][3];
+    const int firstLayer = depth < 1 ? 0 : 1;
+    for (int layer = firstLayer; layer < Layers; ++layer)
         for (int i = 0; i < 3; ++i)
             for (int j = 0; j < 3; ++j) {
                 Tile* other = Tile::tiles[cells[layer][i][j]];
-                isOpen[i][j] = !other || !other->isSolidRender() || Tile::lightEmission[other->id] > 0;
+                around[layer][i][j].isOpen = !other || !other->isSolidRender() || Tile::lightEmission[other->id] > 0;
                 if (!other || !Tile::fillsParts[other->id]) continue;
                 int position[3];
                 getCell(layer, i, j, position);
-                parts[i][j] = level->getFilledParts(position[0], position[1], position[2]);
+                around[layer][i][j].parts = level->getFilledParts(position[0], position[1], position[2]);
             }
-        if (layer == 0) isOpen[1][1] = true;
+    around[firstLayer][1][1].isOpen = true;
 
-        // Behind a block in front of the side is another room
-        const bool isFrontOpen = isOpen[1][1] && !CellParts::coverSide(0, parts[1][1], face);
-        if (layer == 1 && depth < 1 && !isFrontOpen) return;
+    // A bit of the number of a cell for each axis of the side: its layer, then its places along the two others
+    static constexpr int Bits[3] = {4, 2, 1};
+    static constexpr int UpperSides[3] = {Facing::EAST, Facing::UP, Facing::SOUTH};
+    const int upperSides[3] = {face, UpperSides[Axes[face][1]], UpperSides[Axes[face][2]]};
 
-        for (int i = 0; i < 3; ++i)
-            for (int j = 0; j < 3; ++j) {
-                if (i != 1 && j != 1 && !isOpen[i][1] && !isOpen[1][j]) isOpen[i][j] = false;
-                if (!isOpen[i][j]) continue;
-                int position[3];
-                getCell(layer, i, j, position);
-                light[i][j] = tile->getLight(level, position[0], position[1], position[2]);
-            }
+    for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            const auto getCellAt = [&](int number) -> Cell& {
+                return around[number >> 2][i + (number >> 1 & 1)][j + (number & 1)];
+            };
+            CellLight sums[Layers];
+            int counts[Layers] = {};
 
-        const auto canPass = [&](const int* from, const int* to) {
-            static constexpr int LowSides[3] = {Facing::WEST, Facing::DOWN, Facing::NORTH};
-            const int axis = Axes[face][from[0] != to[0] ? 1 : 2];
-            const int side = LowSides[axis] + (to[0] + to[1] > from[0] + from[1] ? 1 : 0);
-            return isOpen[to[0]][to[1]] && !CellParts::coverSide(parts[from[0]][from[1]], parts[to[0]][to[1]], side);
-        };
-
-        for (int i = 0; i < 2; ++i) {
-            for (int j = 0; j < 2; ++j) {
-                // Only the light of one room: it goes both ways around the corner, up to a side that is closed
-                const int around[4][2] = {{1, 1}, {i * 2, 1}, {i * 2, j * 2}, {1, j * 2}};
-                bool isReached[4] = {isOpen[1][1]};
-                for (int k = 1; k < 4 && canPass(around[k - 1], around[k]); ++k)
-                    isReached[k] = true;
-                for (int k = 3; k > 0 && canPass(around[(k + 1) % 4], around[k]); --k)
-                    isReached[k] = true;
-
-                CellLight sum;
-                int count = 0;
-                for (int k = 0; k < 4; ++k) {
-                    if (!isReached[k]) continue;
-                    sum = sum + light[around[k][0]][around[k][1]];
-                    ++count;
+            int reached[8] = {firstLayer << 2 | (1 - i) << 1 | (1 - j)};
+            int reachedCount = 1;
+            int reachedBits = 1 << reached[0];
+            for (int k = 0; k < reachedCount; ++k) {
+                const int number = reached[k], layer = number >> 2;
+                Cell& from = getCellAt(number);
+                if (!from.isLit) {
+                    int position[3];
+                    getCell(layer, i + (number >> 1 & 1), j + (number & 1), position);
+                    from.light = tile->getLight(level, position[0], position[1], position[2]);
+                    from.isLit = true;
                 }
-                const CellLight mean = count == 0 ? CellLight() : sum * (1.0f / count);
-                corners[i][j].light = layer == 0 || depth >= 1 ? mean : mix(corners[i][j].light, mean, depth);
+                sums[layer] = sums[layer] + from.light;
+                ++counts[layer];
+
+                for (int axis = firstLayer; axis < 3; ++axis) {
+                    const int next = number ^ Bits[axis];
+                    if ((reachedBits >> next & 1) != 0 || !getCellAt(next).isOpen) continue;
+                    const int side = next > number ? upperSides[axis] : Facing::OPPOSITE_FACING[upperSides[axis]];
+                    if (CellParts::coverSide(from.parts, getCellAt(next).parts, side)) continue;
+                    reachedBits |= 1 << next;
+                    reached[reachedCount++] = next;
+                }
             }
+
+            CellLight& light = corners[i][j].light;
+            light = sums[firstLayer] * (1.0f / counts[firstLayer]);
+            if (firstLayer == 0 && counts[1] > 0) light = mix(light, sums[1] * (1.0f / counts[1]), depth);
         }
     }
 }

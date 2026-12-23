@@ -71,6 +71,18 @@ float shadeBeside(Tile* tile, int data = 0) {
     return darkest;
 }
 
+// Between a side at x = 5 and the next one along the axis x, both at z = 5
+float getSeam(const SideLight& a, const SideLight& b, float y) {
+    float largest = 0;
+    for (float z = 5; z <= 6; z += 0.25f) {
+        const SideLight::Point left = a.at(6, y, z), right = b.at(6, y, z);
+        largest = (std::max)(largest, std::fabs(left.shade - right.shade));
+        largest = (std::max)(largest, std::fabs(left.light.sky - right.light.sky) +
+                                          std::fabs(left.light.block - right.light.block));
+    }
+    return largest;
+}
+
 } // namespace
 
 TEST_CASE("Blocks of all shapes shade the floor beside them") {
@@ -119,14 +131,91 @@ TEST_CASE("Light and shade of a floor have no seams") {
         // Both sides have to be in the open, in one room
         if (cells.isSolidRenderTile(5, 5, 5) || cells.isSolidRenderTile(6, 5, 5)) continue;
         if (CellParts::coverSide(cells.getFilledParts(5, 5, 5), cells.getFilledParts(6, 5, 5), Facing::EAST)) continue;
-        for (float z = 5; z <= 6; z += 0.25f) {
-            const SideLight::Point left = a.at(6, 5, z), right = b.at(6, 5, z);
-            largest = (std::max)(largest, std::fabs(left.shade - right.shade));
-            largest = (std::max)(largest, std::fabs(left.light.sky - right.light.sky) +
-                                              std::fabs(left.light.block - right.light.block));
-        }
+        largest = (std::max)(largest, getSeam(a, b, 5));
     }
     CHECK(largest < 0.0001f);
+}
+
+TEST_CASE("Light and shade have no seams on a surface inside its cells") {
+    Tile* const tiles[] = {Tile::rock, Tile::fence, Tile::stoneSlabHalf, Tile::stairs_wood, Tile::torch};
+    struct Surface {
+        Tile* tile;
+        int data, face;
+        float depth;
+    };
+    const Surface surfaces[] = {
+        {Tile::stoneSlabHalf, 0, Facing::UP, 0.5f},
+        {Tile::stoneSlabHalf, StoneSlabTile::TOP_SLOT_BIT, Facing::DOWN, 0.5f},
+        {Tile::calmWater, 0, Facing::UP, 8 / 9.f},
+        {Tile::topSnow, 0, Facing::UP, 0.125f},
+    };
+    Random random(7);
+    for (const Surface& surface : surfaces) {
+        CAPTURE(surface.tile->id);
+        CAPTURE(surface.face);
+        float largest = 0;
+        for (int round = 0; round < 500; ++round) {
+            Cells cells;
+            for (int x = 2; x < 10; ++x)
+                for (int z = 2; z < 10; ++z) {
+                    cells.at(x, 5, z).tile = surface.tile->id;
+                    cells.at(x, 5, z).data = surface.data;
+                    Cells::Cell& front = cells.at(x, 5 + Facing::STEP_Y[surface.face], z);
+                    if (random.nextInt(2) == 0) front.tile = tiles[random.nextInt(5)]->id;
+                    front.data = random.nextInt(8);
+                    for (Cells::Cell* cell : {&cells.at(x, 5, z), &front})
+                        cell->light =
+                            CellLight(static_cast<float>(random.nextInt(16)), static_cast<float>(random.nextInt(16)));
+                }
+            SideLight a, b;
+            a.calculate(&cells, surface.tile, 5, 5, 5, surface.face, surface.depth);
+            b.calculate(&cells, surface.tile, 6, 5, 5, surface.face, surface.depth);
+            largest = (std::max)(largest, getSeam(a, b, 5 + surface.depth));
+        }
+        CHECK(largest < 0.0001f);
+    }
+}
+
+TEST_CASE("The light of a ceiling of slabs changes evenly over a wall") {
+    // A room to the east of the wall at x = 5. Its slabs lie on the wall, so there is a gap above it
+    Cells cells;
+    for (int x = 0; x < Cells::Size; ++x)
+        for (int z = 0; z < Cells::Size; ++z) {
+            Cells::Cell& slab = cells.at(x, 6, z);
+            slab.tile = Tile::stoneSlabHalf->id;
+            slab.data = StoneSlabTile::TOP_SLOT_BIT;
+            slab.light = CellLight(0, x < 6 ? 14.f : 12.f);
+            cells.at(x, 5, z).light = CellLight(0, x < 5 ? 15.f : 11.f);
+        }
+    for (int z = 0; z < Cells::Size; ++z)
+        cells.at(5, 5, z).tile = Tile::rock->id;
+
+    SideLight wall, room;
+    wall.calculate(&cells, Tile::stoneSlabHalf, 5, 6, 5, Facing::DOWN, 0.5f);
+    room.calculate(&cells, Tile::stoneSlabHalf, 6, 6, 5, Facing::DOWN, 0.5f);
+    CHECK(getSeam(wall, room, 6.5f) == 0);
+    // Half of it is the light between the slabs and half that below them, without the inside of the wall
+    CHECK(wall.at(6, 6.5f, 5.5f).light.sky == doctest::Approx((13 + 11) / 2.f));
+    CHECK(wall.at(5, 6.5f, 5.5f).light.sky == doctest::Approx((14 + 15) / 2.f));
+    CHECK(room.at(7, 6.5f, 5.5f).light.sky == doctest::Approx((12 + 11) / 2.f));
+}
+
+TEST_CASE("A block over water leaves no square on it") {
+    Cells cells;
+    for (int x = 0; x < Cells::Size; ++x)
+        for (int z = 0; z < Cells::Size; ++z) {
+            cells.at(x, 5, z).tile = Tile::calmWater->id;
+            cells.at(x, 5, z).light = CellLight(0, 12);
+        }
+    cells.at(5, 6, 5).tile = Tile::rock->id;
+    cells.at(5, 6, 5).light = CellLight();
+    cells.at(5, 5, 5).light = CellLight(0, 9);
+
+    SideLight under, beside;
+    under.calculate(&cells, Tile::calmWater, 5, 5, 5, Facing::UP, 8 / 9.f);
+    beside.calculate(&cells, Tile::calmWater, 6, 5, 5, Facing::UP, 8 / 9.f);
+    CHECK(getSeam(under, beside, 5 + 8 / 9.f) == 0);
+    CHECK(under.at(5.5f, 5 + 8 / 9.f, 5.5f).light.sky > 14.5f);
 }
 
 TEST_CASE("The shape of a tile is the same after the shade around it") {
