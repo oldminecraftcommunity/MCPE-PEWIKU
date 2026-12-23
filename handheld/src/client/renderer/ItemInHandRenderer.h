@@ -3,6 +3,7 @@
 
 //package net.minecraft.client.renderer;
 
+#include "HeldItemModels.h"
 #include "LightTexture.h"
 #include "TileRenderer.h"
 #include "../renderer/RenderChunk.h"
@@ -50,8 +51,7 @@ private:
     float oHeight = 0;
     TileRenderer tileRenderer;
 
-    static constexpr int MaxNumRenderObjects = 512;
-    RenderCall renderObjects[MaxNumRenderObjects];
+    RenderCall renderObjects[HeldItemModels::Count];
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__ItemInHandRenderer_H__*/

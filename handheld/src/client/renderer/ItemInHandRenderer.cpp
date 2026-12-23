@@ -21,14 +21,13 @@
 #include "Textures.h"
 #include "../../world/item/UseAnim.h"
 #include "../../world/item/BowItem.h"
-#include "../../world/level/tile/LeafTile.h"
 #include "entity/HumanoidMobRenderer.h"
 
 ItemInHandRenderer::ItemInHandRenderer(Minecraft* mc) : item(0, 1, 0), mc(mc) {
-    GLuint ids[MaxNumRenderObjects];
-    glGenBuffers2(MaxNumRenderObjects, ids);
+    GLuint ids[HeldItemModels::Count];
+    glGenBuffers2(HeldItemModels::Count, ids);
 
-    for (int i = 0; i < MaxNumRenderObjects; ++i) {
+    for (int i = 0; i < HeldItemModels::Count; ++i) {
         renderObjects[i].itemId = -1;
         renderObjects[i].chunk.vboId = ids[i];
     }
@@ -60,22 +59,7 @@ void ItemInHandRenderer::renderItem(Mob* mob, ItemInstance* item, const LightTex
         return;
     }
 
-    int itemId = item->id;
-    // Ugly hack, but what the heck, I don't have time at the moment
-    // Use spare slots between 200 and 255 (for now) for items with different
-    // graphics per data. @note: Check Tile.cpp for needed IDs to override
-    if (itemId == Tile::cloth->id) {
-        itemId = 200 + item->getAuxValue(); // 200 to 215
-    } else if (itemId == Tile::treeTrunk->id) {
-        itemId = 216 + item->getAuxValue(); // 216 to 219 @treeTrunk
-    } else if (itemId == Tile::sapling->id) {
-        itemId = 220 + item->getAuxValue(); // 220 to 223 @sapling
-    } else if (itemId == Tile::stoneSlabHalf->id) {
-        itemId = 224 + item->getAuxValue(); // 224 to 231 @stoneslab
-    } else if (itemId == ((Tile*)Tile::leaves)->id) {
-        itemId = 232 + (item->getAuxValue() & LeafTile::LEAF_TYPE_MASK); // 232 to 235 @leaves
-    }
-
+    const int itemId = HeldItemModels::numberOf(*item);
     RenderCall& renderObject = renderObjects[itemId];
     int itemIcon = item->getIcon();
     if (mob != nullptr) {
@@ -499,10 +483,10 @@ void ItemInHandRenderer::renderFire(float a) {
 }
 
 void ItemInHandRenderer::onGraphicsReset() {
-    GLuint ids[MaxNumRenderObjects];
-    glGenBuffers2(MaxNumRenderObjects, ids);
+    GLuint ids[HeldItemModels::Count];
+    glGenBuffers2(HeldItemModels::Count, ids);
 
-    for (int i = 0; i < MaxNumRenderObjects; ++i) {
+    for (int i = 0; i < HeldItemModels::Count; ++i) {
         renderObjects[i].itemId = -1;
         renderObjects[i].chunk.vboId = ids[i];
     }

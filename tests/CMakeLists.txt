@@ -25,6 +25,7 @@ add_executable(pewiku_tests
     FontGlyphsTest.cpp
     Golden.cpp
     GuestTest.cpp
+    HeldItemModelsTest.cpp
     GuiLayoutTest.cpp
     GuiScaleTest.cpp
     LevelDatTest.cpp
@@ -71,6 +72,7 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
     # Only the client has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldItemModels.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/culling/Frustum.cpp"
