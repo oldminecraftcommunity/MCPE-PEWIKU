@@ -101,3 +101,18 @@ TEST_CASE("A damaged level.dat does not become the backup") {
     }
     std::filesystem::remove_all(Folder);
 }
+
+#ifdef __linux__
+TEST_CASE("A full disk leaves the saved level.dat and its backup") {
+    makeFolder();
+    save(1);
+    save(2);
+    // Writing to this device fails as on a full disk
+    std::filesystem::create_symlink("/dev/full", Folder + "/level.dat_new");
+    save(3);
+    CHECK(seedOfWorld() == 2);
+    std::filesystem::remove(LevelDat);
+    CHECK(seedOfWorld() == 1);
+    std::filesystem::remove_all(Folder);
+}
+#endif

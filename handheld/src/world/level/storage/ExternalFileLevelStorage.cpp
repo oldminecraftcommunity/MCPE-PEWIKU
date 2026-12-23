@@ -205,14 +205,15 @@ bool ExternalFileLevelStorage::writeLevelData(
         data = NbtIo::write(players ? levelData.createTag(*players) : levelData.createTag());
     }
 
-    int version = levelData.getStorageVersion(); // 1
-    fwrite(&version, sizeof(version), 1, file);
-    int size = static_cast<int>(data.size());
-    fwrite(&size, sizeof(size), 1, file);
-
-    fwrite(data.data(), 1, size, file);
-    fclose(file);
-
+    const int version = levelData.getStorageVersion(), size = static_cast<int>(data.size());
+    const bool written = fwrite(&version, sizeof(version), 1, file) == 1 && fwrite(&size, sizeof(size), 1, file) == 1 &&
+                         fwrite(data.data(), size, 1, file) == 1;
+    // A full disk can show only here
+    if (fclose(file) != 0 || !written) {
+        LOGE("Could not write {}\n", datFileName);
+        remove(datFileName.c_str());
+        return false;
+    }
     return true;
 }
 
