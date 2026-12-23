@@ -58,11 +58,7 @@ void RakNetInstance::announceServer(const std::string& localName, int players, i
 	{
 		RakNet::RakString connectionData;
 
-#if defined(MINECON)
-		connectionData += APP_IDENTIFIER_MINECON;
-#else
 		connectionData += APP_IDENTIFIER;
-#endif
 		connectionData += localName.c_str();
 
 		RakNet::BitStream bitStream;

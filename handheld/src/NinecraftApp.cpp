@@ -1,9 +1,4 @@
 #include "NinecraftApp.h"
-//#include <EGL/egl.h>
-
-#ifdef PLATFORM_DESKTOP
-//#define NO_STORAGE
-#endif
 
 #include <errno.h>
 #include <csignal>
@@ -40,11 +35,7 @@
 
 //#include "world/entity/player/Inventory2.h"
 
-#if !defined(NO_STORAGE)
 	#include "world/level/storage/ExternalFileLevelStorageSource.h"
-#else
-	#include "world/level/storage/MemoryLevelStorageSource.h"
-#endif
 #ifndef STANDALONE_SERVER
 #include "client/renderer/Textures.h"
 #include "client/renderer/entity/ItemRenderer.h"
@@ -102,11 +93,7 @@ void NinecraftApp::init()
 
 	Minecraft::init();
 
-#if !defined(NO_STORAGE)
 	storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);
-#else
-	storageSource = new MemoryLevelStorageSource();
-#endif
 	_running = false;
 
 #ifndef STANDALONE_SERVER

@@ -31,11 +31,7 @@
 
 #include "../../client/player/LocalPlayer.h"
 
-#ifdef GFX_SMALLER_CHUNKS
-/* static */ const int LevelRenderer::CHUNK_SIZE = 8;
-#else
 /* static */ const int LevelRenderer::CHUNK_SIZE = 16;
-#endif
 
 LevelRenderer::LevelRenderer(Minecraft* mc)
 	: mc(mc),

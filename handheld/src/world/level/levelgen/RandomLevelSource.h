@@ -8,8 +8,10 @@ class Level;
 class LevelChunk;
 
 #if 1 || USE_MAP
-	#include <map>
-	using ChunkMap = std::map<int, LevelChunk*>;
+#include <map>
+
+using ChunkMap = std::map<int, LevelChunk*>;
+
 #else
 		#include <hash_map>
 	using ChunkMap = std::hash_map<int, LevelChunk*>;
