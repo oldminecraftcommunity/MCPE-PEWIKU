@@ -117,7 +117,7 @@ public:
         LevelChunk* chunk = getChunk(x, z);
         if (!chunk->terrainPopulated) {
             chunk->terrainPopulated = true;
-            if (source != nullptr) {
+            if (source != nullptr && !isNextToSaved(x, z)) {
                 source->postProcess(parent, x, z);
                 chunk->clearUpdateMap();
             }
@@ -180,6 +180,12 @@ public:
     }
 
 private:
+    // The decoration of a chunk reaches into these, and what is saved must not change
+    bool isNextToSaved(int x, int z) {
+        return getChunk(x + 1, z)->createdFromSave || getChunk(x, z + 1)->createdFromSave ||
+               getChunk(x + 1, z + 1)->createdFromSave;
+    }
+
     LevelChunk* load(int x, int z) {
         if (storage == nullptr) return emptyChunk;
         if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH) {

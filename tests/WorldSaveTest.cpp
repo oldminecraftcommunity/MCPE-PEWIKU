@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Golden.h"
@@ -258,6 +259,36 @@ TEST_CASE("A world whose chunks cannot be read keeps its files") {
         world.level.saveGame();
     }
     CHECK(savedFiles() == files);
+    removeFiles();
+}
+
+TEST_CASE("The decoration of a generated chunk leaves the saved ones as they are") {
+    initWorldStatics();
+    removeFiles();
+    const auto isStone = [](LevelChunk* chunk) {
+        const unsigned char* blocks = chunk->getBlockData();
+        return std::count(blocks, blocks + CHUNK_BLOCK_COUNT, Tile::rock->id) == CHUNK_BLOCK_COUNT;
+    };
+    {
+        // The chunks that the decoration of 5, 5 reaches, with room for its ores
+        World world(LevelSettings(Seed, GameType::Survival));
+        for (const auto& [x, z] : {std::pair(6, 5), std::pair(5, 6), std::pair(6, 6)}) {
+            LevelChunk* chunk = world.level.getChunk(x, z);
+            std::fill_n(chunk->getBlockData(), CHUNK_BLOCK_COUNT, static_cast<unsigned char>(Tile::rock->id));
+            world.storage.save(&world.level, chunk);
+        }
+        world.level.saveGame();
+    }
+    {
+        World world(LevelSettings(1, GameType::Creative));
+        for (int x : {5, 6})
+            for (int z : {5, 6})
+                CHECK(world.level.getChunk(x, z)->createdFromSave == (x + z > 10));
+        CHECK(world.level.getChunk(5, 5)->terrainPopulated);
+        CHECK(isStone(world.level.getChunk(6, 5)));
+        CHECK(isStone(world.level.getChunk(5, 6)));
+        CHECK(isStone(world.level.getChunk(6, 6)));
+    }
     removeFiles();
 }
 
