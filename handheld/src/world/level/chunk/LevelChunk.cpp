@@ -118,7 +118,7 @@ int LevelChunk::getData(int x, int y, int z) {
 void LevelChunk::recalcHeightmapOnly() {
     for (int x = 0; x < 16; x++)
         for (int z = 0; z < 16; z++) {
-            int y = Level::DEPTH - 1;
+            int y = Level::DEPTH;
             int p = x << 11 | z << 7;
             while (y > 0 && Tile::lightBlock[blocks[p + y - 1] & 0xff] == 0)
                 y--;

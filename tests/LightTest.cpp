@@ -84,8 +84,8 @@ void changeTiles(Level& level) {
     };
     Random random(1);
     for (int i = 0; i < 20000; ++i) {
-        // Around the corner of four chunks, through the ground
-        const int x = 112 + random.nextInt(32), z = 112 + random.nextInt(32), y = 50 + random.nextInt(50);
+        // Around the corner of four chunks, from under the ground to the top of the world
+        const int x = 112 + random.nextInt(32), z = 112 + random.nextInt(32), y = 50 + random.nextInt(78);
         level.setTileNoUpdate(x, y, z, tiles[random.nextInt(8)]);
         if (i % 100 == 0) level.updateLights();
     }
