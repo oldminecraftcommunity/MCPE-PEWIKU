@@ -9,6 +9,7 @@
 // The chunk list of 0.11.1, x from -3 to 4 and z from -3 to 4. It leaves out
 // the player's chunk (P) and the one east of it.
 constexpr int MapLeft = -3, MapTop = -3, MapSize = 8;
+// clang-format off
 static const char* const CountedChunkMap[MapSize] = {
 	".#####..",
 	"#######.",
@@ -19,6 +20,7 @@ static const char* const CountedChunkMap[MapSize] = {
 	".######.",
 	"...#....",
 };
+// clang-format on
 
 // The caps are for 50 chunks
 constexpr float CapPerChunk = 0.02f;

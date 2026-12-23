@@ -7,6 +7,7 @@
 // The sides of MCPE 0.11: 0.725 + 0.275 * y, with 0.1 more towards z and 0.1 less towards x
 static const GLfloat AmbientLight = 0.725f;
 
+// clang-format off
 static const struct {
 	GLfloat direction[4];
 	GLfloat light;
@@ -18,6 +19,7 @@ static const struct {
 	{ {  0,  0,  1, 0 },  0.1f },
 	{ {  0,  0, -1, 0 },  0.1f }
 };
+// clang-format on
 constexpr int NumLights = sizeof(Lights) / sizeof(Lights[0]);
 
 bool EntityShading::isOn = false;

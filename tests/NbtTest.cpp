@@ -42,6 +42,7 @@ CompoundTag everyType() {
 
 // everyType() as MCPE writes it: little-endian numbers, a string is a 16-bit length and its bytes,
 // a compound writes its tags sorted by name.
+// clang-format off
 const Bytes everyTypeBytes = {
     0x0a, 0x00, 0x00,                                                         // compound ""
     0x01, 0x04, 0x00, 'b', 'y', 't', 'e', 0xfb,                               // byte -5
@@ -63,6 +64,7 @@ const Bytes everyTypeBytes = {
     0x08, 0x06, 0x00, 's', 't', 'r', 'i', 'n', 'g', 0x02, 0x00, 'h', 'i',     // string "hi"
     0x00,                                                                     // end of the root
 };
+// clang-format on
 
 CompoundTag readTag(const Bytes& bytes) {
     const std::optional<CompoundTag> tag = NbtIo::read(bytes);

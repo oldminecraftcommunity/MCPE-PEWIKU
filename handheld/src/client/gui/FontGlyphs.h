@@ -186,6 +186,7 @@ private:
 	// Codepoint -> cell of default8.png.
 	static const std::unordered_map<int, int>& default8() {
 		static const std::unordered_map<int, int> cells = [] {
+			// clang-format off
 			static constexpr unsigned short codes[256] = {
 				0x00c0, 0x00c1, 0x00c2, 0x00c8, 0x00ca, 0x00cb, 0x00cd, 0x00d3,
 				0x00d4, 0x00d5, 0x00da, 0x00df, 0x00e3, 0x00f5, 0x011f, 0x0130,
@@ -220,6 +221,7 @@ private:
 				0x2261, 0x00b1, 0x2265, 0x2264, 0x2320, 0x2321, 0x00f7, 0x2248,
 				0x00b0, 0x2219, 0x00b7, 0x221a, 0x207f, 0x00b2, 0x25a0, 0x0000,
 			};
+			// clang-format on
 			std::unordered_map<int, int> result;
 			for (int i = 0; i < 256; ++i)
 				if (codes[i]) result.emplace(codes[i], i);

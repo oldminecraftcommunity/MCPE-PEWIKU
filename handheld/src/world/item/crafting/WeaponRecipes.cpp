@@ -3,7 +3,7 @@
 static RowList shapes[] = {
 	Recipes::Shape(	"X", //
 					"X",//
-					"#"),//
+					"#"),
 };
 
 void WeaponRecipes::addRecipes( Recipes* r )
@@ -32,14 +32,14 @@ void WeaponRecipes::addRecipes( Recipes* r )
 		}
 	}
 
-	r->addShapedRecipe(ItemInstance(Item::bow, 1), //
+	r->addShapedRecipe(ItemInstance(Item::bow, 1),
 		" #X", //
 		"# X", //
 		" #X", //
 		definition(	'X', Item::string,// 
 					'#', Item::stick));
 
-	r->addShapedRecipe(ItemInstance(Item::arrow, 4), //
+	r->addShapedRecipe(ItemInstance(Item::arrow, 4),
 		"X", //
 		"#", //
 		"Y", //

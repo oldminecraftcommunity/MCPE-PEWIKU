@@ -59,37 +59,9 @@ bool ArmorItem::isArmor() const {
 // Singleton ArmorMaterials
 //
 
-const ArmorItem::ArmorMaterial ArmorItem::CLOTH(
-	0,				// tier
-	5,				// durability
-	1, 3, 2, 1		// protection values
-	//15,			// enchantment
-);
-
-const ArmorItem::ArmorMaterial ArmorItem::CHAIN(
-	2,
-	15,
-	2, 5, 4, 1
-	//12,
-);
-
-const ArmorItem::ArmorMaterial ArmorItem::IRON(
-	3,
-	15,
-	2, 6, 5, 2
-	//9
-);
-        
-const ArmorItem::ArmorMaterial ArmorItem::GOLD(
-	1,
-	7,
-	2, 5, 3, 1
-	//25
-);
-
-const ArmorItem::ArmorMaterial ArmorItem::DIAMOND(
-	4,
-	33,
-	3, 8, 6, 3
-	//10
-);
+// The tier, the durability, the protection of the four slots, the enchantment value
+const ArmorItem::ArmorMaterial ArmorItem::CLOTH(0, 5, 1, 3, 2, 1);    //, 15);
+const ArmorItem::ArmorMaterial ArmorItem::CHAIN(2, 15, 2, 5, 4, 1);   //, 12);
+const ArmorItem::ArmorMaterial ArmorItem::IRON(3, 15, 2, 6, 5, 2);    //, 9);
+const ArmorItem::ArmorMaterial ArmorItem::GOLD(1, 7, 2, 5, 3, 1);     //, 25);
+const ArmorItem::ArmorMaterial ArmorItem::DIAMOND(4, 33, 3, 8, 6, 3); //, 10);

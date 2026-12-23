@@ -18,7 +18,7 @@ static const char* panorama_images[] = {
 	"gui/background/panorama_2.png",
 	"gui/background/panorama_3.png",
 	"gui/background/panorama_4.png",
-	"gui/background/panorama_5.png"
+	"gui/background/panorama_5.png",
 };
 static double panoramaTimer = 0.0;
 

@@ -80,7 +80,7 @@ TEST_CASE("Blocks of all shapes shade the floor beside them") {
 
     Tile* const casters[] = {Tile::fence, Tile::fenceGate, Tile::glass, Tile::trapdoor, Tile::topSnow, Tile::stoneSlabHalf,
         Tile::stairs_wood, Tile::stairs_stone, Tile::chest, Tile::bed, Tile::door_wood, Tile::door_iron, Tile::cactus,
-        Tile::sign, Tile::wallSign, Tile::farmland};
+        Tile::sign, Tile::wallSign, Tile::farmland,};
     for (Tile* tile : casters) {
         CAPTURE(tile->id);
         const float shade = shadeBeside(tile, tile == Tile::wallSign ? 4 : 0);
@@ -98,7 +98,7 @@ TEST_CASE("Blocks of all shapes shade the floor beside them") {
 TEST_CASE("Light and shade of a floor have no seams") {
     initWorldStatics();
     Tile* const tiles[] = {Tile::rock, Tile::fence, Tile::glass, Tile::topSnow, Tile::stoneSlabHalf, Tile::stairs_wood, Tile::chest,
-        Tile::cactus, Tile::door_wood, Tile::torch};
+        Tile::cactus, Tile::door_wood, Tile::torch,};
     Random random(7);
     float largest = 0;
     for (int round = 0; round < 500; ++round) {

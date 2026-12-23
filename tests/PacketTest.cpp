@@ -362,7 +362,7 @@ TEST_CASE("movement is not sent again and goes on its own channel") {
 TEST_CASE("entities come and go in the order of the block changes") {
     const MinecraftPacketIds ids[] = {PACKET_ADDENTITY, PACKET_ADDITEMENTITY, PACKET_ADDMOB, PACKET_ADDPAINTING,
         PACKET_ADDPLAYER, PACKET_REMOVEENTITY, PACKET_REMOVEPLAYER, PACKET_TAKEITEMENTITY, PACKET_SETENTITYDATA,
-        PACKET_SETENTITYLINK, PACKET_EXPLODE};
+        PACKET_SETENTITYLINK, PACKET_EXPLODE,};
     for (MinecraftPacketIds id : ids) {
         std::unique_ptr<Packet> packet(MinecraftPackets::createPacket(packetId(id)));
         CHECK(packet->reliability == RELIABLE_ORDERED);

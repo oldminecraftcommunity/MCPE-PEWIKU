@@ -57,15 +57,14 @@ float ImprovedNoise::noise( float _x, float _y, float _z )
 		v = y * y * y * (y * (y * 6 - 15) + 10), // FOR EACH OF X,Y,Z.
 		w = z * z * z * (z * (z * 6 - 15) + 10);
 
-	int A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, // HASH COORDINATES OF
-		B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z; // THE 8 CUBE CORNERS,
+	// HASH COORDINATES OF THE 8 CUBE CORNERS,
+	int A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z;
+	int B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
 
-	return lerp(w, lerp(v, lerp(u, grad(p[AA], x, y, z), // AND ADD
-		grad(p[BA], x - 1, y, z)), // BLENDED
-		lerp(u, grad(p[AB], x, y - 1, z), // RESULTS
-		grad(p[BB], x - 1, y - 1, z))),// FROM  8
-		lerp(v, lerp(u, grad(p[AA + 1], x, y, z - 1), // CORNERS
-		grad(p[BA + 1], x - 1, y, z - 1)), // OF CUBE
+	// AND ADD BLENDED RESULTS FROM 8 CORNERS OF CUBE
+	return lerp(w, lerp(v, lerp(u, grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z)),
+		lerp(u, grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z))),
+		lerp(v, lerp(u, grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1)),
 		lerp(u, grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1))));
 }
 

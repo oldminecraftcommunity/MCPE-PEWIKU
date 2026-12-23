@@ -54,7 +54,7 @@ void Inventory::addCreativeItems()
 
 	const ListedItem hotbar[MAX_SELECTION_SIZE] = {
 		Item::sword_iron, Tile::stoneBrick, Tile::redBrick, Tile::rock, Tile::dirt, Tile::wood,
-		Tile::stairs_brick, Tile::treeTrunk, Tile::sapling
+		Tile::stairs_brick, Tile::treeTrunk, Tile::sapling,
 	};
 	for (int i = 0; i < MAX_SELECTION_SIZE; ++i)
 		linkedSlots[i] = LinkedSlot(getSlot(hotbar[i].id, hotbar[i].getAuxValue()));

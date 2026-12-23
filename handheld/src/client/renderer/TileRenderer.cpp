@@ -33,7 +33,7 @@ constexpr float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
 constexpr float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
 
 static const float* const FaceShades[6] = {
-	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast
+	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast,
 };
 
 // Two triangles blend the values at the corners of a side as the bilinear blend does only if both diagonals
@@ -189,7 +189,7 @@ void TileRenderer::renderFace(Tile* tt, float x, float y, float z, int face, int
 	using RenderFace = void (TileRenderer::*)(Tile*, float, float, float, int);
 	static const RenderFace renderFaces[6] = {
 		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
-		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast
+		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast,
 	};
 	(this->*renderFaces[face])(tt, x, y, z, tex);
 }

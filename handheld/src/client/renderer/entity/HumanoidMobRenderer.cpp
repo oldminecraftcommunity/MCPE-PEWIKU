@@ -11,12 +11,13 @@
 #include "../../../world/item/ArmorItem.h"
 #include "../../../world/item/BowItem.h"
 
-static const std::string ArmorTextures[10] = {
-	"armor/cloth_1.png",	"armor/cloth_2.png",
-	"armor/chain_1.png",	"armor/chain_2.png",
-	"armor/iron_1.png",		"armor/iron_2.png",
-	"armor/diamond_1.png",	"armor/diamond_2.png",
-	"armor/gold_1.png",		"armor/gold_2.png",
+// The second one is for the leggings
+static const std::string ArmorTextures[][2] = {
+	{"armor/cloth_1.png", "armor/cloth_2.png"},
+	{"armor/chain_1.png", "armor/chain_2.png"},
+	{"armor/iron_1.png", "armor/iron_2.png"},
+	{"armor/diamond_1.png", "armor/diamond_2.png"},
+	{"armor/gold_1.png", "armor/gold_2.png"},
 };
 
 HumanoidMobRenderer::HumanoidMobRenderer(HumanoidModel* humanoidModel, float shadow)
@@ -46,7 +47,7 @@ int HumanoidMobRenderer::prepareArmor(Mob* mob, int layer, float a) {
 
 	const bool legs = layer == ArmorItem::SLOT_LEGS;
 	const ArmorItem* armorItem = (ArmorItem*) item->getItem();
-	bindTexture(ArmorTextures[armorItem->modelIndex * 2 + (legs ? 1 : 0)]);
+	bindTexture(ArmorTextures[armorItem->modelIndex][legs ? 1 : 0]);
 
 	HumanoidModel* model = legs ? legsArmorModel : armorModel;
 	model->head.visible = layer == ArmorItem::SLOT_HEAD;

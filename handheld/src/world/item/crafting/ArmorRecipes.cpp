@@ -6,24 +6,24 @@ static RowList shapes[] = {
 	// Helmet
 	Recipes::Shape(
 	"XXX", //
-	"X X"),//
+	"X X"),
 
 	// Chest plate
 	Recipes::Shape(
 	"X X",//
 	"XXX",//
-	"XXX"),//
+	"XXX"),
 
 	// Leggings
 	Recipes::Shape(
 	"XXX",//
 	"X X",//
-	"X X"),//
+	"X X"),
 
 	// Boots
 	Recipes::Shape(
 	"X X",//
-	"X X")//
+	"X X")
 };
 
 void ArmorRecipes::addRecipes( Recipes* r )

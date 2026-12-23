@@ -12,6 +12,7 @@
 
 static std::vector<ListedItem> createList()
 {
+	// clang-format off
 	std::vector<ListedItem> list = {
 		// Building
 		Tile::wood, Item::stick, Tile::workBench, Tile::torch, Tile::chest, Tile::furnace, Tile::stonecutterBench,
@@ -52,10 +53,11 @@ static std::vector<ListedItem> createList()
 		Tile::ironBlock, Item::ironIngot, Tile::goldBlock, Item::goldIngot,
 		Tile::emeraldBlock, Item::emerald, Tile::lapisBlock
 	};
+	// clang-format on
 	constexpr int Colors[] = {
 		DyePowderItem::WHITE, DyePowderItem::RED, DyePowderItem::ORANGE, DyePowderItem::YELLOW,
 		DyePowderItem::LIME, DyePowderItem::GREEN, DyePowderItem::CYAN, DyePowderItem::LIGHT_BLUE,
-		DyePowderItem::BLUE, DyePowderItem::PURPLE, DyePowderItem::MAGENTA, DyePowderItem::PINK
+		DyePowderItem::BLUE, DyePowderItem::PURPLE, DyePowderItem::MAGENTA, DyePowderItem::PINK,
 	};
 	for (int color : Colors) list.push_back({ Tile::cloth, ClothTile::getTileDataForItemAuxValue(color) });
 	for (int color : Colors) list.push_back({ Item::dye_powder, color });

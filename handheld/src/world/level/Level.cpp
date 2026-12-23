@@ -259,6 +259,7 @@ void Level::tick() {
 void Level::tickTiles() {
     _chunksToPoll.clear();
 
+	// clang-format off
 	constexpr int pollChunkOffsets[] = {
 		-1,-4,  0,-4,  1,-4,  -2,-3,  -1,-3,  0,-3,  1,-3,  2,-3,  -3,-2,
 		-2,-2,  -1,-2,  0,-2,  1,-2,  2,-2,  3,-2,  -4,-1,  -3,-1,  -2,-1,
@@ -267,6 +268,7 @@ void Level::tickTiles() {
 		2,1,  3,1,  4,1,  -3,2,  -2,2,  -1,2,  0,2, 1,2,  2,2,  3,2,  -2,3,
 		-1,3,  0,3,  1,3,  2,3,  -1,4,  0,4,  1,4
 	};
+	// clang-format on
 	const int pollChunkOffsetsSize = sizeof(pollChunkOffsets) / sizeof(int);
 
 	TIMER_PUSH("buildList");

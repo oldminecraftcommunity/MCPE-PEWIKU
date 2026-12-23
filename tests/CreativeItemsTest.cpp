@@ -17,6 +17,7 @@ const CreativeTab Tabs[] = { CreativeTab::Blocks, CreativeTab::Decorations, Crea
 
 // Blocks that the player gets by using an item, states of other blocks, and what does not work
 std::set<int> getHiddenIds() {
+    // clang-format off
     const Tile* tiles[] = {
         Tile::water, Tile::calmWater, Tile::lava, Tile::calmLava, Tile::fire, Tile::bed, Tile::sign, Tile::wallSign,
         Tile::door_wood, Tile::door_iron, Tile::reeds, Tile::crops, Tile::carrots, Tile::potatoes, Tile::beetroot,
@@ -24,6 +25,7 @@ std::set<int> getHiddenIds() {
         Tile::furnace_lit, Tile::redStoneOre_lit, Tile::invisible_bedrock, Tile::grass_carried,
         Tile::info_updateGame1, Tile::info_updateGame2, Tile::info_reserved6
     };
+    // clang-format on
     std::set<int> ids;
     for (const Tile* tile : tiles) ids.insert(tile->id);
     for (const Item* item : { Item::camera, Item::clock, Item::compass }) ids.insert(item->id);

@@ -7,19 +7,19 @@
 static RowList shapes[] = {
 	Recipes::Shape(	"XXX", //
 					" # ",//
-					" # "),//
+					" # "),
 
 	Recipes::Shape(	"X",//
 					"#",//
-					"#"),//
+					"#"),
 
 	Recipes::Shape(	"XX",//
 					"X#",//
-					" #"),//
+					" #"),
 
 	Recipes::Shape(	"XX",//
 					" #",//
-					" #")//
+					" #")
 };
 
 void ToolRecipes::addRecipes( Recipes* r )
@@ -51,7 +51,7 @@ void ToolRecipes::addRecipes( Recipes* r )
 		}
 	}
 
-	r->addShapedRecipe( ItemInstance(Item::shears), //
+	r->addShapedRecipe( ItemInstance(Item::shears),
 	        " #", //
 	        "# ", //
 

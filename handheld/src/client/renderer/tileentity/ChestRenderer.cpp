@@ -101,7 +101,7 @@ int getFace( const Vec3& normal )
 void ChestRenderer::renderSmooth( const ChestTileEntity* chest, float x, float y, float z, float lidRot, float openness ) const
 {
 	// In the order of Cube::Side
-	static const Vec3 Normals[] = { Vec3(1, 0, 0), Vec3(-1, 0, 0), Vec3(0, -1, 0), Vec3(0, 1, 0), Vec3(0, 0, -1), Vec3(0, 0, 1) };
+	static const Vec3 Normals[] = { Vec3(1, 0, 0), Vec3(-1, 0, 0), Vec3(0, -1, 0), Vec3(0, 1, 0), Vec3(0, 0, -1), Vec3(0, 0, 1), };
 	const float Scale = 1 / 16.0f;
 
 	const ChestTileEntity* pair = chest->getPair();

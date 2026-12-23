@@ -19,12 +19,13 @@ constexpr int DyeColors[] = {
 	DyePowderItem::WHITE, DyePowderItem::SILVER, DyePowderItem::GRAY, DyePowderItem::BLACK,
 	DyePowderItem::BROWN, DyePowderItem::RED, DyePowderItem::ORANGE, DyePowderItem::YELLOW,
 	DyePowderItem::LIME, DyePowderItem::GREEN, DyePowderItem::CYAN, DyePowderItem::LIGHT_BLUE,
-	DyePowderItem::BLUE, DyePowderItem::PURPLE, DyePowderItem::MAGENTA, DyePowderItem::PINK
+	DyePowderItem::BLUE, DyePowderItem::PURPLE, DyePowderItem::MAGENTA, DyePowderItem::PINK,
 };
 
 // A material comes with its stairs and slabs
 static ItemList getBlocks()
 {
+	// clang-format off
 	ItemList items = {
 		Tile::wood, Tile::stairs_wood, { Tile::stoneSlabHalf, StoneSlabTile::WOOD_SLAB },
 		{ Tile::treeTrunk, TreeTile::NORMAL_TRUNK },
@@ -54,6 +55,7 @@ static ItemList getBlocks()
 		Tile::obsidian, Tile::glowingObsidian, Tile::unbreakable,
 		Tile::coalOre, Tile::ironOre, Tile::goldOre, Tile::emeraldOre, Tile::lapisOre, Tile::redStoneOre
 	};
+	// clang-format on
 	for (int color : DyeColors)
 		items.push_back({ Tile::cloth, ClothTile::getTileDataForItemAuxValue(color) });
 	return items;
@@ -61,6 +63,7 @@ static ItemList getBlocks()
 
 static ItemList getDecorations()
 {
+	// clang-format off
 	return {
 		Tile::torch, Tile::lightGem,
 		Item::door_wood, Item::door_iron, Tile::trapdoor, Tile::ladder, Tile::fence, Tile::fenceGate,
@@ -77,10 +80,12 @@ static ItemList getDecorations()
 		Tile::flower, Tile::rose, Tile::mushroom1, Tile::mushroom2,
 		Item::reeds, Tile::cactus, Tile::melon, Tile::web, Tile::topSnow
 	};
+	// clang-format on
 }
 
 static ItemList getTools()
 {
+	// clang-format off
 	return {
 		Item::flintAndSteel, Tile::tnt, Item::shears, Item::bow, Item::arrow, Item::snowBall, Item::egg,
 
@@ -96,6 +101,7 @@ static ItemList getTools()
 		Item::helmet_gold, Item::chestplate_gold, Item::leggings_gold, Item::boots_gold,
 		Item::helmet_cloth, Item::chestplate_cloth, Item::leggings_cloth, Item::boots_cloth
 	};
+	// clang-format on
 }
 
 // What works in creative mode comes first: spawn eggs, seeds and dyes
@@ -106,6 +112,7 @@ static ItemList getOtherItems()
 	for (Item* seeds : { Item::seeds_wheat, Item::seeds_melon, Item::seeds_beetroot, Item::carrot, Item::potato }) items.push_back(seeds);
 	for (int color : DyeColors) items.push_back({ Item::dye_powder, color });
 
+	// clang-format off
 	const ItemList materials = {
 		Item::apple, Item::bread, Item::mushroomStew, Item::beetrootSoup, Item::melon,
 		Item::potatoBaked, Item::beetroot,
@@ -118,6 +125,7 @@ static ItemList getOtherItems()
 		Item::leather, Item::slimeBall, Item::paper, Item::book,
 		Item::clay, Item::brick, Item::netherbrick, Item::netherQuartz, Item::yellowDust
 	};
+	// clang-format on
 	items.insert(items.end(), materials.begin(), materials.end());
 	return items;
 }

@@ -286,7 +286,7 @@ static void toggleResolutions(HWND hwnd, int direction) {
 		{480, 320, 1},
 		{1024, 768, 1},
 		{1280, 800, 1},
-		{1024, 580, 1}
+		{1024, 580, 1},
 	};
 	static int count = sizeof(sizes) / sizeof(sizes[0]);
 	n = (count + n + direction) % count;

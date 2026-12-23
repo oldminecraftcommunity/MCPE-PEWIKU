@@ -101,8 +101,10 @@ const char* const splashes[] = {
 	"Now with extra hugs!", "Almost C++14!", "Woah.", "HURNERJSGER?", "What's up, Doc?",
 	"flowers more important than grass", "DEK was here", "Now with skins!",
 	"\302\247lBlame shogchips!",
+	// clang-format off
 	"\302\247" "1C\302\247" "2o\302\247" "3l\302\247" "4o\302\247" "5r\302\247" "6m\302\247"
 		"7a\302\247" "8t\302\247" "9i\302\247ac\302\247b!",
+	// clang-format on
 };
 
 const char* titleTexture = "gui/title.png";

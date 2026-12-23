@@ -171,7 +171,7 @@ ItemInstance NetherReactorTileEntity::GetLowOddsSpawnItem() {
 			Item::bowl,
 			Item::feather,
 			Item::painting,
-			Item::door_wood
+			Item::door_wood,
 		};
 		int itemIndex = level->random.nextInt(sizeof(items) / sizeof(items[0]));
 		Item* itemToSpawn = items[itemIndex];
