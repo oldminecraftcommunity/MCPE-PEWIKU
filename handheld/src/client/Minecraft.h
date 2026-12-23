@@ -132,9 +132,6 @@ public:
     void audioEngineOn() override;
     void audioEngineOff() override;
     
-	bool isPowerVR() { return _powerVr; }
-	bool isKindleFire(int kindleVersion);
-	bool transformResolution(int* w, int* h);
 	void onUpdatedClient(int major, int minor, int patch, int beta);
 	void optionUpdated(const Options::Option* option, bool value);
 	void optionUpdated(const Options::Option* option, float value);
@@ -233,7 +230,6 @@ protected:
 
 	LevelStorageSource* storageSource;
 	bool _running = false;
-	bool _powerVr = false;
 	// Of the last hostMultiplayer()
 	int hostPort, hostMaxGuests;
 

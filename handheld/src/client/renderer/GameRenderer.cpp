@@ -93,10 +93,6 @@ GameRenderer::~GameRenderer() {
 /*private*/
 void GameRenderer::setupCamera(float a, int eye) {
 	renderDistance = (float)(16 * 16 >> (mc->options.viewDistance));
-#if defined(ANDROID)
-	if (mc->isPowerVR() && mc->options.viewDistance <= 2)
-		renderDistance *= 0.8f;
-#endif
 
 	const float eyeOffset = mc->options.anaglyph3d ? float(eye * 2 - 1) : 0;
 	_setupCameraFov = getFov(a, true);

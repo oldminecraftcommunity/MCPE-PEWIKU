@@ -59,11 +59,6 @@ public:
 	int size;
 };
 
-class PlatformStringVars {
-public:
-	static const int DEVICE_BUILD_MODEL = 0;
-};
-
 class AppPlatform
 {
 public:
@@ -108,9 +103,6 @@ public:
 
 	virtual bool isNetworkEnabled(bool onlyWifiAllowed) { return true; }
 
-	virtual bool isPowerVR() {
-		return false;
-	}
 	virtual int getKeyFromKeyCode(int keyCode, int metaState, int deviceId) {return 0;}
 
 
@@ -120,10 +112,6 @@ public:
 	
 	virtual bool supportsVibration() { return false; }
 	virtual void vibrate(int milliSeconds) {}
-
-	virtual std::string getPlatformStringVar(int stringId) {
-		return "<getPlatformStringVar NotImplemented>";
-	}
 
 	// text: what is already in the field
 	virtual void showKeyboard(const std::string& text) {

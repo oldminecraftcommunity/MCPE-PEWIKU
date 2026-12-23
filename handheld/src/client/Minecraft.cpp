@@ -1155,8 +1155,6 @@ void Minecraft::init()
 
 void Minecraft::setSize(int w, int h) {
 #ifndef STANDALONE_SERVER
-    transformResolution(&w, &h);
-
 	width  = w;
 	height = h;
 
@@ -1466,31 +1464,6 @@ void Minecraft::setIsCreativeMode(bool isCreative)
 
 bool Minecraft::isCreativeMode() {
 	return _isCreativeMode;
-}
-
-bool Minecraft::isKindleFire(int kindleVersion) {
-	if (kindleVersion != 1)
-		return false;
-
-	std::string model = platform()->getPlatformStringVar(PlatformStringVars::DEVICE_BUILD_MODEL);
-	std::string modelLower(model);
-	std::transform(modelLower.begin(), modelLower.end(), modelLower.begin(), tolower);
-
-	return (modelLower.find("kindle") != std::string::npos) && (modelLower.find("fire") != std::string::npos);
-}
-
-bool Minecraft::transformResolution(int* w, int* h)
-{
-	bool changed = false;
-
-	// Kindle Fire 1: reporting wrong height in
-	// certain cases (e.g. after screen lock)
-	if (isKindleFire(1) && *h >= 560 && *h <= 620) {
-		*h = 580;
-		changed = true;
-	}
-
-	return changed;
 }
 
 ICreator* Minecraft::getCreator()

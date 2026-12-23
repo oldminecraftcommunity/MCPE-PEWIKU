@@ -131,11 +131,6 @@ void LevelRenderer::allChanged()
 	lastViewDistance = mc->options.viewDistance;
 
 	int dist = (512 >> 3) << (3 - lastViewDistance);
-	if (lastViewDistance <= 2 && mc->isPowerVR())
-		dist = (int)((float)dist * 0.8f);
-	LOGI("last: {}, power: {}\n", lastViewDistance, static_cast<int>(mc->isPowerVR()));
-
-
 	if (dist > 400) dist = 400;
 	/*
 	* if (Minecraft.FLYBY_MODE) { dist = 512 - CHUNK_SIZE * 2; }
