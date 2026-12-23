@@ -16,8 +16,6 @@ public:
 
     ~IInputHolder() override = default;
 
-    virtual void render(float alpha) {}
-
     virtual bool allowPicking() {
         mousex = Mouse::getX();
         mousey = Mouse::getY();

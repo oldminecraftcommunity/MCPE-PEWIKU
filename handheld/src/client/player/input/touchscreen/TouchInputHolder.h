@@ -45,7 +45,7 @@ private:
 //
 // Implementation for unified [Turn & Build Input]
 //
-class UnifiedTurnBuild : public GuiComponent, public ITurnInput, public IBuildInput
+class UnifiedTurnBuild : public ITurnInput, public IBuildInput
 {
 public:
     static constexpr int MODE_OFFSET = 1;
@@ -58,12 +58,10 @@ public:
         : mode(turnMode),
           screenArea(-1, -1, 0, 0),
           moveArea(-1, -1, 0, 0),
-          joyTouchArea(-1, -1, 0, 0),
           inventoryArea(-1, -1, 0, 0),
           chatArea(-1, -1, 0, 0),
           _holder(holder),
-          _maxMovement(maxMovementDelta),
-          _options(&minecraft->options) {
+          _maxMovement(maxMovementDelta) {
         _area.deleteMe = false;
         setSensitivity(sensitivity);
         //((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
@@ -75,49 +73,29 @@ public:
     void setSensitivity(float sensitivity) { _sensitivity = sensitivity; }
 
     void onConfigChanged(const Config& c) override {
-        if (false && _options->isJoyTouchArea) {
-            int touchWidth = c.width - (int)inventoryArea._x1;
-            if (touchWidth > (int)c.minecraft->pixelCalc.millimetersToPixels(60))
-                touchWidth = (int)c.minecraft->pixelCalc.millimetersToPixels(60);
+        screenArea = RectangleArea(0, 0, (float)c.width, (float)c.height);
+        // Expand the move area a bit
+        const float border = 10;
+        const float widen = (moveArea._x1 - moveArea._x0) * 0.05f + border; // ~5% wider
+        moveArea._x0 -= widen;
+        moveArea._x1 += widen;
+        const float heighten = (moveArea._y1 - moveArea._y0) * 0.05f + border; // ~5% taller
+        moveArea._y0 -= heighten;
+        moveArea._y1 += heighten;
 
-            int touchHeight = (int)(c.height * 0.4f);
-            if (touchHeight > (int)c.minecraft->pixelCalc.millimetersToPixels(40))
-                touchHeight = (int)c.minecraft->pixelCalc.millimetersToPixels(40);
+        chatArea._x0 -= border;
+        chatArea._x1 += border;
+        chatArea._y0 -= border;
+        chatArea._y1 += border;
 
-            joyTouchArea._x0 = (float)(c.width - touchWidth);
-            joyTouchArea._y0 = (float)(c.height - touchHeight);
-            joyTouchArea._x1 = (float)c.width;
-            joyTouchArea._y1 = (float)c.height;
+        _area.clear();
+        _area.include(&screenArea);
+        _area.exclude(&moveArea);
+        _area.exclude(&inventoryArea);
+        _area.exclude(&chatArea);
 
-            _area.clear();
-            _area.include(&joyTouchArea);
-            _model.clear();
-            _model.addArea(AREA_TURN, &_area);
-        } else {
-            screenArea = RectangleArea(0, 0, (float)c.width, (float)c.height);
-            // Expand the move area a bit
-            const float border = 10;
-            const float widen = (moveArea._x1 - moveArea._x0) * 0.05f + border; // ~5% wider
-            moveArea._x0 -= widen;
-            moveArea._x1 += widen;
-            const float heighten = (moveArea._y1 - moveArea._y0) * 0.05f + border; // ~5% taller
-            moveArea._y0 -= heighten;
-            moveArea._y1 += heighten;
-
-            chatArea._x0 -= border;
-            chatArea._x1 += border;
-            chatArea._y0 -= border;
-            chatArea._y1 += border;
-
-            _area.clear();
-            _area.include(&screenArea);
-            _area.exclude(&moveArea);
-            _area.exclude(&inventoryArea);
-            _area.exclude(&chatArea);
-
-            _model.clear();
-            _model.addArea(AREA_TURN, &_area);
-        }
+        _model.clear();
+        _model.addArea(AREA_TURN, &_area);
     }
 
     float calcNewAlpha(float current, float wanted) {
@@ -263,15 +241,6 @@ public:
         return speedSquared;
     }
 
-    void render(float alpha) {
-        if (_options->isJoyTouchArea) {
-            fill(
-                Gui::scale.toGui(joyTouchArea._x0), Gui::scale.toGui(joyTouchArea._y0),
-                Gui::scale.toGui(joyTouchArea._x1), Gui::scale.toGui(joyTouchArea._y1), 0x40000000
-            );
-        }
-    }
-
     //
     // Implementation for the IBuildInput part
     //
@@ -331,7 +300,6 @@ public:
 
     RectangleArea screenArea;
     RectangleArea moveArea;
-    RectangleArea joyTouchArea;
     RectangleArea inventoryArea;
     RectangleArea chatArea;
 
@@ -370,7 +338,6 @@ private:
     static constexpr int RemovalMilliseconds = 400;
 
     static constexpr int AREA_TURN = 100;
-    Options* _options;
 };
 
 class Minecraft;
@@ -417,8 +384,6 @@ public:
         return false;
         // return _turnBuild.allowPicking;
     }
-
-    void render(float alpha) override { _turnBuild.render(alpha); }
 
     IMoveInput* getMoveInput() override { return &_move; }
     ITurnInput* getTurnInput() override { return &_turnBuild; }

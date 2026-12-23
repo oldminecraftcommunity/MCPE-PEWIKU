@@ -182,10 +182,7 @@ void GameRenderer::render(float a) {
     //@todo
     if (!hasSetupGuiScreen) setupGuiScreen(!hasClearedColorBuffer);
 
-    if (mc->player && mc->screen == nullptr) {
-        if (mc->inputHolder) mc->inputHolder->render(a);
-        if (mc->player->input) mc->player->input->render(a);
-    }
+    if (mc->player && mc->screen == nullptr && mc->player->input) mc->player->input->render(a);
 
     if (mc->screen != nullptr) {
         mc->screen->render(xMouse, yMouse, a);
