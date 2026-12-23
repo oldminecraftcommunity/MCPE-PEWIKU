@@ -144,12 +144,18 @@ bool CaptureMode::load(const std::string& specPath) {
 	return true;
 }
 
+// The numbers that follow an action in the script
+static int countNumbers(const std::string& kind) {
+	if (kind == "click" || kind == "rclick" || kind == "down" || kind == "up" || kind == "move") return 2;
+	if (kind == "drag") return 4;
+	if (kind == "scroll" || kind == "key" || kind == "wait") return 1;
+	return 0;
+}
+
 bool CaptureMode::loadActions(std::istream& words) {
 	for (Action action; words >> action.kind; _actions.push_back(action)) {
 		const std::string& kind = action.kind;
-		const int count = (kind == "click" || kind == "rclick" || kind == "down" || kind == "up" || kind == "move") ? 2
-			: kind == "drag" ? 4
-			: (kind == "scroll" || kind == "key" || kind == "wait") ? 1 : 0;
+		const int count = countNumbers(kind);
 		for (int i = 0; i < count; ++i)
 			if (!(words >> action.args[i])) return false;
 		if (count == 0 && ((kind != "type" && kind != "shot") || !(words >> action.text)))
