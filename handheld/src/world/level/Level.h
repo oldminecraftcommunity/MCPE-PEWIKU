@@ -314,8 +314,8 @@ public:
     LightEngine lightEngine;
     bool instaTick = false;
     bool isClientSide = false;
-    // A guest waits for the changes of the host, but the water of the generator flows in its world too
-    bool runsTiles() const { return !isClientSide || instaTick; }
+    // A guest waits for the changes of the host, but the chunks that it creates have to be the same
+    bool runsTiles() const { return !isClientSide || isGeneratingTerrain; }
     bool isGeneratingTerrain;
     int difficulty = Difficulty::NORMAL;
     AdventureSettings adventureSettings;

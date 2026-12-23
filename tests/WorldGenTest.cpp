@@ -35,7 +35,16 @@ TEST_CASE("A new world matches its golden file") {
 }
 
 TEST_CASE("The host marks what a guest does not create by itself") {
-    const long seed = -987654321L; // gravel falls into the caves
+    long seed = 0;
+    int fallenBlocks = 0;
+    SUBCASE("Gravel falls into the caves") {
+        seed = -987654321L;
+        fallenBlocks = 23;
+    }
+    SUBCASE("A rose dies in the shade of a tree") {
+        seed = 1797049599L;
+        fallenBlocks = 0;
+    }
     NewWorld<ServerLevel> host(seed);
     NewWorld<MultiPlayerLevel> guest(seed, true);
 
@@ -47,11 +56,14 @@ TEST_CASE("The host marks what a guest does not create by itself") {
             const int xInChunk = x % CHUNK_WIDTH, zInChunk = z % CHUNK_DEPTH;
             const int marks = hostChunk->updateMap[xInChunk + zInChunk * CHUNK_WIDTH];
             for (int y = 0; y < LEVEL_HEIGHT; ++y) {
-                if (hostChunk->getTile(xInChunk, y, zInChunk) == guestChunk->getTile(xInChunk, y, zInChunk)) continue;
-                ++different;
-                if ((marks & 1 << y / 16) == 0) ++unmarked;
+                const bool isSameTile =
+                    hostChunk->getTile(xInChunk, y, zInChunk) == guestChunk->getTile(xInChunk, y, zInChunk);
+                const bool isSameData =
+                    hostChunk->getData(xInChunk, y, zInChunk) == guestChunk->getData(xInChunk, y, zInChunk);
+                if (!isSameTile) ++different;
+                if (!(isSameTile && isSameData) && (marks & 1 << y / 16) == 0) ++unmarked;
             }
         }
-    CHECK(different == 2 * 23); // 23 blocks have left their places and taken others
+    CHECK(different == 2 * fallenBlocks); // They have left their places and taken others
     CHECK(unmarked == 0);
 }
