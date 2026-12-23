@@ -145,9 +145,6 @@ void LevelRenderer::allChanged()
 		dist = (int)((float)dist * 0.8f);
 	LOGI("last: {}, power: {}\n", lastViewDistance, static_cast<int>(mc->isPowerVR()));
 
-	#if defined(RPI)
-		dist *= 0.6f;
-	#endif
 
 	if (dist > 400) dist = 400;
 	/*

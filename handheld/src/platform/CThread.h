@@ -11,17 +11,12 @@
 	#include <windows.h>
 #endif
 
-using pthread_fn = void *( *  )( void * );
-
-#if defined(__linux__) || defined(ANDROID) || defined(__APPLE__)
+#ifndef WIN32
 	#include <pthread.h>
 	#include <unistd.h>
+#endif
 
-#endif
-#ifdef MACOSX
-	#include <CoreServices/CoreServices.h>
-	#include <unistd.h>
-#endif
+using pthread_fn = void *( *  )( void * );
 
 	class CThread
 	{
@@ -37,15 +32,10 @@ using pthread_fn = void *( *  )( void * );
 		LPTHREAD_START_ROUTINE		mp_threadFunc;
 		DWORD						m_threadID;
 		HANDLE						m_threadHandle;
-	#endif
-	#if defined(__linux__) || defined(ANDROID) || defined(__APPLE__)
+	#else
 		pthread_fn					mp_threadFunc;
 		pthread_t					m_thread;
 		pthread_attr_t				m_attributes;
-	#endif
-	#ifdef MACOSX
-		TaskProc					mp_threadFunc;
-		MPTaskID					m_threadID;
 	#endif
 	
 	};

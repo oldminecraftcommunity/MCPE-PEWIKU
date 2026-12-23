@@ -62,7 +62,6 @@ public:
 		  moveArea(-1, -1, 0, 0),
 		  joyTouchArea(-1, -1, 0, 0),
 		  inventoryArea(-1, -1, 0, 0),
-		  pauseArea(-1, -1, 0, 0),
 		  chatArea(-1, -1, 0, 0),
 		  _holder(holder),
 		  _maxMovement(maxMovementDelta),
@@ -108,11 +107,6 @@ public:
 			const float heighten = (moveArea._y1-moveArea._y0) * 0.05f + border; // ~5% taller
 			moveArea._y0 -= heighten;
 			moveArea._y1 += heighten;
-            
-            pauseArea._x0 -= border;
-            pauseArea._x1 += border;
-            pauseArea._y0 -= border;
-            pauseArea._y1 += border;
 
 			chatArea._x0 -= border;
 			chatArea._x1 += border;
@@ -126,9 +120,6 @@ public:
 			_area.exclude(&moveArea);
 			_area.exclude(&inventoryArea);
 			_area.exclude(&chatArea);
-#ifdef __APPLE__
-            _area.exclude(&pauseArea);
-#endif /*__APPLE__*/
 			//LOGI("Movearea: {:f} {:f} {:f} {:f}\n", moveArea._x0, moveArea._x1, moveArea._y0, moveArea._y1);
 
 			_model.clear();
@@ -355,7 +346,6 @@ public:
 	RectangleArea moveArea;
 	RectangleArea joyTouchArea;
 	RectangleArea inventoryArea;
-    RectangleArea pauseArea;
 	RectangleArea chatArea;
 
 private:
@@ -418,9 +408,6 @@ public:
 		_move.onConfigChanged(c);
 		_turnBuild.moveArea = _move.getRectangleArea();
 		_turnBuild.chatArea = _move.getChatRectangleArea();
-#ifdef __APPLE__
-		_turnBuild.pauseArea = _move.getPauseRectangleArea();
-#endif
 		_turnBuild.inventoryArea = _mc->gui.hotbar.getTouchArea(_mc->options.isLeftHanded ? 1 : -1);
 		_turnBuild.setSensitivity(c.options->isJoyTouchArea? 1.8f : 1.0f);
 		((ITurnInput*)&_turnBuild)->onConfigChanged(c);

@@ -1,9 +1,5 @@
 #include "Minecraft.h"
 
-#if defined(RPI)
-	#define CREATORMODE
-#endif
-
 #include "../network/RakNetInstance.h"
 #include "../network/PortForwarding.h"
 #include "../network/UpnpRouter.h"
@@ -565,17 +561,10 @@ void Minecraft::tick(int nTick, int maxTick) {
 	}
 #ifndef STANDALONE_SERVER
 	if (!pause && !(screen && !screen->renderGameBehind())) {
-		#if !defined(RPI)
-			#ifdef __APPLE__
-			if (isSuperFast())
-			#endif
-			{
-			if (nTick == maxTick && options.animateTextures) {
-				TIMER_POP_PUSH("textures");
-				textures->tick(true);
-			}
-			}
-		#endif
+		if (nTick == maxTick && options.animateTextures) {
+			TIMER_POP_PUSH("textures");
+			textures->tick(true);
+		}
 	}
 	if (screen) {
 		screenMutex = true;
@@ -1201,8 +1190,6 @@ void Minecraft::reloadOptions() {
 
 	LOGI("Reloading-options\n");
 
-    // @todo @fix Android and iOS behaves a bit differently when leaving
-    //            an options screen (Android recreates OpenGL surface)
     setSize(width, height);
 }
 
@@ -1213,7 +1200,7 @@ void Minecraft::_reloadInput() {
 	if (useTouchscreen()) {
 		inputHolder = new TouchInputHolder(this, &options);
 	} else {
-		#if defined(ANDROID) || defined(__APPLE__) 
+		#ifdef ANDROID
 			inputHolder = new CustomInputHolder(
 				new XperiaPlayInput(&options),
 				new ControllerTurnInput(2, ControllerTurnInput::MODE_DELTA),

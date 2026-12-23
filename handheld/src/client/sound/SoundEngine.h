@@ -5,7 +5,7 @@
 
 #if defined(ANDROID)
 	#include "../../platform/audio/SoundSystemOboe.h"
-#elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+#elif defined(PLATFORM_DESKTOP) && !defined(NO_SOUND)
     #include "../../platform/audio/SoundSystemAL.h"
 #else
 	#include "../../platform/audio/SoundSystem.h"
@@ -31,7 +31,7 @@ private:
 
 	#if defined(ANDROID)
 		SoundSystemOboe soundSystem;
-    #elif defined(__APPLE__) || (defined(PLATFORM_DESKTOP) && !defined(NO_SOUND))
+    #elif defined(PLATFORM_DESKTOP) && !defined(NO_SOUND)
         SoundSystemAL soundSystem;
 	#else
 	    SoundSystem soundSystem;

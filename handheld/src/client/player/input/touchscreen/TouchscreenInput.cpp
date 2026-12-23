@@ -16,7 +16,6 @@ static const int AREA_DPAD_S = 101;
 static const int AREA_DPAD_W = 102;
 static const int AREA_DPAD_E = 103;
 static const int AREA_DPAD_C = 104;
-static const int AREA_PAUSE = 105;
 static const int AREA_CHAT = 106;
 
 static int cPressed = 0;
@@ -146,10 +145,6 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 	const float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
 	const float btnSize = Mth::Min(18.0f * Gui::scale.value, maxPixels);
 	_model.addArea(AREA_CHAT, aChat = new RectangleArea(w - 4 - btnSize, 4, w - 4, 4 + btnSize));
-#ifdef __APPLE__
-	const float pauseX = aChat->_x0 - 4 - btnSize;
-	_model.addArea(AREA_PAUSE, aPause = new RectangleArea(pauseX, 4, pauseX + btnSize, 4 + btnSize));
-#endif /* __APPLE__ */
 
 	//rebuild();
 }
@@ -287,14 +282,6 @@ void TouchscreenInput_TestFps::tick( Player* player )
 			setButton = true;
 			isChatClicked |= Multitouch::isReleased(p);
 		}
-#ifdef __APPLE__
-		else if (areaId == AREA_PAUSE) {
-			if (Multitouch::isReleased(p)) {
-                _minecraft->soundEngine->playUI("random.click", 1, 1);
-				_minecraft->screenChooser.setScreen(SCREEN_PAUSE);
-            }
-		}
-#endif /*__APPLE__*/
 		_buttons[areaId - AREA_DPAD_FIRST] = setButton;
 	}
 
@@ -408,10 +395,6 @@ const RectangleArea& TouchscreenInput_TestFps::getRectangleArea()
 {
 	return _boundingRectangle;
 }
-const RectangleArea& TouchscreenInput_TestFps::getPauseRectangleArea()
-{
-    return *aPause;
-}
 const RectangleArea& TouchscreenInput_TestFps::getChatRectangleArea()
 {
 	return *aChat;
@@ -497,14 +480,6 @@ void TouchscreenInput_TestFps::rebuild() {
 		drawRectangleArea(t, aChat, 200, 82, 18.0f);
 	}
 
-#ifdef __APPLE__
-	if (!_minecraft->screen) {
-		if (isButtonDown(AREA_PAUSE))  t.colorABGR(cPressedPause);
-		else						   t.colorABGR(cReleasedPause);
-		
-        drawRectangleArea(t, aPause, 200, 64, 18.0f);
-	}
-#endif /*__APPLE__*/
 //t.end(true, _bufferId);
 	//return;
 

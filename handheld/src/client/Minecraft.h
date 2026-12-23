@@ -139,10 +139,6 @@ public:
 	void optionUpdated(const Options::Option* option, bool value);
 	void optionUpdated(const Options::Option* option, float value);
 	void optionUpdated(const Options::Option* option, int value);
-#ifdef __APPLE__
-    bool _isSuperFast = false;
-    bool isSuperFast() { return _isSuperFast; }
-#endif
 
 protected:
 	void _levelGenerated();

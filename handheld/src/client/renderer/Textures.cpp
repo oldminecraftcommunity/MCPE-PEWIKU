@@ -100,36 +100,8 @@ TextureId Textures::assignTexture( const std::string& resourceName, const Textur
 		glTexParameteri2(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	}
 
-    switch (img.format)
-    {
-        case TEXF_COMPRESSED_PVRTC_4444:
-        case TEXF_COMPRESSED_PVRTC_565:
-        case TEXF_COMPRESSED_PVRTC_5551:
-        {
-#if defined(__APPLE__)
-            int fmt = img.transparent? GL_COMPRESSED_RGBA_PVRTC_4BPPV1_IMG : GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG;
-            glCompressedTexImage2D(GL_TEXTURE_2D, 0, fmt, img.w, img.h, 0, img.numBytes, img.data);
-#endif
-            break;
-        }
-
-        default:
-            const GLint mode = img.transparent? GL_RGBA : GL_RGB;
-
-            if (img.format == TEXF_UNCOMPRESSED_565) {
-                glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_SHORT_5_6_5, img.data);
-            }
-            else if (img.format == TEXF_UNCOMPRESSED_4444) {
-                glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_SHORT_4_4_4_4, img.data);
-            }
-            else if (img.format == TEXF_UNCOMPRESSED_5551) {
-                glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_SHORT_5_5_5_1, img.data);
-            }
-            else {
-                glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_BYTE, img.data);
-            }
-            break;
-    }
+	const GLint mode = img.transparent ? GL_RGBA : GL_RGB;
+	glTexImage2D2(GL_TEXTURE_2D, 0, mode, img.w, img.h, 0, mode, GL_UNSIGNED_BYTE, img.data);
 
     //LOGI("Adding id: {} to map\n", id);
 	idMap.insert(std::make_pair(resourceName, id));

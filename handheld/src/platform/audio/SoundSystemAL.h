@@ -22,9 +22,6 @@
     struct ALCcontext_struct;
     using ALCdevice = ALCdevice_struct;
     using ALCcontext = ALCcontext_struct;
-#elif defined(__APPLE__)
-    #include <OpenAL/al.h>
-    #include <OpenAL/alc.h>
 #else
     #include <AL/al.h>
     #include <AL/alc.h>
@@ -32,12 +29,6 @@
 
 #include <vector>
 #include <list>
-
-//
-// NOTE: This class is only the core OpenAL part of the sound engine.
-//       Some audio setup code can still be managed from respective app
-//       setup code (e.g. the main app delegate for iOS).
-//
 
 class SoundSystemAL: public SoundSystem
 {

@@ -4,40 +4,19 @@
 #include "../../platform/log.h"
 #include "../Options.h"
 
-// Android should always run OPENGL_ES
-#if defined(_WIN32)
-	#ifndef USE_VBO
-		#define USE_VBO
-	#endif
+#ifdef _WIN32
+	#define USE_VBO
 #endif
 
-// windows build should use OpenGL GLEW headers instead of GLES headers even if OPENGL_ES is defined (as in DEBUG config)
-#if defined(_WIN32) && defined(OPENGL_ES)
-#undef OPENGL_ES
-#endif
-
-#if defined(ANDROID) || defined(__APPLE__) || defined(RPI)
+#ifdef ANDROID
 	#define OPENGL_ES
 #endif
 
-// Other systems might run it, if they #define OPENGL_ES
-#if defined(OPENGL_ES) // || defined(ANDROID)
+#if defined(OPENGL_ES)
 	#define USE_VBO
 	#define GL_QUADS 0x0007
-    #if defined(ANDROID)
-        #include "FixedFunction.h"
-    #elif defined(__APPLE__)
-        #import <OpenGLES/ES1/gl.height>
-        #import <OpenGLES/ES1/glext.height>
-    #else
-        #include <GLES/gl.h>
-    #endif
+	#include "FixedFunction.h"
 #else
-	// It probably works... check
-	#if defined(WIN32)
-		#define USE_VBO
-	#endif
-
     // Uglyness to fix redeclaration issues
     #ifdef WIN32
 		#include <WinSock2.h>

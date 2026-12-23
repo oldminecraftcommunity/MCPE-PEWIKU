@@ -1,4 +1,3 @@
-//#include "ios/OpenALSupport.h"
 #include "SoundSystemAL.h"
 #include "../../util/Mth.h"
 #include "../../world/level/tile/Tile.h"
@@ -605,11 +604,5 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
     buffer.bufferID = bufferID;
     *buf = bufferID;
     _buffers.push_back(buffer);
-
-    // Embedded desktop PCM blobs live in static storage, so they must stay alive
-    // for the whole process and must not be deleted here.
-#if !defined(PLATFORM_DESKTOP)
-    sound.destroy();
-#endif
     return true;
 }

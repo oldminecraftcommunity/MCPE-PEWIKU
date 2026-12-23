@@ -11,14 +11,7 @@ class LevelChunk;
 	#include <map>
 	using ChunkMap = std::map<int, LevelChunk*>;
 #else
-	#if defined(__APPLE__)
-		#include <ext/hash_map>
-		namespace std {
-			using namespace __gnu_cxx;
-		}
-	#else
 		#include <hash_map>
-	#endif
 	using ChunkMap = std::hash_map<int, LevelChunk*>;
 #endif
 

@@ -470,7 +470,7 @@ void LocalPlayer::stopSleepInBed( bool forcefulWakeUp, bool updateLevelList, boo
 }
 
 void LocalPlayer::openTextEdit( TileEntity* tileEntity ) {
-#if !defined(STANDALONE_SERVER) && !defined(RPI)
+#ifndef STANDALONE_SERVER
 	if(tileEntity->type == TileEntityType::Sign)
 		minecraft->setScreen(new TextEditScreen((SignTileEntity*) tileEntity));
 #endif

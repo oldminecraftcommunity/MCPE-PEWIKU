@@ -39,7 +39,6 @@ public:
     void releaseAllKeys() override;
 
 	const RectangleArea& getRectangleArea();
-    const RectangleArea& getPauseRectangleArea();
 	const RectangleArea& getChatRectangleArea();
 
 private:
@@ -62,13 +61,11 @@ private:
 	RectangleArea* aRight = nullptr;
 	RectangleArea* aUp = nullptr;
 	RectangleArea* aDown = nullptr;
-	RectangleArea* aPause;
 	RectangleArea* aChat = nullptr;
 	//RectangleArea* aUpJump;
 	RectangleArea* aJump = nullptr;
 	RectangleArea* aUpLeft = nullptr;
 	RectangleArea* aUpRight = nullptr;
-	bool _pauseIsDown = false;
 	int _chatPointer = -1; // the pointer that pressed the chat button, or -1
 
 	RenderChunk _render;
