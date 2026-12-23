@@ -71,8 +71,8 @@ TEST_CASE("Cyrillic comes from default8.png when the texture has it") {
 	CHECK(cells == std::vector<int>{'A', 256 + 0x1b});
 
 	CHECK(makeFont(false).wide(text));
-	CHECK_FALSE(font.wide("a\xc2\xa0" "b")); // a no-break space
-	CHECK(font.width("a\xc2\xa0" "b") == 16);
+	CHECK_FALSE(font.wide("a\xc2\xa0z")); // a no-break space
+	CHECK(font.width("a\xc2\xa0z") == 16);
 }
 
 TEST_CASE("Text wraps between words and breaks only words wider than a line") {

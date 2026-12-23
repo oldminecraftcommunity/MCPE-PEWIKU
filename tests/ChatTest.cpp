@@ -47,7 +47,7 @@ TEST_CASE("chat text is cut by characters") {
 TEST_CASE("chat text is one plain line") {
     CHECK(ChatText::clean("  Привет, мир!  ") == "Привет, мир!");
     CHECK(ChatText::clean("a\nb\tc\x7f") == "abc");
-    CHECK(ChatText::clean("§4red \xa7" "4red") == "4red 4red");
+    CHECK(ChatText::clean("§4red \xa7lbold") == "4red lbold");
     CHECK(ChatText::clean("\xd0") == "");
     CHECK(ChatText::clean("\xff\xfeok\xd0") == "ok");
     CHECK(ChatText::clean(" \r\n ") == "");

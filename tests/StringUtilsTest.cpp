@@ -26,11 +26,11 @@ TEST_CASE("UTF-8 text is cut between characters") {
 }
 
 TEST_CASE("broken UTF-8 is read as replacement characters") {
-    const std::string text = "\xd0\x9c\xd0" "a\xe2\x82"; // the last character is cut
+    const std::string text = "\xd0\x9c\xd0z\xe2\x82"; // the last character is cut
     size_t pos = 0;
     CHECK(Util::utf8Next(text, pos) == 0x41c);
     CHECK(Util::utf8Next(text, pos) == 0xfffd);
-    CHECK(Util::utf8Next(text, pos) == 'a');
+    CHECK(Util::utf8Next(text, pos) == 'z');
     CHECK(Util::utf8Next(text, pos) == 0xfffd);
     CHECK(Util::utf8Next(text, pos) == 0xfffd);
     CHECK(pos == text.size());

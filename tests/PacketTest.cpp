@@ -32,6 +32,12 @@ static std::string toHex(const unsigned char* bytes, unsigned count) {
     return hex;
 }
 
+// The spaces only separate the fields
+static std::string withoutSpaces(std::string hex) {
+    std::erase(hex, ' ');
+    return hex;
+}
+
 static std::string write(Packet&& packet) {
     RakNet::BitStream stream;
     packet.write(&stream);
@@ -117,13 +123,13 @@ class PacketBytes {
 public:
     void check(Packet&& packet, const std::string& bytes) {
         checkWritten(packet, bytes);
-        CHECK(write(std::move(*readBack(packet))) == bytes);
+        CHECK(write(std::move(*readBack(packet))) == withoutSpaces(bytes));
     }
 
     // For a packet that is not written again after reading
     void checkWritten(Packet& packet, const std::string& bytes) {
         const std::string written = write(std::move(packet));
-        CHECK(written == bytes);
+        CHECK(written == withoutSpaces(bytes));
         checked.insert(std::stoi(written.substr(0, 2), nullptr, 16));
     }
 
@@ -140,36 +146,36 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     PacketBytes bytes;
 
     // The game
-    bytes.check(LoginPacket("Bob", 14, 0x1234), "82" "0003426f62" "0000000e" "0000000e" "00001234" "0000");
-    bytes.check(LoginStatusPacket(LoginStatus::Failed_ServerOld), "83" "00000002");
-    bytes.check(ReadyPacket(ReadyPacket::READY_CLIENTGENERATION), "84" "01");
-    bytes.check(MessagePacket("Bob", "hi"), "85" "0003426f62" "00026869");
+    bytes.check(LoginPacket("Bob", 14, 0x1234), "82 0003426f62 0000000e 0000000e 00001234 0000");
+    bytes.check(LoginStatusPacket(LoginStatus::Failed_ServerOld), "83 00000002");
+    bytes.check(ReadyPacket(ReadyPacket::READY_CLIENTGENERATION), "84 01");
+    bytes.check(MessagePacket("Bob", "hi"), "85 0003426f62 00026869");
     LevelData stopped;
     stopped.setStopTime(5);
-    bytes.check(SetTimePacket(stopped, 0x1234), "86" "00000005" "00");
-    bytes.check(StartGamePacket(7, 3, 1, 5, 1, 2, 3), "87" "00000007" "00000003" "00000001" "00000005" + xyz);
-    bytes.check(SetSpawnPositionPacket(1, 64, -2), "ab" "00000001" "fffffffe" "40");
-    bytes.check(ChatPacket("hi"), "b6" "00026869");
+    bytes.check(SetTimePacket(stopped, 0x1234), "86 00000005 00");
+    bytes.check(StartGamePacket(7, 3, 1, 5, 1, 2, 3), "87 00000007 00000003 00000001 00000005" + xyz);
+    bytes.check(SetSpawnPositionPacket(1, 64, -2), "ab 00000001 fffffffe 40");
+    bytes.check(ChatPacket("hi"), "b6 00026869");
     AdventureSettings settings;
     settings.noPvP = true;
-    bytes.check(AdventureSettingsPacket(settings), "b7" "00000002");
+    bytes.check(AdventureSettingsPacket(settings), "b7 00000002");
 
     // Blocks
-    bytes.check(PlaceBlockPacket(1, 2, 64, 3, 4, 5, 6), "96" "00000001" "00000002" "00000003" "40" "04" "05" "06");
+    bytes.check(PlaceBlockPacket(1, 2, 64, 3, 4, 5, 6), "96 00000001 00000002 00000003 40 04 05 06");
     RemoveBlockPacket removeBlock;
     removeBlock.entityId = 1;
     removeBlock.x = 2;
     removeBlock.y = 64;
     removeBlock.z = 3;
-    bytes.check(std::move(removeBlock), "97" "00000001" "00000002" "00000003" "40");
-    bytes.check(UpdateBlockPacket(2, 64, 3, 5, 6), "98" "00000002" "00000003" "40" "05" "06");
+    bytes.check(std::move(removeBlock), "97 00000001 00000002 00000003 40");
+    bytes.check(UpdateBlockPacket(2, 64, 3, 5, 6), "98 00000002 00000003 40 05 06");
     bytes.check(ExplodePacket(1.5f, 64, 2, 3, {TilePos(0, 64, 4)}),
-        "9a" "3fc00000" "42800000" "40000000" "40400000" "00000001" "ff" "00" "02");
-    bytes.check(LevelEventPacket(1000, 1, 2, -3, 4), "9b" "03e8" "0001" "0002" "fffd" "00000004");
-    bytes.check(TileEventPacket(1, 2, -3, 4, 5), "9c" "00000001" "00000002" "fffffffd" "00000004" "00000005");
-    bytes.check(RequestChunkPacket(1, 15), "9e" "00000001" "0000000f");
+        "9a 3fc00000 42800000 40000000 40400000 00000001 ff 00 02");
+    bytes.check(LevelEventPacket(1000, 1, 2, -3, 4), "9b 03e8 0001 0002 fffd 00000004");
+    bytes.check(TileEventPacket(1, 2, -3, 4, 5), "9c 00000001 00000002 fffffffd 00000004 00000005");
+    bytes.check(RequestChunkPacket(1, 15), "9e 00000001 0000000f");
     // An empty compound tag without a name
-    bytes.check(EntityDataPacket(5, 64, -1), "b8" "0005" "40" "ffff" "0a" "0000" "00");
+    bytes.check(EntityDataPacket(5, 64, -1), "b8 0005 40 ffff 0a 0000 00");
 
     LevelChunk* chunk = arena.level.getChunk(1, 2);
     chunk->clearUpdateMap();
@@ -181,7 +187,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
         toHex((const unsigned char*)blocks.data(), 16) + std::string(2 * 8, '0') +
         std::string(2 * (CHUNK_COLUMNS - CHUNK_WIDTH - 2), '0');
     ChunkDataPacket chunkData(1, 2, chunk);
-    bytes.checkWritten(chunkData, "9f" "00000001" "00000002" + columns);
+    bytes.checkWritten(chunkData, "9f 00000001 00000002" + columns);
     const std::unique_ptr<Packet> readChunk = readBack(chunkData);
     ChunkDataPacket& chunkRead = as<ChunkDataPacket>(readChunk);
     CHECK(chunkRead.x == 1);
@@ -197,7 +203,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     pig.yRot = 90;
     pig.xRot = -45;
     AddMobPacket addMob(&pig);
-    bytes.checkWritten(addMob, "88" "00000001" "0000000c" + xyz + "40" "e0" + packed(*pig.getEntityData()));
+    bytes.checkWritten(addMob, "88 00000001 0000000c" + xyz + "40 e0" + packed(*pig.getEntityData()));
     const std::unique_ptr<Packet> readMob = readBack(addMob);
     AddMobPacket& mob = as<AddMobPacket>(readMob);
     CHECK(mob.entityId == 1);
@@ -220,7 +226,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     player.xRot = -45;
     putInHand(&player, ItemInstance(Item::coal, 5, 1));
     AddPlayerPacket addPlayer(&player);
-    bytes.checkWritten(addPlayer, "89" "0102030405060708" "0003426f62" "00000001" + xyz + "40" "e0" "0107" "0001" +
+    bytes.checkWritten(addPlayer, "89 0102030405060708 0003426f62 00000001" + xyz + "40 e0 0107 0001" +
         packed(*player.getEntityData()));
     const std::unique_ptr<Packet> readPlayer = readBack(addPlayer);
     AddPlayerPacket& added = as<AddPlayerPacket>(readPlayer);
@@ -233,7 +239,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     CHECK(added.carriedItemId == Item::coal->id);
     CHECK(added.carriedItemAuxValue == 1);
     CHECK_FALSE(added.unpack.empty());
-    bytes.check(RemovePlayerPacket(&player), "8a" "00000001" "0102030405060708");
+    bytes.check(RemovePlayerPacket(&player), "8a 00000001 0102030405060708");
 
     PrimedTnt tnt(&arena.level);
     tnt.entityId = 1;
@@ -243,23 +249,23 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     tnt.xd = 0.5f;
     tnt.yd = -1;
     tnt.zd = 10; // more than a packet holds
-    bytes.check(AddEntityPacket(&tnt), "8c" "00000001" "41" + xyz + "00000000");
-    bytes.check(AddEntityPacket(&tnt, 7), "8c" "00000001" "41" + xyz + "00000007" "0fa0" "e0c0" "79e0");
-    bytes.check(RemoveEntityPacket(1), "8d" "00000001");
+    bytes.check(AddEntityPacket(&tnt), "8c 00000001 41" + xyz + "00000000");
+    bytes.check(AddEntityPacket(&tnt, 7), "8c 00000001 41" + xyz + "00000007 0fa0 e0c0 79e0");
+    bytes.check(RemoveEntityPacket(1), "8d 00000001");
     ItemEntity coal(&arena.level, 1, 2, 3, ItemInstance(Item::coal, 5, 1));
     coal.entityId = 1;
     coal.xd = 0.5f;
     coal.yd = -0.25f;
     coal.zd = 0;
-    bytes.check(AddItemEntityPacket(&coal), "8e" "00000001" "0107" "05" "0001" + xyz + "40" "e0" "00");
-    bytes.check(TakeItemEntityPacket(1, 2), "8f" "00000001" "00000002");
+    bytes.check(AddItemEntityPacket(&coal), "8e 00000001 0107 05 0001" + xyz + "40 e0 00");
+    bytes.check(TakeItemEntityPacket(1, 2), "8f 00000001 00000002");
     bytes.check(MoveEntityPacket(), "90");
     MoveEntityPacket_PosRot move;
     move.set(1, 1, 2, 3, 90, 45);
-    bytes.check(std::move(move), "93" "00000001" + xyz + "42b40000" "42340000");
-    bytes.check(RotateHeadPacket(1, 90), "94" "00000001" "40");
+    bytes.check(std::move(move), "93 00000001" + xyz + "42b40000 42340000");
+    bytes.check(RotateHeadPacket(1, 90), "94 00000001 40");
     bytes.check(MovePlayerPacket(1, 1, 2, 3, 4, 5, 6),
-        "95" "00000001" "3f800000" "40000000" "40400000" "40a00000" "40800000" "40c00000");
+        "95 00000001 3f800000 40000000 40400000 40a00000 40800000 40c00000");
     AddPaintingPacket painting;
     painting.entityId = 1;
     painting.xTile = 2;
@@ -267,8 +273,8 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     painting.zTile = -3;
     painting.dir = 1;
     painting.motive = "Kebab";
-    bytes.check(std::move(painting), "99" "00000001" "00000002" "00000040" "fffffffd" "00000001" "00054b65626162");
-    bytes.check(EntityEventPacket(1, 3), "9d" "00000001" "03");
+    bytes.check(std::move(painting), "99 00000001 00000002 00000040 fffffffd 00000001 00054b65626162");
+    bytes.check(EntityEventPacket(1, 3), "9d 00000001 03");
     SynchedEntityData data;
     data.define(0, (SynchedEntityData::TypeChar)0);
     data.define(1, (SynchedEntityData::TypeShort)0);
@@ -279,52 +285,52 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     data.set(0, (SynchedEntityData::TypeChar)5);
     data.set(1, (SynchedEntityData::TypeShort)300);
     // Only what changed. The type and the id, then the value, its low byte first
-    bytes.check(SetEntityDataPacket(1, data), "a7" "00000001" "00" "05" "21" "2c01" "7f");
-    bytes.check(SetEntityMotionPacket(1, 0.5f, -1, 0), "a8" "00000001" "0fa0" "e0c0" "0000");
-    bytes.check(SetEntityLinkPacket(SetEntityLinkPacket::RIDING, 1, 2), "a9" "00000001" "00000002" "00000000");
+    bytes.check(SetEntityDataPacket(1, data), "a7 00000001 00 05 21 2c01 7f");
+    bytes.check(SetEntityMotionPacket(1, 0.5f, -1, 0), "a8 00000001 0fa0 e0c0 0000");
+    bytes.check(SetEntityLinkPacket(SetEntityLinkPacket::RIDING, 1, 2), "a9 00000001 00000002 00000000");
 
     // Players
-    bytes.check(PlayerEquipmentPacket(1, 256, 2, 9), "a0" "00000001" "0100" "0002" "09");
-    bytes.check(PlayerEquipmentPacket(1, 0, 0, -1), "a0" "00000001" "0000" "0000" "ff");
+    bytes.check(PlayerEquipmentPacket(1, 256, 2, 9), "a0 00000001 0100 0002 09");
+    bytes.check(PlayerEquipmentPacket(1, 0, 0, -1), "a0 00000001 0000 0000 ff");
     PlayerArmorEquipmentPacket armor;
     armor.entityId = 1;
     armor.head = 42;
     armor.torso = -1;
     armor.legs = 44;
     armor.feet = 45;
-    bytes.check(std::move(armor), "a1" "00000001" "2a" "ff" "2c" "2d");
-    bytes.check(InteractPacket(InteractPacket::Attack, 1, 5), "a2" "02" "00000001" "00000005");
+    bytes.check(std::move(armor), "a1 00000001 2a ff 2c 2d");
+    bytes.check(InteractPacket(InteractPacket::Attack, 1, 5), "a2 02 00000001 00000005");
     const ItemInstance item(Item::coal, 5, 1);
     player.y = 2;
     bytes.check(UseItemPacket(1, 64, -2, 4, &item, player, 0.5f, 1, 0),
-        "a3" "00000001" "00000040" "fffffffe" "00000004" "0107" "01" "00000001" "3f000000" "3f800000" "00000000" + xyz);
+        "a3 00000001 00000040 fffffffe 00000004 0107 01 00000001 3f000000 3f800000 00000000" + xyz);
     bytes.check(PlayerActionPacket(PlayerActionPacket::RELEASE_USE_ITEM, 1, 64, -2, 4, 7),
-        "a4" "00000005" "00000001" "00000040" "fffffffe" "00000004" "00000007");
-    bytes.check(HurtArmorPacket(-3), "a6" "fd");
-    bytes.check(SetHealthPacket(20), "aa" "14");
-    bytes.check(AnimatePacket(AnimatePacket::Swing, 5), "ac" "01" "00000005");
-    bytes.check(RespawnPacket(&player), "ad" "00000001" + xyz);
+        "a4 00000005 00000001 00000040 fffffffe 00000004 00000007");
+    bytes.check(HurtArmorPacket(-3), "a6 fd");
+    bytes.check(SetHealthPacket(20), "aa 14");
+    bytes.check(AnimatePacket(AnimatePacket::Swing, 5), "ac 01 00000005");
+    bytes.check(RespawnPacket(&player), "ad 00000001" + xyz);
     // A bool is one bit
-    bytes.check(PlayerInputPacket(1, 2, true, true), "b9" "3f800000" "40000000" "c0");
+    bytes.check(PlayerInputPacket(1, 2, true, true), "b9 3f800000 40000000 c0");
 
     // Items: the id, the count, the data
-    const std::string coalBytes = "0107" "05" "0001", noItem = "0000" "00" "0000";
+    const std::string coalBytes = "0107 05 0001", noItem = "0000 00 0000";
     SendInventoryPacket inventory;
     inventory.entityId = 1;
     inventory.extra = SendInventoryPacket::ExtraDrop;
     inventory.numItems = 1;
     inventory.items.assign(1 + SendInventoryPacket::NumArmorItems, ItemInstance());
     inventory.items[0] = item;
-    bytes.check(std::move(inventory), "ae" "00000001" "01" "0001" + coalBytes + noItem + noItem + noItem + noItem);
-    bytes.check(DropItemPacket(1, item), "af" "00000001" "00" + coalBytes);
-    bytes.check(ContainerOpenPacket(3, 2, 27, 1, 64, -1), "b0" "03" "02" "1b" "00000001" "00000040" "ffffffff");
-    bytes.check(ContainerClosePacket(3), "b1" "03");
-    bytes.check(ContainerSetSlotPacket(3, 2, item), "b2" "03" "0002" + coalBytes);
-    bytes.check(ContainerSetDataPacket(3, 1, 200), "b3" "03" "0001" "00c8");
+    bytes.check(std::move(inventory), "ae 00000001 01 0001" + coalBytes + noItem + noItem + noItem + noItem);
+    bytes.check(DropItemPacket(1, item), "af 00000001 00" + coalBytes);
+    bytes.check(ContainerOpenPacket(3, 2, 27, 1, 64, -1), "b0 03 02 1b 00000001 00000040 ffffffff");
+    bytes.check(ContainerClosePacket(3), "b1 03");
+    bytes.check(ContainerSetSlotPacket(3, 2, item), "b2 03 0002" + coalBytes);
+    bytes.check(ContainerSetDataPacket(3, 1, 200), "b3 03 0001 00c8");
     ContainerSetContentPacket content(3, std::vector<ItemInstance>(1, item));
     content.hotbar = { 9, -1 };
-    bytes.check(std::move(content), "b4" "03" "0001" + coalBytes + "0002" "00000009" "ffffffff");
-    bytes.check(ContainerAckPacket(3, 7, true), "b5" "03" "0007" "80");
+    bytes.check(std::move(content), "b4 03 0001" + coalBytes + "0002 00000009 ffffffff");
+    bytes.check(ContainerAckPacket(3, 7, true), "b5 03 0007 80");
 
     for (int id = 0; id < NUM_PACKETS; ++id) {
         const int number = ID_USER_PACKET_ENUM + id;
@@ -336,12 +342,12 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
 
 TEST_CASE("the seed has 4 bytes on every system") {
     CHECK(write(StartGamePacket(-2, 3, 1, 5, 1, 2, 3)) ==
-        "87" "fffffffe" "00000003" "00000001" "00000005" "3f800000" "40000000" "40400000");
+        withoutSpaces("87 fffffffe 00000003 00000001 00000005 3f800000 40000000 40400000"));
 }
 
 TEST_CASE("the time has 4 bytes on every system") {
     LevelData level;
-    CHECK(write(SetTimePacket(level, 0x1234)) == "86" "00001234" "80");
+    CHECK(write(SetTimePacket(level, 0x1234)) == withoutSpaces("86 00001234 80"));
 }
 
 TEST_CASE("movement is not sent again and goes on its own channel") {
@@ -429,7 +435,7 @@ TEST_CASE("entity data ends with its input") {
 TEST_CASE("the difficulty goes with the adventure settings") {
     AdventureSettings settings;
     settings.noPvP = true;
-    CHECK(write(AdventureSettingsPacket(settings)) == "b7" "00000002");
+    CHECK(write(AdventureSettingsPacket(settings)) == withoutSpaces("b7 00000002"));
     AdventureSettingsPacket received;
     send(AdventureSettingsPacket(settings), received);
     CHECK_FALSE(received.hasDifficulty());
