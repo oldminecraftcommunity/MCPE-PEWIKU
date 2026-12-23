@@ -312,7 +312,6 @@ void CaptureMode::setShotOptions(Options& options) {
     options.viewDistance = _viewDistance;
     options.hideGui = true; // hides the hand as well
     options.thirdPersonView = false;
-    options.renderDebug = false;
     options.bobView = false;
     options.isFlying = true; // no gravity between the frames that place the camera
     // The defaults, so that the shots don't depend on the player's settings

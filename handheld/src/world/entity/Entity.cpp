@@ -9,7 +9,6 @@
 #include "item/ItemEntity.h"
 #include "../item/ItemInstance.h"
 #include "../../nbt/Tag.h"
-#include "../../util/PerfTimer.h"
 
 // How far from its mount a rider gets off, and how many tiles up it may look for room
 constexpr float StepOffDistance = 1.6f;
@@ -133,8 +132,6 @@ void Entity::move(float xa, float ya, float za) {
         z = (bb.z0 + bb.z1) / 2.0f;
         return;
     }
-
-    TIMER_PUSH("move");
 
     float xo = x;
     float zo = z;
@@ -276,8 +273,6 @@ void Entity::move(float xa, float ya, float za) {
         }
     }
 
-    TIMER_POP_PUSH("rest");
-
     x = (bb.x0 + bb.x1) / 2.0f;
     y = bb.y0 + heightOffset - ySlideOffset;
     z = (bb.z0 + bb.z1) / 2.0f;
@@ -318,8 +313,6 @@ void Entity::move(float xa, float ya, float za) {
 
     ySlideOffset *= 0.4f;
     checkTileCollisions();
-
-    TIMER_POP();
 }
 
 void Entity::checkTileCollisions() {
@@ -478,8 +471,6 @@ void Entity::tick() {
 }
 
 void Entity::baseTick() {
-    TIMER_PUSH("entityBaseTick");
-
     tickCount++;
     walkDistO = walkDist;
     xo = x;
@@ -532,7 +523,6 @@ void Entity::baseTick() {
     }
 
     firstTick = false;
-    TIMER_POP();
 }
 
 void Entity::outOfWorld() {

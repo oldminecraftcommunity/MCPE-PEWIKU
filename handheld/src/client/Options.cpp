@@ -27,7 +27,6 @@ void Options::initDefaultValues() {
     difficulty = Difficulty::NORMAL;
     hideGui = false;
     thirdPersonView = false;
-    renderDebug = false;
 
     isFlying = false;    // by F in debug
     fixedCamera = false; // render

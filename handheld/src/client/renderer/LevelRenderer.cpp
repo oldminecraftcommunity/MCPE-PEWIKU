@@ -24,7 +24,6 @@
 
 #include "GameRenderer.h"
 #include "../../AppPlatform.h"
-#include "../../util/PerfTimer.h"
 #include "Textures.h"
 #include "tileentity/TileEntityRenderDispatcher.h"
 #include "../particle/BreakingItemParticle.h"
@@ -251,7 +250,6 @@ int LevelRenderer::render(Mob* player, int layer, float alpha) {
         allChanged();
     }
 
-    TIMER_PUSH("sortchunks");
     for (int i = 0; i < 10; i++) {
         chunkFixOffs = (chunkFixOffs + 1) % chunksLength;
         Chunk* c = chunks[chunkFixOffs];
@@ -280,11 +278,7 @@ int LevelRenderer::render(Mob* player, int layer, float alpha) {
         std::sort(sortedChunks, sortedChunks + chunksLength, distanceSorter);
     }
 
-    TIMER_POP_PUSH("render");
-    const int count = renderChunks(0, chunksLength, layer, alpha);
-
-    TIMER_POP();
-    return count;
+    return renderChunks(0, chunksLength, layer, alpha);
 }
 
 void LevelRenderer::renderDebug(const AABB& b, float a) const {
@@ -766,7 +760,6 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
         return;
     }
 
-    TIMER_PUSH("prepare");
     EntityRenderDispatcher::getInstance()->prepare(level, mc->font, mc->cameraTargetPlayer, &mc->options, a);
 
     totalEntities = 0;
@@ -783,7 +776,6 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
     if (isFancy) EntityShading::begin();
 
     // Before the shadows, which fall on them too
-    TIMER_POP_PUSH("tileentities");
     for (TileEntity* entity : level->tileEntities) {
         // Room for an open lid and for the second half of a large chest
         const AABB bounds(
@@ -795,7 +787,6 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
     glEnableClientState2(GL_VERTEX_ARRAY);
     glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
 
-    TIMER_POP_PUSH("entities");
     const EntityList& entities = level->getAllEntities();
     totalEntities = static_cast<int>(entities.size());
     if (totalEntities > 0) {
@@ -832,8 +823,6 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
     glDisableClientState2(GL_VERTEX_ARRAY);
     glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
     EntityShading::end();
-
-    TIMER_POP();
 }
 
 std::string LevelRenderer::gatherStats1() {

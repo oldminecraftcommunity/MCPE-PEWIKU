@@ -19,7 +19,6 @@
 
 #include "../Facing.h"
 #include "../../util/Mth.h"
-#include "../../util/PerfTimer.h"
 
 #include "tile/FireTile.h"
 #include "tile/LiquidTile.h"
@@ -189,13 +188,10 @@ void Level::tick() {
         static int _mobSpawnTick = 0;
         if (++_mobSpawnTick >= MobSpawner::TickInterval) {
             _mobSpawnTick = 0;
-            TIMER_PUSH("mobSpawner");
             MobSpawner::tick(this, _spawnEnemies && difficulty > Difficulty::PEACEFUL, _spawnFriendlies);
-            TIMER_POP();
         }
     }
 
-    TIMER_PUSH("chunkSource");
     _chunkSource->tick();
 
     updateSkyDarken();
@@ -227,13 +223,10 @@ void Level::tick() {
             raknetInstance->send(packet);
         }
     }
-    TIMER_POP_PUSH("tickPending");
     tickPendingTicks(false);
 
-    TIMER_POP_PUSH("tickTiles");
     tickTiles();
 
-    TIMER_POP_PUSH("sendEntityData");
     for (unsigned int i = 0; i < entities.size(); ++i) {
         Entity* e = entities[i];
         SynchedEntityData* data = e->getEntityData();
@@ -250,7 +243,6 @@ void Level::tick() {
     //  }
     //  _pendingEntityData.clear();
     //}
-    TIMER_POP();
 }
 
 /*protected*/
@@ -269,7 +261,6 @@ void Level::tickTiles() {
     // clang-format on
     const int pollChunkOffsetsSize = sizeof(pollChunkOffsets) / sizeof(int);
 
-    TIMER_PUSH("buildList");
     for (const Player* player : players) {
         int xx = Mth::floor(player->x / 16);
         int zz = Mth::floor(player->z / 16);
@@ -281,18 +272,14 @@ void Level::tickTiles() {
                 _chunksToPoll.insert(ChunkPos(xp, zp));
         }
     }
-    TIMER_POP();
 
     //if (delayUntilNextMoodSound > 0) delayUntilNextMoodSound--;
-    TIMER_PUSH("loop");
     for (ChunkPosSet::iterator it = _chunksToPoll.begin(); it != _chunksToPoll.end(); ++it) {
         const ChunkPos& cp = *it;
         int xo = cp.x * 16;
         int zo = cp.z * 16;
         // LevelSource region = new Region(this, xo, 0, zo, xo + 16, 128, zo + 16);
-        TIMER_PUSH("getChunk");
         LevelChunk* lc = this->getChunk(cp.x, cp.z);
-        TIMER_POP_PUSH("tickChunk");
         //lc->tick();
 
         //if (delayUntilNextMoodSound == 0) {
@@ -314,7 +301,6 @@ void Level::tickTiles() {
         //    }
         //}
 
-        TIMER_POP_PUSH("tickTiles");
         for (int i = 0; i < 20; i++) { //@todo: CHUNK_TILE_TICK_COUNT
             _randValue = _randValue * 3 + _addend;
             int val = (_randValue >> 2);
@@ -327,9 +313,7 @@ void Level::tickTiles() {
                 Tile::tiles[id]->tick(this, x + xo, y, z + zo, &random);
             }
         }
-        TIMER_POP();
     }
-    TIMER_POP();
 }
 
 bool Level::tickPendingTicks(bool force) {
@@ -392,7 +376,6 @@ void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 
 // The search only reads tiles within its reach, copied into a Region
 bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const PathOptions& options) {
-    TIMER_PUSH("pathfind");
     const int r = (int)(maxDist + 16);
     const int x = Mth::floor(from->x);
     const int y = Mth::floor(from->y);
@@ -400,13 +383,10 @@ bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const 
     Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
     _pathFinder->setLevelSource(&region);
     _pathFinder->setOptions(options);
-    const bool found = _pathFinder->findPath(*path, from, to, maxDist);
-    TIMER_POP();
-    return found;
+    return _pathFinder->findPath(*path, from, to, maxDist);
 }
 
 bool Level::findPath(Path* path, Entity* from, int xt, int yt, int zt, float maxDist, const PathOptions& options) {
-    TIMER_PUSH("pathfind");
     const int r = (int)(maxDist + 8);
     const int x = Mth::floor(from->x);
     const int y = Mth::floor(from->y);
@@ -414,9 +394,7 @@ bool Level::findPath(Path* path, Entity* from, int xt, int yt, int zt, float max
     Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
     _pathFinder->setLevelSource(&region);
     _pathFinder->setOptions(options);
-    const bool found = _pathFinder->findPath(*path, from, xt, yt, zt, maxDist);
-    TIMER_POP();
-    return found;
+    return _pathFinder->findPath(*path, from, xt, yt, zt, maxDist);
 }
 
 /**
@@ -1324,9 +1302,6 @@ void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
 }
 
 void Level::tickEntities() {
-    TIMER_PUSH("entities");
-
-    TIMER_PUSH("remove");
     //Util::removeAll<Entity*>(entities, _entitiesToRemove);
     //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
     //       Entity* e = _entitiesToRemove[j];
@@ -1344,7 +1319,6 @@ void Level::tickEntities() {
 
     EntityList pendingRemovedEntities;
 
-    TIMER_POP_PUSH("regular");
     for (unsigned int i = 0; i < entities.size(); i++) {
         Entity* e = entities[i];
 
@@ -1357,7 +1331,6 @@ void Level::tickEntities() {
             tick(e);
         }
 
-        TIMER_PUSH("remove");
         if (e->removed && (!e->isPlayer() || e->reallyRemoveIfPlayer)) {
             int xc = e->xChunk;
             int zc = e->zChunk;
@@ -1371,10 +1344,8 @@ void Level::tickEntities() {
             entityRemoved(e);
             pendingRemovedEntities.push_back(e);
         }
-        TIMER_POP();
     }
 
-    TIMER_POP_PUSH("remove");
     for (unsigned int i = 0; i < pendingRemovedEntities.size(); ++i) {
         Entity* e = pendingRemovedEntities[i];
         //if (!e->isPlayer()) // @todo: remove fast as heck
@@ -1396,7 +1367,6 @@ void Level::tickEntities() {
         }
     }
 
-    TIMER_POP_PUSH("tileEntities");
     updatingTileEntities = true;
     for (unsigned int i = 0; i < tileEntities.size(); ++i) {
         TileEntity* te = tileEntities[i];
@@ -1422,7 +1392,6 @@ void Level::tickEntities() {
     }
     updatingTileEntities = false;
 
-    TIMER_POP_PUSH("pendingTileEntities");
     if (!pendingTileEntities.empty()) {
         for (unsigned int i = 0; i < pendingTileEntities.size(); ++i) {
             TileEntity* e = pendingTileEntities[i];
@@ -1453,9 +1422,6 @@ void Level::tickEntities() {
         }
         pendingTileEntities.clear();
     }
-
-    TIMER_POP();
-    TIMER_POP();
 }
 
 void Level::tick(Entity* e) {
@@ -1483,7 +1449,6 @@ void Level::tick(Entity* e, bool actual) {
             e->tick();
     }
 
-    TIMER_PUSH("chunkCheck");
     // SANITY!!
     if (e->x != e->x) e->x = e->xOld; // @note: checking for NaN, not sure about Infinite
     if (e->y != e->y) e->y = e->yOld;
@@ -1507,7 +1472,6 @@ void Level::tick(Entity* e, bool actual) {
             e->inChunk = false;
         }
     }
-    TIMER_POP();
 
     Entity* rider = e->getRider();
     if (actual && e->inChunk && rider) {

@@ -143,7 +143,6 @@ public:
     bool hideGui = false;
     bool thirdPersonView = false;
     float brightness = 0; // 0: as the light is, 1: dark places are the brightest
-    bool renderDebug = false;
 
     bool isFlying = false;
     bool fixedCamera = false;

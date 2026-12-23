@@ -51,8 +51,6 @@ file(GLOB_RECURSE PEWIKU_COMMON_SOURCES CONFIGURE_DEPENDS
 )
 list(REMOVE_ITEM PEWIKU_COMMON_SOURCES
     ${PEWIKU_EXCLUDED_SOURCES}
-    # Client code: it draws with OpenGL.
-    "${SRC_DIR}/util/PerfRenderer.cpp"
     # Inventory.cpp tests DEBUG, ExternalFileLevelStorageSource.cpp STANDALONE_SERVER.
     "${SRC_DIR}/world/entity/player/Inventory.cpp"
     "${SRC_DIR}/world/level/storage/ExternalFileLevelStorageSource.cpp"

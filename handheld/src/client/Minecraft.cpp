@@ -31,8 +31,6 @@
 #include "../platform/CThread.h"
 #include "../platform/input/Mouse.h"
 #include "../AppPlatform.h"
-#include "../util/PerfTimer.h"
-#include "../util/PerfRenderer.h"
 #include "player/input/MouseBuildInput.h"
 
 #include "../world/Facing.h"
@@ -156,7 +154,6 @@ Minecraft::~Minecraft() {
     delete inputHolder;
 
     delete storageSource;
-    delete _perfRenderer;
     delete _commandServer;
 
 #ifndef STANDALONE_SERVER
@@ -369,8 +366,6 @@ void Minecraft::update() {
 
     if (Options::debugGl) LOGV(">>>>>>>>>>\n");
 
-    TIMER_PUSH("root");
-
     if (pause && level != nullptr) {
         float lastA = timer.a;
         timer.advanceTime();
@@ -383,47 +378,22 @@ void Minecraft::update() {
         raknetInstance->runEvents(netCallback);
     }
 
-    TIMER_PUSH("tick");
     int toTick = timer.ticks;
     for (int i = 0; i < toTick; ++i, ++ticks)
         tick(i, toTick - 1);
 
-    TIMER_POP_PUSH("updatelights");
     if (level && !isGeneratingLevel) {
         level->updateLights();
     }
-    TIMER_POP();
 
 #ifndef STANDALONE_SERVER
     if (gameMode != nullptr) gameMode->render(timer.a);
-    TIMER_PUSH("sound");
     soundEngine->update(player, timer.a);
-    TIMER_POP_PUSH("render");
     gameRenderer->render(timer.a);
-    TIMER_POP();
+    Multitouch::resetThisUpdate();
+    checkGlError("Update finished");
 #else
     CThread::sleep(1);
-#endif
-#ifndef STANDALONE_SERVER
-    Multitouch::resetThisUpdate();
-#endif
-    TIMER_POP();
-#ifndef STANDALONE_SERVER
-    checkGlError("Update finished");
-
-    if (options.renderDebug) {
-        if (!PerfTimer::enabled) {
-            PerfTimer::reset();
-            PerfTimer::enabled = true;
-        }
-
-        //TIMER_PUSH("debugfps");
-        _perfRenderer->renderFpsMeter(1);
-        checkGlError("render debug");
-        //TIMER_POP();
-    } else {
-        PerfTimer::enabled = false;
-    }
 #endif
 }
 
@@ -437,7 +407,6 @@ void Minecraft::tick(int nTick, int maxTick) {
         }
     }
 #endif
-    TIMER_PUSH("gameMode");
     if (level && !pause) {
         gameMode->tick();
     }
@@ -450,15 +419,12 @@ void Minecraft::tick(int nTick, int maxTick) {
         if (!text.empty()) showMessage(text);
     }
 
-    TIMER_POP_PUSH("commandServer");
     if (level && _commandServer) {
         _commandServer->tick();
     }
 
-    TIMER_POP_PUSH("input");
     tickInput();
 #ifndef STANDALONE_SERVER
-    TIMER_POP_PUSH("gui");
     if (player) gui.tick();
 #endif
     //
@@ -481,10 +447,8 @@ void Minecraft::tick(int nTick, int maxTick) {
     if (level != nullptr) {
         if (!pause) {
 #ifndef STANDALONE_SERVER
-            TIMER_POP_PUSH("gameRenderer");
             gameRenderer->tick(nTick, maxTick);
 
-            TIMER_POP_PUSH("levelRenderer");
             levelRenderer->tick();
 #endif
             if (!level->isClientSide && level->difficulty != options.difficulty) {
@@ -492,15 +456,12 @@ void Minecraft::tick(int nTick, int maxTick) {
                 raknetInstance->send(new AdventureSettingsPacket(level->adventureSettings, level->difficulty));
             }
 
-            TIMER_POP_PUSH("level");
             level->tickEntities();
             level->tick();
 #ifndef STANDALONE_SERVER
-            TIMER_POP_PUSH("animateTick");
             if (player) {
                 level->animateTick(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
             }
-            TIMER_POP_PUSH("particles");
             particleEngine->tick();
 #endif
         }
@@ -508,7 +469,6 @@ void Minecraft::tick(int nTick, int maxTick) {
 #ifndef STANDALONE_SERVER
     if (!pause && !(screen && !screen->renderGameBehind())) {
         if (nTick == maxTick && options.animateTextures) {
-            TIMER_POP_PUSH("textures");
             textures->tick(true);
         }
     }
@@ -522,7 +482,6 @@ void Minecraft::tick(int nTick, int maxTick) {
     //      Most likely keyboard and mouse could/should be reset here as well.
     Multitouch::reset();
 #endif
-    TIMER_POP();
 }
 
 //@port: add levels cache
@@ -575,7 +534,6 @@ void Minecraft::tickInput() {
         allowGuiClicks = !mouseGrabbed;
     }
 
-    TIMER_PUSH("mouse");
     while (Mouse::next()) {
         const MouseAction e = Mouse::getEvent();
         gui.hotbar.trackHold(e);
@@ -625,7 +583,6 @@ void Minecraft::tickInput() {
         */
     }
 
-    TIMER_POP_PUSH("keyboard");
     while (Keyboard::next()) {
         int key = Keyboard::getEventKey();
         bool isPressed = (Keyboard::getEventKeyState() == KeyboardAction::KEYDOWN);
@@ -742,9 +699,6 @@ void Minecraft::tickInput() {
                 for (int i = Inventory::MAX_SELECTION_SIZE; i < player->inventory->getContainerSize(); ++i)
                     if (player->inventory->getItem(i)) player->inventory->dropSlot(i, false);
             }
-            if (key == Keyboard::KEY_F3) {
-                options.renderDebug = !options.renderDebug;
-            }
             if (key == Keyboard::KEY_M) {
                 options.difficulty =
                     (options.difficulty == Difficulty::PEACEFUL) ? Difficulty::NORMAL : Difficulty::PEACEFUL;
@@ -756,11 +710,6 @@ void Minecraft::tickInput() {
                     level->tick();
             }
 
-            if (options.renderDebug) {
-                if (key >= '0' && key <= '9') {
-                    _perfRenderer->debugFpsMeterKeyPress(key - '0');
-                }
-            }
             if (key == Keyboard::KEY_F10) {
                 options.toggle(&Options::Option::USE_TOUCHSCREEN, 1);
             }
@@ -792,7 +741,6 @@ void Minecraft::tickInput() {
         }
     }
 
-    TIMER_POP_PUSH("tickbuild");
     BuildActionIntention bai;
     // @note: This might be a problem. This method is polling based here, but
     //        event based when using mouse (or keys..), and in java. Not quite
@@ -808,7 +756,6 @@ void Minecraft::tickInput() {
          (options.useMouseForDigging ? (Mouse::isButtonDown(MouseAction::ACTION_LEFT) && mouseDiggable)
                                      : Keyboard::isKeyDown(options.keyDestroy.key)));
 
-    TIMER_POP_PUSH("handlemouse");
     if (!useTouchscreen()) {
         handleMouseDown(MouseAction::ACTION_LEFT, isTryingToDestroyBlock);
     } else {
@@ -825,7 +772,6 @@ void Minecraft::tickInput() {
     //Keyboard::reset();
     //Mouse::reset();
 
-    TIMER_POP();
 #endif
 }
 
@@ -1055,8 +1001,6 @@ void Minecraft::init() {
 
     // Platform specific initialization here
     font = new Font(&options, "font/default8.png", textures, platform());
-
-    _perfRenderer = new PerfRenderer(this, font);
 
     checkGlError("Init complete");
 #endif

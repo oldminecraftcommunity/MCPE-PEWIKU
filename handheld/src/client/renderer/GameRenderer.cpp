@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "../../util/Mth.h"
-#include "../../util/PerfTimer.h"
 
 #include "LevelRenderer.h"
 #include "ItemInHandRenderer.h"
@@ -116,7 +115,6 @@ void GameRenderer::render(float a) {
     viewWidth = mc->width;
     viewHeight = mc->height;
     glViewport(0, 0, viewWidth, viewHeight);
-    TIMER_PUSH("mouse");
     if (mc->player && mc->mouseGrabbed) {
         mc->mouseHandler.poll();
 
@@ -153,13 +151,11 @@ void GameRenderer::render(float a) {
             yMouse = -9999;
         }
     }
-    TIMER_POP();
 
     bool hasClearedColorBuffer = false;
     bool hasSetupGuiScreen = false;
     if (mc->isLevelGenerated()) {
 
-        TIMER_PUSH("level");
         if (_t_keepPic < 0) {
             if (!(mc->screen && !mc->screen->renderGameBehind())) {
 
@@ -167,14 +163,12 @@ void GameRenderer::render(float a) {
                 hasClearedColorBuffer = true;
 
                 if (!mc->options.hideGui) {
-                    TIMER_POP_PUSH("gui");
                     setupGuiScreen(false);
                     hasSetupGuiScreen = true;
                     mc->gui.render(a);
                 }
             }
         }
-        TIMER_POP();
 
     } else {
         glMatrixMode(GL_PROJECTION);
@@ -218,7 +212,6 @@ void GameRenderer::renderLevel(float a) {
         }
     }
 
-    TIMER_PUSH("pick");
     pick(a);
     LightTexture::update(mc->level, mc->options.brightness, a);
 
@@ -232,19 +225,16 @@ void GameRenderer::renderLevel(float a) {
     for (int i = 0; i < 2; i++) {
         setEyeColorMask(i);
 
-        TIMER_POP_PUSH("clear");
         glViewport(0, 0, viewWidth, viewHeight);
         setupClearColor(a);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glEnable2(GL_CULL_FACE);
 
-        TIMER_POP_PUSH("camera");
         setupCamera(a, i);
 
         //         if(mc->options.fancyGraphics) {
         //          setupFog(-1);
-        //          TIMER_POP_PUSH("sky");
         //          glFogf(GL_FOG_START, renderDistance  * 0.2f);
         //          glFogf(GL_FOG_END, renderDistance *0.75);
         //             levelRenderer->renderSky(a);
@@ -258,11 +248,9 @@ void GameRenderer::renderLevel(float a) {
             glShadeModel2(GL_SMOOTH);
         }
 
-        TIMER_POP_PUSH("frustrum");
         FrustumCuller frustum(projection.data, modelView.data);
         frustum.prepare(xOff, yOff, zOff);
 
-        TIMER_POP_PUSH("culling");
         mc->levelRenderer->cull(&frustum, a);
         mc->levelRenderer->updateDirtyChunks(cameraEntity, false);
 
@@ -277,19 +265,15 @@ void GameRenderer::renderLevel(float a) {
         glDisable2(GL_ALPHA_TEST);
         glDisable2(GL_BLEND);
         glEnable2(GL_CULL_FACE);
-        TIMER_POP_PUSH("terrain-0");
         levelRenderer->render(cameraEntity, 0, a);
 
-        TIMER_POP_PUSH("terrain-1");
         glEnable2(GL_ALPHA_TEST);
         levelRenderer->render(cameraEntity, 1, a);
 
         glShadeModel2(GL_FLAT);
-        TIMER_POP_PUSH("entities");
         mc->levelRenderer->renderEntities(cameraEntity->getPos(a), &frustum, a);
         mc->levelRenderer->renderMobCracks(cameraEntity, a);
         //        setupFog(0);
-        TIMER_POP_PUSH("particles");
         particleEngine->render(cameraEntity, a);
 
         const bool hasSelection = zoom == 1 && !isPicture && cameraEntity->isPlayer() && mc->hitResult.isHit();
@@ -307,7 +291,6 @@ void GameRenderer::renderLevel(float a) {
         glDepthMask(GL_FALSE);
         glDisable2(GL_ALPHA_TEST);
         mc->textures->loadAndBindTexture("terrain.png");
-        TIMER_POP_PUSH("terrain-water");
         glEnable2(GL_DEPTH_TEST);
         if (mc->options.ambientOcclusion) glShadeModel2(GL_SMOOTH);
         // Of the faces of the water only the nearest ones show, not those behind them
@@ -335,18 +318,13 @@ void GameRenderer::renderLevel(float a) {
         setupFog(1);
 
         if (zoom == 1 && !isPicture) {
-            TIMER_POP_PUSH("hand");
             glClear(GL_DEPTH_BUFFER_BIT);
             renderItemInHand(a, i);
         }
 
-        if (!mc->options.anaglyph3d) {
-            TIMER_POP();
-            return;
-        }
+        if (!mc->options.anaglyph3d) return;
     }
     glColorMask(true, true, true, false);
-    TIMER_POP();
 }
 
 void GameRenderer::tickFov() {
@@ -660,7 +638,6 @@ void GameRenderer::markSelection(Mob* cameraEntity, float a) {
 }
 
 void GameRenderer::renderSelection(Mob* cameraEntity, float a) {
-    TIMER_POP_PUSH("select");
     glEnable2(GL_STENCIL_TEST);
     glStencilFunc(GL_EQUAL, 1, 0xff);
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
@@ -1011,7 +988,6 @@ void GameRenderer::onGraphicsReset() {
 
 void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a) {
     // if(mc->options.isCloudsOn()) {
-    TIMER_PUSH("clouds");
     glMatrixMode(GL_PROJECTION);
     glPushMatrix2();
     glLoadIdentity2();
@@ -1052,6 +1028,5 @@ void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a)
     glMatrixMode(GL_PROJECTION);
     glPopMatrix2();
     glMatrixMode(GL_MODELVIEW);
-    TIMER_POP();
     //}
 }

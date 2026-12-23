@@ -33,7 +33,6 @@ class Screen;
 class Font;
 class LevelStorageSource;
 class BuildActionIntention;
-class PerfRenderer;
 class LevelSettings;
 class IRakNetInstance;
 class NetEventCallback;
@@ -243,7 +242,6 @@ private:
     //int _respawnPlayerTicks;
     Player* _pendingRemovePlayer; // @attn @todo @fix: remove this shait and fix the respawn behaviour
 
-    PerfRenderer* _perfRenderer = nullptr;
     CommandServer* _commandServer = nullptr;
 
     // Waits for the next tick, the packets may still use the level

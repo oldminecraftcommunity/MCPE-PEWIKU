@@ -39,7 +39,6 @@ add_executable(pewiku_tests
     LocalizationTest.cpp
     OptionsTest.cpp
     PacketTest.cpp
-    PerfTimerTest.cpp
     PlayerLookTest.cpp
     PlayerStepAsideTest.cpp
     LightColorsTest.cpp

@@ -12,7 +12,6 @@
 #include "../level/tile/Tile.h"
 #include "../../util/Mth.h"
 #include "../../util/Random.h"
-#include "../../util/PerfTimer.h"
 #include "../../platform/time.h"
 
 #include "../../nbt/Tag.h"
@@ -151,8 +150,6 @@ void Mob::baseTick() {
         onFire = fireTime > 1 ? fireTime - 1 : BurnTimeAtGuest;
     }
 
-    TIMER_PUSH("mobBaseTick");
-
     if (isAlive() && ((ambientSoundTime++ & 15) == 0) && random.nextInt(2000) < ambientSoundTime) {
         ambientSoundTime = -getAmbientSoundInterval();
         playAmbientSound();
@@ -209,8 +206,6 @@ void Mob::baseTick() {
     xRotO = xRot;
 
     forgetLastHurtByMob();
-
-    TIMER_POP();
 
     if (!level->isClientSide) {
         // Movement packets are unreliable, so the state of a still mob is repeated once a second.
@@ -782,7 +777,6 @@ bool Mob::isWaterMob() {
 void Mob::aiStep() {
     //@todo? 30 lines of code here in java version
 
-    TIMER_PUSH("ai");
     if (isImmobile()) {
         jumping = false;
         xxa = 0;
@@ -791,17 +785,12 @@ void Mob::aiStep() {
     } else {
         if (!interpolateOnly()) {
             if (useNewAi()) {
-                TIMER_PUSH("newAi");
                 newServerAiStep();
-                TIMER_POP();
             } else {
-                TIMER_PUSH("oldAi");
                 updateAi();
-                TIMER_POP();
             }
         }
     }
-    TIMER_POP_PUSH("move");
 
     bool inWater = isInWater();
     bool inLava = isInLava();
@@ -840,9 +829,7 @@ void Mob::aiStep() {
         flyingSpeed = normalAirControllSpeed;
     }
 
-    TIMER_POP_PUSH("push");
     pushEntities();
-    TIMER_POP();
 }
 
 /*protected*/
@@ -853,28 +840,20 @@ void Mob::newServerAiStep() {
     noActionTime++;
     turnEasing.tick();
 
-    TIMER_PUSH("checkDespawn");
     checkDespawn();
     jumping = false;
 
-    TIMER_POP_PUSH("sensing");
     sensing->tick();
 
-    TIMER_POP_PUSH("targetSelector");
     targetSelector->tick();
 
-    TIMER_POP_PUSH("goalSelector");
     goalSelector->tick();
 
-    TIMER_POP_PUSH("navigation");
     navigation->tick();
 
-    TIMER_POP_PUSH("controls");
     moveControl->tick();
     lookControl->tick();
     jumpControl->tick();
-
-    TIMER_POP();
 }
 
 bool Mob::isImmobile() {
