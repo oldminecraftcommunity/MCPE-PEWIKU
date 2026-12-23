@@ -2,10 +2,13 @@
 #include "../../../platform/log.h"
 
 #include <cerrno>
+#include <climits>
 
 const int SECTOR_BYTES = 4096;
 const int SECTOR_INTS = SECTOR_BYTES / 4;
 const int SECTOR_COLS = 32;
+// Places in the file are ints
+const int MAX_SECTORS = INT_MAX / SECTOR_BYTES;
 
 static const char* const REGION_DAT_NAME = "chunks.dat";
 
@@ -46,16 +49,16 @@ bool RegionFile::open() {
         logAssert(fread(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
 
         // setup blocked sectors
-        for (int sector = 0; sector < SECTOR_INTS; sector++) {
-            int offset = offsets[sector];
-            if (offset) {
-                int base = offset >> 8;
-                int count = offset & 0xff;
-
-                for (int i = 0; i < count; i++) {
-                    sectorFree[base + i] = false;
-                }
+        for (int chunk = 0; chunk < SECTOR_INTS; chunk++) {
+            const int base = offsets[chunk] >> 8;
+            const int count = offsets[chunk] & 0xff;
+            if (base < 1 || base + count > MAX_SECTORS) {
+                // not written or damaged
+                offsets[chunk] = 0;
+                continue;
             }
+            for (int i = 0; i < count; i++)
+                sectorFree[base + i] = false;
         }
         return true;
     }
@@ -79,33 +82,18 @@ void RegionFile::close() {
     }
 }
 
-bool RegionFile::readChunk(int x, int z, RakNet::BitStream** destChunkData) {
-    int offset = offsets[x + z * SECTOR_COLS];
+bool RegionFile::readChunk(int x, int z, std::span<unsigned char> chunkData) {
+    const int offset = offsets[x + z * SECTOR_COLS];
+    // not written to file yet
+    if (offset == 0) return false;
 
-    if (offset == 0) {
-        // not written to file yet
-        return false;
-    }
-
-    int sectorNum = offset >> 8;
-
-    fseek(file, sectorNum * SECTOR_BYTES, SEEK_SET);
-    int length = 0;
-    logAssert(fread(&length, sizeof(int), 1, file), 1);
-
-    assert(length < ((offset & 0xff) * SECTOR_BYTES));
-    length -= sizeof(int);
-    if (length <= 0) {
-        //*destChunkData = NULL;
-        //return false;
-    }
-
-    unsigned char* data = new unsigned char[length];
-    logAssert(fread(data, 1, length, file), length);
-    *destChunkData = new RakNet::BitStream(data, length, false);
-    //delete [] data;
-
-    return true;
+    // The size counts itself
+    const int minSize = static_cast<int>(sizeof(int) + chunkData.size());
+    const int maxSize = (offset & 0xff) * SECTOR_BYTES;
+    int size = 0;
+    fseek(file, (offset >> 8) * SECTOR_BYTES, SEEK_SET);
+    return fread(&size, sizeof(int), 1, file) == 1 && size >= minSize && size <= maxSize &&
+           fread(chunkData.data(), 1, chunkData.size(), file) == chunkData.size();
 }
 
 bool RegionFile::writeChunk(int x, int z, RakNet::BitStream& chunkData) {

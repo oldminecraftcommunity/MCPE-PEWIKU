@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "Golden.h"
 #include "Hash.h"
@@ -129,9 +130,12 @@ void save(Level& level) {
 
 // Minecraft::prepareLevel for a saved level, then its player
 void load(Level& level) {
-    for (int x = 8; x < LEVEL_WIDTH; x += CHUNK_WIDTH)
-        for (int z = 8; z < LEVEL_DEPTH; z += CHUNK_DEPTH)
+    for (int x = 8; x < LEVEL_WIDTH; x += CHUNK_WIDTH) {
+        for (int z = 8; z < LEVEL_DEPTH; z += CHUNK_DEPTH) {
             level.getTile(x, 64, z);
+            if (!level.getChunkAt(x, z)->createdFromSave) level.updateLights();
+        }
+    }
     level.updateLights();
     level.loadEntities();
     level.loadPlayer(new LocalTestPlayer(&level), true);
@@ -161,6 +165,29 @@ std::string savedFiles() {
 void removeFiles() {
     for (const char* name : {"level.dat", "level.dat_old", "entities.dat", "chunks.dat"})
         std::remove(pathOf(name).c_str());
+}
+
+constexpr int ChunkCount = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
+
+LevelChunk* chunkAt(Level& level, int number) {
+    return level.getChunk(number % CHUNK_CACHE_WIDTH, number / CHUNK_CACHE_WIDTH);
+}
+
+std::vector<std::string> tilesOfChunks(Level& level) {
+    std::vector<std::string> tiles;
+    for (int i = 0; i < ChunkCount; ++i) {
+        LevelChunk* chunk = chunkAt(level, i);
+        Hash hash;
+        hash.add(chunk->getBlockData(), CHUNK_BLOCK_COUNT);
+        hash.add(chunk->data.data, chunk->data.length);
+        tiles.push_back(hash.hex());
+    }
+    return tiles;
+}
+
+// Where the file has a chunk: after the table and the chunks before it, 21 sectors each
+std::uintmax_t placeInFile(int number) {
+    return (1 + number * 21) * 4096;
 }
 
 } // namespace
@@ -229,5 +256,32 @@ TEST_CASE("A world whose chunks cannot be read keeps its files") {
         world.level.saveGame();
     }
     CHECK(savedFiles() == files);
+    removeFiles();
+}
+
+TEST_CASE("The chunks that a cut file has lost are generated again") {
+    initWorldStatics();
+    removeFiles();
+
+    const int firstLost = 8 * CHUNK_CACHE_WIDTH + 3;
+    std::vector<std::string> tiles;
+    {
+        const std::unique_ptr<World> world(new World(LevelSettings(Seed, GameType::Survival)));
+        generateWorld(world->level);
+        save(world->level);
+        tiles = tilesOfChunks(world->level);
+    }
+    std::filesystem::resize_file(pathOf("chunks.dat"), placeInFile(firstLost) + 1000);
+    {
+        const std::unique_ptr<World> world(new World(LevelSettings(1, GameType::Creative)));
+        load(world->level);
+        const std::vector<std::string> loaded = tilesOfChunks(world->level);
+        for (int i = 0; i < ChunkCount; ++i) {
+            CAPTURE(i);
+            REQUIRE(chunkAt(world->level, i)->createdFromSave == (i < firstLost));
+            // The ones next to the cut lack the decoration that came from the whole chunks
+            if (i < firstLost || i >= firstLost + 2 * CHUNK_CACHE_WIDTH) REQUIRE(loaded[i] == tiles[i]);
+        }
+    }
     removeFiles();
 }

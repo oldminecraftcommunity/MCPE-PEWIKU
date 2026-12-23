@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_WORLD_LEVEL_STORAGE__RegionFile_H__
 
 #include <map>
+#include <span>
 #include <string>
 #include <raknet/BitStream.h>
 
@@ -15,7 +16,8 @@ public:
 
     // Makes the file if there is none
     bool open();
-    bool readChunk(int x, int z, RakNet::BitStream** destChunkData);
+    // Fills chunkData. False if the chunk is not in the file or damaged
+    bool readChunk(int x, int z, std::span<unsigned char> chunkData);
     bool writeChunk(int x, int z, RakNet::BitStream& chunkData);
 
 private:

@@ -332,7 +332,7 @@ void Minecraft::prepareLevel(const std::string& title) {
             B.stop();
             L.start();
             // The generator looks at the light
-            if (level->isNew()) level->updateLights();
+            if (!level->getChunkAt(x, z)->createdFromSave) level->updateLights();
             L.stop();
         }
     }

@@ -54,6 +54,7 @@ add_executable(pewiku_tests
     PortForwardingTest.cpp
     RandomTest.cpp
     RakNetWindowTest.cpp
+    RegionFileTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
     WindowStateTest.cpp

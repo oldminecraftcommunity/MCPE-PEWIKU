@@ -319,25 +319,23 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
         return nullptr;
     }
 
-    RakNet::BitStream* chunkData = nullptr;
-    if (!regionFile->readChunk(x, z, &chunkData)) {
-        //LOGI("Failed to read data for {}, {}\n", x, z);
+    // The same parts as in save(), without the light in old worlds
+    const int lightSize = loadedStorageVersion >= ChunkVersion_Light ? CHUNK_BLOCK_COUNT : 0;
+    std::vector<unsigned char> bytes(CHUNK_BLOCK_COUNT + CHUNK_BLOCK_COUNT / 2 + lightSize + CHUNK_COLUMNS);
+    if (!regionFile->readChunk(x, z, bytes)) {
+        if (loadedLevelData) LOGW("Chunk {}, {} is damaged or missing, it is generated again\n", x, z);
         return nullptr;
     }
-
-    chunkData->ResetReadPointer();
+    RakNet::BitStream chunkData(bytes.data(), static_cast<unsigned int>(bytes.size()), false);
 
     unsigned char* blockIds = new unsigned char[CHUNK_BLOCK_COUNT];
-    chunkData->Read((char*)blockIds, CHUNK_BLOCK_COUNT);
+    chunkData.Read((char*)blockIds, CHUNK_BLOCK_COUNT);
 
     LevelChunk* levelChunk = new LevelChunk(level, blockIds, x, z);
-    chunkData->Read((char*)levelChunk->data.data, CHUNK_BLOCK_COUNT / 2);
+    chunkData.Read((char*)levelChunk->data.data, CHUNK_BLOCK_COUNT / 2);
     // LightEngine calculates the light anew
-    if (loadedStorageVersion >= ChunkVersion_Light) chunkData->IgnoreBytes(CHUNK_BLOCK_COUNT);
-    chunkData->Read((char*)levelChunk->updateMap, CHUNK_COLUMNS);
-
-    delete[] chunkData->GetData();
-    delete chunkData;
+    chunkData.IgnoreBytes(lightSize);
+    chunkData.Read((char*)levelChunk->updateMap, CHUNK_COLUMNS);
 
     //bool dbg = (x == 7 && z == 9);
 
