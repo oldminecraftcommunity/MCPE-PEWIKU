@@ -128,7 +128,7 @@ TEST_CASE("Server settings read what they write") {
     I18n::loadLanguage(&assets, "en_US");
 
     ServerSettings settings;
-    settings.language = "ru_RU";
+    settings.language = "ru_CIS";
     settings.port = 5;
     settings.gameType = GameType::Survival;
     settings.difficulty = Difficulty::PEACEFUL;
@@ -148,7 +148,7 @@ TEST_CASE("Server settings read what they write") {
         again.push_back(setting.property);
     CHECK(join(again) == join(written));
     CHECK(
-        join(written) == "language=ru_RU;levelname=level;leveldir=level;port=5;maxplayers=16;"
+        join(written) == "language=ru_CIS;levelname=level;leveldir=level;port=5;maxplayers=16;"
                          "gametype=survival;difficulty=peaceful;seed=seed;upnp=true;"
     );
 }

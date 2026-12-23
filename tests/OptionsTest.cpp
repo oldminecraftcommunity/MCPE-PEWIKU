@@ -26,7 +26,7 @@ void fill(Options& options, bool flag) {
     options.serverVisible = flag;
     options.upnp = flag;
     options.difficulty = flag ? 3 : 2;
-    options.language = flag ? "ru_RU" : "en_US";
+    options.language = flag ? "ru_CIS" : "en_US";
     options.playScreenTabs = flag;
     options.thirdPersonView = flag;
     options.viewDistance = flag ? 3 : 1;
