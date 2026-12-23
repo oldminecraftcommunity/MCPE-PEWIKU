@@ -61,6 +61,7 @@ add_executable(pewiku_tests
     RandomTest.cpp
     RakNetWindowTest.cpp
     RebuildQueueTest.cpp
+    RecipesGoldenTest.cpp
     RefusedUseTest.cpp
     RegionFileTest.cpp
     RenderRegionTest.cpp
