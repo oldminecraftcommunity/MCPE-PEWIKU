@@ -59,6 +59,7 @@ public:
     // In the tiles that mobs are breaking
     void renderMobCracks(Mob* camera, float a);
     void entityAdded(Entity* entity) override;
+    void entityRemoved(Entity* entity) override;
 
     void tick();
     // As many as there is time for in a frame

@@ -981,6 +981,10 @@ void LevelRenderer::entityAdded(Entity* entity) {
     EntityRenderDispatcher::getInstance()->onGraphicsReset();
 }
 
+void LevelRenderer::entityRemoved(Entity* entity) {
+    if (entity == mc->cameraTargetPlayer) mc->cameraTargetPlayer = mc->player;
+}
+
 int _t_keepPic = -1;
 
 void LevelRenderer::takePicture(TripodCamera* cam, Entity* entity) {
