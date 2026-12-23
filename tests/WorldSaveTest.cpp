@@ -292,6 +292,24 @@ TEST_CASE("The decoration of a generated chunk leaves the saved ones as they are
     removeFiles();
 }
 
+TEST_CASE("Tile entities whose chunk is lost are not loaded") {
+    initWorldStatics();
+    removeFiles();
+    {
+        World world(LevelSettings(Seed, GameType::Survival));
+        addTileEntities(world.level);
+        REQUIRE(world.level.tileEntities.size() == 3);
+        world.level.saveGame();
+    }
+    {
+        World world(LevelSettings(1, GameType::Creative));
+        REQUIRE(world.level.isEmptyTile(X, Y, Z));
+        world.level.loadEntities();
+        CHECK(world.level.tileEntities.empty());
+    }
+    removeFiles();
+}
+
 TEST_CASE("The chunks that a cut file has lost are generated again") {
     initWorldStatics();
     removeFiles();

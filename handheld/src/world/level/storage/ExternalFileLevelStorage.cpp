@@ -428,20 +428,18 @@ static void addLoadedEntity(Level* level, const CompoundTag& tag) {
 }
 
 static void addLoadedTileEntity(Level* level, const CompoundTag& tag) {
-    TileEntity* e = TileEntity::loadStatic(tag);
+    std::unique_ptr<TileEntity> e(TileEntity::loadStatic(tag));
     if (!e) return;
 
     LevelChunk* chunk = level->getChunkAt(e->x, e->z);
-    if (chunk && !chunk->hasTileEntityAt(e)) {
-        LOGV("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
-        chunk->addTileEntity(e);
-        return;
-    }
-    if (!chunk)
-        LOGE("Couldn't find chunk at {}, {} to add {}\n", e->x, e->z, e->type);
-    else
+    if (!Tile::isEntityTile[level->getTile(e->x, e->y, e->z)]) {
+        LOGW("{} at {}, {}, {} is lost with its tile\n", tag.getString("id"), e->x, e->y, e->z);
+    } else if (chunk->hasTileEntityAt(e.get())) {
         LOGE("Already have TileEntity at {}, {} to add {}\n", e->x, e->z, e->type);
-    delete e;
+    } else {
+        LOGV("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
+        chunk->addTileEntity(e.release());
+    }
 }
 
 void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
