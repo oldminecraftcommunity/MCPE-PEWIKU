@@ -114,7 +114,10 @@ void ParticleEngine::destroy(int x, int y, int z, Tile* tile, int data) {
                 float xp = x + (xx + 0.5f) / SD;
                 float yp = y + (yy + 0.5f) / SD;
                 float zp = z + (zz + 0.5f) / SD;
-                add((new TerrainParticle(level, xp, yp, zp, 2*(xp - x - 0.5f), 2*(yp - y - 0.5f), 2*(zp - z - 0.5f), tile, data))->init(x, y, z));
+                float xd = 2 * (xp - x - 0.5f);
+                float yd = 2 * (yp - y - 0.5f);
+                float zd = 2 * (zp - z - 0.5f);
+                add((new TerrainParticle(level, xp, yp, zp, xd, yd, zd, tile, data))->init(x, y, z));
             }
 }
 

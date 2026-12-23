@@ -171,9 +171,8 @@ bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
 	const int color = tt->getColor(level, x, y, z);
 	bool changed = false;
 	for (int face = 0; face < 6; ++face) {
-		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face],
-												z + Facing::STEP_Z[face], face))
-			continue;
+		const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
+		if (!noCulling && !tt->shouldRenderFace(level, nextX, nextY, nextZ, face)) continue;
 
 		// Only the top of the grass takes its colour
 		const bool isPlain = tt == (Tile*)Tile::grass && face != Facing::UP;
@@ -924,7 +923,8 @@ void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z
 	for (int face = 0; face < 6; ++face) {
 		const float* shade = FaceShades[face];
 		t.color(shade[0], shade[1], shade[2]);
-		t.light(CellLight::brighter(center, tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face])));
+		const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
+		t.light(CellLight::brighter(center, tt->getLight(level, nextX, nextY, nextZ)));
 		renderFace(tt, 0, 0, 0, face, tt->getTexture(face));
 	}
 	t.addOffset(0.5f, 0.5f, 0.5f);

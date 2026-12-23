@@ -27,8 +27,10 @@ enum Caster { NoCaster, FullCaster, GlassCaster, BoxesCaster };
 
 Caster getCaster(Tile* tile) {
 	if (!tile) return NoCaster;
-	if (tile->isSolidRender())
-		return tile->getRenderShape() == Tile::SHAPE_BLOCK && Tile::lightEmission[tile->id] == 0 ? FullCaster : NoCaster;
+	if (tile->isSolidRender()) {
+		const bool isLamp = Tile::lightEmission[tile->id] > 0;
+		return tile->getRenderShape() == Tile::SHAPE_BLOCK && !isLamp ? FullCaster : NoCaster;
+	}
 	if (tile == Tile::glass) return GlassCaster;
 	if (tile == Tile::stoneSlabHalf || tile == Tile::farmland || tile == Tile::topSnow || tile == Tile::trapdoor
 			|| tile == Tile::chest || tile == Tile::bed || tile == Tile::cactus || tile == Tile::sign || tile == Tile::wallSign)

@@ -78,7 +78,9 @@ float Mob::getWalkingSpeedModifier() {
 
 bool Mob::canSee( Entity* target )
 {
-	return !level->clip(Vec3(x, y + getHeadHeight(), z), Vec3(target->x, target->y + target->getHeadHeight(), target->z)).isHit();
+	const Vec3 eyes(x, y + getHeadHeight(), z);
+	const Vec3 targetEyes(target->x, target->y + target->getHeadHeight(), target->z);
+	return !level->clip(eyes, targetEyes).isHit();
 }
 
 std::string Mob::getTexture()

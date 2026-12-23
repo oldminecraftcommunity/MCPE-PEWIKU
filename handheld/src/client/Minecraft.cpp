@@ -778,7 +778,8 @@ void Minecraft::tickInput() {
 						//((Animal*)mob)->setAge(-1000);
 						float dx = 4 - 8 * Mth::random() + 4 * Mth::sin(Mth::DEGRAD * player->yRot);
 						float dz = 4 - 8 * Mth::random() + 4 * Mth::cos(Mth::DEGRAD * player->yRot);
-						if (mob && !MobSpawner::addMob(level, mob, player->x + dx, player->y, player->z + dz, Mth::random()*360, 0, true))
+						float yRot = Mth::random() * 360;
+						if (mob && !MobSpawner::addMob(level, mob, player->x + dx, player->y, player->z + dz, yRot, 0, true))
 							delete mob;
 					}
 				}

@@ -124,8 +124,9 @@ public:
 		if (!hasUrls) return mapping;
 		const std::string portText = std::to_string(port);
 		char client[16] = "", localPort[6] = "", description[80] = "", enabled[4] = "", lease[16] = "";
-		if (UPNP_GetSpecificPortMappingEntry(urls.controlURL, data.first.servicetype, portText.c_str(), Protocol, nullptr,
-				client, localPort, description, enabled, lease) == UPNPCOMMAND_SUCCESS) {
+		const int result = UPNP_GetSpecificPortMappingEntry(urls.controlURL, data.first.servicetype, portText.c_str(), Protocol,
+				nullptr, client, localPort, description, enabled, lease);
+		if (result == UPNPCOMMAND_SUCCESS) {
 			mapping.localAddress = client;
 			mapping.description = description;
 		}

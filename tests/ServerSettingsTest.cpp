@@ -70,8 +70,9 @@ TEST_CASE("A properties file keeps the text of its owner") {
 
 TEST_CASE("Server settings take only the values that fit") {
     ServerSettings settings;
-    CHECK(settings.read({ { "levelname", "\xd0\x9c\xd0\xb8\xd1\x80" }, { "port", "19133" }, { "maxplayers", "100" },
-        { "gametype", "survival" }, { "difficulty", "hard" }, { "seed", "" }, { "upnp", "true" } }).empty());
+    const Properties right = { { "levelname", "\xd0\x9c\xd0\xb8\xd1\x80" }, { "port", "19133" }, { "maxplayers", "100" },
+        { "gametype", "survival" }, { "difficulty", "hard" }, { "seed", "" }, { "upnp", "true" } };
+    CHECK(settings.read(right).empty());
     CHECK(settings.levelName == "\xd0\x9c\xd0\xb8\xd1\x80");
     CHECK(settings.port == 19133);
     CHECK(settings.maxPlayers == 100);

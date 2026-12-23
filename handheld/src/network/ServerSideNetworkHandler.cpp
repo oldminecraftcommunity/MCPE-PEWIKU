@@ -243,13 +243,14 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
 			? GameType::Creative
 			: GameType::Survival;
 
-        StartGamePacket(
+        StartGamePacket startGame(
             level->getSeed(),
             level->getLevelData()->getGeneratorVersion(),
             gameType,
             newPlayer->entityId,
             newPlayer->x, newPlayer->y - newPlayer->heightOffset, newPlayer->z
-        ).write(&bitStream);
+        );
+        startGame.write(&bitStream);
 
         rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 	}
