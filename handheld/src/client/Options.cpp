@@ -114,29 +114,6 @@ void Options::initDefaultValues() {
 	keyMappings[k++] = &keyMenuOk;
 	keyMappings[k++] = &keyMenuCancel;
 
-//	"Polymorphism" at it's worst. At least it's better to have it here
-//	for now, then to have it spread all around the game code (even if
-//	it would be slightly better performance with it inlined. Should
-//  probably create separate subclasses (or read from file).
-
-#if !defined(PLATFORM_DESKTOP)
-	keyUp.key		= 19;
-	keyDown.key		= 20;
-	keyLeft.key		= 21;
-	keyRight.key		= 22;
-	keyJump.key		= 23;
-	keyUse.key		= 103;
-	keyDestroy.key		= 102;
-	keyCraft.key 	= 109;
-
-	keyMenuNext.key		= 20;
-	keyMenuPrevious.key	= 19;
-	keyMenuLeft.key		= 21;
-	keyMenuRight.key	= 22;
-	keyMenuOk.key		= 23;
-	keyMenuCancel.key	= 4;
-#endif
-
 	setAdditionalHiddenOptions({});
 }
 
