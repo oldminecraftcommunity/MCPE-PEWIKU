@@ -305,6 +305,24 @@ TEST_CASE("A skeleton gives its bow up for a sword that is twice as good") {
     CHECK(skeleton->fightsWithBow());
 }
 
+TEST_CASE("A skeleton swings its arm without a weapon too") {
+    struct UnarmedSkeleton : public Skeleton {
+        UnarmedSkeleton(Level* level) : Skeleton(level) { setStartingWeapon(ItemInstance()); }
+    };
+    GearWorld world;
+    Skeleton* skeleton = world.spawn<UnarmedSkeleton>();
+    Zombie* victim = world.spawn<Zombie>(131.5f);
+    skeleton->setTarget(victim);
+    REQUIRE(skeleton->getCarriedItem() == nullptr);
+
+    const int health = victim->health;
+    for (int i = 0; i < 200 && victim->health == health; ++i)
+        world.tick(1);
+    REQUIRE(victim->health < health);
+    world.tick(4);
+    CHECK(skeleton->getAttackAnim(1) > 0);
+}
+
 TEST_CASE("A zombie shoots four times as straight as a skeleton") {
     GearWorld world;
     Zombie* target = world.spawn<Zombie>(140.5f);
