@@ -51,7 +51,6 @@ void Options::initDefaultValues() {
     viewDistance = 1;
     bobView = true;
     anaglyph3d = false;
-    limitFramerate = false;
     fancyGraphics = true;
     brightness = 0.0f;
     dpadScale = 0.5f;
@@ -134,7 +133,6 @@ const Options::Option
     Options::Option::RENDER_DISTANCE      (4,  "options.renderDistance",     false, false),
     Options::Option::VIEW_BOBBING         (5,  "options.viewBobbing",        false, true),
     Options::Option::ANAGLYPH             (6,  "options.anaglyph",           false, true),
-    Options::Option::LIMIT_FRAMERATE      (7,  "options.limitFramerate",     false, true),
     Options::Option::DIFFICULTY           (8,  "options.difficulty",         false, false),
     Options::Option::GRAPHICS             (9,  "options.graphics",           false, true),
     Options::Option::AMBIENT_OCCLUSION    (10, "options.ao",                 false, true),
@@ -222,8 +220,6 @@ void Options::toggle(const Option* option, int dir) {
         animateTextures = !animateTextures;
     } else if (option == &Option::OUTLINE_SELECTION) {
         outlineSelection = !outlineSelection;
-    } else if (option == &Option::LIMIT_FRAMERATE) {
-        limitFramerate = !limitFramerate;
     } else if (option == &Option::DIFFICULTY) {
         difficulty = (difficulty + dir + Difficulty::NIGHTMARE + 1) % (Difficulty::NIGHTMARE + 1);
     }
@@ -297,7 +293,6 @@ float Options::getProgressValue(const Option* item) {
 bool Options::getBooleanValue(const Option* item) {
     if (item == &Option::INVERT_MOUSE) return invertYMouse;
     if (item == &Option::VIEW_BOBBING) return bobView;
-    if (item == &Option::LIMIT_FRAMERATE) return limitFramerate;
     if (item == &Option::THIRD_PERSON) return thirdPersonView;
     if (item == &Option::HIDE_GUI) return hideGui;
     if (item == &Option::SERVER_VISIBLE) return serverVisible;

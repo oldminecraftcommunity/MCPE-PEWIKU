@@ -34,7 +34,6 @@ public:
         static const Option RENDER_DISTANCE;
         static const Option VIEW_BOBBING;
         static const Option ANAGLYPH;
-        static const Option LIMIT_FRAMERATE;
         static const Option DIFFICULTY;
         static const Option GRAPHICS;
         static const Option AMBIENT_OCCLUSION;
@@ -105,7 +104,6 @@ public:
     bool outlineSelection = false; // an outline around the block in reach instead of a highlight
     bool isSplitControls = false;
     bool anaglyph3d = false;
-    bool limitFramerate = false;
     bool fancyGraphics = false;
     bool ambientOcclusion = false;
     int fov = 0;
