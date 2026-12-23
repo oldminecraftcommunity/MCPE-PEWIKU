@@ -17,6 +17,7 @@
 #include <cmath>
 
 #include "RakNetInstance.h"
+#include "RefusedUse.h"
 #include "../client/Minecraft.h"
 #include "../client/player/LocalPlayer.h"
 #include "../locale/I18n.h"
@@ -499,10 +500,11 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
     // The host moves the guest smoothly, so here the guest may still be behind
     const float oldX = player->x, oldY = player->y, oldZ = player->z;
     player->setPos(packet->playerX, packet->playerY, packet->playerZ);
-    minecraft->gameMode->useItemOn(
+    const bool isUsed = minecraft->gameMode->useItemOn(
         player, level, item, x, y, z, packet->face, Vec3(packet->clickX + x, packet->clickY + y, packet->clickZ + z)
     );
     player->setPos(oldX, oldY, oldZ);
+    if (!isUsed) RefusedUse::takeBack(*raknetInstance, *player, *packet);
 
     // No need to send it to the other guests: they get the changed blocks
 }

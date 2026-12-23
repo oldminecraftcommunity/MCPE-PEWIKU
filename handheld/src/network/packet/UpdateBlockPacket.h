@@ -13,7 +13,7 @@ public:
 
     UpdateBlockPacket() = default;
 
-    UpdateBlockPacket(int _x, int _y, int _z, int _blockId, int _blockData) {
+    UpdateBlockPacket(int _x, int _y, int _z, int _blockId, int _blockData) : Packet(RELIABLE_ORDERED) {
         x = _x;
         y = (unsigned char)(_y & 0xff);
         z = _z;

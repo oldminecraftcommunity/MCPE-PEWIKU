@@ -172,6 +172,22 @@ TEST_CASE("The host knows every change of a guest's inventory") {
     guest.check();
 }
 
+TEST_CASE("The host keeps the stack that it gave back") {
+    initWorldStatics();
+    Guest guest;
+    guest.start();
+    guest.add(Item::coal, 10);
+    guest.check();
+
+    // The guest has spent one, and the host has answered with ten
+    guest.player.inventory->removeItem(First, 1);
+    guest.check();
+    ItemInstance stack(Item::coal, 10);
+    guest.player.inventoryMenu.setSlot(0, &stack);
+    guest.check();
+    CHECK(guest.copy.inventory->getItem(First)->count == 10);
+}
+
 TEST_CASE("A guest sends only what has changed") {
     initWorldStatics();
     Guest guest;

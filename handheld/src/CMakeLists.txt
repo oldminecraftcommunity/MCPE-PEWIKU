@@ -71,6 +71,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/network/Packet.cpp"
     "${SRC_DIR}/network/PortForwarding.cpp"
     "${SRC_DIR}/network/RakNetInstance.cpp"
+    "${SRC_DIR}/network/RefusedUse.cpp"
     "${SRC_DIR}/network/UpnpRouter.cpp"
     "${SRC_DIR}/network/command/CommandText.cpp"
     "${SRC_DIR}/platform/CThread.cpp"
