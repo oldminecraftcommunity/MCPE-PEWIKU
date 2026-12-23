@@ -9,17 +9,12 @@
 // Uses BitStream as a growing buffer
 class RakDataOutput: public BytesDataOutput {
 public:
-	//RakDataOutput() {}
 	RakDataOutput(RakNet::BitStream& bitstream)
 	:	_bitStream(bitstream)
 	{}
 
 	void writeBytes(const void* data, int bytes) override {
 		_bitStream.WriteBits((const unsigned char*)data, bytes * 8);
-	}
-
-	RakNet::BitStream& getBitStream() {
-		return _bitStream;
 	}
 
 private:
@@ -29,7 +24,6 @@ private:
 
 class RakDataInput: public BytesDataInput {
 public:
-	//RakDataOutput() {}
 	RakDataInput(RakNet::BitStream& bitstream)
 		:	_bitStream(bitstream)
 	{}
@@ -40,10 +34,6 @@ public:
 
 	int bytesLeft() const override {
 		return static_cast<int>(_bitStream.GetNumberOfUnreadBits() / 8);
-	}
-
-	RakNet::BitStream& getBitStream() {
-		return _bitStream;
 	}
 
 private:
