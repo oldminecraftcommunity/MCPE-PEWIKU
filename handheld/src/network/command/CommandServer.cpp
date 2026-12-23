@@ -141,7 +141,7 @@ bool CommandServer::init(short port) {
 
 	memset(&serverAddress, 0, sizeof(serverAddress));
 	serverAddress.sin_family      = AF_INET;
-	serverAddress.sin_addr.s_addr = htonl(INADDR_ANY);
+	serverAddress.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	serverAddress.sin_port        = htons(port);
 
 	int enabled = 1;
