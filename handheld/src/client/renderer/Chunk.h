@@ -56,8 +56,6 @@ public:
 
 	int id;
 	bool visible = false;
-	bool occlusion_visible = true;
-	bool occlusion_querying = false;
 
 	RenderChunk renderChunk[NumLayers];
 private:

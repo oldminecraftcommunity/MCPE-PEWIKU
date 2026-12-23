@@ -173,10 +173,6 @@ void LevelRenderer::allChanged()
 				const int c = getLinearCoord(x, y, z);
 				Chunk* chunk = new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, chunkLists + id, &chunkBuffers[id]);
 
-				if (occlusionCheck) {
-				}
-				chunk->occlusion_querying = false;
-				chunk->occlusion_visible = true;
 				chunk->visible = true;
 				chunk->id = count++;
 				chunk->setDirty();
@@ -290,14 +286,9 @@ int LevelRenderer::render( Mob* player, int layer, float alpha )
 	if (layer == 0) {
 		totalChunks = 0;
 		offscreenChunks = 0;
-		occludedChunks = 0;
 		renderedChunks = 0;
 		emptyChunks = 0;
 	}
-
-	float xOff = player->xOld + (player->x - player->xOld) * alpha;
-	float yOff = player->yOld + (player->y - player->yOld) * alpha;
-	float zOff = player->zOld + (player->z - player->zOld) * alpha;
 
 	float xd = player->x - xOld;
 	float yd = player->y - yOld;
@@ -312,84 +303,8 @@ int LevelRenderer::render( Mob* player, int layer, float alpha )
 		std::sort(sortedChunks, sortedChunks + chunksLength, distanceSorter);
 	}
 
-	int count = 0;
-	if (occlusionCheck && !mc->options.anaglyph3d && layer == 0) {
-		int from = 0;
-		int to = 16;
-		//checkQueryResults(from, to);
-		for (int i = from; i < to; i++) {
-			sortedChunks[i]->occlusion_visible = true;
-		}
-
-		count += renderChunks(from, to, layer, alpha);
-
-		do {
-			from = to;
-			to = to * 2;
-			if (to > chunksLength) to = chunksLength;
-
-			glDisable2(GL_TEXTURE_2D);
-			glDisable2(GL_LIGHTING);
-			glDisable2(GL_ALPHA_TEST);
-			glDisable2(GL_FOG);
-
-			glColorMask(false, false, false, false);
-			glDepthMask(false);
-			//checkQueryResults(from, to);
-			glPushMatrix2();
-			float xo = 0;
-			float yo = 0;
-			float zo = 0;
-			for (int i = from; i < to; i++) {
-				if (sortedChunks[i]->isEmpty()) {
-					sortedChunks[i]->visible = false;
-					continue;
-				}
-				if (!sortedChunks[i]->visible) {
-					sortedChunks[i]->occlusion_visible = true;
-				}
-
-				if (sortedChunks[i]->visible && !sortedChunks[i]->occlusion_querying) {
-					float dist = Mth::sqrt(sortedChunks[i]->distanceToSqr(player));
-
-					int frequency = (int) (1 + dist / 128);
-
-					if (ticks % frequency == i % frequency) {
-						Chunk* chunk = sortedChunks[i];
-						float xt = (float) (chunk->x - xOff);
-						float yt = (float) (chunk->y - yOff);
-						float zt = (float) (chunk->z - zOff);
-						float xdd = xt - xo;
-						float ydd = yt - yo;
-						float zdd = zt - zo;
-
-						if (xdd != 0 || ydd != 0 || zdd != 0) {
-							glTranslatef2(xdd, ydd, zdd);
-							xo += xdd;
-							yo += ydd;
-							zo += zdd;
-						}
-
-						sortedChunks[i]->renderBB();
-						sortedChunks[i]->occlusion_querying = true;
-					}
-				}
-			}
-			glPopMatrix2();
-			glColorMask(true, true, true, true);
-			glDepthMask(true);
-			glEnable2(GL_TEXTURE_2D);
-			glEnable2(GL_ALPHA_TEST);
-			glEnable2(GL_FOG);
-
-			count += renderChunks(from, to, layer, alpha);
-
-		} while (to < chunksLength);
-
-	} else {
-		TIMER_POP_PUSH("render");
-		count += renderChunks(0, chunksLength, layer, alpha);
-	}
+	TIMER_POP_PUSH("render");
+	const int count = renderChunks(0, chunksLength, layer, alpha);
 
 	TIMER_POP();
 	return count;
@@ -493,15 +408,6 @@ void LevelRenderer::render(const AABB& b) const
 	t.draw();
 }
 
-//void LevelRenderer::checkQueryResults( int from, int to )
-//{
-//	for (int i = from; i < to; i++) {
-//		if (sortedChunks[i]->occlusion_querying) {
-//			// I wanna do a fast occusion culler here.
-//		}
-//	}
-//}
-
 int LevelRenderer::renderChunks( int from, int to, int layer, float alpha )
 {
 	Mob* player = mc->cameraTargetPlayer;
@@ -522,10 +428,6 @@ int LevelRenderer::renderChunks( int from, int to, int layer, float alpha )
 		}
 		if (!chunk->visible) {
 			if (layer == 0) ++offscreenChunks;
-			continue;
-		}
-		if (!chunk->occlusion_visible) {
-			if (layer == 0) ++occludedChunks;
 			continue;
 		}
 		#ifdef USE_VBO
@@ -975,7 +877,7 @@ void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
 
 std::string LevelRenderer::gatherStats1() {
 	std::stringstream ss;
-	ss << "C: " << renderedChunks << "/" << totalChunks << ". F: " << offscreenChunks << ", O: " << occludedChunks << ", E: " << emptyChunks << "\n";
+	ss << "C: " << renderedChunks << "/" << totalChunks << ". F: " << offscreenChunks << ", E: " << emptyChunks << "\n";
     return ss.str();
 }
 

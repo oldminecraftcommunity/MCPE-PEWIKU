@@ -89,7 +89,6 @@ private:
 	int  renderChunks(int from, int to, int layer, float alpha);
 	void resortChunks(int xc, int yc, int zc);
 	void deleteChunks();
-	//void checkQueryResults(int from, int to);
 	__inline int getLinearCoord(int x, int y, int z) {
 		return (z * yChunks + y) * xChunks + x;
 	}
@@ -102,7 +101,7 @@ private:
 	//static const int renderListsLength = 4;
     RenderList renderList;//[renderListsLength];
 
-	int totalChunks = 0, offscreenChunks = 0, occludedChunks = 0, renderedChunks = 0, emptyChunks = 0;
+	int totalChunks = 0, offscreenChunks = 0, renderedChunks = 0, emptyChunks = 0;
 	int chunkFixOffs = 0;
 
 	int xMinChunk = 0, yMinChunk = 0, zMinChunk = 0;
@@ -122,13 +121,11 @@ private:
 	int chunkLists = 0;
 	Minecraft* mc;
 
-	bool occlusionCheck = false;
 	int lastViewDistance = -1;
 
 	int ticks = 0;
 	// Moves the clouds; stands still while textures don't animate
 	int cloudTicks = 0;
-	int starList = 0, skyList = 0, darkList = 0;
 
 	int numListsOrBuffers;
 	GLuint* chunkBuffers;
@@ -140,7 +137,6 @@ private:
 //    /*public*/ std::vector<TileEntity*> renderableTileEntities;
     Textures* textures;
 //    /*private*/ TileRenderer tileRenderer;
-//    /*private*/ IntBuffer occlusionCheckIds;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__LevelRenderer_H__*/
