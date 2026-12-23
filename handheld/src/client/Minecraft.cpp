@@ -765,7 +765,7 @@ void Minecraft::tickInput() {
 					player->heal(100);
 				}
 
-				if (key == Keyboard::KEY_B || key == 108) // Toggle the game mode
+				if (key == Keyboard::KEY_B) // Toggle the game mode
 					setIsCreativeMode(!isCreativeMode());
 
 				if (key == Keyboard::KEY_P) // Step forward in time
@@ -775,7 +775,7 @@ void Minecraft::tickInput() {
 					textures->reloadAll();
 					player->hurtTo(2);
 				}
-				if (key == Keyboard::KEY_Z || key == 108) {
+				if (key == Keyboard::KEY_Z) {
 					for (int i = 0; i < 1; ++i) {
 						Mob* mob = nullptr;
 						int forceId = 0;//MobTypes::Sheep;
