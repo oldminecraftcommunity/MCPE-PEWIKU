@@ -211,7 +211,7 @@ int main(int argc, char** argv) {
         std::size_t pos = path.find_last_of('/');
         if (pos != std::string::npos) {
             path = path.substr(0, pos);
-            chdir(path.c_str());
+            if (chdir(path.c_str()) != 0) LOGW("Couldn't open the folder {}\n", path);
         }
     }
 

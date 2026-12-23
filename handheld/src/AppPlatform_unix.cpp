@@ -98,12 +98,10 @@ BinaryBlob AppPlatform_unix::readAssetFile(const std::string& filename) {
         return BinaryBlob();
     }
 
-    int size = getRemainingFileSize(file);
+    const int size = getRemainingFileSize(file);
     BinaryBlob blob;
-    blob.size = size;
     blob.data = new unsigned char[size];
-
-    fread(blob.data, 1, size, file);
+    blob.size = static_cast<int>(fread(blob.data, 1, size, file));
     fclose(file);
     return blob;
 }

@@ -38,15 +38,11 @@ public:
         FILE* fp = openAssetFile(filename, "rb");
         if (!fp) return BinaryBlob();
 
-        int size = getRemainingFileSize(fp);
-
+        const int size = getRemainingFileSize(fp);
         BinaryBlob blob;
-        blob.size = size;
         blob.data = new unsigned char[size];
-
-        fread(blob.data, 1, size, fp);
+        blob.size = static_cast<int>(fread(blob.data, 1, size, fp));
         fclose(fp);
-
         return blob;
     }
 
