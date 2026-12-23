@@ -101,10 +101,7 @@ void Level::_init(const std::string& levelName, const LevelSettings& settings, i
 
 /*protected*/
 ChunkSource* Level::createChunkSource() {
-	if (!levelStorage) {
-		printf("no level data, calling dimension->createRandomLevelSource\n");
-		return dimension->createRandomLevelSource(); //@note
-	}
+	if (!levelStorage) return dimension->createRandomLevelSource();
 
 	ChunkStorage* chunkStorage = levelStorage->createChunkStorage(dimension);
 	return new ChunkCache(this, chunkStorage, dimension->createRandomLevelSource());
