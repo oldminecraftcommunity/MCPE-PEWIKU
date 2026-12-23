@@ -1,3 +1,4 @@
+#include "../CellParts.h"
 #include "../Level.h"
 #include "../../phys/HitResult.h"
 #include "../../phys/Vec3.h"
@@ -20,15 +21,18 @@ int StairTile::getFront(int data) {
     return Fronts[data & 3];
 }
 
-int StairTile::getClosedSides(int data) {
-    const int end = (data & UPSIDEDOWN_BIT) != 0 ? Facing::UP : Facing::DOWN;
-    return 1 << end | 1 << Facing::OPPOSITE_FACING[getFront(data)];
+static int getBaseParts(int data) {
+    return (data & StairTile::UPSIDEDOWN_BIT) != 0 ? CellParts::UPPER_HALF : CellParts::LOWER_HALF;
+}
+
+int StairTile::getFilledParts(int data) {
+    return getBaseParts(data) | CellParts::getHalf(Facing::OPPOSITE_FACING[getFront(data)]);
 }
 
 // By the same rules as setStepShape and setInnerPieceShape
-int StairTile::getClosedSidesAt(LevelSource* level, int x, int y, int z) {
+int StairTile::getFilledPartsAt(LevelSource* level, int x, int y, int z) {
     const int data = level->getData(x, y, z);
-    const int closed = getClosedSides(data);
+    const int parts = getFilledParts(data);
     const int front = getFront(data), back = Facing::OPPOSITE_FACING[front];
     const auto isLocked = [&](int side) {
         return isLockAttached(level, x + Facing::STEP_X[side], y, z + Facing::STEP_Z[side], data);
@@ -36,13 +40,14 @@ int StairTile::getClosedSidesAt(LevelSource* level, int x, int y, int z) {
 
     // Only a quarter is left of the step in an outer corner
     const std::optional<int> outer = findCorner(level, x, y, z, data, back);
-    if (outer && !isLocked(*outer)) return closed & ~(1 << back);
+    if (outer && !isLocked(*outer))
+        return getBaseParts(data) | (parts & CellParts::getHalf(Facing::OPPOSITE_FACING[*outer]));
 
-    // One more quarter covers a side in an inner corner
+    // And there is one more quarter in an inner corner
     const std::optional<int> inner = findCorner(level, x, y, z, data, front);
-    if (!inner) return closed;
-    const int covered = Facing::OPPOSITE_FACING[*inner];
-    return isLocked(covered) ? closed : closed | 1 << covered;
+    if (!inner) return parts;
+    const int side = Facing::OPPOSITE_FACING[*inner];
+    return isLocked(side) ? parts : parts | (CellParts::getHalf(front) & CellParts::getHalf(side));
 }
 
 // The front of the stairs at that side, if they go across these ones

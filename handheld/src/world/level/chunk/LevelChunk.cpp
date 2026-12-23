@@ -1,4 +1,5 @@
 #include "LevelChunk.h"
+#include "../CellParts.h"
 #include "../LightLayer.h"
 #include "../tile/Tile.h"
 #include "../Level.h"
@@ -115,16 +116,15 @@ int LevelChunk::getData(int x, int y, int z) {
     return data.get(x, y, z);
 }
 
-int LevelChunk::getClosedSides(int index) {
+int LevelChunk::getFilledParts(int index) {
     const int tile = blocks[index];
-    return Tile::closesSides[tile] ? Tile::tiles[tile]->getClosedSides(data.get(index)) : 0;
+    return Tile::fillsParts[tile] ? Tile::tiles[tile]->getFilledParts(data.get(index)) : 0;
 }
 
 // Whether light passes between the cell and the one above it
 bool LevelChunk::isOpenAbove(int index) {
-    if ((getClosedSides(index) & 1 << Facing::UP) != 0) return false;
     const bool isTop = index % LEVEL_HEIGHT == LEVEL_HEIGHT - 1;
-    return isTop || (getClosedSides(index + 1) & 1 << Facing::DOWN) == 0;
+    return !CellParts::coverSide(getFilledParts(index), isTop ? 0 : getFilledParts(index + 1), Facing::UP);
 }
 
 // What the cell gets of the light in the one above it
@@ -142,8 +142,8 @@ int LevelChunk::findHeight(int x, int from, int z) {
         const int below = blocks[column + y - 1];
         if (Tile::lightBlock[below] != 0) break;
         // This goes through all the air of a world, so most cells have to be quick
-        const bool hasClosedSide = Tile::closesSides[tile] || Tile::closesSides[below];
-        if (hasClosedSide && !isOpenAbove(column + y - 1)) break;
+        const bool hasParts = Tile::fillsParts[tile] || Tile::fillsParts[below];
+        if (hasParts && !isOpenAbove(column + y - 1)) break;
         tile = below;
         --y;
     }
@@ -185,7 +185,7 @@ void LevelChunk::recalcHeightmap() {
 LevelChunk::TileLight LevelChunk::getTileLight(int x, int y, int z) {
     const int index = x << 11 | z << 7 | y;
     const int tile = blocks[index];
-    return {Tile::lightBlock[tile], getClosedSides(index), Tile::lightEmission[tile]};
+    return {Tile::lightBlock[tile], getFilledParts(index), Tile::lightEmission[tile]};
 }
 
 // The tile or its data have just changed
@@ -196,7 +196,7 @@ void LevelChunk::updateLight(int x, int y, int z, const TileLight& old) {
     const int zOffs = zt + z;
 
     const TileLight now = getTileLight(x, y, z);
-    const bool blocksAnother = now.taken != old.taken || now.closedSides != old.closedSides;
+    const bool blocksAnother = now.taken != old.taken || now.filledParts != old.filledParts;
     if (blocksAnother && !level->dimension->hasCeiling) {
         if (y >= getHeightmap(x, z) - 1) recalcHeight(x, y + 1, z);
         engine.cellChanged(LightLayer::Sky, xOffs, y, zOffs);

@@ -1,6 +1,7 @@
 #include "StoneSlabTile.h"
 #include "../../../util/Random.h"
 #include "../material/Material.h"
+#include "../CellParts.h"
 #include "../Level.h"
 #include "../../Facing.h"
 
@@ -144,9 +145,9 @@ bool StoneSlabTile::shouldRenderFace(LevelSource* level, int x, int y, int z, in
     }
 }
 
-int StoneSlabTile::getClosedSides(int data) {
+int StoneSlabTile::getFilledParts(int data) {
     if (fullSize) return 0;
-    return 1 << ((data & TOP_SLOT_BIT) != 0 ? Facing::UP : Facing::DOWN);
+    return (data & TOP_SLOT_BIT) != 0 ? CellParts::UPPER_HALF : CellParts::LOWER_HALF;
 }
 
 int StoneSlabTile::getSpawnResourcesAuxValue(int data) {

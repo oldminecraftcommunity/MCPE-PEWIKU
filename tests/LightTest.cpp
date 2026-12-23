@@ -13,6 +13,7 @@
 #include "server/ServerLevel.h"
 #include "util/Random.h"
 #include "world/Facing.h"
+#include "world/level/CellParts.h"
 #include "world/level/LevelConstants.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/chunk/LevelChunk.h"
@@ -49,8 +50,27 @@ Light readLight(Level& level) {
     return light;
 }
 
+bool hasPart(int parts, int x, int y, int z) {
+    return (parts >> (x + 2 * y + 4 * z) & 1) != 0;
+}
+
+// Whether the tiles on both sides leave no quarter of the side between them open
 bool isClosed(Level& level, int x, int y, int z, int face) {
-    return (level.getClosedSides(x, y, z) & 1 << face) != 0;
+    const int step[3] = {Facing::STEP_X[face], Facing::STEP_Y[face], Facing::STEP_Z[face]};
+    const int parts = level.getFilledParts(x, y, z);
+    const int nextParts = level.getFilledParts(x + step[0], y + step[1], z + step[2]);
+    for (int part = 0; part < 8; ++part) {
+        const int at[3] = {part & 1, part >> 1 & 1, part >> 2};
+        int next[3];
+        bool isAtSide = false;
+        for (int axis = 0; axis < 3; ++axis) {
+            isAtSide = isAtSide || (step[axis] != 0 && at[axis] == (step[axis] > 0 ? 1 : 0));
+            next[axis] = step[axis] == 0 ? at[axis] : 1 - at[axis];
+        }
+        if (isAtSide && !hasPart(parts, at[0], at[1], at[2]) && !hasPart(nextParts, next[0], next[1], next[2]))
+            return false;
+    }
+    return true;
 }
 
 // Of those whose light no closed side stops
@@ -60,8 +80,7 @@ int brightestNeighbour(Level& level, const std::vector<unsigned char>& light, in
         const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
         if (nextX < 0 || nextX >= LEVEL_WIDTH || nextZ < 0 || nextZ >= LEVEL_DEPTH) continue;
         if (nextY < 0 || nextY >= LEVEL_HEIGHT) continue;
-        if (isClosed(level, x, y, z, face) || isClosed(level, nextX, nextY, nextZ, Facing::OPPOSITE_FACING[face]))
-            continue;
+        if (isClosed(level, x, y, z, face)) continue;
         brightest = (std::max)(brightest, int(light[at(nextX, nextY, nextZ)]));
     }
     return brightest;
@@ -70,8 +89,7 @@ int brightestNeighbour(Level& level, const std::vector<unsigned char>& light, in
 // Down from above the world to what takes light away or closes a side
 int findHeight(Level& level, int x, int z) {
     int y = LEVEL_HEIGHT;
-    while (y > 0 && Tile::lightBlock[level.getTile(x, y - 1, z)] == 0 && !isClosed(level, x, y - 1, z, Facing::UP) &&
-           !isClosed(level, x, y, z, Facing::DOWN))
+    while (y > 0 && Tile::lightBlock[level.getTile(x, y - 1, z)] == 0 && !isClosed(level, x, y - 1, z, Facing::UP))
         --y;
     return y;
 }
@@ -117,25 +135,22 @@ void changeTiles(Level& level, int count, int size, int y0, int height) {
     level.updateLights();
 }
 
-// The sides of the cell that the boxes of the tile cover
-int getCoveredSides(Level& level, int x, int y, int z) {
+// The parts of the cell in the boxes of the tile
+int getPartsInBoxes(Level& level, int x, int y, int z) {
     const AABB cell((float)x, (float)y, (float)z, x + 1.f, y + 1.f, z + 1.f);
     std::vector<AABB> boxes;
     Tile::tiles[level.getTile(x, y, z)]->addAABBs(&level, x, y, z, &cell, boxes);
-    float covered[6] = {};
-    for (const AABB& box : boxes) {
-        const float alongX = box.x1 - box.x0, alongY = box.y1 - box.y0, alongZ = box.z1 - box.z0;
-        if (box.y0 == cell.y0) covered[Facing::DOWN] += alongX * alongZ;
-        if (box.y1 == cell.y1) covered[Facing::UP] += alongX * alongZ;
-        if (box.z0 == cell.z0) covered[Facing::NORTH] += alongX * alongY;
-        if (box.z1 == cell.z1) covered[Facing::SOUTH] += alongX * alongY;
-        if (box.x0 == cell.x0) covered[Facing::WEST] += alongY * alongZ;
-        if (box.x1 == cell.x1) covered[Facing::EAST] += alongY * alongZ;
+    int parts = 0;
+    for (int part = 0; part < 8; ++part) {
+        const float middleX = x + 0.25f + 0.5f * (part & 1);
+        const float middleY = y + 0.25f + 0.5f * (part >> 1 & 1);
+        const float middleZ = z + 0.25f + 0.5f * (part >> 2);
+        for (const AABB& box : boxes)
+            if (box.x0 < middleX && middleX < box.x1 && box.y0 < middleY && middleY < box.y1 && box.z0 < middleZ &&
+                middleZ < box.z1)
+                parts |= 1 << part;
     }
-    int sides = 0;
-    for (int face = 0; face < 6; ++face)
-        if (covered[face] == 1) sides |= 1 << face;
-    return sides;
+    return parts;
 }
 
 } // namespace
@@ -176,25 +191,42 @@ TEST_CASE("the light of a world is that of its tiles") {
     std::remove((std::string(Folder) + "/chunks.dat").c_str());
 }
 
-TEST_CASE("slabs, stairs and farmland close the sides that they cover") {
-    const auto side = [](int face) { return 1 << face; };
-    const auto stairs = [&](int data) { return Tile::stairs_wood->getClosedSides(data); };
-
-    CHECK(Tile::stoneSlabHalf->getClosedSides(StoneSlabTile::WOOD_SLAB) == side(Facing::DOWN));
-    CHECK(
-        Tile::stoneSlabHalf->getClosedSides(StoneSlabTile::WOOD_SLAB | StoneSlabTile::TOP_SLOT_BIT) == side(Facing::UP)
-    );
-    CHECK(Tile::farmland->getClosedSides(7) == side(Facing::DOWN));
-    CHECK(stairs(StairTile::DIR_EAST) == (side(Facing::DOWN) | side(Facing::EAST)));
-    CHECK(stairs(StairTile::DIR_WEST) == (side(Facing::DOWN) | side(Facing::WEST)));
-    CHECK(stairs(StairTile::DIR_SOUTH) == (side(Facing::DOWN) | side(Facing::SOUTH)));
-    CHECK(stairs(StairTile::DIR_NORTH | StairTile::UPSIDEDOWN_BIT) == (side(Facing::UP) | side(Facing::NORTH)));
-    // These take the light away in the whole cell or not at all
-    for (Tile* tile : {Tile::stoneSlab, Tile::rock, Tile::glass, Tile::fence, Tile::trapdoor})
-        CHECK_FALSE(Tile::closesSides[tile->id]);
+TEST_CASE("the parts of two cells cover the side between them alone or together") {
+    for (int face = 0; face < 6; ++face) {
+        CAPTURE(face);
+        const int half = CellParts::getHalf(face), nextHalf = CellParts::getHalf(Facing::OPPOSITE_FACING[face]);
+        CHECK(CellParts::coverSide(half, 0, face));
+        CHECK(CellParts::coverSide(0, nextHalf, face));
+        // Those at the far sides of the cells do not touch it
+        CHECK_FALSE(CellParts::coverSide(nextHalf, half, face));
+        for (int across = 0; across < 6; ++across) {
+            if (across / 2 == face / 2) continue;
+            const int one = CellParts::getHalf(across), other = CellParts::getHalf(Facing::OPPOSITE_FACING[across]);
+            CHECK(CellParts::coverSide(one, other, face));
+            CHECK_FALSE(CellParts::coverSide(one, one, face));
+        }
+    }
 }
 
-TEST_CASE("stairs in a corner close the sides that they cover") {
+TEST_CASE("slabs, stairs and farmland fill parts of their cells") {
+    const auto half = [](int face) { return CellParts::getHalf(face); };
+    const auto stairs = [&](int data) { return Tile::stairs_wood->getFilledParts(data); };
+
+    CHECK(Tile::stoneSlabHalf->getFilledParts(StoneSlabTile::WOOD_SLAB) == half(Facing::DOWN));
+    CHECK(
+        Tile::stoneSlabHalf->getFilledParts(StoneSlabTile::WOOD_SLAB | StoneSlabTile::TOP_SLOT_BIT) == half(Facing::UP)
+    );
+    CHECK(Tile::farmland->getFilledParts(7) == half(Facing::DOWN));
+    CHECK(stairs(StairTile::DIR_EAST) == (half(Facing::DOWN) | half(Facing::EAST)));
+    CHECK(stairs(StairTile::DIR_WEST) == (half(Facing::DOWN) | half(Facing::WEST)));
+    CHECK(stairs(StairTile::DIR_SOUTH) == (half(Facing::DOWN) | half(Facing::SOUTH)));
+    CHECK(stairs(StairTile::DIR_NORTH | StairTile::UPSIDEDOWN_BIT) == (half(Facing::UP) | half(Facing::NORTH)));
+    // These take the light away in the whole cell or not at all
+    for (Tile* tile : {Tile::stoneSlab, Tile::rock, Tile::glass, Tile::fence, Tile::trapdoor})
+        CHECK_FALSE(Tile::fillsParts[tile->id]);
+}
+
+TEST_CASE("stairs in a corner fill the parts of their shape") {
     MobArena arena;
     Level& level = arena.level;
     const int x = 127, y = Floor + 2, z = 127;
@@ -215,9 +247,9 @@ TEST_CASE("stairs in a corner close the sides that they cover") {
             putBeside(across, (neighbours / 81 & 1) != 0 ? data : None);
             putBeside(Facing::OPPOSITE_FACING[across], (neighbours / 81 & 2) != 0 ? data : None);
 
-            const int closed = level.getClosedSides(x, y, z);
-            if (closed != getCoveredSides(level, x, y, z)) ++wrong;
-            if (closed != Tile::stairs_stone->getClosedSides(data)) ++corners;
+            const int parts = level.getFilledParts(x, y, z);
+            if (parts != getPartsInBoxes(level, x, y, z)) ++wrong;
+            if (parts != Tile::stairs_stone->getFilledParts(data)) ++corners;
         }
     }
     CHECK(wrong == 0);
@@ -251,6 +283,42 @@ TEST_CASE("light goes over the step of stairs, but not through a corner") {
     putInFront(Tile::rock->id, 0);
     CHECK(skyLight(127) == 12);
     CHECK(skyLight(128) == 11);
+}
+
+TEST_CASE("no light passes between stairs that close a wall together") {
+    MobArena arena(Noon);
+    Level& level = arena.level;
+    // A room in the rock with stairs instead of the wall to the south, three high and three wide
+    arena.fill(124, Floor, 124, 131, Floor + 5, 129, Tile::rock->id);
+    arena.fill(125, Floor + 1, 125, 130, Floor + 4, 128, 0);
+    const auto putStairs = [&](int x, int y, int data) {
+        level.setTileAndDataNoUpdate(x, y, 128, Tile::stairs_wood->id, data);
+    };
+    const auto skyLight = [&] {
+        level.updateLights();
+        return level.getLight(127, Floor + 2, 127).sky;
+    };
+    const auto putWall = [&](int data) {
+        for (int x = 126; x < 129; ++x)
+            for (int y = Floor + 1; y < Floor + 4; ++y)
+                putStairs(x, y, data);
+    };
+    // With the steps to the room or to the outside
+    putWall(StairTile::DIR_SOUTH);
+    CHECK(skyLight() == 0);
+    putWall(StairTile::DIR_NORTH);
+    CHECK(skyLight() == 0);
+
+    // One with its step to the room among those that have it outside: each covers another half of their side
+    putStairs(127, Floor + 2, StairTile::DIR_SOUTH);
+    CHECK(skyLight() == 0);
+    CHECK(level.getLight(127, Floor + 2, 128).sky == 0);
+    CHECK(level.getLight(126, Floor + 2, 128).sky == 14);
+    putStairs(127, Floor + 2, StairTile::DIR_SOUTH | StairTile::UPSIDEDOWN_BIT);
+    CHECK(skyLight() == 0);
+
+    level.setTileNoUpdate(127, Floor + 2, 128, 0);
+    CHECK(skyLight() == 13);
 }
 
 TEST_CASE("a room is dark under slabs and stairs") {
@@ -292,16 +360,21 @@ TEST_CASE("a room is dark under slabs and stairs") {
         CHECK(level.canSeeSky(127, Floor, 127));
     }
 
-    // One slab in the upper half of its cell leaves a gap beside the others
+    // One slab in the upper half of its cell meets the edges of the others and leaves no gap
     putRoof(slab, 0);
+    CHECK(skyLight(roof) == 15);
     level.setDataNoUpdate(127, roof, 127, StoneSlabTile::TOP_SLOT_BIT);
     level.updateLights();
-    CHECK(skyLight(roof) == 14);
-    CHECK(skyLight(roof - 1) == 13);
-    level.setDataNoUpdate(127, roof, 127, 0);
-    level.updateLights();
-    CHECK(skyLight(roof) == 15);
+    CHECK(skyLight(roof) == 0);
     CHECK(skyLight(roof - 1) == 0);
+
+    // Beside a cell without a slab there is one
+    level.setTileNoUpdate(126, roof, 127, 0);
+    level.updateLights();
+    CHECK(skyLight(roof) == 14);
+    level.setTileAndDataNoUpdate(126, roof, 127, slab, 0);
+    level.updateLights();
+    CHECK(skyLight(roof) == 0);
 }
 
 TEST_CASE("a lamp does not shine through a floor of slabs") {

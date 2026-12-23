@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "../Facing.h"
+#include "CellParts.h"
 #include "Level.h"
 #include "LightLayer.h"
 #include "chunk/LevelChunk.h"
@@ -87,17 +88,17 @@ DataLayer& LightEngine::getLight(const Spread& spread, LevelChunk* chunk) {
 
 bool LightEngine::isStairs(LevelChunk* chunk, int cell) {
     const int tile = chunk->getBlockData()[getChunkIndex(cell)];
-    return Tile::closesSides[tile] && StairTile::isStairs(tile);
+    return Tile::fillsParts[tile] && StairTile::isStairs(tile);
 }
 
 // The shape of stairs depends on their neighbours. As long as one is not loaded, the data alone tells.
-int LightEngine::getClosedSides(LevelChunk* chunk, int cell) {
+int LightEngine::getFilledParts(LevelChunk* chunk, int cell) {
     if (isStairs(chunk, cell)) {
         const int x = getX(cell), y = getY(cell), z = getZ(cell);
         if (level->hasChunksAt(x - 1, y, z, x + 1, y, z) && level->hasChunksAt(x, y, z - 1, x, y, z + 1))
-            return level->getClosedSides(x, y, z);
+            return level->getFilledParts(x, y, z);
     }
-    return chunk->getClosedSides(getChunkIndex(cell));
+    return chunk->getFilledParts(getChunkIndex(cell));
 }
 
 void LightEngine::cellChanged(const LightLayer& layer, int x, int y, int z) {
@@ -205,7 +206,7 @@ void LightEngine::update() {
 void LightEngine::update(Spread& spread) {
     for (int cell : spread.changed) {
         restart(spread, getChunk(cell), cell);
-        // The stairs beside it may close other sides now
+        // The stairs beside it may have another shape now
         forEachNeighbour(cell, [&](int next, int face) {
             LevelChunk* chunk = getChunk(next);
             if (Facing::STEP_Y[face] == 0 && chunk && isStairs(chunk, next)) restart(spread, chunk, next);
@@ -241,15 +242,14 @@ void LightEngine::update(Spread& spread) {
             const int from = cells[i];
             LevelChunk* fromChunk = getChunk(from);
             if (getLight(spread, fromChunk).get(getChunkIndex(from)) != light) continue;
-            const int closedSides = getClosedSides(fromChunk, from);
+            const int parts = getFilledParts(fromChunk, from);
             forEachNeighbour(from, [&](int cell, int face) {
                 LevelChunk* chunk = getChunk(cell);
-                if (!chunk || (closedSides & 1 << face) != 0) return;
+                if (!chunk) return;
                 const int index = getChunkIndex(cell);
                 const int passed = light - (std::max)(1, Tile::lightBlock[chunk->getBlockData()[index]]);
                 if (passed <= getLight(spread, chunk).get(index)) return;
-                const bool isClosed = (getClosedSides(chunk, cell) & 1 << Facing::OPPOSITE_FACING[face]) != 0;
-                if (!isClosed) write(spread, chunk, cell, passed);
+                if (!CellParts::coverSide(parts, getFilledParts(chunk, cell), face)) write(spread, chunk, cell, passed);
             });
         }
         cells.clear();

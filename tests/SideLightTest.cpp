@@ -7,6 +7,7 @@
 #include "client/renderer/SideLight.h"
 #include "util/Random.h"
 #include "world/Facing.h"
+#include "world/level/CellParts.h"
 #include "world/level/Level.h"
 #include "world/level/LevelSource.h"
 #include "world/level/material/Material.h"
@@ -117,8 +118,7 @@ TEST_CASE("Light and shade of a floor have no seams") {
         b.calculate(&cells, Tile::rock, 6, 4, 5, Facing::UP, 1);
         // Both sides have to be in the open, in one room
         if (cells.isSolidRenderTile(5, 5, 5) || cells.isSolidRenderTile(6, 5, 5)) continue;
-        if ((cells.getClosedSides(5, 5, 5) & 1 << Facing::EAST) || (cells.getClosedSides(6, 5, 5) & 1 << Facing::WEST))
-            continue;
+        if (CellParts::coverSide(cells.getFilledParts(5, 5, 5), cells.getFilledParts(6, 5, 5), Facing::EAST)) continue;
         for (float z = 5; z <= 6; z += 0.25f) {
             const SideLight::Point left = a.at(6, 5, z), right = b.at(6, 5, z);
             largest = (std::max)(largest, std::fabs(left.shade - right.shade));

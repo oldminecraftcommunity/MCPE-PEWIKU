@@ -24,8 +24,8 @@ public:
 
     // For drawing
     virtual CellLight getLight(int x, int y, int z) = 0;
-    // See Tile::getClosedSides
-    int getClosedSides(int x, int y, int z);
+    // See Tile::getFilledParts
+    int getFilledParts(int x, int y, int z);
     // Whether light passes between the cell and the one above it
     bool isOpenAbove(int x, int y, int z);
 

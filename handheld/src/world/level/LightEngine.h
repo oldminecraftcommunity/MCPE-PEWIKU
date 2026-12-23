@@ -13,7 +13,8 @@ class LightLayer;
 
 // Spreads the light of the sky and of the blocks over the chunks of a level. After update() every cell has the light
 // of its own source or that of its brightest neighbour less what the cell takes away, whichever is more. A cell takes
-// away Tile::lightBlock, and at least 1. No light passes the sides that a tile closes, see Tile::getClosedSides.
+// away Tile::lightBlock, and at least 1. No light passes a side that the tiles next to it cover, see
+// Tile::getFilledParts.
 class LightEngine
 {
 public:
@@ -50,7 +51,7 @@ private:
     static int getSource(const Spread& spread, LevelChunk* chunk, int cell);
     static DataLayer& getLight(const Spread& spread, LevelChunk* chunk);
     static bool isStairs(LevelChunk* chunk, int cell);
-    int getClosedSides(LevelChunk* chunk, int cell);
+    int getFilledParts(LevelChunk* chunk, int cell);
 
     void addBorder(Spread& spread, LevelChunk* chunk, int xc, int zc);
     void update(Spread& spread);

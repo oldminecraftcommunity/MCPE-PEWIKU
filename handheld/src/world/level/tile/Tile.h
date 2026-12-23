@@ -96,7 +96,7 @@ public:
     static int lightBlock[NUM_BLOCK_TYPES];
     static bool translucent[NUM_BLOCK_TYPES];
     static int lightEmission[NUM_BLOCK_TYPES];
-    static bool closesSides[NUM_BLOCK_TYPES];
+    static bool fillsParts[NUM_BLOCK_TYPES];
 
     static Tile* rock;
     static Tile* grass;
@@ -242,11 +242,11 @@ public:
     virtual void addLights(Level* level, int x, int y, int z) {}
 
     virtual CellLight getLight(LevelSource* level, int x, int y, int z);
-    // The sides of its cell that the tile lets no light through, as bits 1 << Facing. Tiles that have any are marked in
-    // closesSides. A full block has none: it takes the light away inside, see lightBlock.
-    virtual int getClosedSides(int data) { return 0; }
+    // The parts of its cell where the tile stops light, see CellParts. Tiles that have any are marked in fillsParts.
+    // A full block has none: it takes the light away in the whole cell, see lightBlock.
+    virtual int getFilledParts(int data) { return 0; }
     // In its place in the level, where the neighbours can change the shape of the tile
-    virtual int getClosedSidesAt(LevelSource* level, int x, int y, int z);
+    virtual int getFilledPartsAt(LevelSource* level, int x, int y, int z);
 
     static bool isFaceVisible(Level* level, int x, int y, int z, int f);
     virtual bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face);

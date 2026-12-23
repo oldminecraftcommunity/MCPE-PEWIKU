@@ -6,6 +6,7 @@
 #include "../../util/Mth.h"
 #include "../../world/Direction.h"
 #include "../../world/Facing.h"
+#include "../../world/level/CellParts.h"
 #include "../../world/level/Level.h"
 #include "../../world/level/tile/FenceGateTile.h"
 #include "../../world/level/tile/FenceTile.h"
@@ -189,21 +190,21 @@ void SideLight::calculate(LevelSource* level, Tile* tile, int x, int y, int z, i
 void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth) {
     for (int layer = depth < 1 ? 0 : 1; layer < Layers; ++layer) {
         bool isOpen[3][3];
-        int closedSides[3][3] = {};
+        int parts[3][3] = {};
         CellLight light[3][3];
         for (int i = 0; i < 3; ++i)
             for (int j = 0; j < 3; ++j) {
                 Tile* other = Tile::tiles[cells[layer][i][j]];
                 isOpen[i][j] = !other || !other->isSolidRender() || Tile::lightEmission[other->id] > 0;
-                if (!other || !Tile::closesSides[other->id]) continue;
+                if (!other || !Tile::fillsParts[other->id]) continue;
                 int position[3];
                 getCell(layer, i, j, position);
-                closedSides[i][j] = level->getClosedSides(position[0], position[1], position[2]);
+                parts[i][j] = level->getFilledParts(position[0], position[1], position[2]);
             }
         if (layer == 0) isOpen[1][1] = true;
 
         // Behind a block in front of the side is another room
-        const bool isFrontOpen = isOpen[1][1] && (closedSides[1][1] >> Facing::OPPOSITE_FACING[face] & 1) == 0;
+        const bool isFrontOpen = isOpen[1][1] && !CellParts::coverSide(0, parts[1][1], face);
         if (layer == 1 && depth < 1 && !isFrontOpen) return;
 
         for (int i = 0; i < 3; ++i)
@@ -219,9 +220,7 @@ void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[L
             static constexpr int LowSides[3] = {Facing::WEST, Facing::DOWN, Facing::NORTH};
             const int axis = Axes[face][from[0] != to[0] ? 1 : 2];
             const int side = LowSides[axis] + (to[0] + to[1] > from[0] + from[1] ? 1 : 0);
-            const int closed =
-                closedSides[from[0]][from[1]] >> side | closedSides[to[0]][to[1]] >> Facing::OPPOSITE_FACING[side];
-            return isOpen[to[0]][to[1]] && (closed & 1) == 0;
+            return isOpen[to[0]][to[1]] && !CellParts::coverSide(parts[from[0]][from[1]], parts[to[0]][to[1]], side);
         };
 
         for (int i = 0; i < 2; ++i) {

@@ -6,6 +6,7 @@
 #include "../../../util/Random.h"
 #include "../../Facing.h"
 #include "../material/Material.h"
+#include "../CellParts.h"
 #include "../Level.h"
 
 #include "CropTile.h"
@@ -32,7 +33,8 @@ public:
 
     bool isSolidRender() override { return false; }
 
-    int getClosedSides(int data) override { return 1 << Facing::DOWN; }
+    // The gap above it is less than a half, but light still gets over it
+    int getFilledParts(int data) override { return CellParts::LOWER_HALF; }
 
     bool isCubeShaped() override { return false; }
 

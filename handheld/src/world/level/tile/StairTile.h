@@ -91,8 +91,8 @@ public:
 
     // The side of the lower step
     static int getFront(int data);
-    int getClosedSides(int data) override;
-    int getClosedSidesAt(LevelSource* level, int x, int y, int z) override;
+    int getFilledParts(int data) override;
+    int getFilledPartsAt(LevelSource* level, int x, int y, int z) override;
 
     bool isCubeShaped() override { return false; }
 
