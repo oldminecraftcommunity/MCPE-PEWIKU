@@ -653,7 +653,7 @@ int main(void) {
     rid.dwFlags = RIDEV_INPUTSINK;
     rid.hwndTarget = hwnd;
     if (!RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
-        printf("Failed to register raw input: %d\n", GetLastError());
+        LOGE("Failed to register raw input: {}\n", GetLastError());
     }
 
     HDC hdc = GetDC(hwnd);

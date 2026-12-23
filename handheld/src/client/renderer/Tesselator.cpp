@@ -2,7 +2,6 @@
 #include "EntityShading.h"
 #include "LightTexture.h"
 #include <cstddef>
-#include <cstdio>
 #include <cstring>
 #include <algorithm>
 
@@ -252,8 +251,7 @@ void Tesselator::vertex(float x, float y, float z) {
     if (_useNormals && mode == GL_QUADS && (count & 3) == 0) setQuadNormal(&_varray[p - 6]);
 
     if ((vertices & 3) == 0 && p >= maxVertices - 1) {
-        for (int i = 0; i < 3; ++i)
-            printf("Overwriting the vertex buffer! This chunk/entity won't show up\n");
+        LOGE("Overwriting the vertex buffer! This chunk/entity won't show up\n");
         clear();
     }
 #endif

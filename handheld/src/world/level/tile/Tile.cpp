@@ -824,7 +824,7 @@ Tile::Tile(int id, const Material* material)
       turnedSides(0),
       tmpBB(0, 0, 0, 1, 1, 1) {
     if (Tile::tiles[id]) {
-        printf("Slot %d is already occupied by %p when adding %p\n", id, &Tile::tiles[id], this);
+        LOGE("Tile id {} is already used\n", id);
     }
 }
 
@@ -845,7 +845,7 @@ Tile::Tile(int id, int tex, const Material* material)
       turnedSides(0),
       tmpBB(0, 0, 0, 1, 1, 1) {
     if (Tile::tiles[id]) {
-        printf("Slot %d is already occupied by %p when adding %p\n", id, &Tile::tiles[id], this);
+        LOGE("Tile id {} is already used\n", id);
     }
 }
 

@@ -125,7 +125,7 @@ bool CommandServer::init(short port) {
     _close();
 
     if ((serverSocket = socket(AF_INET, SOCK_STREAM, 0)) == InvalidSocket) {
-        printf("Failed creating socket - 1\n");
+        LOGE("Failed to create the command socket\n");
         return false;
     }
 
@@ -140,12 +140,12 @@ bool CommandServer::init(short port) {
     setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, (const char*)&enabled, sizeof(enabled));
 
     if (bind(serverSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) < 0) {
-        printf("Failed binding socket - 2\n");
+        LOGE("Failed to bind the command socket to port {}\n", port);
         return false;
     }
 
     if (listen(serverSocket, 128) < 0) {
-        printf("Failed listening on socket - 3\n");
+        LOGE("Failed to listen on the command socket\n");
         return false;
     }
 

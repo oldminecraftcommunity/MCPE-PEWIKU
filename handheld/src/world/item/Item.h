@@ -4,6 +4,7 @@
 //package net.minecraft.world.item;
 
 #include "../../locale/I18n.h"
+#include "../../platform/log.h"
 #include "../../util/Random.h"
 #include "UseAnim.h"
 class Level;
@@ -208,7 +209,7 @@ public:
 
     Item(int id) : id(256 + id) {
         if (items[this->id] != nullptr) {
-            printf("Item conflict id @ %d! Id already used\n", this->id);
+            LOGE("Item id {} is already used\n", this->id);
         }
 
         items[this->id] = this;
@@ -307,7 +308,7 @@ public:
 
     virtual Item* setCraftingRemainingItem(Item* craftingRemainingItem) {
         if (maxStackSize > 1) {
-            printf("Max stack size must be 1 for items with crafting results\n");
+            LOGE("Max stack size must be 1 for items with crafting results\n");
         }
         this->craftingRemainingItem = craftingRemainingItem;
         return this;

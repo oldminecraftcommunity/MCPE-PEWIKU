@@ -632,7 +632,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerEq
     Player* player = (Player*)entity;
     // make sure it's not our local player
     if (player->owner == rakPeer->GetMyGUID()) {
-        printf("Attempted to modify local player's inventory\n");
+        LOGW("Attempted to modify local player's inventory\n");
         return;
     }
     // override the player's inventory
@@ -665,7 +665,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerAr
     Player* player = (Player*)entity;
     // make sure it's not our local player, since that should be UpdateArmorPacket
     if (player->owner == rakPeer->GetMyGUID()) {
-        printf("Attempted to modify local player's armor visually\n");
+        LOGW("Attempted to modify local player's armor visually\n");
         return;
     }
 
