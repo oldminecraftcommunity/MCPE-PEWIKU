@@ -114,7 +114,6 @@ int countThatFits(int count, RakNet::BitStream* stream, int bytes) {
 }
 
 ItemInstance makeItemInstance(int id, int count, int aux) {
-    const bool known = id > 0 && id < Item::MAX_ITEMS && Item::items[id];
-    return known ? ItemInstance(id, count, aux) : ItemInstance();
+    return Item::exists(id) ? ItemInstance(id, count, aux) : ItemInstance();
 }
 } // namespace PacketUtil

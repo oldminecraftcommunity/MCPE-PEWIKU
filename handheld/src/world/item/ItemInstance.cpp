@@ -240,6 +240,10 @@ void ItemInstance::load(const CompoundTag& tag) {
     id = tag.getShort("id");
     count = (unsigned char)tag.getByte("Count");
     auxValue = tag.getShort("Damage");
+    if (Item::exists(id)) return;
+
+    if (id != 0) LOGW("Unknown item {} is lost\n", id);
+    setNull();
 }
 
 ListTag ItemInstance::saveList(const ItemInstance* items, int count) {
@@ -261,7 +265,7 @@ bool ItemInstance::operator==(const ItemInstance& rhs) const {
 ItemInstance* ItemInstance::fromTag(const CompoundTag& tag) {
     ItemInstance* item = new ItemInstance();
     item->load(tag);
-    if (item->getItem() == nullptr) {
+    if (item->isNull()) {
         delete item;
         item = nullptr;
     }

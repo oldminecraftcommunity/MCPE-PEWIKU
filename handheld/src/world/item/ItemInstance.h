@@ -99,6 +99,7 @@ public:
     std::string toString() const;
 
     CompoundTag save() const;
+    // An unknown item loads as an empty slot
     void load(const CompoundTag& tag);
     static ItemInstance* fromTag(const CompoundTag& tag);
     // Slots as a list, the empty ones included, so that each item loads back into its slot

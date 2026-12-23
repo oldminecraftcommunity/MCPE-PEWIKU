@@ -38,19 +38,10 @@ Entity* EntityFactory::loadEntity(const CompoundTag& tag, Level* level) {
 
     if (e) {
         e->load(tag);
-        if (e->removed) {
+        const bool isEmptyItem = e->isItemEntity() && static_cast<ItemEntity*>(e)->item.isNull();
+        if (e->removed || isEmptyItem) {
             delete e;
             return nullptr;
-        }
-
-        // Add "fixes" here :p
-        if (e->isItemEntity()) {
-            const ItemInstance& item = ((ItemEntity*)e)->item;
-            // Remove items out of range, and now invalid
-            if (item.isNull() || item.id < 0 || item.id >= Item::MAX_ITEMS || !Item::items[item.id]) {
-                delete e;
-                e = nullptr;
-            }
         }
     }
 

@@ -51,6 +51,8 @@ public:
 
 public:
     static Item* items[MAX_ITEMS];
+    // For numbers from files and from the network
+    static bool exists(int id) { return id > 0 && id < MAX_ITEMS && items[id]; }
 
     static Item* shovel_iron;
     static Item* pickAxe_iron;

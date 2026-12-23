@@ -60,6 +60,7 @@ add_executable(pewiku_tests
     RegionFileTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
+    UnknownItemTest.cpp
     WindowStateTest.cpp
     WorldGenTest.cpp
     WorldListTest.cpp
