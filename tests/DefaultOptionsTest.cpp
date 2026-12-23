@@ -1,11 +1,16 @@
 #include <doctest/doctest.h>
 
+#include "SharedConstants.h"
+#include "TestWorld.h"
 #include "client/Options.h"
 #include "client/PlayerName.h"
 #include "client/Sensitivity.h"
+#include "client/multiplayer/MultiPlayerLevel.h"
 #include "server/ServerSettings.h"
 #include "util/Random.h"
 #include "world/Difficulty.h"
+#include "world/level/LevelSettings.h"
+#include "world/level/storage/MemoryLevelStorage.h"
 
 #include <algorithm>
 #include <cctype>
@@ -64,4 +69,11 @@ TEST_CASE("A finger turns the camera equally on screens of any density") {
 TEST_CASE("New games are of normal difficulty") {
     CHECK(Options().difficulty == Difficulty::NORMAL);
     CHECK(ServerSettings().difficulty == Difficulty::NORMAL);
+}
+
+TEST_CASE("A guest is on normal difficulty until the host tells its own") {
+    initWorldStatics();
+    MemoryLevelStorage storage;
+    MultiPlayerLevel level(&storage, "guest", LevelSettings(1, GameType::Survival), SharedConstants::StorageVersion);
+    CHECK(level.difficulty == Difficulty::NORMAL);
 }
