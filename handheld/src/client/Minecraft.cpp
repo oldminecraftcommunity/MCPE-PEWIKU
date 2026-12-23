@@ -120,8 +120,6 @@ Minecraft::Minecraft()
 #endif
       lastUpdateTime(getTimeS()),
       timer(20) {
-    //#ifdef ANDROID
-
     raknetInstance = new RakNetInstance();
     portForwarding.reset(new PortForwarding(makeUpnpRouter));
 #ifndef STANDALONE_SERVER
@@ -668,7 +666,7 @@ void Minecraft::tickInput() {
         if (isPressed) {
             gui.handleKeyPressed(key);
 
-#if defined(PLATFORM_DESKTOP) //|| defined(_DEBUG) || defined(DEBUG)
+#if defined(PLATFORM_DESKTOP)
             if (key >= '0' && key <= '9') {
                 int digit = key - '0';
                 int slot = digit - 1;
@@ -691,8 +689,7 @@ void Minecraft::tickInput() {
                 }
 #endif
             }
-#endif
-#if defined(PLATFORM_DESKTOP)
+
             if (key == Keyboard::KEY_E) {
                 screenChooser.setScreen(SCREEN_INVENTORY);
             }
