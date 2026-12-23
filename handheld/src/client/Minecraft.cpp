@@ -999,11 +999,6 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
  			if (gameMode->useItemOn(player, level, item, x, y, z, face, hitResult.pos)) {
 			    mayUse = false;
 			    player->swing();
-			#ifdef PLATFORM_DESKTOP
-				} else if (item && item->id == ((Item*)Item::sword_iron)->id) {
-					LOGI("player swing (?\?) Minecraft:1008\n");
-					player->swing();
-			#endif
 			}
 			if (item && item->count <= 0) {
 				player->inventory->clearSlot(player->inventory->selected);
