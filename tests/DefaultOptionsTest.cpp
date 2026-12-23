@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include "client/PlayerName.h"
+#include "client/Sensitivity.h"
 #include "util/Random.h"
 
 #include <algorithm>
@@ -44,4 +45,15 @@ TEST_CASE("A random name is two words and two digits") {
         names.insert(name);
     }
     CHECK(names.size() > 990);
+}
+
+TEST_CASE("A finger turns the camera equally on screens of any density") {
+    const auto speedPerMillimeter = [](float dpi) {
+        const float pixelsPerMillimeter = dpi / 25.4f;
+        return Sensitivity::toSpeed(Sensitivity::defaultForTouch(pixelsPerMillimeter)) * pixelsPerMillimeter;
+    };
+    for (const float dpi : {240.f, 320.f, 420.f, 560.f}) {
+        CAPTURE(dpi);
+        CHECK(speedPerMillimeter(dpi) == doctest::Approx(speedPerMillimeter(160)));
+    }
 }

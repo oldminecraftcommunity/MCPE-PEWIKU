@@ -1,6 +1,7 @@
 #include "Options.h"
 #include "OptionStrings.h"
 #include "PlayerName.h"
+#include "Sensitivity.h"
 #include "Minecraft.h"
 #include "User.h"
 #include "../locale/I18n.h"
@@ -47,7 +48,6 @@ void Options::initDefaultValues() {
 
     music = 1.0f;
     sound = 1.0f;
-    sensitivity = 0.5f;
     invertYMouse = false;
     viewDistance = 1;
     bobView = true;
@@ -65,6 +65,7 @@ void Options::initDefaultValues() {
     float pmm = minecraft->platform()->getPixelsPerMillimeter();
     pixelsPerMillimeter =
         Mth::clamp(pmm, (float)PIXELS_PER_MILLIMETER_MIN_VALUE, (float)PIXELS_PER_MILLIMETER_MAX_VALUE);
+    sensitivity = useTouchScreen ? Sensitivity::defaultForTouch(pmm) : Sensitivity::DefaultForMouse;
 
     //skin     = "Default";
     username = PlayerName::random();

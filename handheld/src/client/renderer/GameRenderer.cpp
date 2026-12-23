@@ -12,6 +12,7 @@
 #include "culling/FrustumCuller.h"
 #include "entity/EntityRenderDispatcher.h"
 #include "../Minecraft.h"
+#include "../Sensitivity.h"
 #include "../gamemode/GameMode.h"
 #include "../particle/ParticleEngine.h"
 #include "../player/LocalPlayer.h"
@@ -118,10 +119,9 @@ void GameRenderer::render(float a) {
     if (mc->player && mc->mouseGrabbed) {
         mc->mouseHandler.poll();
 
-        float ss = mc->options.sensitivity * 0.6f + 0.2f;
-        float sens = (ss * ss * ss) * 8;
-        float xo = mc->mouseHandler.xd * sens * 4.f;
-        float yo = mc->mouseHandler.yd * sens * 4.f;
+        const float speed = Sensitivity::toSpeed(mc->options.sensitivity);
+        float xo = mc->mouseHandler.xd * speed * 4.f;
+        float yo = mc->mouseHandler.yd * speed * 4.f;
 
         const float now = _tick + a;
         float deltaT = now - _lastTickT;
