@@ -36,6 +36,13 @@ TEST_CASE("Mth::sin and Mth::cos convert arguments outside int like Java") {
     }
 }
 
+TEST_CASE("Mth::invSqrt is close to 1 / std::sqrt") {
+    for (float x : {0.0001f, 0.01f, 0.25f, 1.0f, 2.0f, 4.0f, 100.0f, 12345.0f, 1e9f}) {
+        CAPTURE(x);
+        CHECK(std::fabs(Mth::invSqrt(x) * std::sqrt(x) - 1.0f) < 0.002f);
+    }
+}
+
 TEST_CASE("Mth::floor rounds down and saturates outside int") {
     CHECK(Mth::floor(2.5f) == 2);
     CHECK(Mth::floor(-2.5f) == -3);

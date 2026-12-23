@@ -1,5 +1,6 @@
 #include "Mth.h"
 #include "Random.h"
+#include <bit>
 #include <climits>
 #include <cmath>
 #include <vector>
@@ -25,20 +26,11 @@ float sqrt(float x) {
     return ret;
 }
 
-static __inline float fastInvSqrt(float x) {
-    float xhalf = 0.5f * x;
-    int i = *(int*)&x;
-    i = 0x5f3759df - (i >> 1);
-    x = *(float*)&i;
-    x = x * (1.5f - xhalf * x * x);
-    return x;
-}
+// An approximation of 1 / sqrt(x) within 0.2 %
 float invSqrt(float x) {
-    //Stopwatch& w = Performance::watches.get("invSqrt");
-    //w.start();
-    float ret = fastInvSqrt(x); //1.0f / sqrt(x);
-    //w.stop();
-    return ret;
+    const float half = 0.5f * x;
+    x = std::bit_cast<float>(0x5f3759df - (std::bit_cast<int>(x) >> 1));
+    return x * (1.5f - half * x * x);
 }
 
 // Converts like Java's (int): NaN gives 0, values outside int saturate. A plain cast of them is
