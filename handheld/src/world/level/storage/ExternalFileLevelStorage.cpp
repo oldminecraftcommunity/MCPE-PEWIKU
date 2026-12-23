@@ -361,10 +361,8 @@ static void addLoadedTileEntity(Level* level, const CompoundTag& tag) {
 
 void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
     lastSavedEntitiesTick = tickCount;
-    const SaveFile::Content file = entityFile(levelPath).read();
-    if (!file.isComplete) return;
-
-    const std::optional<CompoundTag> tag = NbtIo::read(file.data);
+    // A cut file gives what is before the cut
+    const std::optional<CompoundTag> tag = NbtIo::read(entityFile(levelPath).read().data);
     if (!tag) return;
 
     const ListTag& entityTags = tag->getList("Entities");

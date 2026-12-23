@@ -1,7 +1,9 @@
 #include <doctest/doctest.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "Damage.h"
 #include "MobArena.h"
@@ -96,6 +98,20 @@ TEST_CASE("A damaged entities.dat does not become the backup") {
         std::filesystem::remove(EntitiesDat);
         CHECK(world.load() == "1111");
     }
+}
+
+TEST_CASE("A cut entities.dat without a backup keeps what is before the cut") {
+    World world;
+    world.save(1);
+    std::vector<std::string> loaded;
+    // The tag of a chest is longer than a step
+    constexpr int Step = 10;
+    for (std::uintmax_t size = std::filesystem::file_size(EntitiesDat) - 1; size > Step; size -= Step) {
+        std::filesystem::resize_file(EntitiesDat, size);
+        const std::string items = world.load();
+        if (loaded.empty() || loaded.back() != items) loaded.push_back(items);
+    }
+    CHECK(loaded == std::vector<std::string>{"1111", "1110", "1100", "1000", "0000"});
 }
 
 #ifdef __linux__
