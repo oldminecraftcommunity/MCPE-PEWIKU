@@ -13,9 +13,9 @@ public:
     EntityShadows();
 
     // The feet are relative to the camera
-    void add(const Vec3& feet, float radius);
+    void add(const Vec3& feet, float radius, bool isBurning);
     // Draws the added shadows and forgets them
-    void render(float r, float g, float b, float alpha);
+    void render(const Vec3& color, float alpha);
 
     void onGraphicsReset();
 
@@ -23,8 +23,9 @@ private:
     struct Shadow {
         Vec3 feet;
         float radius;
+        bool isBurning;
     };
-    RenderChunk buildVolumes();
+    RenderChunk buildVolumes(const Vec3& color, float alpha);
 
     std::vector<Shadow> shadows;
     GLuint bufferId;

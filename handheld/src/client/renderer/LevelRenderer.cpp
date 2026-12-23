@@ -560,13 +560,13 @@ void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
     for (int i = 0; i < count; ++i) {
         Entity* e = entities[i];
         EntityRenderer* renderer = dispatcher->getRenderer(e);
-        if (!renderer || e->isOnFire() || e->isUnderLiquid(Material::water)) continue;
+        if (!renderer || e->isUnderLiquid(Material::water)) continue;
         const Vec3 feet(
             e->xOld + (e->x - e->xOld) * a - EntityRenderDispatcher::xOff,
             e->yOld + (e->y - e->yOld) * a - EntityRenderDispatcher::yOff + e->ySlideOffset - e->heightOffset,
             e->zOld + (e->z - e->zOld) * a - EntityRenderDispatcher::zOff
         );
-        shadows.add(feet, renderer->getShadowRadius(e));
+        shadows.add(feet, renderer->getShadowRadius(e), e->isOnFire());
     }
 
     // The colour and strength of MCPE 0.11, from the colour of the sky
@@ -580,7 +580,7 @@ void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
         color[i] *= 0.2f;
         alpha += 0.4f * color[i];
     }
-    shadows.render(color[0], color[1], color[2], alpha);
+    shadows.render(Vec3(color[0], color[1], color[2]), alpha);
 }
 
 void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {

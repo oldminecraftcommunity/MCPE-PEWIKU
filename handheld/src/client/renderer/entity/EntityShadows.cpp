@@ -9,6 +9,8 @@ constexpr int NumSides = 13;
 constexpr float TopRadius = 0.75f, BottomRadius = 0.25f, Depth = 3;
 // Up to the surface of a layer of snow, which feet sink in
 constexpr float AboveFeet = 0.16f;
+// The shadow of a burning entity, in parts of the usual colour and strength
+constexpr float FireRed = 4, FireGreen = 0.5f, FireBlue = 0.4f, FireAlpha = 0.6f;
 
 EntityShadows::EntityShadows() : bufferId(0), hasStencil(false) {}
 
@@ -16,14 +18,19 @@ void EntityShadows::onGraphicsReset() {
     bufferId = 0;
 }
 
-void EntityShadows::add(const Vec3& feet, float radius) {
-    if (radius > 0) shadows.push_back({feet, radius});
+void EntityShadows::add(const Vec3& feet, float radius, bool isBurning) {
+    if (radius > 0) shadows.push_back({feet, radius, isBurning});
 }
 
-RenderChunk EntityShadows::buildVolumes() {
+RenderChunk EntityShadows::buildVolumes(const Vec3& color, float alpha) {
     Tesselator& t = Tesselator::instance;
     t.begin();
     for (const Shadow& shadow : shadows) {
+        if (shadow.isBurning)
+            t.color(color.x * FireRed, color.y * FireGreen, color.z * FireBlue, alpha * FireAlpha);
+        else
+            t.color(color.x, color.y, color.z, alpha);
+
         const float heights[3] = {AboveFeet, 0, -Depth * shadow.radius};
         const float radii[3] = {TopRadius * shadow.radius, TopRadius * shadow.radius, BottomRadius * shadow.radius};
         Vec3 rings[3][NumSides];
@@ -58,7 +65,7 @@ RenderChunk EntityShadows::buildVolumes() {
     return t.end(true, bufferId);
 }
 
-void EntityShadows::render(float r, float g, float b, float alpha) {
+void EntityShadows::render(const Vec3& color, float alpha) {
     if (shadows.empty()) return;
     if (bufferId == 0) {
         glGenBuffers2(1, &bufferId);
@@ -70,9 +77,9 @@ void EntityShadows::render(float r, float g, float b, float alpha) {
         shadows.clear();
         return;
     }
-    const RenderChunk volumes = buildVolumes();
+    const RenderChunk volumes = buildVolumes(color, alpha);
     shadows.clear();
-    const VertexArrays arrays;
+    const VertexArrays arrays(VertexArrays::Color);
 
     glDisable2(GL_TEXTURE_2D);
     glDisable2(GL_ALPHA_TEST);
@@ -94,7 +101,6 @@ void EntityShadows::render(float r, float g, float b, float alpha) {
 
     // Darken these pixels once and zero the count
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glColor4f2(r, g, b, alpha);
     glStencilFunc(GL_NOTEQUAL, 0, 0xff);
     glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
     glDisable2(GL_DEPTH_TEST);
