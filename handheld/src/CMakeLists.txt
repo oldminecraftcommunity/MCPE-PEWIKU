@@ -153,10 +153,13 @@ endif()
 # The data folder next to the executables. The dedicated server reads only the languages.
 if(WIN32)
     file(GLOB_RECURSE PEWIKU_DATA CONFIGURE_DEPENDS "${HANDHELD_DIR}/data/*")
+    # A new file can be older than the last copy, so the list of files counts too.
+    set(PEWIKU_DATA_LIST "${CMAKE_CURRENT_BINARY_DIR}/data-files.txt")
+    file(GENERATE OUTPUT "${PEWIKU_DATA_LIST}" CONTENT "${PEWIKU_DATA}")
     add_custom_command(OUTPUT data.stamp
         COMMAND "${CMAKE_COMMAND}" -E copy_directory "${HANDHELD_DIR}/data" "$<TARGET_FILE_DIR:pewiku>/data"
         COMMAND "${CMAKE_COMMAND}" -E touch data.stamp
-        DEPENDS ${PEWIKU_DATA}
+        DEPENDS ${PEWIKU_DATA} "${PEWIKU_DATA_LIST}"
     )
 else()
     add_custom_command(OUTPUT data.stamp
