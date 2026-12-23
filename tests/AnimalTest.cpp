@@ -22,7 +22,9 @@ TEST_CASE("Only chicks hatch from thrown eggs") {
     for (Entity* e : arena.level.getAllEntities()) {
         if (e->getEntityTypeId() != MobTypes::Chicken) continue;
         ++chicks;
-        CHECK(((Chicken*)e)->isBaby());
+        Chicken* chicken = (Chicken*)e;
+        CHECK(chicken->isBaby());
+        CHECK(chicken->health == chicken->getMaxHealth());
     }
     CHECK(chicks > 20);
 }
