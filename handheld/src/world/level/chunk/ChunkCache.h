@@ -111,10 +111,7 @@ public:
         LevelChunk* chunk = getChunk(x, z);
         if (!chunk->terrainPopulated) {
             chunk->terrainPopulated = true;
-            if (source != nullptr && !isNextToSaved(x, z)) {
-                source->postProcess(parent, x, z);
-                chunk->clearUpdateMap();
-            }
+            if (source != nullptr && !isNextToSaved(x, z)) source->postProcess(parent, x, z);
         }
     }
 

@@ -74,8 +74,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int tile_, int data_) {
         createTileEntity(x, y, z, tile);
     }
 
-    this->unsaved = true;
-    this->updateMap[x | (z << 4)] |= (1 << (y >> UpdateMapBitShift));
+    markChanged(x, y, z);
     return true;
 }
 
@@ -103,8 +102,7 @@ bool LevelChunk::setTile(int x, int y, int z, int tile_) {
         createTileEntity(x, y, z, tile);
     }
 
-    this->unsaved = true;
-    this->updateMap[x | (z << 4)] |= (1 << (y >> UpdateMapBitShift));
+    markChanged(x, y, z);
     return true;
 }
 
@@ -264,9 +262,9 @@ Random LevelChunk::getRandom(long l) {
     return /*new*/ Random((level->getSeed() + x * x * 4987142 + x * 5947611 + z * z * 4392871l + z * 389711) ^ l);
 }
 
-void LevelChunk::clearUpdateMap() {
-    memset(updateMap, 0x0, 256);
-    unsaved = false;
+void LevelChunk::markChanged(int x, int y, int z) {
+    unsaved = true;
+    if (!level->isGeneratingTerrain) updateMap[x | (z << 4)] |= (1 << (y >> UpdateMapBitShift));
 }
 
 void LevelChunk::fillUpdateMap() {

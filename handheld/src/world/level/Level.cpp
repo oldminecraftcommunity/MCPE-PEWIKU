@@ -2053,7 +2053,7 @@ void Level::markGeneratedChunks() {
             LevelChunk* chunk = getChunk(x, z);
             if (chunk->createdFromSave) continue;
             if (_isNew)
-                chunk->clearUpdateMap();
+                chunk->unsaved = false; // all of a new world is saved next
             else
                 chunk->fillUpdateMap();
         }

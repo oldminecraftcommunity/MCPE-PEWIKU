@@ -462,12 +462,12 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
             }
         }
 
+    // A guest does not run the ticks, so their changes are marked for it
+    level->isGeneratingTerrain = false;
     level->tickAllPendingTicks(decorationTicks);
     level->setTickQueue(levelTicks);
 
     HeavyTile::instaFall = false;
-
-    level->isGeneratingTerrain = false;
 }
 
 LevelChunk* RandomLevelSource::create(int x, int z) {

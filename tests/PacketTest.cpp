@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <memory>
 #include <set>
@@ -179,7 +180,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     bytes.check(EntityDataPacket(5, 64, -1), "b8 0005 40 ffff 0a 0000 00");
 
     LevelChunk* chunk = arena.level.getChunk(1, 2);
-    chunk->clearUpdateMap();
+    std::fill_n(chunk->updateMap, CHUNK_COLUMNS, 0);
     // The 16 blocks that hold the floor of the arena, in the second column of the second row
     chunk->updateMap[CHUNK_WIDTH + 1] = 1 << (Floor / 16);
     std::string blocks(16, '\0');
