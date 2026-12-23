@@ -143,12 +143,6 @@ public:
 		}
     }
 
-    std::string getDateString(int64_t s) override {
-        std::stringstream ss;
-		ss << s << " s (UTC)";
-		return ss.str();
-	}
-
 	int getScreenWidth() override;
 	int getScreenHeight() override;
 	bool hasFixedWindowSize() const;
