@@ -1,6 +1,8 @@
 #include "RegionFile.h"
 #include "../../../platform/log.h"
 
+#include <algorithm>
+#include <array>
 #include <cerrno>
 #include <climits>
 
@@ -18,47 +20,29 @@ static void logAssert(size_t actual, size_t expected) {
     }
 }
 
-RegionFile::RegionFile(const std::string& basePath) : file(nullptr) {
+RegionFile::RegionFile(const std::string& basePath) : file(nullptr), offsets(SECTOR_INTS) {
     filename = basePath;
     filename += "/";
     filename += REGION_DAT_NAME;
-
-    offsets = new int[SECTOR_INTS];
-
-    emptyChunk = new int[SECTOR_INTS];
-    memset(emptyChunk, 0, SECTOR_INTS * sizeof(int));
 }
 
 RegionFile::~RegionFile() {
     close();
-    delete[] offsets;
-    delete[] emptyChunk;
 }
 
 bool RegionFile::open() {
     close();
-
-    memset(offsets, 0, SECTOR_INTS * sizeof(int));
-    // mark initial sector as blocked
-    sectorFree[0] = false;
+    std::ranges::fill(offsets, 0);
 
     // attempt to open file
     file = fopen(filename.c_str(), "r+b");
     if (file) {
         // read offset table
-        logAssert(fread(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
-
-        // setup blocked sectors
-        for (int chunk = 0; chunk < SECTOR_INTS; chunk++) {
-            const int base = offsets[chunk] >> 8;
-            const int count = offsets[chunk] & 0xff;
-            if (base < 1 || base + count > MAX_SECTORS) {
-                // not written or damaged
-                offsets[chunk] = 0;
-                continue;
-            }
-            for (int i = 0; i < count; i++)
-                sectorFree[base + i] = false;
+        logAssert(fread(offsets.data(), sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
+        for (int& offset : offsets) {
+            const int base = offset >> 8, count = offset & 0xff;
+            // not written or damaged
+            if (base < 1 || base + count > MAX_SECTORS) offset = 0;
         }
         return true;
     }
@@ -71,7 +55,7 @@ bool RegionFile::open() {
     }
 
     // write sector header (all zeroes)
-    logAssert(fwrite(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
+    logAssert(fwrite(offsets.data(), sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
     return true;
 }
 
@@ -83,7 +67,7 @@ void RegionFile::close() {
 }
 
 std::vector<unsigned char> RegionFile::readChunk(int x, int z, int minSize) {
-    const int offset = offsets[x + z * SECTOR_COLS];
+    int& offset = offsets[x + z * SECTOR_COLS];
     // not written to file yet
     if (offset == 0) return {};
 
@@ -91,77 +75,52 @@ std::vector<unsigned char> RegionFile::readChunk(int x, int z, int minSize) {
     int size = 0;
     const int headSize = sizeof(size);
     const int maxSize = (offset & 0xff) * SECTOR_BYTES;
+    std::vector<unsigned char> chunkData;
     fseek(file, (offset >> 8) * SECTOR_BYTES, SEEK_SET);
-    if (fread(&size, headSize, 1, file) != 1 || size < headSize + minSize || size > maxSize) return {};
-
-    std::vector<unsigned char> chunkData(size - headSize);
-    if (fread(chunkData.data(), 1, chunkData.size(), file) != chunkData.size()) return {};
+    if (fread(&size, headSize, 1, file) == 1 && size >= headSize + minSize && size <= maxSize) {
+        chunkData.resize(size - headSize);
+        if (fread(chunkData.data(), 1, chunkData.size(), file) != chunkData.size()) chunkData.clear();
+    }
+    // The place of a damaged chunk can belong to another one
+    if (chunkData.empty()) offset = 0;
     return chunkData;
 }
 
 bool RegionFile::writeChunk(int x, int z, RakNet::BitStream& chunkData) {
     int size = chunkData.GetNumberOfBytesUsed() + sizeof(int);
-
-    int offset = offsets[x + z * SECTOR_COLS];
-    int sectorNum = offset >> 8;
-    int sectorCount = offset & 0xff;
     int sectorsNeeded = (size / SECTOR_BYTES) + 1;
 
-    if (sectorsNeeded > 256) {
+    if (sectorsNeeded > 255) {
         LOGI("ERROR: Chunk is too big to be saved to file\n");
         return false;
     }
 
-    if (sectorNum != 0 && sectorCount == sectorsNeeded) {
+    int& offset = offsets[x + z * SECTOR_COLS];
+    if ((offset & 0xff) == sectorsNeeded) {
         // the sector can be written on top of its old data
-        write(sectorNum, chunkData);
+        write(offset >> 8, chunkData);
     } else {
-        // we need a new location
-
-        // mark old sectors as free
-        for (int i = 0; i < sectorCount; i++) {
-            sectorFree[sectorNum + i] = true;
-        }
-
-        // find an available slot with enough run length
-        int slot = 0;
-        int runLength = 0;
-        bool extendFile = false;
-        while (runLength < sectorsNeeded) {
-            if (sectorFree.find(slot + runLength) == sectorFree.end()) {
-                extendFile = true;
-                break;
-            }
-            if (sectorFree[slot + runLength] == true) {
-                runLength++;
-            } else {
-                slot = slot + runLength + 1;
-                runLength = 0;
-            }
-        }
-
-        if (extendFile) {
-            fseek(file, 0, SEEK_END);
-            for (int i = 0; i < (sectorsNeeded - runLength); i++) {
-                fwrite(emptyChunk, sizeof(int), SECTOR_INTS, file);
-                sectorFree[slot + i] = true;
-            }
-        }
-        offsets[x + z * SECTOR_COLS] = (slot << 8) | sectorsNeeded;
-        // mark slots as taken
-        for (int i = 0; i < sectorsNeeded; i++) {
-            sectorFree[slot + i] = false;
-        }
-
-        // write!
+        // we need a new location, the old one is free now
+        offset = 0;
+        const int slot = findFreeSectors(sectorsNeeded);
+        offset = (slot << 8) | sectorsNeeded;
         write(slot, chunkData);
 
         // write sector data
         fseek(file, (x + z * SECTOR_COLS) * sizeof(int), SEEK_SET);
-        fwrite(&offsets[x + z * SECTOR_COLS], sizeof(int), 1, file);
+        fwrite(&offset, sizeof(int), 1, file);
     }
 
     return true;
+}
+
+// The first sectors in a row that belong to no chunk
+int RegionFile::findFreeSectors(int count) const {
+    std::vector<bool> isTaken(MAX_SECTORS);
+    isTaken[0] = true; // the table
+    for (int offset : offsets)
+        std::fill_n(isTaken.begin() + (offset >> 8), offset & 0xff, true);
+    return static_cast<int>(std::search_n(isTaken.begin(), isTaken.end(), count, false) - isTaken.begin());
 }
 
 bool RegionFile::write(int sector, RakNet::BitStream& chunkData) {
@@ -170,6 +129,11 @@ bool RegionFile::write(int sector, RakNet::BitStream& chunkData) {
     int size = chunkData.GetNumberOfBytesUsed() + sizeof(int);
     logAssert(fwrite(&size, sizeof(int), 1, file), 1);
     logAssert(fwrite(chunkData.GetData(), 1, chunkData.GetNumberOfBytesUsed(), file), chunkData.GetNumberOfBytesUsed());
+
+    // The file consists of whole sectors
+    static constexpr std::array<char, SECTOR_BYTES> zeros{};
+    const size_t rest = SECTOR_BYTES - size % SECTOR_BYTES;
+    logAssert(fwrite(zeros.data(), 1, rest, file), rest);
 
     return true;
 }
