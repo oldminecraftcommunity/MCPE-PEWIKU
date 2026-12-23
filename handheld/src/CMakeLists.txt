@@ -16,18 +16,15 @@ if(ANDROID)
         "${SRC_DIR}/main.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemAL.cpp"
         "${SRC_DIR}/platform/audio/SoundSystemWin32.cpp"
-        "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 elseif(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
-        "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 else()
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_win32.cpp"
-        "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 endif()
 if(NOT ANDROID)

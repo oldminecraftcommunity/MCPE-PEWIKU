@@ -17,7 +17,6 @@ class AddPlayerPacket;
 class RemovePlayerPacket;
 class RemoveEntityPacket;
 class MoveEntityPacket;
-//class TeleportEntityPacket;
 class MovePlayerPacket;
 class PlaceBlockPacket;
 class RemoveBlockPacket;
@@ -91,7 +90,6 @@ public:
     virtual void handle(const RakNet::RakNetGUID& source, RemovePlayerPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, RemoveEntityPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, MoveEntityPacket* packet) {}
-    //virtual void handle(const RakNet::RakNetGUID& source, TeleportEntityPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, MovePlayerPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, PlaceBlockPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, RemoveBlockPacket* packet) {}

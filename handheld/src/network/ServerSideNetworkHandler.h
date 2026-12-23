@@ -44,7 +44,6 @@ public:
     void handle(const RakNet::RakNetGUID& source, PlayerEquipmentPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, PlayerArmorEquipmentPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, SetHealthPacket* packet) override;
-    //virtual void handle(const RakNet::RakNetGUID& source, TeleportEntityPacket* packet);
     void handle(const RakNet::RakNetGUID& source, InteractPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, AnimatePacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, UseItemPacket* packet) override;

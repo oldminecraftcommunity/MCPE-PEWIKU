@@ -28,9 +28,6 @@ Packet* MinecraftPackets::createPacket(int id) {
     case PACKET_REMOVEPLAYER: packet = new RemovePlayerPacket(); break;
     case PACKET_MOVEENTITY: packet = new MoveEntityPacket(); break;
     case PACKET_MOVEENTITY_POSROT: packet = new MoveEntityPacket_PosRot(); break;
-    //case PACKET_TELEPORTENTITY:
-    //  packet = new TeleportEntityPacket();
-    //  break;
     case PACKET_MOVEPLAYER: packet = new MovePlayerPacket(); break;
     case PACKET_RESPAWN: packet = new RespawnPacket(); break;
     case PACKET_REMOVEENTITY: packet = new RemoveEntityPacket(); break;

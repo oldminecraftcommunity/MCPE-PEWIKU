@@ -49,7 +49,6 @@
 #include "SetTimePacket.h"
 #include "StartGamePacket.h"
 #include "TakeItemEntityPacket.h"
-//#include "TeleportEntityPacket.h"
 #include "TileEventPacket.h"
 #include "UpdateBlockPacket.h"
 #include "UseItemPacket.h"
