@@ -19,18 +19,13 @@ void EntityShadows::onGraphicsReset() {
 }
 
 void EntityShadows::add(const Vec3& feet, float radius, bool isBurning) {
-    if (radius > 0) shadows.push_back({feet, radius, isBurning});
+    if (radius > 0) (isBurning ? burningShadows : shadows).push_back({feet, radius});
 }
 
-RenderChunk EntityShadows::buildVolumes(const Vec3& color, float alpha) {
+RenderChunk EntityShadows::buildVolumes(const Shadows& group) {
     Tesselator& t = Tesselator::instance;
     t.begin();
-    for (const Shadow& shadow : shadows) {
-        if (shadow.isBurning)
-            t.color(color.x * FireRed, color.y * FireGreen, color.z * FireBlue, alpha * FireAlpha);
-        else
-            t.color(color.x, color.y, color.z, alpha);
-
+    for (const Shadow& shadow : group) {
         const float heights[3] = {AboveFeet, 0, -Depth * shadow.radius};
         const float radii[3] = {TopRadius * shadow.radius, TopRadius * shadow.radius, BottomRadius * shadow.radius};
         Vec3 rings[3][NumSides];
@@ -66,27 +61,42 @@ RenderChunk EntityShadows::buildVolumes(const Vec3& color, float alpha) {
 }
 
 void EntityShadows::render(const Vec3& color, float alpha) {
-    if (shadows.empty()) return;
+    if (shadows.empty() && burningShadows.empty()) return;
     if (bufferId == 0) {
         glGenBuffers2(1, &bufferId);
         GLint bits = 0;
         glGetIntegerv(GL_STENCIL_BITS, &bits);
         hasStencil = bits > 0;
     }
-    if (!hasStencil) {
-        shadows.clear();
-        return;
-    }
-    const RenderChunk volumes = buildVolumes(color, alpha);
-    shadows.clear();
-    const VertexArrays arrays(VertexArrays::Color);
+    if (hasStencil) {
+        glDisable2(GL_TEXTURE_2D);
+        glDisable2(GL_ALPHA_TEST);
+        glEnable2(GL_BLEND);
+        glEnable2(GL_CULL_FACE);
+        glEnable2(GL_STENCIL_TEST);
+        glDepthMask(GL_FALSE);
 
-    glDisable2(GL_TEXTURE_2D);
-    glDisable2(GL_ALPHA_TEST);
-    glEnable2(GL_BLEND);
-    glEnable2(GL_CULL_FACE);
-    glEnable2(GL_STENCIL_TEST);
-    glDepthMask(GL_FALSE);
+        // One colour at a time: a volume colours all the shadows that it covers on the screen
+        glColor4f2(color.x, color.y, color.z, alpha);
+        draw(shadows);
+        glColor4f2(color.x * FireRed, color.y * FireGreen, color.z * FireBlue, alpha * FireAlpha);
+        draw(burningShadows);
+
+        glDepthMask(GL_TRUE);
+        glDisable2(GL_STENCIL_TEST);
+        glDisable2(GL_BLEND);
+        glEnable2(GL_ALPHA_TEST);
+        glEnable2(GL_TEXTURE_2D);
+        glColor4f2(1, 1, 1, 1);
+    }
+    shadows.clear();
+    burningShadows.clear();
+}
+
+void EntityShadows::draw(const Shadows& group) {
+    if (group.empty()) return;
+    const RenderChunk volumes = buildVolumes(group);
+    const VertexArrays arrays;
 
     // Count for each pixel the volumes its surface is in: their back is hidden behind it and their front
     // is not. No colour yet.
@@ -109,10 +119,4 @@ void EntityShadows::render(const Vec3& color, float alpha) {
 
     glCullFace(GL_BACK);
     glEnable2(GL_DEPTH_TEST);
-    glDepthMask(GL_TRUE);
-    glDisable2(GL_STENCIL_TEST);
-    glDisable2(GL_BLEND);
-    glEnable2(GL_ALPHA_TEST);
-    glEnable2(GL_TEXTURE_2D);
-    glColor4f2(1, 1, 1, 1);
 }

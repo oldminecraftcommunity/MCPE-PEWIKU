@@ -23,11 +23,14 @@ private:
     struct Shadow {
         Vec3 feet;
         float radius;
-        bool isBurning;
     };
-    RenderChunk buildVolumes(const Vec3& color, float alpha);
+    using Shadows = std::vector<Shadow>;
 
-    std::vector<Shadow> shadows;
+    // In the current colour
+    void draw(const Shadows& group);
+    RenderChunk buildVolumes(const Shadows& group);
+
+    Shadows shadows, burningShadows;
     GLuint bufferId;
     bool hasStencil;
 };
