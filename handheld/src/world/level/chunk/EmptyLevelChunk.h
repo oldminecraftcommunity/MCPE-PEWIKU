@@ -44,6 +44,10 @@ public:
         return Tile::invisible_bedrock->id;
     }
 
+    void copyTiles(unsigned char* to, int x, int z, int y0, int y1) const override {
+        std::fill_n(to, y1 - y0, (unsigned char)Tile::invisible_bedrock->id);
+    }
+
     bool setTileAndData(int x, int y, int z, int _tile, int _data) override { return true; }
 
     bool setTile(int x, int y, int z, int _tile) override { return true; }

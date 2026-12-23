@@ -85,6 +85,8 @@ public:
     virtual void getEntities(Entity* except, const AABB& bb, std::vector<Entity*>& es);
 
     virtual int getTile(int x, int y, int z);
+    // The ids of the blocks of a column from y0 up to y1, which is left out
+    virtual void copyTiles(unsigned char* to, int x, int z, int y0, int y1) const;
     virtual bool setTile(int x, int y, int z, int tile_);
     void setTileRaw(int x, int y, int z, int tile);
     virtual bool setTileAndData(int x, int y, int z, int tile_, int data_);

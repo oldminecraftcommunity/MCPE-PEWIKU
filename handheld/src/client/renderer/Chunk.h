@@ -3,7 +3,10 @@
 
 //package net.minecraft.client.renderer;
 
+#include <vector>
+
 #include "RenderChunk.h"
+#include "../../world/level/TilePos.h"
 #include "../../world/phys/AABB.h"
 #include "../../world/phys/Vec3.h"
 
@@ -11,6 +14,7 @@ class Level;
 class Entity;
 class Culler;
 class Tesselator;
+class RenderRegion;
 
 // @note: TileEntity stuff is stripped away
 class Chunk
@@ -54,6 +58,9 @@ public:
     RenderChunk renderChunk[NumLayers];
 
 private:
+    // False if there is nothing to draw
+    bool buildLayer(int layer, const std::vector<TilePos>& positions, RenderRegion& region);
+
     Tesselator& t;
     GLuint* vboBuffers;
     bool compiled = false;

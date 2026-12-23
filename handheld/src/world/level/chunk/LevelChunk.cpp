@@ -515,6 +515,10 @@ void LevelChunk::removeTileEntity(int x, int y, int z) {
     }
 }
 
+void LevelChunk::copyTiles(unsigned char* to, int x, int z, int y0, int y1) const {
+    std::copy_n(blocks + (x << 11 | z << 7 | y0), y1 - y0, to);
+}
+
 int LevelChunk::getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) {
     int len = y1 - y0;
     for (int x = x0; x < x1; x++)

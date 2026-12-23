@@ -63,6 +63,7 @@ add_executable(pewiku_tests
     RebuildQueueTest.cpp
     RefusedUseTest.cpp
     RegionFileTest.cpp
+    RenderRegionTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
     UnknownItemTest.cpp
@@ -76,6 +77,7 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldItemModels.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/RenderRegion.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/culling/Frustum.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"

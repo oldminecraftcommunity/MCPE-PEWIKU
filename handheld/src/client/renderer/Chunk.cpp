@@ -1,18 +1,18 @@
 #include "Chunk.h"
+
+#include <array>
+
+#include "RenderRegion.h"
 #include "Tesselator.h"
 #include "TileRenderer.h"
 #include "culling/Culler.h"
 #include "../../world/entity/Entity.h"
 #include "../../world/level/tile/Tile.h"
 #include "../../world/level/Level.h"
-#include "../../world/level/Region.h"
-#include "../../world/level/chunk/LevelChunk.h"
 #include "../../util/Mth.h"
 #include "../../util/Profiler.h"
 
 /*static*/ int Chunk::updates = 0;
-//int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
-//int _layerChunkCount[3] = {0, 0, 0};
 
 Chunk::Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf)
     : level(level_), xs(size), ys(size), zs(size), bb(0, 0, 0, 1, 1, 1), t(Tesselator::instance), vboBuffers(ptrBuf) {
@@ -46,87 +46,41 @@ bool Chunk::setPos(int x, int y, int z) {
 
 void Chunk::rebuild() {
     PROFILE_ZONE("rebuild chunk");
-    //if (!visible) return;
     updates++;
 
-    //if (!_layerChunks[0]) {
-    //    for (int i = 0; i < NumLayers; ++i)
-    //        _layerChunks[i] = new int[xs * ys * zs];
-    //}
-    //for (int i = 0; i < NumLayers; ++i)
-    //    _layerChunkCount[i] = 0;
+    // With one block around the chunk
+    RenderRegion region(level, x - 1, y - 1, z - 1, xs + 2);
 
-    int x0 = x;
-    int y0 = y;
-    int z0 = z;
-    int x1 = x + xs;
-    int y1 = y + ys;
-    int z1 = z + zs;
-    for (int l = 0; l < NumLayers; l++) {
-        empty[l] = true;
-    }
-    _empty = true;
-
-    int r = 1;
-    Region region(level, x0 - r, y0 - r, z0 - r, x1 + r, y1 + r, z1 + r);
-    TileRenderer tileRenderer(&region);
-
-    bool doRenderLayer[NumLayers] = {true, false, false};
-    for (int l = 0; l < NumLayers; l++) {
-        if (!doRenderLayer[l]) continue;
-        bool renderNextLayer = false;
-        bool rendered = false;
-
-        bool started = false;
-        int cindex = -1;
-
-        for (int y = y0; y < y1; y++) {
-            for (int z = z0; z < z1; z++) {
-                for (int x = x0; x < x1; x++) {
-                    ++cindex;
-                    //if (l > 0 && cindex != _layerChunks[_layerChunkCount[l]])
-                    int tileId = region.getTile(x, y, z);
-                    if (tileId > 0) {
-                        if (!started) {
-                            started = true;
-
-                            t.begin();
-                        }
-
-                        Tile* tile = Tile::tiles[tileId];
-                        int renderLayer = tile->getRenderLayer();
-
-                        //                        if (renderLayer == l)
-                        //                            rendered |= tileRenderer.tesselateInWorld(tile, x, y, z);
-                        //                        else {
-                        //                            _layerChunks[_layerChunkCount[renderLayer]++] = cindex;
-                        //                        }
-
-                        if (renderLayer > l) {
-                            renderNextLayer = true;
-                            doRenderLayer[renderLayer] = true;
-                        } else if (renderLayer == l) {
-                            rendered |= tileRenderer.tesselateInWorld(tile, x, y, z);
-                        }
-                    }
-                }
+    std::array<std::vector<TilePos>, NumLayers> positions;
+    for (int yt = y; yt < y + ys; ++yt)
+        for (int zt = z; zt < z + zs; ++zt)
+            for (int xt = x; xt < x + xs; ++xt) {
+                Tile* tile = Tile::tiles[region.getTile(xt, yt, zt)];
+                if (tile && !region.isHidden(xt, yt, zt)) positions[tile->getRenderLayer()].emplace_back(xt, yt, zt);
             }
-        }
 
-        if (started) {
-            renderChunk[l] = t.end(true, vboBuffers[l]);
-        } else {
-            rendered = false;
-        }
-        if (rendered) {
-            empty[l] = false;
-            _empty = false;
-        }
-        if (!renderNextLayer) break;
+    _empty = true;
+    for (int layer = 0; layer < NumLayers; ++layer) {
+        empty[layer] = !buildLayer(layer, positions[layer], region);
+        if (!empty[layer]) _empty = false;
     }
 
     compiled = true;
     dirty = false;
+}
+
+bool Chunk::buildLayer(int layer, const std::vector<TilePos>& positions, RenderRegion& region) {
+    if (positions.empty()) return false;
+
+    TileRenderer tileRenderer(&region);
+    bool isDrawn = false;
+    t.begin();
+    for (const TilePos& pos : positions) {
+        Tile* tile = Tile::tiles[region.getTile(pos.x, pos.y, pos.z)];
+        isDrawn |= tileRenderer.tesselateInWorld(tile, pos.x, pos.y, pos.z);
+    }
+    renderChunk[layer] = t.end(true, vboBuffers[layer]);
+    return isDrawn;
 }
 
 float Chunk::distanceToSqr(const Vec3& point) const {
