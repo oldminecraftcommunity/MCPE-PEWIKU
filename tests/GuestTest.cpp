@@ -1,11 +1,14 @@
 #include <doctest/doctest.h>
 
+#include <cstddef>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "Damage.h"
 #include "SharedConstants.h"
 #include "TestWorld.h"
 #include "client/ClientId.h"
@@ -18,7 +21,6 @@
 #include "world/entity/player/Player.h"
 #include "world/item/ArmorItem.h"
 #include "world/level/LevelSettings.h"
-#include "world/level/storage/FolderMethods.h"
 #include "world/level/storage/LevelData.h"
 #include "world/level/storage/LevelStorageSource.h"
 #include "world/level/storage/MemoryLevelStorage.h"
@@ -124,9 +126,14 @@ int countEntities(Level& level) {
     return (int)level.entities.size();
 }
 
-// A folder that the test leaves empty
+// A new folder, removed after the test
 struct Folder {
-    explicit Folder(const std::string& path) : path(path) { createFolderIfNotExists(path.c_str()); }
+    explicit Folder(const std::string& path) : path(path) {
+        std::filesystem::remove_all(path);
+        std::filesystem::create_directory(path);
+    }
+    ~Folder() { std::filesystem::remove_all(path); }
+
     std::string file(int clientId) const { return path + "/players/" + std::to_string(clientId) + ".dat"; }
     const std::string path;
 };
@@ -295,10 +302,44 @@ TEST_CASE("A guest comes back with its items") {
     Guest::checkSame(guest.armorMenu.getItems(), back.armorMenu.getItems());
     REQUIRE(back.inventory->getItem(0));
     CHECK(back.inventory->getItem(0)->id == Item::pickAxe_iron->id);
+}
 
-    std::ofstream(folder.file(guest.clientId), std::ios::binary) << "PLR";
-    CHECK_FALSE(storage.load(back));
-    std::remove(folder.file(guest.clientId).c_str());
+TEST_CASE("The backup is read instead of a missing or damaged file of a guest") {
+    // A signature of 4 bytes comes first
+    constexpr std::size_t TagsAt = 12;
+    initWorldStatics();
+    World world;
+    const Folder folder("guest_test");
+    const PlayerStorage storage(folder.path);
+    Player guest(&world.level, false);
+    guest.clientId = 1234;
+    const std::string file = folder.file(guest.clientId);
+
+    const auto save = [&](int health) {
+        guest.health = health;
+        storage.save(guest);
+    };
+    // The health of the guest that comes back, 0 for a new one
+    const auto load = [&] {
+        Player back(&world.level, false);
+        back.clientId = guest.clientId;
+        return storage.load(back) ? back.health : 0;
+    };
+
+    for (const Damage& damage : Damages) {
+        CAPTURE(damage.what);
+        save(1);
+        save(2);
+        damageFile(file, TagsAt, damage);
+        CHECK(load() == 1);
+        // It does not become the backup
+        save(3);
+        CHECK(load() == 3);
+        std::filesystem::remove(file);
+        CHECK(load() == 1);
+        damageFile(file + "_old", TagsAt, damage);
+        CHECK(load() == 0);
+    }
 }
 
 TEST_CASE("The player of the world is not a guest") {

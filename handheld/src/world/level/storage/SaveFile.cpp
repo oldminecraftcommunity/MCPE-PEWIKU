@@ -12,7 +12,7 @@ SaveFile::SaveFile(std::string path, std::string_view signature, Check isWhole)
 
 SaveFile::Content SaveFile::read() const {
     Content content = readFrom(path);
-    if (!isWhole || isWhole(content)) return content;
+    if (isWhole(content)) return content;
 
     Content backup = readFrom(backupPath);
     if (isWhole(backup)) {
@@ -31,7 +31,7 @@ void SaveFile::save(int version, std::span<const unsigned char> data) const {
         return;
     }
 
-    if (isWhole && isWhole(readFrom(path))) {
+    if (isWhole(readFrom(path))) {
         remove(backupPath.c_str());
         if (rename(path.c_str(), backupPath.c_str()) != 0) {
             LOGE("Could not move {} to {}\n", path, backupPath);

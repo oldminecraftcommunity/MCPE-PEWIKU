@@ -6,6 +6,7 @@
 #include <string>
 
 class Player;
+class SaveFile;
 
 // The guests of a world: a file for each one in the folder "players", named by Player::clientId
 class PlayerStorage
@@ -15,11 +16,11 @@ public:
 
     // Guests without an id are not saved
     void save(Player& player) const;
-    // False if the player has no file or the file is broken
+    // False if neither the file of the player nor its backup is whole
     bool load(Player& player) const;
 
 private:
-    std::string getFileName(const Player& player) const;
+    SaveFile getFile(const Player& player) const;
 
     const std::string folder;
 };

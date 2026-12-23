@@ -18,8 +18,8 @@ public:
     };
     using Check = bool (*)(const Content&);
 
-    // With a check the previous whole file is kept as a backup
-    SaveFile(std::string path, std::string_view signature, Check isWhole = nullptr);
+    // The previous file is kept as a backup if the check finds it whole
+    SaveFile(std::string path, std::string_view signature, Check isWhole);
 
     // Reads the backup if the file is damaged or missing
     Content read() const;
