@@ -88,6 +88,8 @@ target_include_directories(pewiku_common PUBLIC "${SRC_DIR}")
 # Headers of the library include RakNet's (LevelData.h, RegionFile.h) and pthread.h (CThread.h).
 target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads PRIVATE miniupnpc)
 pewiku_set_warnings(pewiku_common)
+include("${PROJECT_SOURCE_DIR}/cmake/Tracy.cmake")
+pewiku_use_tracy(pewiku_common)
 if(WIN32)
     target_compile_definitions(pewiku_common PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()

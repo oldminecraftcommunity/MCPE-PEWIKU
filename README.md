@@ -63,6 +63,7 @@ The build goes to `build/<preset>`, along with `compile_commands.json` for clang
 an out-of-bounds access or a use of freed memory; on Linux it also reports leaks and undefined behaviour. Other
 presets take them as options, `-DPEWIKU_ASAN=ON` and `-DPEWIKU_UBSAN=ON` (GCC and Clang): see
 `cmake/Sanitizers.cmake`.  
+`-DPEWIKU_TRACY=ON` measures the game with the Tracy profiler: see `cmake/Tracy.cmake`.  
 ### Linux (Debian)
 Install all dependencies, see them: **`make deps`**  
 build: `make build-client`  
