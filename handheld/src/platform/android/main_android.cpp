@@ -175,10 +175,8 @@ bool AndroidGame::startGraphics(bool isNewContext) {
 	if (!FixedFunction::initialize())
 		return false;
 
-	AppContext context = {};
+	AppContext context;
 	context.platform = &platform;
-	// drawFrame shows the frame itself: it has to know when the context is lost
-	context.doRender = false;
 	if (game) {
 		game->App::onGraphicsReset(context);
 		return true;

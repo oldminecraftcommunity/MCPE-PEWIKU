@@ -147,7 +147,6 @@ void NinecraftApp::update()
 	if (_capture) _capture->afterFrame(*this);
 #endif
 
-	swapBuffers();
 	Mouse::reset2();
 
     // Restart the server if (our modded) RakNet reports an error

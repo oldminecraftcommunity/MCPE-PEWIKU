@@ -306,7 +306,6 @@ int main(int argc, char** argv) {
 	glInit();
 
 	AppContext appContext;
-	appContext.doRender = true;
 
 	AppPlatform_unix* platform = new AppPlatform_unix();
 	appContext.platform = platform;

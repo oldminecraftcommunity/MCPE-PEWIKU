@@ -1,37 +1,17 @@
 #ifndef APP_H__
 #define APP_H__
 
-#ifdef STANDALONE_SERVER
-#define NO_EGL
-#endif
-#ifdef WIN32
-#define NO_EGL
-#endif
-
 #include "AppPlatform.h"
-#ifndef NO_EGL 
-    #include <EGL/egl.h>
-#endif
 #include "platform/log.h"
 
 struct AppContext {
-#ifndef NO_EGL
-	EGLDisplay display;
-	EGLContext context;
-	EGLSurface surface;
-#endif
-	AppPlatform* platform;
-	bool doRender;
+	AppPlatform* platform = nullptr;
 };
 
 
 class App
 {
 public:
-    App()
-	{
-		_context.platform = nullptr;
-	}
 	virtual ~App() = default;
 
 	void init(AppContext& c) {
@@ -56,13 +36,6 @@ public:
     virtual void loadState(void* state, int stateSize) {}
     virtual bool saveState(void** state, int* stateSize) { return false; }
     
-	void swapBuffers() {
-#ifndef NO_EGL
-		if (_context.doRender)
-			eglSwapBuffers(_context.display, _context.surface);
-#endif
-	}
-
 	virtual void draw() {}
 	virtual void update() {};// = 0;
 	virtual void setSize(int width, int height) {}

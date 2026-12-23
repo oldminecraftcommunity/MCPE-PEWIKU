@@ -4,6 +4,10 @@
 #include "../Minecraft.h"
 #include "../../platform/PngFile.h"
 
+#ifdef ANDROID
+#include <EGL/egl.h>
+#endif
+
 namespace {
 
 const int Size = 128;
