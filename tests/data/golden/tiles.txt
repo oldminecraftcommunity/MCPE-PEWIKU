@@ -1,0 +1,1189 @@
+1 tile.stone.stone look: tex=1 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+1 tile.stone.stone physics: material=stone destroy=1.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+1 tile.stone.stone explosion: field=30 resistance=6
+1 tile.stone.stone arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+1 tile.stone.stone sound: volume=1 pitch=1 break=step.stone step=step.stone
+1 tile.stone.stone texture without data, faces 0-5: 1 1 1 1 1 1
+1 tile.stone.stone texture of faces 012345 by data: 1
+1 tile.stone.stone color by data: ffffff
+1 tile.stone.stone resource by data: 4
+1 tile.stone.stone resource aux by data: 0
+1 tile.stone.stone resource count: 1
+1 tile.stone.stone bounds by data: 0,0,0,1,1,1
+2 tile.grass look: tex=3 shape=0 layer=0 solidRender=1 cube=1 turnedSides=3 category=1
+2 tile.grass physics: material=dirt destroy=0.6 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+2 tile.grass explosion: field=3 resistance=0.6
+2 tile.grass arrays: sendData=0 ticks=1 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+2 tile.grass sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+2 tile.grass texture without data, faces 0-5: 3 3 3 3 3 3
+2 tile.grass texture of faces 0 by data: 2
+2 tile.grass texture of faces 1 by data: 0
+2 tile.grass texture of faces 2345 by data: 3
+2 tile.grass color by data: ffffff
+2 tile.grass resource by data: 3
+2 tile.grass resource aux by data: 0
+2 tile.grass resource count: 1
+2 tile.grass bounds by data: 0,0,0,1,1,1
+3 tile.dirt look: tex=2 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+3 tile.dirt physics: material=dirt destroy=0.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+3 tile.dirt explosion: field=2.5 resistance=0.5
+3 tile.dirt arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+3 tile.dirt sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+3 tile.dirt texture without data, faces 0-5: 2 2 2 2 2 2
+3 tile.dirt texture of faces 012345 by data: 2
+3 tile.dirt color by data: ffffff
+3 tile.dirt resource by data: 3
+3 tile.dirt resource aux by data: 0
+3 tile.dirt resource count: 1
+3 tile.dirt bounds by data: 0,0,0,1,1,1
+4 tile.stonebrick look: tex=16 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+4 tile.stonebrick physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+4 tile.stonebrick explosion: field=30 resistance=6
+4 tile.stonebrick arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+4 tile.stonebrick sound: volume=1 pitch=1 break=step.stone step=step.stone
+4 tile.stonebrick texture without data, faces 0-5: 16 16 16 16 16 16
+4 tile.stonebrick texture of faces 012345 by data: 16
+4 tile.stonebrick color by data: ffffff
+4 tile.stonebrick resource by data: 4
+4 tile.stonebrick resource aux by data: 0
+4 tile.stonebrick resource count: 1
+4 tile.stonebrick bounds by data: 0,0,0,1,1,1
+5 tile.wood look: tex=4 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+5 tile.wood physics: material=wood destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+5 tile.wood explosion: field=15 resistance=3
+5 tile.wood arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+5 tile.wood sound: volume=1 pitch=1 break=step.wood step=step.wood
+5 tile.wood texture without data, faces 0-5: 4 4 4 4 4 4
+5 tile.wood texture of faces 012345 by data: 4
+5 tile.wood color by data: ffffff
+5 tile.wood resource by data: 5
+5 tile.wood resource aux by data: 0
+5 tile.wood resource count: 1
+5 tile.wood bounds by data: 0,0,0,1,1,1
+6 tile.sapling look: tex=15 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+6 tile.sapling physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+6 tile.sapling explosion: field=0 resistance=0
+6 tile.sapling arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+6 tile.sapling sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+6 tile.sapling texture without data, faces 0-5: 15 15 15 15 15 15
+6 tile.sapling texture of faces 012345 by data: 0=15 1=63 2=79 3-4=15 5=63 6=79 7-8=15 9=63 10=79
+6 tile.sapling texture of faces 012345 by data: 11-12=15 13=63 14=79 15=15
+6 tile.sapling color by data: ffffff
+6 tile.sapling resource by data: 6
+6 tile.sapling resource aux by data: 0=0 1=1 2=2 3=3 4=0 5=1 6=2 7=3 8=0 9=1 10=2 11=3 12=0 13=1
+6 tile.sapling resource aux by data: 14=2 15=3
+6 tile.sapling resource count: 1
+6 tile.sapling bounds by data: 0.099999994,0,0.099999994,0.9,0.8,0.9
+7 tile.bedrock look: tex=17 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+7 tile.bedrock physics: material=stone destroy=-1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+7 tile.bedrock explosion: field=1.8e+07 resistance=3600000
+7 tile.bedrock arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+7 tile.bedrock sound: volume=1 pitch=1 break=step.stone step=step.stone
+7 tile.bedrock texture without data, faces 0-5: 17 17 17 17 17 17
+7 tile.bedrock texture of faces 012345 by data: 17
+7 tile.bedrock color by data: ffffff
+7 tile.bedrock resource by data: 7
+7 tile.bedrock resource aux by data: 0
+7 tile.bedrock resource count: 1
+7 tile.bedrock bounds by data: 0,0,0,1,1,1
+8 tile.water look: tex=205 shape=4 layer=2 solidRender=0 cube=0 turnedSides=0 category=1
+8 tile.water physics: material=water destroy=100 friction=0.6 gravity=1 tickDelay=5 signal=0 pick=1
+8 tile.water explosion: field=500 resistance=100
+8 tile.water arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=3 translucent=0 emission=0
+8 tile.water sound: volume=1 pitch=1 break=step.stone step=step.stone
+8 tile.water texture without data, faces 0-5: 205 205 206 206 206 206
+8 tile.water texture of faces 01 by data: 205
+8 tile.water texture of faces 2345 by data: 206
+8 tile.water color by data: ffffff
+8 tile.water resource by data: 0
+8 tile.water resource aux by data: 0
+8 tile.water resource count: 0
+8 tile.water bounds by data: 0,0,0,1,1,1
+9 tile.water look: tex=205 shape=4 layer=2 solidRender=0 cube=0 turnedSides=0 category=1
+9 tile.water physics: material=water destroy=100 friction=0.6 gravity=1 tickDelay=5 signal=0 pick=1
+9 tile.water explosion: field=500 resistance=100
+9 tile.water arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=3 translucent=0 emission=0
+9 tile.water sound: volume=1 pitch=1 break=step.stone step=step.stone
+9 tile.water texture without data, faces 0-5: 205 205 206 206 206 206
+9 tile.water texture of faces 01 by data: 205
+9 tile.water texture of faces 2345 by data: 206
+9 tile.water color by data: ffffff
+9 tile.water resource by data: 0
+9 tile.water resource aux by data: 0
+9 tile.water resource count: 0
+9 tile.water bounds by data: 0,0,0,1,1,1
+10 tile.lava look: tex=237 shape=4 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+10 tile.lava physics: material=lava destroy=0 friction=0.6 gravity=1 tickDelay=30 signal=0 pick=1
+10 tile.lava explosion: field=0 resistance=0
+10 tile.lava arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=255 translucent=0 emission=15
+10 tile.lava sound: volume=1 pitch=1 break=step.stone step=step.stone
+10 tile.lava texture without data, faces 0-5: 237 237 238 238 238 238
+10 tile.lava texture of faces 01 by data: 237
+10 tile.lava texture of faces 2345 by data: 238
+10 tile.lava color by data: ffffff
+10 tile.lava resource by data: 0
+10 tile.lava resource aux by data: 0
+10 tile.lava resource count: 0
+10 tile.lava bounds by data: 0,0,0,1,1,1
+11 tile.lava look: tex=237 shape=4 layer=0 solidRender=0 cube=0 turnedSides=63 category=1
+11 tile.lava physics: material=lava destroy=100 friction=0.6 gravity=1 tickDelay=30 signal=0 pick=1
+11 tile.lava explosion: field=500 resistance=100
+11 tile.lava arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=255 translucent=0 emission=15
+11 tile.lava sound: volume=1 pitch=1 break=step.stone step=step.stone
+11 tile.lava texture without data, faces 0-5: 237 237 238 238 238 238
+11 tile.lava texture of faces 01 by data: 237
+11 tile.lava texture of faces 2345 by data: 238
+11 tile.lava color by data: ffffff
+11 tile.lava resource by data: 0
+11 tile.lava resource aux by data: 0
+11 tile.lava resource count: 0
+11 tile.lava bounds by data: 0,0,0,1,1,1
+12 tile.sand look: tex=18 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+12 tile.sand physics: material=sand destroy=0.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+12 tile.sand explosion: field=2.5 resistance=0.5
+12 tile.sand arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+12 tile.sand sound: volume=1 pitch=1 break=step.gravel step=step.sand
+12 tile.sand texture without data, faces 0-5: 18 18 18 18 18 18
+12 tile.sand texture of faces 012345 by data: 18
+12 tile.sand color by data: ffffff
+12 tile.sand resource by data: 12
+12 tile.sand resource aux by data: 0
+12 tile.sand resource count: 1
+12 tile.sand bounds by data: 0,0,0,1,1,1
+13 tile.gravel look: tex=19 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+13 tile.gravel physics: material=sand destroy=0.6 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+13 tile.gravel explosion: field=3 resistance=0.6
+13 tile.gravel arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+13 tile.gravel sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+13 tile.gravel texture without data, faces 0-5: 19 19 19 19 19 19
+13 tile.gravel texture of faces 012345 by data: 19
+13 tile.gravel color by data: ffffff
+13 tile.gravel resource by data: 13
+13 tile.gravel resource aux by data: 0
+13 tile.gravel resource count: 1
+13 tile.gravel bounds by data: 0,0,0,1,1,1
+14 tile.oreGold look: tex=32 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+14 tile.oreGold physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+14 tile.oreGold explosion: field=15 resistance=3
+14 tile.oreGold arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+14 tile.oreGold sound: volume=1 pitch=1 break=step.stone step=step.stone
+14 tile.oreGold texture without data, faces 0-5: 32 32 32 32 32 32
+14 tile.oreGold texture of faces 012345 by data: 32
+14 tile.oreGold color by data: ffffff
+14 tile.oreGold resource by data: 14
+14 tile.oreGold resource aux by data: 0
+14 tile.oreGold resource count: 1
+14 tile.oreGold bounds by data: 0,0,0,1,1,1
+15 tile.oreIron look: tex=33 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+15 tile.oreIron physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+15 tile.oreIron explosion: field=15 resistance=3
+15 tile.oreIron arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+15 tile.oreIron sound: volume=1 pitch=1 break=step.stone step=step.stone
+15 tile.oreIron texture without data, faces 0-5: 33 33 33 33 33 33
+15 tile.oreIron texture of faces 012345 by data: 33
+15 tile.oreIron color by data: ffffff
+15 tile.oreIron resource by data: 15
+15 tile.oreIron resource aux by data: 0
+15 tile.oreIron resource count: 1
+15 tile.oreIron bounds by data: 0,0,0,1,1,1
+16 tile.oreCoal look: tex=34 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+16 tile.oreCoal physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+16 tile.oreCoal explosion: field=15 resistance=3
+16 tile.oreCoal arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+16 tile.oreCoal sound: volume=1 pitch=1 break=step.stone step=step.stone
+16 tile.oreCoal texture without data, faces 0-5: 34 34 34 34 34 34
+16 tile.oreCoal texture of faces 012345 by data: 34
+16 tile.oreCoal color by data: ffffff
+16 tile.oreCoal resource by data: 263
+16 tile.oreCoal resource aux by data: 0
+16 tile.oreCoal resource count: 1
+16 tile.oreCoal bounds by data: 0,0,0,1,1,1
+17 tile.log look: tex=20 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+17 tile.log physics: material=wood destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+17 tile.log explosion: field=10 resistance=2
+17 tile.log arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+17 tile.log sound: volume=1 pitch=1 break=step.wood step=step.wood
+17 tile.log texture without data, faces 0-5: 20 20 20 20 20 20
+17 tile.log texture of faces 01 by data: 21
+17 tile.log texture of faces 2345 by data: 0=20 1=116 2=117 3-15=20
+17 tile.log color by data: ffffff
+17 tile.log resource by data: 17
+17 tile.log resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13
+17 tile.log resource aux by data: 14=14 15=15
+17 tile.log resource count: 1
+17 tile.log bounds by data: 0,0,0,1,1,1
+18 tile.leaves look: tex=52 shape=0 layer=0 solidRender=1 cube=1 turnedSides=3 category=1
+18 tile.leaves physics: material=leaves destroy=0.2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+18 tile.leaves explosion: field=1 resistance=0.2
+18 tile.leaves arrays: sendData=0 ticks=1 solid=1 entity=0 lightBlock=1 translucent=0 emission=0
+18 tile.leaves sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+18 tile.leaves texture without data, faces 0-5: 52 52 52 52 52 52
+18 tile.leaves texture of faces 012345 by data: 0=52 1=132 2-4=52 5=132 6-8=52 9=132 10-12=52 13=132
+18 tile.leaves texture of faces 012345 by data: 14-15=52
+18 tile.leaves color by data: 0=48b518 1=619961 2=80a755 3-4=48b518 5=619961 6=80a755 7-8=48b518
+18 tile.leaves color by data: 9=619961 10=80a755 11-12=48b518 13=619961 14=80a755 15=48b518
+18 tile.leaves resource by data: 6
+18 tile.leaves resource aux by data: 0=0 1=1 2=2 3=3 4=0 5=1 6=2 7=3 8=0 9=1 10=2 11=3 12=0 13=1
+18 tile.leaves resource aux by data: 14=2 15=3
+18 tile.leaves resource count: 0
+18 tile.leaves bounds by data: 0,0,0,1,1,1
+20 tile.glass look: tex=49 shape=0 layer=1 solidRender=0 cube=1 turnedSides=0 category=1
+20 tile.glass physics: material=glass destroy=0.3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+20 tile.glass explosion: field=1.5 resistance=0.3
+20 tile.glass arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+20 tile.glass sound: volume=1 pitch=1 break=random.glass step=step.stone
+20 tile.glass texture without data, faces 0-5: 49 49 49 49 49 49
+20 tile.glass texture of faces 012345 by data: 49
+20 tile.glass color by data: ffffff
+20 tile.glass resource by data: 20
+20 tile.glass resource aux by data: 0
+20 tile.glass resource count: 0
+20 tile.glass bounds by data: 0,0,0,1,1,1
+21 tile.oreLapis look: tex=160 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+21 tile.oreLapis physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+21 tile.oreLapis explosion: field=15 resistance=3
+21 tile.oreLapis arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+21 tile.oreLapis sound: volume=1 pitch=1 break=step.stone step=step.stone
+21 tile.oreLapis texture without data, faces 0-5: 160 160 160 160 160 160
+21 tile.oreLapis texture of faces 012345 by data: 160
+21 tile.oreLapis color by data: ffffff
+21 tile.oreLapis resource by data: 351
+21 tile.oreLapis resource aux by data: 4
+21 tile.oreLapis resource count: 4
+21 tile.oreLapis bounds by data: 0,0,0,1,1,1
+22 tile.blockLapis look: tex=144 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+22 tile.blockLapis physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+22 tile.blockLapis explosion: field=15 resistance=3
+22 tile.blockLapis arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+22 tile.blockLapis sound: volume=1 pitch=1 break=step.stone step=step.stone
+22 tile.blockLapis texture without data, faces 0-5: 144 144 144 144 144 144
+22 tile.blockLapis texture of faces 012345 by data: 144
+22 tile.blockLapis color by data: ffffff
+22 tile.blockLapis resource by data: 22
+22 tile.blockLapis resource aux by data: 0
+22 tile.blockLapis resource count: 1
+22 tile.blockLapis bounds by data: 0,0,0,1,1,1
+24 tile.sandStone look: tex=192 shape=0 layer=0 solidRender=1 cube=1 turnedSides=3 category=1
+24 tile.sandStone physics: material=stone destroy=0.8 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+24 tile.sandStone explosion: field=4 resistance=0.8
+24 tile.sandStone arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+24 tile.sandStone sound: volume=1 pitch=1 break=step.stone step=step.stone
+24 tile.sandStone texture without data, faces 0-5: 192 192 192 192 192 192
+24 tile.sandStone texture of faces 0 by data: 0=208 1-15=176
+24 tile.sandStone texture of faces 1 by data: 176
+24 tile.sandStone texture of faces 2345 by data: 0=192 1=229 2=230 3-15=192
+24 tile.sandStone color by data: ffffff
+24 tile.sandStone resource by data: 24
+24 tile.sandStone resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12
+24 tile.sandStone resource aux by data: 13=13 14=14 15=15
+24 tile.sandStone resource count: 1
+24 tile.sandStone bounds by data: 0,0,0,1,1,1
+26 tile.bed look: tex=134 shape=14 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+26 tile.bed physics: material=cloth destroy=0.2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+26 tile.bed explosion: field=1 resistance=0.2
+26 tile.bed arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+26 tile.bed sound: volume=1 pitch=1 break=step.stone step=step.stone
+26 tile.bed texture without data, faces 0-5: 134 134 134 134 134 134
+26 tile.bed texture of faces 0 by data: 4
+26 tile.bed texture of faces 1 by data: 0-7=134 8-15=135
+26 tile.bed texture of faces 2 by data: 0=149 1=150 2=134 3=150 4=149 5=150 6=134 7=150 8=135 9=151
+26 tile.bed texture of faces 2 by data: 10=152 11=151 12=135 13=151 14=152 15=151
+26 tile.bed texture of faces 3 by data: 0=134 1=150 2=149 3=150 4=134 5=150 6=149 7=150 8=152 9=151
+26 tile.bed texture of faces 3 by data: 10=135 11=151 12=152 13=151 14=135 15=151
+26 tile.bed texture of faces 4 by data: 0=150 1=134 2=150 3=149 4=150 5=134 6=150 7=149 8=151 9=152
+26 tile.bed texture of faces 4 by data: 10=151 11=135 12=151 13=152 14=151 15=135
+26 tile.bed texture of faces 5 by data: 0=150 1=149 2=150 3=134 4=150 5=149 6=150 7=134 8=151 9=135
+26 tile.bed texture of faces 5 by data: 10=151 11=152 12=151 13=135 14=151 15=152
+26 tile.bed color by data: ffffff
+26 tile.bed resource by data: 0-7=355 8-15=0
+26 tile.bed resource aux by data: 0
+26 tile.bed resource count: 1
+26 tile.bed bounds by data: 0,0,0,1,0.5625,1
+30 tile.web look: tex=11 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+30 tile.web physics: material=web destroy=4 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+30 tile.web explosion: field=20 resistance=4
+30 tile.web arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=1 translucent=0 emission=0
+30 tile.web sound: volume=1 pitch=1 break=step.stone step=step.stone
+30 tile.web texture without data, faces 0-5: 11 11 11 11 11 11
+30 tile.web texture of faces 012345 by data: 11
+30 tile.web color by data: ffffff
+30 tile.web resource by data: 287
+30 tile.web resource aux by data: 0
+30 tile.web resource count: 1
+30 tile.web bounds by data: 0,0,0,1,1,1
+31 tile.tallgrass look: tex=39 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+31 tile.tallgrass physics: material=replaceable_plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+31 tile.tallgrass explosion: field=0 resistance=0
+31 tile.tallgrass arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+31 tile.tallgrass sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+31 tile.tallgrass texture without data, faces 0-5: 39 39 39 39 39 39
+31 tile.tallgrass texture of faces 012345 by data: 0=55 1-2=39 3=56 4-15=39
+31 tile.tallgrass color by data: 0=ffffffff 1-15=87cd49
+31 tile.tallgrass resource by data: -1
+31 tile.tallgrass resource aux by data: 0
+31 tile.tallgrass resource count: 1
+31 tile.tallgrass bounds by data: 0.099999994,0,0.099999994,0.9,0.8,0.9
+35 tile.cloth look: tex=64 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+35 tile.cloth physics: material=cloth destroy=0.8 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+35 tile.cloth explosion: field=4 resistance=0.8
+35 tile.cloth arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+35 tile.cloth sound: volume=1 pitch=1 break=step.cloth step=step.cloth
+35 tile.cloth texture without data, faces 0-5: 64 64 64 64 64 64
+35 tile.cloth texture of faces 012345 by data: 0=64 1=210 2=194 3=178 4=162 5=146 6=130 7=114 8=225
+35 tile.cloth texture of faces 012345 by data: 9=209 10=193 11=177 12=161 13=145 14=129 15=113
+35 tile.cloth color by data: ffffff
+35 tile.cloth resource by data: 35
+35 tile.cloth resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13
+35 tile.cloth resource aux by data: 14=14 15=15
+35 tile.cloth resource count: 1
+35 tile.cloth bounds by data: 0,0,0,1,1,1
+37 tile.flower1.dandelion look: tex=13 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+37 tile.flower1.dandelion physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+37 tile.flower1.dandelion explosion: field=0 resistance=0
+37 tile.flower1.dandelion arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+37 tile.flower1.dandelion sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+37 tile.flower1.dandelion texture without data, faces 0-5: 13 13 13 13 13 13
+37 tile.flower1.dandelion texture of faces 012345 by data: 13
+37 tile.flower1.dandelion color by data: ffffff
+37 tile.flower1.dandelion resource by data: 37
+37 tile.flower1.dandelion resource aux by data: 0
+37 tile.flower1.dandelion resource count: 1
+37 tile.flower1.dandelion bounds by data: 0.3,0,0.3,0.7,0.6,0.7
+38 tile.rose look: tex=12 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+38 tile.rose physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+38 tile.rose explosion: field=0 resistance=0
+38 tile.rose arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+38 tile.rose sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+38 tile.rose texture without data, faces 0-5: 12 12 12 12 12 12
+38 tile.rose texture of faces 012345 by data: 12
+38 tile.rose color by data: ffffff
+38 tile.rose resource by data: 38
+38 tile.rose resource aux by data: 0
+38 tile.rose resource count: 1
+38 tile.rose bounds by data: 0.3,0,0.3,0.7,0.6,0.7
+39 tile.mushroom look: tex=29 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+39 tile.mushroom physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+39 tile.mushroom explosion: field=0 resistance=0
+39 tile.mushroom arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=1
+39 tile.mushroom sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+39 tile.mushroom texture without data, faces 0-5: 29 29 29 29 29 29
+39 tile.mushroom texture of faces 012345 by data: 29
+39 tile.mushroom color by data: ffffff
+39 tile.mushroom resource by data: 39
+39 tile.mushroom resource aux by data: 0
+39 tile.mushroom resource count: 1
+39 tile.mushroom bounds by data: 0.3,0,0.3,0.7,0.4,0.7
+40 tile.mushroom look: tex=28 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=8
+40 tile.mushroom physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+40 tile.mushroom explosion: field=0 resistance=0
+40 tile.mushroom arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+40 tile.mushroom sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+40 tile.mushroom texture without data, faces 0-5: 28 28 28 28 28 28
+40 tile.mushroom texture of faces 012345 by data: 28
+40 tile.mushroom color by data: ffffff
+40 tile.mushroom resource by data: 40
+40 tile.mushroom resource aux by data: 0
+40 tile.mushroom resource count: 1
+40 tile.mushroom bounds by data: 0.3,0,0.3,0.7,0.4,0.7
+41 tile.blockGold look: tex=23 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+41 tile.blockGold physics: material=metal destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+41 tile.blockGold explosion: field=30 resistance=6
+41 tile.blockGold arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+41 tile.blockGold sound: volume=1 pitch=1.5 break=step.stone step=step.stone
+41 tile.blockGold texture without data, faces 0-5: 23 23 23 23 23 23
+41 tile.blockGold texture of faces 012345 by data: 23
+41 tile.blockGold color by data: ffffff
+41 tile.blockGold resource by data: 41
+41 tile.blockGold resource aux by data: 0
+41 tile.blockGold resource count: 1
+41 tile.blockGold bounds by data: 0,0,0,1,1,1
+42 tile.blockIron look: tex=22 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+42 tile.blockIron physics: material=metal destroy=5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+42 tile.blockIron explosion: field=30 resistance=6
+42 tile.blockIron arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+42 tile.blockIron sound: volume=1 pitch=1.5 break=step.stone step=step.stone
+42 tile.blockIron texture without data, faces 0-5: 22 22 22 22 22 22
+42 tile.blockIron texture of faces 012345 by data: 22
+42 tile.blockIron color by data: ffffff
+42 tile.blockIron resource by data: 42
+42 tile.blockIron resource aux by data: 0
+42 tile.blockIron resource count: 1
+42 tile.blockIron bounds by data: 0,0,0,1,1,1
+43 tile.stoneSlab look: tex=6 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+43 tile.stoneSlab physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+43 tile.stoneSlab explosion: field=30 resistance=6
+43 tile.stoneSlab arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+43 tile.stoneSlab sound: volume=1 pitch=1 break=step.stone step=step.stone
+43 tile.stoneSlab texture without data, faces 0-5: 6 6 5 5 5 5
+43 tile.stoneSlab texture of faces 0 by data: 0=6 1=208 2=4 3=16 4=7 5=54 6-8=6 9=208 10=4 11=16
+43 tile.stoneSlab texture of faces 0 by data: 12=7 13=54 14-15=6
+43 tile.stoneSlab texture of faces 1 by data: 0=6 1=176 2=4 3=16 4=7 5=54 6-8=6 9=176 10=4 11=16
+43 tile.stoneSlab texture of faces 1 by data: 12=7 13=54 14-15=6
+43 tile.stoneSlab texture of faces 2345 by data: 0=5 1=192 2=4 3=16 4=7 5=54 6-7=6 8=5 9=192 10=4
+43 tile.stoneSlab texture of faces 2345 by data: 11=16 12=7 13=54 14-15=6
+43 tile.stoneSlab color by data: ffffff
+43 tile.stoneSlab resource by data: 44
+43 tile.stoneSlab resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=0 9=1 10=2 11=3 12=4 13=5
+43 tile.stoneSlab resource aux by data: 14=6 15=7
+43 tile.stoneSlab resource count: 2
+43 tile.stoneSlab bounds by data: 0,0,0,1,1,1
+44 tile.stoneSlab look: tex=6 shape=0 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+44 tile.stoneSlab physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+44 tile.stoneSlab explosion: field=30 resistance=6
+44 tile.stoneSlab arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+44 tile.stoneSlab sound: volume=1 pitch=1 break=step.stone step=step.stone
+44 tile.stoneSlab texture without data, faces 0-5: 6 6 5 5 5 5
+44 tile.stoneSlab texture of faces 0 by data: 0=6 1=208 2=4 3=16 4=7 5=54 6-8=6 9=208 10=4 11=16
+44 tile.stoneSlab texture of faces 0 by data: 12=7 13=54 14-15=6
+44 tile.stoneSlab texture of faces 1 by data: 0=6 1=176 2=4 3=16 4=7 5=54 6-8=6 9=176 10=4 11=16
+44 tile.stoneSlab texture of faces 1 by data: 12=7 13=54 14-15=6
+44 tile.stoneSlab texture of faces 2345 by data: 0=5 1=192 2=4 3=16 4=7 5=54 6-7=6 8=5 9=192 10=4
+44 tile.stoneSlab texture of faces 2345 by data: 11=16 12=7 13=54 14-15=6
+44 tile.stoneSlab color by data: ffffff
+44 tile.stoneSlab resource by data: 44
+44 tile.stoneSlab resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=0 9=1 10=2 11=3 12=4 13=5
+44 tile.stoneSlab resource aux by data: 14=6 15=7
+44 tile.stoneSlab resource count: 1
+44 tile.stoneSlab bounds by data: 0-7=0,0,0,1,0.5,1 8-15=0,0.5,0,1,1,1
+45 tile.brick look: tex=7 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+45 tile.brick physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+45 tile.brick explosion: field=30 resistance=6
+45 tile.brick arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+45 tile.brick sound: volume=1 pitch=1 break=step.stone step=step.stone
+45 tile.brick texture without data, faces 0-5: 7 7 7 7 7 7
+45 tile.brick texture of faces 012345 by data: 7
+45 tile.brick color by data: ffffff
+45 tile.brick resource by data: 45
+45 tile.brick resource aux by data: 0
+45 tile.brick resource count: 1
+45 tile.brick bounds by data: 0,0,0,1,1,1
+46 tile.tnt look: tex=8 shape=0 layer=0 solidRender=1 cube=1 turnedSides=3 category=2
+46 tile.tnt physics: material=explosive destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+46 tile.tnt explosion: field=0 resistance=0
+46 tile.tnt arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+46 tile.tnt sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+46 tile.tnt texture without data, faces 0-5: 10 9 8 8 8 8
+46 tile.tnt texture of faces 0 by data: 10
+46 tile.tnt texture of faces 1 by data: 9
+46 tile.tnt texture of faces 2345 by data: 8
+46 tile.tnt color by data: ffffff
+46 tile.tnt resource by data: 46
+46 tile.tnt resource aux by data: 0
+46 tile.tnt resource count: 1
+46 tile.tnt bounds by data: 0,0,0,1,1,1
+47 tile.bookshelf look: tex=35 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+47 tile.bookshelf physics: material=wood destroy=1.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+47 tile.bookshelf explosion: field=7.5 resistance=1.5
+47 tile.bookshelf arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+47 tile.bookshelf sound: volume=1 pitch=1 break=step.wood step=step.wood
+47 tile.bookshelf texture without data, faces 0-5: 4 4 35 35 35 35
+47 tile.bookshelf texture of faces 01 by data: 4
+47 tile.bookshelf texture of faces 2345 by data: 35
+47 tile.bookshelf color by data: ffffff
+47 tile.bookshelf resource by data: 340
+47 tile.bookshelf resource aux by data: 0
+47 tile.bookshelf resource count: 3
+47 tile.bookshelf bounds by data: 0,0,0,1,1,1
+48 tile.stoneMoss look: tex=36 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+48 tile.stoneMoss physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+48 tile.stoneMoss explosion: field=30 resistance=6
+48 tile.stoneMoss arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+48 tile.stoneMoss sound: volume=1 pitch=1 break=step.stone step=step.stone
+48 tile.stoneMoss texture without data, faces 0-5: 36 36 36 36 36 36
+48 tile.stoneMoss texture of faces 012345 by data: 36
+48 tile.stoneMoss color by data: ffffff
+48 tile.stoneMoss resource by data: 48
+48 tile.stoneMoss resource aux by data: 0
+48 tile.stoneMoss resource count: 1
+48 tile.stoneMoss bounds by data: 0,0,0,1,1,1
+49 tile.obsidian look: tex=37 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+49 tile.obsidian physics: material=stone destroy=10 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+49 tile.obsidian explosion: field=6000 resistance=1200
+49 tile.obsidian arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+49 tile.obsidian sound: volume=1 pitch=1 break=step.stone step=step.stone
+49 tile.obsidian texture without data, faces 0-5: 37 37 37 37 37 37
+49 tile.obsidian texture of faces 012345 by data: 37
+49 tile.obsidian color by data: ffffff
+49 tile.obsidian resource by data: 49
+49 tile.obsidian resource aux by data: 0
+49 tile.obsidian resource count: 1
+49 tile.obsidian bounds by data: 0,0,0,1,1,1
+50 tile.torch look: tex=80 shape=2 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+50 tile.torch physics: material=decoration destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+50 tile.torch explosion: field=0 resistance=0
+50 tile.torch arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=14
+50 tile.torch sound: volume=1 pitch=1 break=step.wood step=step.wood
+50 tile.torch texture without data, faces 0-5: 80 80 80 80 80 80
+50 tile.torch texture of faces 012345 by data: 80
+50 tile.torch color by data: ffffff
+50 tile.torch resource by data: 50
+50 tile.torch resource aux by data: 0
+50 tile.torch resource count: 1
+50 tile.torch bounds by data: 0=0.4,0,0.4,0.6,0.6,0.6 1=0,0.2,0.35,0.3,0.8,0.65
+50 tile.torch bounds by data: 2=0.7,0.2,0.35,1,0.8,0.65 3=0.35,0.2,0,0.65,0.8,0.3
+50 tile.torch bounds by data: 4=0.35,0.2,0.7,0.65,0.8,1 5-8=0.4,0,0.4,0.6,0.6,0.6
+50 tile.torch bounds by data: 9=0,0.2,0.35,0.3,0.8,0.65 10=0.7,0.2,0.35,1,0.8,0.65
+50 tile.torch bounds by data: 11=0.35,0.2,0,0.65,0.8,0.3 12=0.35,0.2,0.7,0.65,0.8,1
+50 tile.torch bounds by data: 13-15=0.4,0,0.4,0.6,0.6,0.6
+51 tile.fire look: tex=31 shape=3 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+51 tile.fire physics: material=fire destroy=0 friction=0.6 gravity=1 tickDelay=30 signal=0 pick=0
+51 tile.fire explosion: field=0 resistance=0
+51 tile.fire arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=15
+51 tile.fire sound: volume=1 pitch=1 break=step.wood step=step.wood
+51 tile.fire texture without data, faces 0-5: 31 31 31 31 31 31
+51 tile.fire texture of faces 012345 by data: 31
+51 tile.fire color by data: ffffff
+51 tile.fire resource by data: 51
+51 tile.fire resource aux by data: 0
+51 tile.fire resource count: 0
+51 tile.fire bounds by data: 0,0,0,1,1,1
+53 tile.stairsWood look: tex=4 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+53 tile.stairsWood physics: material=wood destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+53 tile.stairsWood explosion: field=15 resistance=3
+53 tile.stairsWood arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+53 tile.stairsWood sound: volume=1 pitch=1 break=step.wood step=step.wood
+53 tile.stairsWood texture without data, faces 0-5: 4 4 4 4 4 4
+53 tile.stairsWood texture of faces 012345 by data: 4
+53 tile.stairsWood color by data: ffffff
+53 tile.stairsWood resource by data: 53
+53 tile.stairsWood resource aux by data: 0
+53 tile.stairsWood resource count: 1
+53 tile.stairsWood bounds by data: 0,0,0,1,1,1
+54 tile.chest look: tex=26 shape=22 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+54 tile.chest physics: material=wood destroy=2.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+54 tile.chest explosion: field=12.5 resistance=2.5
+54 tile.chest arrays: sendData=0 ticks=0 solid=0 entity=1 lightBlock=0 translucent=0 emission=0
+54 tile.chest sound: volume=1 pitch=1 break=step.wood step=step.wood
+54 tile.chest texture without data, faces 0-5: 25 25 26 27 26 26
+54 tile.chest texture of faces 01 by data: 25
+54 tile.chest texture of faces 245 by data: 26
+54 tile.chest texture of faces 3 by data: 27
+54 tile.chest color by data: ffffff
+54 tile.chest resource by data: 54
+54 tile.chest resource aux by data: 0
+54 tile.chest resource count: 1
+54 tile.chest bounds by data: 0.025,0,0.025,0.975,0.95,0.975
+56 tile.oreDiamond look: tex=50 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+56 tile.oreDiamond physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+56 tile.oreDiamond explosion: field=15 resistance=3
+56 tile.oreDiamond arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+56 tile.oreDiamond sound: volume=1 pitch=1 break=step.stone step=step.stone
+56 tile.oreDiamond texture without data, faces 0-5: 50 50 50 50 50 50
+56 tile.oreDiamond texture of faces 012345 by data: 50
+56 tile.oreDiamond color by data: ffffff
+56 tile.oreDiamond resource by data: 264
+56 tile.oreDiamond resource aux by data: 0
+56 tile.oreDiamond resource count: 1
+56 tile.oreDiamond bounds by data: 0,0,0,1,1,1
+57 tile.blockDiamond look: tex=24 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=8
+57 tile.blockDiamond physics: material=metal destroy=5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+57 tile.blockDiamond explosion: field=30 resistance=6
+57 tile.blockDiamond arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+57 tile.blockDiamond sound: volume=1 pitch=1.5 break=step.stone step=step.stone
+57 tile.blockDiamond texture without data, faces 0-5: 24 24 24 24 24 24
+57 tile.blockDiamond texture of faces 012345 by data: 24
+57 tile.blockDiamond color by data: ffffff
+57 tile.blockDiamond resource by data: 57
+57 tile.blockDiamond resource aux by data: 0
+57 tile.blockDiamond resource count: 1
+57 tile.blockDiamond bounds by data: 0,0,0,1,1,1
+58 tile.workbench look: tex=59 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+58 tile.workbench physics: material=wood destroy=2.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+58 tile.workbench explosion: field=12.5 resistance=2.5
+58 tile.workbench arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+58 tile.workbench sound: volume=1 pitch=1 break=step.wood step=step.wood
+58 tile.workbench texture without data, faces 0-5: 4 43 60 59 60 59
+58 tile.workbench texture of faces 0 by data: 4
+58 tile.workbench texture of faces 1 by data: 43
+58 tile.workbench texture of faces 24 by data: 60
+58 tile.workbench texture of faces 35 by data: 59
+58 tile.workbench color by data: ffffff
+58 tile.workbench resource by data: 58
+58 tile.workbench resource aux by data: 0
+58 tile.workbench resource count: 1
+58 tile.workbench bounds by data: 0,0,0,1,1,1
+59 tile.crops look: tex=88 shape=6 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+59 tile.crops physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+59 tile.crops explosion: field=0 resistance=0
+59 tile.crops arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+59 tile.crops sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+59 tile.crops texture without data, faces 0-5: 88 88 88 88 88 88
+59 tile.crops texture of faces 012345 by data: 0=88 1=89 2=90 3=91 4=92 5=93 6=94 7=95 8=96 9=97
+59 tile.crops texture of faces 012345 by data: 10=98 11=99 12=100 13=101 14=102 15=103
+59 tile.crops color by data: ffffff
+59 tile.crops resource by data: 0-6=-1 7=296 8-15=-1
+59 tile.crops resource aux by data: 0
+59 tile.crops resource count: 1
+59 tile.crops bounds by data: 0,0,0,1,0.25,1
+60 tile.farmland look: tex=87 shape=0 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+60 tile.farmland physics: material=dirt destroy=0.6 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+60 tile.farmland explosion: field=3 resistance=0.6
+60 tile.farmland arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+60 tile.farmland sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+60 tile.farmland texture without data, faces 0-5: 87 87 87 87 87 87
+60 tile.farmland texture of faces 02345 by data: 2
+60 tile.farmland texture of faces 1 by data: 0=87 1-15=86
+60 tile.farmland color by data: ffffff
+60 tile.farmland resource by data: 3
+60 tile.farmland resource aux by data: 0
+60 tile.farmland resource count: 1
+60 tile.farmland bounds by data: 0,0,0,1,0.9375,1
+61 tile.furnace look: tex=45 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+61 tile.furnace physics: material=stone destroy=3.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+61 tile.furnace explosion: field=17.5 resistance=3.5
+61 tile.furnace arrays: sendData=0 ticks=0 solid=1 entity=1 lightBlock=255 translucent=0 emission=0
+61 tile.furnace sound: volume=1 pitch=1 break=step.stone step=step.stone
+61 tile.furnace texture without data, faces 0-5: 62 62 45 44 45 45
+61 tile.furnace texture of faces 01 by data: 62
+61 tile.furnace texture of faces 245 by data: 45
+61 tile.furnace texture of faces 3 by data: 44
+61 tile.furnace color by data: ffffff
+61 tile.furnace resource by data: 61
+61 tile.furnace resource aux by data: 0
+61 tile.furnace resource count: 1
+61 tile.furnace bounds by data: 0,0,0,1,1,1
+62 tile.furnace look: tex=45 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+62 tile.furnace physics: material=stone destroy=3.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+62 tile.furnace explosion: field=17.5 resistance=3.5
+62 tile.furnace arrays: sendData=0 ticks=0 solid=1 entity=1 lightBlock=255 translucent=0 emission=13
+62 tile.furnace sound: volume=1 pitch=1 break=step.stone step=step.stone
+62 tile.furnace texture without data, faces 0-5: 62 62 45 44 45 45
+62 tile.furnace texture of faces 01 by data: 62
+62 tile.furnace texture of faces 245 by data: 45
+62 tile.furnace texture of faces 3 by data: 44
+62 tile.furnace color by data: ffffff
+62 tile.furnace resource by data: 61
+62 tile.furnace resource aux by data: 0
+62 tile.furnace resource count: 1
+62 tile.furnace bounds by data: 0,0,0,1,1,1
+63 tile.sign look: tex=4 shape=-1 layer=0 solidRender=0 cube=0 turnedSides=0 category=8
+63 tile.sign physics: material=wood destroy=1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+63 tile.sign explosion: field=5 resistance=1
+63 tile.sign arrays: sendData=0 ticks=0 solid=0 entity=1 lightBlock=0 translucent=0 emission=0
+63 tile.sign sound: volume=1 pitch=1 break=step.wood step=step.wood
+63 tile.sign texture without data, faces 0-5: 4 4 4 4 4 4
+63 tile.sign texture of faces 012345 by data: 4
+63 tile.sign color by data: ffffff
+63 tile.sign resource by data: 323
+63 tile.sign resource aux by data: 0
+63 tile.sign resource count: 1
+63 tile.sign bounds by data: 0.25,0,0.25,0.75,1,0.75
+64 tile.doorWood look: tex=97 shape=7 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+64 tile.doorWood physics: material=wood destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+64 tile.doorWood explosion: field=15 resistance=3
+64 tile.doorWood arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+64 tile.doorWood sound: volume=1 pitch=1 break=step.wood step=step.wood
+64 tile.doorWood texture without data, faces 0-5: 97 97 97 97 97 97
+64 tile.doorWood texture of faces 012345 by data: 97
+64 tile.doorWood color by data: ffffff
+64 tile.doorWood resource by data: 0-7=324 8-15=0
+64 tile.doorWood resource aux by data: 0
+64 tile.doorWood resource count: 1
+64 tile.doorWood bounds by data: 0=0,0,0,0.1875,1,1 1=0,0,0,1,1,0.1875 2=0.8125,0,0,1,1,1
+64 tile.doorWood bounds by data: 3=0,0,0.8125,1,1,1 4=0,0,0,1,1,0.1875 5=0.8125,0,0,1,1,1
+64 tile.doorWood bounds by data: 6=0,0,0.8125,1,1,1 7-15=0,0,0,0.1875,1,1
+65 tile.ladder look: tex=83 shape=8 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+65 tile.ladder physics: material=decoration destroy=0.4 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+65 tile.ladder explosion: field=2 resistance=0.4
+65 tile.ladder arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+65 tile.ladder sound: volume=1 pitch=1 break=step.wood step=step.wood
+65 tile.ladder texture without data, faces 0-5: 83 83 83 83 83 83
+65 tile.ladder texture of faces 012345 by data: 83
+65 tile.ladder color by data: ffffff
+65 tile.ladder resource by data: 65
+65 tile.ladder resource aux by data: 0
+65 tile.ladder resource count: 1
+65 tile.ladder bounds by data: 0-1=0,0,0,1,1,1 2=0,0,0.875,1,1,1 3=0,0,0,1,1,0.125 4=0.875,0,0,1,1,1
+65 tile.ladder bounds by data: 5=0,0,0,0.125,1,1 6-15=0,0,0,1,1,1
+67 tile.stairsStone look: tex=16 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+67 tile.stairsStone physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+67 tile.stairsStone explosion: field=30 resistance=6
+67 tile.stairsStone arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+67 tile.stairsStone sound: volume=1 pitch=1 break=step.stone step=step.stone
+67 tile.stairsStone texture without data, faces 0-5: 16 16 16 16 16 16
+67 tile.stairsStone texture of faces 012345 by data: 16
+67 tile.stairsStone color by data: ffffff
+67 tile.stairsStone resource by data: 67
+67 tile.stairsStone resource aux by data: 0
+67 tile.stairsStone resource count: 1
+67 tile.stairsStone bounds by data: 0,0,0,1,1,1
+68 tile.sign look: tex=4 shape=-1 layer=0 solidRender=0 cube=0 turnedSides=0 category=8
+68 tile.sign physics: material=wood destroy=1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+68 tile.sign explosion: field=5 resistance=1
+68 tile.sign arrays: sendData=0 ticks=0 solid=0 entity=1 lightBlock=0 translucent=0 emission=0
+68 tile.sign sound: volume=1 pitch=1 break=step.wood step=step.wood
+68 tile.sign texture without data, faces 0-5: 4 4 4 4 4 4
+68 tile.sign texture of faces 012345 by data: 4
+68 tile.sign color by data: ffffff
+68 tile.sign resource by data: 323
+68 tile.sign resource aux by data: 0
+68 tile.sign resource count: 1
+68 tile.sign bounds by data: 0-1=0,0,0,1,1,1 2=0,0.28125,0.875,1,0.78125,1
+68 tile.sign bounds by data: 3=0,0.28125,0,1,0.78125,0.125 4=0.875,0.28125,0,1,0.78125,1
+68 tile.sign bounds by data: 5=0,0.28125,0,0.125,0.78125,1 6-15=0,0,0,1,1,1
+71 tile.doorIron look: tex=98 shape=7 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+71 tile.doorIron physics: material=metal destroy=5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+71 tile.doorIron explosion: field=25 resistance=5
+71 tile.doorIron arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+71 tile.doorIron sound: volume=1 pitch=1.5 break=step.stone step=step.stone
+71 tile.doorIron texture without data, faces 0-5: 98 98 98 98 98 98
+71 tile.doorIron texture of faces 012345 by data: 98
+71 tile.doorIron color by data: ffffff
+71 tile.doorIron resource by data: 0-7=330 8-15=0
+71 tile.doorIron resource aux by data: 0
+71 tile.doorIron resource count: 1
+71 tile.doorIron bounds by data: 0=0,0,0,0.1875,1,1 1=0,0,0,1,1,0.1875 2=0.8125,0,0,1,1,1
+71 tile.doorIron bounds by data: 3=0,0,0.8125,1,1,1 4=0,0,0,1,1,0.1875 5=0.8125,0,0,1,1,1
+71 tile.doorIron bounds by data: 6=0,0,0.8125,1,1,1 7-15=0,0,0,0.1875,1,1
+73 tile.oreRedstone look: tex=51 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=16
+73 tile.oreRedstone physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=30 signal=0 pick=1
+73 tile.oreRedstone explosion: field=15 resistance=3
+73 tile.oreRedstone arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+73 tile.oreRedstone sound: volume=1 pitch=1 break=step.stone step=step.stone
+73 tile.oreRedstone texture without data, faces 0-5: 51 51 51 51 51 51
+73 tile.oreRedstone texture of faces 012345 by data: 51
+73 tile.oreRedstone color by data: ffffff
+73 tile.oreRedstone resource by data: 0
+73 tile.oreRedstone resource aux by data: 0
+73 tile.oreRedstone resource count: 5
+73 tile.oreRedstone bounds by data: 0,0,0,1,1,1
+74 tile.oreRedstone look: tex=51 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=16
+74 tile.oreRedstone physics: material=stone destroy=3 friction=0.6 gravity=1 tickDelay=30 signal=0 pick=1
+74 tile.oreRedstone explosion: field=15 resistance=3
+74 tile.oreRedstone arrays: sendData=0 ticks=1 solid=1 entity=0 lightBlock=255 translucent=0 emission=9
+74 tile.oreRedstone sound: volume=1 pitch=1 break=step.stone step=step.stone
+74 tile.oreRedstone texture without data, faces 0-5: 51 51 51 51 51 51
+74 tile.oreRedstone texture of faces 012345 by data: 51
+74 tile.oreRedstone color by data: ffffff
+74 tile.oreRedstone resource by data: 0
+74 tile.oreRedstone resource aux by data: 0
+74 tile.oreRedstone resource count: 5
+74 tile.oreRedstone bounds by data: 0,0,0,1,1,1
+78 tile.snow look: tex=66 shape=0 layer=0 solidRender=0 cube=0 turnedSides=63 category=1
+78 tile.snow physics: material=topSnow destroy=0.1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+78 tile.snow explosion: field=0.5 resistance=0.1
+78 tile.snow arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+78 tile.snow sound: volume=1 pitch=1 break=step.cloth step=step.cloth
+78 tile.snow texture without data, faces 0-5: 66 66 66 66 66 66
+78 tile.snow texture of faces 012345 by data: 66
+78 tile.snow color by data: ffffff
+78 tile.snow resource by data: 332
+78 tile.snow resource aux by data: 0
+78 tile.snow resource count: 0
+78 tile.snow bounds by data: 0,0,0,1,0.125,1
+79 tile.ice look: tex=67 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+79 tile.ice physics: material=ice destroy=0.5 friction=0.98 gravity=1 tickDelay=10 signal=0 pick=1
+79 tile.ice explosion: field=2.5 resistance=0.5
+79 tile.ice arrays: sendData=0 ticks=1 solid=1 entity=0 lightBlock=3 translucent=0 emission=0
+79 tile.ice sound: volume=1 pitch=1 break=random.glass step=step.stone
+79 tile.ice texture without data, faces 0-5: 67 67 67 67 67 67
+79 tile.ice texture of faces 012345 by data: 67
+79 tile.ice color by data: ffffff
+79 tile.ice resource by data: 79
+79 tile.ice resource aux by data: 0
+79 tile.ice resource count: 0
+79 tile.ice bounds by data: 0,0,0,1,1,1
+80 tile.snow look: tex=66 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+80 tile.snow physics: material=snow destroy=0.2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+80 tile.snow explosion: field=1 resistance=0.2
+80 tile.snow arrays: sendData=0 ticks=1 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+80 tile.snow sound: volume=1 pitch=1 break=step.cloth step=step.cloth
+80 tile.snow texture without data, faces 0-5: 66 66 66 66 66 66
+80 tile.snow texture of faces 012345 by data: 66
+80 tile.snow color by data: ffffff
+80 tile.snow resource by data: 332
+80 tile.snow resource aux by data: 0
+80 tile.snow resource count: 4
+80 tile.snow bounds by data: 0,0,0,1,1,1
+81 tile.cactus look: tex=70 shape=13 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+81 tile.cactus physics: material=cactus destroy=0.4 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+81 tile.cactus explosion: field=2 resistance=0.4
+81 tile.cactus arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+81 tile.cactus sound: volume=1 pitch=1 break=step.cloth step=step.cloth
+81 tile.cactus texture without data, faces 0-5: 71 69 70 70 70 70
+81 tile.cactus texture of faces 0 by data: 71
+81 tile.cactus texture of faces 1 by data: 69
+81 tile.cactus texture of faces 2345 by data: 70
+81 tile.cactus color by data: ffffff
+81 tile.cactus resource by data: 81
+81 tile.cactus resource aux by data: 0
+81 tile.cactus resource count: 1
+81 tile.cactus bounds by data: 0,0,0,1,1,1
+82 tile.clay look: tex=72 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+82 tile.clay physics: material=clay destroy=0.6 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+82 tile.clay explosion: field=3 resistance=0.6
+82 tile.clay arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+82 tile.clay sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+82 tile.clay texture without data, faces 0-5: 72 72 72 72 72 72
+82 tile.clay texture of faces 012345 by data: 72
+82 tile.clay color by data: ffffff
+82 tile.clay resource by data: 337
+82 tile.clay resource aux by data: 0
+82 tile.clay resource count: 4
+82 tile.clay bounds by data: 0,0,0,1,1,1
+83 tile.reeds look: tex=73 shape=1 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+83 tile.reeds physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+83 tile.reeds explosion: field=0 resistance=0
+83 tile.reeds arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+83 tile.reeds sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+83 tile.reeds texture without data, faces 0-5: 73 73 73 73 73 73
+83 tile.reeds texture of faces 012345 by data: 73
+83 tile.reeds color by data: ffffff
+83 tile.reeds resource by data: 338
+83 tile.reeds resource aux by data: 0
+83 tile.reeds resource count: 1
+83 tile.reeds bounds by data: 0.125,0,0.125,0.875,1,0.875
+85 tile.fence look: tex=4 shape=11 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+85 tile.fence physics: material=wood destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+85 tile.fence explosion: field=15 resistance=3
+85 tile.fence arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+85 tile.fence sound: volume=1 pitch=1 break=step.wood step=step.wood
+85 tile.fence texture without data, faces 0-5: 4 4 4 4 4 4
+85 tile.fence texture of faces 012345 by data: 4
+85 tile.fence color by data: ffffff
+85 tile.fence resource by data: 85
+85 tile.fence resource aux by data: 0
+85 tile.fence resource count: 1
+85 tile.fence bounds by data: 0.375,0,0.375,0.625,1,0.625
+87 tile.hellrock look: tex=103 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+87 tile.hellrock physics: material=stone destroy=0.4 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+87 tile.hellrock explosion: field=2 resistance=0.4
+87 tile.hellrock arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+87 tile.hellrock sound: volume=1 pitch=1 break=step.stone step=step.stone
+87 tile.hellrock texture without data, faces 0-5: 103 103 103 103 103 103
+87 tile.hellrock texture of faces 012345 by data: 103
+87 tile.hellrock color by data: ffffff
+87 tile.hellrock resource by data: 87
+87 tile.hellrock resource aux by data: 0
+87 tile.hellrock resource count: 1
+87 tile.hellrock bounds by data: 0,0,0,1,1,1
+89 tile.lightgem look: tex=105 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+89 tile.lightgem physics: material=glass destroy=0.3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+89 tile.lightgem explosion: field=1.5 resistance=0.3
+89 tile.lightgem arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=15
+89 tile.lightgem sound: volume=1 pitch=1 break=random.glass step=step.stone
+89 tile.lightgem texture without data, faces 0-5: 105 105 105 105 105 105
+89 tile.lightgem texture of faces 012345 by data: 105
+89 tile.lightgem color by data: ffffff
+89 tile.lightgem resource by data: 348
+89 tile.lightgem resource aux by data: 0
+89 tile.lightgem resource count: 3
+89 tile.lightgem bounds by data: 0,0,0,1,1,1
+95 - look: tex=0 shape=-1 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+95 - physics: material=stone destroy=-1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+95 - explosion: field=1.8e+07 resistance=3600000
+95 - arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+95 - sound: volume=1 pitch=1 break=step.stone step=step.stone
+95 - texture without data, faces 0-5: 0 0 0 0 0 0
+95 - texture of faces 012345 by data: 0
+95 - color by data: ffffff
+95 - resource by data: 95
+95 - resource aux by data: 0
+95 - resource count: 1
+95 - bounds by data: 0,0,0,1,1,1
+96 tile.trapdoor look: tex=84 shape=0 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+96 tile.trapdoor physics: material=wood destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+96 tile.trapdoor explosion: field=15 resistance=3
+96 tile.trapdoor arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+96 tile.trapdoor sound: volume=1 pitch=1 break=step.wood step=step.wood
+96 tile.trapdoor texture without data, faces 0-5: 84 84 84 84 84 84
+96 tile.trapdoor texture of faces 012345 by data: 84
+96 tile.trapdoor color by data: ffffff
+96 tile.trapdoor resource by data: 96
+96 tile.trapdoor resource aux by data: 0
+96 tile.trapdoor resource count: 1
+96 tile.trapdoor bounds by data: 0-3=0,0,0,1,0.1875,1 4=0,0,0.8125,1,1,1 5=0,0,0,1,1,0.1875
+96 tile.trapdoor bounds by data: 6=0.8125,0,0,1,1,1 7=0,0,0,0.1875,1,1 8-11=0,0,0,1,0.1875,1
+96 tile.trapdoor bounds by data: 12=0,0,0.8125,1,1,1 13=0,0,0,1,1,0.1875 14=0.8125,0,0,1,1,1
+96 tile.trapdoor bounds by data: 15=0,0,0,0.1875,1,1
+98 tile.stonebricksmooth look: tex=54 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+98 tile.stonebricksmooth physics: material=stone destroy=1.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+98 tile.stonebricksmooth explosion: field=30 resistance=6
+98 tile.stonebricksmooth arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+98 tile.stonebricksmooth sound: volume=1 pitch=1 break=step.stone step=step.stone
+98 tile.stonebricksmooth texture without data, faces 0-5: 54 54 54 54 54 54
+98 tile.stonebricksmooth texture of faces 012345 by data: 0=54 1=100 2=101 3-15=54
+98 tile.stonebricksmooth color by data: ffffff
+98 tile.stonebricksmooth resource by data: 98
+98 tile.stonebricksmooth resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11
+98 tile.stonebricksmooth resource aux by data: 12=12 13=13 14=14 15=15
+98 tile.stonebricksmooth resource count: 1
+98 tile.stonebricksmooth bounds by data: 0,0,0,1,1,1
+102 tile.thinGlass look: tex=49 shape=18 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+102 tile.thinGlass physics: material=glass destroy=0.3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+102 tile.thinGlass explosion: field=1.5 resistance=0.3
+102 tile.thinGlass arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+102 tile.thinGlass sound: volume=1 pitch=1 break=random.glass step=step.stone
+102 tile.thinGlass texture without data, faces 0-5: 49 49 49 49 49 49
+102 tile.thinGlass texture of faces 012345 by data: 49
+102 tile.thinGlass color by data: ffffff
+102 tile.thinGlass resource by data: 0
+102 tile.thinGlass resource aux by data: 0
+102 tile.thinGlass resource count: 1
+102 tile.thinGlass bounds by data: 0,0,0,1,1,1
+103 tile.melon look: tex=136 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=4
+103 tile.melon physics: material=vegetable destroy=1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+103 tile.melon explosion: field=5 resistance=1
+103 tile.melon arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+103 tile.melon sound: volume=1 pitch=1 break=step.wood step=step.wood
+103 tile.melon texture without data, faces 0-5: 137 137 136 136 136 136
+103 tile.melon texture of faces 01 by data: 137
+103 tile.melon texture of faces 2345 by data: 136
+103 tile.melon color by data: ffffff
+103 tile.melon resource by data: 360
+103 tile.melon resource aux by data: 0
+103 tile.melon resource count: 3
+103 tile.melon bounds by data: 0,0,0,1,1,1
+105 tile.melonStem look: tex=111 shape=19 layer=1 solidRender=0 cube=0 turnedSides=0 category=4
+105 tile.melonStem physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+105 tile.melonStem explosion: field=0 resistance=0
+105 tile.melonStem arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+105 tile.melonStem sound: volume=1 pitch=1 break=step.wood step=step.wood
+105 tile.melonStem texture without data, faces 0-5: 111 111 111 111 111 111
+105 tile.melonStem texture of faces 012345 by data: 111
+105 tile.melonStem color by data: 0=00ff00 1=20f704 2=40ef08 3=60e70c 4=80df10 5=a0d714 6=c0cf18
+105 tile.melonStem color by data: 7=e0c71c 8=100bf20 9=120b724 10=140af28 11=160a72c 12=1809f30
+105 tile.melonStem color by data: 13=1a09734 14=1c08f38 15=1e0873c
+105 tile.melonStem resource by data: -1
+105 tile.melonStem resource aux by data: 0
+105 tile.melonStem resource count: 1
+105 tile.melonStem bounds by data: 0=0.375,0,0.375,0.625,0.125,0.625
+105 tile.melonStem bounds by data: 1=0.375,0,0.375,0.625,0.25,0.625
+105 tile.melonStem bounds by data: 2=0.375,0,0.375,0.625,0.375,0.625 3=0.375,0,0.375,0.625,0.5,0.625
+105 tile.melonStem bounds by data: 4=0.375,0,0.375,0.625,0.625,0.625
+105 tile.melonStem bounds by data: 5=0.375,0,0.375,0.625,0.75,0.625
+105 tile.melonStem bounds by data: 6=0.375,0,0.375,0.625,0.875,0.625 7=0.375,0,0.375,0.625,1,0.625
+105 tile.melonStem bounds by data: 8=0.375,0,0.375,0.625,1.125,0.625
+105 tile.melonStem bounds by data: 9=0.375,0,0.375,0.625,1.25,0.625
+105 tile.melonStem bounds by data: 10=0.375,0,0.375,0.625,1.375,0.625
+105 tile.melonStem bounds by data: 11=0.375,0,0.375,0.625,1.5,0.625
+105 tile.melonStem bounds by data: 12=0.375,0,0.375,0.625,1.625,0.625
+105 tile.melonStem bounds by data: 13=0.375,0,0.375,0.625,1.75,0.625
+105 tile.melonStem bounds by data: 14=0.375,0,0.375,0.625,1.875,0.625 15=0.375,0,0.375,0.625,2,0.625
+107 tile.fenceGate look: tex=4 shape=21 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+107 tile.fenceGate physics: material=wood destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+107 tile.fenceGate explosion: field=15 resistance=3
+107 tile.fenceGate arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+107 tile.fenceGate sound: volume=1 pitch=1 break=step.wood step=step.wood
+107 tile.fenceGate texture without data, faces 0-5: 4 4 4 4 4 4
+107 tile.fenceGate texture of faces 012345 by data: 4
+107 tile.fenceGate color by data: ffffff
+107 tile.fenceGate resource by data: 107
+107 tile.fenceGate resource aux by data: 0
+107 tile.fenceGate resource count: 1
+107 tile.fenceGate bounds by data: 0,0,0,1,1,1
+108 tile.stairsBrick look: tex=7 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+108 tile.stairsBrick physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+108 tile.stairsBrick explosion: field=30 resistance=6
+108 tile.stairsBrick arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+108 tile.stairsBrick sound: volume=1 pitch=1 break=step.stone step=step.stone
+108 tile.stairsBrick texture without data, faces 0-5: 7 7 7 7 7 7
+108 tile.stairsBrick texture of faces 012345 by data: 7
+108 tile.stairsBrick color by data: ffffff
+108 tile.stairsBrick resource by data: 108
+108 tile.stairsBrick resource aux by data: 0
+108 tile.stairsBrick resource count: 1
+108 tile.stairsBrick bounds by data: 0,0,0,1,1,1
+109 tile.stairsStoneBrickSmooth look: tex=54 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+109 tile.stairsStoneBrickSmooth physics: material=stone destroy=1.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+109 tile.stairsStoneBrickSmooth explosion: field=30 resistance=6
+109 tile.stairsStoneBrickSmooth arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+109 tile.stairsStoneBrickSmooth sound: volume=1 pitch=1 break=step.stone step=step.stone
+109 tile.stairsStoneBrickSmooth texture without data, faces 0-5: 54 54 54 54 54 54
+109 tile.stairsStoneBrickSmooth texture of faces 012345 by data: 54
+109 tile.stairsStoneBrickSmooth color by data: ffffff
+109 tile.stairsStoneBrickSmooth resource by data: 109
+109 tile.stairsStoneBrickSmooth resource aux by data: 0
+109 tile.stairsStoneBrickSmooth resource count: 1
+109 tile.stairsStoneBrickSmooth bounds by data: 0,0,0,1,1,1
+112 tile.netherBrick look: tex=224 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+112 tile.netherBrick physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+112 tile.netherBrick explosion: field=30 resistance=6
+112 tile.netherBrick arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+112 tile.netherBrick sound: volume=1 pitch=1 break=step.stone step=step.stone
+112 tile.netherBrick texture without data, faces 0-5: 224 224 224 224 224 224
+112 tile.netherBrick texture of faces 012345 by data: 224
+112 tile.netherBrick color by data: ffffff
+112 tile.netherBrick resource by data: 112
+112 tile.netherBrick resource aux by data: 0
+112 tile.netherBrick resource count: 1
+112 tile.netherBrick bounds by data: 0,0,0,1,1,1
+114 tile.stairsNetherBrick look: tex=224 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+114 tile.stairsNetherBrick physics: material=stone destroy=2 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+114 tile.stairsNetherBrick explosion: field=30 resistance=6
+114 tile.stairsNetherBrick arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+114 tile.stairsNetherBrick sound: volume=1 pitch=1 break=step.stone step=step.stone
+114 tile.stairsNetherBrick texture without data, faces 0-5: 224 224 224 224 224 224
+114 tile.stairsNetherBrick texture of faces 012345 by data: 224
+114 tile.stairsNetherBrick color by data: ffffff
+114 tile.stairsNetherBrick resource by data: 114
+114 tile.stairsNetherBrick resource aux by data: 0
+114 tile.stairsNetherBrick resource count: 1
+114 tile.stairsNetherBrick bounds by data: 0,0,0,1,1,1
+128 tile.stairsSandStone look: tex=192 shape=10 layer=0 solidRender=0 cube=0 turnedSides=3 category=1
+128 tile.stairsSandStone physics: material=stone destroy=0.8 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+128 tile.stairsSandStone explosion: field=4 resistance=0.8
+128 tile.stairsSandStone arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+128 tile.stairsSandStone sound: volume=1 pitch=1 break=step.stone step=step.stone
+128 tile.stairsSandStone texture without data, faces 0-5: 208 176 192 192 192 192
+128 tile.stairsSandStone texture of faces 0 by data: 208
+128 tile.stairsSandStone texture of faces 1 by data: 176
+128 tile.stairsSandStone texture of faces 2345 by data: 192
+128 tile.stairsSandStone color by data: ffffff
+128 tile.stairsSandStone resource by data: 128
+128 tile.stairsSandStone resource aux by data: 0
+128 tile.stairsSandStone resource count: 1
+128 tile.stairsSandStone bounds by data: 0,0,0,1,1,1
+141 tile.carrots look: tex=184 shape=6 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+141 tile.carrots physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+141 tile.carrots explosion: field=0 resistance=0
+141 tile.carrots arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+141 tile.carrots sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+141 tile.carrots texture without data, faces 0-5: 184 184 184 184 184 184
+141 tile.carrots texture of faces 012345 by data: 0-1=184 2-3=185 4-6=186 7-15=187
+141 tile.carrots color by data: ffffff
+141 tile.carrots resource by data: 0-6=-1 7=391 8-15=-1
+141 tile.carrots resource aux by data: 0
+141 tile.carrots resource count: 1
+141 tile.carrots bounds by data: 0,0,0,1,0.25,1
+142 tile.potatoes look: tex=188 shape=6 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+142 tile.potatoes physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+142 tile.potatoes explosion: field=0 resistance=0
+142 tile.potatoes arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+142 tile.potatoes sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+142 tile.potatoes texture without data, faces 0-5: 188 188 188 188 188 188
+142 tile.potatoes texture of faces 012345 by data: 0-1=188 2-3=189 4-6=190 7-15=191
+142 tile.potatoes color by data: ffffff
+142 tile.potatoes resource by data: 0-6=-1 7=392 8-15=-1
+142 tile.potatoes resource aux by data: 0
+142 tile.potatoes resource count: 1
+142 tile.potatoes bounds by data: 0,0,0,1,0.25,1
+155 tile.quartzBlock look: tex=212 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+155 tile.quartzBlock physics: material=stone destroy=0.8 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+155 tile.quartzBlock explosion: field=4 resistance=0.8
+155 tile.quartzBlock arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+155 tile.quartzBlock sound: volume=1 pitch=1 break=step.stone step=step.stone
+155 tile.quartzBlock texture without data, faces 0-5: 212 212 212 212 212 212
+155 tile.quartzBlock texture of faces 0 by data: 0=211 1=198 2=197 3-15=211
+155 tile.quartzBlock texture of faces 1 by data: 0=196 1=198 2=197 3-15=196
+155 tile.quartzBlock texture of faces 2345 by data: 0=212 1=214 2=213 3-15=212
+155 tile.quartzBlock color by data: ffffff
+155 tile.quartzBlock resource by data: 155
+155 tile.quartzBlock resource aux by data: 0=0 1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12
+155 tile.quartzBlock resource aux by data: 13=13 14=14 15=15
+155 tile.quartzBlock resource count: 1
+155 tile.quartzBlock bounds by data: 0,0,0,1,1,1
+156 tile.stairsQuartz look: tex=212 shape=10 layer=0 solidRender=0 cube=0 turnedSides=0 category=1
+156 tile.stairsQuartz physics: material=stone destroy=0.8 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+156 tile.stairsQuartz explosion: field=4 resistance=0.8
+156 tile.stairsQuartz arrays: sendData=0 ticks=0 solid=0 entity=0 lightBlock=0 translucent=0 emission=0
+156 tile.stairsQuartz sound: volume=1 pitch=1 break=step.stone step=step.stone
+156 tile.stairsQuartz texture without data, faces 0-5: 211 196 212 212 212 212
+156 tile.stairsQuartz texture of faces 0 by data: 211
+156 tile.stairsQuartz texture of faces 1 by data: 196
+156 tile.stairsQuartz texture of faces 2345 by data: 212
+156 tile.stairsQuartz color by data: ffffff
+156 tile.stairsQuartz resource by data: 156
+156 tile.stairsQuartz resource aux by data: 0
+156 tile.stairsQuartz resource count: 1
+156 tile.stairsQuartz bounds by data: 0,0,0,1,1,1
+244 tile.beetroot look: tex=200 shape=6 layer=1 solidRender=0 cube=0 turnedSides=0 category=1
+244 tile.beetroot physics: material=plant destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+244 tile.beetroot explosion: field=0 resistance=0
+244 tile.beetroot arrays: sendData=0 ticks=1 solid=0 entity=0 lightBlock=0 translucent=1 emission=0
+244 tile.beetroot sound: volume=0.5 pitch=1 break=step.grass step=step.grass
+244 tile.beetroot texture without data, faces 0-5: 200 200 200 200 200 200
+244 tile.beetroot texture of faces 012345 by data: 0-1=200 2-3=201 4-6=202 7-15=203
+244 tile.beetroot color by data: ffffff
+244 tile.beetroot resource by data: 0-6=-1 7=457 8-15=-1
+244 tile.beetroot resource aux by data: 0
+244 tile.beetroot resource count: 1
+244 tile.beetroot bounds by data: 0,0,0,1,0.25,1
+245 tile.stonecutter look: tex=45 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+245 tile.stonecutter physics: material=stone destroy=2.5 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+245 tile.stonecutter explosion: field=12.5 resistance=2.5
+245 tile.stonecutter arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+245 tile.stonecutter sound: volume=1 pitch=1 break=step.stone step=step.stone
+245 tile.stonecutter texture without data, faces 0-5: 62 169 168 168 45 45
+245 tile.stonecutter texture of faces 0 by data: 62
+245 tile.stonecutter texture of faces 1 by data: 169
+245 tile.stonecutter texture of faces 23 by data: 168
+245 tile.stonecutter texture of faces 45 by data: 45
+245 tile.stonecutter color by data: ffffff
+245 tile.stonecutter resource by data: 245
+245 tile.stonecutter resource aux by data: 0
+245 tile.stonecutter resource count: 1
+245 tile.stonecutter bounds by data: 0,0,0,1,1,1
+246 tile.glowingobsidian look: tex=218 shape=0 layer=0 solidRender=1 cube=1 turnedSides=63 category=1
+246 tile.glowingobsidian physics: material=stone destroy=10 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+246 tile.glowingobsidian explosion: field=6000 resistance=1200
+246 tile.glowingobsidian arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=13
+246 tile.glowingobsidian sound: volume=1 pitch=1 break=step.stone step=step.stone
+246 tile.glowingobsidian texture without data, faces 0-5: 218 218 218 218 218 218
+246 tile.glowingobsidian texture of faces 012345 by data: 218
+246 tile.glowingobsidian color by data: ffffff
+246 tile.glowingobsidian resource by data: 49
+246 tile.glowingobsidian resource aux by data: 0
+246 tile.glowingobsidian resource count: 1
+246 tile.glowingobsidian bounds by data: 0,0,0,1,1,1
+247 tile.netherreactor look: tex=234 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+247 tile.netherreactor physics: material=metal destroy=3 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+247 tile.netherreactor explosion: field=15 resistance=3
+247 tile.netherreactor arrays: sendData=0 ticks=0 solid=1 entity=1 lightBlock=255 translucent=0 emission=0
+247 tile.netherreactor sound: volume=1 pitch=1.5 break=step.stone step=step.stone
+247 tile.netherreactor texture without data, faces 0-5: 234 234 234 234 234 234
+247 tile.netherreactor texture of faces 012345 by data: 0=234 1=233 2=232 3-15=234
+247 tile.netherreactor color by data: ffffff
+247 tile.netherreactor resource by data: 247
+247 tile.netherreactor resource aux by data: 0
+247 tile.netherreactor resource count: 1
+247 tile.netherreactor bounds by data: 0,0,0,1,1,1
+248 tile.info_update look: tex=252 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+248 tile.info_update physics: material=dirt destroy=1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+248 tile.info_update explosion: field=5 resistance=1
+248 tile.info_update arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+248 tile.info_update sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+248 tile.info_update texture without data, faces 0-5: 252 252 252 252 252 252
+248 tile.info_update texture of faces 012345 by data: 252
+248 tile.info_update color by data: ffffff
+248 tile.info_update resource by data: 248
+248 tile.info_update resource aux by data: 0
+248 tile.info_update resource count: 1
+248 tile.info_update bounds by data: 0,0,0,1,1,1
+249 tile.info_update look: tex=253 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+249 tile.info_update physics: material=dirt destroy=1 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+249 tile.info_update explosion: field=5 resistance=1
+249 tile.info_update arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+249 tile.info_update sound: volume=1 pitch=1 break=step.gravel step=step.gravel
+249 tile.info_update texture without data, faces 0-5: 253 253 253 253 253 253
+249 tile.info_update texture of faces 012345 by data: 253
+249 tile.info_update color by data: ffffff
+249 tile.info_update resource by data: 249
+249 tile.info_update resource aux by data: 0
+249 tile.info_update resource count: 1
+249 tile.info_update bounds by data: 0,0,0,1,1,1
+253 tile.grass look: tex=3 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+253 tile.grass physics: material=dirt destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+253 tile.grass explosion: field=0 resistance=0
+253 tile.grass arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+253 tile.grass sound: volume=1 pitch=1 break=step.stone step=step.stone
+253 tile.grass texture without data, faces 0-5: 3 3 3 3 3 3
+253 tile.grass texture of faces 02345 by data: 3
+253 tile.grass texture of faces 1 by data: 204
+253 tile.grass color by data: ffffff
+253 tile.grass resource by data: 0
+253 tile.grass resource aux by data: 0
+253 tile.grass resource count: 0
+253 tile.grass bounds by data: 0,0,0,1,1,1
+255 - look: tex=1 shape=0 layer=0 solidRender=1 cube=1 turnedSides=0 category=1
+255 - physics: material=dirt destroy=0 friction=0.6 gravity=1 tickDelay=10 signal=0 pick=1
+255 - explosion: field=0 resistance=0
+255 - arrays: sendData=0 ticks=0 solid=1 entity=0 lightBlock=255 translucent=0 emission=0
+255 - sound: volume=1 pitch=1 break=step.stone step=step.stone
+255 - texture without data, faces 0-5: 1 1 1 1 1 1
+255 - texture of faces 012345 by data: 1
+255 - color by data: ffffff
+255 - resource by data: 255
+255 - resource aux by data: 0
+255 - resource count: 1
+255 - bounds by data: 0,0,0,1,1,1

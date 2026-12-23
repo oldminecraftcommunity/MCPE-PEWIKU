@@ -67,6 +67,7 @@ add_executable(pewiku_tests
     RenderRegionTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
+    TilesGoldenTest.cpp
     UnknownItemTest.cpp
     WindowStateTest.cpp
     WorldGenTest.cpp
