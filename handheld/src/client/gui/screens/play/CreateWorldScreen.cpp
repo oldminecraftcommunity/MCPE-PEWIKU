@@ -11,7 +11,7 @@
 constexpr int MaxSeedLength = 32;
 
 CreateWorldScreen::CreateWorldScreen()
-    : WorldFormScreen("createWorldScreen.header.local", GameType::Default),
+    : WorldFormScreen("createWorldScreen.header.local", GameType::Survival),
       action("playscreen.create", ButtonColor::Green) {
     action.onClick = [this] { create(); };
 }
