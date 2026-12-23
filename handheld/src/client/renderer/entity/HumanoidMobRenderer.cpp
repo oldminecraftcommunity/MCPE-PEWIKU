@@ -86,7 +86,8 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
             glScalef2(0.5f, 0.5f, 0.5f);
         }
         humanoidModel->arm0.translateTo(1 / 16.0f);
-        glTranslatef2(-1.0f / 16.0f, 7.0f / 16.0f, 1.0f / 16.0f);
+        const bool isBow = item->id == Item::bow->id;
+        if (!isBow) glTranslatef2(humanoidModel->gripX / 16.0f, humanoidModel->gripY / 16.0f, 1.0f / 16.0f);
 
         // A mirrored item has its faces turned over, which two-sided lighting has to know
         if (item->id < 256 && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape())) {
@@ -95,9 +96,9 @@ void HumanoidMobRenderer::additionalRendering(Mob* mob, float a) {
             glRotatef2(200.0f, 1.0f, 0.0f, 0.0f);
             glRotatef2(45.0f, 0.0f, 1.0f, 0.0f);
             glScalef2(s, s, s);
-        } else if (item->id == Item::bow->id) {
+        } else if (isBow) {
             const float s = 10.0f / 16.0f;
-            glTranslatef2(0 / 16.0f, 2 / 16.0f, 5 / 16.0f);
+            glTranslatef2(-1 / 16.0f, 9 / 16.0f, 6 / 16.0f);
             glRotatef2(-20, 0, 1, 0);
             glScalef2(s, -s, s);
             glFrontFace(GL_CW);

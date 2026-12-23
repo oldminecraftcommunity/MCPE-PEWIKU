@@ -18,6 +18,9 @@ public:
         arm0.setModel(this);
         arm0.addBox(-1, -2, -1, 2, 12, 2, g); // Arm0
         arm0.setPos(-5, 2, 0);
+        // Its arm is half as thick
+        gripX = 0.375f;
+        gripY = 6.25f;
 
         arm1 = ModelPart(24 + 16, 16);
         arm1.setModel(this);

@@ -25,6 +25,9 @@ public:
     bool holdingRightHand = false;
     bool sneaking = false;
     bool bowAndArrow = false;
+    // Where the right hand closes on an item, in the pixels of its arm
+    float gripX = -1;
+    float gripY = 7;
 
 private:
     void copyPose(const HumanoidModel& model);
