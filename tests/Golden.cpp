@@ -37,8 +37,17 @@ std::vector<std::string> words(const std::string& line) {
 }
 
 std::string describeDifferences(const std::vector<std::string>& expected, const std::vector<std::string>& actual) {
-    if (expected.size() != actual.size())
-        return std::to_string(expected.size()) + " lines expected, " + std::to_string(actual.size()) + " found";
+    if (expected.size() != actual.size()) {
+        std::size_t first = 0;
+        while (first < expected.size() && first < actual.size() && expected[first] == actual[first])
+            ++first;
+        const auto show = [first](const std::vector<std::string>& text) {
+            return first < text.size() ? "'" + text[first] + "'" : std::string("nothing");
+        };
+        return std::to_string(expected.size()) + " lines expected, " + std::to_string(actual.size()) +
+               " found, the first difference is in line " + std::to_string(first + 1) + ":\n  " + show(expected) +
+               " -> " + show(actual);
+    }
 
     const std::size_t shown = 10;
     std::vector<std::string> found;
