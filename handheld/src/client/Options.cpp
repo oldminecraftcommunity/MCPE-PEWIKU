@@ -50,7 +50,6 @@ void Options::initDefaultValues() {
     invertYMouse = false;
     viewDistance = 1;
     bobView = true;
-    outlineSelection = false;
     anaglyph3d = false;
     limitFramerate = false;
     fancyGraphics = true;
@@ -60,6 +59,7 @@ void Options::initDefaultValues() {
     fov = 70;
     isSplitControls = 0;
     useTouchScreen = !minecraft->supportNonTouchScreen();
+    outlineSelection = !useTouchScreen;
 
     float pmm = minecraft->platform()->getPixelsPerMillimeter();
     pixelsPerMillimeter =
