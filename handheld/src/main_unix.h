@@ -10,6 +10,7 @@
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
 #include "platform/WindowState.h"
+#include "util/Profiler.h"
 #include "AppPlatform_unix.h"
 
 #include <SDL2/SDL.h>
@@ -298,6 +299,7 @@ int main(int argc, char** argv) {
         }
         Multitouch::commit();
         app->update();
+        PROFILE_ZONE("swap buffers");
         SDL_GL_SwapWindow(g_win);
     }
 

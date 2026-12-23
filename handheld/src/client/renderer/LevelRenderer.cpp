@@ -9,6 +9,7 @@
 #include "TileRenderer.h"
 #include "../Minecraft.h"
 #include "../../util/Mth.h"
+#include "../../util/Profiler.h"
 #include "../../world/entity/player/Player.h"
 #include "../../world/level/tile/LevelEvent.h"
 #include "../../world/level/tile/LeafTile.h"
@@ -246,6 +247,7 @@ void LevelRenderer::resortChunks(int xc, int yc, int zc) {
 }
 
 int LevelRenderer::render(Mob* player, int layer, float alpha) {
+    PROFILE_ZONE("terrain");
     if (mc->options.viewDistance != lastViewDistance) {
         allChanged();
     }
@@ -421,6 +423,7 @@ void LevelRenderer::tick() {
 }
 
 bool LevelRenderer::updateDirtyChunks(Mob* player, bool force) {
+    PROFILE_ZONE("update chunks");
     bool slow = false;
 
     if (slow) {
@@ -753,6 +756,7 @@ void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
 }
 
 void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {
+    PROFILE_ZONE("render entities");
     // The hand may hold a chest from the first frame on
     TileEntityRenderDispatcher::getInstance()->prepare(level, textures, mc->font, mc->cameraTargetPlayer, a);
     if (noEntityRenderFrames > 0) {

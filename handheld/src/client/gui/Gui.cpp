@@ -13,6 +13,7 @@
 #include "../../locale/I18n.h"
 #include "../../platform/input/Mouse.h"
 #include "../../platform/input/Multitouch.h"
+#include "../../util/Profiler.h"
 #include "../../world/entity/player/Inventory.h"
 #include "../../world/item/Item.h"
 #include "../../world/item/ItemInstance.h"
@@ -34,6 +35,7 @@ Gui::~Gui() {
 
 void Gui::render(float a) {
     if (!minecraft->level || !minecraft->player) return;
+    PROFILE_ZONE("HUD");
 
     const int screenWidth = scale.lengthOf(minecraft->width);
     const int screenHeight = scale.lengthOf(minecraft->height);

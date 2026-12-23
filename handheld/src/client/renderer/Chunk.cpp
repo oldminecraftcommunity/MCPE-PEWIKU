@@ -8,6 +8,7 @@
 #include "../../world/level/Region.h"
 #include "../../world/level/chunk/LevelChunk.h"
 #include "../../util/Mth.h"
+#include "../../util/Profiler.h"
 
 /*static*/ int Chunk::updates = 0;
 //int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
@@ -46,6 +47,7 @@ void Chunk::setPos(int x, int y, int z) {
 
 void Chunk::rebuild() {
     if (!dirty) return;
+    PROFILE_ZONE("rebuild chunk");
     //if (!visible) return;
     updates++;
 

@@ -1,4 +1,5 @@
 #include "EglWindow.h"
+#include "../../util/Profiler.h"
 
 EglWindow::~EglWindow() {
     release();
@@ -35,6 +36,7 @@ bool EglWindow::getSize(int& width, int& height) const {
 }
 
 bool EglWindow::swapBuffers() {
+    PROFILE_ZONE("swap buffers");
     return eglSwapBuffers(display, surface);
 }
 

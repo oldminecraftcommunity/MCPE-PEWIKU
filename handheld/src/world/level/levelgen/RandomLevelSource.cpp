@@ -11,6 +11,7 @@
 #include "../tile/Tile.h"
 #include "../tile/HeavyTile.h"
 #include "../../../util/Random.h"
+#include "../../../util/Profiler.h"
 
 constexpr int MAX_BUFFER_SIZE = 1024;
 
@@ -212,7 +213,7 @@ void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* block
 
 /*public*/
 void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
-
+    PROFILE_ZONE("decorate chunk");
     level->isGeneratingTerrain = true;
 
     HeavyTile::instaFall = true;
@@ -479,6 +480,7 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 
     ChunkMap::iterator it = chunkMap.find(hashedPos);
     if (it != chunkMap.end()) return it->second;
+    PROFILE_ZONE("generate chunk");
 
     // Unsigned: the products wrap around, which is undefined for signed types.
     random.setSeed(static_cast<int>(xOffs * 341872712u + zOffs * 132899541u)); //@fix

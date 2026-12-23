@@ -19,6 +19,7 @@
 
 #include "../Facing.h"
 #include "../../util/Mth.h"
+#include "../../util/Profiler.h"
 
 #include "tile/FireTile.h"
 #include "tile/LiquidTile.h"
@@ -184,6 +185,7 @@ Player* Level::getNearestAttackablePlayer(Entity* source, float maxDist) {
 
 /*public*/
 void Level::tick() {
+    PROFILE_ZONE("level");
     if (!isClientSide && levelData.getSpawnMobs()) {
         static int _mobSpawnTick = 0;
         if (++_mobSpawnTick >= MobSpawner::TickInterval) {
@@ -247,6 +249,7 @@ void Level::tick() {
 
 /*protected*/
 void Level::tickTiles() {
+    PROFILE_ZONE("random ticks");
     _chunksToPoll.clear();
 
     // clang-format off
@@ -317,6 +320,7 @@ void Level::tickTiles() {
 }
 
 bool Level::tickPendingTicks(bool force) {
+    PROFILE_ZONE("pending ticks");
     auto count = std::ssize(_tickNextTickSet);
     if (count > MAX_TICK_TILES_PER_TICK) count = MAX_TICK_TILES_PER_TICK;
     for (int i = 0; i < count; i++) {
@@ -376,6 +380,7 @@ void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 
 // The search only reads tiles within its reach, copied into a Region
 bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const PathOptions& options) {
+    PROFILE_ZONE("find path");
     const int r = (int)(maxDist + 16);
     const int x = Mth::floor(from->x);
     const int y = Mth::floor(from->y);
@@ -387,6 +392,7 @@ bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const 
 }
 
 bool Level::findPath(Path* path, Entity* from, int xt, int yt, int zt, float maxDist, const PathOptions& options) {
+    PROFILE_ZONE("find path");
     const int r = (int)(maxDist + 8);
     const int x = Mth::floor(from->x);
     const int y = Mth::floor(from->y);
@@ -1302,6 +1308,7 @@ void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
 }
 
 void Level::tickEntities() {
+    PROFILE_ZONE("entities");
     //Util::removeAll<Entity*>(entities, _entitiesToRemove);
     //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
     //       Entity* e = _entitiesToRemove[j];
@@ -1721,6 +1728,7 @@ void Level::removeTileEntity(int x, int y, int z) {
 //
 
 void Level::updateLights() {
+    PROFILE_ZONE("light");
     lightEngine.update();
 }
 

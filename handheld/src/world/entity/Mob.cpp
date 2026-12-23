@@ -11,6 +11,7 @@
 #include "../level/material/Material.h"
 #include "../level/tile/Tile.h"
 #include "../../util/Mth.h"
+#include "../../util/Profiler.h"
 #include "../../util/Random.h"
 #include "../../platform/time.h"
 
@@ -837,6 +838,7 @@ void Mob::aiStep() {
 void Mob::updateAi() {}
 
 void Mob::newServerAiStep() {
+    PROFILE_ZONE("mob AI");
     noActionTime++;
     turnEasing.tick();
 

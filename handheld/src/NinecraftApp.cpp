@@ -5,6 +5,7 @@
 
 #include "platform/input/Mouse.h"
 #include "platform/input/Multitouch.h"
+#include "util/Profiler.h"
 
 #include "world/item/Item.h"
 #include "world/level/Level.h"
@@ -128,6 +129,7 @@ void NinecraftApp::teardown() {
 }
 
 void NinecraftApp::update() {
+    PROFILE_FRAME();
     ++_frames;
 
     // Generate Multitouch active pointer list

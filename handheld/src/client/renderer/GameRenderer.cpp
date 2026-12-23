@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../../util/Mth.h"
+#include "../../util/Profiler.h"
 
 #include "LevelRenderer.h"
 #include "ItemInHandRenderer.h"
@@ -113,6 +114,7 @@ extern int _t_keepPic;
 
 /*public*/
 void GameRenderer::render(float a) {
+    PROFILE_ZONE("render");
     viewWidth = mc->width;
     viewHeight = mc->height;
     glViewport(0, 0, viewWidth, viewHeight);
@@ -200,7 +202,7 @@ void GameRenderer::renderPicture(int width, int height) {
 
 /*public*/
 void GameRenderer::renderLevel(float a) {
-
+    PROFILE_ZONE("render level");
     if (mc->cameraTargetPlayer == nullptr) {
         if (mc->player) {
             mc->cameraTargetPlayer = mc->player;

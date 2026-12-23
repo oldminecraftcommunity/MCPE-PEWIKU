@@ -9,6 +9,7 @@
 #include "../tile/TreeTile.h"
 #include "../../entity/EntityFactory.h"
 #include "../../../nbt/NbtIo.h"
+#include "../../../util/Profiler.h"
 #include <raknet/GetTime.h>
 #include "../tile/entity/TileEntity.h"
 
@@ -215,6 +216,7 @@ void ExternalFileLevelStorage::tick() {
 }
 
 void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk) {
+    PROFILE_ZONE("save chunk");
     if (isReadOnly || !openRegionFile()) return;
 
     // Write chunk

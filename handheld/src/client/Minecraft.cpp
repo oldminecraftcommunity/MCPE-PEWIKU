@@ -47,6 +47,7 @@
 #include "../world/entity/MobFactory.h"
 #include "../world/level/MobSpawner.h"
 #include "../util/Mth.h"
+#include "../util/Profiler.h"
 #include "../network/packet/InteractPacket.h"
 #ifndef STANDALONE_SERVER
 #include "renderer/LightTexture.h"
@@ -398,6 +399,7 @@ void Minecraft::update() {
 }
 
 void Minecraft::tick(int nTick, int maxTick) {
+    PROFILE_ZONE("tick");
     if (!disconnectionReason.empty()) showDisconnection();
     if (missTime > 0) missTime--;
 #ifndef STANDALONE_SERVER

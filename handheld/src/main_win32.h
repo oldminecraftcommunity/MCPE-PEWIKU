@@ -12,6 +12,7 @@
 #include "platform/input/Multitouch.h"
 #include "platform/WindowState.h"
 #include "util/Mth.h"
+#include "util/Profiler.h"
 #include "AppPlatform_win32.h"
 #include "App.h"
 
@@ -612,6 +613,7 @@ static void runFrame(bool modalLoop) {
     if (!modalLoop) processMouseInput();
     Multitouch::commit();
     g_app->update();
+    PROFILE_ZONE("swap buffers");
     SwapBuffers(g_hdc);
 }
 

@@ -8,6 +8,7 @@
 #include "../AppConstants.h"
 
 #include "../platform/log.h"
+#include "../util/Profiler.h"
 
 #define APP_IDENTIFIER "MCCPP;" APP_VERSION_STRING ";"
 #define APP_IDENTIFIER_MINECON "MCCPP;MINECON;"
@@ -154,6 +155,7 @@ bool RakNetInstance::isMyLocalGuid(const RakNet::RakNetGUID& guid) {
 }
 
 void RakNetInstance::runEvents(NetEventCallback* callback) {
+    PROFILE_ZONE("network");
     RakNet::Packet* currentEvent;
 
     while ((currentEvent = rakPeer->Receive()) != nullptr) {
