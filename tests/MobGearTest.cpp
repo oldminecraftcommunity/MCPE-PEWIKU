@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "MobArena.h"
-#include "TestWorld.h"
 #include "world/Difficulty.h"
 #include "world/entity/item/ItemEntity.h"
 #include "world/entity/monster/MobPack.h"
@@ -82,7 +81,6 @@ void wearOut(Mob* mob) {
 } // namespace
 
 TEST_CASE("A monster's pack holds four stacks") {
-    initWorldStatics();
     MobPack pack;
     CHECK_FALSE(pack.getHeld());
     CHECK(pack.add(ItemInstance(Item::sword_iron, 1), false));

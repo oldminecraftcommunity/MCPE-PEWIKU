@@ -4,7 +4,6 @@
 #include <cmath>
 #include <vector>
 
-#include "TestWorld.h"
 #include "client/renderer/SideLight.h"
 #include "util/Random.h"
 #include "world/Facing.h"
@@ -75,7 +74,6 @@ float shadeBeside(Tile* tile, int data = 0) {
 } // namespace
 
 TEST_CASE("Blocks of all shapes shade the floor beside them") {
-    initWorldStatics();
     const float full = shadeBeside(Tile::rock);
     CHECK(full == doctest::Approx(0.8f));
 
@@ -99,7 +97,6 @@ TEST_CASE("Blocks of all shapes shade the floor beside them") {
 }
 
 TEST_CASE("Light and shade of a floor have no seams") {
-    initWorldStatics();
     Tile* const tiles[] = {
         Tile::rock,        Tile::fence, Tile::glass,  Tile::topSnow,   Tile::stoneSlabHalf,
         Tile::stairs_wood, Tile::chest, Tile::cactus, Tile::door_wood, Tile::torch,
@@ -132,7 +129,6 @@ TEST_CASE("Light and shade of a floor have no seams") {
 }
 
 TEST_CASE("The shape of a tile is the same after the shade around it") {
-    initWorldStatics();
     Cells cells;
     putFloor(cells);
     cells.at(6, 5, 5).tile = cells.at(5, 5, 5).tile = Tile::stairs_wood->id;

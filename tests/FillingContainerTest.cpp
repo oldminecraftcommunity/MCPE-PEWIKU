@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
 
-#include "TestWorld.h"
 #include "world/inventory/FillingContainer.h"
 #include "world/item/Item.h"
 #include "world/item/ItemInstance.h"
@@ -18,7 +17,6 @@ public:
 } // namespace
 
 TEST_CASE("Survival items stay in a world that was switched to creative") {
-    initWorldStatics();
     TestContainer survival(false);
     ItemInstance planks(Tile::wood, 12);
     ItemInstance sword(Item::sword_iron, 1, 7);

@@ -4,7 +4,6 @@
 #include <utility>
 #include <vector>
 
-#include "TestWorld.h"
 #include "nbt/Tag.h"
 #include "world/item/Item.h"
 #include "world/item/ItemInstance.h"
@@ -28,7 +27,6 @@ std::vector<int> unknownIds() {
 } // namespace
 
 TEST_CASE("An unknown item of a saved world loads as an empty slot") {
-    initWorldStatics();
     for (int id : unknownIds()) {
         CAPTURE(id);
         const CompoundTag tag = itemTag(id, 0);
@@ -40,7 +38,6 @@ TEST_CASE("An unknown item of a saved world loads as an empty slot") {
 }
 
 TEST_CASE("A chest loses only its unknown items") {
-    initWorldStatics();
     ListTag items;
     items.add(itemTag(5000, 0));
     items.add(itemTag(Item::coal->id, 1));

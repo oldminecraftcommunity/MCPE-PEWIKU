@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
 #include "LanguageAssets.h"
-#include "TestWorld.h"
 #include "locale/I18n.h"
 #include "world/item/Item.h"
 #include "world/item/ItemInstance.h"
@@ -94,7 +93,6 @@ TEST_CASE("I18n puts arguments into a translation") {
 }
 
 TEST_CASE("Items name their variants and share descriptions between them") {
-    initWorldStatics();
     const ItemInstance oak(Tile::treeTrunk->id, 1, 0), birch(Tile::treeTrunk->id, 1, 2),
         unknown(Tile::treeTrunk->id, 1, 9);
     CHECK(oak.getDescriptionId() == "tile.log.oak");

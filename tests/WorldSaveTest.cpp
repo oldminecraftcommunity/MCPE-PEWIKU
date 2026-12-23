@@ -197,7 +197,6 @@ std::uintmax_t placeInFile(int number) {
 } // namespace
 
 TEST_CASE("A saved world matches its golden file and loads back the same") {
-    initWorldStatics();
     removeFiles();
 
     std::string tiles;
@@ -234,7 +233,6 @@ TEST_CASE("A saved world matches its golden file and loads back the same") {
 }
 
 TEST_CASE("A chunk without light is loaded") {
-    initWorldStatics();
     removeFiles();
     {
         World world(LevelSettings(Seed, GameType::Survival));
@@ -260,7 +258,6 @@ TEST_CASE("A chunk without light is loaded") {
 }
 
 TEST_CASE("A world whose chunks cannot be read keeps its files") {
-    initWorldStatics();
     removeFiles();
     {
         World world(LevelSettings(Seed, GameType::Survival));
@@ -290,7 +287,6 @@ TEST_CASE("A world whose chunks cannot be read keeps its files") {
 }
 
 TEST_CASE("The decoration of a generated chunk leaves the saved ones as they are") {
-    initWorldStatics();
     removeFiles();
     const auto isStone = [](LevelChunk* chunk) {
         const unsigned char* blocks = chunk->getBlockData();
@@ -320,7 +316,6 @@ TEST_CASE("The decoration of a generated chunk leaves the saved ones as they are
 }
 
 TEST_CASE("Tile entities whose chunk is lost are not loaded") {
-    initWorldStatics();
     removeFiles();
     {
         World world(LevelSettings(Seed, GameType::Survival));
@@ -338,7 +333,6 @@ TEST_CASE("Tile entities whose chunk is lost are not loaded") {
 }
 
 TEST_CASE("The chunks that a cut file has lost are generated again") {
-    initWorldStatics();
     removeFiles();
 
     const int firstLost = 8 * CHUNK_CACHE_WIDTH + 3;

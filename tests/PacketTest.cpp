@@ -8,7 +8,6 @@
 
 #include "MobArena.h"
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "network/packet/PacketInclude.h"
 #include "util/RakDataIO.h"
 #include "world/entity/SynchedEntityData.h"
@@ -478,7 +477,6 @@ TEST_CASE("the difficulty goes with the adventure settings") {
 }
 
 TEST_CASE("the content of a container ends with the hotbar") {
-    initWorldStatics();
     ContainerSetContentPacket packet(0, std::vector<ItemInstance>(1, ItemInstance(1, 2, 3)));
     packet.hotbar = {9, -1};
     ContainerSetContentPacket received;
@@ -493,7 +491,6 @@ TEST_CASE("the content of a container ends with the hotbar") {
 }
 
 TEST_CASE("an unknown item from the network becomes an empty one") {
-    initWorldStatics();
     for (int id : {-5, 0, 250, 511, 512, 30000}) {
         CAPTURE(id);
         CHECK(PacketUtil::makeItemInstance(id, 3, 1).isNull());
@@ -502,7 +499,6 @@ TEST_CASE("an unknown item from the network becomes an empty one") {
 }
 
 TEST_CASE("an item of another version is not shown") {
-    initWorldStatics();
     AddPlayerPacket player;
     AddItemEntityPacket dropped;
     PlayerEquipmentPacket held;

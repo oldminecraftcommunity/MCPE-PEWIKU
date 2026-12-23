@@ -53,7 +53,6 @@ struct SurvivalWorld {
 } // namespace
 
 TEST_CASE("Difficulty decides on enemies and their damage") {
-    initWorldStatics();
     SurvivalWorld world;
 
     world.player->abilities.invulnerable = true;

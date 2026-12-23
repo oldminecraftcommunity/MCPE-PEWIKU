@@ -3,7 +3,6 @@
 #include <memory>
 
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "nbt/Tag.h"
 #include "network/packet/EntityDataPacket.h"
 #include "server/ServerLevel.h"
@@ -74,7 +73,6 @@ void tick(ChestTileEntity* chest, int ticks) {
 } // namespace
 
 TEST_CASE("Two chests side by side make a large one") {
-    initWorldStatics();
     World world;
     ChestTileEntity* first = world.place(X, Z, Facing::NORTH);
     CHECK(first->getContainerSize() == 27);
@@ -96,7 +94,6 @@ TEST_CASE("Two chests side by side make a large one") {
 }
 
 TEST_CASE("Chests that do not stand side by side stay small") {
-    initWorldStatics();
     World world;
     ChestTileEntity* chest = world.place(X, Z, Facing::NORTH);
 
@@ -114,7 +111,6 @@ TEST_CASE("Chests that do not stand side by side stay small") {
 }
 
 TEST_CASE("A third chest stays small") {
-    initWorldStatics();
     World world;
     world.place(X, Z, Facing::WEST);
     world.place(X, Z + 1, Facing::WEST);
@@ -124,7 +120,6 @@ TEST_CASE("A third chest stays small") {
 }
 
 TEST_CASE("Items go over both halves of a large chest") {
-    initWorldStatics();
     World world;
     ChestTileEntity* first = world.place(X, Z, Facing::SOUTH);
     ChestTileEntity* main = world.place(X - 1, Z, Facing::SOUTH);
@@ -145,7 +140,6 @@ TEST_CASE("Items go over both halves of a large chest") {
 }
 
 TEST_CASE("A broken half leaves the other with its items") {
-    initWorldStatics();
     World world;
     put(world.place(X, Z, Facing::NORTH), 0, 1);
     put(world.place(X + 1, Z, Facing::NORTH), 0, 2);
@@ -167,7 +161,6 @@ TEST_CASE("A broken half leaves the other with its items") {
 }
 
 TEST_CASE("A large chest is saved by halves") {
-    initWorldStatics();
     World world;
     put(world.place(X, Z, Facing::NORTH), 26, 1);
     put(world.place(X + 1, Z, Facing::NORTH), 26, 2);
@@ -197,7 +190,6 @@ TEST_CASE("A large chest is saved by halves") {
 }
 
 TEST_CASE("A guest sees a chest at once and learns its pair from the host") {
-    initWorldStatics();
     World host, guest;
     guest.level.isClientSide = true;
     for (int x : {X, X + 1}) {
@@ -222,7 +214,6 @@ TEST_CASE("A guest sees a chest at once and learns its pair from the host") {
 }
 
 TEST_CASE("The lid opens before the items show up") {
-    initWorldStatics();
     World world;
     Visitor* player = new Visitor(&world.level);
     player->moveTo(X + 0.5f, Y + 1, Z + 0.5f, 0, 0);
@@ -244,7 +235,6 @@ TEST_CASE("The lid opens before the items show up") {
 }
 
 TEST_CASE("A creative player does not see the items") {
-    initWorldStatics();
     World world(GameType::Creative);
     Visitor* player = new Visitor(&world.level);
     player->moveTo(X + 0.5f, Y + 1, Z + 0.5f, 0, 0);
@@ -258,7 +248,6 @@ TEST_CASE("A creative player does not see the items") {
 }
 
 TEST_CASE("A block above closes the chest") {
-    initWorldStatics();
     World world;
     ChestTileEntity* chest = world.place(X, Z, Facing::NORTH);
     world.place(X + 1, Z, Facing::NORTH);
@@ -283,7 +272,6 @@ TEST_CASE("A block above closes the chest") {
 }
 
 TEST_CASE("A turned block is saved") {
-    initWorldStatics();
     World world;
     world.level.setTileAndData(X, Y, Z, Tile::furnace->id, Facing::EAST);
     world.level.setData(X, Y, Z, Facing::EAST);
@@ -296,7 +284,6 @@ TEST_CASE("A turned block is saved") {
 }
 
 TEST_CASE("A furnace keeps its entity when it lights up") {
-    initWorldStatics();
     World world;
     world.level.setTileAndData(X, Y, Z, Tile::furnace->id, Facing::EAST);
     world.level.setData(X, Y, Z, Facing::EAST);

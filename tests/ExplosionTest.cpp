@@ -1,7 +1,6 @@
 #include <doctest/doctest.h>
 
 #include "MobArena.h"
-#include "TestWorld.h"
 #include "world/entity/animal/Pig.h"
 #include "world/entity/item/PrimedTnt.h"
 #include "world/entity/player/Player.h"
@@ -10,7 +9,6 @@
 #include "world/level/tile/Tile.h"
 
 TEST_CASE("tiles that set no resistance have none") {
-    initWorldStatics();
     CHECK(Tile::tnt->getExplosionResistance(nullptr) == 0.0f);
     CHECK(Tile::torch->getExplosionResistance(nullptr) == 0.0f);
     CHECK(Tile::grass_carried->getExplosionResistance(nullptr) == 0.0f);
@@ -18,7 +16,6 @@ TEST_CASE("tiles that set no resistance have none") {
 }
 
 TEST_CASE("an explosion primes the TNT next to it") {
-    initWorldStatics();
     MemoryLevelStorage storage;
     IRakNetInstance nobody;
     ServerLevel level(&storage, "tnt", LevelSettings(1, GameType::Creative), SharedConstants::GeneratorVersion);

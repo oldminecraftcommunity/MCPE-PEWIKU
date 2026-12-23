@@ -1,7 +1,6 @@
 #include <doctest/doctest.h>
 
 #include "MobArena.h"
-#include "TestWorld.h"
 #include "client/multiplayer/MultiPlayerLevel.h"
 #include "world/entity/animal/Pig.h"
 #include "world/entity/item/ItemEntity.h"
@@ -20,7 +19,6 @@ TEST_CASE("A mob that replaces another is found by its number") {
 }
 
 TEST_CASE("The host can give a guest the number of an entity that is gone") {
-    initWorldStatics();
     ArenaStorage storage;
     RakNetInstance network;
     MultiPlayerLevel level(&storage, "guest", LevelSettings(1, GameType::Survival), SharedConstants::StorageVersion);

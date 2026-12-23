@@ -43,12 +43,6 @@ private:
 // A survival level on normal difficulty: a wide stone floor and no mobs
 class MobArena
 {
-    struct Statics {
-        Statics();
-    };
-    // Set up before the level
-    Statics statics;
-
 public:
     explicit MobArena(long time = Midnight);
     MobArena(const MobArena&) = delete;

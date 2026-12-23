@@ -4,13 +4,11 @@
 #include <cmath>
 
 #include "client/renderer/LightColors.h"
-#include "util/Mth.h"
 #include "world/level/dimension/Dimension.h"
 
 namespace {
 
 LightColors getColors(float timeOfDay, float gamma = 0) {
-    Mth::initMth();
     Dimension dimension;
     LightColors colors;
     colors.calculate(timeOfDay, dimension.getSunriseColor(timeOfDay, 0), gamma);

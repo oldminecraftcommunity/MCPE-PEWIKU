@@ -95,7 +95,6 @@ void changeTiles(Level& level) {
 } // namespace
 
 TEST_CASE("the light of a world is that of its tiles") {
-    initWorldStatics();
     const LevelSettings settings(1, GameType::Creative);
     Light saved;
     {

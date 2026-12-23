@@ -44,7 +44,6 @@ TEST_CASE("The spawn caps count the chunks of 0.11 around the player") {
 }
 
 TEST_CASE("Spawning goes from the surface down to each cave floor") {
-    initWorldStatics();
     MemoryLevelStorage storage;
     ServerLevel level(&storage, "floors", LevelSettings(1, GameType::Creative), SharedConstants::GeneratorVersion);
     // A stone pillar high above the ground with a cave from 119 to 121
@@ -62,7 +61,6 @@ TEST_CASE("Spawning goes from the surface down to each cave floor") {
 }
 
 TEST_CASE("At midnight monsters spawn away from the player and animals do not") {
-    initWorldStatics();
     MemoryLevelStorage storage;
     RakNetInstance network;
     ServerLevel level(&storage, "night", LevelSettings(1, GameType::Survival), SharedConstants::GeneratorVersion);
@@ -138,7 +136,6 @@ TEST_CASE("By day monsters of the night leave out of sight of every player") {
 }
 
 TEST_CASE("Forests have more sheep and rainforests more chickens") {
-    initWorldStatics();
     CHECK(countInList(Biome::plains, MobTypes::Sheep) == 1);
     CHECK(countInList(Biome::forest, MobTypes::Sheep) == 2);
     CHECK(countInList(Biome::seasonalForest, MobTypes::Sheep) == 2);

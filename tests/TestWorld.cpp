@@ -16,10 +16,6 @@
 #include "world/level/tile/entity/TileEntity.h"
 
 void initWorldStatics() {
-    static bool done = false;
-    if (done) return;
-    done = true;
-
     Mth::initMth();
     Material::initMaterials();
     MobCategory::initMobCategories();

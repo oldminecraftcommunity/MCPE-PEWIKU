@@ -10,7 +10,6 @@
 
 #include "Golden.h"
 #include "MobArena.h"
-#include "TestWorld.h"
 #include "util/Random.h"
 #include "world/item/ArmorItem.h"
 #include "world/item/FoodItem.h"
@@ -300,6 +299,5 @@ TEST_CASE("Every block keeps its properties") {
 }
 
 TEST_CASE("Every item keeps its properties") {
-    initWorldStatics();
     checkGolden("items", describeItems());
 }

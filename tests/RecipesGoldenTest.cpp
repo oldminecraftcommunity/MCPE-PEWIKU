@@ -4,7 +4,6 @@
 #include <string>
 
 #include "Golden.h"
-#include "TestWorld.h"
 #include "world/item/Item.h"
 #include "world/item/ItemInstance.h"
 #include "world/item/crafting/FurnaceRecipes.h"
@@ -25,7 +24,6 @@ std::string stack(const ItemInstance& item) {
 } // namespace
 
 TEST_CASE("Recipes match their golden file") {
-    initWorldStatics();
     std::string text;
     int index = 0;
     for (Recipe* recipe : Recipes::getInstance()->getRecipes()) {
@@ -48,7 +46,6 @@ TEST_CASE("Recipes match their golden file") {
 }
 
 TEST_CASE("Furnace recipes and fuel match their golden file") {
-    initWorldStatics();
     std::string text;
     for (const auto& [inputId, result] : FurnaceRecipes::getInstance()->getRecipes()) {
         const ItemInstance input(inputId, 1, 0);

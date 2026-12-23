@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
 
-#include "TestWorld.h"
 #include "world/entity/player/Inventory.h"
 #include "world/item/CreativeItems.h"
 #include "world/item/Item.h"
@@ -37,7 +36,6 @@ std::set<int> getHiddenIds() {
 } // namespace
 
 TEST_CASE("The creative inventory has every item of the game, each one once") {
-    initWorldStatics();
     std::set<std::pair<int, int>> variants;
     std::set<int> ids;
     for (CreativeTab tab : Tabs) {
@@ -56,7 +54,6 @@ TEST_CASE("The creative inventory has every item of the game, each one once") {
 }
 
 TEST_CASE("The hotbar of a new creative player is full") {
-    initWorldStatics();
     Inventory inventory(nullptr, true);
     for (int slot = 0; slot < Inventory::MAX_SELECTION_SIZE; ++slot)
         CHECK(inventory.getLinked(slot));

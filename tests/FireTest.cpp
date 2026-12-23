@@ -10,7 +10,6 @@
 
 // World generation used to leave ~100 000 gravel ticks in the queue, and fire waited for them about a minute
 TEST_CASE("fire spreads in a new world at once") {
-    initWorldStatics();
     MemoryLevelStorage storage;
     IRakNetInstance nobody;
     ServerLevel level(&storage, "fire", LevelSettings(12345, GameType::Survival), SharedConstants::GeneratorVersion);

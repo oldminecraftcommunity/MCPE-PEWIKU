@@ -10,7 +10,6 @@
 
 #include "Damage.h"
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "client/ClientId.h"
 #include "client/player/InventoryMirror.h"
 #include "nbt/Tag.h"
@@ -141,7 +140,6 @@ struct Folder {
 } // namespace
 
 TEST_CASE("The host knows every change of a guest's inventory") {
-    initWorldStatics();
     Guest guest;
     guest.start();
 
@@ -173,7 +171,6 @@ TEST_CASE("The host knows every change of a guest's inventory") {
 }
 
 TEST_CASE("The host keeps the stack that it gave back") {
-    initWorldStatics();
     Guest guest;
     guest.start();
     guest.add(Item::coal, 10);
@@ -189,7 +186,6 @@ TEST_CASE("The host keeps the stack that it gave back") {
 }
 
 TEST_CASE("A guest sends only what has changed") {
-    initWorldStatics();
     Guest guest;
     guest.add(Item::coal, 10);
     guest.mirror.tick();
@@ -208,7 +204,6 @@ TEST_CASE("A guest sends only what has changed") {
 }
 
 TEST_CASE("The hotbar from the network points only into the inventory") {
-    initWorldStatics();
     World world;
     Player player(&world.level, false);
     player.inventory->setHotbar({First, 3, 1000, -7});
@@ -216,7 +211,6 @@ TEST_CASE("The hotbar from the network points only into the inventory") {
 }
 
 TEST_CASE("The slot of the held item selects its place in the hotbar") {
-    initWorldStatics();
     World world;
     Player player(&world.level, false);
     Inventory& inventory = *player.inventory;
@@ -236,14 +230,12 @@ TEST_CASE("The slot of the held item selects its place in the hotbar") {
 }
 
 TEST_CASE("Every slot of the creative inventory fits into a packet") {
-    initWorldStatics();
     World world(GameType::Creative);
     Player player(&world.level, true);
     CHECK(player.inventory->getContainerSize() <= (int)PlayerEquipmentPacket::NO_SLOT);
 }
 
 TEST_CASE("The menus of a player") {
-    initWorldStatics();
     World world;
     Player player(&world.level, false);
     CHECK(player.getMenu(0) == &player.inventoryMenu);
@@ -260,7 +252,6 @@ TEST_CASE("The menus of a player") {
 }
 
 TEST_CASE("A dead player loses its items, the host drops them") {
-    initWorldStatics();
     World world;
     Player player(&world.level, false);
     ItemInstance coal(Item::coal, 10);
@@ -283,7 +274,6 @@ TEST_CASE("A dead player loses its items, the host drops them") {
 }
 
 TEST_CASE("A guest comes back with its items") {
-    initWorldStatics();
     World world;
     const Folder folder("guest_test");
     const PlayerStorage storage(folder.path);
@@ -323,7 +313,6 @@ TEST_CASE("A guest comes back with its items") {
 TEST_CASE("The backup is read instead of a missing or damaged file of a guest") {
     // A signature of 4 bytes comes first
     constexpr std::size_t TagsAt = 12;
-    initWorldStatics();
     World world;
     const Folder folder("guest_test");
     const PlayerStorage storage(folder.path);
@@ -359,7 +348,6 @@ TEST_CASE("The backup is read instead of a missing or damaged file of a guest") 
 }
 
 TEST_CASE("The player of the world is not a guest") {
-    initWorldStatics();
     World world;
     Player guest(&world.level, false);
     LocalTestPlayer local(&world.level);

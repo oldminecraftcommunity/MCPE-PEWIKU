@@ -1,6 +1,5 @@
 #include "MobArena.h"
 
-#include "TestWorld.h"
 #include "world/Difficulty.h"
 #include "world/entity/item/ItemEntity.h"
 #include "world/entity/player/Inventory.h"
@@ -18,10 +17,6 @@ LevelChunk* ArenaStorage::Chunks::load(Level* level, int x, int z) {
     chunk->terrainPopulated = true;
     chunk->recalcHeightmap();
     return chunk;
-}
-
-MobArena::Statics::Statics() {
-    initWorldStatics();
 }
 
 MobArena::MobArena(long time)

@@ -1,14 +1,12 @@
 #include <doctest/doctest.h>
 
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "server/ServerLevel.h"
 #include "world/entity/player/Player.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/storage/MemoryLevelStorage.h"
 
 TEST_CASE("A loaded player keeps looking up or down, a respawned one looks ahead") {
-    initWorldStatics();
     MemoryLevelStorage storage;
     ServerLevel level(&storage, "look", LevelSettings(1, GameType::Creative), SharedConstants::GeneratorVersion);
     Player player(&level, true);

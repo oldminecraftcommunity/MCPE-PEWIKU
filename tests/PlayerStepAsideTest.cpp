@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "server/ServerLevel.h"
 #include "world/entity/player/Player.h"
 #include "world/level/LevelSettings.h"
@@ -43,7 +42,6 @@ struct Room {
 } // namespace
 
 TEST_CASE("A new player does not appear inside another one") {
-    initWorldStatics();
     Room room(2);
 
     SUBCASE("next to the player") {}
@@ -59,7 +57,6 @@ TEST_CASE("A new player does not appear inside another one") {
 }
 
 TEST_CASE("A new player does not step into lava or a pit") {
-    initWorldStatics();
     Room room(1);
     for (int x = -1; x <= 1; ++x)
         for (int z = -1; z <= 1; ++z) {
@@ -78,7 +75,6 @@ TEST_CASE("A new player does not step into lava or a pit") {
 }
 
 TEST_CASE("A new player stays when nobody is there or there is no room around") {
-    initWorldStatics();
 
     SUBCASE("nobody") {
         Room room(2);
