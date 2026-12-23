@@ -851,10 +851,6 @@ float Level::getSpecialMultiplier() {
 //}
 
 HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, bool solidOnly /*= false*/) {
-    static Stopwatch sw;
-    //sw.printEvery(1000, "clip");
-    SwStartStopper w(sw);
-
     if (A.x != A.x || A.y != A.y || A.z != A.z) return HitResult(); //@kludge This is actually a way to do it
     if (b.x != b.x || b.y != b.y || b.z != b.z) return HitResult();
 
