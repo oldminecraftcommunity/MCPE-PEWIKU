@@ -277,18 +277,18 @@ bool Minecraft::closeLevel(bool save) {
         level->getChunkSource()->saveAll(true);
     }
 
-    LOGI("Clearing levels\n");
+    LOGV("Clearing levels\n");
 
     cameraTargetPlayer = nullptr;
 #ifndef STANDALONE_SERVER
     levelRenderer->setLevel(nullptr);
     particleEngine->setLevel(nullptr);
 #endif
-    LOGI("Erasing callback\n");
+    LOGV("Erasing callback\n");
     delete netCallback;
     netCallback = nullptr;
 
-    LOGI("Erasing level\n");
+    LOGV("Erasing level\n");
     if (level != nullptr) {
         delete level->getLevelStorage();
         delete level;
@@ -315,7 +315,7 @@ void Minecraft::takeWorldSnapshot() {
 }
 
 void Minecraft::prepareLevel(const std::string& title) {
-    LOGI("status: 1\n");
+    LOGV("status: 1\n");
     progressStageStatusId = 1;
 
     Stopwatch A, B, C, D;
@@ -355,7 +355,7 @@ void Minecraft::prepareLevel(const std::string& title) {
     }
     C.stop();
 
-    LOGI("status: 3\n");
+    LOGV("status: 3\n");
     progressStageStatusId = 3;
     if (level->isNew()) {
         level->setInitialSpawn(); // @note: should obviously be called from Level itself
@@ -369,7 +369,7 @@ void Minecraft::prepareLevel(const std::string& title) {
 
     progressStagePercentage = -1;
     progressStageStatusId = 2;
-    LOGI("status: 2\n");
+    LOGV("status: 2\n");
 
     D.start();
     level->prepare();
@@ -389,7 +389,7 @@ void Minecraft::update() {
     lastUpdateTime = now;
     //LOGI("Enter Update\n");
 
-    if (Options::debugGl) LOGI(">>>>>>>>>>\n");
+    if (Options::debugGl) LOGV(">>>>>>>>>>\n");
 
     TIMER_PUSH("root");
 
@@ -1085,7 +1085,7 @@ void Minecraft::init() {
     externalServers.load(externalStoragePath + "/external_servers.txt");
     checkGlError("Init enter");
 
-    LOGI("IS TOUCHSCREEN? {}\n", static_cast<int>(options.useTouchScreen));
+    LOGV("IS TOUCHSCREEN? {}\n", static_cast<int>(options.useTouchScreen));
 
     textures = new Textures(&options, platform());
     textures->addDynamicTexture(new WaterTexture());
@@ -1145,7 +1145,7 @@ void Minecraft::reloadOptions() {
 
     user->name = options.username;
 
-    LOGI("Reloading-options\n");
+    LOGV("Reloading-options\n");
 
     setSize(width, height);
 }

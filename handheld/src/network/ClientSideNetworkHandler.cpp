@@ -84,7 +84,7 @@ bool ClientSideNetworkHandler::isChunkLoaded(int x, int z) {
 }
 
 void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid) {
-    LOGI("onConnect, server guid: {}, local guid: {}\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
+    LOGV("onConnect, server guid: {}, local guid: {}\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
     serverGuid = hostGuid;
 
     clearChunksLoaded();
@@ -95,12 +95,12 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid) {
 }
 
 void ClientSideNetworkHandler::onUnableToConnect() {
-    LOGI("onUnableToConnect\n");
+    LOGV("onUnableToConnect\n");
     minecraft->onDisconnected(I18n::get("disconnectionScreen.cantConnect"));
 }
 
 void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
-    LOGI("onDisconnect\n");
+    LOGV("onDisconnect\n");
     minecraft->onDisconnected(I18n::get("disconnectionScreen.disconnected"));
 }
 
@@ -125,7 +125,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginSta
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGamePacket* packet) {
-    LOGI("StartGamePacket\n");
+    LOGV("StartGamePacket\n");
 
     // Desktop survival block removed
 
@@ -146,21 +146,21 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
     player->entityId = packet->entityId;
     player->moveTo(packet->x, packet->y, packet->z, player->yRot, player->xRot);
 
-    LOGI("new pos: {:f}, {:f} [{:f} - {:f}]\n", player->x, player->z, player->bb.y0, player->bb.y1);
+    LOGV("new pos: {:f}, {:f} [{:f} - {:f}]\n", player->x, player->z, player->bb.y0, player->bb.y1);
 
     minecraft->setLevel(level, "ClientSideNetworkHandler -> setLevel", player);
     minecraft->setIsCreativeMode(isCreative);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet) {
-    LOGI("MessagePacket\n");
+    LOGV("MessagePacket\n");
     minecraft->showMessage(ChatText::format(packet->source.C_String(), packet->message.C_String()));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimePacket* packet) {
     if (!level) return;
 
-    LOGI("SetTimePacket\n");
+    LOGV("SetTimePacket\n");
     level->setTime(packet->time);
     level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : packet->time);
 }
@@ -210,7 +210,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPaint
     mpcast(level)->putEntity(packet->entityId, painting);
 }
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPacket* packet) {
-    LOGI("AddMobPacket ({})\n", static_cast<const void*>(level));
+    LOGV("AddMobPacket ({})\n", static_cast<const void*>(level));
 
     if (!level) {
         LOGW("Trying to add a mob with no level!\n");
@@ -239,7 +239,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
         //we skip this since we will get this player anyway when we request level
         return;
     }
-    LOGI("AddPlayerPacket\n");
+    LOGV("AddPlayerPacket\n");
 
     Player* player = new RemotePlayer(level, minecraft->isCreativeMode());
     minecraft->gameMode->initAbilities(player->abilities);
@@ -290,7 +290,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveEn
     if (!level) return;
 
     Entity* entity = level->getEntity(packet->entityId);
-    LOGI(
+    LOGV(
         "RemoveEntityPacket {} {}, {}\n", static_cast<const void*>(entity), static_cast<const void*>(minecraft->player),
         entity ? (int)(entity->isPlayer()) : -1
     );
@@ -687,7 +687,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Interact
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityDataPacket* packet) {
     if (!level) return;
 
-    LOGI("SetEntityDataPacket\n");
+    LOGV("SetEntityDataPacket\n");
 
     Entity* e = level->getEntity(packet->id);
     if (e) {

@@ -90,7 +90,7 @@ void ServerPlayer::hurtArmor(int dmg) {
 }
 
 void ServerPlayer::openContainer(ChestTileEntity* container) {
-    LOGI("Client is opening a container\n");
+    LOGV("Client is opening a container\n");
     nextContainerCounter();
     ContainerOpenPacket packet(
         _containerCounter, ContainerType::CONTAINER, container->getContainerSize(), container->x, container->y,
@@ -101,7 +101,7 @@ void ServerPlayer::openContainer(ChestTileEntity* container) {
 }
 
 void ServerPlayer::openFurnace(FurnaceTileEntity* furnace) {
-    LOGI("Client is opening a furnace\n");
+    LOGV("Client is opening a furnace\n");
     nextContainerCounter();
     ContainerOpenPacket packet(
         _containerCounter, ContainerType::FURNACE, furnace->getContainerSize(), furnace->x, furnace->y, furnace->z
@@ -111,7 +111,7 @@ void ServerPlayer::openFurnace(FurnaceTileEntity* furnace) {
 }
 
 void ServerPlayer::closeContainer() {
-    LOGI("Client is closing a container\n");
+    LOGV("Client is closing a container\n");
     ContainerClosePacket packet(containerMenu->containerId);
     _mc->raknetInstance->send(owner, packet);
     doCloseContainer();

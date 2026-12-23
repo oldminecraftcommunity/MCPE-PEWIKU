@@ -66,7 +66,7 @@ float StopwatchNLast::stop() {
 }
 
 void StopwatchNLast::print(const std::string& prepend /*= ""*/) {
-    LOGI(
+    LOGV(
         "{}\tTime (AVGms for the last {} runs): {:f} (Max: {:f})\n", prepend, n, (1000.0f * sum / n), 1000.0f * getMax()
     );
 }
@@ -134,7 +134,7 @@ void Stopwatch::printEvery(int n, const std::string& prepend /*= ""*/) {
 
 void Stopwatch::print(const std::string& prepend /*= ""*/) {
     if (!_count) return;
-    LOGI(
+    LOGV(
         "{}\tTime (AVGms/LTs(MAXs)/TTs, C) : {:.3f}/{:.6f}({:.6f})/{:.4f}, {}\n", prepend, (1000.0f * _tt / _count),
         _last, _max, _tt, _count
     );

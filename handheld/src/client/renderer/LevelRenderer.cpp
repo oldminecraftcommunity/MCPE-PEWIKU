@@ -37,7 +37,7 @@ LevelRenderer::LevelRenderer(Minecraft* mc) : mc(mc), textures(mc->textures) {
     numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers2(numBuffers, chunkBuffers);
-    LOGI("numBuffers: {}\n", numBuffers);
+    LOGV("numBuffers: {}\n", numBuffers);
 
     glGenBuffers2(1, &skyBuffer);
     generateSky();
@@ -131,7 +131,7 @@ void LevelRenderer::allChanged() {
     yChunks = (128 / LevelRenderer::CHUNK_SIZE);
     zChunks = (dist / LevelRenderer::CHUNK_SIZE) + 1;
     chunksLength = xChunks * yChunks * zChunks;
-    LOGI("chunksLength: {}. Distance: {}\n", chunksLength, dist);
+    LOGV("chunksLength: {}. Distance: {}\n", chunksLength, dist);
 
     chunks = new Chunk*[chunksLength];
     sortedChunks = new Chunk*[chunksLength];

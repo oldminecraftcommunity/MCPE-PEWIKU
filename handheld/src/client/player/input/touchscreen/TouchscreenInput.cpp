@@ -160,7 +160,7 @@ void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
 }
 
 void TouchscreenInput_TestFps::setKey(int key, bool state) {
-    LOGI("setKey: {}, {}\n", key, static_cast<int>(state));
+    LOGV("setKey: {}, {}\n", key, static_cast<int>(state));
     int id = -1;
     if (key == _options->keyUp.key) id = KEY_UP;
     if (key == _options->keyDown.key) id = KEY_DOWN;

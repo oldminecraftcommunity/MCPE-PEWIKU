@@ -354,7 +354,7 @@ void SoundSystemAL::init() {
 
 void SoundSystemAL::enable(bool status) {
     if (!available) return;
-    LOGI("Enabling? audio: {} (context {})\n", static_cast<int>(status), static_cast<const void*>(context));
+    LOGV("Enabling? audio: {} (context {})\n", static_cast<int>(status), static_cast<const void*>(context));
     if (status) {
         alcMakeContextCurrent(context);
         errIdString = "Enable audio";

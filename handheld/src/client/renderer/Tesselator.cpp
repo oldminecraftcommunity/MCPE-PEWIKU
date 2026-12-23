@@ -16,10 +16,6 @@ Tesselator::Tesselator(int size) : size(size), maxVertices(size / sizeof(VERTEX)
     vboIds = new GLuint[vboCounts];
 
     _varray = new VERTEX[maxVertices];
-
-    char* a = (char*)&_varray[0];
-    char* b = (char*)&_varray[1];
-    LOGI("Vsize: {}, {}\n", sizeof(VERTEX), (b - a));
 }
 
 Tesselator::~Tesselator() {

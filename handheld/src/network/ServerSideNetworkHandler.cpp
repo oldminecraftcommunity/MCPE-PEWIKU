@@ -134,12 +134,12 @@ void ServerSideNetworkHandler::displayGameMessage(const std::string& source, con
 }
 
 void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid) {
-    LOGI("onNewClient, client guid: {}\n", clientGuid.ToString());
+    LOGV("onNewClient, client guid: {}\n", clientGuid.ToString());
 }
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     if (!level) return;
-    LOGI("onDisconnect\n");
+    LOGV("onDisconnect\n");
 
     delete popPendingPlayer(guid);
     Player* player = getPlayer(guid);
@@ -193,7 +193,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
     if (!_allowIncoming) return;
     if (getPlayer(source)) return;
 
-    LOGI("LoginPacket\n");
+    LOGV("LoginPacket\n");
 
     int loginStatus = LoginStatus::Success;
     //
@@ -481,7 +481,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimateP
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemPacket* packet) {
     if (!level) return;
 
-    LOGI("UseItemPacket\n");
+    LOGV("UseItemPacket\n");
     Player* player = getPlayer(source);
     if (!player) return;
 

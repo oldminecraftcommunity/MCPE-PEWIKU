@@ -39,12 +39,12 @@ BiomeSource::BiomeSource(Level* level)
 }
 
 BiomeSource::~BiomeSource() {
-    LOGI("Deleting biome maps...\n");
+    LOGV("Deleting biome maps...\n");
     delete temperatureMap;
     delete downfallMap;
     delete noiseMap;
 
-    LOGI("Deleting biome data arrays...\n");
+    LOGV("Deleting biome data arrays...\n");
     delete[] temperatures;
     delete[] downfalls;
     delete[] noises;
@@ -120,13 +120,8 @@ float* BiomeSource::getTemperatureBlock(/*float* temperatures__, */ int x, int z
     //  lenTemperatures = size;
     //}
 
-    float* ot = temperatures;
     temperatures = temperatureMap->getRegion(temperatures, x, z, w, h, tempScale, tempScale, 0.25f);
     noises = noiseMap->getRegion(noises, x, z, w, h, noiseScale, noiseScale, 0.588f);
-
-    if (ot != temperatures) {
-        LOGI("tmp ptr changed\n");
-    }
 
     int pp = 0;
     for (int yy = 0; yy < w; yy++) {

@@ -541,7 +541,7 @@ Recipes::Recipes() {
         definition('#', Item::emerald, 'X', Item::ironIngot)
     );
 
-    LOGI("{} recipes\n", (int)recipes.size());
+    LOGV("{} recipes\n", (int)recipes.size());
 }
 
 void Recipes::addShapedRecipe(const ItemInstance& result, const RowList& rows, const TypeList& types) {

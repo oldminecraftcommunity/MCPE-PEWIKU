@@ -47,9 +47,9 @@ Level::Level(
 }
 
 Level::~Level() {
-    LOGI("Erasing chunk source\n");
+    LOGV("Erasing chunk source\n");
     delete _chunkSource;
-    LOGI("Erasing dimension\n");
+    LOGV("Erasing dimension\n");
     delete dimension;
     delete _pathFinder;
 
@@ -1409,7 +1409,7 @@ void Level::tickEntities() {
     for (int i = (int)_pendingPlayerRemovals.size() - 1; i >= 0; --i) {
         PRInfo& pr = _pendingPlayerRemovals[i];
         if (--pr.ticks <= 0) {
-            LOGI("deleting: {}\n", static_cast<const void*>(pr.e));
+            LOGV("deleting: {}\n", static_cast<const void*>(pr.e));
             delete pr.e;
             _pendingPlayerRemovals.erase(_pendingPlayerRemovals.begin() + i);
         }
@@ -1427,9 +1427,7 @@ void Level::tickEntities() {
         }
 
         if (/*te->isFinished() || */ te->isRemoved()) {
-
-            for (int j = 0; j < 10; ++j)
-                LOGI("REmoved tile-entity @ {}, {}, {}\n", te->x, te->y, te->z);
+            LOGV("Removed tile entity @ {}, {}, {}\n", te->x, te->y, te->z);
 
             tileEntities.erase(tileEntities.begin() + (i--));
 

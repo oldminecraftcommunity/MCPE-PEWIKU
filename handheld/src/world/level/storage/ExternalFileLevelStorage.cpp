@@ -188,7 +188,7 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 bool ExternalFileLevelStorage::writeLevelData(
     const std::string& datFileName, LevelData& levelData, const std::vector<Player*>* players
 ) {
-    LOGI("Writing down level seed as: {}\n", levelData.getSeed());
+    LOGV("Writing down level seed as: {}\n", levelData.getSeed());
     //return true;
 
     // Write level info
@@ -433,7 +433,7 @@ static void addLoadedTileEntity(Level* level, const CompoundTag& tag) {
 
     LevelChunk* chunk = level->getChunkAt(e->x, e->z);
     if (chunk && !chunk->hasTileEntityAt(e)) {
-        LOGI("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
+        LOGV("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
         chunk->addTileEntity(e);
         return;
     }
@@ -454,7 +454,7 @@ void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
     const bool headerRead = fread(header, 1, 4, fp) == 4 && fread(&version, sizeof(int), 1, fp) == 1 &&
                             fread(&numBytes, sizeof(int), 1, fp) == 1;
     const int left = getRemainingFileSize(fp);
-    LOGI("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
+    LOGV("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
 
     std::vector<unsigned char> data(headerRead && numBytes > 0 && numBytes <= left ? numBytes : 0);
     const bool complete = !data.empty() && fread(data.data(), data.size(), 1, fp) == 1;
@@ -505,5 +505,5 @@ int ExternalFileLevelStorage::savePendingUnsavedChunks(int maxCount) {
 void ExternalFileLevelStorage::saveAll(Level* level, std::vector<LevelChunk*>& levelChunks) {
     ChunkStorage::saveAll(level, levelChunks);
     int numChunks = savePendingUnsavedChunks(-1);
-    LOGI("Saving {} additional chunks.\n", numChunks);
+    LOGV("Saving {} additional chunks.\n", numChunks);
 }

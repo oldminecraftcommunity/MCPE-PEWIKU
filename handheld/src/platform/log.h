@@ -15,15 +15,15 @@ void formatLog(LogLevel level, std::format_string<Args...> format, Args&&... arg
     if constexpr (isEnabled) writeLog(level, format.get(), std::make_format_args(args...));
 }
 
-#define LOGV(...) formatLog(LogLevel::Verbose, __VA_ARGS__)
 #define LOGI(...) formatLog(LogLevel::Info, __VA_ARGS__)
 #define LOGW(...) formatLog(LogLevel::Warning, __VA_ARGS__)
 #define LOGE(...) formatLog(LogLevel::Error, __VA_ARGS__)
 
-#ifdef _DEBUG
-#define LOGVV LOGV
+// Only in debug builds
+#ifdef NDEBUG
+#define LOGV(...) formatLog<false>(LogLevel::Verbose, __VA_ARGS__)
 #else
-#define LOGVV(...) formatLog<false>(LogLevel::Verbose, __VA_ARGS__)
+#define LOGV(...) formatLog(LogLevel::Verbose, __VA_ARGS__)
 #endif
 
 #endif /*LOG_H__*/

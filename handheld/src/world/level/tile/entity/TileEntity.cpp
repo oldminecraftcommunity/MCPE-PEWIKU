@@ -55,7 +55,7 @@ void TileEntity::load(const CompoundTag& tag) {
     x = tag.getInt("x");
     y = tag.getInt("y");
     z = tag.getInt("z");
-    LOGI("Loaded tile entity @ {}, {}, {}\n", x, y, z);
+    LOGV("Loaded tile entity @ {}, {}, {}\n", x, y, z);
 }
 
 bool TileEntity::save(CompoundTag& tag) {

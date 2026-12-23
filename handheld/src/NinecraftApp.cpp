@@ -98,7 +98,6 @@ void NinecraftApp::init() {
     I18n::loadLanguage(platform(), options.language);
     options.language = I18n::getCurrentLanguage().code;
 
-    LOGI("This: {}\n", static_cast<const void*>(this));
     screenChooser.setScreen(SCREEN_STARTMENU);
     _capture = CaptureMode::fromEnvironment();
 #endif
@@ -156,7 +155,7 @@ void NinecraftApp::update() {
 
 void NinecraftApp::updateStats() {
 #ifndef STANDALONE_SERVER
-    if (Options::debugGl) LOGI("--------------------------------------------\n");
+    if (Options::debugGl) LOGV("--------------------------------------------\n");
 
     const int64_t now = getTimeMs();
 
