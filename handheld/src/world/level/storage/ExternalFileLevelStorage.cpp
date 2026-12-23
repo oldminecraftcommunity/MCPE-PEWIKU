@@ -11,7 +11,6 @@
 #include <raknet/GetTime.h>
 #include "../tile/entity/TileEntity.h"
 
-constexpr int ChunkVersion_Light = 1;
 constexpr int ChunkVersion_Entity = 2;
 
 const char* const fnLevelDatOld = "level.dat_old";
@@ -319,10 +318,11 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
         return nullptr;
     }
 
-    // The same parts as in save(), without the light in old worlds
-    const int lightSize = loadedStorageVersion >= ChunkVersion_Light ? CHUNK_BLOCK_COUNT : 0;
-    std::vector<unsigned char> bytes(CHUNK_BLOCK_COUNT + CHUNK_BLOCK_COUNT / 2 + lightSize + CHUNK_COLUMNS);
-    if (!regionFile->readChunk(x, z, bytes)) {
+    // The same parts as in save(), but the oldest chunks have no light
+    constexpr int LightSize = CHUNK_BLOCK_COUNT;
+    constexpr int SizeWithoutLight = CHUNK_BLOCK_COUNT + CHUNK_BLOCK_COUNT / 2 + CHUNK_COLUMNS;
+    std::vector<unsigned char> bytes = regionFile->readChunk(x, z, SizeWithoutLight);
+    if (bytes.empty()) {
         if (loadedLevelData) LOGW("Chunk {}, {} is damaged or missing, it is generated again\n", x, z);
         return nullptr;
     }
@@ -334,7 +334,7 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
     LevelChunk* levelChunk = new LevelChunk(level, blockIds, x, z);
     chunkData.Read((char*)levelChunk->data.data, CHUNK_BLOCK_COUNT / 2);
     // LightEngine calculates the light anew
-    chunkData.IgnoreBytes(lightSize);
+    if (bytes.size() >= SizeWithoutLight + LightSize) chunkData.IgnoreBytes(LightSize);
     chunkData.Read((char*)levelChunk->updateMap, CHUNK_COLUMNS);
 
     //bool dbg = (x == 7 && z == 9);

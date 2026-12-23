@@ -41,10 +41,9 @@ Values read() {
     REQUIRE(file.open());
     Values values;
     for (int x = 0; x < 3; ++x) {
-        std::vector<unsigned char> bytes(ChunkSize);
-        const bool isRead = file.readChunk(x, 0, bytes);
-        if (isRead) CHECK(std::count(bytes.begin(), bytes.end(), bytes[0]) == ChunkSize);
-        values.push_back(isRead ? bytes[0] : Lost);
+        const std::vector<unsigned char> bytes = file.readChunk(x, 0, ChunkSize);
+        if (!bytes.empty()) CHECK(std::count(bytes.begin(), bytes.end(), bytes[0]) == ChunkSize);
+        values.push_back(bytes.empty() ? Lost : bytes[0]);
     }
     return values;
 }

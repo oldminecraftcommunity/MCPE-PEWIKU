@@ -82,18 +82,21 @@ void RegionFile::close() {
     }
 }
 
-bool RegionFile::readChunk(int x, int z, std::span<unsigned char> chunkData) {
+std::vector<unsigned char> RegionFile::readChunk(int x, int z, int minSize) {
     const int offset = offsets[x + z * SECTOR_COLS];
     // not written to file yet
-    if (offset == 0) return false;
+    if (offset == 0) return {};
 
     // The size counts itself
-    const int minSize = static_cast<int>(sizeof(int) + chunkData.size());
-    const int maxSize = (offset & 0xff) * SECTOR_BYTES;
     int size = 0;
+    const int headSize = sizeof(size);
+    const int maxSize = (offset & 0xff) * SECTOR_BYTES;
     fseek(file, (offset >> 8) * SECTOR_BYTES, SEEK_SET);
-    return fread(&size, sizeof(int), 1, file) == 1 && size >= minSize && size <= maxSize &&
-           fread(chunkData.data(), 1, chunkData.size(), file) == chunkData.size();
+    if (fread(&size, headSize, 1, file) != 1 || size < headSize + minSize || size > maxSize) return {};
+
+    std::vector<unsigned char> chunkData(size - headSize);
+    if (fread(chunkData.data(), 1, chunkData.size(), file) != chunkData.size()) return {};
+    return chunkData;
 }
 
 bool RegionFile::writeChunk(int x, int z, RakNet::BitStream& chunkData) {

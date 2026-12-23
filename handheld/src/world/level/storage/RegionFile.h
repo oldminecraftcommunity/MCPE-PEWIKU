@@ -2,8 +2,8 @@
 #define NET_MINECRAFT_WORLD_LEVEL_STORAGE__RegionFile_H__
 
 #include <map>
-#include <span>
 #include <string>
+#include <vector>
 #include <raknet/BitStream.h>
 
 using FreeSectorMap = std::map<int, bool>;
@@ -16,8 +16,8 @@ public:
 
     // Makes the file if there is none
     bool open();
-    // Fills chunkData. False if the chunk is not in the file or damaged
-    bool readChunk(int x, int z, std::span<unsigned char> chunkData);
+    // The bytes of a chunk, none if it is not in the file or damaged
+    std::vector<unsigned char> readChunk(int x, int z, int minSize);
     bool writeChunk(int x, int z, RakNet::BitStream& chunkData);
 
 private:

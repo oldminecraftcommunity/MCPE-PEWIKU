@@ -30,6 +30,7 @@
 #include "world/level/chunk/LevelChunk.h"
 #include "world/level/storage/ExternalFileLevelStorage.h"
 #include "world/level/storage/LevelData.h"
+#include "world/level/storage/RegionFile.h"
 #include "world/level/tile/Tile.h"
 #include "world/level/tile/entity/ChestTileEntity.h"
 #include "world/level/tile/entity/FurnaceTileEntity.h"
@@ -230,6 +231,32 @@ TEST_CASE("A saved world matches its golden file and loads back the same") {
 
     // The files of a failed test stay for a look
     if (same && filesAgain == files) removeFiles();
+}
+
+TEST_CASE("A chunk without light is loaded") {
+    initWorldStatics();
+    removeFiles();
+    {
+        World world(LevelSettings(Seed, GameType::Survival));
+        world.level.saveGame();
+
+        std::vector<unsigned char> bytes(CHUNK_BLOCK_COUNT, static_cast<unsigned char>(Tile::rock->id));
+        bytes.resize(bytes.size() + CHUNK_BLOCK_COUNT / 2);
+        bytes.resize(bytes.size() + CHUNK_COLUMNS, 0x5a);
+        RakNet::BitStream stream(bytes.data(), static_cast<unsigned int>(bytes.size()), false);
+        RegionFile file(Folder);
+        REQUIRE(file.open());
+        REQUIRE(file.writeChunk(5, 6, stream));
+    }
+    {
+        World world(LevelSettings(1, GameType::Creative));
+        LevelChunk* chunk = world.level.getChunk(5, 6);
+        CHECK(chunk->createdFromSave);
+        const unsigned char *blocks = chunk->getBlockData(), *updateMap = chunk->updateMap;
+        CHECK(std::count(blocks, blocks + CHUNK_BLOCK_COUNT, Tile::rock->id) == CHUNK_BLOCK_COUNT);
+        CHECK(std::count(updateMap, updateMap + CHUNK_COLUMNS, 0x5a) == CHUNK_COLUMNS);
+    }
+    removeFiles();
 }
 
 TEST_CASE("A world whose chunks cannot be read keeps its files") {
