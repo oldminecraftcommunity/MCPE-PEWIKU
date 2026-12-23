@@ -33,7 +33,6 @@ public:
 		if (id != Textures::InvalidId && lastBoundTexture != id) {
 			glBindTexture2(GL_TEXTURE_2D, id);
 			lastBoundTexture = id;
-			++textureChanges;
 		} else if (id == Textures::InvalidId){
             LOGI("invalidId!\n");
         }
@@ -60,7 +59,6 @@ private:
 
 public:
 	static bool MIPMAP;
-	static int textureChanges;
 	static const TextureId InvalidId = static_cast<TextureId>(-1);
 
 private:

@@ -100,12 +100,6 @@ public:
     bool isProbablyBroken() override;
 	void resetIsBroken() override;
 
-#ifdef _DEBUG
-	const char* getPacketName(int packetId);
-#else
-	const char* getPacketName(int packetId) { return ""; }
-#endif
-
 private:
 	int handleUnconnectedPong(const RakNet::RakString& data, const RakNet::Packet*, const char* appid, bool insertAtBeginning);
 

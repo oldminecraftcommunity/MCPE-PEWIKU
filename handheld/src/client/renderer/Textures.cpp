@@ -6,7 +6,6 @@
 #include "../../platform/time.h"
 #include "../../AppPlatform.h"
 
-/*static*/ int  Textures::textureChanges = 0;
 /*static*/ bool Textures::MIPMAP = false;
 /*static*/ const TextureId Textures::InvalidId;
 

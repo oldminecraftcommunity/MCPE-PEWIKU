@@ -201,10 +201,6 @@ public:
 	// Seconds between the last two update() calls
 	double deltaTime = 0;
 	double lastUpdateTime;
-	static int customDebugId;
-
-	static const int CDI_NONE = 0;
-	static const int CDI_GRAPHICS = 1;
 #ifndef STANDALONE_SERVER
 	MouseHandler mouseHandler;
 #endif

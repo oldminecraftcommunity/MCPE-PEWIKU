@@ -35,14 +35,7 @@ private:
 
 	void updateStats();
 
-#ifndef ANDROID_PUBLISH
-	void testCreationAndDestruction();
-	void testJoiningAndDestruction();
-#endif /*ANDROID_PUBLISH*/
-
-	bool _verbose = true;
 	int _frames = 0;
-	int _lastTickMs = 0;
 	// Set when PEWIKU_CAPTURE asks for screenshots (client only)
 	CaptureMode* _capture = nullptr;
 

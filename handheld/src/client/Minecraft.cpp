@@ -107,8 +107,6 @@ static void checkGlError(const char* tag) {
 #endif /*GLDEBUG*/
 }
 
-int Minecraft::customDebugId = Minecraft::CDI_NONE;
-
 #if defined(_MSC_VER)
 	#pragma warning( disable : 4355 ) // 'this' pointer in initialization list which is perfectly legal
 #endif

@@ -139,11 +139,6 @@ void NinecraftApp::update()
 	// Generate Multitouch active pointer list
 	Multitouch::commit();
 
-#ifndef ANDROID_PUBLISH
-	//testCreationAndDestruction();
-	//testJoiningAndDestruction();
-#endif /*ANDROID_PUBLISH*/
-
 #ifndef STANDALONE_SERVER
 	if (_capture) _capture->beforeFrame(*this);
 #endif
@@ -171,9 +166,7 @@ void NinecraftApp::updateStats()
 	if (Options::debugGl)
 		LOGI("--------------------------------------------\n");
 
-	//*
 	const int64_t now = getTimeMs();
-	//int since = now - _lastTickMs;
 
 	if (now >= lastTime + 1000)
 	{
@@ -181,48 +174,22 @@ void NinecraftApp::updateStats()
 			LOGI("{} fps   \t{:3} chunk updates.   ({:.2f}, {:.2f}, {:.2f})\n",
 				_frames, Chunk::updates, player->x, player->y, player->z);
 			Chunk::resetUpdates();
-
-			//static int _n = 0;
-			//if (++_n % 5 == -1) { // @note: -1
-			//	static char filename[256];
-			//	sprintf(filename, "%s/games/com.mojang/img_%.4d.jpg", externalStoragePath.c_str(), _n/5);
-			//	_context.platform->saveScreenshot(filename, width, height);
-			//}
-
 			LOGI("{}", levelRenderer->gatherStats1());
-			//printf("Texture swaps (this frame): %d\n", Textures::textureChanges);
 		} else {
 			LOGI("{} fps\n", _frames);
 		}
 
-		//const int* pointerIds;
-		//int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
-		//if (pointerCount) {
-		//	std::string s = "Pointers (";
-		//	s += (char)(48 + pointerCount);
-		//	s += ": ";
-		//	for (int i = 0; i < pointerCount; ++i) {
-		//		s += (char)(48 + pointerIds[i]);
-		//		s += ", ";
-		//	}
-		//	LOGI("{}\n", s);
-		//}
-
 		lastTime = now;
 		_frames = 0;
 #ifdef GLDEBUG
-		while (1) {
+		while (true) {
 			int error = glGetError();
 			if (error == GL_NO_ERROR) break;
 
-			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
-			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
-			LOGI("#################### GL-ERROR: {}\t#####################\n", error);
+			LOGE("OpenGL error {}\n", error);
 		}
 #endif
 	}
-	Textures::textureChanges = 0;
-	/**/
 #endif /* STANDALONE_SERVER */
 }
 
@@ -303,83 +270,3 @@ void NinecraftApp::onGraphicsReset()
 	Minecraft::onGraphicsReset();
 #endif
 }
-
-#ifndef ANDROID_PUBLISH
-
-static int _state = -1;
-static int _stateTicksLeft = 0;
-void NinecraftApp::testCreationAndDestruction()
-{
-	if (_state == -1) {
-		_stateTicksLeft = 100;
-		_state = 0;
-	}
-	if (_state == 0) {
-		if (--_stateTicksLeft <= 0)
-			_state = 1;
-	}
-	else if (_state == 1) {
-		getLevelSource()->deleteLevel("perf");
-		int seed = static_cast<int>(getEpochTimeS());
-		LOGI(">seed {}\n", seed);
-		selectLevel("perf", "perf", LevelSettings(seed, GameType::Creative));
-		hostMultiplayer();
-#ifndef STANDALONE_SERVER
-		setScreen(new ProgressScreen());
-#endif
-		_state = 2;
-		_stateTicksLeft = 1000;//25000;//00;
-	}
-	else if (_state == 2) {
-		if (isLevelGenerated()) {
-			if (--_stateTicksLeft <= 0) {
-				_state = 3;
-			}
-		}
-	} else if (_state == 3) {
-		leaveGame();
-		_state = 1;
-	}
-}
-
-
-void NinecraftApp::testJoiningAndDestruction()
-{
-	if (_state == -1) {
-		_stateTicksLeft = 100;
-		_state = 0;
-	}
-	if (_state == 0) {
-		if (--_stateTicksLeft <= 0) {
-			raknetInstance->clearServerList();
-			locateMultiplayer();
-			_state = 1;
-		}
-	}
-	else if (_state == 1) {
-		if (!raknetInstance->getServerList().empty()) {
-			PingedCompatibleServer s = raknetInstance->getServerList().at(0);
-			if (s.name.GetLength() > 0) {
-				joinMultiplayer(s);
-#ifndef STANDALONE_SERVER
-				setScreen(new ProgressScreen(Loading::Purpose::Server));
-#endif
-				_state = 2;
-				_stateTicksLeft = 80;//1000;
-			}
-		}
-	}
-	else if (_state == 2) {
-		if (isLevelGenerated()) {
-			if (--_stateTicksLeft <= 0) {
-				_state = 3;
-			}
-		}
-	} else if (_state == 3) {
-		leaveGame();
-		_stateTicksLeft = 50;
-		_state = 0;
-	}
-}
-
-#endif /*ANDROID_PUBLISH*/
