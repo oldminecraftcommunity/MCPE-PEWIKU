@@ -86,3 +86,18 @@ TEST_CASE("A world whose level.dat and backup are damaged is still there") {
     CHECK(seedOfWorld() == NoSeed);
     std::filesystem::remove_all(Folder);
 }
+
+TEST_CASE("A damaged level.dat does not become the backup") {
+    makeFolder();
+    for (const Damage& damage : Damages) {
+        CAPTURE(damage.what);
+        save(1);
+        save(2);
+        damageLevelDat(damage);
+        save(3);
+        CHECK(seedOfWorld() == 3);
+        std::filesystem::remove(LevelDat);
+        CHECK(seedOfWorld() == 1);
+    }
+    std::filesystem::remove_all(Folder);
+}

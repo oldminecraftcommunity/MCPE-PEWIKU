@@ -145,17 +145,15 @@ void ExternalFileLevelStorage::saveLevelData(
     levelData.setStorageVersion(SharedConstants::StorageVersion);
     if (!writeLevelData(tmpFile, levelData, players)) return;
 
-    // Remove old backup
-    remove(oldFile.c_str());
-
-    // If it exists, move the previous save to backup (and possibly delete it)
-    if (exists(datFile.c_str())) {
+    // The previous save becomes the backup, unless it is damaged
+    if (LevelData previous; readLevelFile(datFile, previous)) {
+        remove(oldFile.c_str());
         if (rename(datFile.c_str(), oldFile.c_str())) {
             LOGE("Error@saveLevelData: Couldn't move savefile to level.dat_old\n");
             return;
         }
-        remove(datFile.c_str());
     }
+    remove(datFile.c_str());
     // Move the new save to level.dat
     if (rename(tmpFile.c_str(), datFile.c_str())) {
         LOGE("Error@saveLevelData: Couldn't move new file to level.dat\n");
