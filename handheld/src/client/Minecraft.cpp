@@ -826,17 +826,17 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
         if (action->isRemove() && !gameMode->isCreativeType()) {
             missTime = 10;
         }
-    } else if (hitResult.type == ENTITY) {
+    } else if (Entity* entity = hitResult.getEntity(*level)) {
         if (action->isAttack()) {
             player->swing();
-            InteractPacket packet(InteractPacket::Attack, player->entityId, hitResult.entity->entityId);
+            InteractPacket packet(InteractPacket::Attack, player->entityId, entity->entityId);
             raknetInstance->send(packet);
-            gameMode->attack(player, hitResult.entity);
+            gameMode->attack(player, entity);
         } else if (action->isInteract()) {
-            if (hitResult.entity->interactPreventDefault()) mayUse = false;
-            InteractPacket packet(InteractPacket::Interact, player->entityId, hitResult.entity->entityId);
+            if (entity->interactPreventDefault()) mayUse = false;
+            InteractPacket packet(InteractPacket::Interact, player->entityId, entity->entityId);
             raknetInstance->send(packet);
-            gameMode->interact(player, hitResult.entity);
+            gameMode->interact(player, entity);
         }
     } else if (hitResult.type == TILE) {
         int x = hitResult.x;

@@ -5,6 +5,7 @@
 
 #include "Vec3.h"
 class Entity;
+class Level;
 
 enum HitResultType { TILE, ENTITY, NO_HIT };
 
@@ -19,10 +20,13 @@ public:
 
     bool isHit() const { return type != NO_HIT; }
 
+    /// The entity that was hit, null if it has left the level since
+    Entity* getEntity(Level& level) const;
+
     HitResultType type = NO_HIT;
     int x = 0, y = 0, z = 0, f = 0;
     Vec3 pos;
-    Entity* entity = nullptr;
+    int entityId = 0;
     bool indirectHit = false; // when targeting the block we're standing on, without actually looking at it
 };
 

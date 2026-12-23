@@ -41,7 +41,7 @@ void TripodCameraRenderer::render(Entity* cam_, float x, float y, float z, float
     bindTexture("item/camera.png");
     cameraCube.render(1.0f / 16.0f);
 
-    bool isCurrentlyPicked = entityRenderDispatcher->minecraft->hitResult.entity == cam;
+    bool isCurrentlyPicked = entityRenderDispatcher->minecraft->hitResult.entityId == cam->entityId;
 
     const float flashLife = getFlashTime(cam, a);
 

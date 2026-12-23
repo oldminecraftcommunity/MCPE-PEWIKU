@@ -27,7 +27,7 @@ public:
     /*@Override*/
 protected:
     void onHit(const HitResult& res) override {
-        if (res.type == ENTITY) bump(res.entity);
+        if (Entity* entity = res.getEntity(*level)) bump(entity);
 
         if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {
             int count = 1;

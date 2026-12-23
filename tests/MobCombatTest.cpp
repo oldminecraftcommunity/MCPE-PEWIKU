@@ -168,6 +168,20 @@ TEST_CASE("Mobs know who threw a snowball or an egg at them") {
     delete snowball;
 }
 
+TEST_CASE("A hit forgets a mob that has left the level") {
+    MobArena arena;
+    Pig* pig = arena.add(new Pig(&arena.level), 128.5f, 128.5f);
+    const HitResult hit(pig);
+    CHECK(hit.getEntity(arena.level) == pig);
+
+    pig->remove();
+    arena.tick(1);
+    CHECK_FALSE(arena.has(pig));
+    CHECK(hit.isHit());
+    CHECK_FALSE(hit.getEntity(arena.level));
+    CHECK_FALSE(HitResult(128, Floor, 128, 1, Vec3()).getEntity(arena.level));
+}
+
 TEST_CASE("A hit that comes too soon does no damage but angers") {
     MobArena arena;
     Pig* attacker = arena.add(new Pig(&arena.level), 100.5f, 100.5f);

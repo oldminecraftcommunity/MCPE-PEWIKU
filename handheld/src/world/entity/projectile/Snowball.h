@@ -25,7 +25,7 @@ public:
 
     /*@Override*/
     void onHit(const HitResult& res) override {
-        if (res.type == ENTITY) bump(res.entity);
+        if (Entity* entity = res.getEntity(*level)) bump(entity);
 
         for (int i = 0; i < 6; i++)
             level->addParticle(PARTICLETYPE(snowballpoof), x, y, z, 0, 0, 0);

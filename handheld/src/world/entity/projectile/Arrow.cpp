@@ -166,7 +166,7 @@ void Arrow::tick() {
     if (!level->isClientSide && !isOnFire() && passesFire(from, to)) setOnFire(BurnSeconds);
 
     if (res.isHit()) {
-        if (res.type == ENTITY) {
+        if (hitEntity != nullptr) {
             float pow = Mth::sqrt(xd * xd + yd * yd + zd * zd);
             int dmg = (int)std::ceil(pow * ARROW_BASE_DAMAGE);
 
@@ -183,10 +183,10 @@ void Arrow::tick() {
             //if (res.entity->hurt(damageSource, dmg)) {
             //    if (res.entity instanceof Mob) {
 
-            if (res.entity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), dmg)) {
-                if (res.entity->isMob()) {
-                    ((Mob*)res.entity)->arrowCount++;
-                    if (isOnFire()) ((Mob*)res.entity)->setOnFire(5);
+            if (hitEntity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), dmg)) {
+                if (hitEntity->isMob()) {
+                    ((Mob*)hitEntity)->arrowCount++;
+                    if (isOnFire()) ((Mob*)hitEntity)->setOnFire(5);
                 }
                 level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
                 remove();
