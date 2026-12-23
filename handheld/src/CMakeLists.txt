@@ -83,7 +83,6 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/network/command/CommandText.cpp"
     "${SRC_DIR}/platform/CThread.cpp"
     "${SRC_DIR}/platform/LockedFile.cpp"
-    "${SRC_DIR}/platform/input/Controller.cpp"
     "${SRC_DIR}/platform/input/Keyboard.cpp"
     "${SRC_DIR}/platform/input/Mouse.cpp"
     "${SRC_DIR}/platform/input/Multitouch.cpp"

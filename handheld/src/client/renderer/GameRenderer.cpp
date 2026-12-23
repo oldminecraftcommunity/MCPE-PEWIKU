@@ -22,7 +22,6 @@
 #include "../../world/level/chunk/ChunkCache.h"
 #include "../../world/level/material/Material.h"
 #include "../../world/Facing.h"
-#include "../../platform/input/Controller.h"
 #include "../../platform/input/Mouse.h"
 #include "../../platform/input/Multitouch.h"
 #include "../../NinecraftApp.h"

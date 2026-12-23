@@ -13,7 +13,6 @@ class Player;
 class Minecraft;
 class PolygonArea;
 
-// @todo: extract a separate MoveInput (-> merge XperiaPlayInput)
 class TouchscreenInput_TestFps:	public IMoveInput,
 								public GuiComponent
 {

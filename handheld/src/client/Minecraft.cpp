@@ -44,8 +44,6 @@
 #ifndef STANDALONE_SERVER
 #include "player/input/touchscreen/TouchscreenInput.h"
 
-#include "player/input/ControllerTurnInput.h"
-#include "player/input/XperiaPlayInput.h"
 
 #endif
 
@@ -1198,17 +1196,10 @@ void Minecraft::_reloadInput() {
 	if (useTouchscreen()) {
 		inputHolder = new TouchInputHolder(this, &options);
 	} else {
-		#ifdef ANDROID
-			inputHolder = new CustomInputHolder(
-				new XperiaPlayInput(&options),
-				new ControllerTurnInput(2, ControllerTurnInput::MODE_DELTA),
-				new IBuildInput());
-		#else
-			inputHolder = new CustomInputHolder(
-				new KeyboardInput(&options),
-				new MouseTurnInput(MouseTurnInput::MODE_DELTA, width/2, height/2),
-				new MouseBuildInput());
-		#endif
+		inputHolder = new CustomInputHolder(
+			new KeyboardInput(&options),
+			new MouseTurnInput(MouseTurnInput::MODE_DELTA, width/2, height/2),
+			new MouseBuildInput());
 	}
 
 	mouseHandler.setTurnInput(inputHolder->getTurnInput());

@@ -8,7 +8,6 @@
 class Options;
 class Player;
 
-// @todo: extract a separate MoveInput (-> merge XperiaPlayInput)
 class KeyboardInput: public IMoveInput
 {
 	static const int NumKeys = 10;
