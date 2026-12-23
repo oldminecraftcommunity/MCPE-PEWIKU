@@ -1,8 +1,11 @@
 #include <doctest/doctest.h>
 
+#include "client/Options.h"
 #include "client/PlayerName.h"
 #include "client/Sensitivity.h"
+#include "server/ServerSettings.h"
 #include "util/Random.h"
+#include "world/Difficulty.h"
 
 #include <algorithm>
 #include <cctype>
@@ -56,4 +59,9 @@ TEST_CASE("A finger turns the camera equally on screens of any density") {
         CAPTURE(dpi);
         CHECK(speedPerMillimeter(dpi) == doctest::Approx(speedPerMillimeter(160)));
     }
+}
+
+TEST_CASE("New games are of normal difficulty") {
+    CHECK(Options().difficulty == Difficulty::NORMAL);
+    CHECK(ServerSettings().difficulty == Difficulty::NORMAL);
 }

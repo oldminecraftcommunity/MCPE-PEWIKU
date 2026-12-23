@@ -9,6 +9,7 @@
 #include <cstdio>
 #include "KeyMapping.h"
 #include "../platform/input/Keyboard.h"
+#include "../world/Difficulty.h"
 #include "../util/StringUtils.h"
 #include "OptionsFile.h"
 
@@ -139,7 +140,7 @@ public:
     /*protected*/ Minecraft* minecraft;
     ///*private*/ File optionsFile;
 
-    int difficulty = 0;
+    int difficulty = Difficulty::NORMAL;
     bool hideGui = false;
     bool thirdPersonView = false;
     float brightness = 0; // 0: as the light is, 1: dark places are the brightest

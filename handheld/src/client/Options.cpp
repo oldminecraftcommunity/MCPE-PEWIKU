@@ -26,7 +26,6 @@ void Options::initDefaultValues() {
     patch = 0;
     minor = 0;
     major = 0;
-    difficulty = Difficulty::NORMAL;
     hideGui = false;
     thirdPersonView = false;
 
