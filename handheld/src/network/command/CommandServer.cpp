@@ -74,6 +74,14 @@ static int getSocketError() {
 #endif
 }
 
+static void closeSocket(SocketHandle socket) {
+#ifdef WIN32
+	closesocket(socket);
+#else
+	close(socket);
+#endif
+}
+
 static int t = 0;
 
 template <typename T>
@@ -116,17 +124,14 @@ CommandServer::~CommandServer() {
 
 void CommandServer::_close()
 {
-	if (inited) {
-		if (serverSocket > 0) {
-		#ifdef WIN32
-			closesocket(serverSocket);
-		#else
-			close(serverSocket);
-		#endif
-		}
-		inited = false;
-		serverSocket = 0;
+	for (const ConnectedClient& client : clients) {
+		closeSocket(client.socket);
 	}
+	clients.clear();
+
+	if (serverSocket != InvalidSocket) closeSocket(serverSocket);
+	serverSocket = InvalidSocket;
+	inited = false;
 }
 
 bool CommandServer::init(short port) {
@@ -551,8 +556,10 @@ void CommandServer::_updateAccept() {
 
 void CommandServer::_updateClients() {
 	for (auto i = std::ssize(clients) - 1; i >= 0; --i) {
-		if (!_updateClient(clients[i]))
+		if (!_updateClient(clients[i])) {
+			closeSocket(clients[i].socket);
 			clients.erase(clients.begin() + i);
+		}
 	}
 }
 

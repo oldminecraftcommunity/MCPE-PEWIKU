@@ -61,7 +61,7 @@ private:
 	std::string handleSetSetting(const std::string& setting, int value);
 
 	bool inited = false;
-	SocketHandle serverSocket = 0;
+	SocketHandle serverSocket = InvalidSocket;
 	struct sockaddr_in serverAddress;
 
 	Minecraft* mc;
