@@ -695,13 +695,13 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimateP
     }
 
     Entity* entity = level->getEntity(packet->entityId);
-    if (!entity || !entity->isPlayer()) return;
-
-    Player* player = (Player*)entity;
+    if (!entity || !entity->isMob()) return;
 
     switch (packet->action) {
-    case AnimatePacket::Swing: player->swing(); break;
-    case AnimatePacket::WAKE_UP: player->stopSleepInBed(false, false, false); break;
+    case AnimatePacket::Swing: ((Mob*)entity)->swing(); break;
+    case AnimatePacket::WAKE_UP:
+        if (entity->isPlayer()) ((Player*)entity)->stopSleepInBed(false, false, false);
+        break;
     default: LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action)); break;
     }
 }

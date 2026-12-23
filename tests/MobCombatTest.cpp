@@ -1,8 +1,10 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <vector>
 
 #include "MobArena.h"
+#include "network/packet/AnimatePacket.h"
 #include "util/Mth.h"
 #include "world/Difficulty.h"
 #include "world/entity/ai/PathNavigation.h"
@@ -346,6 +348,30 @@ TEST_CASE("Two mobs get through a narrow way up") {
         arena.tick(1);
     }
     CHECK(stuck == 0);
+}
+
+TEST_CASE("Guests hear of each blow of a mob once") {
+    struct SwingRecorder : public IRakNetInstance {
+        void send(Packet& packet) override {
+            const AnimatePacket* animation = dynamic_cast<AnimatePacket*>(&packet);
+            if (animation == nullptr) return;
+            CHECK(animation->action == AnimatePacket::Swing);
+            swings.push_back(animation->entityId);
+        }
+        std::vector<int> swings;
+    };
+    MobArena arena;
+    SwingRecorder guests;
+    arena.level.raknetInstance = &guests;
+    Zombie* zombie = arena.add(new Zombie(&arena.level), 128.5f, 128.5f);
+    Pig* pig = arena.add(new Pig(&arena.level), 129.5f, 128.5f);
+    zombie->setTarget(pig);
+
+    const int health = pig->health;
+    for (int i = 0; i < 100 && pig->health == health; ++i)
+        arena.tick(1);
+    REQUIRE(pig->health < health);
+    CHECK(guests.swings == std::vector<int>{zombie->entityId});
 }
 
 TEST_CASE("Mobs do not push a player, who pushes them") {

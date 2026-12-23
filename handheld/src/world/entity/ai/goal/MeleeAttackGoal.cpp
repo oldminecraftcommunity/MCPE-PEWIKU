@@ -88,6 +88,5 @@ void MeleeAttackGoal::attack(Mob* target, float distSqr) {
     if (distSqr > getAttackReachSqr(target) || attackTime > 0) return;
 
     attackTime = AttackInterval;
-    if (mob->getCarriedItem() != nullptr) mob->swing();
     mob->doHurtTarget(target);
 }

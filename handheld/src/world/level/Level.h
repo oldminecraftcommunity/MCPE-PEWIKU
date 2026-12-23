@@ -281,6 +281,8 @@ public:
     void levelEvent(Player* source, int type, int x, int y, int z, int data);
     void tileEvent(int x, int y, int z, int b0, int b1);
     void broadcastEntityEvent(Entity* e, char eventId);
+    // Shows the guests a blow of the mob
+    void broadcastSwing(Mob& mob);
     // Tells the guests whom the rider rides now
     void broadcastRiding(Entity& rider);
 

@@ -70,6 +70,7 @@ void Monster::setTarget(Mob* mob) {
 
 bool Monster::doHurtTarget(Entity* target) {
     swing();
+    level->broadcastSwing(*this);
     return target->hurt(DamageSource(DamageCause::EntityAttack, this), getAttackDamage(target));
 }
 

@@ -31,6 +31,7 @@
 #include "TilePos.h"
 #include "../../network/packet/SetEntityDataPacket.h"
 #include "../../network/RakNetInstance.h"
+#include "../../network/packet/AnimatePacket.h"
 #include "../../network/packet/EntityEventPacket.h"
 #include "../../network/packet/SetEntityLinkPacket.h"
 #include "../../network/packet/SetTimePacket.h"
@@ -1921,6 +1922,15 @@ void Level::broadcastEntityEvent(Entity* e, char eventId) {
     if (isClientSide) return;
 
     EntityEventPacket packet(e->entityId, eventId);
+    raknetInstance->send(packet);
+}
+
+void Level::broadcastSwing(Mob& mob) {
+    if (isClientSide) return;
+
+    AnimatePacket packet(AnimatePacket::Swing, &mob);
+    packet.reliability = UNRELIABLE;
+    packet.priority = MEDIUM_PRIORITY;
     raknetInstance->send(packet);
 }
 
