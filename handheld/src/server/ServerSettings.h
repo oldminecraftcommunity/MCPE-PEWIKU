@@ -17,6 +17,9 @@ public:
         std::string description;
     };
 
+    /// The settings before the owner chooses any. The world in the folder, if there is one, keeps its game type
+    static ServerSettings getDefaults(const std::string& worldFolder);
+
     /// @return The properties that are not settings or have a value that does not fit
     Properties read(const Properties& properties);
     std::vector<Setting> getAll() const;
@@ -26,7 +29,7 @@ public:
     std::string levelDir = "level";
     int port = 19132;
     int maxPlayers = 16;
-    int gameType = GameType::Creative;
+    int gameType = GameType::Survival;
     int difficulty = Difficulty::NORMAL;
     std::string seed;
     // Asks the router to open the port to the internet

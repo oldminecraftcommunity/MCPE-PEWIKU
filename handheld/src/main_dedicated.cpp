@@ -58,6 +58,13 @@ void addMissing(PropertiesFile& file, const ServerSettings& settings) {
     }
 }
 
+ServerSettings getDefaults(const PropertiesFile& file, const ArgumentsSettings& arguments) {
+    ServerSettings chosen;
+    chosen.read(file.getAll());
+    chosen.read(arguments.getServerSettings());
+    return ServerSettings::getDefaults(arguments.getExternalPath() + '/' + chosen.levelDir);
+}
+
 // The world may be older than the setting
 void applyGameType(LevelStorageSource& worlds, const ServerSettings& settings) {
     LevelData world;
@@ -107,7 +114,7 @@ bool runServer(const ArgumentsSettings& arguments, const ServerSettings& setting
 int main(int numArguments, char* arguments[]) {
     const ArgumentsSettings commandLine(numArguments, arguments);
     PropertiesFile file(commandLine.getExternalPath() + "/server.properties");
-    ServerSettings settings;
+    ServerSettings settings = getDefaults(file, commandLine);
     const Properties rejectedLines = settings.read(file.getAll());
     // The arguments are only for this run, the file does not get them
     const ServerSettings fileSettings = settings;

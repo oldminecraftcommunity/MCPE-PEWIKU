@@ -3,6 +3,8 @@
 #include <cerrno>
 #include <cstdlib>
 #include "../locale/I18n.h"
+#include "../world/level/storage/ExternalFileLevelStorage.h"
+#include "../world/level/storage/LevelData.h"
 
 namespace {
 
@@ -92,6 +94,14 @@ template <class Settings, class Visitor> void ServerSettings::visit(Settings& se
     visitor("difficulty", settings.difficulty, Difficulties);
     visitor("seed", settings.seed, 0);
     visitor("upnp", settings.upnp);
+}
+
+ServerSettings ServerSettings::getDefaults(const std::string& worldFolder) {
+    ServerSettings defaults;
+    LevelData world;
+    if (ExternalFileLevelStorage::readLevelData(worldFolder, world))
+        defaults.gameType = LevelSettings::validateGameType(world.getGameType());
+    return defaults;
 }
 
 Properties ServerSettings::read(const Properties& properties) {

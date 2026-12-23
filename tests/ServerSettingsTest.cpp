@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -11,6 +12,8 @@
 #include "server/ArgumentsSettings.h"
 #include "server/PropertiesFile.h"
 #include "server/ServerSettings.h"
+#include "world/level/storage/ExternalFileLevelStorage.h"
+#include "world/level/storage/LevelData.h"
 
 namespace {
 
@@ -101,6 +104,22 @@ TEST_CASE("Server settings take only the values that fit") {
     CHECK(settings.port == 19133);
     CHECK(settings.levelName == "\xd0\x9c\xd0\xb8\xd1\x80");
     CHECK(settings.upnp);
+}
+
+TEST_CASE("A server is for survival unless its world is of another game type") {
+    const std::string folder = "server-settings-test";
+    const auto defaultFor = [&](int gameTypeOfWorld) {
+        std::filesystem::create_directory(folder);
+        LevelData world(LevelSettings(1, gameTypeOfWorld), "world");
+        ExternalFileLevelStorage::saveLevelData(folder, world, nullptr);
+        return ServerSettings::getDefaults(folder).gameType;
+    };
+    std::filesystem::remove_all(folder);
+    CHECK(ServerSettings::getDefaults(folder).gameType == GameType::Survival);
+    CHECK(defaultFor(GameType::Creative) == GameType::Creative);
+    CHECK(defaultFor(GameType::Survival) == GameType::Survival);
+    CHECK(defaultFor(77) == GameType::Creative);
+    std::filesystem::remove_all(folder);
 }
 
 TEST_CASE("Server settings read what they write") {
