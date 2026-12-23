@@ -9,6 +9,10 @@ Particle::Particle(Level* level, float x, float y, float z, float xa, float ya, 
     setSize(0.2f, 0.2f);
     heightOffset = bbHeight / 2.0f;
     setPos(x, y, z);
+    // It may be drawn before its first tick
+    xo = x;
+    yo = y;
+    zo = z;
 
     xd = xa + (float)(Mth::random() * 2 - 1) * 0.4f;
     yd = ya + (float)(Mth::random() * 2 - 1) * 0.4f;

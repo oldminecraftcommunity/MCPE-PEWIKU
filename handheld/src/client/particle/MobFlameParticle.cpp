@@ -13,6 +13,7 @@ void MobFlameParticle::setEntity(Entity* e) {
     burningEntityId = e->entityId;
     const float halfWidth = 0.5f * e->bbWidth;
     y += 0.7f;
+    yo = y;
     const float zo = (z - e->z) * halfWidth + (sharedRandom.nextFloat() * 2 - 1) * 0.1f;
     const float xo = (x - e->x) * halfWidth + (sharedRandom.nextFloat() * 2 - 1) * 0.1f;
     xOffset = xo;
