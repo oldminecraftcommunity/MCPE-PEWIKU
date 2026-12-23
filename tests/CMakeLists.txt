@@ -9,6 +9,7 @@ add_executable(pewiku_tests
     CommandTextTest.cpp
     CraftingOrderTest.cpp
     CreativeItemsTest.cpp
+    Damage.cpp
     DataLayerTest.cpp
     DifficultyTest.cpp
     DoorTest.cpp
