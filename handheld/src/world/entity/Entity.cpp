@@ -124,18 +124,8 @@ bool Entity::isFree(float xa, float ya, float za) {
     return true;
 }
 
-//static void __attribute__((noinline)) setPositionFromBbox(Entity* e) { // @RPI
-//    const AABB& bb = e->bb;
-//    e->x = (e->bb.x0 + e->bb.x1) / 2.0f;
-//    e->y = bb.y0 + e->heightOffset - e->ySlideOffset;
-//    e->z = (bb.z0 + bb.z1) / 2.0f;
-//}
-
 /*public*/
 void Entity::move(float xa, float ya, float za) {
-    //if (std::abs(xa) + std::abs(ya) + std::abs(za) < 0.00001f) //@RPI
-    //  return;
-
     if (noPhysics) {
         bb.move(xa, ya, za);
         x = (bb.x0 + bb.x1) / 2.0f;
