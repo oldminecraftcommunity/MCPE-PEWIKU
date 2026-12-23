@@ -841,19 +841,17 @@ void Minecraft::tickInput() {
 				if (key == Keyboard::KEY_F10) {
 					options.toggle(&Options::Option::USE_TOUCHSCREEN, 1);
 				}
+				#ifndef OPENGL_ES
+				if (key == Keyboard::KEY_P) {
+					static bool isWireFrame = false;
+					isWireFrame = !isWireFrame;
+					glPolygonMode(GL_FRONT, isWireFrame ? GL_LINE : GL_FILL);
+				}
+				#endif
 			#endif
 
 			if (key == Keyboard::KEY_ESCAPE)
 					pauseGame(false);
-
-			#ifndef OPENGL_ES
-				if (key == Keyboard::KEY_P) {
-					static bool isWireFrame = false;
-					isWireFrame = !isWireFrame;
-					glPolygonMode(GL_FRONT, isWireFrame? GL_LINE : GL_FILL);
-					//glPolygonMode(GL_BACK, isWireFrame? GL_LINE : GL_FILL);
-				}
-			#endif
 		}
 
 
