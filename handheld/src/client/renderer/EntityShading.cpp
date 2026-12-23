@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "Tesselator.h"
+#include "../../world/phys/Vec3.h"
 
 // The sides of MCPE 0.11: 0.725 + 0.275 * y, with 0.1 more towards z and 0.1 less towards x
 static const GLfloat AmbientLight = 0.725f;
@@ -58,9 +58,8 @@ float EntityShading::getLight(const Vec3& normal) {
     return sum;
 }
 
-void EntityShading::enableNormals(GLsizei stride, const GLvoid* pointer) {
+void EntityShading::enableNormals() {
     if (!isOn) return;
-    glNormalPointer(GL_BYTE, stride, pointer);
     glEnableClientState2(GL_NORMAL_ARRAY);
     glEnable2(GL_LIGHTING);
 }
@@ -69,11 +68,4 @@ void EntityShading::disableNormals() {
     if (!isOn) return;
     glDisable2(GL_LIGHTING);
     glDisableClientState2(GL_NORMAL_ARRAY);
-}
-
-void EntityShading::draw(GLuint bufferId, GLsizei vertices) {
-    glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-    enableNormals(VertexSizeBytes, Tesselator::NormalOffset);
-    drawArrayVT(bufferId, vertices, VertexSizeBytes);
-    disableNormals();
 }

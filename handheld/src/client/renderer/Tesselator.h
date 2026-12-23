@@ -10,8 +10,6 @@
 #include "../../world/level/CellLight.h"
 #include "../../world/phys/Vec3.h"
 
-extern const int VertexSizeBytes;
-
 using VERTEX = VertexDeclPTC;
 using IntGLMap = std::map<GLuint, GLsizei>;
 
@@ -27,9 +25,6 @@ public:
     static constexpr int ACCESS_STATIC = 2;
 
     static Tesselator instance;
-    // In the vertex
-    static const GLvoid* const NormalOffset;
-    static const GLvoid* const LightOffset;
 
     ~Tesselator();
 
@@ -127,9 +122,6 @@ private:
     bool _noColor = false;
     bool _useNormals = false;
     bool _voidBeginEnd = false;
-
-    int p = 0;
-    int count = 0;
 
     bool tesselating = false;
 

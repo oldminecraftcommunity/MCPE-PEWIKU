@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_CLIENT_RENDERER_ENTITY__EntityShadows_H__
 #define NET_MINECRAFT_CLIENT_RENDERER_ENTITY__EntityShadows_H__
 
+#include "../RenderChunk.h"
 #include "../gles.h"
 #include "../../../world/phys/Vec3.h"
 #include <vector>
@@ -23,7 +24,7 @@ private:
         Vec3 feet;
         float radius;
     };
-    int buildVolumes();
+    RenderChunk buildVolumes();
 
     std::vector<Shadow> shadows;
     GLuint bufferId;

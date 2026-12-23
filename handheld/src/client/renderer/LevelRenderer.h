@@ -6,6 +6,7 @@
 #include "../../world/level/LevelListener.h"
 #include "../../world/phys/Vec3.h"
 #include "RebuildQueue.h"
+#include "RenderChunk.h"
 #include "RenderList.h"
 #include "TileCracks.h"
 #include "entity/EntityShadows.h"
@@ -132,8 +133,7 @@ private:
 
     int numBuffers;
     GLuint* chunkBuffers;
-    GLuint skyBuffer;
-    int skyVertexCount;
+    RenderChunk sky;
     EntityShadows shadows;
     TileCracks mobCracks;
 

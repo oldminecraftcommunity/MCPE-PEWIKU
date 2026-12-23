@@ -6,6 +6,7 @@
 #include "Chunk.h"
 #include "EntityShading.h"
 #include "TileRenderer.h"
+#include "VertexArrays.h"
 #include "../Minecraft.h"
 #include "../../util/Mth.h"
 #include "../../util/Profiler.h"
@@ -38,14 +39,14 @@ LevelRenderer::LevelRenderer(Minecraft* mc) : mc(mc), textures(mc->textures) {
     glGenBuffers2(numBuffers, chunkBuffers);
     LOGV("numBuffers: {}\n", numBuffers);
 
-    glGenBuffers2(1, &skyBuffer);
+    glGenBuffers2(1, &sky.vboId);
     generateSky();
 #else
     int maxChunksWidth = 1024 / CHUNK_SIZE;
     numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers(numBuffers, chunkBuffers);
-    glGenBuffers(1, &skyBuffer);
+    glGenBuffers(1, &sky.vboId);
     generateSky();
 #endif
 }
@@ -62,9 +63,7 @@ LevelRenderer::~LevelRenderer() {
         chunkBuffers = nullptr;
     }
 
-    if (skyBuffer != 0) {
-        glDeleteBuffers(1, &skyBuffer);
-    }
+    glDeleteBuffers(1, &sky.vboId);
 }
 
 void LevelRenderer::generateSky() {
@@ -75,18 +74,16 @@ void LevelRenderer::generateSky() {
     yy = (float)(16);
     t.begin();
 
-    skyVertexCount = 0;
     for (int xx = -s * d; xx <= s * d; xx += s) {
         for (int zz = -s * d; zz <= s * d; zz += s) {
             t.vertex((float)xx + 0, yy, (float)zz + 0);
             t.vertex((float)(xx + s), yy, (float)zz + 0);
             t.vertex((float)(xx + s), yy, (float)(zz + s));
             t.vertex((float)xx + 0, yy, (float)(zz + s));
-            skyVertexCount += 4;
         }
     }
 
-    t.end(true, skyBuffer);
+    sky = t.end(true, sky.vboId);
     //glEndList();
 }
 
@@ -698,7 +695,7 @@ void LevelRenderer::renderSky(float alpha) {
 
     glColor4f2(sr, sg, sb, 1.0f);
 
-    drawArrayVT(skyBuffer, skyVertexCount);
+    VertexArrays().draw(sky);
 
     glEnable2(GL_TEXTURE_2D);
 }
@@ -970,7 +967,7 @@ void LevelRenderer::onGraphicsReset() {
 
     // Get new buffers
     glGenBuffers2(numBuffers, chunkBuffers);
-    glGenBuffers2(1, &skyBuffer);
+    glGenBuffers2(1, &sky.vboId);
     generateSky();
 
     // Rebuild

@@ -14,6 +14,7 @@
 #undef glActiveTexture
 #undef glHint
 #undef glDrawArrays
+#undef glDrawElements
 
 namespace {
 
@@ -160,6 +161,14 @@ struct Pipeline {
             glUniform1fv(lightStrengths, NumLights, strengths);
         }
         areLightsChanged = false;
+    }
+
+    // Before a draw
+    void upload() {
+        projection.upload();
+        modelView.upload();
+        lightMatrix.upload();
+        uploadLights();
     }
 
     // Returns false when the capability belongs to the driver
@@ -313,11 +322,13 @@ void FixedFunction::hint(GLenum target, GLenum mode) {
 }
 
 void FixedFunction::drawArrays(GLenum mode, GLint first, GLsizei count) {
-    state.projection.upload();
-    state.modelView.upload();
-    state.lightMatrix.upload();
-    state.uploadLights();
+    state.upload();
     glDrawArrays(mode, first, count);
+}
+
+void FixedFunction::drawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid* indices) {
+    state.upload();
+    glDrawElements(mode, count, type, indices);
 }
 
 void FixedFunction::beginRadialFog(float start, float end, bool fadeAlpha) {

@@ -1,6 +1,7 @@
 #include "EntityShadows.h"
 
 #include "../Tesselator.h"
+#include "../VertexArrays.h"
 #include "../../../util/Mth.h"
 
 // The volume that a shadow fills, from the feet down, in radii of the shadow
@@ -19,7 +20,7 @@ void EntityShadows::add(const Vec3& feet, float radius) {
     if (radius > 0) shadows.push_back({feet, radius});
 }
 
-int EntityShadows::buildVolumes() {
+RenderChunk EntityShadows::buildVolumes() {
     Tesselator& t = Tesselator::instance;
     t.begin();
     for (const Shadow& shadow : shadows) {
@@ -54,7 +55,7 @@ int EntityShadows::buildVolumes() {
             quad(bottom[last], bottom[i + 1], bottom[i], bottom[0]);
         }
     }
-    return t.end(true, bufferId).vertexCount;
+    return t.end(true, bufferId);
 }
 
 void EntityShadows::render(float r, float g, float b, float alpha) {
@@ -69,8 +70,9 @@ void EntityShadows::render(float r, float g, float b, float alpha) {
         shadows.clear();
         return;
     }
-    const int count = buildVolumes();
+    const RenderChunk volumes = buildVolumes();
     shadows.clear();
+    const VertexArrays arrays;
 
     glDisable2(GL_TEXTURE_2D);
     glDisable2(GL_ALPHA_TEST);
@@ -85,10 +87,10 @@ void EntityShadows::render(float r, float g, float b, float alpha) {
     glStencilFunc(GL_ALWAYS, 0, 0xff);
     glCullFace(GL_FRONT);
     glStencilOp(GL_KEEP, GL_INCR, GL_KEEP);
-    drawArrayVT(bufferId, count);
+    arrays.draw(volumes);
     glCullFace(GL_BACK);
     glStencilOp(GL_KEEP, GL_DECR, GL_KEEP);
-    drawArrayVT(bufferId, count);
+    arrays.draw(volumes);
 
     // Darken these pixels once and zero the count
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -97,7 +99,7 @@ void EntityShadows::render(float r, float g, float b, float alpha) {
     glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
     glDisable2(GL_DEPTH_TEST);
     glCullFace(GL_FRONT);
-    drawArrayVT(bufferId, count);
+    arrays.draw(volumes);
 
     glCullFace(GL_BACK);
     glEnable2(GL_DEPTH_TEST);

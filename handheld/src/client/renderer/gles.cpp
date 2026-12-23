@@ -58,37 +58,6 @@ void anGenBuffers(GLsizei n, GLuint* buffers) {
     glGenBuffers(n, buffers);
 }
 
-void drawArrayVT(
-    int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */, unsigned int mode /* = GL_TRIANGLES */
-) {
-    glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-    glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*)(3 * 4));
-    glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-    glVertexPointer2(3, GL_FLOAT, vertexSize, nullptr);
-    glEnableClientState2(GL_VERTEX_ARRAY);
-    glDrawArrays2(mode, 0, vertices);
-    glDisableClientState2(GL_VERTEX_ARRAY);
-    glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
-}
-
-void drawArrayVTC(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */) {
-    glEnableClientState2(GL_VERTEX_ARRAY);
-    glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-    glEnableClientState2(GL_COLOR_ARRAY);
-
-    glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-
-    glVertexPointer2(3, GL_FLOAT, vertexSize, nullptr);
-    glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*)(3 * 4));
-    glColorPointer2(4, GL_UNSIGNED_BYTE, vertexSize, (GLvoid*)(5 * 4));
-
-    glDrawArrays2(GL_TRIANGLES, 0, vertices);
-
-    glDisableClientState2(GL_VERTEX_ARRAY);
-    glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
-    glDisableClientState2(GL_COLOR_ARRAY);
-}
-
 //
 // Code borrowed from OpenGL.org
 // http://www.opengl.org/wiki/GluProject_and_gluUnProject_code

@@ -51,6 +51,7 @@ GLboolean isEnabled(GLenum capability);
 void activeTexture(GLenum unit);
 void hint(GLenum target, GLenum mode);
 void drawArrays(GLenum mode, GLint first, GLsizei count);
+void drawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid* indices);
 
 // Fog by horizontal distance from the camera in place of GL_FOG, in GL_FOG_COLOR. Call with the camera's matrix
 // as the modelview. With fadeAlpha, alpha goes to zero by the density too.
@@ -65,6 +66,7 @@ void endRadialFog();
 #define glActiveTexture FixedFunction::activeTexture
 #define glHint FixedFunction::hint
 #define glDrawArrays FixedFunction::drawArrays
+#define glDrawElements FixedFunction::drawElements
 
 void glMatrixMode(GLenum mode);
 void glLoadIdentity();

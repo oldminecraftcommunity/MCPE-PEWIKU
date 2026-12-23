@@ -1,9 +1,8 @@
 #include "RenderList.h"
 
 #include "gles.h"
-#include "LightTexture.h"
 #include "RenderChunk.h"
-#include "Tesselator.h"
+#include "VertexArrays.h"
 
 RenderList::RenderList() : inited(false), rendered(false) {
     rlists = new RenderChunk[MAX_NUM_OBJECTS];
@@ -47,32 +46,11 @@ void RenderList::render() {
 }
 
 void RenderList::renderChunks() {
-    //glDisableClientState2(GL_NORMAL_ARRAY);
-    glEnableClientState2(GL_VERTEX_ARRAY);
-    glEnableClientState2(GL_COLOR_ARRAY);
-    glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-    LightTexture::enable();
-
-    const int Stride = VertexSizeBytes;
-
+    const VertexArrays arrays(VertexArrays::Texture | VertexArrays::Color | VertexArrays::Light);
     // The vertices are in world coordinates. A matrix for each chunk would round the edges that two
     // chunks share differently, and the sky would show through.
-    for (int i = 0; i < bufferLimit; ++i) {
-        RenderChunk& rc = rlists[i];
-        glBindBuffer2(GL_ARRAY_BUFFER, rc.vboId);
-
-        glVertexPointer2(3, GL_FLOAT, Stride, nullptr);
-        glTexCoordPointer2(2, GL_FLOAT, Stride, (GLvoid*)(3 * 4));
-        glColorPointer2(4, GL_UNSIGNED_BYTE, Stride, (GLvoid*)(5 * 4));
-        LightTexture::setPointer(Stride, Tesselator::LightOffset);
-
-        glDrawArrays2(GL_TRIANGLES, 0, rc.vertexCount);
-    }
-
-    LightTexture::disable();
-    glDisableClientState2(GL_VERTEX_ARRAY);
-    glDisableClientState2(GL_COLOR_ARRAY);
-    glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
+    for (int i = 0; i < bufferLimit; ++i)
+        arrays.draw(rlists[i]);
 }
 
 void RenderList::clear() {

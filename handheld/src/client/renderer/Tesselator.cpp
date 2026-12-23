@@ -1,15 +1,10 @@
 #include "Tesselator.h"
-#include "EntityShading.h"
 #include "LightTexture.h"
-#include <cstddef>
+#include "VertexArrays.h"
 #include <cstring>
 #include <algorithm>
 
 Tesselator Tesselator::instance(sizeof(GLfloat) * MAX_FLOATS); // max size in bytes
-
-const int VertexSizeBytes = sizeof(VERTEX);
-const GLvoid* const Tesselator::NormalOffset = (const GLvoid*)offsetof(VERTEX, color);
-const GLvoid* const Tesselator::LightOffset = (const GLvoid*)offsetof(VERTEX, light);
 
 Tesselator::Tesselator(int size) : size(size), maxVertices(size / sizeof(VERTEX)) {
     vboIds = new GLuint[vboCounts];
@@ -25,14 +20,13 @@ Tesselator::~Tesselator() {
 void Tesselator::init() {
 #ifndef STANDALONE_SERVER
     glGenBuffers2(vboCounts, vboIds);
+    VertexArrays::init();
 #endif
 }
 
 void Tesselator::clear() {
     accessMode = ACCESS_STATIC;
     vertices = 0;
-    count = 0;
-    p = 0;
     _voidBeginEnd = false;
 }
 
@@ -58,9 +52,8 @@ RenderChunk Tesselator::end(bool useMine, int bufferId) {
             bufferId = vboIds[vboId];
         }
 
-        int bytes = p * sizeof(VERTEX);
         glBindBuffer(GL_ARRAY_BUFFER, bufferId);
-        glBufferData(GL_ARRAY_BUFFER, bytes, _varray, GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, vertices * sizeof(VERTEX), _varray, GL_STATIC_DRAW);
 
         // win32
         glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -214,18 +207,7 @@ void Tesselator::tiltVertex(float& x, float& y, float& z) const {
 
 void Tesselator::vertex(float x, float y, float z) {
 #ifndef STANDALONE_SERVER
-    count++;
-
-    if (mode == GL_QUADS && (count & 3) == 0) {
-        for (int i = 0; i < 2; i++) {
-
-            _varray[p] = _varray[p - (3 - i)];
-            ++vertices;
-            ++p;
-        }
-    }
-
-    VERTEX& vertex = _varray[p];
+    VERTEX& vertex = _varray[vertices];
 
     if (hasTexture) {
         vertex.u = u;
@@ -246,11 +228,10 @@ void Tesselator::vertex(float x, float y, float z) {
     vertex.y = _sy * y;
     vertex.z = z;
 
-    ++p;
     ++vertices;
-    if (_useNormals && mode == GL_QUADS && (count & 3) == 0) setQuadNormal(&_varray[p - 6]);
+    if (_useNormals && mode == GL_QUADS && (vertices & 3) == 0) setQuadNormal(&_varray[vertices - 4]);
 
-    if ((vertices & 3) == 0 && p >= maxVertices - 1) {
+    if ((vertices & 3) == 0 && vertices >= maxVertices - 1) {
         LOGE("Overwriting the vertex buffer! This chunk/entity won't show up\n");
         clear();
     }
@@ -274,7 +255,6 @@ void Tesselator::useNormals(bool on) {
     _useNormals = on;
 }
 
-// The quad is two triangles by now
 void Tesselator::setQuadNormal(VERTEX* quad) const {
     const VERTEX& a = quad[0];
     const VERTEX& b = quad[1];
@@ -282,7 +262,7 @@ void Tesselator::setQuadNormal(VERTEX* quad) const {
     const Vec3 normal = Vec3(b.x - a.x, b.y - a.y, b.z - a.z).cross(Vec3(c.x - b.x, c.y - b.y, c.z - b.z)).normalized();
     const GLuint packed =
         ((int)(normal.x * 127) & 0xff) | ((int)(normal.y * 127) & 0xff) << 8 | ((int)(normal.z * 127) & 0xff) << 16;
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < 4; ++i)
         quad[i].color = packed;
 }
 
@@ -320,44 +300,12 @@ void Tesselator::draw() {
 
     if (vertices > 0) {
         if (++vboId >= vboCounts) vboId = 0;
+        glBindBuffer2(GL_ARRAY_BUFFER, vboIds[vboId]);
+        glBufferData2(GL_ARRAY_BUFFER, vertices * sizeof(VERTEX), _varray, GL_DYNAMIC_DRAW);
 
-        int bufferId = vboIds[vboId];
-
-        int access = GL_DYNAMIC_DRAW; //(accessMode==ACCESS_DYNAMIC) ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW;
-        int bytes = p * sizeof(VERTEX);
-        glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-        glBufferData2(GL_ARRAY_BUFFER, bytes, _varray, access); // GL_STREAM_DRAW
-
-        if (hasTexture) {
-            glTexCoordPointer2(2, GL_FLOAT, VertexSizeBytes, (GLvoid*)(3 * 4));
-            //glTexCoordPointer2(2, GL_FLOAT, VertexSizeBytes, (GLvoid*) &_varray->u);
-            glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-        }
-        if (hasColor) {
-            glColorPointer2(4, GL_UNSIGNED_BYTE, VertexSizeBytes, (GLvoid*)(5 * 4));
-            //glColorPointer2(4, GL_UNSIGNED_BYTE, VertexSizeBytes, (GLvoid*) &_varray->color);
-            glEnableClientState2(GL_COLOR_ARRAY);
-        }
-        if (hasLight) {
-            LightTexture::enable();
-            LightTexture::setPointer(VertexSizeBytes, LightOffset);
-        }
-        if (_useNormals) EntityShading::enableNormals(VertexSizeBytes, NormalOffset);
-        //glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, (GLvoid*)&_varray);
-        glVertexPointer2(3, GL_FLOAT, VertexSizeBytes, nullptr);
-        glEnableClientState2(GL_VERTEX_ARRAY);
-
-        if (mode == GL_QUADS) {
-            glDrawArrays2(GL_TRIANGLES, 0, vertices);
-        } else {
-            glDrawArrays2(mode, 0, vertices);
-        }
-
-        glDisableClientState2(GL_VERTEX_ARRAY);
-        if (hasTexture) glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
-        if (hasColor) glDisableClientState2(GL_COLOR_ARRAY);
-        if (hasLight) LightTexture::disable();
-        if (_useNormals) EntityShading::disableNormals();
+        const int parts = (hasTexture ? VertexArrays::Texture : 0) | (hasColor ? VertexArrays::Color : 0) |
+                          (hasLight ? VertexArrays::Light : 0) | (_useNormals ? VertexArrays::Normal : 0);
+        VertexArrays(parts).draw(RenderChunk(vboIds[vboId], vertices), mode);
     }
 
     clear();

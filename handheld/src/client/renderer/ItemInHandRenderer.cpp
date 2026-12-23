@@ -1,9 +1,9 @@
 #include "ItemInHandRenderer.h"
 
 #include "gles.h"
-#include "EntityShading.h"
 #include "EntityTileRenderer.h"
 #include "Tesselator.h"
+#include "VertexArrays.h"
 #include "entity/EntityRenderDispatcher.h"
 #include "entity/EntityRenderer.h"
 #include "entity/MobRenderer.h"
@@ -195,7 +195,7 @@ void ItemInHandRenderer::renderItem(Mob* mob, ItemInstance* item, const LightTex
             (color >> 16 & 0xff) / 255.0f * light.r, (color >> 8 & 0xff) / 255.0f * light.g,
             (color & 0xff) / 255.0f * light.b, 1
         );
-        EntityShading::draw(renderObject.chunk.vboId, renderObject.chunk.vertexCount);
+        VertexArrays(VertexArrays::Texture | VertexArrays::Normal).draw(renderObject.chunk);
         glColor4f2(light.r, light.g, light.b, 1);
         if (renderObject.isFlat) glPopMatrix2();
     }

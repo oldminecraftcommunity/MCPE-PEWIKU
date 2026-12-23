@@ -1,8 +1,8 @@
 #include "ModelPart.h"
 #include "Cube.h"
 #include "../Model.h"
-#include "../../renderer/EntityShading.h"
 #include "../../renderer/Tesselator.h"
+#include "../../renderer/VertexArrays.h"
 #include "../../../util/Mth.h"
 
 ModelPart::ModelPart(const std::string& id) : id(id), xTexOffs(0), yTexOffs(0), model(nullptr) {
@@ -34,8 +34,7 @@ void ModelPart::_init() {
     xTexSize = 64;
     yTexSize = 32;
 
-    vboId = 0;
-    glGenBuffers2(1, &vboId);
+    glGenBuffers2(1, &mesh.vboId);
 }
 
 void ModelPart::setModel(Model* model) {
@@ -166,7 +165,7 @@ void ModelPart::compile(float scale) {
         cubes[j]->compile(t, scale);
     }
 
-    t.end(true, vboId);
+    mesh = t.end(true, mesh.vboId);
     t.useNormals(false);
     compiled = true;
 }
@@ -178,7 +177,7 @@ void ModelPart::addIconSide(Tesselator& t, Cube::Side side, float scale) const {
 }
 
 void ModelPart::draw() {
-    EntityShading::draw(vboId, static_cast<int>(cubes.size()) * 2 * 3 * 6);
+    VertexArrays(VertexArrays::Texture | VertexArrays::Normal).draw(mesh);
 }
 
 ModelPart& ModelPart::setTexSize(int xs, int ys) {
@@ -236,7 +235,7 @@ void ModelPart::drawSlow(float scale) {
     for (int j = 0; j < (int)cubes.size(); ++j) {
         Cube* c = cubes[j];
         for (int i = 0; i < 6; i++) {
-            c->polygons[i].render(t, scale, vboId);
+            c->polygons[i].render(t, scale, mesh.vboId);
         }
     }
     t.draw();

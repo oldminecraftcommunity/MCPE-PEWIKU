@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_CLIENT_MODEL_GEOM__ModelPart_H__
 #define NET_MINECRAFT_CLIENT_MODEL_GEOM__ModelPart_H__
 
+#include "../../renderer/RenderChunk.h"
 #include "../../renderer/gles.h"
 #include "Cube.h"
 
@@ -68,7 +69,7 @@ private:
 
     bool compiled;
     int list;
-    GLuint vboId;
+    RenderChunk mesh;
 
     Model* model;
 };

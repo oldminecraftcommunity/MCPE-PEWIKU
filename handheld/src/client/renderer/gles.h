@@ -31,11 +31,6 @@
 
 void anGenBuffers(GLsizei n, GLuint* buffer);
 
-// Of the vertices of the Tesselator
-extern const int VertexSizeBytes;
-void drawArrayVT(int bufferId, int vertices, int vertexSize = VertexSizeBytes, unsigned int mode = GL_TRIANGLES);
-void drawArrayVTC(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
-
 void glInit();
 void gluPerspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar);
 int glhUnProjectf(
@@ -116,6 +111,12 @@ int glhUnProjectf(
         if (Options::debugGl) LOGI("glDrawA @ {}:{} : {}\n", __FILE__, __LINE__, 0);                                   \
         glDrawArrays(m, o, v);                                                                                         \
         GLERR(11);                                                                                                     \
+    } while (0)
+#define glDrawElements2(m, n, t, i)                                                                                    \
+    do {                                                                                                               \
+        if (Options::debugGl) LOGI("glDrawE @ {}:{} : {}\n", __FILE__, __LINE__, 0);                                   \
+        glDrawElements(m, n, t, i);                                                                                    \
+        GLERR(22);                                                                                                     \
     } while (0)
 
 #define glTexParameteri2(m, o, v)                                                                                      \
@@ -207,6 +208,7 @@ int glhUnProjectf(
 #define glEnableClientState2 glEnableClientState
 #define glDisableClientState2 glDisableClientState
 #define glDrawArrays2 glDrawArrays
+#define glDrawElements2 glDrawElements
 
 #define glTexParameteri2 glTexParameteri
 #define glTexImage2D2 glTexImage2D

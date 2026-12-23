@@ -6,6 +6,7 @@
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
 #include "../renderer/Tesselator.h"
+#include "../renderer/VertexArrays.h"
 #include "../player/input/IInputHolder.h"
 #include "../gamemode/GameMode.h"
 #include "../renderer/Textures.h"
@@ -195,7 +196,7 @@ void Gui::renderProgressIndicator(float a) {
             const float x = scale.toGui(minecraft->inputHolder->mousex);
             const float y = scale.toGui(minecraft->inputHolder->mousey);
             glTranslatef2(x, y, 0);
-            drawArrayVT(rcFeedbackOuter.vboId, rcFeedbackOuter.vertexCount);
+            VertexArrays().draw(rcFeedbackOuter);
             glTranslatef2(-x, -y, 0);
 
             glEnable2(GL_TEXTURE_2D);
@@ -213,11 +214,11 @@ void Gui::renderProgressIndicator(float a) {
             const float y = scale.toGui(minecraft->inputHolder->mousey);
             glPushMatrix2();
             glTranslatef2(x, y, 0);
-            drawArrayVT(rcFeedbackOuter.vboId, rcFeedbackOuter.vertexCount);
+            VertexArrays().draw(rcFeedbackOuter);
             glScalef2(0.5f + progress, 0.5f + progress, 1);
             glColor4f2(1, 1, 1, 1);
             glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
-            drawArrayVT(rcFeedbackInner.vboId, rcFeedbackInner.vertexCount, VertexSizeBytes, GL_TRIANGLE_FAN);
+            VertexArrays().draw(rcFeedbackInner, GL_TRIANGLE_FAN);
             glPopMatrix2();
 
             glDisable(GL_BLEND);
