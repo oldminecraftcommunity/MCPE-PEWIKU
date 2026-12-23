@@ -123,35 +123,34 @@ std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
 std::vector<int> Options::GUI_SIZE_LEVELS = {-1, 0, 1};
 
 // (ID, Option Name /i18n key/, IsFloat, IsBoolean)
-const Options::Option
-	Options::Option::MUSIC				 (0, "options.music",		true, false),
-	Options::Option::SOUND				 (1, "options.sound",		true, false),
-	Options::Option::INVERT_MOUSE		 (2, "options.invertYAxis",	false, true),
-	Options::Option::SENSITIVITY		 (3, "options.sensitivity",	true, false),
-	Options::Option::RENDER_DISTANCE	 (4, "options.renderDistance",false, false),
-	Options::Option::VIEW_BOBBING		 (5, "options.viewBobbing",	false, true),
-	Options::Option::ANAGLYPH			 (6, "options.anaglyph",		false, true),
-	Options::Option::LIMIT_FRAMERATE	 (7, "options.limitFramerate",false, true),
-	Options::Option::DIFFICULTY			 (8, "options.difficulty",	false, false),
-	Options::Option::GRAPHICS			 (9, "options.graphics",		false, true),
-	Options::Option::AMBIENT_OCCLUSION	 (10, "options.ao",		false, true),
-	Options::Option::GUI_SIZE			 (11, "options.guiScale",	false, false),
-	Options::Option::THIRD_PERSON		 (12, "options.thirdperson",	false, true),
-    Options::Option::HIDE_GUI			 (13, "options.hidegui",     false, true),
-	Options::Option::SERVER_VISIBLE		 (14, "options.servervisible", false, true),
-	Options::Option::LEFT_HANDED		 (15, "options.lefthanded", false, true),
-	Options::Option::USE_TOUCHSCREEN	 (16, "options.usetouchscreen", false, true),
-	Options::Option::USE_TOUCH_JOYPAD	 (17, "options.usetouchpad", false, true),
-	Options::Option::DESTROY_VIBRATION   (18, "options.destroyvibration", false, true),
-	Options::Option::FANCY_SKIES		 (19, "options.fancyskies", false, true),
-	Options::Option::ANIMATE_TEXTURES	 (20, "options.animatetextures", false, true),
-	Options::Option::PIXELS_PER_MILLIMETER(21, "options.pixelspermilimeter", true, false),
-	Options::Option::NAME				 (22, "options.name", false, false),
-	Options::Option::FOV				 (23, "options.fov", true, false),
-	Options::Option::GAMMA				 (24, "options.gamma", true, false),
-	Options::Option::DPAD_SCALE			 (25, "options.dpadscale", true, false),
-	Options::Option::OUTLINE_SELECTION	 (26, "options.outlineselection", false, true),
-	Options::Option::UPNP				 (27, "options.upnp", false, true);
+const Options::Option Options::Option::MUSIC(0, "options.music", true, false);
+const Options::Option Options::Option::SOUND(1, "options.sound", true, false);
+const Options::Option Options::Option::INVERT_MOUSE(2, "options.invertYAxis", false, true);
+const Options::Option Options::Option::SENSITIVITY(3, "options.sensitivity", true, false);
+const Options::Option Options::Option::RENDER_DISTANCE(4, "options.renderDistance", false, false);
+const Options::Option Options::Option::VIEW_BOBBING(5, "options.viewBobbing", false, true);
+const Options::Option Options::Option::ANAGLYPH(6, "options.anaglyph", false, true);
+const Options::Option Options::Option::LIMIT_FRAMERATE(7, "options.limitFramerate", false, true);
+const Options::Option Options::Option::DIFFICULTY(8, "options.difficulty", false, false);
+const Options::Option Options::Option::GRAPHICS(9, "options.graphics", false, true);
+const Options::Option Options::Option::AMBIENT_OCCLUSION(10, "options.ao", false, true);
+const Options::Option Options::Option::GUI_SIZE(11, "options.guiScale", false, false);
+const Options::Option Options::Option::THIRD_PERSON(12, "options.thirdperson", false, true);
+const Options::Option Options::Option::HIDE_GUI(13, "options.hidegui", false, true);
+const Options::Option Options::Option::SERVER_VISIBLE(14, "options.servervisible", false, true);
+const Options::Option Options::Option::LEFT_HANDED(15, "options.lefthanded", false, true);
+const Options::Option Options::Option::USE_TOUCHSCREEN(16, "options.usetouchscreen", false, true);
+const Options::Option Options::Option::USE_TOUCH_JOYPAD(17, "options.usetouchpad", false, true);
+const Options::Option Options::Option::DESTROY_VIBRATION(18, "options.destroyvibration", false, true);
+const Options::Option Options::Option::FANCY_SKIES(19, "options.fancyskies", false, true);
+const Options::Option Options::Option::ANIMATE_TEXTURES(20, "options.animatetextures", false, true);
+const Options::Option Options::Option::PIXELS_PER_MILLIMETER(21, "options.pixelspermilimeter", true, false);
+const Options::Option Options::Option::NAME(22, "options.name", false, false);
+const Options::Option Options::Option::FOV(23, "options.fov", true, false);
+const Options::Option Options::Option::GAMMA(24, "options.gamma", true, false);
+const Options::Option Options::Option::DPAD_SCALE(25, "options.dpadscale", true, false);
+const Options::Option Options::Option::OUTLINE_SELECTION(26, "options.outlineselection", false, true);
+const Options::Option Options::Option::UPNP(27, "options.upnp", false, true);
 
 /*private*/
 const char* Options::RENDER_DISTANCE_NAMES[] = {
