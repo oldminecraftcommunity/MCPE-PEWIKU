@@ -15,7 +15,7 @@ public:
     static const Material* lava;
     static const Material* leaves;
     static const Material* plant;
-	static const Material* replaceable_plant;
+    static const Material* replaceable_plant;
     static const Material* sponge;
     static const Material* cloth;
     static const Material* fire;
@@ -32,59 +32,40 @@ public:
     static const Material* vegetable;
     static const Material* portal;
     static const Material* cake;
-	static const Material* web;
+    static const Material* web;
 
-	static void initMaterials();
-	static void teardownMaterials();
+    static void initMaterials();
+    static void teardownMaterials();
 
-	virtual bool isLiquid() const {
-        return false;
-    }
+    virtual bool isLiquid() const { return false; }
 
-    virtual bool letsWaterThrough() const {
-        return (!isLiquid() && !isSolid());
-    }
+    virtual bool letsWaterThrough() const { return (!isLiquid() && !isSolid()); }
 
-    virtual bool isSolid() const {
-        return true;
-    }
+    virtual bool isSolid() const { return true; }
 
-    virtual bool blocksLight() const {
-        return true;
-    }
+    virtual bool blocksLight() const { return true; }
 
     virtual bool isSolidBlocking() const {
         if (_neverBuildable) return false;
         return blocksMotion();
     }
 
-	virtual bool isAlwaysDestroyable() const {
-		// these materials will always drop resources when destroyed,
-		// regardless of player's equipment
-		return _isAlwaysDestroyable;
-	}
-
-    virtual bool blocksMotion() const {
-        return true;
+    virtual bool isAlwaysDestroyable() const {
+        // these materials will always drop resources when destroyed,
+        // regardless of player's equipment
+        return _isAlwaysDestroyable;
     }
 
-    virtual bool isFlammable() const {
-        return _flammable;
-    }
-	
-	virtual bool isReplaceable() const {
-		return _replaceable;
-	}
+    virtual bool blocksMotion() const { return true; }
 
-	virtual ~Material () = default;
+    virtual bool isFlammable() const { return _flammable; }
+
+    virtual bool isReplaceable() const { return _replaceable; }
+
+    virtual ~Material() = default;
 
 protected:
-	Material()
-	:	_flammable(false),
-		_neverBuildable(false),
-		_isAlwaysDestroyable(true),
-		_replaceable(false)
-	{}
+    Material() : _flammable(false), _neverBuildable(false), _isAlwaysDestroyable(true), _replaceable(false) {}
 
     Material* flammable() {
         _flammable = true;
@@ -96,21 +77,21 @@ protected:
         return this;
     }
 
-	Material* notAlwaysDestroyable() {
-		_isAlwaysDestroyable = false;
-		return this;
-	}
+    Material* notAlwaysDestroyable() {
+        _isAlwaysDestroyable = false;
+        return this;
+    }
 
-	Material* replaceable() {
-		_replaceable = true;
-		return this;
-	}
+    Material* replaceable() {
+        _replaceable = true;
+        return this;
+    }
 
 private:
-	bool _flammable;
-	bool _neverBuildable;
-	bool _isAlwaysDestroyable;
-	bool _replaceable;
+    bool _flammable;
+    bool _neverBuildable;
+    bool _isAlwaysDestroyable;
+    bool _replaceable;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_MATERIAL__Material_H__*/

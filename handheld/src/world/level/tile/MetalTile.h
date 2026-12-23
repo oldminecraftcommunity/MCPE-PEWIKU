@@ -6,18 +6,12 @@
 #include "Tile.h"
 #include "../material/Material.h"
 
-class MetalTile: public Tile
+class MetalTile : public Tile
 {
 public:
-	MetalTile(int id, int tex)
-	:	Tile(id, Material::metal)
-	{
-		this->tex = tex;
-	}
+    MetalTile(int id, int tex) : Tile(id, Material::metal) { this->tex = tex; }
 
-	int getTexture(int face) override {
-		return tex;
-	}
+    int getTexture(int face) override { return tex; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__MetalTile_H__*/

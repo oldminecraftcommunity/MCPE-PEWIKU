@@ -8,16 +8,16 @@
 class Mob;
 
 // Swims up in water and lava
-class FloatGoal: public Goal
+class FloatGoal : public Goal
 {
 public:
-	FloatGoal(Mob* mob);
+    FloatGoal(Mob* mob);
 
-	bool canUse() override;
-	void tick() override;
+    bool canUse() override;
+    void tick() override;
 
 private:
-	Mob* mob;
+    Mob* mob;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__FloatGoal_H__*/

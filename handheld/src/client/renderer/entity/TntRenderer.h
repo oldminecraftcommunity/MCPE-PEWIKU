@@ -6,13 +6,13 @@
 #include "EntityRenderer.h"
 #include "../TileRenderer.h"
 
-class TntRenderer: public EntityRenderer
+class TntRenderer : public EntityRenderer
 {
 public:
     TntRenderer();
-	void render(Entity* tnt_, float x, float y, float z, float rot, float a) override;
+    void render(Entity* tnt_, float x, float y, float z, float rot, float a) override;
 
-	TileRenderer tileRenderer;
+    TileRenderer tileRenderer;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__TntRenderer_H__*/

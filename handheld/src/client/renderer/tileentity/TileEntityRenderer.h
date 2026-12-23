@@ -15,22 +15,23 @@ class TileEntityRenderer
 public:
     TileEntityRenderer();
     virtual ~TileEntityRenderer() = default;
-    
-	void init(TileEntityRenderDispatcher* tileEntityRenderDispatcher);
+
+    void init(TileEntityRenderDispatcher* tileEntityRenderDispatcher);
     virtual void render(TileEntity* entity, float x, float y, float z, float a) = 0;
 
     void bindTexture(const std::string& resourceName);
-//     /*protected*/ void bindTexture(const std::string& urlTexture, const std::string& backupTexture) {
-//         Textures t = tileEntityRenderDispatcher.textures;
-//         if (t != NULL) t.bind(t.loadHttpTexture(urlTexture, backupTexture));
-//     }
+    //     /*protected*/ void bindTexture(const std::string& urlTexture, const std::string& backupTexture) {
+    //         Textures t = tileEntityRenderDispatcher.textures;
+    //         if (t != NULL) t.bind(t.loadHttpTexture(urlTexture, backupTexture));
+    //     }
 
     Level* getLevel();
-	Font* getFont();
+    Font* getFont();
 
-	virtual void onGraphicsReset() {}
+    virtual void onGraphicsReset() {}
 
     virtual void onNewLevel(Level* level) {}
+
 protected:
     TileEntityRenderDispatcher* tileEntityRenderDispatcher;
 };

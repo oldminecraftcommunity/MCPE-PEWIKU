@@ -4,8 +4,7 @@
 bool SandTile::instaFall = false;
 
 /*private*/
-void SandTile::checkSlide(Level* level, int x, int y, int z)
-{
+void SandTile::checkSlide(Level* level, int x, int y, int z) {
     int x2 = x;
     int y2 = y;
     int z2 = z;
@@ -18,8 +17,7 @@ void SandTile::checkSlide(Level* level, int x, int y, int z)
             if (y > 0) {
                 level->setTile(x, y, z, id);
             }
-        }
-        else {
+        } else {
             FallingTile* e = new FallingTile(level, x + 0.5f, y + 0.5f, z + 0.5f, id, level->getData(x, y, z));
             level->addEntity(e);
         }

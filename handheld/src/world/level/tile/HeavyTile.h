@@ -7,8 +7,10 @@
 
 class FallingTile;
 
-class HeavyTile: public Tile {
+class HeavyTile : public Tile
+{
     using super = Tile;
+
 public:
     static bool instaFall;
 
@@ -19,13 +21,14 @@ public:
     void neighborChanged(Level* level, int x, int y, int z, int type) override;
 
     void tick(Level* level, int x, int y, int z, Random* random) override;
-	using Tile::getTickDelay;
+    using Tile::getTickDelay;
     int getTickDelay(Level* level);
 
     static bool isFree(Level* level, int x, int y, int z);
 
     virtual void falling(FallingTile* entity);
     virtual void onLand(Level* level, int xt, int yt, int zt, int data);
+
 private:
     void checkSlide(Level* level, int x, int y, int z);
 };

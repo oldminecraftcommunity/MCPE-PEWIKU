@@ -8,13 +8,13 @@ using StringVector = std::vector<std::string>;
 class OptionsFile
 {
 public:
-	OptionsFile();
-	void save(const StringVector& settings);
-	StringVector getOptionStrings();
-	void setSettingsFolderPath(const std::string& path);
-	
+    OptionsFile();
+    void save(const StringVector& settings);
+    StringVector getOptionStrings();
+    void setSettingsFolderPath(const std::string& path);
+
 private:
-	std::string settingsPath;
+    std::string settingsPath;
 };
 
 #endif /* NET_MINECRAFT_CLIENT__OptionsFile_H__ */

@@ -13,7 +13,8 @@ TEST_CASE("A place on the way has one node") {
     CHECK(node->z == 17);
 
     for (int x = 0; x < 20; ++x)
-        for (int z = 0; z < 20; ++z) CHECK(nodes->get(x, 70, z) != node);
+        for (int z = 0; z < 20; ++z)
+            CHECK(nodes->get(x, 70, z) != node);
     CHECK(nodes->get(200, 64, 17) == node);
     CHECK(nodes->get(5, 70, 6) != nodes->get(6, 70, 5));
 }

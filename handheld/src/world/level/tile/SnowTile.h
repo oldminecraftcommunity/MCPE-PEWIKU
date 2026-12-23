@@ -9,23 +9,16 @@
 #include "../../item/Item.h"
 #include "../../../util/Random.h"
 
-class SnowTile: public Tile
+class SnowTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-    SnowTile(int id, int tex)
-    :   super(id, tex, Material::snow)
-    {
-        setTicking(true);
-    }
+    SnowTile(int id, int tex) : super(id, tex, Material::snow) { setTicking(true); }
 
-	int getResource(int data, Random* random) override {
-        return Item::snowBall->id;
-    }
+    int getResource(int data, Random* random) override { return Item::snowBall->id; }
 
-    int getResourceCount(Random* random) override {
-        return 4;
-    }
+    int getResourceCount(Random* random) override { return 4; }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
         if (level->getBrightness(LightLayer::Block, x, y, z) > 11) {

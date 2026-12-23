@@ -45,9 +45,7 @@ public:
     //    // System.out.println(allowedTiles.size());
     //}
 
-	static bool isTileAllowed(const Tile& tile) {
-		return true;
-	}
+    static bool isTileAllowed(const Tile& tile) { return true; }
 
     std::string name;
     std::string sessionId;

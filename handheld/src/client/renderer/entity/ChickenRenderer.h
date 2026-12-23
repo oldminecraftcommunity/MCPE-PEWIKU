@@ -7,9 +7,10 @@
 
 class Mob;
 
-class ChickenRenderer: public MobRenderer
+class ChickenRenderer : public MobRenderer
 {
     using super = MobRenderer;
+
 public:
     ChickenRenderer(Model* model, float shadow);
 

@@ -14,57 +14,52 @@
 #include <map>
 #include <list>
 
-class MultiPlayerLevel: public Level
+class MultiPlayerLevel : public Level
 {
     using super = Level;
     using EntityIdMap = std::map<int, Entity*>;
-	using EntitySet = std::set<Entity*>;
+    using EntitySet = std::set<Entity*>;
 
     static constexpr int TICKS_BEFORE_RESET = SharedConstants::TicksPerSecond * 4;
 
-    class ResetInfo {
+    class ResetInfo
+    {
     public:
         int x, y, z, ticks, tile, data;
 
         ResetInfo(int x, int y, int z, int tile, int data)
-        :   x(x),
-            y(y),
-            z(z),
-            ticks(TICKS_BEFORE_RESET),
-            tile(tile),
-            data(data)
-        {}
+            : x(x), y(y), z(z), ticks(TICKS_BEFORE_RESET), tile(tile), data(data) {}
     };
-	using ResetInfoList = std::list<ResetInfo>;
+    using ResetInfoList = std::list<ResetInfo>;
 
 public:
-	MultiPlayerLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int levelVersion)
-	:	super(levelStorage, levelName, settings, levelVersion)
-	{
-		//super(new MockedLevelStorage(), "MpServer", Dimension.getNew(dimension), levelSettings);
-		// Until the host tells its own
-		difficulty = Difficulty::EASY;
-		//setSpawnPos(new Pos(8, 64, 8));
-		//this.savedDataStorage = connection.savedDataStorage;
-	}
+    MultiPlayerLevel(
+        LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int levelVersion
+    )
+        : super(levelStorage, levelName, settings, levelVersion) {
+        //super(new MockedLevelStorage(), "MpServer", Dimension.getNew(dimension), levelSettings);
+        // Until the host tells its own
+        difficulty = Difficulty::EASY;
+        //setSpawnPos(new Pos(8, 64, 8));
+        //this.savedDataStorage = connection.savedDataStorage;
+    }
 
-	//@todo: destructor (to <delete> Entities)
+    //@todo: destructor (to <delete> Entities)
 
     void tick() override {
         if (adventureSettings.doTickTime) {
             setTime(getTime() + 1);
         }
-		updateSkyDarken();
+        updateSkyDarken();
 
         for (int i = 0; i < 10 && !reEntries.empty(); i++) {
-			EntitySet::iterator it = reEntries.begin();
-            Entity* e = *it;//reEntries.iterator().next();
+            EntitySet::iterator it = reEntries.begin();
+            Entity* e = *it; //reEntries.iterator().next();
             reEntries.erase(it);
 
-			//if (!entities.contains(e)) addEntity(e);
-			EntityList::iterator jt = std::find(entities.begin(), entities.end(), e);
-			if (jt == entities.end())
-				addEntity(e);
+            //if (!entities.contains(e)) addEntity(e);
+            EntityList::iterator jt = std::find(entities.begin(), entities.end(), e);
+            if (jt == entities.end()) addEntity(e);
         }
 
         for (ResetInfoList::iterator it = updatesToReset.begin(); it != updatesToReset.end();) {
@@ -88,19 +83,14 @@ public:
         }
     }
 
-    void validateSpawn() {
-        setSpawnPos(Pos(8, 64, 8));
-    }
+    void validateSpawn() { setSpawnPos(Pos(8, 64, 8)); }
 
-    void addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
-    }
+    void addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {}
 
-    bool tickPendingTicks(bool force) {
-        return false;
-    }
+    bool tickPendingTicks(bool force) { return false; }
 
-	//@todo
-    //void setChunkVisible(int x, int z, bool visible) { 
+    //@todo
+    //void setChunkVisible(int x, int z, bool visible) {
     //    if (visible) chunkCache.create(x, z);
     //    else chunkCache.drop(x, z);
     //    if (!visible) {
@@ -140,7 +130,7 @@ public:
 
     Entity* getEntity(int id) {
         EntityIdMap::const_iterator cit = entitiesById.find(id);
-        return cit != entitiesById.end()? cit->second : nullptr;
+        return cit != entitiesById.end() ? cit->second : nullptr;
     }
 
     Entity* removeEntity(int id) {
@@ -200,60 +190,59 @@ public:
     }
 
 protected:
-    void tickTiles() {
-    }
+    void tickTiles() {}
     /*@Override*/
     ChunkSource* createChunkSource() override {
         //chunkCache = /*new*/ MultiPlayerChunkCache(this);
         //return chunkCache;
-		return nullptr;
+        return nullptr;
     }
 
     void entityAdded(Entity* e) {
         super::entityAdded(e);
-		EntitySet::iterator it = reEntries.find(e);
-		if (it != reEntries.end()) {
+        EntitySet::iterator it = reEntries.find(e);
+        if (it != reEntries.end()) {
             reEntries.erase(it);
         }
     }
 
     void entityRemoved(Entity* e) {
         super::entityRemoved(e);
-		EntitySet::iterator it = forced.find(e);
-		if (it != forced.end()) {
-			if (e->isAlive()) {
-				reEntries.insert(e);
-			} else {
-				forced.erase(it);
-			}
+        EntitySet::iterator it = forced.find(e);
+        if (it != forced.end()) {
+            if (e->isAlive()) {
+                reEntries.insert(e);
+            } else {
+                forced.erase(it);
+            }
         }
     }
 
-//     void tickWeather() {
-//         if (dimension.hasCeiling) return;
-//
-//         if (lightningTime > 0) {
-//             lightningTime--;
-//         }
-// 
-//         oRainLevel = rainLevel;
-//         if (levelData.isRaining()) {
-//             rainLevel += 0.01;
-//         } else {
-//             rainLevel -= 0.01;
-//         }
-//         if (rainLevel < 0) rainLevel = 0;
-//         if (rainLevel > 1) rainLevel = 1;
-// 
-//         oThunderLevel = thunderLevel;
-//         if (levelData.isThundering()) {
-//             thunderLevel += 0.01;
-//         } else {
-//             thunderLevel -= 0.01;
-//         }
-//         if (thunderLevel < 0) thunderLevel = 0;
-//         if (thunderLevel > 1) thunderLevel = 1;
-//     }
+    //     void tickWeather() {
+    //         if (dimension.hasCeiling) return;
+    //
+    //         if (lightningTime > 0) {
+    //             lightningTime--;
+    //         }
+    //
+    //         oRainLevel = rainLevel;
+    //         if (levelData.isRaining()) {
+    //             rainLevel += 0.01;
+    //         } else {
+    //             rainLevel -= 0.01;
+    //         }
+    //         if (rainLevel < 0) rainLevel = 0;
+    //         if (rainLevel > 1) rainLevel = 1;
+    //
+    //         oThunderLevel = thunderLevel;
+    //         if (levelData.isThundering()) {
+    //             thunderLevel += 0.01;
+    //         } else {
+    //             thunderLevel -= 0.01;
+    //         }
+    //         if (thunderLevel < 0) thunderLevel = 0;
+    //         if (thunderLevel > 1) thunderLevel = 1;
+    //     }
 private:
     ResetInfoList updatesToReset;
     //ClientConnection connection;

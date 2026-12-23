@@ -7,16 +7,17 @@
 
 class Level;
 
-
-class FlyingMob: public Mob
+class FlyingMob : public Mob
 {
     using super = Mob;
+
 public:
     FlyingMob(Level* level);
 
     void travel(float xa, float ya) override;
 
     bool onLadder() override;
+
 protected:
     void causeFallDamage(float distance) override;
 };

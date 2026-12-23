@@ -7,26 +7,26 @@
 #endif
 
 namespace Common {
-	std::string getGameVersionString() {
-		return "v" + getGameVersionStringNet() + " alpha";
-	}
-
-	std::string getGameVersionStringNet() {
-		std::stringstream ss;
-		ss << SharedConstants::MajorVersion << "." << SharedConstants::MinorVersion << "." << SharedConstants::PatchVersion;
-		if (SharedConstants::RevisionVersion > 0) {
-			ss << "." << SharedConstants::RevisionVersion;
-		}
-		return ss.str();
-	}
-
-	int getRawTimeS() {
-#ifdef WIN32
-		return (int)time(nullptr);
-#else
-		struct timeval _time;
-		gettimeofday(&_time, 0);
-		return _time.tv_sec;
-#endif
-	}
+std::string getGameVersionString() {
+    return "v" + getGameVersionStringNet() + " alpha";
 }
+
+std::string getGameVersionStringNet() {
+    std::stringstream ss;
+    ss << SharedConstants::MajorVersion << "." << SharedConstants::MinorVersion << "." << SharedConstants::PatchVersion;
+    if (SharedConstants::RevisionVersion > 0) {
+        ss << "." << SharedConstants::RevisionVersion;
+    }
+    return ss.str();
+}
+
+int getRawTimeS() {
+#ifdef WIN32
+    return (int)time(nullptr);
+#else
+    struct timeval _time;
+    gettimeofday(&_time, 0);
+    return _time.tv_sec;
+#endif
+}
+} // namespace Common

@@ -8,22 +8,21 @@
 #include "../item/ItemInstance.h"
 //#include "AbstractContainerMenu.h"
 
-class CraftingContainer: public Container
+class CraftingContainer : public Container
 {
-	using super = Container;
+    using super = Container;
+
 public:
     CraftingContainer(/*AbstractContainerMenu* menu,*/ int w, int h)
-	:	super(ContainerType::WORKBENCH),
-		size(w * h),
-		width(w)/*,
-		menu(menu)*/
-	{
+        : super(ContainerType::WORKBENCH),
+          size(w * h),
+          width(w) /*,
+        menu(menu)*/
+    {
         items = new ItemInstance[size];
     }
 
-	~CraftingContainer() override {
-		delete[] items;
-	}
+    ~CraftingContainer() override { delete[] items; }
 
     ItemInstance* getItem(int slot) override {
         if (slot >= getContainerSize()) {
@@ -40,8 +39,8 @@ public:
         return getItem(pos);
     }
 
-	using Container::setItem;
-	//@itodo
+    using Container::setItem;
+    //@itodo
     void setItem(int slot, const ItemInstance& item) {
         items[slot] = item;
         //menu->slotsChanged(this);
@@ -64,28 +63,20 @@ public:
         return ItemInstance();
     }
 
-    int getContainerSize() const override {
-        return size;
-    }
-    int getMaxStackSize() const override {
-        return Container::LARGE_MAX_STACK_SIZE;
-    }
-    std::string getName() const override {
-        return "Crafting";
-    }
+    int getContainerSize() const override { return size; }
+    int getMaxStackSize() const override { return Container::LARGE_MAX_STACK_SIZE; }
+    std::string getName() const override { return "Crafting"; }
 
     void setContainerChanged() {}
 
-    bool stillValid(Player* player) override {
-        return true;
-    }
+    bool stillValid(Player* player) override { return true; }
 
     void startOpen() override {}
     void stopOpen() override {}
 
 private:
     ItemInstance* items;
-	int size;
+    int size;
     int width;
     //AbstractContainerMenu* menu;
 };

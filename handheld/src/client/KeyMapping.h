@@ -9,13 +9,10 @@ class KeyMapping
 public:
     std::string name;
     int key = 0;
-    
-	KeyMapping() = default;
 
-    KeyMapping(const std::string& name_, int key_)
-	:	name(name_),
-		key(key_)
-    {}
+    KeyMapping() = default;
+
+    KeyMapping(const std::string& name_, int key_) : name(name_), key(key_) {}
 };
 
 #endif /*NET_MINECRAFT_CLIENT__KeyMapping_H__*/

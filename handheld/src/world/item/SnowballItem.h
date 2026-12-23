@@ -8,20 +8,17 @@
 #include "../entity/projectile/Snowball.h"
 #include "../level/Level.h"
 
-class SnowballItem: public Item {
+class SnowballItem : public Item
+{
     using super = Item;
+
 public:
-    SnowballItem(int id)
-    :   super(id)
-    {
-        maxStackSize = 16;
-    }
+    SnowballItem(int id) : super(id) { maxStackSize = 16; }
 
     ItemInstance* use(ItemInstance* instance, Level* level, Player* player) override {
-		if (!player->abilities.instabuild)
-			instance->count--;
+        if (!player->abilities.instabuild) instance->count--;
 
-		level->playSound(player, "random.bow", 0.5f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
+        level->playSound(player, "random.bow", 0.5f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
         if (!level->isClientSide) level->addEntity(new Snowball(level, player));
         return instance;
     }

@@ -1,15 +1,14 @@
 #ifndef UTIL__IntHashMap_H__
 #define UTIL__IntHashMap_H__
 
-template <class V>
-class IntHashMap
+template <class V> class IntHashMap
 {
     static constexpr int DEFAULT_INITIAL_CAPACITY = 16;
     static constexpr int MAXIMUM_CAPACITY = 1 << 30;
     //static const float DEFAULT_LOAD_FACTOR = 0.75f;
 
     Entry<V>** table;
-	int tableCapacity;
+    int tableCapacity;
     int size;
 
     int threshold;
@@ -18,24 +17,16 @@ class IntHashMap
     volatile int modCount;
 
 public:
-    IntHashMap()
-	:	loadFactor(0.75f)
-	{
-        threshold = (int) (DEFAULT_INITIAL_CAPACITY * DEFAULT_LOAD_FACTOR);
+    IntHashMap() : loadFactor(0.75f) {
+        threshold = (int)(DEFAULT_INITIAL_CAPACITY * DEFAULT_LOAD_FACTOR);
         table = new Entry[DEFAULT_INITIAL_CAPACITY];
     }
 
-	~IntHashMap() {
-		delete[] table;
-	}
+    ~IntHashMap() { delete[] table; }
 
-    /*public*/ int size() {
-        return size;
-    }
+    /*public*/ int size() { return size; }
 
-    /*public*/ bool isEmpty() {
-        return size == 0;
-    }
+    /*public*/ bool isEmpty() { return size == 0; }
 
     /*public*/ V get(int key) {
         int hash = hash(key);
@@ -45,9 +36,7 @@ public:
         return NULL;
     }
 
-    /*public*/ bool containsKey(int key) {
-        return getEntry(key) != NULL;
-    }
+    /*public*/ bool containsKey(int key) { return getEntry(key) != NULL; }
 
     const Entry<V> getEntry(int key) {
         int hash = hash(key);
@@ -75,14 +64,14 @@ public:
         Entry<V>[] oldTable = table;
         int oldCapacity = oldTable.length;
         if (oldCapacity == MAXIMUM_CAPACITY) {
-            threshold = INT_MAX;//Integer.MAX_VALUE;
+            threshold = INT_MAX; //Integer.MAX_VALUE;
             return;
         }
 
         Entry<V>[] newTable = /*new*/ Entry[newCapacity];
         transfer(newTable);
         table = newTable;
-        threshold = (int) (newCapacity * loadFactor);
+        threshold = (int)(newCapacity * loadFactor);
     }
 
     /*private*/ void transfer(Entry<V>[] newTable) {
@@ -119,8 +108,10 @@ public:
             if (e.key == key) {
                 modCount++;
                 size--;
-                if (prev == e) table[i] = next;
-                else prev.next = next;
+                if (prev == e)
+                    table[i] = next;
+                else
+                    prev.next = next;
                 return e;
             }
             prev = e;
@@ -165,8 +156,8 @@ public:
     }
 
     /*private*/
-	template <class V>
-	class Entry<V> {
+    template <class V> class Entry<V>
+    {
         const int key;
         V value;
         Entry<V>* next;
@@ -175,48 +166,30 @@ public:
         /**
          * Creates new entry.
          */
-        Entry(int h, int k, V v, Entry<V>* n)
-		:	value(v),
-			next(n),
-			key(k),
-			hash(h)
-		{
-        }
+        Entry(int h, int k, V v, Entry<V>* n) : value(v), next(n), key(k), hash(h) {}
 
-        const int getKey() {
-            return key;
-        }
+        const int getKey() { return key; }
 
-        const V getValue() {
-            return value;
-        }
+        const V getValue() { return value; }
 
         //@SuppressWarnings("unchecked")
-        bool operator==(const Entry<V>& rhs) {
-            return key == rhs.key && value == rhs.value;
-		}
+        bool operator==(const Entry<V>& rhs) { return key == rhs.key && value == rhs.value; }
 
-        const int hashCode() {
-            return hash(key);
-        }
+        const int hashCode() { return hash(key); }
 
         const std::string toString() {
-			std::stringstream ss;
-			ss << getKey() << "=" << getValue();
-			return ss.str();
+            std::stringstream ss;
+            ss << getKey() << "=" << getValue();
+            return ss.str();
         }
-    }
-private:
-    static int hash(int h) {
+} private : static int hash(int h) {
         h ^= (h >>> 20) ^ (h >>> 12);
         return h ^ (h >>> 7) ^ (h >>> 4);
     }
 
-    static int indexFor(int h, int length) {
-        return h & (length - 1);
-    }
+    static int indexFor(int h, int length) { return h & (length - 1); }
 
-	void addEntry(int hash, int key, V value, int bucketIndex) {
+    void addEntry(int hash, int key, V value, int bucketIndex) {
         Entry<V> e = table[bucketIndex];
         table[bucketIndex] = /*new*/ Entry<V>(hash, key, value, e);
         if (size++ >= threshold) resize(2 * table.length);

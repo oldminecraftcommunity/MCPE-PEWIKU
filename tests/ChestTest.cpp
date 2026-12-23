@@ -22,7 +22,8 @@ namespace {
 
 const int X = 128, Y = 100, Z = 128;
 
-class Visitor : public Player {
+class Visitor : public Player
+{
 public:
     explicit Visitor(Level* level) : Player(level, false) {}
     void openContainer(ChestTileEntity* chest) override { opened = chest; }
@@ -66,7 +67,8 @@ CompoundTag saved(ChestTileEntity* chest) {
 }
 
 void tick(ChestTileEntity* chest, int ticks) {
-    for (int i = 0; i < ticks; ++i) chest->tick();
+    for (int i = 0; i < ticks; ++i)
+        chest->tick();
 }
 
 } // namespace
@@ -98,9 +100,15 @@ TEST_CASE("Chests that do not stand side by side stay small") {
     World world;
     ChestTileEntity* chest = world.place(X, Z, Facing::NORTH);
 
-    SUBCASE("one in front of the other") { world.place(X, Z + 1, Facing::NORTH); }
-    SUBCASE("other sides") { world.place(X + 1, Z, Facing::EAST); }
-    SUBCASE("apart") { world.place(X + 2, Z, Facing::NORTH); }
+    SUBCASE("one in front of the other") {
+        world.place(X, Z + 1, Facing::NORTH);
+    }
+    SUBCASE("other sides") {
+        world.place(X + 1, Z, Facing::EAST);
+    }
+    SUBCASE("apart") {
+        world.place(X + 2, Z, Facing::NORTH);
+    }
     CHECK(chest->getPair() == nullptr);
     CHECK(chest->getContainerSize() == 27);
 }
@@ -144,7 +152,10 @@ TEST_CASE("A broken half leaves the other with its items") {
 
     int left = X, count = 1;
     SUBCASE("the main half") {}
-    SUBCASE("the second half") { left = X + 1; count = 2; }
+    SUBCASE("the second half") {
+        left = X + 1;
+        count = 2;
+    }
     world.level.setTile(left == X ? X + 1 : X, Y, Z, 0);
 
     ChestTileEntity* chest = world.chestAt(left);

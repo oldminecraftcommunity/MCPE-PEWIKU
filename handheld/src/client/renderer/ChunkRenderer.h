@@ -4,19 +4,17 @@
 #include "gles.h"
 #include "../../world/level/Region.h"
 
-class ChunkRenderer {
+class ChunkRenderer
+{
 public:
-	ChunkRenderer(const Region& region)
-		: r(region)
-	{
-	}
+    ChunkRenderer(const Region& region) : r(region) {}
 
-	void render() {
-		//glTranslate(r.xc1, 
-	}
+    void render() {
+        //glTranslate(r.xc1,
+    }
 
 private:
-	const Region& r;
+    const Region& r;
 };
 
 #endif /*CHUNKRENDERER_H__*/

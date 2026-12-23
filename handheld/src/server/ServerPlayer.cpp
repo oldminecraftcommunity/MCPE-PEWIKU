@@ -22,28 +22,23 @@
 #include "../world/level/tile/entity/ChestTileEntity.h"
 #include "../network/packet/HurtArmorPacket.h"
 
-ServerPlayer::ServerPlayer( Minecraft* minecraft, Level* level )
-:   super(level, minecraft->isCreativeMode()),
-	_mc(minecraft),
-	_sentHealth(-999),
-	_containerCounter(0)
-{
-	hasFakeInventory = true;
-	footSize = 0;
+ServerPlayer::ServerPlayer(Minecraft* minecraft, Level* level)
+    : super(level, minecraft->isCreativeMode()), _mc(minecraft), _sentHealth(-999), _containerCounter(0) {
+    hasFakeInventory = true;
+    footSize = 0;
 }
 
 ServerPlayer::~ServerPlayer() {
-	delete containerMenu;
+    delete containerMenu;
 }
 
 void ServerPlayer::stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint) {
-	if(isSleeping()) {
-		AnimatePacket packet(AnimatePacket::WAKE_UP, this);
-		_mc->raknetInstance->send(owner, packet);
-	}
-	super::stopSleepInBed(forcefulWakeUp, updateLevelList, saveRespawnPoint);
+    if (isSleeping()) {
+        AnimatePacket packet(AnimatePacket::WAKE_UP, this);
+        _mc->raknetInstance->send(owner, packet);
+    }
+    super::stopSleepInBed(forcefulWakeUp, updateLevelList, saveRespawnPoint);
 }
-
 
 void ServerPlayer::aiStep() {
     updateAttackAnim();
@@ -51,42 +46,41 @@ void ServerPlayer::aiStep() {
 }
 
 void ServerPlayer::tick() {
-	super::tick();
+    super::tick();
 
-	if (isUsingItem()) {
-		ItemInstance* item = inventory->getSelected();
-		if (item && item->sameItem(&useItem))
-			useItemDuration--;
-		else
-			stopUsingItem();
-	}
+    if (isUsingItem()) {
+        ItemInstance* item = inventory->getSelected();
+        if (item && item->sameItem(&useItem))
+            useItemDuration--;
+        else
+            stopUsingItem();
+    }
 
-	// The guest moves itself and does not know what the tiles do to it
-	checkTileCollisions();
+    // The guest moves itself and does not know what the tiles do to it
+    checkTileCollisions();
 
-	//LOGI("Server:tick. Cmenu: {}\n", static_cast<const void*>(containerMenu));
-	if (containerMenu)
-		containerMenu->broadcastChanges();
+    //LOGI("Server:tick. Cmenu: {}\n", static_cast<const void*>(containerMenu));
+    if (containerMenu) containerMenu->broadcastChanges();
 
-	if (health != _sentHealth) {
-		_sentHealth = health;
-		SetHealthPacket packet(health);
-		_mc->raknetInstance->send(owner, packet);
-	}
+    if (health != _sentHealth) {
+        _sentHealth = health;
+        SetHealthPacket packet(health);
+        _mc->raknetInstance->send(owner, packet);
+    }
 }
 
 // The guest moves its player itself and gets only what the host does to it: one packet, so it must not get lost
 void ServerPlayer::onPushed() {
-	SetEntityMotionPacket packet(this);
-	packet.reliability = RELIABLE;
-	_mc->raknetInstance->send(packet);
+    SetEntityMotionPacket packet(this);
+    packet.reliability = RELIABLE;
+    _mc->raknetInstance->send(packet);
 }
 
-void ServerPlayer::take( Entity* e, int orgCount ) {
-	TakeItemEntityPacket packet(e->entityId, entityId);
-	_mc->raknetInstance->send(packet);
+void ServerPlayer::take(Entity* e, int orgCount) {
+    TakeItemEntityPacket packet(e->entityId, entityId);
+    _mc->raknetInstance->send(packet);
 
-	super::take(e, orgCount);
+    super::take(e, orgCount);
 }
 
 void ServerPlayer::hurtArmor(int dmg) {
@@ -95,90 +89,91 @@ void ServerPlayer::hurtArmor(int dmg) {
     _mc->raknetInstance->send(owner, packet);
 }
 
-void ServerPlayer::openContainer( ChestTileEntity* container) {
-	LOGI("Client is opening a container\n");
-	nextContainerCounter();
-	ContainerOpenPacket packet(_containerCounter, ContainerType::CONTAINER, container->getContainerSize(),
-		container->x, container->y, container->z);
-	_mc->raknetInstance->send(owner, packet);
-	setContainerMenu(new ChestMenu(container));
+void ServerPlayer::openContainer(ChestTileEntity* container) {
+    LOGI("Client is opening a container\n");
+    nextContainerCounter();
+    ContainerOpenPacket packet(
+        _containerCounter, ContainerType::CONTAINER, container->getContainerSize(), container->x, container->y,
+        container->z
+    );
+    _mc->raknetInstance->send(owner, packet);
+    setContainerMenu(new ChestMenu(container));
 }
 
-void ServerPlayer::openFurnace( FurnaceTileEntity* furnace ) {
-	LOGI("Client is opening a furnace\n");
-	nextContainerCounter();
-	ContainerOpenPacket packet(_containerCounter, ContainerType::FURNACE, furnace->getContainerSize(),
-		furnace->x, furnace->y, furnace->z);
-	_mc->raknetInstance->send(owner, packet);
-	setContainerMenu(new FurnaceMenu(furnace));
+void ServerPlayer::openFurnace(FurnaceTileEntity* furnace) {
+    LOGI("Client is opening a furnace\n");
+    nextContainerCounter();
+    ContainerOpenPacket packet(
+        _containerCounter, ContainerType::FURNACE, furnace->getContainerSize(), furnace->x, furnace->y, furnace->z
+    );
+    _mc->raknetInstance->send(owner, packet);
+    setContainerMenu(new FurnaceMenu(furnace));
 }
 
 void ServerPlayer::closeContainer() {
-	LOGI("Client is closing a container\n");
-	ContainerClosePacket packet(containerMenu->containerId);
-	_mc->raknetInstance->send(owner, packet);
-	doCloseContainer();
+    LOGI("Client is closing a container\n");
+    ContainerClosePacket packet(containerMenu->containerId);
+    _mc->raknetInstance->send(owner, packet);
+    doCloseContainer();
 }
 
 void ServerPlayer::doCloseContainer() {
-	if (!containerMenu) {
-		LOGE("Container is missing @ doCloseContainer!\n");
-	}
-	setContainerMenu(nullptr);
+    if (!containerMenu) {
+        LOGE("Container is missing @ doCloseContainer!\n");
+    }
+    setContainerMenu(nullptr);
 }
 
 //
 // IContainerListener
 //
-void ServerPlayer::setContainerData( BaseContainerMenu* menu, int id, int value ) {
-	ContainerSetDataPacket p(menu->containerId, id, value);
-	_mc->raknetInstance->send(owner, p);
-	//LOGI("Setting container data for id {}: {}\n", id, value);
+void ServerPlayer::setContainerData(BaseContainerMenu* menu, int id, int value) {
+    ContainerSetDataPacket p(menu->containerId, id, value);
+    _mc->raknetInstance->send(owner, p);
+    //LOGI("Setting container data for id {}: {}\n", id, value);
 }
 
-void ServerPlayer::slotChanged( BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot ) {
-	if (isResultSlot) return;
-	ContainerSetSlotPacket p(menu->containerId, slot, item);
-	_mc->raknetInstance->send(owner, p);
-	//LOGI("Slot {} changed\n", slot);
+void ServerPlayer::slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) {
+    if (isResultSlot) return;
+    ContainerSetSlotPacket p(menu->containerId, slot, item);
+    _mc->raknetInstance->send(owner, p);
+    //LOGI("Slot {} changed\n", slot);
 }
 
-void ServerPlayer::refreshContainer( BaseContainerMenu* menu, const std::vector<ItemInstance>& items ) {
-	ContainerSetContentPacket p(menu->containerId, menu->getItems());
-	_mc->raknetInstance->send(owner, p);
-	//LOGI("Refreshing container with {} items\n", items.size());
+void ServerPlayer::refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) {
+    ContainerSetContentPacket p(menu->containerId, menu->getItems());
+    _mc->raknetInstance->send(owner, p);
+    //LOGI("Refreshing container with {} items\n", items.size());
 }
 
 void ServerPlayer::nextContainerCounter() {
-	// The other ids are for the inventory and the armor
-	if (++_containerCounter >= 100)
-		_containerCounter = 1;
+    // The other ids are for the inventory and the armor
+    if (++_containerCounter >= 100) _containerCounter = 1;
 }
 
-void ServerPlayer::setContainerMenu( BaseContainerMenu* menu ) {
-	if (containerMenu == menu)
-		return;
+void ServerPlayer::setContainerMenu(BaseContainerMenu* menu) {
+    if (containerMenu == menu) return;
 
-	if (containerMenu) {
-		containerMenu->onClosed();
-		delete containerMenu;
-	}
+    if (containerMenu) {
+        containerMenu->onClosed();
+        delete containerMenu;
+    }
 
-	containerMenu = menu;
-	if (containerMenu) {
-		containerMenu->onOpened();
-		containerMenu->containerId = _containerCounter;
-		containerMenu->setListener(this);
-	}
+    containerMenu = menu;
+    if (containerMenu) {
+        containerMenu->onOpened();
+        containerMenu->containerId = _containerCounter;
+        containerMenu->setListener(this);
+    }
 }
 
 void ServerPlayer::completeUsingItem() {
-	EntityEventPacket p(entityId, EntityEvent::USE_ITEM_COMPLETE);
-	_mc->raknetInstance->send(owner, p);
-	super::completeUsingItem();
+    EntityEventPacket p(entityId, EntityEvent::USE_ITEM_COMPLETE);
+    _mc->raknetInstance->send(owner, p);
+    super::completeUsingItem();
 }
 
-void ServerPlayer::displayClientMessage( const std::string& messageId ) {
-	ChatPacket package(messageId);
-	_mc->raknetInstance->send(owner, package);
+void ServerPlayer::displayClientMessage(const std::string& messageId) {
+    ChatPacket package(messageId);
+    _mc->raknetInstance->send(owner, package);
 }

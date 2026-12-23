@@ -13,58 +13,56 @@
 constexpr int AlwaysDayTime = 5000;
 
 EditWorldScreen::EditWorldScreen(const LevelSummary& world)
-:	WorldFormScreen("createWorldScreen.header.editLocal", world.gameType),
-	world(world)
-{
-}
+    : WorldFormScreen("createWorldScreen.header.editLocal", world.gameType), world(world) {}
 
 void EditWorldScreen::init() {
-	isLoaded = minecraft->getLevelSource()->getLevelData(world.id, levelData);
+    isLoaded = minecraft->getLevelSource()->getLevelData(world.id, levelData);
 
-	nameBox = &addTextBox("createWorldScreen.levelName", world.name, MaxNameLength);
-	nameBox->onInputEnd = [this] { rename(); };
-	addGameTypes();
+    nameBox = &addTextBox("createWorldScreen.levelName", world.name, MaxNameLength);
+    nameBox->onInputEnd = [this] { rename(); };
+    addGameTypes();
 
-	alwaysDay = new ToggleButton(levelData.getStopTime() >= 0);
-	alwaysDay->onClick = [this] {
-		setAlwaysDay(alwaysDay->isOn);
-		save();
-	};
-	alwaysDayRow = &rows.addChild(new LabeledRow(I18n::get("createWorldScreen.alwaysDay"), GuiColors::Label, alwaysDay));
-	tabOrder.push_back(alwaysDay);
+    alwaysDay = new ToggleButton(levelData.getStopTime() >= 0);
+    alwaysDay->onClick = [this] {
+        setAlwaysDay(alwaysDay->isOn);
+        save();
+    };
+    alwaysDayRow =
+        &rows.addChild(new LabeledRow(I18n::get("createWorldScreen.alwaysDay"), GuiColors::Label, alwaysDay));
+    tabOrder.push_back(alwaysDay);
 
-	TextBox& seed = addField("createWorldScreen.levelSeed").add(new TextBox(std::to_string(levelData.getSeed()), 32));
-	seed.setReadOnly(true);
+    TextBox& seed = addField("createWorldScreen.levelSeed").add(new TextBox(std::to_string(levelData.getSeed()), 32));
+    seed.setReadOnly(true);
 
-	TextButton& remove = addField("").add(new TextButton(I18n::get("deathScreen.deleteWorld"), ButtonColor::Red));
-	remove.onClick = [this] { minecraft->setScreen(new DeleteWorldScreen(this->world)); };
-	tabOrder.push_back(&remove);
-	addBackToKeys();
+    TextButton& remove = addField("").add(new TextButton(I18n::get("deathScreen.deleteWorld"), ButtonColor::Red));
+    remove.onClick = [this] { minecraft->setScreen(new DeleteWorldScreen(this->world)); };
+    tabOrder.push_back(&remove);
+    addBackToKeys();
 
-	alwaysDayRow->visible = alwaysDay->active = gameType == GameType::Creative;
+    alwaysDayRow->visible = alwaysDay->active = gameType == GameType::Creative;
 }
 
 void EditWorldScreen::gameTypeChanged() {
-	alwaysDayRow->visible = alwaysDay->active = gameType == GameType::Creative;
-	if (gameType == GameType::Survival) setAlwaysDay(false);
-	levelData.setGameType(gameType);
-	save();
+    alwaysDayRow->visible = alwaysDay->active = gameType == GameType::Creative;
+    if (gameType == GameType::Survival) setAlwaysDay(false);
+    levelData.setGameType(gameType);
+    save();
 }
 
 void EditWorldScreen::setAlwaysDay(bool isOn) {
-	alwaysDay->isOn = isOn;
-	levelData.setStopTime(isOn ? AlwaysDayTime : -1);
+    alwaysDay->isOn = isOn;
+    levelData.setStopTime(isOn ? AlwaysDayTime : -1);
 }
 
 void EditWorldScreen::rename() {
-	const std::string name = Util::stringTrim(nameBox->text);
-	if (!name.empty() && name != levelData.getLevelName()) {
-		levelData.setLevelName(name);
-		save();
-	}
-	nameBox->text = levelData.getLevelName();
+    const std::string name = Util::stringTrim(nameBox->text);
+    if (!name.empty() && name != levelData.getLevelName()) {
+        levelData.setLevelName(name);
+        save();
+    }
+    nameBox->text = levelData.getLevelName();
 }
 
 void EditWorldScreen::save() {
-	if (isLoaded) minecraft->getLevelSource()->setLevelData(world.id, levelData);
+    if (isLoaded) minecraft->getLevelSource()->setLevelData(world.id, levelData);
 }

@@ -11,17 +11,15 @@
 #include "../../phys/AABB.h"
 #include "../../../util/Mth.h"
 
-class FenceGateTile: public Tile
+class FenceGateTile : public Tile
 {
     using super = Tile;
 
     static constexpr int DIRECTION_MASK = 3;
     static constexpr int OPEN_BIT = 4;
+
 public:
-    FenceGateTile(int id, int tex)
-    :   super(id, tex, Material::wood)
-    {
-    }
+    FenceGateTile(int id, int tex) : super(id, tex, Material::wood) {}
 
     bool mayPlace(Level* level, int x, int y, int z) override {
         if (!level->getMaterial(x, y - 1, z)->isSolid()) return false;
@@ -43,24 +41,16 @@ public:
         } else {
             tmpBB.set(xx + 6.0f / 16.0f, yy, zz, xx + 10.0f / 16.0f, yy + 1.5f, zz + 1);
         }
-		return &tmpBB;
+        return &tmpBB;
     }
 
-    bool blocksLight() {
-        return false;
-    }
+    bool blocksLight() { return false; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_FENCE_GATE;
-    }
+    int getRenderShape() override { return Tile::SHAPE_FENCE_GATE; }
 
     /*@Override*/
     void setPlacedBy(Level* level, int x, int y, int z, Mob* by) override {
@@ -86,13 +76,9 @@ public:
         return true;
     }
 
-    static bool isOpen(int data) {
-        return (data & OPEN_BIT) != 0;
-    }
+    static bool isOpen(int data) { return (data & OPEN_BIT) != 0; }
 
-    static int getDirection(int data) {
-        return (data & DIRECTION_MASK);
-    }
+    static int getDirection(int data) { return (data & DIRECTION_MASK); }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__FenceGateTile_H__*/

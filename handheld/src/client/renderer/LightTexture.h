@@ -12,29 +12,29 @@ class Level;
 class LightTexture
 {
 public:
-	using Color = LightColors::Color;
-	// A light level in the coordinates of a vertex
-	static constexpr int UnitsPerLevel = 256;
+    using Color = LightColors::Color;
+    // A light level in the coordinates of a vertex
+    static constexpr int UnitsPerLevel = 256;
 
-	// For the frame. gamma: the Brightness option
-	static void update(Level* level, float gamma, float a);
-	static void onGraphicsReset();
+    // For the frame. gamma: the Brightness option
+    static void update(Level* level, float gamma, float a);
+    static void onGraphicsReset();
 
-	static Color getColor(const CellLight& light);
-	static void setGlColor(const CellLight& light);
+    static Color getColor(const CellLight& light);
+    static void setGlColor(const CellLight& light);
 
-	// While this is on, what is drawn takes the light of its vertices
-	static void enable();
-	// Two shorts in the bound buffer, the light of the blocks and that of the sky
-	static void setPointer(GLsizei stride, const GLvoid* pointer);
-	static void disable();
+    // While this is on, what is drawn takes the light of its vertices
+    static void enable();
+    // Two shorts in the bound buffer, the light of the blocks and that of the sky
+    static void setPointer(GLsizei stride, const GLvoid* pointer);
+    static void disable();
 
 private:
-	static constexpr int Levels = LightColors::Levels;
+    static constexpr int Levels = LightColors::Levels;
 
-	static LightColors colors;
-	static GLuint id;
-	static bool isChanged;
+    static LightColors colors;
+    static GLuint id;
+    static bool isChanged;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__LightTexture_H__*/

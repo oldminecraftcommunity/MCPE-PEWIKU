@@ -12,20 +12,18 @@ class ChunkSource;
 class Dimension
 {
 public:
-	static constexpr int NORMAL = 0;
-	static constexpr int NORMAL_DAYCYCLE = 10;
+    static constexpr int NORMAL = 0;
+    static constexpr int NORMAL_DAYCYCLE = 10;
 
-	Dimension();
-	virtual ~Dimension();
+    Dimension();
+    virtual ~Dimension();
     virtual void init(Level* level);
 
-	//@fix @port The caller is responsible for this ChunkSource, I presume
+    //@fix @port The caller is responsible for this ChunkSource, I presume
     virtual ChunkSource* createRandomLevelSource();
 
     virtual bool isValidSpawn(int x, int z);
-	virtual bool isNaturalDimension() {
-		return false;
-	}
+    virtual bool isNaturalDimension() { return false; }
 
     virtual float getTimeOfDay(long time, float a);
     virtual float* getSunriseColor(float td, float a);
@@ -33,34 +31,34 @@ public:
 
     virtual bool mayRespawn();
 
-	// @fix @port Caller is responsible (+ move this to a "factory method" outside?)
-	// @NOTE: RIGHT NOW, Level deletes the dimension.
+    // @fix @port Caller is responsible (+ move this to a "factory method" outside?)
+    // @NOTE: RIGHT NOW, Level deletes the dimension.
     static Dimension* getNew(int id);
 
 protected:
-	virtual void updateLightRamp();
-	virtual void init();
+    virtual void updateLightRamp();
+    virtual void init();
 
 public:
-	Level* level;
-	BiomeSource* biomeSource = nullptr;
-	bool foggy = false;
-	bool ultraWarm = false;
-	bool hasCeiling = false;
-	float brightnessRamp[16];//Level::MAX_BRIGHTNESS + 1];
-	int id = 0;
+    Level* level;
+    BiomeSource* biomeSource = nullptr;
+    bool foggy = false;
+    bool ultraWarm = false;
+    bool hasCeiling = false;
+    float brightnessRamp[16]; //Level::MAX_BRIGHTNESS + 1];
+    int id = 0;
 
 protected:
-	// Mixed with the sky colour in GameRenderer::setupClearColor
-	static constexpr long fogColor = 0xb0d2fc;//0x406fe5;//0xc0d8ff;
-	float sunriseCol[4];
+    // Mixed with the sky colour in GameRenderer::setupClearColor
+    static constexpr long fogColor = 0xb0d2fc; //0x406fe5;//0xc0d8ff;
+    float sunriseCol[4];
 };
 
 class LevelData;
 class DimensionFactory
 {
 public:
-	static Dimension* createDefaultDimension(LevelData* data);
+    static Dimension* createDefaultDimension(LevelData* data);
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_DIMENSION__Dimension_H__*/

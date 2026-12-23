@@ -6,12 +6,13 @@
 class ToggleButton;
 
 // An option with the control that fits its type
-class OptionsItem : public LabeledRow {
+class OptionsItem : public LabeledRow
+{
 public:
-	OptionsItem(Minecraft* minecraft, const Options::Option* option);
-	void tick(Minecraft* minecraft) override;
+    OptionsItem(Minecraft* minecraft, const Options::Option* option);
+    void tick(Minecraft* minecraft) override;
 
 private:
-	const Options::Option* option;
-	ToggleButton* toggle = nullptr; // if the option is turned on and off
+    const Options::Option* option;
+    ToggleButton* toggle = nullptr; // if the option is turned on and off
 };

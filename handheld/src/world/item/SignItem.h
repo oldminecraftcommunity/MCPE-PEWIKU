@@ -8,18 +8,18 @@
 #include "../level/tile/Tile.h"
 #include "../level/tile/entity/SignTileEntity.h"
 
-class SignItem: public Item
+class SignItem : public Item
 {
-	using super = Item;
+    using super = Item;
+
 public:
-    SignItem(int id)
-    :   super(id)
-    {
-        maxStackSize = 16;
-    }
+    SignItem(int id) : super(id) { maxStackSize = 16; }
 
     /*@Override*/
-    bool useOn(ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override {
+    bool useOn(
+        ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY,
+        float clickZ
+    ) override {
         if (face == 0) return false;
         if (!level->getMaterial(x, y, z)->isSolid()) return false;
 
@@ -41,7 +41,7 @@ public:
         }
 
         instance->count--;
-        SignTileEntity* ste = (SignTileEntity*) level->getTileEntity(x, y, z);
+        SignTileEntity* ste = (SignTileEntity*)level->getTileEntity(x, y, z);
         if (ste != nullptr) player->openTextEdit(ste);
         return true;
     }

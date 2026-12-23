@@ -2,9 +2,8 @@
 #include "../../../world/level/tile/Tile.h"
 #include "../../../world/level/tile/entity/SignTileEntity.h"
 
-void SignRenderer::render( TileEntity* te, float x, float y, float z, float a )
-{
-    SignTileEntity* sign = (SignTileEntity*) te;
+void SignRenderer::render(TileEntity* te, float x, float y, float z, float a) {
+    SignTileEntity* sign = (SignTileEntity*)te;
     Tile* tile = sign->getTile();
 
     glPushMatrix();
@@ -44,11 +43,11 @@ void SignRenderer::render( TileEntity* te, float x, float y, float z, float a )
     glDepthMask(false);
 
     int col = 0;
-	float yy = (float)(SignTileEntity::NUM_LINES * -5);
+    float yy = (float)(SignTileEntity::NUM_LINES * -5);
     for (int i = 0; i < SignTileEntity::NUM_LINES; i++) {
         const std::string& msg = sign->messages[i];
         font->draw(msg, (float)-font->width(msg) / 2, yy, col);
-		yy += 10;
+        yy += 10;
     }
     glDepthMask(true);
     glColor4f(1, 1, 1, 1);
@@ -56,5 +55,5 @@ void SignRenderer::render( TileEntity* te, float x, float y, float z, float a )
 }
 
 void SignRenderer::onGraphicsReset() {
-	signModel.onGraphicsReset();
+    signModel.onGraphicsReset();
 }

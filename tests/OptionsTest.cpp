@@ -82,8 +82,10 @@ TEST_CASE("Saved options come back after a restart") {
 TEST_CASE("Broken options keep or limit the value") {
     Options options;
     fill(options, false);
-    options.read({"gfx_fov", "500", "gfx_guisize", "-4", "gfx_gamma", "nan", "audio_music", "loud",
-                  "game_difficulty", "7", "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"});
+    options.read(
+        {"gfx_fov", "500", "gfx_guisize", "-4", "gfx_gamma", "nan", "audio_music", "loud", "game_difficulty", "7",
+         "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"}
+    );
     CHECK(options.fov == 110);
     CHECK(options.guiSize == -1);
     CHECK(options.brightness == 0.f);

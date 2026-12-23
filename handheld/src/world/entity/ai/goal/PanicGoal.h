@@ -9,19 +9,19 @@
 class PathfinderMob;
 
 // Runs off somewhere near when hurt by a mob or burning
-class PanicGoal: public Goal
+class PanicGoal : public Goal
 {
 public:
-	PanicGoal(PathfinderMob* mob, float speedModifier);
+    PanicGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
 
 private:
-	PathfinderMob* mob;
-	float speedModifier;
-	Vec3 wanted;
+    PathfinderMob* mob;
+    float speedModifier;
+    Vec3 wanted;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__PanicGoal_H__*/

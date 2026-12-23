@@ -3,64 +3,58 @@
 
 #include "../Packet.h"
 
-class SendInventoryPacket: public Packet
+class SendInventoryPacket : public Packet
 {
 public:
-	SendInventoryPacket() = default;
+    SendInventoryPacket() = default;
 
-	SendInventoryPacket(Player* player, bool dropItems)
-	:	entityId(player->entityId),
-		extra(dropItems? ExtraDrop : 0)
-	{
+    SendInventoryPacket(Player* player, bool dropItems) : entityId(player->entityId), extra(dropItems ? ExtraDrop : 0) {
         Inventory* inv = player->inventory;
-		numItems = 0;
+        numItems = 0;
         for (int i = Inventory::MAX_SELECTION_SIZE; i < inv->getContainerSize(); ++i) {
-			++numItems;
-			ItemInstance* item = inv->getItem(i);
-			items.push_back(item? *item : ItemInstance());
+            ++numItems;
+            ItemInstance* item = inv->getItem(i);
+            items.push_back(item ? *item : ItemInstance());
         }
         for (int i = 0; i < NumArmorItems; ++i) {
             ItemInstance* item = player->getArmor(i);
-            items.push_back(item? *item : ItemInstance());
+            items.push_back(item ? *item : ItemInstance());
         }
-	}
+    }
 
-	void write(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_SENDINVENTORY));
-		bitStream->Write(entityId);
-		bitStream->Write(extra);
-		bitStream->Write(numItems);
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_SENDINVENTORY));
+        bitStream->Write(entityId);
+        bitStream->Write(extra);
+        bitStream->Write(numItems);
         // Inventory
-		for (int i = 0; i < numItems; ++i)
-			PacketUtil::writeItemInstance(items[i], bitStream);
+        for (int i = 0; i < numItems; ++i)
+            PacketUtil::writeItemInstance(items[i], bitStream);
         // Armor
         for (int i = 0; i < NumArmorItems; ++i)
             PacketUtil::writeItemInstance(items[i + numItems], bitStream);
-	}
+    }
 
-	void read(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Read(entityId);
-		bitStream->Read(extra);
-		bitStream->Read(numItems);
-		items.clear();
+    void read(RakNet::BitStream* bitStream) override {
+        bitStream->Read(entityId);
+        bitStream->Read(extra);
+        bitStream->Read(numItems);
+        items.clear();
         // Inventory, Armor
-		for (int i = 0; i < numItems + NumArmorItems; ++i)
-			items.push_back(PacketUtil::readItemInstance(bitStream));
-	}
+        for (int i = 0; i < numItems + NumArmorItems; ++i)
+            items.push_back(PacketUtil::readItemInstance(bitStream));
+    }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
-	{
-		callback->handle(source, (SendInventoryPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (SendInventoryPacket*)this);
+    }
 
     int entityId = 0;
-	std::vector<ItemInstance> items;
-	short numItems = 0;
-	unsigned char extra = 0;
+    std::vector<ItemInstance> items;
+    short numItems = 0;
+    unsigned char extra = 0;
 
-	static constexpr int ExtraDrop = 1;
+    static constexpr int ExtraDrop = 1;
     static constexpr int NumArmorItems = 4;
 };
 

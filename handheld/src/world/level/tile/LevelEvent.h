@@ -23,10 +23,10 @@ public:
     static constexpr int PARTICLES_EYE_OF_ENDER_DEATH = 2003;
     static constexpr int PARTICLES_MOBTILE_SPAWN = 2004;
 
-	// Unknown to 0.8.1. The data is how far a mob has broken the tile, from 0 to 9.
-	static constexpr int TILE_CRACKS = 3600;
+    // Unknown to 0.8.1. The data is how far a mob has broken the tile, from 0 to 9.
+    static constexpr int TILE_CRACKS = 3600;
 
-	static constexpr int ALL_PLAYERS_SLEEPING = 9800;
+    static constexpr int ALL_PLAYERS_SLEEPING = 9800;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__LevelEvent_H__*/

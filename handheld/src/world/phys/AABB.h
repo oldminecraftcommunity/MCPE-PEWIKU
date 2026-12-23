@@ -11,11 +11,7 @@
 class AABB
 {
 public:
-    AABB()
-    :   x0(0), y0(0), z0(0),
-        x1(1), y1(1), z1(1)
-    {
-    }
+    AABB() : x0(0), y0(0), z0(0), x1(1), y1(1), z1(1) {}
 
     AABB(float x0, float y0, float z0, float x1, float y1, float z1) {
         this->x0 = x0;
@@ -56,9 +52,7 @@ public:
         return AABB(_x0, _y0, _z0, _x1, _y1, _z1);
     }
 
-    AABB grow(float xa, float ya, float za) const {
-        return AABB(x0 - xa, y0 - ya, z0 - za, x1 + xa, y1 + ya, z1 + za);
-    }
+    AABB grow(float xa, float ya, float za) const { return AABB(x0 - xa, y0 - ya, z0 - za, x1 + xa, y1 + ya, z1 + za); }
 
     AABB cloneMove(float xa, float ya, float za) const {
         return AABB(x0 + xa, y0 + ya, z0 + za, x1 + xa, y1 + ya, z1 + za);
@@ -157,18 +151,14 @@ public:
         return (xs + ys + zs) / 3.0f;
     }
 
-    AABB shrink(float xa, float ya, float za) {
-        return AABB(x0 + xa, y0 + ya, z0 + za, x1 - xa, y1 - ya, z1 - za);
-    }
+    AABB shrink(float xa, float ya, float za) { return AABB(x0 + xa, y0 + ya, z0 + za, x1 - xa, y1 - ya, z1 - za); }
 
-    AABB copy() {
-        return AABB(x0, y0, z0, x1, y1, z1);
-    }
+    AABB copy() { return AABB(x0, y0, z0, x1, y1, z1); }
 
     HitResult clip(const Vec3& a, const Vec3& b) {
         Vec3 xh0, xh1, yh0, yh1, zh0, zh1;
 
-		bool bxh0 = a.clipX(b, x0, xh0);
+        bool bxh0 = a.clipX(b, x0, xh0);
         bool bxh1 = a.clipX(b, x1, xh1);
 
         bool byh0 = a.clipY(b, y0, yh0);
@@ -195,8 +185,7 @@ public:
         if (bzh0 && (closest == nullptr || a.distanceToSqr(zh0) < a.distanceToSqr(*closest))) closest = &zh0;
         if (bzh1 && (closest == nullptr || a.distanceToSqr(zh1) < a.distanceToSqr(*closest))) closest = &zh1;
 
-        if (closest == nullptr)
-			return HitResult();
+        if (closest == nullptr) return HitResult();
 
         int face = -1;
 
@@ -212,17 +201,17 @@ public:
 
 private:
     bool containsX(Vec3* v) {
-//        if (!v) return false;
+        //        if (!v) return false;
         return v->y >= y0 && v->y <= y1 && v->z >= z0 && v->z <= z1;
     }
 
     bool containsY(Vec3* v) {
-//        if (!v) return false;
+        //        if (!v) return false;
         return v->x >= x0 && v->x <= x1 && v->z >= z0 && v->z <= z1;
     }
 
     bool containsZ(Vec3* v) {
-//        if (!v) return false;
+        //        if (!v) return false;
         return v->x >= x0 && v->x <= x1 && v->y >= y0 && v->y <= y1;
     }
 
@@ -237,13 +226,13 @@ public:
     }
 
     std::string toString() const {
-		std::stringstream ss;
-		ss << "AABB(" << x0 << "," << y0 << "," << z0 << " to " << x1 << "," << y1 << "," << z1 << ")";
-		return ss.str();
+        std::stringstream ss;
+        ss << "AABB(" << x0 << "," << y0 << "," << z0 << " to " << x1 << "," << y1 << "," << z1 << ")";
+        return ss.str();
     }
 
-	float x0, y0, z0;
-	float x1, y1, z1;
+    float x0, y0, z0;
+    float x1, y1, z1;
 };
 
 #endif /*NET_MINECRAFT_WORLD_PHYS__AABB_H__*/

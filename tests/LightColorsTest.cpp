@@ -18,7 +18,7 @@ LightColors getColors(float timeOfDay, float gamma = 0) {
 }
 
 float getDifference(const LightColors::Color& a, const LightColors::Color& b) {
-    return (std::max)({ std::fabs(a.r - b.r), std::fabs(a.g - b.g), std::fabs(a.b - b.b) });
+    return (std::max)({std::fabs(a.r - b.r), std::fabs(a.g - b.g), std::fabs(a.b - b.b)});
 }
 
 } // namespace
@@ -50,7 +50,7 @@ TEST_CASE("The light changes over the day without steps") {
 }
 
 TEST_CASE("More light is never darker") {
-    for (float gamma : { 0.f, 0.5f, 1.f }) {
+    for (float gamma : {0.f, 0.5f, 1.f}) {
         for (int hour = 0; hour < 24; ++hour) {
             const LightColors colors = getColors(hour / 24.f, gamma);
             bool isOrdered = true;

@@ -9,6 +9,6 @@ class Minecraft;
 enum class ButtonColor { Grey, Green, Red };
 
 namespace ButtonSkin {
-	void draw(Minecraft* minecraft, const IntRectangle& area, ControlState state, ButtonColor color = ButtonColor::Grey);
-	int getTextColor(ControlState state, ButtonColor color = ButtonColor::Grey);
-}
+void draw(Minecraft* minecraft, const IntRectangle& area, ControlState state, ButtonColor color = ButtonColor::Grey);
+int getTextColor(ControlState state, ButtonColor color = ButtonColor::Grey);
+} // namespace ButtonSkin

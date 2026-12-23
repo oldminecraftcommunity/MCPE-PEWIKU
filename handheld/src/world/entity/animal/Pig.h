@@ -7,28 +7,28 @@
 
 class Player;
 
-class Pig: public Animal
+class Pig : public Animal
 {
-	using super = Animal;
+    using super = Animal;
     static constexpr int DATA_SADDLE_ID = 16;
 
 public:
     Pig(Level* level);
 
-	int getEntityTypeId() const override;
+    int getEntityTypeId() const override;
 
-	// void addAdditonalSaveData(CompoundTag& tag) {
-	//     super::addAdditonalSaveData(tag);
-	//     tag.putBoolean("Saddle", hasSaddle());
-	// }
+    // void addAdditonalSaveData(CompoundTag& tag) {
+    //     super::addAdditonalSaveData(tag);
+    //     tag.putBoolean("Saddle", hasSaddle());
+    // }
 
-	// void readAdditionalSaveData(const CompoundTag& tag) {
-	//     super::readAdditionalSaveData(tag);
-	//     setSaddle(tag.getBoolean("Saddle"));
-	// }
+    // void readAdditionalSaveData(const CompoundTag& tag) {
+    //     super::readAdditionalSaveData(tag);
+    //     setSaddle(tag.getBoolean("Saddle"));
+    // }
 
-	int getMaxHealth() override;
-	bool isFood(const ItemInstance* item) override;
+    int getMaxHealth() override;
+    bool isFood(const ItemInstance* item) override;
 
     bool hasSaddle();
     void setSaddle(bool value);
@@ -38,7 +38,7 @@ protected:
     std::string getHurtSound() override;
     std::string getDeathSound() override;
 
-	int getDeathLoot() override;
+    int getDeathLoot() override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Pig_H__*/

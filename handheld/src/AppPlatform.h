@@ -6,52 +6,46 @@
 #include <cstring>
 #include "client/renderer/TextureData.h"
 
-class BinaryBlob {
+class BinaryBlob
+{
 public:
-	BinaryBlob()
-	:	data(nullptr),
-		size(-1) {}
+    BinaryBlob() : data(nullptr), size(-1) {}
 
-	BinaryBlob(unsigned char* data, unsigned int size)
-	:	data(data),
-		size(size) {}
+    BinaryBlob(unsigned char* data, unsigned int size) : data(data), size(size) {}
 
-	unsigned char* data;
-	int size;
+    unsigned char* data;
+    int size;
 };
 
 class AppPlatform
 {
 public:
-	AppPlatform() : keyboardVisible(false) {}
+    AppPlatform() : keyboardVisible(false) {}
     virtual ~AppPlatform() = default;
 
-	virtual void saveScreenshot(const std::string& filename, int glWidth, int glHeight) {}
-	virtual TextureData loadTexture(const std::string& filename_, bool textureFolder) { return TextureData(); }
+    virtual void saveScreenshot(const std::string& filename, int glWidth, int glHeight) {}
+    virtual TextureData loadTexture(const std::string& filename_, bool textureFolder) { return TextureData(); }
 
-	virtual BinaryBlob readAssetFile(const std::string& filename) { return BinaryBlob(); }
+    virtual BinaryBlob readAssetFile(const std::string& filename) { return BinaryBlob(); }
 
-	virtual int getScreenWidth() { return 854; }
-	virtual int getScreenHeight() { return 480; }
+    virtual int getScreenWidth() { return 854; }
+    virtual int getScreenHeight() { return 480; }
     virtual float getPixelsPerMillimeter() { return 10; }
 
-	virtual void finish() {}
-	
-	virtual bool supportsTouchscreen() { return true; }
-	
-	virtual bool supportsVibration() { return false; }
-	virtual void vibrate(int milliSeconds) {}
+    virtual void finish() {}
 
-	// text: what is already in the field
-	virtual void showKeyboard(const std::string& text) {
-		keyboardVisible = true;
-	}
-	virtual void hideKeyboard() {
-		keyboardVisible = false;
-	}
-	virtual bool isKeyboardVisible() {return keyboardVisible;}
+    virtual bool supportsTouchscreen() { return true; }
+
+    virtual bool supportsVibration() { return false; }
+    virtual void vibrate(int milliSeconds) {}
+
+    // text: what is already in the field
+    virtual void showKeyboard(const std::string& text) { keyboardVisible = true; }
+    virtual void hideKeyboard() { keyboardVisible = false; }
+    virtual bool isKeyboardVisible() { return keyboardVisible; }
+
 protected:
-	bool keyboardVisible;
+    bool keyboardVisible;
 };
 
 #endif /*APPPLATFORM_H__*/

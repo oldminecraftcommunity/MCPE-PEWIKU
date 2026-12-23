@@ -9,17 +9,17 @@ class Mob;
 class BodyControl
 {
 public:
-	// How far the head turns from the body
-	static constexpr float MAX_HEAD_TURN = 75;
+    // How far the head turns from the body
+    static constexpr float MAX_HEAD_TURN = 75;
 
-	BodyControl(Mob* mob);
+    BodyControl(Mob* mob);
 
-	void clientTick();
+    void clientTick();
 
 private:
-	Mob* mob;
-	int timeStill;
-	float lastHeadY;
+    Mob* mob;
+    int timeStill;
+    float lastHeadY;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__BodyControl_H__*/

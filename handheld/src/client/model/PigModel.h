@@ -5,9 +5,10 @@
 
 #include "QuadrupedModel.h"
 
-class PigModel: public QuadrupedModel
+class PigModel : public QuadrupedModel
 {
-	using super = QuadrupedModel;
+    using super = QuadrupedModel;
+
 public:
     PigModel(float g = 0);
 };

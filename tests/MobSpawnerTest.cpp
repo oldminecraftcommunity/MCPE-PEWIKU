@@ -94,14 +94,16 @@ TEST_CASE("At midnight monsters spawn away from the player and animals do not") 
 
 TEST_CASE("Monsters spawn away from every player") {
     MobArena arena;
-    const Player* players[] = { arena.addPlayer(110.5f, 128.5f), arena.addPlayer(145.5f, 128.5f) };
+    const Player* players[] = {arena.addPlayer(110.5f, 128.5f), arena.addPlayer(145.5f, 128.5f)};
     int monsters = 0;
     for (int round = 0; round < 10; ++round) {
-        for (int i = 0; i < 60; ++i) MobSpawner::tick(&arena.level, true, true);
+        for (int i = 0; i < 60; ++i)
+            MobSpawner::tick(&arena.level, true, true);
         for (Entity* e : arena.level.getAllEntities()) {
             if (e->getCreatureBaseType() != MobTypes::BaseEnemy) continue;
             ++monsters;
-            for (const Player* player : players) CHECK(flatDistance(*e, *player) > 20);
+            for (const Player* player : players)
+                CHECK(flatDistance(*e, *player) > 20);
             e->remove();
         }
         arena.tick(1);
@@ -126,10 +128,12 @@ TEST_CASE("By day monsters of the night leave out of sight of every player") {
         return left;
     };
 
-    for (int i = 0; i < 3000; ++i) MobSpawner::tick(&arena.level, false, false);
+    for (int i = 0; i < 3000; ++i)
+        MobSpawner::tick(&arena.level, false, false);
     CHECK(countLeft() == 20);
     arena.removePlayer(neighbour);
-    for (int i = 0; i < 3000; ++i) MobSpawner::tick(&arena.level, false, false);
+    for (int i = 0; i < 3000; ++i)
+        MobSpawner::tick(&arena.level, false, false);
     CHECK(countLeft() < 5);
 }
 

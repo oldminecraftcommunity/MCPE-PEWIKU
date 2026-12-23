@@ -10,17 +10,14 @@
 
 #include "../../tile/TreeTile.h"
 
-class TreeFeature: public Feature
+class TreeFeature : public Feature
 {
-	using super = Feature;
-public:
-	TreeFeature(bool doUpdate, int trunkType = TreeTile::NORMAL_TRUNK)
-	:	super(doUpdate),
-		trunkType(trunkType)
-	{
-	}
+    using super = Feature;
 
-	bool place(Level* level, Random* random, int x, int y, int z) override {
+public:
+    TreeFeature(bool doUpdate, int trunkType = TreeTile::NORMAL_TRUNK) : super(doUpdate), trunkType(trunkType) {}
+
+    bool place(Level* level, Random* random, int x, int y, int z) override {
         int treeHeight = random->nextInt(3) + 4;
 
         bool free = true;
@@ -45,7 +42,9 @@ public:
         if (!free) return false;
 
         int belowTile = level->getTile(x, y - 1, z);
-        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) || y >= Level::DEPTH - treeHeight - 1) return false;
+        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) ||
+            y >= Level::DEPTH - treeHeight - 1)
+            return false;
 
         placeBlock(level, x, y - 1, z, Tile::dirt->id);
 
@@ -57,18 +56,21 @@ public:
                 for (int zz = z - offs; zz <= z + offs; zz++) {
                     int zo = zz - (z);
                     if (std::abs(xo) == offs && std::abs(zo) == offs && (random->nextInt(2) == 0 || yo == 0)) continue;
-                    if (!Tile::solid[level->getTile(xx, yy, zz)]) placeBlock(level, xx, yy, zz, ((Tile*)Tile::leaves)->id);
+                    if (!Tile::solid[level->getTile(xx, yy, zz)])
+                        placeBlock(level, xx, yy, zz, ((Tile*)Tile::leaves)->id);
                 }
             }
         }
         for (int hh = 0; hh < treeHeight; hh++) {
             int t = level->getTile(x, y + hh, z);
-            if (t == 0 || t == ((Tile*)Tile::leaves)->id) placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, trunkType);
+            if (t == 0 || t == ((Tile*)Tile::leaves)->id)
+                placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, trunkType);
         }
         return true;
     }
+
 private:
-	int trunkType;
+    int trunkType;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_LEVELGEN_FEATURE__TreeFeature_H__*/

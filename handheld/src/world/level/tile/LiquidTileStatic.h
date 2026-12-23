@@ -5,16 +5,18 @@
 
 #include "LiquidTile.h"
 
-class LiquidTileStatic: public LiquidTile
+class LiquidTileStatic : public LiquidTile
 {
-	using super = LiquidTile;
+    using super = LiquidTile;
+
 public:
     LiquidTileStatic(int id, const Material* material);
 
     void neighborChanged(Level* level, int x, int y, int z, int type) override;
     void tick(Level* level, int x, int y, int z, Random* random) override;
+
 private:
-	void setDynamic(Level* level, int x, int y, int z);
+    void setDynamic(Level* level, int x, int y, int z);
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__LiquidTileStatic_H__*/

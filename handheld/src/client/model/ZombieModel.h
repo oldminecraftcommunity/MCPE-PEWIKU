@@ -8,48 +8,47 @@
 #include "../../world/item/Item.h"
 #include "../../world/item/ItemInstance.h"
 
-class ZombieModel: public HumanoidModel
+class ZombieModel : public HumanoidModel
 {
     using super = HumanoidModel;
-public:
-	ZombieModel()
-	:	holdsBow(false)
-	{}
 
-	void prepareMobModel(Mob* mob, float time, float r, float a) override {
-		super::prepareMobModel(mob, time, r, a);
-		const ItemInstance* item = mob->getCarriedItem();
-		holdsBow = item != nullptr && item->id == Item::bow->id;
-	}
+public:
+    ZombieModel() : holdsBow(false) {}
+
+    void prepareMobModel(Mob* mob, float time, float r, float a) override {
+        super::prepareMobModel(mob, time, r, a);
+        const ItemInstance* item = mob->getCarriedItem();
+        holdsBow = item != nullptr && item->id == Item::bow->id;
+    }
 
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
-		bowAndArrow = holdsBow;
-		super::setupAnim(time, r, bob, yRot, xRot, scale);
-		if (!bowAndArrow) {
-			float attack2 = (float) Mth::sin(attackTime * Mth::PI);
-			float attack = (float) Mth::sin((1 - (1 - attackTime) * (1 - attackTime)) * Mth::PI);
-			arm0.zRot = 0;// -attack;
-			arm1.zRot = 0;// +attack;
-			arm0.yRot = -(0.1f - attack2 * 0.6f);
-			arm1.yRot = +(0.1f - attack2 * 0.6f);
-			arm0.xRot = -Mth::PI / 2.0f;
-			arm1.xRot = -Mth::PI / 2.0f;
-			arm0.xRot -= attack2 * 1.2f - attack * 0.4f;
-			arm1.xRot -= attack2 * 1.2f - attack * 0.4f;
+        bowAndArrow = holdsBow;
+        super::setupAnim(time, r, bob, yRot, xRot, scale);
+        if (!bowAndArrow) {
+            float attack2 = (float)Mth::sin(attackTime * Mth::PI);
+            float attack = (float)Mth::sin((1 - (1 - attackTime) * (1 - attackTime)) * Mth::PI);
+            arm0.zRot = 0; // -attack;
+            arm1.zRot = 0; // +attack;
+            arm0.yRot = -(0.1f - attack2 * 0.6f);
+            arm1.yRot = +(0.1f - attack2 * 0.6f);
+            arm0.xRot = -Mth::PI / 2.0f;
+            arm1.xRot = -Mth::PI / 2.0f;
+            arm0.xRot -= attack2 * 1.2f - attack * 0.4f;
+            arm1.xRot -= attack2 * 1.2f - attack * 0.4f;
 
-	//        body.yRot = attack;
-			const float zBob = Mth::cos(bob * 0.09f) * 0.05f + 0.05f;
-			const float xBob = Mth::sin(bob * 0.067f) * 0.05f;
-			arm0.zRot += zBob;
-			arm1.zRot -= zBob;
-			arm0.xRot += xBob;
-			arm1.xRot -= xBob;
-		}
+            //        body.yRot = attack;
+            const float zBob = Mth::cos(bob * 0.09f) * 0.05f + 0.05f;
+            const float xBob = Mth::sin(bob * 0.067f) * 0.05f;
+            arm0.zRot += zBob;
+            arm1.zRot -= zBob;
+            arm0.xRot += xBob;
+            arm1.xRot -= xBob;
+        }
     }
 
 private:
-	// Both arms aim it
-	bool holdsBow;
+    // Both arms aim it
+    bool holdsBow;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__ZombieModel_H__*/

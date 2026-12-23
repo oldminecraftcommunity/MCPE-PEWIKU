@@ -9,24 +9,22 @@
 class Goal
 {
 public:
-	Goal()
-	:	requiredControlFlags(0)
-	{}
-	virtual ~Goal() = default;
+    Goal() : requiredControlFlags(0) {}
+    virtual ~Goal() = default;
 
-	virtual bool canUse() = 0;
-	virtual bool canContinueToUse() { return canUse(); }
-	virtual bool canInterrupt() { return true; }
+    virtual bool canUse() = 0;
+    virtual bool canContinueToUse() { return canUse(); }
+    virtual bool canInterrupt() { return true; }
 
-	virtual void start() {}
-	virtual void stop() {}
-	virtual void tick() {}
+    virtual void start() {}
+    virtual void stop() {}
+    virtual void tick() {}
 
-	void setRequiredControlFlags(int flags) { requiredControlFlags = flags; }
-	int getRequiredControlFlags() const { return requiredControlFlags; }
+    void setRequiredControlFlags(int flags) { requiredControlFlags = flags; }
+    int getRequiredControlFlags() const { return requiredControlFlags; }
 
 private:
-	int requiredControlFlags;
+    int requiredControlFlags;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__Goal_H__*/

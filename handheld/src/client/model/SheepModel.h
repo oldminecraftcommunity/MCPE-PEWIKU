@@ -5,17 +5,19 @@
 
 #include "QuadrupedModel.h"
 
-class SheepModel: public QuadrupedModel
+class SheepModel : public QuadrupedModel
 {
     using super = QuadrupedModel;
+
 public:
-	SheepModel();
+    SheepModel();
 
     /*@Override*/
     void prepareMobModel(Mob* mob, float time, float r, float a) override;
 
     /*@Override*/
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
+
 private:
     float headXRot;
 };

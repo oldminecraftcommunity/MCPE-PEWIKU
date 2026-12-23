@@ -8,15 +8,16 @@
 #include "Item.h"
 #include "ItemInstance.h"
 
-class DiggerItem: public Item
+class DiggerItem : public Item
 {
     using super = Item;
+
 protected:
-	using TileList = std::vector<Tile*>;
+    using TileList = std::vector<Tile*>;
+
 public:
     float getDestroySpeed(ItemInstance* itemInstance, Tile* tile) override {
-		if (hasTile(tile))
-			return speed;
+        if (hasTile(tile)) return speed;
         return 1;
     }
 
@@ -31,24 +32,20 @@ public:
         return true;
     }
 
-    int getAttackDamage(Entity* entity) override {
-        return attackDamage;
+    int getAttackDamage(Entity* entity) override { return attackDamage; }
+
+    bool isHandEquipped() const override { return true; }
+
+    void setTiles(const TileList& tiles) {
+        for (int i = 0; i < 256; ++i) {
+            _bTiles[i] = false;
+        }
+
+        for (unsigned int i = 0; i < tiles.size(); ++i) {
+            _bTiles[tiles[i]->id] = true;
+        }
+        this->tiles = tiles;
     }
-
-    bool isHandEquipped() const override {
-        return true;
-    }
-
-	void setTiles(const TileList& tiles) {
-		for (int i = 0; i < 256; ++i) {
-			_bTiles[i] = false;
-		}
-
-		for (unsigned int i = 0; i < tiles.size(); ++i) {
-			_bTiles[tiles[i]->id] = true;
-		}
-		this->tiles = tiles;
-	}
 
     //@Override
     //int getEnchantmentValue() {
@@ -60,25 +57,20 @@ protected:
     const Tier& tier;
 
     DiggerItem(int id, int attackDamage, const Tier& tier, const TileList& tiles = TileList())
-    :   super(id),
-        speed(tier.getSpeed()),
-        tier(tier)
-    {
-		setTiles(tiles);
+        : super(id), speed(tier.getSpeed()), tier(tier) {
+        setTiles(tiles);
 
         maxStackSize = 1;
         setMaxDamage(tier.getUses());
         this->attackDamage = attackDamage + tier.getAttackDamageBonus();
     }
 
-	bool hasTile(Tile* tile) {
-		return tile && _bTiles[tile->id];
-	}
+    bool hasTile(Tile* tile) { return tile && _bTiles[tile->id]; }
 
 private:
     int attackDamage;
     TileList tiles;
-	bool _bTiles[256];
+    bool _bTiles[256];
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__DiggerItem_H__*/

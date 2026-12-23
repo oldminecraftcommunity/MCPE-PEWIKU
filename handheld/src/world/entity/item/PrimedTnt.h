@@ -9,33 +9,36 @@
 class CompoundTag;
 
 // Lit TNT. Its explosion counts as the deed of its owner
-class PrimedTnt: public Entity
+class PrimedTnt : public Entity
 {
-	using super = Entity;
+    using super = Entity;
+
 public:
     PrimedTnt(Level* level);
-	// The igniter becomes the owner, or passes its own one on, as an arrow or other TNT does
+    // The igniter becomes the owner, or passes its own one on, as an arrow or other TNT does
     PrimedTnt(Level* level, float x, float y, float z, Entity* igniter);
 
-	void tick() override;
-	
-	bool isPickable() override;
+    void tick() override;
 
-	int getEntityTypeId() const override;
-	int getOwnerId() const override { return ownerId; }
+    bool isPickable() override;
 
-	float getShadowHeightOffs() override;
+    int getEntityTypeId() const override;
+    int getOwnerId() const override { return ownerId; }
+
+    float getShadowHeightOffs() override;
+
 protected:
-	void addAdditonalSaveData(CompoundTag& entityTag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& entityTag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
 private:
     void explode();
 
 public:
-	int life;
+    int life;
+
 private:
-	int ownerId;
+    int ownerId;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ITEM__PrimedTnt_H__*/

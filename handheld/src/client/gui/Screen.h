@@ -12,88 +12,88 @@ class MouseAction;
 class ScrollList;
 class TextBox;
 
-class Screen: public GuiComponent
+class Screen : public GuiComponent
 {
 public:
-	Screen();
+    Screen();
 
-	// Draws the list, then the buttons
-	virtual void render(int xm, int ym, float a);
+    // Draws the list, then the buttons
+    virtual void render(int xm, int ym, float a);
 
-	void init(Minecraft* minecraft, int width, int height);
-	virtual void init() {}
+    void init(Minecraft* minecraft, int width, int height);
+    virtual void init() {}
 
-	void setSize(int width, int height);
-	virtual void setupPositions() {}
+    void setSize(int width, int height);
+    virtual void setupPositions() {}
 
-	virtual void updateEvents();
-	virtual bool handleBackEvent(bool isDown) { return false; }
+    virtual void updateEvents();
+    virtual bool handleBackEvent(bool isDown) { return false; }
 
-	// The focused text box gets the keyboard
-	void focusTextBox(TextBox* box);
-	// Ends the text input; false when there was none
-	bool blurTextBox();
-	void renderTextInput(int xm, int ym);
+    // The focused text box gets the keyboard
+    void focusTextBox(TextBox* box);
+    // Ends the text input; false when there was none
+    bool blurTextBox();
+    void renderTextInput(int xm, int ym);
 
-	virtual void tick();
-	virtual void removed() {}
+    virtual void tick();
+    virtual void removed() {}
 
-	virtual bool renderGameBehind() { return true; }
+    virtual bool renderGameBehind() { return true; }
 
-	virtual bool isInGameScreen() { return true; }
-	virtual bool closeOnPlayerHurt() { return false; }
+    virtual bool isInGameScreen() { return true; }
+    virtual bool closeOnPlayerHurt() { return false; }
 
-	// What the player still has of the game's interface
-	virtual bool hasHotbar() { return false; }
-	virtual bool showsMessages() { return false; }
+    // What the player still has of the game's interface
+    virtual bool hasHotbar() { return false; }
+    virtual bool showsMessages() { return false; }
 
-	virtual void lostFocus();
+    virtual void lostFocus();
 
-	int width, height;
-	bool passEvents;
+    int width, height;
+    bool passEvents;
 
 protected:
-	virtual void mouseClicked(const MouseAction& event);
-	virtual void mouseReleased(const MouseAction& event);
-	virtual void mouseScrolled(int x, int y, int scrollDelta);
-	virtual void keyPressed(int eventKey);
-	virtual void keyboardNewChar(char inputChar) {}
+    virtual void mouseClicked(const MouseAction& event);
+    virtual void mouseReleased(const MouseAction& event);
+    virtual void mouseScrolled(int x, int y, int scrollDelta);
+    virtual void keyPressed(int eventKey);
+    virtual void keyboardNewChar(char inputChar) {}
 
-	// A shade over the game
-	void renderBackground();
-	// The turning panorama
-	void renderMenuBackground();
+    // A shade over the game
+    void renderBackground();
+    // The turning panorama
+    void renderMenuBackground();
 
-	// Highlights the control that the arrow keys start from
-	void selectFirstControl();
-	bool isReachedByKeys() const { return !selected.expired() && !isSelectedByPointer; }
-	bool hasPress() const { return !pressed.expired(); }
+    // Highlights the control that the arrow keys start from
+    void selectFirstControl();
+    bool isReachedByKeys() const { return !selected.expired() && !isSelectedByPointer; }
+    bool hasPress() const { return !pressed.expired(); }
 
-	Minecraft* minecraft;
-	Font* font;
+    Minecraft* minecraft;
+    Font* font;
 
-	// The controls that answer to the pointer: the last of the buttons is on top, the list is under them
-	std::vector<Button*> buttons;
-	ScrollList* list;
+    // The controls that answer to the pointer: the last of the buttons is on top, the list is under them
+    std::vector<Button*> buttons;
+    ScrollList* list;
 
-	std::vector<GuiControl*> tabOrder; // the arrow keys walk over these controls
-	int tabIndex;
+    std::vector<GuiControl*> tabOrder; // the arrow keys walk over these controls
+    int tabIndex;
 
 private:
-	void mouseEvent();
-	void keyboardEvent();
-	void keyboardTextEvent();
+    void mouseEvent();
+    void keyboardEvent();
+    void keyboardTextEvent();
 
-	GuiControl* controlAt(int x, float y);
-	// Ends the press; null when there was none
-	GuiControl* releaseControl();
-	void select(GuiControl* control);
-	void hover(GuiControl* control);
-	void walk(int step);
+    GuiControl* controlAt(int x, float y);
+    // Ends the press; null when there was none
+    GuiControl* releaseControl();
+    void select(GuiControl* control);
+    void hover(GuiControl* control);
+    void walk(int step);
 
-	// A click can delete controls, so the screen does not hold plain pointers
-	std::weak_ptr<GuiControl> pressed, selected;
-	bool isSelectedByPointer;
-	TextBox* focusedTextBox;
-	int pointerX, pointerY; // in window pixels
+    // A click can delete controls, so the screen does not hold plain pointers
+    std::weak_ptr<GuiControl> pressed, selected;
+    bool isSelectedByPointer;
+    TextBox* focusedTextBox;
+    int pointerX, pointerY; // in window pixels
 };

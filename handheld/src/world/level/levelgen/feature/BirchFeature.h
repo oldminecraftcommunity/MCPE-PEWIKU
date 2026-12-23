@@ -14,16 +14,14 @@
  * Same as tree feature, but slightly taller and white in color
  * 
  */
-class BirchFeature: public Feature
+class BirchFeature : public Feature
 {
-	using super = Feature;
-public:
-	BirchFeature(bool doUpdate = false)
-	:	super(doUpdate)
-	{
-	}
+    using super = Feature;
 
-	bool place(Level* level, Random* random, int x, int y, int z) override {
+public:
+    BirchFeature(bool doUpdate = false) : super(doUpdate) {}
+
+    bool place(Level* level, Random* random, int x, int y, int z) override {
         int treeHeight = random->nextInt(3) + 5;
 
         bool free = true;
@@ -48,7 +46,9 @@ public:
         if (!free) return false;
 
         int belowTile = level->getTile(x, y - 1, z);
-        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) || y >= Level::DEPTH - treeHeight - 1) return false;
+        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) ||
+            y >= Level::DEPTH - treeHeight - 1)
+            return false;
 
         placeBlock(level, x, y - 1, z, Tile::dirt->id);
 
@@ -60,13 +60,15 @@ public:
                 for (int zz = z - offs; zz <= z + offs; zz++) {
                     int zo = zz - (z);
                     if (std::abs(xo) == offs && std::abs(zo) == offs && (random->nextInt(2) == 0 || yo == 0)) continue;
-                    if (!Tile::solid[level->getTile(xx, yy, zz)]) placeBlock(level, xx, yy, zz, Tile::leaves->id, LeafTile::BIRCH_LEAF);
+                    if (!Tile::solid[level->getTile(xx, yy, zz)])
+                        placeBlock(level, xx, yy, zz, Tile::leaves->id, LeafTile::BIRCH_LEAF);
                 }
             }
         }
         for (int hh = 0; hh < treeHeight; hh++) {
             int t = level->getTile(x, y + hh, z);
-            if (t == 0 || t == ((Tile*)Tile::leaves)->id) placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, TreeTile::BIRCH_TRUNK);
+            if (t == 0 || t == ((Tile*)Tile::leaves)->id)
+                placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, TreeTile::BIRCH_TRUNK);
         }
         return true;
     }

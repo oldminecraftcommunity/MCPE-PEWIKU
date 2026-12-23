@@ -44,214 +44,216 @@ class PortForwarding;
 struct PingedCompatibleServer;
 //class ExternalFileLevelStorageSource;
 
-
 #include "../App.h"
 #include "PixelCalc.h"
 #include <memory>
 class AppPlatform;
 
-class Minecraft: public App
+class Minecraft : public App
 {
 protected:
-	Minecraft();
+    Minecraft();
+
 public:
-	~Minecraft() override;
+    ~Minecraft() override;
 
-	void init() override;
-	void setSize(int width, int height) override;
-	void reloadOptions();
+    void init() override;
+    void setSize(int width, int height) override;
+    void reloadOptions();
 
-	bool useTouchscreen();
-	bool supportNonTouchScreen();
-	void grabMouse();
-	void releaseMouse();
-	// An open screen takes the input, the world behind it gets none
-	bool isScreenCovering();
+    bool useTouchscreen();
+    bool supportNonTouchScreen();
+    void grabMouse();
+    void releaseMouse();
+    // An open screen takes the input, the world behind it gets none
+    bool isScreenCovering();
 
-	void handleBuildAction(BuildActionIntention*);
+    void handleBuildAction(BuildActionIntention*);
 
-	void toggleDimension(){}
-	bool isCreativeMode();
-	void setIsCreativeMode(bool isCreative);
-	void setScreen(Screen*);
+    void toggleDimension() {}
+    bool isCreativeMode();
+    void setIsCreativeMode(bool isCreative);
+    void setScreen(Screen*);
 
-	virtual void selectLevel(const std::string& levelId, const std::string& levelName, const LevelSettings& settings);
-	virtual void setLevel(Level* level, const std::string& message = "", LocalPlayer* forceInsertPlayer = nullptr);
+    virtual void selectLevel(const std::string& levelId, const std::string& levelName, const LevelSettings& settings);
+    virtual void setLevel(Level* level, const std::string& message = "", LocalPlayer* forceInsertPlayer = nullptr);
 
-	void generateLevel( const std::string& message, Level* level );
-	LevelStorageSource* getLevelSource();
+    void generateLevel(const std::string& message, Level* level);
+    LevelStorageSource* getLevelSource();
 
-	bool isLookingForMultiplayer = false;
-	void locateMultiplayer();
-	void cancelLocateMultiplayer();
-	bool joinMultiplayer(const PingedCompatibleServer& server);
-	/// The server of the last joinMultiplayer(); null before the first one
-	const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
-	/// @return False when the port is busy
-	bool hostMultiplayer(int port = 19132, int maxGuests = 4);
-	/// Opens or closes the router's port to match the options while this game hosts
-	void updatePortForwarding();
-	/// Shows the text in the chat, the dedicated server writes it to the console
-	void showMessage(const std::string& text);
-	Player* respawnPlayer(int playerId);
-	void respawnPlayer();
-	void resetPlayer(Player* player);
-	void doActuallyRespawnPlayer();
+    bool isLookingForMultiplayer = false;
+    void locateMultiplayer();
+    void cancelLocateMultiplayer();
+    bool joinMultiplayer(const PingedCompatibleServer& server);
+    /// The server of the last joinMultiplayer(); null before the first one
+    const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
+    /// @return False when the port is busy
+    bool hostMultiplayer(int port = 19132, int maxGuests = 4);
+    /// Opens or closes the router's port to match the options while this game hosts
+    void updatePortForwarding();
+    /// Shows the text in the chat, the dedicated server writes it to the console
+    void showMessage(const std::string& text);
+    Player* respawnPlayer(int playerId);
+    void respawnPlayer();
+    void resetPlayer(Player* player);
+    void doActuallyRespawnPlayer();
 
-	void update() override;
+    void update() override;
 
-	void tick(int nTick, int maxTick);
-	void tickInput();
+    void tick(int nTick, int maxTick);
+    void tickInput();
 
-	bool isOnlineClient();
-	bool isOnline();
-	void pauseGame(bool isBackPaused);
-	void gameLostFocus();
+    bool isOnlineClient();
+    bool isOnline();
+    void pauseGame(bool isBackPaused);
+    void gameLostFocus();
 
-	void prepareLevel(const std::string& message);
+    void prepareLevel(const std::string& message);
 
-	void leaveGame(bool renameLevel = false);
-	/// Ends the game and the connection without choosing the next screen; false while the level is generating
-	bool closeLevel(bool save);
-	/// The guest has no server any more: closes the world and shows the reason
-	void onDisconnected(const std::string& reason);
-	const ClientId& getClientId();
+    void leaveGame(bool renameLevel = false);
+    /// Ends the game and the connection without choosing the next screen; false while the level is generating
+    bool closeLevel(bool save);
+    /// The guest has no server any more: closes the world and shows the reason
+    void onDisconnected(const std::string& reason);
+    const ClientId& getClientId();
 
-	int getProgressStatusId();
+    int getProgressStatusId();
 
-	ICreator* getCreator();
+    ICreator* getCreator();
 
-	// void onGraphicsLost() {}
-	void onGraphicsReset() override;
+    // void onGraphicsLost() {}
+    void onGraphicsReset() override;
 
-	bool isLevelGenerated();
+    bool isLevelGenerated();
 
-	// Game ticks run before the frame that is being drawn; none while paused
-	int getTicksThisFrame() const;
+    // Game ticks run before the frame that is being drawn; none while paused
+    int getTicksThisFrame() const;
 
     void audioEngineOn() override;
     void audioEngineOff() override;
-    
-	void onUpdatedClient(int major, int minor, int patch, int beta);
-	void optionUpdated(const Options::Option* option, bool value);
-	void optionUpdated(const Options::Option* option, float value);
-	void optionUpdated(const Options::Option* option, int value);
+
+    void onUpdatedClient(int major, int minor, int patch, int beta);
+    void optionUpdated(const Options::Option* option, bool value);
+    void optionUpdated(const Options::Option* option, float value);
+    void optionUpdated(const Options::Option* option, int value);
 
 protected:
-	void _levelGenerated();
-	// For the list of worlds. The level must still be there.
-	void takeWorldSnapshot();
+    void _levelGenerated();
+    // For the list of worlds. The level must still be there.
+    void takeWorldSnapshot();
 
 private:
-	static void* prepareLevel_tspawn(void *p_param);
+    static void* prepareLevel_tspawn(void* p_param);
 
-	void showDisconnection();
+    void showDisconnection();
 
-	void handleMouseClick(int button);
-	void handleMouseDown(int button, bool down);
+    void handleMouseClick(int button);
+    void handleMouseDown(int button, bool down);
 
-	void _reloadInput();
+    void _reloadInput();
+
 public:
-	int width = 1;
-	int height = 1;
+    int width = 1;
+    int height = 1;
 
-	// Vars that the platform is allowed to use in the future
-	int commandPort = 4711;
-	int reserved_d1 = 0, reserved_d2 = 0;
-	float reserved_f1 = 0, reserved_f2 = 0;
+    // Vars that the platform is allowed to use in the future
+    int commandPort = 4711;
+    int reserved_d1 = 0, reserved_d2 = 0;
+    float reserved_f1 = 0, reserved_f2 = 0;
 
-	Options options;
+    Options options;
 
-	static bool useAmbientOcclusion;
-	//static bool threadInterrupt;
+    static bool useAmbientOcclusion;
+    //static bool threadInterrupt;
 
-	volatile bool pause = false;
+    volatile bool pause = false;
 
-	LevelRenderer*  levelRenderer = nullptr;
-	GameRenderer*   gameRenderer = nullptr;
-	ParticleEngine* particleEngine = nullptr;
-	SoundEngine*    soundEngine = nullptr;
+    LevelRenderer* levelRenderer = nullptr;
+    GameRenderer* gameRenderer = nullptr;
+    ParticleEngine* particleEngine = nullptr;
+    SoundEngine* soundEngine = nullptr;
 
-	GameMode* gameMode = nullptr;
+    GameMode* gameMode = nullptr;
 #ifndef STANDALONE_SERVER
-	Textures* textures = nullptr;
-	ScreenChooser screenChooser;
-	ExternalServerFile externalServers;
-	Font* font = nullptr;
+    Textures* textures = nullptr;
+    ScreenChooser screenChooser;
+    ExternalServerFile externalServers;
+    Font* font = nullptr;
 #endif
-	IRakNetInstance*  raknetInstance;
-	NetEventCallback* netCallback = nullptr;
-	std::unique_ptr<PortForwarding> portForwarding;
+    IRakNetInstance* raknetInstance;
+    NetEventCallback* netCallback = nullptr;
+    std::unique_ptr<PortForwarding> portForwarding;
 
-	int64_t lastTime = 0;
-	int64_t lastTickTime = -1;
-	float ticksSinceLastUpdate = 0;
+    int64_t lastTime = 0;
+    int64_t lastTickTime = -1;
+    float ticksSinceLastUpdate = 0;
 
-	User*  user = nullptr;
-	Level* level = nullptr;
+    User* user = nullptr;
+    Level* level = nullptr;
 
-	LocalPlayer*	player = nullptr;
-	IInputHolder*	inputHolder = nullptr;
-	Mob*			cameraTargetPlayer = nullptr;
+    LocalPlayer* player = nullptr;
+    IInputHolder* inputHolder = nullptr;
+    Mob* cameraTargetPlayer = nullptr;
 #ifndef STANDALONE_SERVER
-	Gui gui;
+    Gui gui;
 #endif
-	CThread* generateLevelThread = nullptr;
-	Screen* screen = nullptr;
-	// Seconds between the last two update() calls
-	double deltaTime = 0;
-	double lastUpdateTime;
+    CThread* generateLevelThread = nullptr;
+    Screen* screen = nullptr;
+    // Seconds between the last two update() calls
+    double deltaTime = 0;
+    double lastUpdateTime;
 #ifndef STANDALONE_SERVER
-	MouseHandler mouseHandler;
+    MouseHandler mouseHandler;
 #endif
-	bool mouseGrabbed = false; // the player controls the world; with touch controls the cursor stays free
-	// Off while CaptureMode drives the game
-	bool mouseGrabAllowed = true;
+    bool mouseGrabbed = false; // the player controls the world; with touch controls the cursor stays free
+    // Off while CaptureMode drives the game
+    bool mouseGrabAllowed = true;
 
     PixelCalc pixelCalc;
     PixelCalc pixelCalcUi;
 
-	HitResult hitResult;
-	volatile int progressStagePercentage = 0;
+    HitResult hitResult;
+    volatile int progressStagePercentage = 0;
 
-	// This field is initialized in main()
-	// It sets the base path to where worlds can be written (sdcard on android)
-	std::string externalStoragePath;
-	std::string externalCacheStoragePath;
+    // This field is initialized in main()
+    // It sets the base path to where worlds can be written (sdcard on android)
+    std::string externalStoragePath;
+    std::string externalCacheStoragePath;
+
 protected:
-	Timer timer;
+    Timer timer;
     // @note @attn @warn: this is dangerous as fuck!
-	volatile bool isGeneratingLevel = false;
-	bool _hasSignaledGeneratingLevelFinished = true;
+    volatile bool isGeneratingLevel = false;
+    bool _hasSignaledGeneratingLevelFinished = true;
 
-	LevelStorageSource* storageSource;
-	bool _running = false;
-	// Of the last hostMultiplayer()
-	int hostPort, hostMaxGuests;
+    LevelStorageSource* storageSource;
+    bool _running = false;
+    // Of the last hostMultiplayer()
+    int hostPort, hostMaxGuests;
 
 private:
-	volatile int progressStageStatusId = 0;
+    volatile int progressStageStatusId = 0;
 
-	int missTime = 0;
-	int ticks = 0;
-	bool screenMutex = false;
-	bool hasScheduledScreen = false;
-	Screen* scheduledScreen = nullptr;
+    int missTime = 0;
+    int ticks = 0;
+    bool screenMutex = false;
+    bool hasScheduledScreen = false;
+    Screen* scheduledScreen = nullptr;
 
-	bool _supportsNonTouchscreen = false;
+    bool _supportsNonTouchscreen = false;
 
-	bool _isCreativeMode;
-	//int _respawnPlayerTicks;
-	Player* _pendingRemovePlayer; // @attn @todo @fix: remove this shait and fix the respawn behaviour
+    bool _isCreativeMode;
+    //int _respawnPlayerTicks;
+    Player* _pendingRemovePlayer; // @attn @todo @fix: remove this shait and fix the respawn behaviour
 
-	PerfRenderer* _perfRenderer = nullptr;
-	CommandServer* _commandServer = nullptr;
+    PerfRenderer* _perfRenderer = nullptr;
+    CommandServer* _commandServer = nullptr;
 
-	// Waits for the next tick, the packets may still use the level
-	std::string disconnectionReason;
-	// Taken when the game joins a server
-	std::unique_ptr<ClientId> clientId;
-	std::unique_ptr<PingedCompatibleServer> joinedServer;
+    // Waits for the next tick, the packets may still use the level
+    std::string disconnectionReason;
+    // Taken when the game joins a server
+    std::unique_ptr<ClientId> clientId;
+    std::unique_ptr<PingedCompatibleServer> joinedServer;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__Minecraft_H__*/

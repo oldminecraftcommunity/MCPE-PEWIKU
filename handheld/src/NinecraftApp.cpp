@@ -35,7 +35,7 @@
 
 //#include "world/entity/player/Inventory2.h"
 
-	#include "world/level/storage/ExternalFileLevelStorageSource.h"
+#include "world/level/storage/ExternalFileLevelStorageSource.h"
 #ifndef STANDALONE_SERVER
 #include "client/renderer/Textures.h"
 #include "client/renderer/entity/ItemRenderer.h"
@@ -48,106 +48,101 @@
 
 bool NinecraftApp::_hasInitedStatics = false;
 
-NinecraftApp::NinecraftApp()
-{
-    #ifdef ANDROID
-        signal(SIGPIPE, SIG_IGN);
-    #endif
-}
-
-NinecraftApp::~NinecraftApp()
-{
-#ifndef STANDALONE_SERVER
-	delete _capture;
-	if (level && !level->isClientSide) takeWorldSnapshot();
-#endif
-	teardown();
-}
-
-void NinecraftApp::init()
-{
-	// Global initialization goes here
-	Mth::initMth();
-
-	// If we're running Android, only initialize
-	// the first time class is instanced
-	#ifdef ANDROID
-	if (!_hasInitedStatics) {
-		_hasInitedStatics = true;
-	#endif
-		Material::initMaterials();
-		MobCategory::initMobCategories();
-		Tile::initTiles();
-		Item::initItems();
-		Biome::initBiomes();
-		TileEntity::initTileEntities();
-
-	#ifdef ANDROID
-	}
-	#endif
-
-#ifndef STANDALONE_SERVER
-	initGLStates();
-	Tesselator::instance.init();
-#endif
-
-	Minecraft::init();
-
-	storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);
-	_running = false;
-
-#ifndef STANDALONE_SERVER
-	// Minecraft::init reads game_language from options.txt.
-	I18n::loadLanguage(platform(), options.language);
-	options.language = I18n::getCurrentLanguage().code;
-
-	LOGI("This: {}\n", static_cast<const void*>(this));
-	screenChooser.setScreen(SCREEN_STARTMENU);
-	_capture = CaptureMode::fromEnvironment();
+NinecraftApp::NinecraftApp() {
+#ifdef ANDROID
+    signal(SIGPIPE, SIG_IGN);
 #endif
 }
 
-void NinecraftApp::teardown()
-{
-	// On Android the next activity in this process uses them again
+NinecraftApp::~NinecraftApp() {
+#ifndef STANDALONE_SERVER
+    delete _capture;
+    if (level && !level->isClientSide) takeWorldSnapshot();
+#endif
+    teardown();
+}
+
+void NinecraftApp::init() {
+    // Global initialization goes here
+    Mth::initMth();
+
+// If we're running Android, only initialize
+// the first time class is instanced
+#ifdef ANDROID
+    if (!_hasInitedStatics) {
+        _hasInitedStatics = true;
+#endif
+        Material::initMaterials();
+        MobCategory::initMobCategories();
+        Tile::initTiles();
+        Item::initItems();
+        Biome::initBiomes();
+        TileEntity::initTileEntities();
+
+#ifdef ANDROID
+    }
+#endif
+
+#ifndef STANDALONE_SERVER
+    initGLStates();
+    Tesselator::instance.init();
+#endif
+
+    Minecraft::init();
+
+    storageSource = new ExternalFileLevelStorageSource(externalStoragePath, externalCacheStoragePath);
+    _running = false;
+
+#ifndef STANDALONE_SERVER
+    // Minecraft::init reads game_language from options.txt.
+    I18n::loadLanguage(platform(), options.language);
+    options.language = I18n::getCurrentLanguage().code;
+
+    LOGI("This: {}\n", static_cast<const void*>(this));
+    screenChooser.setScreen(SCREEN_STARTMENU);
+    _capture = CaptureMode::fromEnvironment();
+#endif
+}
+
+void NinecraftApp::teardown() {
+    // On Android the next activity in this process uses them again
 #ifndef ANDROID
-	Biome::teardownBiomes();
-	Item ::teardownItems();
-	Tile ::teardownTiles();
-	Material::teardownMaterials();
-	Recipes ::teardownRecipes();
-	TileEntity::teardownTileEntities();
+    Biome::teardownBiomes();
+    Item ::teardownItems();
+    Tile ::teardownTiles();
+    Material::teardownMaterials();
+    Recipes ::teardownRecipes();
+    TileEntity::teardownTileEntities();
 #ifndef STANDALONE_SERVER
-	if (EntityTileRenderer::instance != nullptr) {
-		delete EntityTileRenderer::instance;
-		EntityTileRenderer::instance = nullptr;
-	}
+    if (EntityTileRenderer::instance != nullptr) {
+        delete EntityTileRenderer::instance;
+        EntityTileRenderer::instance = nullptr;
+    }
 #endif
 #endif
 #ifndef STANDALONE_SERVER
 #ifdef DEBUG
-	ItemRenderer::teardown_static();
+    ItemRenderer::teardown_static();
 #endif
-	TileEntityRenderDispatcher::destroy();
+    TileEntityRenderDispatcher::destroy();
 #endif
 }
 
-void NinecraftApp::update()
-{
-	++_frames;
+void NinecraftApp::update() {
+    ++_frames;
 
-	// Generate Multitouch active pointer list
-	Multitouch::commit();
+    // Generate Multitouch active pointer list
+    Multitouch::commit();
 
 #ifndef STANDALONE_SERVER
-	if (_capture) _capture->beforeFrame(*this);
+    if (_capture) _capture->beforeFrame(*this);
 #endif
-	Minecraft::update();
+    Minecraft::update();
 #ifndef STANDALONE_SERVER
-	if (_capture) _capture->afterFrame(*this);
+    if (_capture) _capture->afterFrame(*this);
 #endif
 
-	Mouse::reset2();
+    Mouse::reset2();
 
     // Restart the server if (our modded) RakNet reports an error
     if (level && raknetInstance->isProbablyBroken() && raknetInstance->isServer()) {
@@ -155,117 +150,105 @@ void NinecraftApp::update()
     }
 
 #ifndef NDEBUG
-	updateStats();
+    updateStats();
 #endif
 }
 
-void NinecraftApp::updateStats()
-{
+void NinecraftApp::updateStats() {
 #ifndef STANDALONE_SERVER
-	if (Options::debugGl)
-		LOGI("--------------------------------------------\n");
+    if (Options::debugGl) LOGI("--------------------------------------------\n");
 
-	const int64_t now = getTimeMs();
+    const int64_t now = getTimeMs();
 
-	if (now >= lastTime + 1000)
-	{
-		if (player) {
-			LOGI("{} fps   \t{:3} chunk updates.   ({:.2f}, {:.2f}, {:.2f})\n",
-				_frames, Chunk::updates, player->x, player->y, player->z);
-			Chunk::resetUpdates();
-			LOGI("{}", levelRenderer->gatherStats1());
-		} else {
-			LOGI("{} fps\n", _frames);
-		}
+    if (now >= lastTime + 1000) {
+        if (player) {
+            LOGI(
+                "{} fps   \t{:3} chunk updates.   ({:.2f}, {:.2f}, {:.2f})\n", _frames, Chunk::updates, player->x,
+                player->y, player->z
+            );
+            Chunk::resetUpdates();
+            LOGI("{}", levelRenderer->gatherStats1());
+        } else {
+            LOGI("{} fps\n", _frames);
+        }
 
-		lastTime = now;
-		_frames = 0;
+        lastTime = now;
+        _frames = 0;
 #ifdef GLDEBUG
-		while (true) {
-			int error = glGetError();
-			if (error == GL_NO_ERROR) break;
+        while (true) {
+            int error = glGetError();
+            if (error == GL_NO_ERROR) break;
 
-			LOGE("OpenGL error {}\n", error);
-		}
+            LOGE("OpenGL error {}\n", error);
+        }
 #endif
-	}
+    }
 #endif /* STANDALONE_SERVER */
 }
 
-void NinecraftApp::initGLStates()
-{
+void NinecraftApp::initGLStates() {
 #ifndef STANDALONE_SERVER
-	//glShadeModel2(GL_SMOOTH);
-	//glClearDepthf(1.0f);
-	glEnable2(GL_DEPTH_TEST);
-	glDepthFunc(GL_LEQUAL);
-	glDepthRangef(0, 1);
-	glEnable2(GL_ALPHA_TEST);
-	glAlphaFunc(GL_GREATER, 0.1f);
-	glEnable(GL_CULL_FACE);
-	glCullFace(GL_BACK);
+    //glShadeModel2(GL_SMOOTH);
+    //glClearDepthf(1.0f);
+    glEnable2(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthRangef(0, 1);
+    glEnable2(GL_ALPHA_TEST);
+    glAlphaFunc(GL_GREATER, 0.1f);
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
 
-	glEnable2(GL_TEXTURE_2D);
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
+    glEnable2(GL_TEXTURE_2D);
+    glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
 
-	//glLineWidth(4);
+    //glLineWidth(4);
 #endif /* STANDALONE_SERVER */
 }
 
 void NinecraftApp::restartServer() {
     if (!level) return;
 
-	for (auto i = std::ssize(level->players) - 1; i >= 0; --i) {
+    for (auto i = std::ssize(level->players) - 1; i >= 0; --i) {
         Player* p = level->players[i];
-        if (p != player)
-            level->removeEntity(p);
+        if (p != player) level->removeEntity(p);
     }
 
-	raknetInstance->resetIsBroken();
+    raknetInstance->resetIsBroken();
     showMessage(I18n::get("multiplayer.serverRestarted"));
     hostMultiplayer(hostPort, hostMaxGuests);
     if (netCallback) netCallback->levelGenerated(level);
 }
 
-bool NinecraftApp::handleBack(bool isDown)
-{
-	if (isGeneratingLevel)
-	{
-		return true;
-	}
-	if (level)
-	{
-		if (!isDown)
-		{
-			if (screen)
-			{
-				if (!screen->handleBackEvent(isDown))
-				{
-					if (player->containerMenu) player->closeContainer();
-					setScreen(nullptr);
-				}
-				return true;
-			} else {
-				pauseGame(true);
-			}
-			//leaveGame();
-			return false;
-		}
-		return true;
-	}
-	else if (screen)
-	{
-		return screen->handleBackEvent(isDown);
-	}
-	return false;
+bool NinecraftApp::handleBack(bool isDown) {
+    if (isGeneratingLevel) {
+        return true;
+    }
+    if (level) {
+        if (!isDown) {
+            if (screen) {
+                if (!screen->handleBackEvent(isDown)) {
+                    if (player->containerMenu) player->closeContainer();
+                    setScreen(nullptr);
+                }
+                return true;
+            } else {
+                pauseGame(true);
+            }
+            //leaveGame();
+            return false;
+        }
+        return true;
+    } else if (screen) {
+        return screen->handleBackEvent(isDown);
+    }
+    return false;
 }
 
-void NinecraftApp::onGraphicsReset()
-{
+void NinecraftApp::onGraphicsReset() {
 #ifndef STANDALONE_SERVER
-	initGLStates();
-	Tesselator::instance.init();
+    initGLStates();
+    Tesselator::instance.init();
 
-	Minecraft::onGraphicsReset();
+    Minecraft::onGraphicsReset();
 #endif
 }

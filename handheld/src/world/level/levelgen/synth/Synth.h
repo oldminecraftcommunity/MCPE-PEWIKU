@@ -6,11 +6,11 @@
 class Synth
 {
 public:
-	virtual ~Synth();
+    virtual ~Synth();
 
-	int getDataSize(int width, int height);
+    int getDataSize(int width, int height);
 
-	virtual float getValue(float x, float y) = 0;
+    virtual float getValue(float x, float y) = 0;
 
     void create(int width, int height, float* result);
 };

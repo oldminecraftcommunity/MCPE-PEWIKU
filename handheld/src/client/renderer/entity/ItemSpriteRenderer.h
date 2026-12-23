@@ -5,14 +5,15 @@
 
 #include "EntityRenderer.h"
 
-class ItemSpriteRenderer: public EntityRenderer
+class ItemSpriteRenderer : public EntityRenderer
 {
 public:
     ItemSpriteRenderer(int icon);
 
-	void render(Entity* e, float x, float y, float z, float rot, float a) override;
+    void render(Entity* e, float x, float y, float z, float rot, float a) override;
+
 private:
-	int icon;
+    int icon;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__ItemSpriteRenderer_H__*/

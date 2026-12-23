@@ -8,15 +8,12 @@
 #include "../material/Material.h"
 #include "../../entity/player/Player.h"
 
-class WorkbenchTile: public Tile
+class WorkbenchTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-    WorkbenchTile(int id)
-	:	super(id, Material::wood)
-	{
-        tex = 11 + 16 * 3;
-    }
+    WorkbenchTile(int id) : super(id, Material::wood) { tex = 11 + 16 * 3; }
 
     int getTexture(int face) override {
         if (face == 1) return tex - 16;
@@ -25,8 +22,8 @@ public:
         return tex;
     }
 
-	bool use(Level* level, int x, int y, int z, Player* player) override {
-		player->startCrafting(x, y, z, Recipe::SIZE_3X3);
+    bool use(Level* level, int x, int y, int z, Player* player) override {
+        player->startCrafting(x, y, z, Recipe::SIZE_3X3);
         return true;
     }
 };

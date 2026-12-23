@@ -11,74 +11,61 @@
 class BinaryHeap
 {
 public:
-    BinaryHeap()
-    :   _size(0),
-		_maxSize(1024)
-    {
-		_heap = new Node*[_maxSize];
+    BinaryHeap() : _size(0), _maxSize(1024) {
+        _heap = new Node*[_maxSize];
         //heap.reserve(1024);
     }
 
-	~BinaryHeap() {
-		// @todo: figure out who's managing the memory
-		delete[] _heap;
-	}
+    ~BinaryHeap() {
+        // @todo: figure out who's managing the memory
+        delete[] _heap;
+    }
 
-    Node* insert(Node* node)
-    {
-        if (node->heapIdx>=0) {
+    Node* insert(Node* node) {
+        if (node->heapIdx >= 0) {
             LOGE("BinaryHeap::insert. Node already added!\n");
         }
 
-		if (_size == _maxSize)
-		{
-			Node** newHeap = new Node*[_maxSize = _size << 1];
-			for (int i = 0; i < _size; ++i)
-				newHeap[i] = _heap[i];
+        if (_size == _maxSize) {
+            Node** newHeap = new Node*[_maxSize = _size << 1];
+            for (int i = 0; i < _size; ++i)
+                newHeap[i] = _heap[i];
 
-			//System.arraycopy(heap, 0, newHeap, 0, size);
-			delete[] _heap;
-			_heap = newHeap;
-		}
+            //System.arraycopy(heap, 0, newHeap, 0, size);
+            delete[] _heap;
+            _heap = newHeap;
+        }
 
         // Insert at end and bubble up.
         _heap[_size] = node;
-		//heap.push_back(node);
+        //heap.push_back(node);
         node->heapIdx = _size;
         upHeap(_size++);
 
         return node;
     }
-    
-    void clear() {
-        _size = 0;
-    }
 
-    Node* pop()
-    {
+    void clear() { _size = 0; }
+
+    Node* pop() {
         Node* popped = _heap[0];
         _heap[0] = _heap[--_size];
         _heap[_size] = nullptr;
-		//heap.pop_back(); //?
+        //heap.pop_back(); //?
         if (_size > 0) downHeap(0);
-        popped->heapIdx=-1;
+        popped->heapIdx = -1;
         return popped;
     }
 
-    void remove(Node* node)
-    {
+    void remove(Node* node) {
         // This is what node->heapIdx is for.
         _heap[node->heapIdx] = _heap[--_size];
         _heap[_size] = nullptr;
-		//heap.pop_back(); //?
-        if (_size > node->heapIdx)
-        {
-            if (_heap[node->heapIdx]->f < node->f)
-            {
+        //heap.pop_back(); //?
+        if (_size > node->heapIdx) {
+            if (_heap[node->heapIdx]->f < node->f) {
                 upHeap(node->heapIdx);
-            }
-            else
-            {
+            } else {
                 downHeap(node->heapIdx);
             }
         }
@@ -86,59 +73,45 @@ public:
         node->heapIdx = -1;
     }
 
-    void changeCost(Node* node, float newCost)
-    {
+    void changeCost(Node* node, float newCost) {
         float oldCost = node->f;
         node->f = newCost;
-        if (newCost < oldCost)
-        {
+        if (newCost < oldCost) {
             upHeap(node->heapIdx);
-        }
-        else
-        {
+        } else {
             downHeap(node->heapIdx);
         }
     }
 
-    int size()
-    {
-        return _size;
-    }
+    int size() { return _size; }
 
-    bool isEmpty() {
-        return _size==0;
-    }
+    bool isEmpty() { return _size == 0; }
 
 private:
-    void upHeap(int idx)
-    {
+    void upHeap(int idx) {
         Node* node = _heap[idx];
         float cost = node->f;
-        while (idx > 0)
-        {
+        while (idx > 0) {
             int parentIdx = (idx - 1) >> 1;
             Node* parent = _heap[parentIdx];
-            if (cost < parent->f)
-            {
-				//LOGI("idx1: {}\n", idx);
+            if (cost < parent->f) {
+                //LOGI("idx1: {}\n", idx);
                 _heap[idx] = parent;
                 parent->heapIdx = idx;
                 idx = parentIdx;
-            }
-            else break;
+            } else
+                break;
         }
-		//LOGI("idx2: {}\n", idx);
+        //LOGI("idx2: {}\n", idx);
         _heap[idx] = node;
         node->heapIdx = idx;
     }
 
-    void downHeap(int idx)
-    {
+    void downHeap(int idx) {
         Node* node = _heap[idx];
         float cost = node->f;
 
-        while (true)
-        {
+        while (true) {
             int leftIdx = 1 + (idx << 1);
             int rightIdx = leftIdx + 1;
 
@@ -151,53 +124,45 @@ private:
             Node* rightNode;
             float rightCost;
 
-            if (rightIdx >= _size)
-            {
+            if (rightIdx >= _size) {
                 // Only need to compare with left.
                 rightNode = nullptr;
-                rightCost = FLT_MAX;//.POSITIVE_INFINITY;
-            }
-            else
-            {
+                rightCost = FLT_MAX; //.POSITIVE_INFINITY;
+            } else {
                 rightNode = _heap[rightIdx];
                 rightCost = rightNode->f;
             }
 
             // Find the smallest of the three costs: the corresponding node
             // should be the parent.
-            if (leftCost < rightCost)
-            {
-                if (leftCost < cost)
-                {
+            if (leftCost < rightCost) {
+                if (leftCost < cost) {
                     _heap[idx] = leftNode;
                     leftNode->heapIdx = idx;
-					//LOGI("idx3: {}\n", idx);
+                    //LOGI("idx3: {}\n", idx);
                     idx = leftIdx;
-                }
-                else break;
-            }
-            else
-            {
-                if (rightCost < cost)
-                {
+                } else
+                    break;
+            } else {
+                if (rightCost < cost) {
                     _heap[idx] = rightNode;
                     rightNode->heapIdx = idx;
-					//LOGI("idx4: {}\n", idx);
+                    //LOGI("idx4: {}\n", idx);
                     idx = rightIdx;
-                }
-                else break;
+                } else
+                    break;
             }
         }
 
-		//LOGI("idx5: {}\n", idx);
+        //LOGI("idx5: {}\n", idx);
         _heap[idx] = node;
         node->heapIdx = idx;
     }
 
-	Node** _heap;
+    Node** _heap;
 
     int _size;
-	int _maxSize;
+    int _maxSize;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_PATHFINDER__BinaryHeap_H__*/

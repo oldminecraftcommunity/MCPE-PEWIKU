@@ -27,13 +27,13 @@
 // Light a block face gets by its direction, as red, green, blue factors: the top a little warm, the
 // rest a little cool. In luma the top is 1.0, north and south (-Z, +Z) 0.8, west and east (-X, +X)
 // 0.6, the bottom 0.5.
-constexpr float ShadeBottom[3]     = { 0.50f, 0.50f, 0.50f };
-constexpr float ShadeTop[3]        = { 1.00f, 1.00f, 1.00f };
-constexpr float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
-constexpr float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
+constexpr float ShadeBottom[3] = {0.50f, 0.50f, 0.50f};
+constexpr float ShadeTop[3] = {1.00f, 1.00f, 1.00f};
+constexpr float ShadeNorthSouth[3] = {0.80f, 0.80f, 0.80f};
+constexpr float ShadeWestEast[3] = {0.60f, 0.60f, 0.60f};
 
 static const float* const FaceShades[6] = {
-	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast,
+    ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast,
 };
 
 // Two triangles blend the values at the corners of a side as the bilinear blend does only if both diagonals
@@ -43,913 +43,908 @@ constexpr float MaxTwist = 0.02f;
 
 // How much a light level more adds to red, green and blue together at this level, see LightTexture
 static float getBrightnessOfLevel(float level) {
-	const float rest = 4 - level / 5;
-	return 0.8f / (rest * rest);
+    const float rest = 4 - level / 5;
+    return 0.8f / (rest * rest);
 }
 
 static float getDepth(const Tile* tt, int face) {
-	switch (face) {
-	case Facing::DOWN: return 1 - tt->yy0;
-	case Facing::UP: return tt->yy1;
-	case Facing::NORTH: return 1 - tt->zz0;
-	case Facing::SOUTH: return tt->zz1;
-	case Facing::WEST: return 1 - tt->xx0;
-	default: return tt->xx1;
-	}
+    switch (face) {
+    case Facing::DOWN: return 1 - tt->yy0;
+    case Facing::UP: return tt->yy1;
+    case Facing::NORTH: return 1 - tt->zz0;
+    case Facing::SOUTH: return tt->zz1;
+    case Facing::WEST: return 1 - tt->xx0;
+    default: return tt->xx1;
+    }
 }
 
 static void splitColor(int color, float* rgb) {
-	rgb[0] = ((color >> 16) & 0xff) / 255.0f;
-	rgb[1] = ((color >> 8) & 0xff) / 255.0f;
-	rgb[2] = (color & 0xff) / 255.0f;
+    rgb[0] = ((color >> 16) & 0xff) / 255.0f;
+    rgb[1] = ((color >> 8) & 0xff) / 255.0f;
+    rgb[2] = (color & 0xff) / 255.0f;
 }
 
 void TileRenderer::lightTile(Tile* tt, int x, int y, int z) {
-	float color[3];
-	splitColor(tt->getColor(level, x, y, z), color);
-	Tesselator::instance.color(color[0], color[1], color[2]);
-	Tesselator::instance.light(tt->getLight(level, x, y, z));
+    float color[3];
+    splitColor(tt->getColor(level, x, y, z), color);
+    Tesselator::instance.color(color[0], color[1], color[2]);
+    Tesselator::instance.light(tt->getLight(level, x, y, z));
 }
 
 void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color) {
-	float* rgb = sideColor;
-	splitColor(color, rgb);
-	for (int k = 0; k < 3; ++k)
-		rgb[k] *= FaceShades[face][k];
+    float* rgb = sideColor;
+    splitColor(color, rgb);
+    for (int k = 0; k < 3; ++k)
+        rgb[k] *= FaceShades[face][k];
 
-	// Lava glows evenly
-	isSideSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
-	sideTint = SurfaceTint::get(tt);
-	if (isSideSmooth) {
-		sideLight.calculate(level, tt, x, y, z, face, depth);
-		return;
-	}
-	if (sideTint) sideTint->apply(x + 0.5f, z + 0.5f, rgb);
-	const bool isInside = depth < 1;
-	Tesselator::instance.color(rgb[0], rgb[1], rgb[2]);
-	Tesselator::instance.light(isInside ? tt->getLight(level, x, y, z)
-		: tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face]));
+    // Lava glows evenly
+    isSideSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
+    sideTint = SurfaceTint::get(tt);
+    if (isSideSmooth) {
+        sideLight.calculate(level, tt, x, y, z, face, depth);
+        return;
+    }
+    if (sideTint) sideTint->apply(x + 0.5f, z + 0.5f, rgb);
+    const bool isInside = depth < 1;
+    Tesselator::instance.color(rgb[0], rgb[1], rgb[2]);
+    Tesselator::instance.light(
+        isInside ? tt->getLight(level, x, y, z)
+                 : tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face])
+    );
 }
 
 void TileRenderer::tesselateSide(const Corner* q) {
-	Tesselator& t = Tesselator::instance;
-	if (!isSideSmooth) {
-		for (int k = 0; k < 4; ++k)
-			t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
-		return;
-	}
+    Tesselator& t = Tesselator::instance;
+    if (!isSideSmooth) {
+        for (int k = 0; k < 4; ++k)
+            t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+        return;
+    }
 
-	SideLight::Point points[4];
-	for (int i = 0; i < 4; ++i)
-		points[i] = sideLight.at(q[i].x, q[i].y, q[i].z);
+    SideLight::Point points[4];
+    for (int i = 0; i < 4; ++i)
+        points[i] = sideLight.at(q[i].x, q[i].y, q[i].z);
 
-	float colors[4][3];
-	for (int i = 0; i < 4; ++i) {
-		std::copy(sideColor, sideColor + 3, colors[i]);
-		if (sideTint) sideTint->apply(q[i].x, q[i].z, colors[i]);
-	}
-	tesselateSide(q, points, colors);
+    float colors[4][3];
+    for (int i = 0; i < 4; ++i) {
+        std::copy(sideColor, sideColor + 3, colors[i]);
+        if (sideTint) sideTint->apply(q[i].x, q[i].z, colors[i]);
+    }
+    tesselateSide(q, points, colors);
 }
 
 static void putCorner(const TileRenderer::Corner& corner, const SideLight::Point& point, const float* color) {
-	Tesselator& t = Tesselator::instance;
-	t.color(color[0] * point.shade, color[1] * point.shade, color[2] * point.shade);
-	t.light(point.light);
-	t.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
+    Tesselator& t = Tesselator::instance;
+    t.color(color[0] * point.shade, color[1] * point.shade, color[2] * point.shade);
+    t.light(point.light);
+    t.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
 }
 
 void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points, const float colors[4][3]) {
-	float brightness[4];
-	for (int i = 0; i < 4; ++i)
-		brightness[i] = points[i].shade * (colors[i][0] + colors[i][1] + colors[i][2]);
-	const CellLight light02 = points[0].light + points[2].light, light13 = points[1].light + points[3].light;
-	const float brightest = (std::max)((std::max)(light02.block, light02.sky), (std::max)(light13.block, light13.sky)) / 2;
-	const float twist = std::fabs(brightness[0] - brightness[1] + brightness[2] - brightness[3])
-		+ (std::fabs(light02.block - light13.block) + std::fabs(light02.sky - light13.sky)) * getBrightnessOfLevel((std::min)(brightest, 15.0f));
+    float brightness[4];
+    for (int i = 0; i < 4; ++i)
+        brightness[i] = points[i].shade * (colors[i][0] + colors[i][1] + colors[i][2]);
+    const CellLight light02 = points[0].light + points[2].light, light13 = points[1].light + points[3].light;
+    const float brightest =
+        (std::max)((std::max)(light02.block, light02.sky), (std::max)(light13.block, light13.sky)) / 2;
+    const float twist = std::fabs(brightness[0] - brightness[1] + brightness[2] - brightness[3]) +
+                        (std::fabs(light02.block - light13.block) + std::fabs(light02.sky - light13.sky)) *
+                            getBrightnessOfLevel((std::min)(brightest, 15.0f));
 
-	if (twist > MaxTwist) {
-		// Four triangles around the middle, which takes the mean of the corners as the bilinear
-		// blend does. Two would bend the shade along the diagonal they share.
-		Corner m = { 0, 0, 0, 0, 0 };
-		SideLight::Point middle = { 0, (light02 + light13) * 0.25f };
-		float middleColor[3] = { 0, 0, 0 };
-		for (int i = 0; i < 4; ++i) {
-			m.x += q[i].x / 4; m.y += q[i].y / 4; m.z += q[i].z / 4;
-			m.u += q[i].u / 4; m.v += q[i].v / 4;
-			middle.shade += points[i].shade / 4;
-			for (int k = 0; k < 3; ++k)
-				middleColor[k] += colors[i][k] / 4;
-		}
-		// Two quads of the middle and three corners each. The tesselator cuts a quad along its first
-		// and third vertex, so each quad gives two of the triangles around the middle.
-		constexpr int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
-		for (int h = 0; h < 2; ++h) {
-			putCorner(m, middle, middleColor);
-			for (int j = 0; j < 3; ++j) {
-				const int i = halves[h][j];
-				putCorner(q[i], points[i], colors[i]);
-			}
-		}
-		return;
-	}
+    if (twist > MaxTwist) {
+        // Four triangles around the middle, which takes the mean of the corners as the bilinear
+        // blend does. Two would bend the shade along the diagonal they share.
+        Corner m = {0, 0, 0, 0, 0};
+        SideLight::Point middle = {0, (light02 + light13) * 0.25f};
+        float middleColor[3] = {0, 0, 0};
+        for (int i = 0; i < 4; ++i) {
+            m.x += q[i].x / 4;
+            m.y += q[i].y / 4;
+            m.z += q[i].z / 4;
+            m.u += q[i].u / 4;
+            m.v += q[i].v / 4;
+            middle.shade += points[i].shade / 4;
+            for (int k = 0; k < 3; ++k)
+                middleColor[k] += colors[i][k] / 4;
+        }
+        // Two quads of the middle and three corners each. The tesselator cuts a quad along its first
+        // and third vertex, so each quad gives two of the triangles around the middle.
+        constexpr int halves[2][3] = {{0, 1, 2}, {2, 3, 0}};
+        for (int h = 0; h < 2; ++h) {
+            putCorner(m, middle, middleColor);
+            for (int j = 0; j < 3; ++j) {
+                const int i = halves[h][j];
+                putCorner(q[i], points[i], colors[i]);
+            }
+        }
+        return;
+    }
 
-	for (int k = 0; k < 4; ++k)
-		putCorner(q[k], points[k], colors[k]);
+    for (int k = 0; k < 4; ++k)
+        putCorner(q[k], points[k], colors[k]);
 }
 
-TileRenderer::TileRenderer( LevelSource* level /* = nullptr */ )
-:	level(level),
-	fixedTexture(-1),
-	xFlipTexture(false),
-	noCulling(false),
-	isSideSmooth(false),
-	sideTint(nullptr)
-{
-}
+TileRenderer::TileRenderer(LevelSource* level /* = nullptr */)
+    : level(level), fixedTexture(-1), xFlipTexture(false), noCulling(false), isSideSmooth(false), sideTint(nullptr) {}
 
 bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
-	const int color = tt->getColor(level, x, y, z);
-	bool changed = false;
-	for (int face = 0; face < 6; ++face) {
-		const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
-		if (!noCulling && !tt->shouldRenderFace(level, nextX, nextY, nextZ, face)) continue;
+    const int color = tt->getColor(level, x, y, z);
+    bool changed = false;
+    for (int face = 0; face < 6; ++face) {
+        const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
+        if (!noCulling && !tt->shouldRenderFace(level, nextX, nextY, nextZ, face)) continue;
 
-		// Only the top of the grass takes its colour
-		const bool isPlain = tt == (Tile*)Tile::grass && face != Facing::UP;
-		lightSide(tt, x, y, z, face, getDepth(tt, face), isPlain ? 0xffffff : color);
-		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
-		changed = true;
-	}
-	isSideSmooth = false;
-	return changed;
+        // Only the top of the grass takes its colour
+        const bool isPlain = tt == (Tile*)Tile::grass && face != Facing::UP;
+        lightSide(tt, x, y, z, face, getDepth(tt, face), isPlain ? 0xffffff : color);
+        renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+        changed = true;
+    }
+    isSideSmooth = false;
+    return changed;
 }
 
 void TileRenderer::renderFace(Tile* tt, float x, float y, float z, int face, int tex) {
-	using RenderFace = void (TileRenderer::*)(Tile*, float, float, float, int);
-	static const RenderFace renderFaces[6] = {
-		&TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
-		&TileRenderer::renderSouth, &TileRenderer::renderWest, &TileRenderer::renderEast,
-	};
-	(this->*renderFaces[face])(tt, x, y, z, tex);
+    using RenderFace = void (TileRenderer::*)(Tile*, float, float, float, int);
+    static const RenderFace renderFaces[6] = {
+        &TileRenderer::renderFaceDown, &TileRenderer::renderFaceUp, &TileRenderer::renderNorth,
+        &TileRenderer::renderSouth,    &TileRenderer::renderWest,   &TileRenderer::renderEast,
+    };
+    (this->*renderFaces[face])(tt, x, y, z, tex);
 }
 
-void TileRenderer::tesselateInWorld( Tile* tile, int x, int y, int z, int fixedTexture )
-{
-	this->fixedTexture = fixedTexture;
-	tesselateInWorld(tile, x, y, z);
-	this->fixedTexture = -1;
+void TileRenderer::tesselateInWorld(Tile* tile, int x, int y, int z, int fixedTexture) {
+    this->fixedTexture = fixedTexture;
+    tesselateInWorld(tile, x, y, z);
+    this->fixedTexture = -1;
 }
 
-bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
-{
-	int shape = tt->getRenderShape();
-	tt->updateShape(level, x, y, z);
+bool TileRenderer::tesselateInWorld(Tile* tt, int x, int y, int z) {
+    int shape = tt->getRenderShape();
+    tt->updateShape(level, x, y, z);
 
-	if (shape == Tile::SHAPE_BLOCK) {
-		return tesselateBlockInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_WATER) {
-		return tesselateWaterInWorld(tt, x, y, z);
+    if (shape == Tile::SHAPE_BLOCK) {
+        return tesselateBlockInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_WATER) {
+        return tesselateWaterInWorld(tt, x, y, z);
     } else if (shape == Tile::SHAPE_CACTUS) {
         return tesselateCactusInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_CROSS_TEXTURE) {
-		return tesselateCrossInWorld(tt, x, y, z);
-	} else if(shape == Tile::SHAPE_STEM) {
-		return tesselateStemInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_ROWS) {
+    } else if (shape == Tile::SHAPE_CROSS_TEXTURE) {
+        return tesselateCrossInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_STEM) {
+        return tesselateStemInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_ROWS) {
         return tesselateRowInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_TORCH) {
-		return tesselateTorchInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_FIRE) {
-		return tesselateFireInWorld(tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_RED_DUST) {
-    //    return tesselateDustInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_LADDER) {
-		return tesselateLadderInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_DOOR) {
-		return tesselateDoorInWorld(tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_RAIL) {
-    //    return tesselateRailInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_STAIRS) {
-		return tesselateStairsInWorld((StairTile*)tt, x, y, z);
+    } else if (shape == Tile::SHAPE_TORCH) {
+        return tesselateTorchInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_FIRE) {
+        return tesselateFireInWorld(tt, x, y, z);
+        //} else if (shape == Tile::SHAPE_RED_DUST) {
+        //    return tesselateDustInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_LADDER) {
+        return tesselateLadderInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_DOOR) {
+        return tesselateDoorInWorld(tt, x, y, z);
+        //} else if (shape == Tile::SHAPE_RAIL) {
+        //    return tesselateRailInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_STAIRS) {
+        return tesselateStairsInWorld((StairTile*)tt, x, y, z);
     } else if (shape == Tile::SHAPE_FENCE) {
         return tesselateFenceInWorld((FenceTile*)tt, x, y, z);
-	} else if (shape == Tile::SHAPE_FENCE_GATE) {
-		return tesselateFenceGateInWorld((FenceGateTile*) tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_LEVER) {
-    //    return tesselateLeverInWorld(tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_BED) {
-    //    return tesselateBedInWorld(tt, x, y, z);
-    //} else if (shape == Tile::SHAPE_DIODE) {
-    //    return tesselateDiodeInWorld(tt, x, y, z);
-	} else if (shape == Tile::SHAPE_IRON_FENCE) {
-		return tesselateThinFenceInWorld((ThinFenceTile*) tt, x, y, z);
-	} else if(shape == Tile::SHAPE_BED) {
-		return tesselateBedInWorld(tt, x, y, z);
-	} else {
-		return false;
-	}
+    } else if (shape == Tile::SHAPE_FENCE_GATE) {
+        return tesselateFenceGateInWorld((FenceGateTile*)tt, x, y, z);
+        //} else if (shape == Tile::SHAPE_LEVER) {
+        //    return tesselateLeverInWorld(tt, x, y, z);
+        //} else if (shape == Tile::SHAPE_BED) {
+        //    return tesselateBedInWorld(tt, x, y, z);
+        //} else if (shape == Tile::SHAPE_DIODE) {
+        //    return tesselateDiodeInWorld(tt, x, y, z);
+    } else if (shape == Tile::SHAPE_IRON_FENCE) {
+        return tesselateThinFenceInWorld((ThinFenceTile*)tt, x, y, z);
+    } else if (shape == Tile::SHAPE_BED) {
+        return tesselateBedInWorld(tt, x, y, z);
+    } else {
+        return false;
+    }
 }
 
-void TileRenderer::tesselateInWorldNoCulling( Tile* tile, int x, int y, int z )
-{
-	noCulling = true;
-	tesselateInWorld(tile, x, y, z);
-	noCulling = false;
+void TileRenderer::tesselateInWorldNoCulling(Tile* tile, int x, int y, int z) {
+    noCulling = true;
+    tesselateInWorld(tile, x, y, z);
+    noCulling = false;
 }
 
-bool TileRenderer::tesselateFireInWorld( Tile* tt, int x, int y, int z )
-{
-	struct Uv { float u0, u1, v0, v1; };
-	const auto uvOf = [](int tex) {
-		const int xt = (tex & 0xf) << 4;
-		const int yt = tex & 0xf0;
-		return Uv{ xt / 256.0f, (xt + 15.99f) / 256.0f, yt / 256.0f, (yt + 15.99f) / 256.0f };
-	};
+bool TileRenderer::tesselateFireInWorld(Tile* tt, int x, int y, int z) {
+    struct Uv {
+        float u0, u1, v0, v1;
+    };
+    const auto uvOf = [](int tex) {
+        const int xt = (tex & 0xf) << 4;
+        const int yt = tex & 0xf0;
+        return Uv{xt / 256.0f, (xt + 15.99f) / 256.0f, yt / 256.0f, (yt + 15.99f) / 256.0f};
+    };
 
-	Tesselator& t = Tesselator::instance;
+    Tesselator& t = Tesselator::instance;
 
-	lightTile(tt, x, y, z);
+    lightTile(tt, x, y, z);
 
-	// Two textures for the two layers of flames, the same one for FireTile
-	const int texA = fixedTexture >= 0 ? fixedTexture : tt->getTexture(0);
-	const int texB = fixedTexture >= 0 ? fixedTexture : tt->getTexture(1);
-	const Uv a = uvOf(texA);
-	const Uv b = texB == texA ? a : uvOf(texB);
+    // Two textures for the two layers of flames, the same one for FireTile
+    const int texA = fixedTexture >= 0 ? fixedTexture : tt->getTexture(0);
+    const int texB = fixedTexture >= 0 ? fixedTexture : tt->getTexture(1);
+    const Uv a = uvOf(texA);
+    const Uv b = texB == texA ? a : uvOf(texB);
 
-	float h = 1.4f;
-	if (level->isSolidBlockingTile(x, y - 1, z) || Tile::fire->canBurn(level, x, y - 1, z)) {
-		// Standing on the ground: two crossed pairs of slanted sheets
-		float x0 = x + 0.5f + 0.2f;
-		float x1 = x + 0.5f - 0.2f;
-		float z0 = z + 0.5f + 0.2f;
-		float z1 = z + 0.5f - 0.2f;
-		float x0_ = x + 0.5f - 0.3f;
-		float x1_ = x + 0.5f + 0.3f;
-		float z0_ = z + 0.5f - 0.3f;
-		float z1_ = z + 0.5f + 0.3f;
+    float h = 1.4f;
+    if (level->isSolidBlockingTile(x, y - 1, z) || Tile::fire->canBurn(level, x, y - 1, z)) {
+        // Standing on the ground: two crossed pairs of slanted sheets
+        float x0 = x + 0.5f + 0.2f;
+        float x1 = x + 0.5f - 0.2f;
+        float z0 = z + 0.5f + 0.2f;
+        float z1 = z + 0.5f - 0.2f;
+        float x0_ = x + 0.5f - 0.3f;
+        float x1_ = x + 0.5f + 0.3f;
+        float z0_ = z + 0.5f - 0.3f;
+        float z1_ = z + 0.5f + 0.3f;
 
-		t.vertexUV(x0_, y + h, z + 1.0f, a.u1, a.v0);
-		t.vertexUV(x0, y + 0.0f, z + 1.0f, a.u1, a.v1);
-		t.vertexUV(x0, y + 0.0f, z + 0.0f, a.u0, a.v1);
-		t.vertexUV(x0_, y + h, z + 0.0f, a.u0, a.v0);
+        t.vertexUV(x0_, y + h, z + 1.0f, a.u1, a.v0);
+        t.vertexUV(x0, y + 0.0f, z + 1.0f, a.u1, a.v1);
+        t.vertexUV(x0, y + 0.0f, z + 0.0f, a.u0, a.v1);
+        t.vertexUV(x0_, y + h, z + 0.0f, a.u0, a.v0);
 
-		t.vertexUV(x1_, y + h, z + 0.0f, a.u1, a.v0);
-		t.vertexUV(x1, y + 0.0f, z + 0.0f, a.u1, a.v1);
-		t.vertexUV(x1, y + 0.0f, z + 1.0f, a.u0, a.v1);
-		t.vertexUV(x1_, y + h, z + 1.0f, a.u0, a.v0);
+        t.vertexUV(x1_, y + h, z + 0.0f, a.u1, a.v0);
+        t.vertexUV(x1, y + 0.0f, z + 0.0f, a.u1, a.v1);
+        t.vertexUV(x1, y + 0.0f, z + 1.0f, a.u0, a.v1);
+        t.vertexUV(x1_, y + h, z + 1.0f, a.u0, a.v0);
 
-		t.vertexUV(x + 1.0f, y + h, z1_, b.u1, b.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f, z1, b.u1, b.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f, z1, b.u0, b.v1);
-		t.vertexUV(x + 0.0f, y + h, z1_, b.u0, b.v0);
+        t.vertexUV(x + 1.0f, y + h, z1_, b.u1, b.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f, z1, b.u1, b.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f, z1, b.u0, b.v1);
+        t.vertexUV(x + 0.0f, y + h, z1_, b.u0, b.v0);
 
-		t.vertexUV(x + 0.0f, y + h, z0_, b.u1, b.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f, z0, b.u1, b.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f, z0, b.u0, b.v1);
-		t.vertexUV(x + 1.0f, y + h, z0_, b.u0, b.v0);
+        t.vertexUV(x + 0.0f, y + h, z0_, b.u1, b.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f, z0, b.u1, b.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f, z0, b.u0, b.v1);
+        t.vertexUV(x + 1.0f, y + h, z0_, b.u0, b.v0);
 
-		x0 = x + 0.5f - 0.5f;
-		x1 = x + 0.5f + 0.5f;
-		z0 = z + 0.5f - 0.5f;
-		z1 = z + 0.5f + 0.5f;
-		x0_ = x + 0.5f - 0.4f;
-		x1_ = x + 0.5f + 0.4f;
-		z0_ = z + 0.5f - 0.4f;
-		z1_ = z + 0.5f + 0.4f;
+        x0 = x + 0.5f - 0.5f;
+        x1 = x + 0.5f + 0.5f;
+        z0 = z + 0.5f - 0.5f;
+        z1 = z + 0.5f + 0.5f;
+        x0_ = x + 0.5f - 0.4f;
+        x1_ = x + 0.5f + 0.4f;
+        z0_ = z + 0.5f - 0.4f;
+        z1_ = z + 0.5f + 0.4f;
 
-		t.vertexUV(x0_, y + h, z + 0.0f, b.u0, b.v0);
-		t.vertexUV(x0, y + 0.0f, z + 0.0f, b.u0, b.v1);
-		t.vertexUV(x0, y + 0.0f, z + 1.0f, b.u1, b.v1);
-		t.vertexUV(x0_, y + h, z + 1.0f, b.u1, b.v0);
+        t.vertexUV(x0_, y + h, z + 0.0f, b.u0, b.v0);
+        t.vertexUV(x0, y + 0.0f, z + 0.0f, b.u0, b.v1);
+        t.vertexUV(x0, y + 0.0f, z + 1.0f, b.u1, b.v1);
+        t.vertexUV(x0_, y + h, z + 1.0f, b.u1, b.v0);
 
-		t.vertexUV(x1_, y + h, z + 1.0f, b.u0, b.v0);
-		t.vertexUV(x1, y + 0.0f, z + 1.0f, b.u0, b.v1);
-		t.vertexUV(x1, y + 0.0f, z + 0.0f, b.u1, b.v1);
-		t.vertexUV(x1_, y + h, z + 0.0f, b.u1, b.v0);
+        t.vertexUV(x1_, y + h, z + 1.0f, b.u0, b.v0);
+        t.vertexUV(x1, y + 0.0f, z + 1.0f, b.u0, b.v1);
+        t.vertexUV(x1, y + 0.0f, z + 0.0f, b.u1, b.v1);
+        t.vertexUV(x1_, y + h, z + 0.0f, b.u1, b.v0);
 
-		t.vertexUV(x + 0.0f, y + h, z1_, a.u0, a.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f, z1, a.u0, a.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f, z1, a.u1, a.v1);
-		t.vertexUV(x + 1.0f, y + h, z1_, a.u1, a.v0);
+        t.vertexUV(x + 0.0f, y + h, z1_, a.u0, a.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f, z1, a.u0, a.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f, z1, a.u1, a.v1);
+        t.vertexUV(x + 1.0f, y + h, z1_, a.u1, a.v0);
 
-		t.vertexUV(x + 1.0f, y + h, z0_, a.u0, a.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f, z0, a.u0, a.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f, z0, a.u1, a.v1);
-		t.vertexUV(x + 0.0f, y + h, z0_, a.u1, a.v0);
-		return true;
-	}
+        t.vertexUV(x + 1.0f, y + h, z0_, a.u0, a.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f, z0, a.u0, a.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f, z0, a.u1, a.v1);
+        t.vertexUV(x + 0.0f, y + h, z0_, a.u1, a.v0);
+        return true;
+    }
 
-	// Next to burning tiles: a sheet leaning on each of them, seen from both sides
-	const float r = 0.2f;
-	const float yo = 1 / 16.0f;
-	Uv s = ((x + y + z) & 1) ? b : a;
-	if (((x / 2 + y / 2 + z / 2) & 1) == 0) std::swap(s.u0, s.u1);
+    // Next to burning tiles: a sheet leaning on each of them, seen from both sides
+    const float r = 0.2f;
+    const float yo = 1 / 16.0f;
+    Uv s = ((x + y + z) & 1) ? b : a;
+    if (((x / 2 + y / 2 + z / 2) & 1) == 0) std::swap(s.u0, s.u1);
 
-	if (Tile::fire->canBurn(level, x - 1, y, z)) {
-		t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
+    if (Tile::fire->canBurn(level, x - 1, y, z)) {
+        t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
 
-		t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
-	}
-	if (Tile::fire->canBurn(level, x + 1, y, z)) {
-		t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
+        t.vertexUV(x + r, y + h + yo, z + 0.0f, s.u1, s.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + r, y + h + yo, z + 1.0f, s.u0, s.v0);
+    }
+    if (Tile::fire->canBurn(level, x + 1, y, z)) {
+        t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
 
-		t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
-	}
-	if (Tile::fire->canBurn(level, x, y, z - 1)) {
-		t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
+        t.vertexUV(x + 1 - r, y + h + yo, z + 1.0f, s.u0, s.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + 1 - r, y + h + yo, z + 0.0f, s.u1, s.v0);
+    }
+    if (Tile::fire->canBurn(level, x, y, z - 1)) {
+        t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
 
-		t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
-		t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
-	}
-	if (Tile::fire->canBurn(level, x, y, z + 1)) {
-		t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
+        t.vertexUV(x + 1.0f, y + h + yo, z + r, s.u1, s.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 0.0f, s.u1, s.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 0.0f, s.u0, s.v1);
+        t.vertexUV(x + 0.0f, y + h + yo, z + r, s.u0, s.v0);
+    }
+    if (Tile::fire->canBurn(level, x, y, z + 1)) {
+        t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
 
-		t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
-		t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
-		t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
-		t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
-	}
-	if (Tile::fire->canBurn(level, x, y + 1, z)) {
-		// Under a burning ceiling: two sheets slanting down from it
-		y++;
-		h = -0.2f;
-		if (((x + y + z) & 1) == 0) {
-			t.vertexUV(x + 0.0f, y + h, z + 0.0f, a.u1, a.v0);
-			t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
-			t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, a.u0, a.v1);
-			t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u0, a.v0);
+        t.vertexUV(x + 0.0f, y + h + yo, z + 1 - r, s.u0, s.v0);
+        t.vertexUV(x + 0.0f, y + 0.0f + yo, z + 1.0f, s.u0, s.v1);
+        t.vertexUV(x + 1.0f, y + 0.0f + yo, z + 1.0f, s.u1, s.v1);
+        t.vertexUV(x + 1.0f, y + h + yo, z + 1 - r, s.u1, s.v0);
+    }
+    if (Tile::fire->canBurn(level, x, y + 1, z)) {
+        // Under a burning ceiling: two sheets slanting down from it
+        y++;
+        h = -0.2f;
+        if (((x + y + z) & 1) == 0) {
+            t.vertexUV(x + 0.0f, y + h, z + 0.0f, a.u1, a.v0);
+            t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
+            t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, a.u0, a.v1);
+            t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u0, a.v0);
 
-			t.vertexUV(x + 1.0f, y + h, z + 1.0f, b.u1, b.v0);
-			t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
-			t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, b.u0, b.v1);
-			t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u0, b.v0);
-		} else {
-			t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u1, a.v0);
-			t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
-			t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u0, a.v1);
-			t.vertexUV(x + 1.0f, y + h, z + 1.0f, a.u0, a.v0);
+            t.vertexUV(x + 1.0f, y + h, z + 1.0f, b.u1, b.v0);
+            t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
+            t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, b.u0, b.v1);
+            t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u0, b.v0);
+        } else {
+            t.vertexUV(x + 0.0f, y + h, z + 1.0f, a.u1, a.v0);
+            t.vertexUV(x + 0.0f, y + 0.0f, z + 0.0f, a.u1, a.v1);
+            t.vertexUV(x + 1.0f, y + 0.0f, z + 0.0f, a.u0, a.v1);
+            t.vertexUV(x + 1.0f, y + h, z + 1.0f, a.u0, a.v0);
 
-			t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u1, b.v0);
-			t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
-			t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u0, b.v1);
-			t.vertexUV(x + 0.0f, y + h, z + 0.0f, b.u0, b.v0);
-		}
-	}
-	return true;
+            t.vertexUV(x + 1.0f, y + h, z + 0.0f, b.u1, b.v0);
+            t.vertexUV(x + 1.0f, y + 0.0f, z + 1.0f, b.u1, b.v1);
+            t.vertexUV(x + 0.0f, y + 0.0f, z + 1.0f, b.u0, b.v1);
+            t.vertexUV(x + 0.0f, y + h, z + 0.0f, b.u0, b.v0);
+        }
+    }
+    return true;
 }
 
-bool TileRenderer::tesselateTorchInWorld( Tile* tt, int x, int y, int z )
-{
-	int dir = level->getData(x, y, z);
+bool TileRenderer::tesselateTorchInWorld(Tile* tt, int x, int y, int z) {
+    int dir = level->getData(x, y, z);
 
-	lightTile(tt, x, y, z);
+    lightTile(tt, x, y, z);
 
-	float r = 0.40f;
-	float r2 = 0.5f - r;
-	float h = 0.20f;
-	if (dir == 1) {
-		tesselateTorch(tt, (float)x - r2, (float)y + h, (float)z, -r, 0);
-	} else if (dir == 2) {
-		tesselateTorch(tt, (float)x + r2, (float)y + h, (float)z, +r, 0);
-	} else if (dir == 3) {
-		tesselateTorch(tt, (float)x, (float)y + h, (float)z - r2, 0, -r);
-	} else if (dir == 4) {
-		tesselateTorch(tt, (float)x, (float)y + h, (float)z + r2, 0, +r);
-	} else {
-		tesselateTorch(tt, (float)x, (float)y, (float)z, 0, 0);
-	}
-	return true;
+    float r = 0.40f;
+    float r2 = 0.5f - r;
+    float h = 0.20f;
+    if (dir == 1) {
+        tesselateTorch(tt, (float)x - r2, (float)y + h, (float)z, -r, 0);
+    } else if (dir == 2) {
+        tesselateTorch(tt, (float)x + r2, (float)y + h, (float)z, +r, 0);
+    } else if (dir == 3) {
+        tesselateTorch(tt, (float)x, (float)y + h, (float)z - r2, 0, -r);
+    } else if (dir == 4) {
+        tesselateTorch(tt, (float)x, (float)y + h, (float)z + r2, 0, +r);
+    } else {
+        tesselateTorch(tt, (float)x, (float)y, (float)z, 0, 0);
+    }
+    return true;
 }
 
-bool TileRenderer::tesselateLadderInWorld( Tile* tt, int x, int y, int z )
-{
-	Tesselator& t = Tesselator::instance;
+bool TileRenderer::tesselateLadderInWorld(Tile* tt, int x, int y, int z) {
+    Tesselator& t = Tesselator::instance;
 
-	int tex = tt->getTexture(0);
+    int tex = tt->getTexture(0);
 
-	if (fixedTexture >= 0) tex = fixedTexture;
+    if (fixedTexture >= 0) tex = fixedTexture;
 
-	lightTile(tt, x, y, z);
-	int xt = ((tex & 0xf) << 4);
-	int yt = tex & 0xf0;
+    lightTile(tt, x, y, z);
+    int xt = ((tex & 0xf) << 4);
+    int yt = tex & 0xf0;
 
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f) / 256.0f;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f) / 256.0f;
 
-	int face = level->getData(x, y, z);
+    int face = level->getData(x, y, z);
 
-	float o = 0 / 16.0f;
-	float r = 0.05f;
-	if (face == 5) {
-		t.vertexUV(x + r, y + 1 + o, z + 1 + o, u0, v0);
-		t.vertexUV(x + r, y + 0 - o, z + 1 + o, u0, v1);
-		t.vertexUV(x + r, y + 0 - o, z + 0 - o, u1, v1);
-		t.vertexUV(x + r, y + 1 + o, z + 0 - o, u1, v0);
-	}
-	if (face == 4) {
-		t.vertexUV(x + 1 - r, y + 0 - o, z + 1 + o, u1, v1);
-		t.vertexUV(x + 1 - r, y + 1 + o, z + 1 + o, u1, v0);
-		t.vertexUV(x + 1 - r, y + 1 + o, z + 0 - o, u0, v0);
-		t.vertexUV(x + 1 - r, y + 0 - o, z + 0 - o, u0, v1);
-	}
-	if (face == 3) {
-		t.vertexUV(x + 1 + o, y + 0 - o, z + r, u1, v1);
-		t.vertexUV(x + 1 + o, y + 1 + o, z + r, u1, v0);
-		t.vertexUV(x + 0 - o, y + 1 + o, z + r, u0, v0);
-		t.vertexUV(x + 0 - o, y + 0 - o, z + r, u0, v1);
-	}
-	if (face == 2) {
-		t.vertexUV(x + 1 + o, y + 1 + o, z + 1 - r, u0, v0);
-		t.vertexUV(x + 1 + o, y + 0 - o, z + 1 - r, u0, v1);
-		t.vertexUV(x + 0 - o, y + 0 - o, z + 1 - r, u1, v1);
-		t.vertexUV(x + 0 - o, y + 1 + o, z + 1 - r, u1, v0);
-	}
+    float o = 0 / 16.0f;
+    float r = 0.05f;
+    if (face == 5) {
+        t.vertexUV(x + r, y + 1 + o, z + 1 + o, u0, v0);
+        t.vertexUV(x + r, y + 0 - o, z + 1 + o, u0, v1);
+        t.vertexUV(x + r, y + 0 - o, z + 0 - o, u1, v1);
+        t.vertexUV(x + r, y + 1 + o, z + 0 - o, u1, v0);
+    }
+    if (face == 4) {
+        t.vertexUV(x + 1 - r, y + 0 - o, z + 1 + o, u1, v1);
+        t.vertexUV(x + 1 - r, y + 1 + o, z + 1 + o, u1, v0);
+        t.vertexUV(x + 1 - r, y + 1 + o, z + 0 - o, u0, v0);
+        t.vertexUV(x + 1 - r, y + 0 - o, z + 0 - o, u0, v1);
+    }
+    if (face == 3) {
+        t.vertexUV(x + 1 + o, y + 0 - o, z + r, u1, v1);
+        t.vertexUV(x + 1 + o, y + 1 + o, z + r, u1, v0);
+        t.vertexUV(x + 0 - o, y + 1 + o, z + r, u0, v0);
+        t.vertexUV(x + 0 - o, y + 0 - o, z + r, u0, v1);
+    }
+    if (face == 2) {
+        t.vertexUV(x + 1 + o, y + 1 + o, z + 1 - r, u0, v0);
+        t.vertexUV(x + 1 + o, y + 0 - o, z + 1 - r, u0, v1);
+        t.vertexUV(x + 0 - o, y + 0 - o, z + 1 - r, u1, v1);
+        t.vertexUV(x + 0 - o, y + 1 + o, z + 1 - r, u1, v0);
+    }
 
-	return true;
+    return true;
 }
 
-bool TileRenderer::tesselateCrossInWorld( Tile* tt, int x, int y, int z )
-{
-	lightTile(tt, x, y, z);
+bool TileRenderer::tesselateCrossInWorld(Tile* tt, int x, int y, int z) {
+    lightTile(tt, x, y, z);
 
-	float xt = float(x);
-	float yt = float(y);
-	float zt = float(z);
+    float xt = float(x);
+    float yt = float(y);
+    float zt = float(z);
 
-	if (tt == Tile::tallgrass) {
-		long seed = (x * 3129871) ^ (z * 116129781l) ^ (y);
-		seed = seed * seed * 42317861 + seed * 11;
+    if (tt == Tile::tallgrass) {
+        long seed = (x * 3129871) ^ (z * 116129781l) ^ (y);
+        seed = seed * seed * 42317861 + seed * 11;
 
-		xt += ((((seed >> 16) & 0xf) / 15.0f) - 0.5f) * 0.5f;
-		yt += ((((seed >> 20) & 0xf) / 15.0f) - 1.0f) * 0.2f;
-		zt += ((((seed >> 24) & 0xf) / 15.0f) - 0.5f) * 0.5f;
-	}
+        xt += ((((seed >> 16) & 0xf) / 15.0f) - 0.5f) * 0.5f;
+        yt += ((((seed >> 20) & 0xf) / 15.0f) - 1.0f) * 0.2f;
+        zt += ((((seed >> 24) & 0xf) / 15.0f) - 0.5f) * 0.5f;
+    }
 
-	tesselateCrossTexture(tt, level->getData(x, y, z), xt, yt, zt);
-	return true;
+    tesselateCrossTexture(tt, level->getData(x, y, z), xt, yt, zt);
+    return true;
 }
 
-bool TileRenderer::tesselateStemInWorld( Tile* _tt, int x, int y, int z ) {
-	StemTile* tt = (StemTile*) _tt;
-	lightTile(tt, x, y, z);
+bool TileRenderer::tesselateStemInWorld(Tile* _tt, int x, int y, int z) {
+    StemTile* tt = (StemTile*)_tt;
+    lightTile(tt, x, y, z);
 
-	tt->updateShape(level, x, y, z);
-	int dir = tt->getConnectDir(level, x, y, z);
-	if (dir < 0) {
-		tesselateStemTexture(tt, level->getData(x, y, z), tt->yy1, float(x), float(y - 1 / 16.0f), float(z));
-	} else {
-		tesselateStemTexture(tt, level->getData(x, y, z), 0.5f, float(x), float(y - 1 / 16.0f), float(z));
-		tesselateStemDirTexture(tt, level->getData(x, y, z), dir, tt->yy1, float(x), float(y - 1 / 16.0f), float(z));
-	}
-	return true;
+    tt->updateShape(level, x, y, z);
+    int dir = tt->getConnectDir(level, x, y, z);
+    if (dir < 0) {
+        tesselateStemTexture(tt, level->getData(x, y, z), tt->yy1, float(x), float(y - 1 / 16.0f), float(z));
+    } else {
+        tesselateStemTexture(tt, level->getData(x, y, z), 0.5f, float(x), float(y - 1 / 16.0f), float(z));
+        tesselateStemDirTexture(tt, level->getData(x, y, z), dir, tt->yy1, float(x), float(y - 1 / 16.0f), float(z));
+    }
+    return true;
 }
-void TileRenderer::tesselateTorch( Tile* tt, float x, float y, float z, float xxa, float zza )
-{
-	Tesselator& t = Tesselator::instance;
-	int tex = tt->getTexture(0);
+void TileRenderer::tesselateTorch(Tile* tt, float x, float y, float z, float xxa, float zza) {
+    Tesselator& t = Tesselator::instance;
+    int tex = tt->getTexture(0);
 
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f) / 256.0f;
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f) / 256.0f;
 
+    float uc0 = u0 + 7 / 256.0f;
+    float vc0 = v0 + 6 / 256.0f;
+    float uc1 = u0 + 9 / 256.0f;
+    float vc1 = v0 + 8 / 256.0f;
+    x += 0.5f;
+    z += 0.5f;
 
-	float uc0 = u0 + 7 / 256.0f;
-	float vc0 = v0 + 6 / 256.0f;
-	float uc1 = u0 + 9 / 256.0f;
-	float vc1 = v0 + 8 / 256.0f;
-	x += 0.5f;
-	z += 0.5f;
+    float x0 = x - 0.5f;
+    float x1 = x + 0.5f;
+    float z0 = z - 0.5f;
+    float z1 = z + 0.5f;
+    float r = 1 / 16.0f;
 
-	float x0 = x - 0.5f;
-	float x1 = x + 0.5f;
-	float z0 = z - 0.5f;
-	float z1 = z + 0.5f;
-	float r = 1 / 16.0f;
+    float h = 10.0f / 16.0f;
+    t.vertexUV(x + xxa * (1 - h) - r, y + h, z + zza * (1 - h) - r, uc0, vc0);
+    t.vertexUV(x + xxa * (1 - h) - r, y + h, z + zza * (1 - h) + r, uc0, vc1);
+    t.vertexUV(x + xxa * (1 - h) + r, y + h, z + zza * (1 - h) + r, uc1, vc1);
+    t.vertexUV(x + xxa * (1 - h) + r, y + h, z + zza * (1 - h) - r, uc1, vc0);
 
-	float h = 10.0f / 16.0f;
-	t.vertexUV(x + xxa * (1 - h) - r, y + h, z + zza * (1 - h) - r, uc0, vc0);
-	t.vertexUV(x + xxa * (1 - h) - r, y + h, z + zza * (1 - h) + r, uc0, vc1);
-	t.vertexUV(x + xxa * (1 - h) + r, y + h, z + zza * (1 - h) + r, uc1, vc1);
-	t.vertexUV(x + xxa * (1 - h) + r, y + h, z + zza * (1 - h) - r, uc1, vc0);
+    t.vertexUV(x - r, y + 1, z0, u0, v0);
+    t.vertexUV(x - r + xxa, y + 0, z0 + zza, u0, v1);
+    t.vertexUV(x - r + xxa, y + 0, z1 + zza, u1, v1);
+    t.vertexUV(x - r, y + 1, z1, u1, v0);
 
-	t.vertexUV(x - r, y + 1, z0, u0, v0);
-	t.vertexUV(x - r + xxa, y + 0, z0 + zza, u0, v1);
-	t.vertexUV(x - r + xxa, y + 0, z1 + zza, u1, v1);
-	t.vertexUV(x - r, y + 1, z1, u1, v0);
+    t.vertexUV(x + r, y + 1, z1, u0, v0);
+    t.vertexUV(x + xxa + r, y + 0, z1 + zza, u0, v1);
+    t.vertexUV(x + xxa + r, y + 0, z0 + zza, u1, v1);
+    t.vertexUV(x + r, y + 1, z0, u1, v0);
 
-	t.vertexUV(x + r, y + 1, z1, u0, v0);
-	t.vertexUV(x + xxa + r, y + 0, z1 + zza, u0, v1);
-	t.vertexUV(x + xxa + r, y + 0, z0 + zza, u1, v1);
-	t.vertexUV(x + r, y + 1, z0, u1, v0);
+    t.vertexUV(x0, y + 1, z + r, u0, v0);
+    t.vertexUV(x0 + xxa, y + 0, z + r + zza, u0, v1);
+    t.vertexUV(x1 + xxa, y + 0, z + r + zza, u1, v1);
+    t.vertexUV(x1, y + 1, z + r, u1, v0);
 
-	t.vertexUV(x0, y + 1, z + r, u0, v0);
-	t.vertexUV(x0 + xxa, y + 0, z + r + zza, u0, v1);
-	t.vertexUV(x1 + xxa, y + 0, z + r + zza, u1, v1);
-	t.vertexUV(x1, y + 1, z + r, u1, v0);
-
-	t.vertexUV(x1, y + 1, z - r, u0, v0);
-	t.vertexUV(x1 + xxa, y + 0, z - r + zza, u0, v1);
-	t.vertexUV(x0 + xxa, y + 0, z - r + zza, u1, v1);
-	t.vertexUV(x0, y + 1, z - r, u1, v0);
+    t.vertexUV(x1, y + 1, z - r, u0, v0);
+    t.vertexUV(x1 + xxa, y + 0, z - r + zza, u0, v1);
+    t.vertexUV(x0 + xxa, y + 0, z - r + zza, u1, v1);
+    t.vertexUV(x0, y + 1, z - r, u1, v0);
 }
 
-void TileRenderer::tesselateCrossTexture( Tile* tt, int data, float x, float y, float z )
-{
-	Tesselator& t = Tesselator::instance;
+void TileRenderer::tesselateCrossTexture(Tile* tt, int data, float x, float y, float z) {
+    Tesselator& t = Tesselator::instance;
 
-	int tex = tt->getTexture(0, data);
+    int tex = tt->getTexture(0, data);
 
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f) / 256.0f;
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f) / 256.0f;
 
-	float x0 = x + 0.5f - 0.45f;
-	float x1 = x + 0.5f + 0.45f;
-	float z0 = z + 0.5f - 0.45f;
-	float z1 = z + 0.5f + 0.45f;
+    float x0 = x + 0.5f - 0.45f;
+    float x1 = x + 0.5f + 0.45f;
+    float z0 = z + 0.5f - 0.45f;
+    float z1 = z + 0.5f + 0.45f;
 
-	t.vertexUV(x0, y + 1, z0, u0, v0);
-	t.vertexUV(x0, y + 0, z0, u0, v1);
-	t.vertexUV(x1, y + 0, z1, u1, v1);
-	t.vertexUV(x1, y + 1, z1, u1, v0);
+    t.vertexUV(x0, y + 1, z0, u0, v0);
+    t.vertexUV(x0, y + 0, z0, u0, v1);
+    t.vertexUV(x1, y + 0, z1, u1, v1);
+    t.vertexUV(x1, y + 1, z1, u1, v0);
 
-	t.vertexUV(x1, y + 1, z1, u0, v0);
-	t.vertexUV(x1, y + 0, z1, u0, v1);
-	t.vertexUV(x0, y + 0, z0, u1, v1);
-	t.vertexUV(x0, y + 1, z0, u1, v0);
+    t.vertexUV(x1, y + 1, z1, u0, v0);
+    t.vertexUV(x1, y + 0, z1, u0, v1);
+    t.vertexUV(x0, y + 0, z0, u1, v1);
+    t.vertexUV(x0, y + 1, z0, u1, v0);
 
-	t.vertexUV(x0, y + 1, z1, u0, v0);
-	t.vertexUV(x0, y + 0, z1, u0, v1);
-	t.vertexUV(x1, y + 0, z0, u1, v1);
-	t.vertexUV(x1, y + 1, z0, u1, v0);
+    t.vertexUV(x0, y + 1, z1, u0, v0);
+    t.vertexUV(x0, y + 0, z1, u0, v1);
+    t.vertexUV(x1, y + 0, z0, u1, v1);
+    t.vertexUV(x1, y + 1, z0, u1, v0);
 
-	t.vertexUV(x1, y + 1, z0, u0, v0);
-	t.vertexUV(x1, y + 0, z0, u0, v1);
-	t.vertexUV(x0, y + 0, z1, u1, v1);
-	t.vertexUV(x0, y + 1, z1, u1, v0);
+    t.vertexUV(x1, y + 1, z0, u0, v0);
+    t.vertexUV(x1, y + 0, z0, u0, v1);
+    t.vertexUV(x0, y + 0, z1, u1, v1);
+    t.vertexUV(x0, y + 1, z1, u1, v0);
 }
-void TileRenderer::tesselateStemTexture( Tile* tt, int data, float h, float x, float y, float z ) {
-	Tesselator& t = Tesselator::instance;
-	int tex = tt->getTexture(0, data);
-	if(fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f * h) / 256.0f;
+void TileRenderer::tesselateStemTexture(Tile* tt, int data, float h, float x, float y, float z) {
+    Tesselator& t = Tesselator::instance;
+    int tex = tt->getTexture(0, data);
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f * h) / 256.0f;
 
-	float x0 = x + 0.5f - 0.45f;
-	float x1 = x + 0.5f + 0.45f;
-	float z0 = z + 0.5f - 0.45f;
-	float z1 = z + 0.5f + 0.45f;
+    float x0 = x + 0.5f - 0.45f;
+    float x1 = x + 0.5f + 0.45f;
+    float z0 = z + 0.5f - 0.45f;
+    float z1 = z + 0.5f + 0.45f;
 
-	t.vertexUV(x0, y + h, z0, u0, v0);
-	t.vertexUV(x0, y + 0, z0, u0, v1);
-	t.vertexUV(x1, y + 0, z1, u1, v1);
-	t.vertexUV(x1, y + h, z1, u1, v0);
+    t.vertexUV(x0, y + h, z0, u0, v0);
+    t.vertexUV(x0, y + 0, z0, u0, v1);
+    t.vertexUV(x1, y + 0, z1, u1, v1);
+    t.vertexUV(x1, y + h, z1, u1, v0);
 
-	t.vertexUV(x1, y + h, z1, u0, v0);
-	t.vertexUV(x1, y + 0, z1, u0, v1);
-	t.vertexUV(x0, y + 0, z0, u1, v1);
-	t.vertexUV(x0, y + h, z0, u1, v0);
+    t.vertexUV(x1, y + h, z1, u0, v0);
+    t.vertexUV(x1, y + 0, z1, u0, v1);
+    t.vertexUV(x0, y + 0, z0, u1, v1);
+    t.vertexUV(x0, y + h, z0, u1, v0);
 
-	t.vertexUV(x0, y + h, z1, u0, v0);
-	t.vertexUV(x0, y + 0, z1, u0, v1);
-	t.vertexUV(x1, y + 0, z0, u1, v1);
-	t.vertexUV(x1, y + h, z0, u1, v0);
+    t.vertexUV(x0, y + h, z1, u0, v0);
+    t.vertexUV(x0, y + 0, z1, u0, v1);
+    t.vertexUV(x1, y + 0, z0, u1, v1);
+    t.vertexUV(x1, y + h, z0, u1, v0);
 
-	t.vertexUV(x1, y + h, z0, u0, v0);
-	t.vertexUV(x1, y + 0, z0, u0, v1);
-	t.vertexUV(x0, y + 0, z1, u1, v1);
-	t.vertexUV(x0, y + h, z1, u1, v0);
+    t.vertexUV(x1, y + h, z0, u0, v0);
+    t.vertexUV(x1, y + 0, z0, u0, v1);
+    t.vertexUV(x0, y + 0, z1, u1, v1);
+    t.vertexUV(x0, y + h, z1, u1, v0);
 }
-void TileRenderer::tesselateStemDirTexture( Tile* tt, int data, int dir, float h, float x, float y, float z ) {
-	Tesselator& t = Tesselator::instance;
+void TileRenderer::tesselateStemDirTexture(Tile* tt, int data, int dir, float h, float x, float y, float z) {
+    Tesselator& t = Tesselator::instance;
 
-	int tex = tt->getTexture(0, data) + 16;
+    int tex = tt->getTexture(0, data) + 16;
 
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f * h) / 256.0f;
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f * h) / 256.0f;
 
-	float x0 = x + 0.5f - 0.5f;
-	float x1 = x + 0.5f + 0.5f;
-	float z0 = z + 0.5f - 0.5f;
-	float z1 = z + 0.5f + 0.5f;
+    float x0 = x + 0.5f - 0.5f;
+    float x1 = x + 0.5f + 0.5f;
+    float z0 = z + 0.5f - 0.5f;
+    float z1 = z + 0.5f + 0.5f;
 
-	float xm = x + 0.5f;
-	float zm = z + 0.5f;
+    float xm = x + 0.5f;
+    float zm = z + 0.5f;
 
-	if ((dir + 1) / 2 % 2 == 1) {
-		float tmp = u1;
-		u1 = u0;
-		u0 = tmp;
-	}
+    if ((dir + 1) / 2 % 2 == 1) {
+        float tmp = u1;
+        u1 = u0;
+        u0 = tmp;
+    }
 
-	if (dir < 2) {
-		t.vertexUV(x0, y + h, zm, u0, v0);
-		t.vertexUV(x0, y + 0, zm, u0, v1);
-		t.vertexUV(x1, y + 0, zm, u1, v1);
-		t.vertexUV(x1, y + h, zm, u1, v0);
+    if (dir < 2) {
+        t.vertexUV(x0, y + h, zm, u0, v0);
+        t.vertexUV(x0, y + 0, zm, u0, v1);
+        t.vertexUV(x1, y + 0, zm, u1, v1);
+        t.vertexUV(x1, y + h, zm, u1, v0);
 
-		t.vertexUV(x1, y + h, zm, u1, v0);
-		t.vertexUV(x1, y + 0, zm, u1, v1);
-		t.vertexUV(x0, y + 0, zm, u0, v1);
-		t.vertexUV(x0, y + h, zm, u0, v0);
-	} else {
+        t.vertexUV(x1, y + h, zm, u1, v0);
+        t.vertexUV(x1, y + 0, zm, u1, v1);
+        t.vertexUV(x0, y + 0, zm, u0, v1);
+        t.vertexUV(x0, y + h, zm, u0, v0);
+    } else {
 
-		t.vertexUV(xm, y + h, z1, u0, v0);
-		t.vertexUV(xm, y + 0, z1, u0, v1);
-		t.vertexUV(xm, y + 0, z0, u1, v1);
-		t.vertexUV(xm, y + h, z0, u1, v0);
+        t.vertexUV(xm, y + h, z1, u0, v0);
+        t.vertexUV(xm, y + 0, z1, u0, v1);
+        t.vertexUV(xm, y + 0, z0, u1, v1);
+        t.vertexUV(xm, y + h, z0, u1, v0);
 
-		t.vertexUV(xm, y + h, z0, u1, v0);
-		t.vertexUV(xm, y + 0, z0, u1, v1);
-		t.vertexUV(xm, y + 0, z1, u0, v1);
-		t.vertexUV(xm, y + h, z1, u0, v0);
-	}
+        t.vertexUV(xm, y + h, z0, u1, v0);
+        t.vertexUV(xm, y + 0, z0, u1, v1);
+        t.vertexUV(xm, y + 0, z1, u0, v1);
+        t.vertexUV(xm, y + h, z1, u0, v0);
+    }
 }
 
 bool TileRenderer::isLiquidSideSeen(int x, int y, int z, int face) {
-	const int dx = Facing::STEP_X[face], dy = Facing::STEP_Y[face], dz = Facing::STEP_Z[face];
-	if (level->getTile(x + dx, y + dy, z + dz) != Tile::glass->id) return true;
-	const int bx = x + 2 * dx, by = y + 2 * dy, bz = z + 2 * dz;
-	return level->getMaterial(bx, by, bz) != Material::water && !level->isSolidRenderTile(bx, by, bz);
+    const int dx = Facing::STEP_X[face], dy = Facing::STEP_Y[face], dz = Facing::STEP_Z[face];
+    if (level->getTile(x + dx, y + dy, z + dz) != Tile::glass->id) return true;
+    const int bx = x + 2 * dx, by = y + 2 * dy, bz = z + 2 * dz;
+    return level->getMaterial(bx, by, bz) != Material::water && !level->isSolidRenderTile(bx, by, bz);
 }
 
 void TileRenderer::cutLiquidSide(int x, int y, int z, int face, float& bottom, float& top) {
-	const int nx = x + Facing::STEP_X[face], nz = z + Facing::STEP_Z[face];
-	Tile* tile = Tile::tiles[level->getTile(nx, y, nz)];
-	if (!tile || tile->getRenderShape() != Tile::SHAPE_BLOCK || tile->getRenderLayer() != Tile::RENDERLAYER_OPAQUE)
-		return;
+    const int nx = x + Facing::STEP_X[face], nz = z + Facing::STEP_Z[face];
+    Tile* tile = Tile::tiles[level->getTile(nx, y, nz)];
+    if (!tile || tile->getRenderShape() != Tile::SHAPE_BLOCK || tile->getRenderLayer() != Tile::RENDERLAYER_OPAQUE)
+        return;
 
-	tile->updateShape(level, nx, y, nz);
-	const bool isWide = face < Facing::WEST ? tile->xx0 <= 0 && tile->xx1 >= 1 : tile->zz0 <= 0 && tile->zz1 >= 1;
-	const bool isTouching = face == Facing::NORTH ? tile->zz1 >= 1 : face == Facing::SOUTH ? tile->zz0 <= 0
-		: face == Facing::WEST ? tile->xx1 >= 1 : tile->xx0 <= 0;
-	if (!isWide || !isTouching) return;
+    tile->updateShape(level, nx, y, nz);
+    const bool isWide = face < Facing::WEST ? tile->xx0 <= 0 && tile->xx1 >= 1 : tile->zz0 <= 0 && tile->zz1 >= 1;
+    const bool isTouching = face == Facing::NORTH   ? tile->zz1 >= 1
+                            : face == Facing::SOUTH ? tile->zz0 <= 0
+                            : face == Facing::WEST  ? tile->xx1 >= 1
+                                                    : tile->xx0 <= 0;
+    if (!isWide || !isTouching) return;
 
-	if (tile->yy0 <= 0) bottom = tile->yy1;
-	else if (tile->yy1 >= 1) top = tile->yy0;
+    if (tile->yy0 <= 0)
+        bottom = tile->yy1;
+    else if (tile->yy1 >= 1)
+        top = tile->yy0;
 }
 
-bool TileRenderer::tesselateWaterInWorld( Tile* tt, int x, int y, int z )
-{
-	bool up = tt->shouldRenderFace(level, x, y + 1, z, 1) && isLiquidSideSeen(x, y, z, Facing::UP);
-	// Farmland is a little lower than the bottom of the water, but there is no gap to see
-	bool down = tt->shouldRenderFace(level, x, y - 1, z, 0) && level->getTile(x, y - 1, z) != Tile::farmland->id
-		&& isLiquidSideSeen(x, y, z, Facing::DOWN);
+bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
+    bool up = tt->shouldRenderFace(level, x, y + 1, z, 1) && isLiquidSideSeen(x, y, z, Facing::UP);
+    // Farmland is a little lower than the bottom of the water, but there is no gap to see
+    bool down = tt->shouldRenderFace(level, x, y - 1, z, 0) && level->getTile(x, y - 1, z) != Tile::farmland->id &&
+                isLiquidSideSeen(x, y, z, Facing::DOWN);
 
-	bool dirs[4]; // static?
-	dirs[0] = tt->shouldRenderFace(level, x, y, z - 1, 2) && isLiquidSideSeen(x, y, z, 2);
-	dirs[1] = tt->shouldRenderFace(level, x, y, z + 1, 3) && isLiquidSideSeen(x, y, z, 3);
-	dirs[2] = tt->shouldRenderFace(level, x - 1, y, z, 4) && isLiquidSideSeen(x, y, z, 4);
-	dirs[3] = tt->shouldRenderFace(level, x + 1, y, z, 5) && isLiquidSideSeen(x, y, z, 5);
+    bool dirs[4]; // static?
+    dirs[0] = tt->shouldRenderFace(level, x, y, z - 1, 2) && isLiquidSideSeen(x, y, z, 2);
+    dirs[1] = tt->shouldRenderFace(level, x, y, z + 1, 3) && isLiquidSideSeen(x, y, z, 3);
+    dirs[2] = tt->shouldRenderFace(level, x - 1, y, z, 4) && isLiquidSideSeen(x, y, z, 4);
+    dirs[3] = tt->shouldRenderFace(level, x + 1, y, z, 5) && isLiquidSideSeen(x, y, z, 5);
 
-	if (!up && !down && !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3]) return false;
+    if (!up && !down && !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3]) return false;
 
-	bool changed = false;
+    bool changed = false;
 
-	const float yo0 = 0;
-	const float yo1 = 1;
+    const float yo0 = 0;
+    const float yo1 = 1;
 
-	const Material* m = tt->material;
-	int data = level->getData(x, y, z);
-	float h0 = getWaterHeight(x, y, z, m);
-	float h1 = getWaterHeight(x, y, z + 1, m);
-	float h2 = getWaterHeight(x + 1, y, z + 1, m);
-	float h3 = getWaterHeight(x + 1, y, z, m);
+    const Material* m = tt->material;
+    int data = level->getData(x, y, z);
+    float h0 = getWaterHeight(x, y, z, m);
+    float h1 = getWaterHeight(x, y, z + 1, m);
+    float h2 = getWaterHeight(x + 1, y, z + 1, m);
+    float h3 = getWaterHeight(x + 1, y, z, m);
 
-	// renderFaceUp(tt, x, y, z, tt->getTexture(0));
-	if (noCulling || up) {
-		changed = true;
-		int tex = tt->getTexture(1, data);
-		float angle = (float) LiquidTile::getSlopeAngle(level, x, y, z, m);
-		if (angle > -999) {
-			tex = tt->getTexture(2, data);
-		}
-		int xt = (tex & 0xf) << 4;
-		int yt = tex & 0xf0;
+    // renderFaceUp(tt, x, y, z, tt->getTexture(0));
+    if (noCulling || up) {
+        changed = true;
+        int tex = tt->getTexture(1, data);
+        float angle = (float)LiquidTile::getSlopeAngle(level, x, y, z, m);
+        if (angle > -999) {
+            tex = tt->getTexture(2, data);
+        }
+        int xt = (tex & 0xf) << 4;
+        int yt = tex & 0xf0;
 
-		float uc = (xt + 0.5f * 16) / 256.0f;
-		float vc = (yt + 0.5f * 16) / 256.0f;
-		if (angle < -999) {
-			angle = 0;
-		} else {
-			uc = (xt + 1 * 16) / 256.0f;
-			vc = (yt + 1 * 16) / 256.0f;
-		}
-		float s = (Mth::sin(angle) * 8) / 256.5f; // @attn: to get rid of "jitter" (caused
-		float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
+        float uc = (xt + 0.5f * 16) / 256.0f;
+        float vc = (yt + 0.5f * 16) / 256.0f;
+        if (angle < -999) {
+            angle = 0;
+        } else {
+            uc = (xt + 1 * 16) / 256.0f;
+            vc = (yt + 1 * 16) / 256.0f;
+        }
+        float s = (Mth::sin(angle) * 8) / 256.5f; // @attn: to get rid of "jitter" (caused
+        float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
 
-		// The surface is at many heights, but next to each other they get the same shade
-		lightSide(tt, x, y, z, Facing::UP, 8 / 9.0f, 0xffffff);
-		const Corner corners[4] = {
-			{ (float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s },
-			{ (float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s },
-			{ (float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s },
-			{ (float)x + 1, (float)y + h3, (float)z + 0, uc + c - s, vc - c - s }
-		};
-		tesselateSide(corners);
-	}
+        // The surface is at many heights, but next to each other they get the same shade
+        lightSide(tt, x, y, z, Facing::UP, 8 / 9.0f, 0xffffff);
+        const Corner corners[4] = {
+            {(float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s},
+            {(float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s},
+            {(float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s},
+            {(float)x + 1, (float)y + h3, (float)z + 0, uc + c - s, vc - c - s}
+        };
+        tesselateSide(corners);
+    }
 
-	if (noCulling || down) {
-		lightSide(tt, x, y, z, Facing::DOWN, 1, 0xffffff);
-		renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(0));
-		changed = true;
-	}
+    if (noCulling || down) {
+        lightSide(tt, x, y, z, Facing::DOWN, 1, 0xffffff);
+        renderFaceDown(tt, (float)x, (float)y, (float)z, tt->getTexture(0));
+        changed = true;
+    }
 
-	for (int face = 0; face < 4; face++) {
-		int xt = x;
-		int yt = y;
-		int zt = z;
+    for (int face = 0; face < 4; face++) {
+        int xt = x;
+        int yt = y;
+        int zt = z;
 
-		if (face == 0) zt--;
-		if (face == 1) zt++;
-		if (face == 2) xt--;
-		if (face == 3) xt++;
+        if (face == 0) zt--;
+        if (face == 1) zt++;
+        if (face == 2) xt--;
+        if (face == 3) xt++;
 
-		int tex = tt->getTexture(face + 2, data);
-		int xTex = (tex & 0xf) << 4;
-		int yTex = tex & 0xf0;
+        int tex = tt->getTexture(face + 2, data);
+        int xTex = (tex & 0xf) << 4;
+        int yTex = tex & 0xf0;
 
-		if (noCulling || dirs[face]) {
-			float hh0;
-			float hh1;
-			float x0, z0, x1, z1;
-			if (face == 0) {
-				hh0 = h0;
-				hh1 = h3;
-				x0 = (float)(x    );
-				x1 = (float)(x + 1);
-				z0 = (float)(z    );
-				z1 = (float)(z    );
-			} else if (face == 1) {
-				hh0 = h2;
-				hh1 = h1;
-				x0 = (float)(x + 1);
-				x1 = (float)(x    );
-				z0 = (float)(z + 1);
-				z1 = (float)(z + 1);
-			} else if (face == 2) {
-				hh0 = h1;
-				hh1 = h0;
-				x0 = (float)(x    );
-				x1 = (float)(x    );
-				z0 = (float)(z + 1);
-				z1 = (float)(z    );
-			} else {
-				hh0 = h3;
-				hh1 = h2;
-				x0 = (float)(x + 1);
-				x1 = (float)(x + 1);
-				z0 = (float)(z    );
-				z1 = (float)(z + 1);
-			}
+        if (noCulling || dirs[face]) {
+            float hh0;
+            float hh1;
+            float x0, z0, x1, z1;
+            if (face == 0) {
+                hh0 = h0;
+                hh1 = h3;
+                x0 = (float)(x);
+                x1 = (float)(x + 1);
+                z0 = (float)(z);
+                z1 = (float)(z);
+            } else if (face == 1) {
+                hh0 = h2;
+                hh1 = h1;
+                x0 = (float)(x + 1);
+                x1 = (float)(x);
+                z0 = (float)(z + 1);
+                z1 = (float)(z + 1);
+            } else if (face == 2) {
+                hh0 = h1;
+                hh1 = h0;
+                x0 = (float)(x);
+                x1 = (float)(x);
+                z0 = (float)(z + 1);
+                z1 = (float)(z);
+            } else {
+                hh0 = h3;
+                hh1 = h2;
+                x0 = (float)(x + 1);
+                x1 = (float)(x + 1);
+                z0 = (float)(z);
+                z1 = (float)(z + 1);
+            }
 
-			float bottom = 0, top = 1;
-			cutLiquidSide(x, y, z, face + 2, bottom, top);
-			hh0 = Mth::clamp(hh0, bottom, top);
-			hh1 = Mth::clamp(hh1, bottom, top);
-			if (hh0 <= bottom && hh1 <= bottom) continue;
+            float bottom = 0, top = 1;
+            cutLiquidSide(x, y, z, face + 2, bottom, top);
+            hh0 = Mth::clamp(hh0, bottom, top);
+            hh1 = Mth::clamp(hh1, bottom, top);
+            if (hh0 <= bottom && hh1 <= bottom) continue;
 
-			// Lies a little deeper than the side of the block next to it, but does not cover glass
-			const int nextTile = level->getTile(xt, yt, zt);
-			if (nextTile != 0) {
-				const float gap = nextTile == Tile::glass->id ? -1 / 1024.0f : 1 / 1024.0f;
-				x0 -= Facing::STEP_X[face + 2] * gap;
-				x1 -= Facing::STEP_X[face + 2] * gap;
-				z0 -= Facing::STEP_Z[face + 2] * gap;
-				z1 -= Facing::STEP_Z[face + 2] * gap;
-			}
+            // Lies a little deeper than the side of the block next to it, but does not cover glass
+            const int nextTile = level->getTile(xt, yt, zt);
+            if (nextTile != 0) {
+                const float gap = nextTile == Tile::glass->id ? -1 / 1024.0f : 1 / 1024.0f;
+                x0 -= Facing::STEP_X[face + 2] * gap;
+                x1 -= Facing::STEP_X[face + 2] * gap;
+                z0 -= Facing::STEP_Z[face + 2] * gap;
+                z1 -= Facing::STEP_Z[face + 2] * gap;
+            }
 
-			changed = true;
-			float u0 = (xTex + 0 * 16) / 256.0f;
-			float u1 = (xTex + 1 * 16 - 0.01f) / 256.0f;
+            changed = true;
+            float u0 = (xTex + 0 * 16) / 256.0f;
+            float u1 = (xTex + 1 * 16 - 0.01f) / 256.0f;
 
-			float v01 = (yTex + (1 - hh0) * 16) / 256.0f;
-			float v02 = (yTex + (1 - hh1) * 16) / 256.0f;
-			float v1 = (yTex + (1 - bottom) * 16 - 0.01f) / 256.0f;
+            float v01 = (yTex + (1 - hh0) * 16) / 256.0f;
+            float v02 = (yTex + (1 - hh1) * 16) / 256.0f;
+            float v1 = (yTex + (1 - bottom) * 16 - 0.01f) / 256.0f;
 
-			float yf = (float)y;
-			lightSide(tt, x, y, z, face + 2, 1, 0xffffff);
-			const Corner corners[4] = {
-				{ x0, yf + hh0, z0, u0, v01 }, { x1, yf + hh1, z1, u1, v02 },
-				{ x1, yf + bottom, z1, u1, v1 }, { x0, yf + bottom, z0, u0, v1 }
-			};
-			tesselateSide(corners);
-		}
-	}
-	isSideSmooth = false;
+            float yf = (float)y;
+            lightSide(tt, x, y, z, face + 2, 1, 0xffffff);
+            const Corner corners[4] = {
+                {x0, yf + hh0, z0, u0, v01},
+                {x1, yf + hh1, z1, u1, v02},
+                {x1, yf + bottom, z1, u1, v1},
+                {x0, yf + bottom, z0, u0, v1}
+            };
+            tesselateSide(corners);
+        }
+    }
+    isSideSmooth = false;
 
-	//printf("w: %d ", (dirs[0] + dirs[1] + dirs[2] + dirs[3] + up + down));
+    //printf("w: %d ", (dirs[0] + dirs[1] + dirs[2] + dirs[3] + up + down));
 
-	tt->yy0 = yo0;
-	tt->yy1 = yo1;
+    tt->yy0 = yo0;
+    tt->yy1 = yo1;
 
-	return changed;
+    return changed;
 }
 
-float TileRenderer::getWaterHeight( int x, int y, int z, const Material* m )
-{
-	int count = 0;
-	float h = 0;
-	for (int i = 0; i < 4; i++) {
-		int xx = x - (i & 1);
-		int yy = y;
-		int zz = z - ((i >> 1) & 1);
-		if (level->getMaterial(xx, yy + 1, zz) == m) {
-			return 1;
-		}
-		const Material* tm = level->getMaterial(xx, yy, zz);
-		if (tm == m) {
-			int d = level->getData(xx, yy, zz);
-			if (d >= 8 || d == 0) {
-				h += (LiquidTile::getHeight(d)) * 10;
-				count += 10;
-			}
-			h += LiquidTile::getHeight(d);
-			count++;
-		} else if (!tm->isSolid()) {
-			h += 1;
-			count++;
-		}
-	}
-	return 1 - h / count;
+float TileRenderer::getWaterHeight(int x, int y, int z, const Material* m) {
+    int count = 0;
+    float h = 0;
+    for (int i = 0; i < 4; i++) {
+        int xx = x - (i & 1);
+        int yy = y;
+        int zz = z - ((i >> 1) & 1);
+        if (level->getMaterial(xx, yy + 1, zz) == m) {
+            return 1;
+        }
+        const Material* tm = level->getMaterial(xx, yy, zz);
+        if (tm == m) {
+            int d = level->getData(xx, yy, zz);
+            if (d >= 8 || d == 0) {
+                h += (LiquidTile::getHeight(d)) * 10;
+                count += 10;
+            }
+            h += LiquidTile::getHeight(d);
+            count++;
+        } else if (!tm->isSolid()) {
+            h += 1;
+            count++;
+        }
+    }
+    return 1 - h / count;
 }
 
 void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z) {
-	Tesselator& t = Tesselator::instance;
-	t.begin();
+    Tesselator& t = Tesselator::instance;
+    t.begin();
 
-	// The place of the block picks no turn of the texture here, it changes on the way
-	t.addOffset(-0.5f, -0.5f, -0.5f);
-	const CellLight center = tt->getLight(level, x, y, z);
-	for (int face = 0; face < 6; ++face) {
-		const float* shade = FaceShades[face];
-		t.color(shade[0], shade[1], shade[2]);
-		const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
-		t.light(CellLight::brighter(center, tt->getLight(level, nextX, nextY, nextZ)));
-		renderFace(tt, 0, 0, 0, face, tt->getTexture(face));
-	}
-	t.addOffset(0.5f, 0.5f, 0.5f);
-	t.draw();
+    // The place of the block picks no turn of the texture here, it changes on the way
+    t.addOffset(-0.5f, -0.5f, -0.5f);
+    const CellLight center = tt->getLight(level, x, y, z);
+    for (int face = 0; face < 6; ++face) {
+        const float* shade = FaceShades[face];
+        t.color(shade[0], shade[1], shade[2]);
+        const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
+        t.light(CellLight::brighter(center, tt->getLight(level, nextX, nextY, nextZ)));
+        renderFace(tt, 0, 0, 0, face, tt->getTexture(face));
+    }
+    t.addOffset(0.5f, 0.5f, 0.5f);
+    t.draw();
 }
 
 bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z) {
-	const float inset = 1 / 16.0f;
-	Tesselator& t = Tesselator::instance;
+    const float inset = 1 / 16.0f;
+    Tesselator& t = Tesselator::instance;
 
-	const int color = tt->getColor(level, x, y, z);
-	bool changed = false;
-	for (int face = 0; face < 6; ++face) {
-		const int dx = Facing::STEP_X[face], dz = Facing::STEP_Z[face];
-		if (!noCulling && !tt->shouldRenderFace(level, x + dx, y + Facing::STEP_Y[face], z + dz, face))
-			continue;
+    const int color = tt->getColor(level, x, y, z);
+    bool changed = false;
+    for (int face = 0; face < 6; ++face) {
+        const int dx = Facing::STEP_X[face], dz = Facing::STEP_Z[face];
+        if (!noCulling && !tt->shouldRenderFace(level, x + dx, y + Facing::STEP_Y[face], z + dz, face)) continue;
 
-		lightSide(tt, x, y, z, face, face <= Facing::UP ? 1 : 1 - inset, color);
-		t.addOffset(-dx * inset, 0, -dz * inset);
-		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
-		t.addOffset(dx * inset, 0, dz * inset);
-		changed = true;
-	}
-	isSideSmooth = false;
-	return changed;
+        lightSide(tt, x, y, z, face, face <= Facing::UP ? 1 : 1 - inset, color);
+        t.addOffset(-dx * inset, 0, -dz * inset);
+        renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+        t.addOffset(dx * inset, 0, dz * inset);
+        changed = true;
+    }
+    isSideSmooth = false;
+    return changed;
 }
 
 bool TileRenderer::tesselateFenceInWorld(FenceTile* tt, int x, int y, int z) {
@@ -963,12 +958,12 @@ bool TileRenderer::tesselateFenceInWorld(FenceTile* tt, int x, int y, int z) {
     bool vertical = false;
     bool horizontal = false;
 
-	bool l = tt->connectsTo(level, x - 1, y, z);
-	bool r = tt->connectsTo(level, x + 1, y, z);
-	bool u = tt->connectsTo(level, x, y, z - 1);
-	bool d = tt->connectsTo(level, x, y, z + 1);
+    bool l = tt->connectsTo(level, x - 1, y, z);
+    bool r = tt->connectsTo(level, x + 1, y, z);
+    bool u = tt->connectsTo(level, x, y, z - 1);
+    bool d = tt->connectsTo(level, x, y, z + 1);
 
-	if (l || r) vertical = true;
+    if (l || r) vertical = true;
     if (u || d) horizontal = true;
 
     if (!vertical && !horizontal) vertical = true;
@@ -1008,1302 +1003,1268 @@ bool TileRenderer::tesselateFenceInWorld(FenceTile* tt, int x, int y, int z) {
 }
 
 bool TileRenderer::tesselateFenceGateInWorld(FenceGateTile* tt, int x, int y, int z) {
-	bool changed = true;
+    bool changed = true;
 
-	int data = level->getData(x, y, z);
-	bool isOpen = FenceGateTile::isOpen(data);
-	int direction = FenceGateTile::getDirection(data);
+    int data = level->getData(x, y, z);
+    bool isOpen = FenceGateTile::isOpen(data);
+    int direction = FenceGateTile::getDirection(data);
 
-	const float h00 = 6 / 16.0f;
-	const float h01 = 9 / 16.0f;
-	const float h10 = 12 / 16.0f;
-	const float h11 = 15 / 16.0f;
-	const float h20 = 5 / 16.0f;
-	const float h21 = 16 / 16.0f;
+    const float h00 = 6 / 16.0f;
+    const float h01 = 9 / 16.0f;
+    const float h10 = 12 / 16.0f;
+    const float h11 = 15 / 16.0f;
+    const float h20 = 5 / 16.0f;
+    const float h21 = 16 / 16.0f;
 
-	// edge sticks
-	if (direction == Direction::EAST || direction == Direction::WEST) {
-		float x0 = 7 / 16.0f;
-		float x1 = 9 / 16.0f;
-		float z0 = 0 / 16.0f;
-		float z1 = 2 / 16.0f;
-		tt->setShape(x0, h20, z0, x1, h21, z1);
-		tesselateBlockInWorld(tt, x, y, z);
+    // edge sticks
+    if (direction == Direction::EAST || direction == Direction::WEST) {
+        float x0 = 7 / 16.0f;
+        float x1 = 9 / 16.0f;
+        float z0 = 0 / 16.0f;
+        float z1 = 2 / 16.0f;
+        tt->setShape(x0, h20, z0, x1, h21, z1);
+        tesselateBlockInWorld(tt, x, y, z);
 
-		z0 = 14 / 16.0f;
-		z1 = 16 / 16.0f;
-		tt->setShape(x0, h20, z0, x1, h21, z1);
-		tesselateBlockInWorld(tt, x, y, z);
-	} else {
-		float x0 = 0 / 16.0f;
-		float x1 = 2 / 16.0f;
-		float z0 = 7 / 16.0f;
-		float z1 = 9 / 16.0f;
-		tt->setShape(x0, h20, z0, x1, h21, z1);
-		tesselateBlockInWorld(tt, x, y, z);
+        z0 = 14 / 16.0f;
+        z1 = 16 / 16.0f;
+        tt->setShape(x0, h20, z0, x1, h21, z1);
+        tesselateBlockInWorld(tt, x, y, z);
+    } else {
+        float x0 = 0 / 16.0f;
+        float x1 = 2 / 16.0f;
+        float z0 = 7 / 16.0f;
+        float z1 = 9 / 16.0f;
+        tt->setShape(x0, h20, z0, x1, h21, z1);
+        tesselateBlockInWorld(tt, x, y, z);
 
-		x0 = 14 / 16.0f;
-		x1 = 16 / 16.0f;
-		tt->setShape(x0, h20, z0, x1, h21, z1);
-		tesselateBlockInWorld(tt, x, y, z);
-	}
-	if (!isOpen) {
-		if (direction == Direction::EAST || direction == Direction::WEST) {
-			float x0 = 7 / 16.0f;
-			float x1 = 9 / 16.0f;
-			float z0 = 6 / 16.0f;
-			float z1 = 8 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			z0 = 8 / 16.0f;
-			z1 = 10 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			z0 = 10 / 16.0f;
-			z1 = 14 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h10, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			z0 = 2 / 16.0f;
-			z1 = 6 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h10, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-		} else {
-			float x0 = 6 / 16.0f;
-			float x1 = 8 / 16.0f;
-			float z0 = 7 / 16.0f;
-			float z1 = 9 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			x0 = 8 / 16.0f;
-			x1 = 10 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			x0 = 10 / 16.0f;
-			x1 = 14 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h10, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			x0 = 2 / 16.0f;
-			x1 = 6 / 16.0f;
-			tt->setShape(x0, h00, z0, x1, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h10, z0, x1, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
+        x0 = 14 / 16.0f;
+        x1 = 16 / 16.0f;
+        tt->setShape(x0, h20, z0, x1, h21, z1);
+        tesselateBlockInWorld(tt, x, y, z);
+    }
+    if (!isOpen) {
+        if (direction == Direction::EAST || direction == Direction::WEST) {
+            float x0 = 7 / 16.0f;
+            float x1 = 9 / 16.0f;
+            float z0 = 6 / 16.0f;
+            float z1 = 8 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            z0 = 8 / 16.0f;
+            z1 = 10 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            z0 = 10 / 16.0f;
+            z1 = 14 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            z0 = 2 / 16.0f;
+            z1 = 6 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+        } else {
+            float x0 = 6 / 16.0f;
+            float x1 = 8 / 16.0f;
+            float z0 = 7 / 16.0f;
+            float z1 = 9 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            x0 = 8 / 16.0f;
+            x1 = 10 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            x0 = 10 / 16.0f;
+            x1 = 14 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            x0 = 2 / 16.0f;
+            x1 = 6 / 16.0f;
+            tt->setShape(x0, h00, z0, x1, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z0, x1, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+        }
+    } else {
+        if (direction == Direction::EAST) {
 
-		}
-	} else {
-		if (direction == Direction::EAST) {
+            const float z00 = 0 / 16.0f;
+            const float z01 = 2 / 16.0f;
+            const float z10 = 14 / 16.0f;
+            const float z11 = 16 / 16.0f;
 
-			const float z00 = 0 / 16.0f;
-			const float z01 = 2 / 16.0f;
-			const float z10 = 14 / 16.0f;
-			const float z11 = 16 / 16.0f;
+            const float x0 = 9 / 16.0f;
+            const float x1 = 13 / 16.0f;
+            const float x2 = 15 / 16.0f;
 
-			const float x0 = 9 / 16.0f;
-			const float x1 = 13 / 16.0f;
-			const float x2 = 15 / 16.0f;
+            tt->setShape(x1, h00, z00, x2, h11, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x1, h00, z10, x2, h11, z11);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x1, h00, z00, x2, h11, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x1, h00, z10, x2, h11, z11);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h00, z00, x1, h01, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h00, z10, x1, h01, z11);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x0, h00, z00, x1, h01, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h00, z10, x1, h01, z11);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z00, x1, h11, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h10, z10, x1, h11, z11);
+            tesselateBlockInWorld(tt, x, y, z);
+        } else if (direction == Direction::WEST) {
+            const float z00 = 0 / 16.0f;
+            const float z01 = 2 / 16.0f;
+            const float z10 = 14 / 16.0f;
+            const float z11 = 16 / 16.0f;
 
-			tt->setShape(x0, h10, z00, x1, h11, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h10, z10, x1, h11, z11);
-			tesselateBlockInWorld(tt, x, y, z);
-		} else if (direction == Direction::WEST) {
-			const float z00 = 0 / 16.0f;
-			const float z01 = 2 / 16.0f;
-			const float z10 = 14 / 16.0f;
-			const float z11 = 16 / 16.0f;
+            const float x0 = 1 / 16.0f;
+            const float x1 = 3 / 16.0f;
+            const float x2 = 7 / 16.0f;
 
-			const float x0 = 1 / 16.0f;
-			const float x1 = 3 / 16.0f;
-			const float x2 = 7 / 16.0f;
+            tt->setShape(x0, h00, z00, x1, h11, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x0, h00, z10, x1, h11, z11);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x0, h00, z00, x1, h11, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x0, h00, z10, x1, h11, z11);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x1, h00, z00, x2, h01, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x1, h00, z10, x2, h01, z11);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x1, h00, z00, x2, h01, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x1, h00, z10, x2, h01, z11);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x1, h10, z00, x2, h11, z01);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x1, h10, z10, x2, h11, z11);
+            tesselateBlockInWorld(tt, x, y, z);
+        } else if (direction == Direction::SOUTH) {
 
-			tt->setShape(x1, h10, z00, x2, h11, z01);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x1, h10, z10, x2, h11, z11);
-			tesselateBlockInWorld(tt, x, y, z);
-		} else if (direction == Direction::SOUTH) {
+            const float x00 = 0 / 16.0f;
+            const float x01 = 2 / 16.0f;
+            const float x10 = 14 / 16.0f;
+            const float x11 = 16 / 16.0f;
 
-			const float x00 = 0 / 16.0f;
-			const float x01 = 2 / 16.0f;
-			const float x10 = 14 / 16.0f;
-			const float x11 = 16 / 16.0f;
+            const float z0 = 9 / 16.0f;
+            const float z1 = 13 / 16.0f;
+            const float z2 = 15 / 16.0f;
 
-			const float z0 = 9 / 16.0f;
-			const float z1 = 13 / 16.0f;
-			const float z2 = 15 / 16.0f;
+            tt->setShape(x00, h00, z1, x01, h11, z2);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h00, z1, x11, h11, z2);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x00, h00, z1, x01, h11, z2);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h00, z1, x11, h11, z2);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x00, h00, z0, x01, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h00, z0, x11, h01, z1);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x00, h00, z0, x01, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h00, z0, x11, h01, z1);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x00, h10, z0, x01, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h10, z0, x11, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+        } else if (direction == Direction::NORTH) {
+            const float x00 = 0 / 16.0f;
+            const float x01 = 2 / 16.0f;
+            const float x10 = 14 / 16.0f;
+            const float x11 = 16 / 16.0f;
 
-			tt->setShape(x00, h10, z0, x01, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h10, z0, x11, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-		} else if (direction == Direction::NORTH) {
-			const float x00 = 0 / 16.0f;
-			const float x01 = 2 / 16.0f;
-			const float x10 = 14 / 16.0f;
-			const float x11 = 16 / 16.0f;
+            const float z0 = 1 / 16.0f;
+            const float z1 = 3 / 16.0f;
+            const float z2 = 7 / 16.0f;
 
-			const float z0 = 1 / 16.0f;
-			const float z1 = 3 / 16.0f;
-			const float z2 = 7 / 16.0f;
+            tt->setShape(x00, h00, z0, x01, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h00, z0, x11, h11, z1);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x00, h00, z0, x01, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h00, z0, x11, h11, z1);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x00, h00, z1, x01, h01, z2);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h00, z1, x11, h01, z2);
+            tesselateBlockInWorld(tt, x, y, z);
 
-			tt->setShape(x00, h00, z1, x01, h01, z2);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h00, z1, x11, h01, z2);
-			tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x00, h10, z1, x01, h11, z2);
+            tesselateBlockInWorld(tt, x, y, z);
+            tt->setShape(x10, h10, z1, x11, h11, z2);
+            tesselateBlockInWorld(tt, x, y, z);
+        }
+    }
 
-			tt->setShape(x00, h10, z1, x01, h11, z2);
-			tesselateBlockInWorld(tt, x, y, z);
-			tt->setShape(x10, h10, z1, x11, h11, z2);
-			tesselateBlockInWorld(tt, x, y, z);
-		}
-	}
-
-	tt->setShape(0, 0, 0, 1, 1, 1);
-	return changed;
+    tt->setShape(0, 0, 0, 1, 1, 1);
+    return changed;
 }
 
-bool TileRenderer::tesselateBedInWorld(Tile *tt, int x, int y, int z) {
-	int data = level->getData(x, y, z);
-	int direction = BedTile::getDirection(data);
-	bool isHead = BedTile::isHeadPiece(data);
+bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
+    int data = level->getData(x, y, z);
+    int direction = BedTile::getDirection(data);
+    bool isHead = BedTile::isHeadPiece(data);
 
-	// render wooden underside
-	{
-		const float height = 3.0f / 16.0f;
-		lightSide(tt, x, y, z, Facing::DOWN, 1 - height, 0xffffff);
-		int tex = tt->getTexture(level, x, y, z, Facing::DOWN);
+    // render wooden underside
+    {
+        const float height = 3.0f / 16.0f;
+        lightSide(tt, x, y, z, Facing::DOWN, 1 - height, 0xffffff);
+        int tex = tt->getTexture(level, x, y, z, Facing::DOWN);
 
-		int xt = (tex & 0xf) << 4;
-		int yt = tex & 0xf0;
+        int xt = (tex & 0xf) << 4;
+        int yt = tex & 0xf0;
 
-		float u0 = (xt) / 256.0f;
-		float u1 = (xt + 16 - 0.01f) / 256.0f;
-		float v0 = (yt) / 256.0f;
-		float v1 = (yt + 16 - 0.01f) / 256.0f;
+        float u0 = (xt) / 256.0f;
+        float u1 = (xt + 16 - 0.01f) / 256.0f;
+        float v0 = (yt) / 256.0f;
+        float v1 = (yt + 16 - 0.01f) / 256.0f;
 
-		float x0 = x + tt->xx0;
-		float x1 = x + tt->xx1;
-		float y0 = y + tt->yy0 + height;
-		float z0 = z + tt->zz0;
-		float z1 = z + tt->zz1;
+        float x0 = x + tt->xx0;
+        float x1 = x + tt->xx1;
+        float y0 = y + tt->yy0 + height;
+        float z0 = z + tt->zz0;
+        float z1 = z + tt->zz1;
 
-		const Corner corners[4] = {
-			{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
-		};
-		tesselateSide(corners);
-	}
+        const Corner corners[4] = {
+            {x0, y0, z1, u0, v1}, {x0, y0, z0, u0, v0}, {x1, y0, z0, u1, v0}, {x1, y0, z1, u1, v1}
+        };
+        tesselateSide(corners);
+    }
 
-	// render bed top
+    // render bed top
 
-	lightSide(tt, x, y, z, Facing::UP, tt->yy1, 0xffffff);
+    lightSide(tt, x, y, z, Facing::UP, tt->yy1, 0xffffff);
 
-	int tex = tt->getTexture(level, x, y, z, Facing::UP);
+    int tex = tt->getTexture(level, x, y, z, Facing::UP);
 
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 16 ) / 256.0f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 16) / 256.0f;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 16) / 256.0f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 16) / 256.0f;
 
-	// Default is west
-	float topLeftU = u0;
-	float topRightU = u1;
-	float topLeftV = v0;
-	float topRightV = v0;
-	float bottomLeftU = u0;
-	float bottomRightU = u1;
-	float bottomLeftV = v1;
-	float bottomRightV = v1;
+    // Default is west
+    float topLeftU = u0;
+    float topRightU = u1;
+    float topLeftV = v0;
+    float topRightV = v0;
+    float bottomLeftU = u0;
+    float bottomRightU = u1;
+    float bottomLeftV = v1;
+    float bottomRightV = v1;
 
-	if (direction == Direction::SOUTH) {
-		// rotate 90 degrees clockwise
-		topRightU = u0;
-		topLeftV = v1;
-		bottomLeftU = u1;
-		bottomRightV = v0;
-	} else if (direction == Direction::NORTH) {
-		// rotate 90 degrees counter-clockwise
-		topLeftU = u1;
-		topRightV = v1;
-		bottomRightU = u0;
-		bottomLeftV = v0;
-	} else if (direction == Direction::EAST) {
-		// rotate 180 degrees
-		topLeftU = u1;
-		topRightV = v1;
-		bottomRightU = u0;
-		bottomLeftV = v0;
-		topRightU = u0;
-		topLeftV = v1;
-		bottomLeftU = u1;
-		bottomRightV = v0;
-	}
+    if (direction == Direction::SOUTH) {
+        // rotate 90 degrees clockwise
+        topRightU = u0;
+        topLeftV = v1;
+        bottomLeftU = u1;
+        bottomRightV = v0;
+    } else if (direction == Direction::NORTH) {
+        // rotate 90 degrees counter-clockwise
+        topLeftU = u1;
+        topRightV = v1;
+        bottomRightU = u0;
+        bottomLeftV = v0;
+    } else if (direction == Direction::EAST) {
+        // rotate 180 degrees
+        topLeftU = u1;
+        topRightV = v1;
+        bottomRightU = u0;
+        bottomLeftV = v0;
+        topRightU = u0;
+        topLeftV = v1;
+        bottomLeftU = u1;
+        bottomRightV = v0;
+    }
 
-	float x0 = x + tt->xx0;
-	float x1 = x + tt->xx1;
-	float y1 = y + tt->yy1;
-	float z0 = z + tt->zz0;
-	float z1 = z + tt->zz1;
+    float x0 = x + tt->xx0;
+    float x1 = x + tt->xx1;
+    float y1 = y + tt->yy1;
+    float z0 = z + tt->zz0;
+    float z1 = z + tt->zz1;
 
-	const Corner corners[4] = {
-		{ x1, y1, z1, bottomLeftU, bottomLeftV }, { x1, y1, z0, topLeftU, topLeftV },
-		{ x0, y1, z0, topRightU, topRightV }, { x0, y1, z1, bottomRightU, bottomRightV }
-	};
-	tesselateSide(corners);
+    const Corner corners[4] = {
+        {x1, y1, z1, bottomLeftU, bottomLeftV},
+        {x1, y1, z0, topLeftU, topLeftV},
+        {x0, y1, z0, topRightU, topRightV},
+        {x0, y1, z1, bottomRightU, bottomRightV}
+    };
+    tesselateSide(corners);
 
-	// determine which edge to skip (the one between foot and head piece)
-	int skipEdge = Direction::DIRECTION_FACING[direction];
-	if (isHead) {
-		skipEdge = Direction::DIRECTION_FACING[Direction::DIRECTION_OPPOSITE[direction]];
-	}
-	// and which edge to x-flip
-	int flipEdge = Facing::WEST;
-	switch (direction) {
-	case Direction::NORTH:
-		break;
-	case Direction::SOUTH:
-		flipEdge = Facing::EAST;
-		break;
-	case Direction::EAST:
-		flipEdge = Facing::NORTH;
-		break;
-	case Direction::WEST:
-		flipEdge = Facing::SOUTH;
-		break;
-	}
+    // determine which edge to skip (the one between foot and head piece)
+    int skipEdge = Direction::DIRECTION_FACING[direction];
+    if (isHead) {
+        skipEdge = Direction::DIRECTION_FACING[Direction::DIRECTION_OPPOSITE[direction]];
+    }
+    // and which edge to x-flip
+    int flipEdge = Facing::WEST;
+    switch (direction) {
+    case Direction::NORTH: break;
+    case Direction::SOUTH: flipEdge = Facing::EAST; break;
+    case Direction::EAST: flipEdge = Facing::NORTH; break;
+    case Direction::WEST: flipEdge = Facing::SOUTH; break;
+    }
 
-	for (int face = Facing::NORTH; face <= Facing::EAST; ++face) {
-		if (face == skipEdge) continue;
-		if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y, z + Facing::STEP_Z[face], face)) continue;
+    for (int face = Facing::NORTH; face <= Facing::EAST; ++face) {
+        if (face == skipEdge) continue;
+        if (!noCulling && !tt->shouldRenderFace(level, x + Facing::STEP_X[face], y, z + Facing::STEP_Z[face], face))
+            continue;
 
-		lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
-		xFlipTexture = flipEdge == face;
-		renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
-	}
-	xFlipTexture = false;
-	isSideSmooth = false;
-	return true;
+        lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
+        xFlipTexture = flipEdge == face;
+        renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+    }
+    xFlipTexture = false;
+    isSideSmooth = false;
+    return true;
 }
 
-bool TileRenderer::tesselateStairsInWorld( StairTile* tt, int x, int y, int z )
-{
+bool TileRenderer::tesselateStairsInWorld(StairTile* tt, int x, int y, int z) {
 
-	tt->setBaseShape(level, x, y, z);
-	tesselateBlockInWorld(tt, x, y, z);
+    tt->setBaseShape(level, x, y, z);
+    tesselateBlockInWorld(tt, x, y, z);
 
-	bool checkInnerPiece = tt->setStepShape(level, x, y, z);
-	tesselateBlockInWorld(tt, x, y, z);
+    bool checkInnerPiece = tt->setStepShape(level, x, y, z);
+    tesselateBlockInWorld(tt, x, y, z);
 
-	if (checkInnerPiece) {
-		if (tt->setInnerPieceShape(level, x, y, z)) {
-			tesselateBlockInWorld(tt, x, y, z);
-		}
-	}
+    if (checkInnerPiece) {
+        if (tt->setInnerPieceShape(level, x, y, z)) {
+            tesselateBlockInWorld(tt, x, y, z);
+        }
+    }
 
-	//        setShape(0, 0, 0, 1, 1, 1);
-	return true;
+    //        setShape(0, 0, 0, 1, 1, 1);
+    return true;
 }
 
-bool TileRenderer::tesselateDoorInWorld( Tile* tt, int x, int y, int z )
-{
-	for (int face = 0; face < 6; ++face) {
-		lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
-		// Less than 0: flipped
-		const int tex = tt->getTexture(level, x, y, z, face);
-		xFlipTexture = face >= Facing::NORTH && tex < 0;
-		renderFace(tt, (float)x, (float)y, (float)z, face, xFlipTexture ? -tex : tex);
-	}
-	xFlipTexture = false;
-	isSideSmooth = false;
-	return true;
+bool TileRenderer::tesselateDoorInWorld(Tile* tt, int x, int y, int z) {
+    for (int face = 0; face < 6; ++face) {
+        lightSide(tt, x, y, z, face, getDepth(tt, face), 0xffffff);
+        // Less than 0: flipped
+        const int tex = tt->getTexture(level, x, y, z, face);
+        xFlipTexture = face >= Facing::NORTH && tex < 0;
+        renderFace(tt, (float)x, (float)y, (float)z, face, xFlipTexture ? -tex : tex);
+    }
+    xFlipTexture = false;
+    isSideSmooth = false;
+    return true;
 }
 
-bool TileRenderer::tesselateRowInWorld( Tile* tt, int x, int y, int z ) {
-	lightTile(tt, x, y, z);
-	tesselateRowTexture(tt, level->getData(x, y, z), float(x), y - 1 / 16.0f, float(z));
-	return true;
+bool TileRenderer::tesselateRowInWorld(Tile* tt, int x, int y, int z) {
+    lightTile(tt, x, y, z);
+    tesselateRowTexture(tt, level->getData(x, y, z), float(x), y - 1 / 16.0f, float(z));
+    return true;
 }
 
 // Gives the corners of a side new places on the texture, as 0.11 does
 void TileRenderer::turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners) {
-	const int turn = tt->getTextureTurn(face, Mth::floor(x), Mth::floor(y), Mth::floor(z));
-	if (turn == 0) return;
+    const int turn = tt->getTextureTurn(face, Mth::floor(x), Mth::floor(y), Mth::floor(z));
+    if (turn == 0) return;
 
-	const bool isLevel = face <= Facing::UP;
-	const bool isAlongZ = face >= Facing::WEST;
-	// Of the two sides of an axis one shows the texture mirrored, and a turn goes the other way
-	const bool isOpposite = face == Facing::UP || face == Facing::SOUTH || face == Facing::WEST;
-	const float acrossSum = isAlongZ ? tt->zz0 + tt->zz1 : tt->xx0 + tt->xx1;
-	const float downSum = isLevel ? 1 : tt->yy0 + tt->yy1;
+    const bool isLevel = face <= Facing::UP;
+    const bool isAlongZ = face >= Facing::WEST;
+    // Of the two sides of an axis one shows the texture mirrored, and a turn goes the other way
+    const bool isOpposite = face == Facing::UP || face == Facing::SOUTH || face == Facing::WEST;
+    const float acrossSum = isAlongZ ? tt->zz0 + tt->zz1 : tt->xx0 + tt->xx1;
+    const float downSum = isLevel ? 1 : tt->yy0 + tt->yy1;
 
-	for (int i = 0; i < 4; ++i) {
-		const float across = isAlongZ ? corners[i].z - z : corners[i].x - x;
-		const float down = isLevel ? corners[i].z - z : corners[i].y - y;
-		float u, v;
-		if (turn == 3) {
-			u = 1 - (isLevel || isOpposite ? across : acrossSum - across);
-			v = isLevel ? 1 - down : down;
-		} else if ((turn == 1) == isOpposite) {
-			u = downSum - down;
-			v = 1 - across;
-			if (isLevel) u = down;
-		} else {
-			u = 1 - (isLevel ? down : downSum - down);
-			v = across;
-		}
-		corners[i].u = ((tex & 0xf) * 16 + Mth::clamp(u * 16, 0.0f, 15.99f)) / 256;
-		corners[i].v = ((tex & 0xf0) + Mth::clamp(v * 16, 0.0f, 15.99f)) / 256;
-	}
+    for (int i = 0; i < 4; ++i) {
+        const float across = isAlongZ ? corners[i].z - z : corners[i].x - x;
+        const float down = isLevel ? corners[i].z - z : corners[i].y - y;
+        float u, v;
+        if (turn == 3) {
+            u = 1 - (isLevel || isOpposite ? across : acrossSum - across);
+            v = isLevel ? 1 - down : down;
+        } else if ((turn == 1) == isOpposite) {
+            u = downSum - down;
+            v = 1 - across;
+            if (isLevel) u = down;
+        } else {
+            u = 1 - (isLevel ? down : downSum - down);
+            v = across;
+        }
+        corners[i].u = ((tex & 0xf) * 16 + Mth::clamp(u * 16, 0.0f, 15.99f)) / 256;
+        corners[i].v = ((tex & 0xf0) + Mth::clamp(v * 16, 0.0f, 15.99f)) / 256;
+    }
 }
 
-void TileRenderer::renderFaceDown( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+void TileRenderer::renderFaceDown(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt + tt->xx0 * 16) / 256.0f;
-	float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + tt->zz0 * 16) / 256.0f;
-	float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
+    float u0 = (xt + tt->xx0 * 16) / 256.0f;
+    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + tt->zz0 * 16) / 256.0f;
+    float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
 
-	if (tt->xx0 < 0 || tt->xx1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->zz0 < 0 || tt->zz1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->xx0 < 0 || tt->xx1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->zz0 < 0 || tt->zz1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x0 = x + tt->xx0;
-	float x1 = x + tt->xx1;
-	float y0 = y + tt->yy0;
-	float z0 = z + tt->zz0;
-	float z1 = z + tt->zz1;
+    float x0 = x + tt->xx0;
+    float x1 = x + tt->xx1;
+    float y0 = y + tt->yy0;
+    float z0 = z + tt->zz0;
+    float z1 = z + tt->zz1;
 
-	Corner corners[4] = {
-		{ x0, y0, z1, u0, v1 }, { x0, y0, z0, u0, v0 }, { x1, y0, z0, u1, v0 }, { x1, y0, z1, u1, v1 }
-	};
-	turnTexture(tt, x, y, z, Facing::DOWN, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x0, y0, z1, u0, v1}, {x0, y0, z0, u0, v0}, {x1, y0, z0, u1, v0}, {x1, y0, z1, u1, v1}};
+    turnTexture(tt, x, y, z, Facing::DOWN, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderFaceUp( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+void TileRenderer::renderFaceUp(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt + tt->xx0 * 16) / 256.0f;
-	float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + tt->zz0 * 16) / 256.0f;
-	float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
+    float u0 = (xt + tt->xx0 * 16) / 256.0f;
+    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + tt->zz0 * 16) / 256.0f;
+    float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
 
-	if (tt->xx0 < 0 || tt->xx1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->zz0 < 0 || tt->zz1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->xx0 < 0 || tt->xx1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->zz0 < 0 || tt->zz1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x0 = x + tt->xx0;
-	float x1 = x + tt->xx1;
-	float y1 = y + tt->yy1;
-	float z0 = z + tt->zz0;
-	float z1 = z + tt->zz1;
+    float x0 = x + tt->xx0;
+    float x1 = x + tt->xx1;
+    float y1 = y + tt->yy1;
+    float z0 = z + tt->zz0;
+    float z1 = z + tt->zz1;
 
-	Corner corners[4] = {
-		{ x1, y1, z1, u1, v1 }, { x1, y1, z0, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y1, z1, u0, v1 }
-	};
-	turnTexture(tt, x, y, z, Facing::UP, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x1, y1, z1, u1, v1}, {x1, y1, z0, u1, v0}, {x0, y1, z0, u0, v0}, {x0, y1, z1, u0, v1}};
+    turnTexture(tt, x, y, z, Facing::UP, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderNorth( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt + tt->xx0 * 16) / 256.0f;
-	float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-	float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-	if (xFlipTexture) {
-		float tmp = u0;
-		u0 = u1;
-		u1 = tmp;
-	}
+void TileRenderer::renderNorth(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt + tt->xx0 * 16) / 256.0f;
+    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
+    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
+    if (xFlipTexture) {
+        float tmp = u0;
+        u0 = u1;
+        u1 = tmp;
+    }
 
-	if (tt->xx0 < 0 || tt->xx1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->yy0 < 0 || tt->yy1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->xx0 < 0 || tt->xx1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->yy0 < 0 || tt->yy1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x0 = x + tt->xx0;
-	float x1 = x + tt->xx1;
-	float y0 = y + tt->yy0;
-	float y1 = y + tt->yy1;
-	float z0 = z + tt->zz0;
+    float x0 = x + tt->xx0;
+    float x1 = x + tt->xx1;
+    float y0 = y + tt->yy0;
+    float y1 = y + tt->yy1;
+    float z0 = z + tt->zz0;
 
-	Corner corners[4] = {
-		{ x0, y1, z0, u1, v0 }, { x1, y1, z0, u0, v0 }, { x1, y0, z0, u0, v1 }, { x0, y0, z0, u1, v1 }
-	};
-	turnTexture(tt, x, y, z, Facing::NORTH, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x0, y1, z0, u1, v0}, {x1, y1, z0, u0, v0}, {x1, y0, z0, u0, v1}, {x0, y0, z0, u1, v1}};
+    turnTexture(tt, x, y, z, Facing::NORTH, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderSouth( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+void TileRenderer::renderSouth(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt + tt->xx0 * 16) / 256.0f;
-	float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-	float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-	if (xFlipTexture) {
-		float tmp = u0;
-		u0 = u1;
-		u1 = tmp;
-	}
+    float u0 = (xt + tt->xx0 * 16) / 256.0f;
+    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
+    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
+    if (xFlipTexture) {
+        float tmp = u0;
+        u0 = u1;
+        u1 = tmp;
+    }
 
-	if (tt->xx0 < 0 || tt->xx1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->yy0 < 0 || tt->yy1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->xx0 < 0 || tt->xx1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->yy0 < 0 || tt->yy1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x0 = x + tt->xx0;
-	float x1 = x + tt->xx1;
-	float y0 = y + tt->yy0;
-	float y1 = y + tt->yy1;
-	float z1 = z + tt->zz1;
+    float x0 = x + tt->xx0;
+    float x1 = x + tt->xx1;
+    float y0 = y + tt->yy0;
+    float y1 = y + tt->yy1;
+    float z1 = z + tt->zz1;
 
-	Corner corners[4] = {
-		{ x0, y1, z1, u0, v0 }, { x0, y0, z1, u0, v1 }, { x1, y0, z1, u1, v1 }, { x1, y1, z1, u1, v0 }
-	};
-	turnTexture(tt, x, y, z, Facing::SOUTH, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x0, y1, z1, u0, v0}, {x0, y0, z1, u0, v1}, {x1, y0, z1, u1, v1}, {x1, y1, z1, u1, v0}};
+    turnTexture(tt, x, y, z, Facing::SOUTH, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderWest( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+void TileRenderer::renderWest(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt + tt->zz0 * 16) / 256.0f;
-	float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-	float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-	if (xFlipTexture) {
-		float tmp = u0;
-		u0 = u1;
-		u1 = tmp;
-	}
+    float u0 = (xt + tt->zz0 * 16) / 256.0f;
+    float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
+    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
+    if (xFlipTexture) {
+        float tmp = u0;
+        u0 = u1;
+        u1 = tmp;
+    }
 
-	if (tt->zz0 < 0 || tt->zz1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->yy0 < 0 || tt->yy1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->zz0 < 0 || tt->zz1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->yy0 < 0 || tt->yy1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x0 = x + tt->xx0;
-	float y0 = y + tt->yy0;
-	float y1 = y + tt->yy1;
-	float z0 = z + tt->zz0;
-	float z1 = z + tt->zz1;
+    float x0 = x + tt->xx0;
+    float y0 = y + tt->yy0;
+    float y1 = y + tt->yy1;
+    float z0 = z + tt->zz0;
+    float z1 = z + tt->zz1;
 
-	Corner corners[4] = {
-		{ x0, y1, z1, u1, v0 }, { x0, y1, z0, u0, v0 }, { x0, y0, z0, u0, v1 }, { x0, y0, z1, u1, v1 }
-	};
-	turnTexture(tt, x, y, z, Facing::WEST, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x0, y1, z1, u1, v0}, {x0, y1, z0, u0, v0}, {x0, y0, z0, u0, v1}, {x0, y0, z1, u1, v1}};
+    turnTexture(tt, x, y, z, Facing::WEST, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderEast( Tile* tt, float x, float y, float z, int tex )
-{
-	if (fixedTexture >= 0) tex = fixedTexture;
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
+void TileRenderer::renderEast(Tile* tt, float x, float y, float z, int tex) {
+    if (fixedTexture >= 0) tex = fixedTexture;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
 
-	float u0 = (xt + tt->zz0 * 16) / 256.0f;
-	float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
-	float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-	float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-	if (xFlipTexture) {
-		float tmp = u0;
-		u0 = u1;
-		u1 = tmp;
-	}
+    float u0 = (xt + tt->zz0 * 16) / 256.0f;
+    float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
+    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
+    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
+    if (xFlipTexture) {
+        float tmp = u0;
+        u0 = u1;
+        u1 = tmp;
+    }
 
-	if (tt->zz0 < 0 || tt->zz1 > 1) {
-		u0 = (xt + 0 * 15.99f) / 256.0f;
-		u1 = (xt + 1 * 15.99f) / 256.0f;
-	}
-	if (tt->yy0 < 0 || tt->yy1 > 1) {
-		v0 = (yt + 0 * 15.99f) / 256.0f;
-		v1 = (yt + 1 * 15.99f) / 256.0f;
-	}
+    if (tt->zz0 < 0 || tt->zz1 > 1) {
+        u0 = (xt + 0 * 15.99f) / 256.0f;
+        u1 = (xt + 1 * 15.99f) / 256.0f;
+    }
+    if (tt->yy0 < 0 || tt->yy1 > 1) {
+        v0 = (yt + 0 * 15.99f) / 256.0f;
+        v1 = (yt + 1 * 15.99f) / 256.0f;
+    }
 
-	float x1 = x + tt->xx1;
-	float y0 = y + tt->yy0;
-	float y1 = y + tt->yy1;
-	float z0 = z + tt->zz0;
-	float z1 = z + tt->zz1;
+    float x1 = x + tt->xx1;
+    float y0 = y + tt->yy0;
+    float y1 = y + tt->yy1;
+    float z0 = z + tt->zz0;
+    float z1 = z + tt->zz1;
 
-	Corner corners[4] = {
-		{ x1, y0, z1, u0, v1 }, { x1, y0, z0, u1, v1 }, { x1, y1, z0, u1, v0 }, { x1, y1, z1, u0, v0 }
-	};
-	turnTexture(tt, x, y, z, Facing::EAST, tex, corners);
-	tesselateSide(corners);
+    Corner corners[4] = {{x1, y0, z1, u0, v1}, {x1, y0, z0, u1, v1}, {x1, y1, z0, u1, v0}, {x1, y1, z1, u0, v0}};
+    turnTexture(tt, x, y, z, Facing::EAST, tex, corners);
+    tesselateSide(corners);
 }
 
-void TileRenderer::renderTile( Tile* tile, int data )
-{
-	Tesselator& t = Tesselator::instance;
+void TileRenderer::renderTile(Tile* tile, int data) {
+    Tesselator& t = Tesselator::instance;
 
-	t.color(0xff, 0xff, 0xff);
-	int shape = tile->getRenderShape();
+    t.color(0xff, 0xff, 0xff);
+    int shape = tile->getRenderShape();
 
-	if (shape == Tile::SHAPE_BLOCK) {
-		tile->updateDefaultShape();
-		t.addOffset(-0.5f, -0.5f, -0.5f);
-		t.begin();
-		renderFaceDown(tile, 0, 0, 0, tile->getTexture(0, data));
-		renderFaceUp(tile, 0, 0, 0, tile->getTexture(1, data));
-		renderNorth(tile, 0, 0, 0, tile->getTexture(2, data));
-		renderSouth(tile, 0, 0, 0, tile->getTexture(3, data));
-		renderWest(tile, 0, 0, 0, tile->getTexture(4, data));
-		renderEast(tile, 0, 0, 0, tile->getTexture(5, data));
-		t.draw();
+    if (shape == Tile::SHAPE_BLOCK) {
+        tile->updateDefaultShape();
+        t.addOffset(-0.5f, -0.5f, -0.5f);
+        t.begin();
+        renderFaceDown(tile, 0, 0, 0, tile->getTexture(0, data));
+        renderFaceUp(tile, 0, 0, 0, tile->getTexture(1, data));
+        renderNorth(tile, 0, 0, 0, tile->getTexture(2, data));
+        renderSouth(tile, 0, 0, 0, tile->getTexture(3, data));
+        renderWest(tile, 0, 0, 0, tile->getTexture(4, data));
+        renderEast(tile, 0, 0, 0, tile->getTexture(5, data));
+        t.draw();
 
-		t.addOffset(0.5f, 0.5f, 0.5f);
+        t.addOffset(0.5f, 0.5f, 0.5f);
 
-	} else if (shape == Tile::SHAPE_CROSS_TEXTURE) {
-		t.begin();
-		tesselateCrossTexture(tile, data, -0.5f, -0.5f, -0.5f);
-		t.draw();
-	} else if(shape == Tile::SHAPE_STEM) {
-		t.begin();
-		tile->updateDefaultShape();
-		tesselateStemTexture(tile, data, tile->yy1, -0.5f, -0.5f, -0.5f);
-		t.draw();
-	} else if (shape == Tile::SHAPE_CACTUS) {
-		tile->updateDefaultShape();
-		t.offset(-0.5f, -0.5f, -0.5f);
-		float s = 1 / 16.0f;
-		t.begin();
-		renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-		renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-		t.addOffset(0, 0, s);
-		renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-		t.addOffset(0, 0, -s);
-		t.addOffset(0, 0, -s);
-		renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-		t.addOffset(0, 0, s);
-		t.addOffset(s, 0, 0);
-		renderWest(tile, 0, 0, 0, tile->getTexture(4));
-		t.addOffset(-s, 0, 0);
-		t.addOffset(-s, 0, 0);
-		renderEast(tile, 0, 0, 0, tile->getTexture(5));
-		t.addOffset(s, 0, 0);
-		t.draw();
-		t.offset(0, 0, 0);//0.5f, 0.5f, 0.5f);
-		} else if (shape == Tile::SHAPE_ROWS) {
-			t.begin();
-			t.normal(0, -1, 0);
-			tesselateRowTexture(tile, data, -0.5f, -0.5f, -0.5f);
-		//}  else if (shape == Tile::SHAPE_TORCH) {
-		////    t.begin();
-		////    t.normal(0, -1, 0);
-		////    tesselateTorch(tile, -0.5f, -0.5f, -0.5f, 0, 0);
-		////    t.end();
-        } else if (shape == Tile::SHAPE_ENTITYTILE_ANIMATED) {
-            glColor4f2(1, 1, 1, 1);
-            EntityTileRenderer::instance->render();
-            //glEnable(GL_RESCALE_NORMAL);
-		} else if (shape == Tile::SHAPE_STAIRS) {
-		    t.addOffset(-0.5f, -0.5f, -0.5f);
-			t.begin();
-			for (int i = 0; i < 2; i++) {
-		        if (i == 0) tile->setShape(0, 0, 0, 1, 1, 0.5f);
-		        if (i == 1) tile->setShape(0, 0, 0.5f, 1, 0.5f, 1);
+    } else if (shape == Tile::SHAPE_CROSS_TEXTURE) {
+        t.begin();
+        tesselateCrossTexture(tile, data, -0.5f, -0.5f, -0.5f);
+        t.draw();
+    } else if (shape == Tile::SHAPE_STEM) {
+        t.begin();
+        tile->updateDefaultShape();
+        tesselateStemTexture(tile, data, tile->yy1, -0.5f, -0.5f, -0.5f);
+        t.draw();
+    } else if (shape == Tile::SHAPE_CACTUS) {
+        tile->updateDefaultShape();
+        t.offset(-0.5f, -0.5f, -0.5f);
+        float s = 1 / 16.0f;
+        t.begin();
+        renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
+        renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
+        t.addOffset(0, 0, s);
+        renderNorth(tile, 0, 0, 0, tile->getTexture(2));
+        t.addOffset(0, 0, -s);
+        t.addOffset(0, 0, -s);
+        renderSouth(tile, 0, 0, 0, tile->getTexture(3));
+        t.addOffset(0, 0, s);
+        t.addOffset(s, 0, 0);
+        renderWest(tile, 0, 0, 0, tile->getTexture(4));
+        t.addOffset(-s, 0, 0);
+        t.addOffset(-s, 0, 0);
+        renderEast(tile, 0, 0, 0, tile->getTexture(5));
+        t.addOffset(s, 0, 0);
+        t.draw();
+        t.offset(0, 0, 0); //0.5f, 0.5f, 0.5f);
+    } else if (shape == Tile::SHAPE_ROWS) {
+        t.begin();
+        t.normal(0, -1, 0);
+        tesselateRowTexture(tile, data, -0.5f, -0.5f, -0.5f);
+        //}  else if (shape == Tile::SHAPE_TORCH) {
+        ////    t.begin();
+        ////    t.normal(0, -1, 0);
+        ////    tesselateTorch(tile, -0.5f, -0.5f, -0.5f, 0, 0);
+        ////    t.end();
+    } else if (shape == Tile::SHAPE_ENTITYTILE_ANIMATED) {
+        glColor4f2(1, 1, 1, 1);
+        EntityTileRenderer::instance->render();
+        //glEnable(GL_RESCALE_NORMAL);
+    } else if (shape == Tile::SHAPE_STAIRS) {
+        t.addOffset(-0.5f, -0.5f, -0.5f);
+        t.begin();
+        for (int i = 0; i < 2; i++) {
+            if (i == 0) tile->setShape(0, 0, 0, 1, 1, 0.5f);
+            if (i == 1) tile->setShape(0, 0, 0.5f, 1, 0.5f, 1);
 
-		        renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-		        renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-		        renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-		        renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-		        renderWest(tile, 0, 0, 0, tile->getTexture(4));
-		        renderEast(tile, 0, 0, 0, tile->getTexture(5));
-		    }
-			t.draw();
-			t.addOffset(0.5f, 0.5f, 0.5f);
-		}
-		else if (shape == Tile::SHAPE_FENCE) {
-			t.addOffset(-0.5f, -0.5f, -0.5f);
-			t.begin();
-			for (int i = 0; i < 4; i++) {
-				float w = 2 / 16.0f;
-				if (i == 0) tile->setShape(0.5f - w, 0, 0, 0.5f + w, 1, w * 2);
-				if (i == 1) tile->setShape(0.5f - w, 0, 1 - w * 2, 0.5f + w, 1, 1);
-				w = 1 / 16.0f;
-				if (i == 2) tile->setShape(0.5f - w, 1 - w * 3, -w * 2, 0.5f + w, 1 - w, 1 + w * 2);
-				if (i == 3) tile->setShape(0.5f - w, 0.5f - w * 3, -w * 2, 0.5f + w, 0.5f - w, 1 + w * 2);
+            renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
+            renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
+            renderNorth(tile, 0, 0, 0, tile->getTexture(2));
+            renderSouth(tile, 0, 0, 0, tile->getTexture(3));
+            renderWest(tile, 0, 0, 0, tile->getTexture(4));
+            renderEast(tile, 0, 0, 0, tile->getTexture(5));
+        }
+        t.draw();
+        t.addOffset(0.5f, 0.5f, 0.5f);
+    } else if (shape == Tile::SHAPE_FENCE) {
+        t.addOffset(-0.5f, -0.5f, -0.5f);
+        t.begin();
+        for (int i = 0; i < 4; i++) {
+            float w = 2 / 16.0f;
+            if (i == 0) tile->setShape(0.5f - w, 0, 0, 0.5f + w, 1, w * 2);
+            if (i == 1) tile->setShape(0.5f - w, 0, 1 - w * 2, 0.5f + w, 1, 1);
+            w = 1 / 16.0f;
+            if (i == 2) tile->setShape(0.5f - w, 1 - w * 3, -w * 2, 0.5f + w, 1 - w, 1 + w * 2);
+            if (i == 3) tile->setShape(0.5f - w, 0.5f - w * 3, -w * 2, 0.5f + w, 0.5f - w, 1 + w * 2);
 
-				renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
-				renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
-				renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-				renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-				renderWest(tile, 0, 0, 0, tile->getTexture(4));
-				renderEast(tile, 0, 0, 0, tile->getTexture(5));
-			}
-			t.draw();
-			t.addOffset(0.5f, 0.5f, 0.5f);
-			tile->setShape(0, 0, 0, 1, 1, 1);
-		} else if (shape == Tile::SHAPE_FENCE_GATE) {
-			t.addOffset(-0.5f, -0.5f, -0.5f);
-			t.begin();
-			for (int i = 0; i < 3; i++) {
-				float w = 1 / 16.0f;
-				if (i == 0) tile->setShape(0.5f - w, .3f, 0, 0.5f + w, 1, w * 2);
-				if (i == 1) tile->setShape(0.5f - w, .3f, 1 - w * 2, 0.5f + w, 1, 1);
-				if (i == 2) tile->setShape(0.5f - w, .5f, w * 2, 0.5f + w, 1 - w, 1 - w * 2);
+            renderFaceDown(tile, 0, 0, 0, tile->getTexture(0));
+            renderFaceUp(tile, 0, 0, 0, tile->getTexture(1));
+            renderNorth(tile, 0, 0, 0, tile->getTexture(2));
+            renderSouth(tile, 0, 0, 0, tile->getTexture(3));
+            renderWest(tile, 0, 0, 0, tile->getTexture(4));
+            renderEast(tile, 0, 0, 0, tile->getTexture(5));
+        }
+        t.draw();
+        t.addOffset(0.5f, 0.5f, 0.5f);
+        tile->setShape(0, 0, 0, 1, 1, 1);
+    } else if (shape == Tile::SHAPE_FENCE_GATE) {
+        t.addOffset(-0.5f, -0.5f, -0.5f);
+        t.begin();
+        for (int i = 0; i < 3; i++) {
+            float w = 1 / 16.0f;
+            if (i == 0) tile->setShape(0.5f - w, .3f, 0, 0.5f + w, 1, w * 2);
+            if (i == 1) tile->setShape(0.5f - w, .3f, 1 - w * 2, 0.5f + w, 1, 1);
+            if (i == 2) tile->setShape(0.5f - w, .5f, w * 2, 0.5f + w, 1 - w, 1 - w * 2);
 
-				renderFaceUp(tile, 0, 0, 0, tile->getTexture(0));
-				renderFaceDown(tile, 0, 0, 0, tile->getTexture(1));
-				renderNorth(tile, 0, 0, 0, tile->getTexture(2));
-				renderSouth(tile, 0, 0, 0, tile->getTexture(3));
-				renderWest(tile, 0, 0, 0, tile->getTexture(4));
-				renderEast(tile, 0, 0, 0, tile->getTexture(5));
-			}
-			t.draw();
-			t.addOffset(0.5f, 0.5f, 0.5f);
-			tile->setShape(0, 0, 0, 1, 1, 1);
-		}
-
+            renderFaceUp(tile, 0, 0, 0, tile->getTexture(0));
+            renderFaceDown(tile, 0, 0, 0, tile->getTexture(1));
+            renderNorth(tile, 0, 0, 0, tile->getTexture(2));
+            renderSouth(tile, 0, 0, 0, tile->getTexture(3));
+            renderWest(tile, 0, 0, 0, tile->getTexture(4));
+            renderEast(tile, 0, 0, 0, tile->getTexture(5));
+        }
+        t.draw();
+        t.addOffset(0.5f, 0.5f, 0.5f);
+        tile->setShape(0, 0, 0, 1, 1, 1);
+    }
 }
 
-bool TileRenderer::canRender( int renderShape )
-{
-	if (renderShape == Tile::SHAPE_BLOCK) return true;
-	if (renderShape == Tile::SHAPE_CACTUS) return true;
-	if (renderShape == Tile::SHAPE_STAIRS) return true;
-	if (renderShape == Tile::SHAPE_FENCE) return true;
-	if (renderShape == Tile::SHAPE_FENCE_GATE) return true;
-	if (renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED) return true;
-	//if (renderShape == Tile::SHAPE_CROSS_TEXTURE) return true;
+bool TileRenderer::canRender(int renderShape) {
+    if (renderShape == Tile::SHAPE_BLOCK) return true;
+    if (renderShape == Tile::SHAPE_CACTUS) return true;
+    if (renderShape == Tile::SHAPE_STAIRS) return true;
+    if (renderShape == Tile::SHAPE_FENCE) return true;
+    if (renderShape == Tile::SHAPE_FENCE_GATE) return true;
+    if (renderShape == Tile::SHAPE_ENTITYTILE_ANIMATED) return true;
+    //if (renderShape == Tile::SHAPE_CROSS_TEXTURE) return true;
 
-	return false;
+    return false;
 }
 
-void TileRenderer::renderGuiBox( Tile* tile, int data, float light, float alpha, float zOffset )
-{
-	Tesselator& t = Tesselator::instance;
-	// What shines has no dark sides
-	const bool isLit = Tile::lightEmission[tile->id] > 0;
-	t.shadedColor(tile->getColor(data), light, alpha);
-	renderFaceUp(tile, 0, 0, zOffset, tile->getTexture(Facing::UP, data));
-	t.shadedColor(tile->getColor(data), isLit ? light : light * GuiSouthShade, alpha);
-	renderSouth(tile, 0, 0, zOffset, tile->getTexture(Facing::SOUTH, data));
-	t.shadedColor(tile->getColor(data), isLit ? light : light * GuiWestShade, alpha);
-	renderWest(tile, 0, 0, zOffset, tile->getTexture(Facing::WEST, data));
+void TileRenderer::renderGuiBox(Tile* tile, int data, float light, float alpha, float zOffset) {
+    Tesselator& t = Tesselator::instance;
+    // What shines has no dark sides
+    const bool isLit = Tile::lightEmission[tile->id] > 0;
+    t.shadedColor(tile->getColor(data), light, alpha);
+    renderFaceUp(tile, 0, 0, zOffset, tile->getTexture(Facing::UP, data));
+    t.shadedColor(tile->getColor(data), isLit ? light : light * GuiSouthShade, alpha);
+    renderSouth(tile, 0, 0, zOffset, tile->getTexture(Facing::SOUTH, data));
+    t.shadedColor(tile->getColor(data), isLit ? light : light * GuiWestShade, alpha);
+    renderWest(tile, 0, 0, zOffset, tile->getTexture(Facing::WEST, data));
 }
 
-void TileRenderer::renderGuiTile( Tile* tile, int data, float light, float alpha )
-{
-	// Boxes go from the far one to the near one: there is no depth test
-	const auto box = [&](float x0, float y0, float z0, float x1, float y1, float z1, float zOffset = 0) {
-		tile->setShape(x0, y0, z0, x1, y1, z1);
-		renderGuiBox(tile, data, light, alpha, zOffset);
-	};
-	const float px = 1 / 16.0f;
+void TileRenderer::renderGuiTile(Tile* tile, int data, float light, float alpha) {
+    // Boxes go from the far one to the near one: there is no depth test
+    const auto box = [&](float x0, float y0, float z0, float x1, float y1, float z1, float zOffset = 0) {
+        tile->setShape(x0, y0, z0, x1, y1, z1);
+        renderGuiBox(tile, data, light, alpha, zOffset);
+    };
+    const float px = 1 / 16.0f;
 
-	const int shape = tile->getRenderShape();
-	if (shape == Tile::SHAPE_STAIRS) {
-		box(0, 0, 0,        1, 1,    0.5f);
-		box(0, 0, 0.5f,     1, 0.5f, 1);
-	} else if (shape == Tile::SHAPE_FENCE) {
-		const auto bars = [&](float z0, float z1, float zOffset) {
-			box(7*px, 5*px,  z0*px,     9*px, 7*px,  z1*px, zOffset);
-			box(7*px, 13*px, z0*px,     9*px, 15*px, z1*px, zOffset);
-		};
-		bars(14, 16, -1); // the bars stick out of the block
-		box(6*px, 0, 0,        10*px, 1, 4*px);
-		bars(4, 12, 0);
-		box(6*px, 0, 12*px,    10*px, 1, 1);
-		bars(0, 2, 1);
-	} else if (shape == Tile::SHAPE_FENCE_GATE) {
-		box(7*px, 0.3f, 0,       9*px, 1,     2*px);
-		box(7*px, 0.5f, 2*px,    9*px, 15*px, 14*px);
-		box(7*px, 0.3f, 14*px,   9*px, 1,     1);
-	} else if (shape == Tile::SHAPE_CACTUS) {
-		// The spines are at the edge of the texture, so the sides are full size and closer to the middle
-		Tesselator& t = Tesselator::instance;
-		t.shadedColor(tile->getColor(data), light, alpha);
-		renderFaceUp(tile, 0, 0, 0, tile->getTexture(Facing::UP));
-		t.shadedColor(tile->getColor(data), light * GuiSouthShade, alpha);
-		renderSouth(tile, 0, 0, -px, tile->getTexture(Facing::SOUTH));
-		t.shadedColor(tile->getColor(data), light * GuiWestShade, alpha);
-		renderWest(tile, px, 0, 0, tile->getTexture(Facing::WEST));
-		return;
-	} else {
-		tile->updateDefaultShape();
-		renderGuiBox(tile, data, light, alpha);
-		return;
-	}
-	tile->setShape(0, 0, 0, 1, 1, 1);
+    const int shape = tile->getRenderShape();
+    if (shape == Tile::SHAPE_STAIRS) {
+        box(0, 0, 0, 1, 1, 0.5f);
+        box(0, 0, 0.5f, 1, 0.5f, 1);
+    } else if (shape == Tile::SHAPE_FENCE) {
+        const auto bars = [&](float z0, float z1, float zOffset) {
+            box(7 * px, 5 * px, z0 * px, 9 * px, 7 * px, z1 * px, zOffset);
+            box(7 * px, 13 * px, z0 * px, 9 * px, 15 * px, z1 * px, zOffset);
+        };
+        bars(14, 16, -1); // the bars stick out of the block
+        box(6 * px, 0, 0, 10 * px, 1, 4 * px);
+        bars(4, 12, 0);
+        box(6 * px, 0, 12 * px, 10 * px, 1, 1);
+        bars(0, 2, 1);
+    } else if (shape == Tile::SHAPE_FENCE_GATE) {
+        box(7 * px, 0.3f, 0, 9 * px, 1, 2 * px);
+        box(7 * px, 0.5f, 2 * px, 9 * px, 15 * px, 14 * px);
+        box(7 * px, 0.3f, 14 * px, 9 * px, 1, 1);
+    } else if (shape == Tile::SHAPE_CACTUS) {
+        // The spines are at the edge of the texture, so the sides are full size and closer to the middle
+        Tesselator& t = Tesselator::instance;
+        t.shadedColor(tile->getColor(data), light, alpha);
+        renderFaceUp(tile, 0, 0, 0, tile->getTexture(Facing::UP));
+        t.shadedColor(tile->getColor(data), light * GuiSouthShade, alpha);
+        renderSouth(tile, 0, 0, -px, tile->getTexture(Facing::SOUTH));
+        t.shadedColor(tile->getColor(data), light * GuiWestShade, alpha);
+        renderWest(tile, px, 0, 0, tile->getTexture(Facing::WEST));
+        return;
+    } else {
+        tile->updateDefaultShape();
+        renderGuiBox(tile, data, light, alpha);
+        return;
+    }
+    tile->setShape(0, 0, 0, 1, 1, 1);
 }
 
 bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, int z) {
-	const int depth = 128;
-	Tesselator& t = Tesselator::instance;
+    const int depth = 128;
+    Tesselator& t = Tesselator::instance;
 
-	lightTile(tt, x, y, z);
+    lightTile(tt, x, y, z);
 
-	int tex = 0;
-	int edgeTex = 0;
+    int tex = 0;
+    int edgeTex = 0;
 
-	if (fixedTexture >= 0) {
-		tex = fixedTexture;
-		edgeTex = fixedTexture;
-	} else {
-		int data = level->getData(x, y, z);
-		tex = tt->getTexture(0, data);
-		edgeTex = tt->getEdgeTexture();
-	}
+    if (fixedTexture >= 0) {
+        tex = fixedTexture;
+        edgeTex = fixedTexture;
+    } else {
+        int data = level->getData(x, y, z);
+        tex = tt->getTexture(0, data);
+        edgeTex = tt->getEdgeTexture();
+    }
 
-	const int xt = (tex & 0xf) << 4;
-	const int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	const float u1 = (xt + 7.99f) / 256.0f;
-	const float u2 = (xt + 15.99f) / 256.0f;
-	const float v0 = (yt) / 256.0f;
-	const float v2 = (yt + 15.99f) / 256.0f;
+    const int xt = (tex & 0xf) << 4;
+    const int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    const float u1 = (xt + 7.99f) / 256.0f;
+    const float u2 = (xt + 15.99f) / 256.0f;
+    const float v0 = (yt) / 256.0f;
+    const float v2 = (yt + 15.99f) / 256.0f;
 
-	const int xet = (edgeTex & 0xf) << 4;
-	const int yet = edgeTex & 0xf0;
+    const int xet = (edgeTex & 0xf) << 4;
+    const int yet = edgeTex & 0xf0;
 
-	const float iu0 = (xet + 7) / 256.0f;
-	const float iu1 = (xet + 8.99f) / 256.0f;
-	const float iv0 = (yet) / 256.0f;
-	const float iv1 = (yet + 8) / 256.0f;
-	const float iv2 = (yet + 15.99f) / 256.0f;
+    const float iu0 = (xet + 7) / 256.0f;
+    const float iu1 = (xet + 8.99f) / 256.0f;
+    const float iv0 = (yet) / 256.0f;
+    const float iv1 = (yet + 8) / 256.0f;
+    const float iv2 = (yet + 15.99f) / 256.0f;
 
-	const float x0 = (float)x;
-	const float x1 = x0 + .5f;
-	const float x2 = x0 + 1;
-	const float y0 = (float)y + 0.001f;
-	const float y1 = y0 + 1 - 0.002f;
-	const float z0 = (float)z;
-	const float z1 = z0 + .5f;
-	const float z2 = z0 + 1;
-	const float ix0 = x0 + .5f - 1.0f / 16.0f;
-	const float ix1 = x0 + .5f + 1.0f / 16.0f;
-	const float iz0 = z0 + .5f - 1.0f / 16.0f;
-	const float iz1 = z0 + .5f + 1.0f / 16.0f;
+    const float x0 = (float)x;
+    const float x1 = x0 + .5f;
+    const float x2 = x0 + 1;
+    const float y0 = (float)y + 0.001f;
+    const float y1 = y0 + 1 - 0.002f;
+    const float z0 = (float)z;
+    const float z1 = z0 + .5f;
+    const float z2 = z0 + 1;
+    const float ix0 = x0 + .5f - 1.0f / 16.0f;
+    const float ix1 = x0 + .5f + 1.0f / 16.0f;
+    const float iz0 = z0 + .5f - 1.0f / 16.0f;
+    const float iz1 = z0 + .5f + 1.0f / 16.0f;
 
-	const bool n = tt->attachsTo(level->getTile(x, y, z - 1));
-	const bool s = tt->attachsTo(level->getTile(x, y, z + 1));
-	const bool w = tt->attachsTo(level->getTile(x - 1, y, z));
-	const bool e = tt->attachsTo(level->getTile(x + 1, y, z));
+    const bool n = tt->attachsTo(level->getTile(x, y, z - 1));
+    const bool s = tt->attachsTo(level->getTile(x, y, z + 1));
+    const bool w = tt->attachsTo(level->getTile(x - 1, y, z));
+    const bool e = tt->attachsTo(level->getTile(x + 1, y, z));
 
-	const bool up = tt->shouldRenderFace(level, x, y + 1, z, Facing::UP);
-	const bool down = tt->shouldRenderFace(level, x, y - 1, z, Facing::DOWN);
+    const bool up = tt->shouldRenderFace(level, x, y + 1, z, Facing::UP);
+    const bool down = tt->shouldRenderFace(level, x, y - 1, z, Facing::DOWN);
 
-	const float noZFightingOffset = 0.01f;
+    const float noZFightingOffset = 0.01f;
 
-	if ((w && e) || (!w && !e && !n && !s)) {
-		t.vertexUV(x0, y1, z1, u0, v0);
-		t.vertexUV(x0, y0, z1, u0, v2);
-		t.vertexUV(x2, y0, z1, u2, v2);
-		t.vertexUV(x2, y1, z1, u2, v0);
+    if ((w && e) || (!w && !e && !n && !s)) {
+        t.vertexUV(x0, y1, z1, u0, v0);
+        t.vertexUV(x0, y0, z1, u0, v2);
+        t.vertexUV(x2, y0, z1, u2, v2);
+        t.vertexUV(x2, y1, z1, u2, v0);
 
-		t.vertexUV(x2, y1, z1, u0, v0);
-		t.vertexUV(x2, y0, z1, u0, v2);
-		t.vertexUV(x0, y0, z1, u2, v2);
-		t.vertexUV(x0, y1, z1, u2, v0);
+        t.vertexUV(x2, y1, z1, u0, v0);
+        t.vertexUV(x2, y0, z1, u0, v2);
+        t.vertexUV(x0, y0, z1, u2, v2);
+        t.vertexUV(x0, y1, z1, u2, v0);
 
-		if (up) {
-			// small edge texture
-			t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
+        if (up) {
+            // small edge texture
+            t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
 
-			t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv0);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv2);
-		} else {
-			if (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z)) {
-				t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv2);
-				t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv0);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv2);
+        } else {
+            if (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z)) {
+                t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv2);
+                t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv1);
 
-				t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
-				t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
-			}
-			if (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z)) {
-				t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
-				t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv1);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv0);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
+                t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
+            }
+            if (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z)) {
+                t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
+                t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv1);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv0);
 
-				t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
-				t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
-			}
-		}
-		if (down) {
-			// small edge texture
-			t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
+                t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
+                t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
+            }
+        }
+        if (down) {
+            // small edge texture
+            t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
 
-			t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv0);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv2);
-		} else {
-			if (y > 1 && level->isEmptyTile(x - 1, y - 1, z)) {
-				t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv2);
-				t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv0);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv2);
+        } else {
+            if (y > 1 && level->isEmptyTile(x - 1, y - 1, z)) {
+                t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv2);
+                t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv1);
 
-				t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
-				t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
-			}
-			if (y > 1 && level->isEmptyTile(x + 1, y - 1, z)) {
-				t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
-				t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv1);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv0);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
+                t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
+            }
+            if (y > 1 && level->isEmptyTile(x + 1, y - 1, z)) {
+                t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
+                t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv1);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv0);
 
-				t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
-				t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
-				t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
-			}
-		}
+                t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
+                t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
+                t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
+            }
+        }
 
-	} else if (w && !e) {
-		// half-step towards west
-		t.vertexUV(x0, y1, z1, u0, v0);
-		t.vertexUV(x0, y0, z1, u0, v2);
-		t.vertexUV(x1, y0, z1, u1, v2);
-		t.vertexUV(x1, y1, z1, u1, v0);
+    } else if (w && !e) {
+        // half-step towards west
+        t.vertexUV(x0, y1, z1, u0, v0);
+        t.vertexUV(x0, y0, z1, u0, v2);
+        t.vertexUV(x1, y0, z1, u1, v2);
+        t.vertexUV(x1, y1, z1, u1, v0);
 
-		t.vertexUV(x1, y1, z1, u0, v0);
-		t.vertexUV(x1, y0, z1, u0, v2);
-		t.vertexUV(x0, y0, z1, u1, v2);
-		t.vertexUV(x0, y1, z1, u1, v0);
+        t.vertexUV(x1, y1, z1, u0, v0);
+        t.vertexUV(x1, y0, z1, u0, v2);
+        t.vertexUV(x0, y0, z1, u1, v2);
+        t.vertexUV(x0, y1, z1, u1, v0);
 
-		// small edge texture
-		if (!s && !n) {
-			t.vertexUV(x1, y1, iz1, iu0, iv0);
-			t.vertexUV(x1, y0, iz1, iu0, iv2);
-			t.vertexUV(x1, y0, iz0, iu1, iv2);
-			t.vertexUV(x1, y1, iz0, iu1, iv0);
+        // small edge texture
+        if (!s && !n) {
+            t.vertexUV(x1, y1, iz1, iu0, iv0);
+            t.vertexUV(x1, y0, iz1, iu0, iv2);
+            t.vertexUV(x1, y0, iz0, iu1, iv2);
+            t.vertexUV(x1, y1, iz0, iu1, iv0);
 
-			t.vertexUV(x1, y1, iz0, iu0, iv0);
-			t.vertexUV(x1, y0, iz0, iu0, iv2);
-			t.vertexUV(x1, y0, iz1, iu1, iv2);
-			t.vertexUV(x1, y1, iz1, iu1, iv0);
-		}
+            t.vertexUV(x1, y1, iz0, iu0, iv0);
+            t.vertexUV(x1, y0, iz0, iu0, iv2);
+            t.vertexUV(x1, y0, iz1, iu1, iv2);
+            t.vertexUV(x1, y1, iz1, iu1, iv0);
+        }
 
-		if (up || (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z))) {
-			// small edge texture
-			t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv2);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv1);
+        if (up || (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z))) {
+            // small edge texture
+            t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv2);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv1);
 
-			t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
-		}
-		if (down || (y > 1 && level->isEmptyTile(x - 1, y - 1, z))) {
-			// small edge texture
-			t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv2);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
+        }
+        if (down || (y > 1 && level->isEmptyTile(x - 1, y - 1, z))) {
+            // small edge texture
+            t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv2);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv1);
 
-			t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
-			t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
-		}
+            t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv2);
+            t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
+        }
 
-	} else if (!w && e) {
-		// half-step towards east
-		t.vertexUV(x1, y1, z1, u1, v0);
-		t.vertexUV(x1, y0, z1, u1, v2);
-		t.vertexUV(x2, y0, z1, u2, v2);
-		t.vertexUV(x2, y1, z1, u2, v0);
+    } else if (!w && e) {
+        // half-step towards east
+        t.vertexUV(x1, y1, z1, u1, v0);
+        t.vertexUV(x1, y0, z1, u1, v2);
+        t.vertexUV(x2, y0, z1, u2, v2);
+        t.vertexUV(x2, y1, z1, u2, v0);
 
-		t.vertexUV(x2, y1, z1, u1, v0);
-		t.vertexUV(x2, y0, z1, u1, v2);
-		t.vertexUV(x1, y0, z1, u2, v2);
-		t.vertexUV(x1, y1, z1, u2, v0);
+        t.vertexUV(x2, y1, z1, u1, v0);
+        t.vertexUV(x2, y0, z1, u1, v2);
+        t.vertexUV(x1, y0, z1, u2, v2);
+        t.vertexUV(x1, y1, z1, u2, v0);
 
-		// small edge texture
-		if (!s && !n) {
-			t.vertexUV(x1, y1, iz0, iu0, iv0);
-			t.vertexUV(x1, y0, iz0, iu0, iv2);
-			t.vertexUV(x1, y0, iz1, iu1, iv2);
-			t.vertexUV(x1, y1, iz1, iu1, iv0);
+        // small edge texture
+        if (!s && !n) {
+            t.vertexUV(x1, y1, iz0, iu0, iv0);
+            t.vertexUV(x1, y0, iz0, iu0, iv2);
+            t.vertexUV(x1, y0, iz1, iu1, iv2);
+            t.vertexUV(x1, y1, iz1, iu1, iv0);
 
-			t.vertexUV(x1, y1, iz1, iu0, iv0);
-			t.vertexUV(x1, y0, iz1, iu0, iv2);
-			t.vertexUV(x1, y0, iz0, iu1, iv2);
-			t.vertexUV(x1, y1, iz0, iu1, iv0);
-		}
+            t.vertexUV(x1, y1, iz1, iu0, iv0);
+            t.vertexUV(x1, y0, iz1, iu0, iv2);
+            t.vertexUV(x1, y0, iz0, iu1, iv2);
+            t.vertexUV(x1, y1, iz0, iu1, iv0);
+        }
 
-		if (up || (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z))) {
-			// small edge texture
-			t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv1);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv0);
+        if (up || (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z))) {
+            // small edge texture
+            t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv0);
 
-			t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
-			t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
-		}
-		if (down || (y > 1 && level->isEmptyTile(x + 1, y - 1, z))) {
-			// small edge texture
-			t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv1);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv0);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
+        }
+        if (down || (y > 1 && level->isEmptyTile(x + 1, y - 1, z))) {
+            // small edge texture
+            t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv0);
 
-			t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
-			t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
-			t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
-		}
+            t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv0);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv1);
+            t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
+            t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv0);
+        }
+    }
 
-	}
+    if ((n && s) || (!w && !e && !n && !s)) {
+        // straight north-south
+        t.vertexUV(x1, y1, z2, u0, v0);
+        t.vertexUV(x1, y0, z2, u0, v2);
+        t.vertexUV(x1, y0, z0, u2, v2);
+        t.vertexUV(x1, y1, z0, u2, v0);
 
-	if ((n && s) || (!w && !e && !n && !s)) {
-		// straight north-south
-		t.vertexUV(x1, y1, z2, u0, v0);
-		t.vertexUV(x1, y0, z2, u0, v2);
-		t.vertexUV(x1, y0, z0, u2, v2);
-		t.vertexUV(x1, y1, z0, u2, v0);
+        t.vertexUV(x1, y1, z0, u0, v0);
+        t.vertexUV(x1, y0, z0, u0, v2);
+        t.vertexUV(x1, y0, z2, u2, v2);
+        t.vertexUV(x1, y1, z2, u2, v0);
 
-		t.vertexUV(x1, y1, z0, u0, v0);
-		t.vertexUV(x1, y0, z0, u0, v2);
-		t.vertexUV(x1, y0, z2, u2, v2);
-		t.vertexUV(x1, y1, z2, u2, v0);
+        if (up) {
+            // small edge texture
+            t.vertexUV(ix1, y1, z2, iu1, iv2);
+            t.vertexUV(ix1, y1, z0, iu1, iv0);
+            t.vertexUV(ix0, y1, z0, iu0, iv0);
+            t.vertexUV(ix0, y1, z2, iu0, iv2);
 
-		if (up) {
-			// small edge texture
-			t.vertexUV(ix1, y1, z2, iu1, iv2);
-			t.vertexUV(ix1, y1, z0, iu1, iv0);
-			t.vertexUV(ix0, y1, z0, iu0, iv0);
-			t.vertexUV(ix0, y1, z2, iu0, iv2);
+            t.vertexUV(ix1, y1, z0, iu1, iv2);
+            t.vertexUV(ix1, y1, z2, iu1, iv0);
+            t.vertexUV(ix0, y1, z2, iu0, iv0);
+            t.vertexUV(ix0, y1, z0, iu0, iv2);
+        } else {
+            if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1)) {
+                t.vertexUV(ix0, y1, z0, iu1, iv0);
+                t.vertexUV(ix0, y1, z1, iu1, iv1);
+                t.vertexUV(ix1, y1, z1, iu0, iv1);
+                t.vertexUV(ix1, y1, z0, iu0, iv0);
 
-			t.vertexUV(ix1, y1, z0, iu1, iv2);
-			t.vertexUV(ix1, y1, z2, iu1, iv0);
-			t.vertexUV(ix0, y1, z2, iu0, iv0);
-			t.vertexUV(ix0, y1, z0, iu0, iv2);
-		} else {
-			if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1)) {
-				t.vertexUV(ix0, y1, z0, iu1, iv0);
-				t.vertexUV(ix0, y1, z1, iu1, iv1);
-				t.vertexUV(ix1, y1, z1, iu0, iv1);
-				t.vertexUV(ix1, y1, z0, iu0, iv0);
+                t.vertexUV(ix0, y1, z1, iu1, iv0);
+                t.vertexUV(ix0, y1, z0, iu1, iv1);
+                t.vertexUV(ix1, y1, z0, iu0, iv1);
+                t.vertexUV(ix1, y1, z1, iu0, iv0);
+            }
+            if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1)) {
+                t.vertexUV(ix0, y1, z1, iu0, iv1);
+                t.vertexUV(ix0, y1, z2, iu0, iv2);
+                t.vertexUV(ix1, y1, z2, iu1, iv2);
+                t.vertexUV(ix1, y1, z1, iu1, iv1);
 
-				t.vertexUV(ix0, y1, z1, iu1, iv0);
-				t.vertexUV(ix0, y1, z0, iu1, iv1);
-				t.vertexUV(ix1, y1, z0, iu0, iv1);
-				t.vertexUV(ix1, y1, z1, iu0, iv0);
-			}
-			if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1)) {
-				t.vertexUV(ix0, y1, z1, iu0, iv1);
-				t.vertexUV(ix0, y1, z2, iu0, iv2);
-				t.vertexUV(ix1, y1, z2, iu1, iv2);
-				t.vertexUV(ix1, y1, z1, iu1, iv1);
+                t.vertexUV(ix0, y1, z2, iu0, iv1);
+                t.vertexUV(ix0, y1, z1, iu0, iv2);
+                t.vertexUV(ix1, y1, z1, iu1, iv2);
+                t.vertexUV(ix1, y1, z2, iu1, iv1);
+            }
+        }
+        if (down) {
+            // small edge texture
+            t.vertexUV(ix1, y0, z2, iu1, iv2);
+            t.vertexUV(ix1, y0, z0, iu1, iv0);
+            t.vertexUV(ix0, y0, z0, iu0, iv0);
+            t.vertexUV(ix0, y0, z2, iu0, iv2);
 
-				t.vertexUV(ix0, y1, z2, iu0, iv1);
-				t.vertexUV(ix0, y1, z1, iu0, iv2);
-				t.vertexUV(ix1, y1, z1, iu1, iv2);
-				t.vertexUV(ix1, y1, z2, iu1, iv1);
-			}
-		}
-		if (down) {
-			// small edge texture
-			t.vertexUV(ix1, y0, z2, iu1, iv2);
-			t.vertexUV(ix1, y0, z0, iu1, iv0);
-			t.vertexUV(ix0, y0, z0, iu0, iv0);
-			t.vertexUV(ix0, y0, z2, iu0, iv2);
+            t.vertexUV(ix1, y0, z0, iu1, iv2);
+            t.vertexUV(ix1, y0, z2, iu1, iv0);
+            t.vertexUV(ix0, y0, z2, iu0, iv0);
+            t.vertexUV(ix0, y0, z0, iu0, iv2);
+        } else {
+            if (y > 1 && level->isEmptyTile(x, y - 1, z - 1)) {
+                // north half-step
+                t.vertexUV(ix0, y0, z0, iu1, iv0);
+                t.vertexUV(ix0, y0, z1, iu1, iv1);
+                t.vertexUV(ix1, y0, z1, iu0, iv1);
+                t.vertexUV(ix1, y0, z0, iu0, iv0);
 
-			t.vertexUV(ix1, y0, z0, iu1, iv2);
-			t.vertexUV(ix1, y0, z2, iu1, iv0);
-			t.vertexUV(ix0, y0, z2, iu0, iv0);
-			t.vertexUV(ix0, y0, z0, iu0, iv2);
-		} else {
-			if (y > 1 && level->isEmptyTile(x, y - 1, z - 1)) {
-				// north half-step
-				t.vertexUV(ix0, y0, z0, iu1, iv0);
-				t.vertexUV(ix0, y0, z1, iu1, iv1);
-				t.vertexUV(ix1, y0, z1, iu0, iv1);
-				t.vertexUV(ix1, y0, z0, iu0, iv0);
+                t.vertexUV(ix0, y0, z1, iu1, iv0);
+                t.vertexUV(ix0, y0, z0, iu1, iv1);
+                t.vertexUV(ix1, y0, z0, iu0, iv1);
+                t.vertexUV(ix1, y0, z1, iu0, iv0);
+            }
+            if (y > 1 && level->isEmptyTile(x, y - 1, z + 1)) {
+                // south half-step
+                t.vertexUV(ix0, y0, z1, iu0, iv1);
+                t.vertexUV(ix0, y0, z2, iu0, iv2);
+                t.vertexUV(ix1, y0, z2, iu1, iv2);
+                t.vertexUV(ix1, y0, z1, iu1, iv1);
 
-				t.vertexUV(ix0, y0, z1, iu1, iv0);
-				t.vertexUV(ix0, y0, z0, iu1, iv1);
-				t.vertexUV(ix1, y0, z0, iu0, iv1);
-				t.vertexUV(ix1, y0, z1, iu0, iv0);
-			}
-			if (y > 1 && level->isEmptyTile(x, y - 1, z + 1)) {
-				// south half-step
-				t.vertexUV(ix0, y0, z1, iu0, iv1);
-				t.vertexUV(ix0, y0, z2, iu0, iv2);
-				t.vertexUV(ix1, y0, z2, iu1, iv2);
-				t.vertexUV(ix1, y0, z1, iu1, iv1);
+                t.vertexUV(ix0, y0, z2, iu0, iv1);
+                t.vertexUV(ix0, y0, z1, iu0, iv2);
+                t.vertexUV(ix1, y0, z1, iu1, iv2);
+                t.vertexUV(ix1, y0, z2, iu1, iv1);
+            }
+        }
 
-				t.vertexUV(ix0, y0, z2, iu0, iv1);
-				t.vertexUV(ix0, y0, z1, iu0, iv2);
-				t.vertexUV(ix1, y0, z1, iu1, iv2);
-				t.vertexUV(ix1, y0, z2, iu1, iv1);
-			}
-		}
+    } else if (n && !s) {
+        // half-step towards north
+        t.vertexUV(x1, y1, z0, u0, v0);
+        t.vertexUV(x1, y0, z0, u0, v2);
+        t.vertexUV(x1, y0, z1, u1, v2);
+        t.vertexUV(x1, y1, z1, u1, v0);
 
-	} else if (n && !s) {
-		// half-step towards north
-		t.vertexUV(x1, y1, z0, u0, v0);
-		t.vertexUV(x1, y0, z0, u0, v2);
-		t.vertexUV(x1, y0, z1, u1, v2);
-		t.vertexUV(x1, y1, z1, u1, v0);
+        t.vertexUV(x1, y1, z1, u0, v0);
+        t.vertexUV(x1, y0, z1, u0, v2);
+        t.vertexUV(x1, y0, z0, u1, v2);
+        t.vertexUV(x1, y1, z0, u1, v0);
 
-		t.vertexUV(x1, y1, z1, u0, v0);
-		t.vertexUV(x1, y0, z1, u0, v2);
-		t.vertexUV(x1, y0, z0, u1, v2);
-		t.vertexUV(x1, y1, z0, u1, v0);
+        // small edge texture
+        if (!e && !w) {
+            t.vertexUV(ix0, y1, z1, iu0, iv0);
+            t.vertexUV(ix0, y0, z1, iu0, iv2);
+            t.vertexUV(ix1, y0, z1, iu1, iv2);
+            t.vertexUV(ix1, y1, z1, iu1, iv0);
 
-		// small edge texture
-		if (!e && !w) {
-			t.vertexUV(ix0, y1, z1, iu0, iv0);
-			t.vertexUV(ix0, y0, z1, iu0, iv2);
-			t.vertexUV(ix1, y0, z1, iu1, iv2);
-			t.vertexUV(ix1, y1, z1, iu1, iv0);
+            t.vertexUV(ix1, y1, z1, iu0, iv0);
+            t.vertexUV(ix1, y0, z1, iu0, iv2);
+            t.vertexUV(ix0, y0, z1, iu1, iv2);
+            t.vertexUV(ix0, y1, z1, iu1, iv0);
+        }
 
-			t.vertexUV(ix1, y1, z1, iu0, iv0);
-			t.vertexUV(ix1, y0, z1, iu0, iv2);
-			t.vertexUV(ix0, y0, z1, iu1, iv2);
-			t.vertexUV(ix0, y1, z1, iu1, iv0);
-		}
+        if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1))) {
+            // small edge texture
+            t.vertexUV(ix0, y1, z0, iu1, iv0);
+            t.vertexUV(ix0, y1, z1, iu1, iv1);
+            t.vertexUV(ix1, y1, z1, iu0, iv1);
+            t.vertexUV(ix1, y1, z0, iu0, iv0);
 
-		if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1))) {
-			// small edge texture
-			t.vertexUV(ix0, y1, z0, iu1, iv0);
-			t.vertexUV(ix0, y1, z1, iu1, iv1);
-			t.vertexUV(ix1, y1, z1, iu0, iv1);
-			t.vertexUV(ix1, y1, z0, iu0, iv0);
+            t.vertexUV(ix0, y1, z1, iu1, iv0);
+            t.vertexUV(ix0, y1, z0, iu1, iv1);
+            t.vertexUV(ix1, y1, z0, iu0, iv1);
+            t.vertexUV(ix1, y1, z1, iu0, iv0);
+        }
 
-			t.vertexUV(ix0, y1, z1, iu1, iv0);
-			t.vertexUV(ix0, y1, z0, iu1, iv1);
-			t.vertexUV(ix1, y1, z0, iu0, iv1);
-			t.vertexUV(ix1, y1, z1, iu0, iv0);
-		}
+        if (down || (y > 1 && level->isEmptyTile(x, y - 1, z - 1))) {
+            // small edge texture
+            t.vertexUV(ix0, y0, z0, iu1, iv0);
+            t.vertexUV(ix0, y0, z1, iu1, iv1);
+            t.vertexUV(ix1, y0, z1, iu0, iv1);
+            t.vertexUV(ix1, y0, z0, iu0, iv0);
 
-		if (down || (y > 1 && level->isEmptyTile(x, y - 1, z - 1))) {
-			// small edge texture
-			t.vertexUV(ix0, y0, z0, iu1, iv0);
-			t.vertexUV(ix0, y0, z1, iu1, iv1);
-			t.vertexUV(ix1, y0, z1, iu0, iv1);
-			t.vertexUV(ix1, y0, z0, iu0, iv0);
+            t.vertexUV(ix0, y0, z1, iu1, iv0);
+            t.vertexUV(ix0, y0, z0, iu1, iv1);
+            t.vertexUV(ix1, y0, z0, iu0, iv1);
+            t.vertexUV(ix1, y0, z1, iu0, iv0);
+        }
 
-			t.vertexUV(ix0, y0, z1, iu1, iv0);
-			t.vertexUV(ix0, y0, z0, iu1, iv1);
-			t.vertexUV(ix1, y0, z0, iu0, iv1);
-			t.vertexUV(ix1, y0, z1, iu0, iv0);
-		}
+    } else if (!n && s) {
+        // half-step towards south
+        t.vertexUV(x1, y1, z1, u1, v0);
+        t.vertexUV(x1, y0, z1, u1, v2);
+        t.vertexUV(x1, y0, z2, u2, v2);
+        t.vertexUV(x1, y1, z2, u2, v0);
 
-	} else if (!n && s) {
-		// half-step towards south
-		t.vertexUV(x1, y1, z1, u1, v0);
-		t.vertexUV(x1, y0, z1, u1, v2);
-		t.vertexUV(x1, y0, z2, u2, v2);
-		t.vertexUV(x1, y1, z2, u2, v0);
+        t.vertexUV(x1, y1, z2, u1, v0);
+        t.vertexUV(x1, y0, z2, u1, v2);
+        t.vertexUV(x1, y0, z1, u2, v2);
+        t.vertexUV(x1, y1, z1, u2, v0);
 
-		t.vertexUV(x1, y1, z2, u1, v0);
-		t.vertexUV(x1, y0, z2, u1, v2);
-		t.vertexUV(x1, y0, z1, u2, v2);
-		t.vertexUV(x1, y1, z1, u2, v0);
+        // small edge texture
+        if (!e && !w) {
+            t.vertexUV(ix1, y1, z1, iu0, iv0);
+            t.vertexUV(ix1, y0, z1, iu0, iv2);
+            t.vertexUV(ix0, y0, z1, iu1, iv2);
+            t.vertexUV(ix0, y1, z1, iu1, iv0);
 
-		// small edge texture
-		if (!e && !w) {
-			t.vertexUV(ix1, y1, z1, iu0, iv0);
-			t.vertexUV(ix1, y0, z1, iu0, iv2);
-			t.vertexUV(ix0, y0, z1, iu1, iv2);
-			t.vertexUV(ix0, y1, z1, iu1, iv0);
+            t.vertexUV(ix0, y1, z1, iu0, iv0);
+            t.vertexUV(ix0, y0, z1, iu0, iv2);
+            t.vertexUV(ix1, y0, z1, iu1, iv2);
+            t.vertexUV(ix1, y1, z1, iu1, iv0);
+        }
 
-			t.vertexUV(ix0, y1, z1, iu0, iv0);
-			t.vertexUV(ix0, y0, z1, iu0, iv2);
-			t.vertexUV(ix1, y0, z1, iu1, iv2);
-			t.vertexUV(ix1, y1, z1, iu1, iv0);
-		}
+        if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1))) {
+            // small edge texture
+            t.vertexUV(ix0, y1, z1, iu0, iv1);
+            t.vertexUV(ix0, y1, z2, iu0, iv2);
+            t.vertexUV(ix1, y1, z2, iu1, iv2);
+            t.vertexUV(ix1, y1, z1, iu1, iv1);
 
-		if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1))) {
-			// small edge texture
-			t.vertexUV(ix0, y1, z1, iu0, iv1);
-			t.vertexUV(ix0, y1, z2, iu0, iv2);
-			t.vertexUV(ix1, y1, z2, iu1, iv2);
-			t.vertexUV(ix1, y1, z1, iu1, iv1);
+            t.vertexUV(ix0, y1, z2, iu0, iv1);
+            t.vertexUV(ix0, y1, z1, iu0, iv2);
+            t.vertexUV(ix1, y1, z1, iu1, iv2);
+            t.vertexUV(ix1, y1, z2, iu1, iv1);
+        }
+        if (down || (y > 1 && level->isEmptyTile(x, y - 1, z + 1))) {
+            // small edge texture
+            t.vertexUV(ix0, y0, z1, iu0, iv1);
+            t.vertexUV(ix0, y0, z2, iu0, iv2);
+            t.vertexUV(ix1, y0, z2, iu1, iv2);
+            t.vertexUV(ix1, y0, z1, iu1, iv1);
 
-			t.vertexUV(ix0, y1, z2, iu0, iv1);
-			t.vertexUV(ix0, y1, z1, iu0, iv2);
-			t.vertexUV(ix1, y1, z1, iu1, iv2);
-			t.vertexUV(ix1, y1, z2, iu1, iv1);
-		}
-		if (down || (y > 1 && level->isEmptyTile(x, y - 1, z + 1))) {
-			// small edge texture
-			t.vertexUV(ix0, y0, z1, iu0, iv1);
-			t.vertexUV(ix0, y0, z2, iu0, iv2);
-			t.vertexUV(ix1, y0, z2, iu1, iv2);
-			t.vertexUV(ix1, y0, z1, iu1, iv1);
+            t.vertexUV(ix0, y0, z2, iu0, iv1);
+            t.vertexUV(ix0, y0, z1, iu0, iv2);
+            t.vertexUV(ix1, y0, z1, iu1, iv2);
+            t.vertexUV(ix1, y0, z2, iu1, iv1);
+        }
+    }
 
-			t.vertexUV(ix0, y0, z2, iu0, iv1);
-			t.vertexUV(ix0, y0, z1, iu0, iv2);
-			t.vertexUV(ix1, y0, z1, iu1, iv2);
-			t.vertexUV(ix1, y0, z2, iu1, iv1);
-		}
-
-	}
-
-	return true;
+    return true;
 }
 
-void TileRenderer::tesselateRowTexture( Tile* tt, int data, float x, float y, float z ) {
-	Tesselator& t = Tesselator::instance;
+void TileRenderer::tesselateRowTexture(Tile* tt, int data, float x, float y, float z) {
+    Tesselator& t = Tesselator::instance;
 
-	int tex = tt->getTexture(0, data);
-	if(fixedTexture >= 0)
-		tex = fixedTexture;
+    int tex = tt->getTexture(0, data);
+    if (fixedTexture >= 0) tex = fixedTexture;
 
-	int xt = (tex & 0xf) << 4;
-	int yt = tex & 0xf0;
-	float u0 = (xt) / 256.0f;
-	float u1 = (xt + 15.99f) / 256.f;
-	float v0 = (yt) / 256.0f;
-	float v1 = (yt + 15.99f) / 256.0f;
+    int xt = (tex & 0xf) << 4;
+    int yt = tex & 0xf0;
+    float u0 = (xt) / 256.0f;
+    float u1 = (xt + 15.99f) / 256.f;
+    float v0 = (yt) / 256.0f;
+    float v1 = (yt + 15.99f) / 256.0f;
 
-	float x0 = x + 0.5f - 0.25f;
-	float x1 = x + 0.5f + 0.25f;
-	float z0 = z + 0.5f - 0.5f;
-	float z1 = z + 0.5f + 0.5f;
-	t.vertexUV(x0, y + 1, z0, u0, v0);
-	t.vertexUV(x0, y + 0, z0, u0, v1);
-	t.vertexUV(x0, y + 0, z1, u1, v1);
-	t.vertexUV(x0, y + 1, z1, u1, v0);
+    float x0 = x + 0.5f - 0.25f;
+    float x1 = x + 0.5f + 0.25f;
+    float z0 = z + 0.5f - 0.5f;
+    float z1 = z + 0.5f + 0.5f;
+    t.vertexUV(x0, y + 1, z0, u0, v0);
+    t.vertexUV(x0, y + 0, z0, u0, v1);
+    t.vertexUV(x0, y + 0, z1, u1, v1);
+    t.vertexUV(x0, y + 1, z1, u1, v0);
 
-	t.vertexUV(x0, y + 1, z1, u0, v0);
-	t.vertexUV(x0, y + 0, z1, u0, v1);
-	t.vertexUV(x0, y + 0, z0, u1, v1);
-	t.vertexUV(x0, y + 1, z0, u1, v0);
+    t.vertexUV(x0, y + 1, z1, u0, v0);
+    t.vertexUV(x0, y + 0, z1, u0, v1);
+    t.vertexUV(x0, y + 0, z0, u1, v1);
+    t.vertexUV(x0, y + 1, z0, u1, v0);
 
-	t.vertexUV(x1, y + 1, z1, u0, v0);
-	t.vertexUV(x1, y + 0, z1, u0, v1);
-	t.vertexUV(x1, y + 0, z0, u1, v1);
-	t.vertexUV(x1, y + 1, z0, u1, v0);
+    t.vertexUV(x1, y + 1, z1, u0, v0);
+    t.vertexUV(x1, y + 0, z1, u0, v1);
+    t.vertexUV(x1, y + 0, z0, u1, v1);
+    t.vertexUV(x1, y + 1, z0, u1, v0);
 
-	t.vertexUV(x1, y + 1, z0, u0, v0);
-	t.vertexUV(x1, y + 0, z0, u0, v1);
-	t.vertexUV(x1, y + 0, z1, u1, v1);
-	t.vertexUV(x1, y + 1, z1, u1, v0);
+    t.vertexUV(x1, y + 1, z0, u0, v0);
+    t.vertexUV(x1, y + 0, z0, u0, v1);
+    t.vertexUV(x1, y + 0, z1, u1, v1);
+    t.vertexUV(x1, y + 1, z1, u1, v0);
 
-	x0 = x + 0.5f - 0.5f;
-	x1 = x + 0.5f + 0.5f;
-	z0 = z + 0.5f - 0.25f;
-	z1 = z + 0.5f + 0.25f;
+    x0 = x + 0.5f - 0.5f;
+    x1 = x + 0.5f + 0.5f;
+    z0 = z + 0.5f - 0.25f;
+    z1 = z + 0.5f + 0.25f;
 
-	t.vertexUV(x0, y + 1, z0, u0, v0);
-	t.vertexUV(x0, y + 0, z0, u0, v1);
-	t.vertexUV(x1, y + 0, z0, u1, v1);
-	t.vertexUV(x1, y + 1, z0, u1, v0);
+    t.vertexUV(x0, y + 1, z0, u0, v0);
+    t.vertexUV(x0, y + 0, z0, u0, v1);
+    t.vertexUV(x1, y + 0, z0, u1, v1);
+    t.vertexUV(x1, y + 1, z0, u1, v0);
 
-	t.vertexUV(x1, y + 1, z0, u0, v0);
-	t.vertexUV(x1, y + 0, z0, u0, v1);
-	t.vertexUV(x0, y + 0, z0, u1, v1);
-	t.vertexUV(x0, y + 1, z0, u1, v0);
+    t.vertexUV(x1, y + 1, z0, u0, v0);
+    t.vertexUV(x1, y + 0, z0, u0, v1);
+    t.vertexUV(x0, y + 0, z0, u1, v1);
+    t.vertexUV(x0, y + 1, z0, u1, v0);
 
-	t.vertexUV(x1, y + 1, z1, u0, v0);
-	t.vertexUV(x1, y + 0, z1, u0, v1);
-	t.vertexUV(x0, y + 0, z1, u1, v1);
-	t.vertexUV(x0, y + 1, z1, u1, v0);
+    t.vertexUV(x1, y + 1, z1, u0, v0);
+    t.vertexUV(x1, y + 0, z1, u0, v1);
+    t.vertexUV(x0, y + 0, z1, u1, v1);
+    t.vertexUV(x0, y + 1, z1, u1, v0);
 
-	t.vertexUV(x0, y + 1, z1, u0, v0);
-	t.vertexUV(x0, y + 0, z1, u0, v1);
-	t.vertexUV(x1, y + 0, z1, u1, v1);
-	t.vertexUV(x1, y + 1, z1, u1, v0);
+    t.vertexUV(x0, y + 1, z1, u0, v0);
+    t.vertexUV(x0, y + 0, z1, u0, v1);
+    t.vertexUV(x1, y + 0, z1, u1, v1);
+    t.vertexUV(x1, y + 1, z1, u1, v0);
 }

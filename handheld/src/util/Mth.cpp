@@ -8,146 +8,154 @@
 
 static Random _rand;
 
-namespace Mth
-{
-	static float _sin[65536];
-	constexpr float _sinScale = 65536.0f / (2.0f * PI);
+namespace Mth {
+static float _sin[65536];
+constexpr float _sinScale = 65536.0f / (2.0f * PI);
 
-	void initMth() {
-		for (int i = 0; i < 65536; ++i)
-			_sin[i] = ::sin(i / _sinScale);
-	}
+void initMth() {
+    for (int i = 0; i < 65536; ++i)
+        _sin[i] = ::sin(i / _sinScale);
+}
 
-	float sqrt(float x) {
-		//Stopwatch& w = Performance::watches.get("sqrt");
-		//w.start();
-			float ret = ::sqrt(x);
-		//w.stop();
-		return ret;
-	}
+float sqrt(float x) {
+    //Stopwatch& w = Performance::watches.get("sqrt");
+    //w.start();
+    float ret = ::sqrt(x);
+    //w.stop();
+    return ret;
+}
 
-	static __inline float fastInvSqrt(float x) {
-		float xhalf = 0.5f*x;
-		int i = *(int*)&x;
-		i = 0x5f3759df - (i>>1);
-		x = *(float*)&i;
-		x = x*(1.5f - xhalf*x*x);
-		return x;
-	}
-	float invSqrt(float x) {
-		//Stopwatch& w = Performance::watches.get("invSqrt");
-		//w.start();
-		float ret = fastInvSqrt(x);//1.0f / sqrt(x);
-		//w.stop();
-		return ret;
-	}
+static __inline float fastInvSqrt(float x) {
+    float xhalf = 0.5f * x;
+    int i = *(int*)&x;
+    i = 0x5f3759df - (i >> 1);
+    x = *(float*)&i;
+    x = x * (1.5f - xhalf * x * x);
+    return x;
+}
+float invSqrt(float x) {
+    //Stopwatch& w = Performance::watches.get("invSqrt");
+    //w.start();
+    float ret = fastInvSqrt(x); //1.0f / sqrt(x);
+    //w.stop();
+    return ret;
+}
 
-	// Converts like Java's (int): NaN gives 0, values outside int saturate. A plain cast of them is
-	// undefined behaviour.
-	static int toIntSaturating(float x) {
-		if (std::isnan(x))
-			return 0;
-		if (x >= 2147483648.0f)
-			return INT_MAX;
-		if (x < -2147483648.0f)
-			return INT_MIN;
-		return static_cast<int>(x);
-	}
+// Converts like Java's (int): NaN gives 0, values outside int saturate. A plain cast of them is
+// undefined behaviour.
+static int toIntSaturating(float x) {
+    if (std::isnan(x)) return 0;
+    if (x >= 2147483648.0f) return INT_MAX;
+    if (x < -2147483648.0f) return INT_MIN;
+    return static_cast<int>(x);
+}
 
-	int floor(float v) {
-		const int i = toIntSaturating(v);
-		return (v < i && i != INT_MIN) ? i - 1 : i;
-	}
+int floor(float v) {
+    const int i = toIntSaturating(v);
+    return (v < i && i != INT_MIN) ? i - 1 : i;
+}
 
-	float cos(float x) {
-		//Performance::watches.get("cos").start();
-		//float ret = ::cos(x);
-		float ret = _sin[toIntSaturating(x * _sinScale + 65536 / 4) & 65535];
-		//Performance::watches.get("cos").stop();
-		return ret;
-	}
+float cos(float x) {
+    //Performance::watches.get("cos").start();
+    //float ret = ::cos(x);
+    float ret = _sin[toIntSaturating(x * _sinScale + 65536 / 4) & 65535];
+    //Performance::watches.get("cos").stop();
+    return ret;
+}
 
-	float sin(float x) {
-		//Performance::watches.get("sin").start();
-		//float ret = ::sin(x);
-		float ret = _sin[toIntSaturating(x * _sinScale) & 65535];
-		//Performance::watches.get("sin").stop();
-		return ret;
-	}
+float sin(float x) {
+    //Performance::watches.get("sin").start();
+    //float ret = ::sin(x);
+    float ret = _sin[toIntSaturating(x * _sinScale) & 65535];
+    //Performance::watches.get("sin").stop();
+    return ret;
+}
 
-	float atan(float x) {
-		//Performance::watches.get("atan").start();
-		float ret = ::atan(x);
-		//Performance::watches.get("atan").stop();
-		return ret;
-	}
+float atan(float x) {
+    //Performance::watches.get("atan").start();
+    float ret = ::atan(x);
+    //Performance::watches.get("atan").stop();
+    return ret;
+}
 
-	float atan2(float dy, float dx) {
-		//Performance::watches.get("atan2").start();
-		float ret = ::atan2(dy, dx);
-		//Performance::watches.get("atan2").stop();
-		return ret;
-	}
+float atan2(float dy, float dx) {
+    //Performance::watches.get("atan2").start();
+    float ret = ::atan2(dy, dx);
+    //Performance::watches.get("atan2").stop();
+    return ret;
+}
 
-	float random(){
-		return _rand.nextFloat();
-	}
-	int random(int n){
-		return _rand.nextInt(n);
-	}
+float random() {
+    return _rand.nextFloat();
+}
+int random(int n) {
+    return _rand.nextInt(n);
+}
 
-    int intFloorDiv(int a, int b) {
-        if (a < 0) return -((-a - 1) / b) - 1;
-        return a / b;
-    }
+int intFloorDiv(int a, int b) {
+    if (a < 0) return -((-a - 1) / b) - 1;
+    return a / b;
+}
 
-	float abs(float a) { return a>=0? a : -a; }
-	float Min(float a, float b) { return a<=b? a : b; }
-	float Max(float a, float b) { return a>=b? a : b; }
+float abs(float a) {
+    return a >= 0 ? a : -a;
+}
+float Min(float a, float b) {
+    return a <= b ? a : b;
+}
+float Max(float a, float b) {
+    return a >= b ? a : b;
+}
 
-	int abs(int a) { return a>=0? a : -a; }
-	int Min(int a, int b) { return a<=b? a : b; }
-	int Max(int a, int b) { return a>=b? a : b; }
+int abs(int a) {
+    return a >= 0 ? a : -a;
+}
+int Min(int a, int b) {
+    return a <= b ? a : b;
+}
+int Max(int a, int b) {
+    return a >= b ? a : b;
+}
 
-	float absDecrease(float value, float with, float min) {
-		if (value > 0) return Max(min, value - with);
-		return Min(value + with, -min);
-	}
-	//float absIncrease(float value, float with, float max);
+float absDecrease(float value, float with, float min) {
+    if (value > 0) return Max(min, value - with);
+    return Min(value + with, -min);
+}
+//float absIncrease(float value, float with, float max);
 
-	int clamp(int v, int low, int high) {
-		if (v > high) return high;
-		return v>low? v : low;
-	}
-	float clamp(float v, float low, float high) {
-		if (v > high) return high;
-		return v>low? v : low;
-	}
-	float lerp(float src, float dst, float alpha) {
-		return src + (dst - src) * alpha;
-	}
-	int lerp(int src, int dst, float alpha) {
-		return src + (int)((dst - src) * alpha);
-	}
+int clamp(int v, int low, int high) {
+    if (v > high) return high;
+    return v > low ? v : low;
+}
+float clamp(float v, float low, float high) {
+    if (v > high) return high;
+    return v > low ? v : low;
+}
+float lerp(float src, float dst, float alpha) {
+    return src + (dst - src) * alpha;
+}
+int lerp(int src, int dst, float alpha) {
+    return src + (int)((dst - src) * alpha);
+}
 
-    float absMax(float a, float b) {
-        if (a < 0) a = -a;
-        if (b < 0) b = -b;
-        return a > b ? a : b;
-    }
+float absMax(float a, float b) {
+    if (a < 0) a = -a;
+    if (b < 0) b = -b;
+    return a > b ? a : b;
+}
 
-	float absMaxSigned(float a, float b) {
-		return abs(a) > abs(b)? a : b;
-	}
+float absMaxSigned(float a, float b) {
+    return abs(a) > abs(b) ? a : b;
+}
 
-	float wrapDegrees(float angle) {
-		angle = std::fmod(angle, 360.0f);
-		if (angle >= 180) angle -= 360;
-		if (angle < -180) angle += 360;
-		return angle;
-	}
+float wrapDegrees(float angle) {
+    angle = std::fmod(angle, 360.0f);
+    if (angle >= 180) angle -= 360;
+    if (angle < -180) angle += 360;
+    return angle;
+}
 
-	float turnTowards(float from, float to, float maxStep) {
-		return from + clamp(wrapDegrees(to - from), -maxStep, maxStep);
-	}
-};
+float turnTowards(float from, float to, float maxStep) {
+    return from + clamp(wrapDegrees(to - from), -maxStep, maxStep);
+}
+}; // namespace Mth

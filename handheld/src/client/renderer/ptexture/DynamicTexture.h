@@ -7,13 +7,13 @@ class DynamicTexture
 {
 public:
     int tex;
-	int replicate;
-    unsigned char pixels[16*16*4];
+    int replicate;
+    unsigned char pixels[16 * 16 * 4];
 
     DynamicTexture(int tex_);
-	virtual ~DynamicTexture() = default;
+    virtual ~DynamicTexture() = default;
 
-	virtual void tick() = 0;
+    virtual void tick() = 0;
     virtual void bindTexture(Textures* tex);
 };
 

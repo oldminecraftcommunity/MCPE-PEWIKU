@@ -15,8 +15,9 @@ public:
     void eat(FoodItem* item);
 
     void tick(Player* player);
+
 private:
-	int foodLevel;
+    int foodLevel;
 };
 
 #endif /*NET_MINECRAFT_WORLD_FOOD__SimpleFoodData_H__*/

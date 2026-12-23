@@ -5,13 +5,12 @@
 
 #include "world/phys/AABB.h"
 
-/*public*/ class FrustumCuller: /*implements-interface*/ public Culler {
-    
+/*public*/ class FrustumCuller : /*implements-interface*/ public Culler
+{
+
     /*private*/ FrustumData frustum;
 
-    /*public*/ FrustumCuller() {
-        frustum = Frustum.getFrustum();
-    }
+    /*public*/ FrustumCuller() { frustum = Frustum.getFrustum(); }
 
     /*private*/ float xOff, yOff, zOff;
 
@@ -29,9 +28,7 @@
         return frustum.cubeInFrustum(x0 - xOff, y0 - yOff, z0 - zOff, x1 - xOff, y1 - yOff, z1 - zOff);
     }
 
-    /*public*/ bool isVisible(AABB bb) {
-        return cubeInFrustum(bb.x0, bb.y0, bb.z0, bb.x1, bb.y1, bb.z1);
-    }
+    /*public*/ bool isVisible(AABB bb) { return cubeInFrustum(bb.x0, bb.y0, bb.z0, bb.x1, bb.y1, bb.z1); }
 }
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_CULLING__FrustumCuller_H__*/

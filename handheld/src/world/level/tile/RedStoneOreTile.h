@@ -9,23 +9,19 @@
 
 class Player;
 
-class RedStoneOreTile: public Tile
+class RedStoneOreTile : public Tile
 {
     bool lit;
 
 public:
-	RedStoneOreTile(int id, int tex, bool lit)
-	:	Tile(id, tex, Material::stone)
-	{
+    RedStoneOreTile(int id, int tex, bool lit) : Tile(id, tex, Material::stone) {
         if (lit) {
             this->setTicking(true);
         }
         this->lit = lit;
     }
 
-    int getTickDelay() override {
-        return 30;
-    }
+    int getTickDelay() override { return 30; }
 
     void attack(Level* level, int x, int y, int z, Player* player) override {
         interact(level, x, y, z);
@@ -57,18 +53,17 @@ public:
 
     int getResource(int data, Random* random) override {
         //return Item.redStone.id;
-		return 0;
+        return 0;
     }
 
-    int getResourceCount(Random* random) override {
-        return 4 + random->nextInt(2);
-    }
+    int getResourceCount(Random* random) override { return 4 + random->nextInt(2); }
 
     void animateTick(Level* level, int x, int y, int z, Random* random) override {
         if (lit) {
             poofParticles(level, x, y, z);
         }
     }
+
 private:
     void poofParticles(Level* level, int x, int y, int z) {
         Random& random = level->random;

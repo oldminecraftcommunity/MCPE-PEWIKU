@@ -12,13 +12,13 @@ class TilePos;
 class RandomPos
 {
 public:
-	static bool getPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist);
-	static bool getPosTowards(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3& towardsPos);
-	static bool getPosAvoid(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3& avoidPos);
+    static bool getPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist);
+    static bool getPosTowards(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3& towardsPos);
+    static bool getPosAvoid(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3& avoidPos);
 
 private:
-	static bool generateRandomPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3* dir);
-	static bool snapToGround(TilePos& pos, PathfinderMob* mob, int yDist);
+    static bool generateRandomPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist, const Vec3* dir);
+    static bool snapToGround(TilePos& pos, PathfinderMob* mob, int yDist);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_UTIL__RandomPos_H__*/

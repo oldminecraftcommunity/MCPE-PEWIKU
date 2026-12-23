@@ -119,7 +119,8 @@ static std::string packed(const SynchedEntityData& data) {
 }
 
 // The numbers of the checked packets
-class PacketBytes {
+class PacketBytes
+{
 public:
     void check(Packet&& packet, const std::string& bytes) {
         checkWritten(packet, bytes);
@@ -169,8 +170,9 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     removeBlock.z = 3;
     bytes.check(std::move(removeBlock), "97 00000001 00000002 00000003 40");
     bytes.check(UpdateBlockPacket(2, 64, 3, 5, 6), "98 00000002 00000003 40 05 06");
-    bytes.check(ExplodePacket(1.5f, 64, 2, 3, {TilePos(0, 64, 4)}),
-        "9a 3fc00000 42800000 40000000 40400000 00000001 ff 00 02");
+    bytes.check(
+        ExplodePacket(1.5f, 64, 2, 3, {TilePos(0, 64, 4)}), "9a 3fc00000 42800000 40000000 40400000 00000001 ff 00 02"
+    );
     bytes.check(LevelEventPacket(1000, 1, 2, -3, 4), "9b 03e8 0001 0002 fffd 00000004");
     bytes.check(TileEventPacket(1, 2, -3, 4, 5), "9c 00000001 00000002 fffffffd 00000004 00000005");
     bytes.check(RequestChunkPacket(1, 15), "9e 00000001 0000000f");
@@ -184,8 +186,8 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     std::string blocks(16, '\0');
     blocks[(Floor - 1) % 16] = (char)Tile::rock->id;
     const std::string columns = std::string(2 * (CHUNK_WIDTH + 1), '0') + "40" +
-        toHex((const unsigned char*)blocks.data(), 16) + std::string(2 * 8, '0') +
-        std::string(2 * (CHUNK_COLUMNS - CHUNK_WIDTH - 2), '0');
+                                toHex((const unsigned char*)blocks.data(), 16) + std::string(2 * 8, '0') +
+                                std::string(2 * (CHUNK_COLUMNS - CHUNK_WIDTH - 2), '0');
     ChunkDataPacket chunkData(1, 2, chunk);
     bytes.checkWritten(chunkData, "9f 00000001 00000002" + columns);
     const std::unique_ptr<Packet> readChunk = readBack(chunkData);
@@ -226,8 +228,9 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     player.xRot = -45;
     putInHand(&player, ItemInstance(Item::coal, 5, 1));
     AddPlayerPacket addPlayer(&player);
-    bytes.checkWritten(addPlayer, "89 0102030405060708 0003426f62 00000001" + xyz + "40 e0 0107 0001" +
-        packed(*player.getEntityData()));
+    bytes.checkWritten(
+        addPlayer, "89 0102030405060708 0003426f62 00000001" + xyz + "40 e0 0107 0001" + packed(*player.getEntityData())
+    );
     const std::unique_ptr<Packet> readPlayer = readBack(addPlayer);
     AddPlayerPacket& added = as<AddPlayerPacket>(readPlayer);
     CHECK(added.owner == guid);
@@ -264,8 +267,9 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     move.set(1, 1, 2, 3, 90, 45);
     bytes.check(std::move(move), "93 00000001" + xyz + "42b40000 42340000");
     bytes.check(RotateHeadPacket(1, 90), "94 00000001 40");
-    bytes.check(MovePlayerPacket(1, 1, 2, 3, 4, 5, 6),
-        "95 00000001 3f800000 40000000 40400000 40a00000 40800000 40c00000");
+    bytes.check(
+        MovePlayerPacket(1, 1, 2, 3, 4, 5, 6), "95 00000001 3f800000 40000000 40400000 40a00000 40800000 40c00000"
+    );
     AddPaintingPacket painting;
     painting.entityId = 1;
     painting.xTile = 2;
@@ -302,10 +306,14 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     bytes.check(InteractPacket(InteractPacket::Attack, 1, 5), "a2 02 00000001 00000005");
     const ItemInstance item(Item::coal, 5, 1);
     player.y = 2;
-    bytes.check(UseItemPacket(1, 64, -2, 4, &item, player, 0.5f, 1, 0),
-        "a3 00000001 00000040 fffffffe 00000004 0107 01 00000001 3f000000 3f800000 00000000" + xyz);
-    bytes.check(PlayerActionPacket(PlayerActionPacket::RELEASE_USE_ITEM, 1, 64, -2, 4, 7),
-        "a4 00000005 00000001 00000040 fffffffe 00000004 00000007");
+    bytes.check(
+        UseItemPacket(1, 64, -2, 4, &item, player, 0.5f, 1, 0),
+        "a3 00000001 00000040 fffffffe 00000004 0107 01 00000001 3f000000 3f800000 00000000" + xyz
+    );
+    bytes.check(
+        PlayerActionPacket(PlayerActionPacket::RELEASE_USE_ITEM, 1, 64, -2, 4, 7),
+        "a4 00000005 00000001 00000040 fffffffe 00000004 00000007"
+    );
     bytes.check(HurtArmorPacket(-3), "a6 fd");
     bytes.check(SetHealthPacket(20), "aa 14");
     bytes.check(AnimatePacket(AnimatePacket::Swing, 5), "ac 01 00000005");
@@ -328,7 +336,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     bytes.check(ContainerSetSlotPacket(3, 2, item), "b2 03 0002" + coalBytes);
     bytes.check(ContainerSetDataPacket(3, 1, 200), "b3 03 0001 00c8");
     ContainerSetContentPacket content(3, std::vector<ItemInstance>(1, item));
-    content.hotbar = { 9, -1 };
+    content.hotbar = {9, -1};
     bytes.check(std::move(content), "b4 03 0001" + coalBytes + "0002 00000009 ffffffff");
     bytes.check(ContainerAckPacket(3, 7, true), "b5 03 0007 80");
 
@@ -341,8 +349,10 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
 }
 
 TEST_CASE("the seed has 4 bytes on every system") {
-    CHECK(write(StartGamePacket(-2, 3, 1, 5, 1, 2, 3)) ==
-        withoutSpaces("87 fffffffe 00000003 00000001 00000005 3f800000 40000000 40400000"));
+    CHECK(
+        write(StartGamePacket(-2, 3, 1, 5, 1, 2, 3)) ==
+        withoutSpaces("87 fffffffe 00000003 00000001 00000005 3f800000 40000000 40400000")
+    );
 }
 
 TEST_CASE("the time has 4 bytes on every system") {
@@ -366,9 +376,11 @@ TEST_CASE("movement is not sent again and goes on its own channel") {
 }
 
 TEST_CASE("entities come and go in the order of the block changes") {
-    const MinecraftPacketIds ids[] = {PACKET_ADDENTITY, PACKET_ADDITEMENTITY, PACKET_ADDMOB, PACKET_ADDPAINTING,
-        PACKET_ADDPLAYER, PACKET_REMOVEENTITY, PACKET_REMOVEPLAYER, PACKET_TAKEITEMENTITY, PACKET_SETENTITYDATA,
-        PACKET_SETENTITYLINK, PACKET_EXPLODE,};
+    const MinecraftPacketIds ids[] = {
+        PACKET_ADDENTITY,     PACKET_ADDITEMENTITY, PACKET_ADDMOB,       PACKET_ADDPAINTING,
+        PACKET_ADDPLAYER,     PACKET_REMOVEENTITY,  PACKET_REMOVEPLAYER, PACKET_TAKEITEMENTITY,
+        PACKET_SETENTITYDATA, PACKET_SETENTITYLINK, PACKET_EXPLODE,
+    };
     for (MinecraftPacketIds id : ids) {
         std::unique_ptr<Packet> packet(MinecraftPackets::createPacket(packetId(id)));
         CHECK(packet->reliability == RELIABLE_ORDERED);
@@ -380,22 +392,31 @@ TEST_CASE("entities come and go in the order of the block changes") {
 
 TEST_CASE("a count from the network stops where the data ends") {
     RakNet::BitStream noBlocks;
-    noBlocks.Write(1.0f); noBlocks.Write(2.0f); noBlocks.Write(3.0f); noBlocks.Write(4.0f);
+    noBlocks.Write(1.0f);
+    noBlocks.Write(2.0f);
+    noBlocks.Write(3.0f);
+    noBlocks.Write(4.0f);
     noBlocks.Write(-1);
     ExplodePacket explode;
     explode.read(&noBlocks);
     CHECK(explode.toBlow.empty());
 
     RakNet::BitStream oneBlock;
-    oneBlock.Write(1.0f); oneBlock.Write(2.0f); oneBlock.Write(3.0f); oneBlock.Write(4.0f);
+    oneBlock.Write(1.0f);
+    oneBlock.Write(2.0f);
+    oneBlock.Write(3.0f);
+    oneBlock.Write(4.0f);
     oneBlock.Write(0x7fffffff);
-    oneBlock.Write((signed char)1); oneBlock.Write((signed char)0); oneBlock.Write((signed char)-1);
+    oneBlock.Write((signed char)1);
+    oneBlock.Write((signed char)0);
+    oneBlock.Write((signed char)-1);
     ExplodePacket one;
     one.read(&oneBlock);
     CHECK(one.toBlow.size() == 1);
 
     RakNet::BitStream oneItem;
-    oneItem.Write((unsigned char)0); oneItem.Write((short)30000);
+    oneItem.Write((unsigned char)0);
+    oneItem.Write((short)30000);
     PacketUtil::writeItemInstance(ItemInstance(1, 1, 0), &oneItem);
     oneItem.Write((short)0);
     ContainerSetContentPacket content;
@@ -417,18 +438,21 @@ TEST_CASE("a packet cut short keeps zeros") {
 static int unpackedCount(RakNet::BitStream& stream) {
     RakDataInput input(stream);
     SynchedEntityData::DataList items = SynchedEntityData::unpack(&input);
-    for (DataItem* item : items) delete item;
+    for (DataItem* item : items)
+        delete item;
     return (int)items.size();
 }
 
 TEST_CASE("entity data ends with its input") {
     RakNet::BitStream noEnd;
-    noEnd.Write((char)0x00); noEnd.Write((char)5);
+    noEnd.Write((char)0x00);
+    noEnd.Write((char)5);
     CHECK(unpackedCount(noEnd) == 1);
 
     // Type 7 does not exist
     RakNet::BitStream unknownType;
-    unknownType.Write('\xe0'); unknownType.Write((char)0x7f);
+    unknownType.Write('\xe0');
+    unknownType.Write((char)0x7f);
     CHECK(unpackedCount(unknownType) == 0);
 }
 
@@ -456,21 +480,21 @@ TEST_CASE("the difficulty goes with the adventure settings") {
 TEST_CASE("the content of a container ends with the hotbar") {
     initWorldStatics();
     ContainerSetContentPacket packet(0, std::vector<ItemInstance>(1, ItemInstance(1, 2, 3)));
-    packet.hotbar = { 9, -1 };
+    packet.hotbar = {9, -1};
     ContainerSetContentPacket received;
     send(std::move(packet), received);
     REQUIRE(received.items.size() == 1);
     CHECK(received.items[0].id == 1);
-    CHECK(received.hotbar == std::vector<int>({ 9, -1 }));
+    CHECK(received.hotbar == std::vector<int>({9, -1}));
 
     ContainerSetContentPacket cut;
     read(cut, std::string("\0\0\0\x7f\xff\0\0\0\1", 9));
-    CHECK(cut.hotbar == std::vector<int>({ 1 }));
+    CHECK(cut.hotbar == std::vector<int>({1}));
 }
 
 TEST_CASE("an unknown item from the network becomes an empty one") {
     initWorldStatics();
-    for (int id : { -5, 0, 250, 511, 512, 30000 }) {
+    for (int id : {-5, 0, 250, 511, 512, 30000}) {
         CAPTURE(id);
         CHECK(PacketUtil::makeItemInstance(id, 3, 1).isNull());
     }
@@ -523,9 +547,11 @@ TEST_CASE("the text of a sign goes through the network") {
 TEST_CASE("broken data of a sign keeps its text") {
     const std::string openTag("\x0a\0\0", 3);
     std::string nested;
-    for (int i = 0; i < 100000; ++i) nested += openTag;
+    for (int i = 0; i < 100000; ++i)
+        nested += openTag;
 
-    for (const std::string& nbt : { std::string(), std::string("\x08\0\0\0\0", 5), openTag, nested.substr(0, 900), nested }) {
+    for (const std::string& nbt :
+         {std::string(), std::string("\x08\0\0\0\0", 5), openTag, nested.substr(0, 900), nested}) {
         EntityDataPacket packet;
         read(packet, signBytes(nbt));
         CHECK(packet.x == 5);

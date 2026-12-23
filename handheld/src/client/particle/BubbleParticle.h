@@ -8,27 +8,26 @@
 #include "../../world/level/material/Material.h"
 #include "Particle.h"
 
-class BubbleParticle: public Particle
+class BubbleParticle : public Particle
 {
-	using super = Particle;
+    using super = Particle;
 
 public:
     BubbleParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
-	:	super(level, x, y, z, xa, ya, za)
-	{
+        : super(level, x, y, z, xa, ya, za) {
         rCol = 1.0f;
         gCol = 1.0f;
         bCol = 1.0f;
         tex = 32;
         this->setSize(0.02f, 0.02f);
-        
-        size = size*(sharedRandom.nextFloat()*0.6f+0.2f);
-        
-        xd = xa*0.2f+(float)(Mth::random()*2-1)*0.02f;
-        yd = ya*0.2f+(float)(Mth::random()*2-1)*0.02f;
-        zd = za*0.2f+(float)(Mth::random()*2-1)*0.02f;        
 
-        lifetime = (int) (8 / (Mth::random() * 0.8 + 0.2));
+        size = size * (sharedRandom.nextFloat() * 0.6f + 0.2f);
+
+        xd = xa * 0.2f + (float)(Mth::random() * 2 - 1) * 0.02f;
+        yd = ya * 0.2f + (float)(Mth::random() * 2 - 1) * 0.02f;
+        zd = za * 0.2f + (float)(Mth::random() * 2 - 1) * 0.02f;
+
+        lifetime = (int)(8 / (Mth::random() * 0.8 + 0.2));
     }
 
     void tick() override {

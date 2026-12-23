@@ -8,29 +8,22 @@
 
 #include "Tile.h"
 
-class CarriedTile: public Tile
+class CarriedTile : public Tile
 {
     using super = Tile;
+
 public:
     CarriedTile(int id, int texDefault, int texTop = -1)
-	:	super(id, texDefault, Material::dirt),
-		texDefault(texDefault),
-		texTop(texTop >= 0? texTop : texDefault)
-	{
-    }
+        : super(id, texDefault, Material::dirt), texDefault(texDefault), texTop(texTop >= 0 ? texTop : texDefault) {}
 
     int getTexture(int face, int data) override {
         if (face == 1) return texTop;
         return texDefault;
     }
 
-    int getResource(int data, Random* random) override {
-        return 0;
-    }
+    int getResource(int data, Random* random) override { return 0; }
 
-    int getResourceCount(Random* random) override {
-        return 0;
-    }
+    int getResourceCount(Random* random) override { return 0; }
 
 private:
     int texDefault;

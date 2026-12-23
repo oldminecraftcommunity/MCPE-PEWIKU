@@ -9,14 +9,12 @@
 #include "../../material/Material.h"
 #include "../../../../util/Random.h"
 
-class SpringFeature: public Feature
+class SpringFeature : public Feature
 {
     int tile;
 
 public:
-    SpringFeature(int tile) {
-        this->tile = tile;
-    }
+    SpringFeature(int tile) { this->tile = tile; }
 
     bool place(Level* level, Random* random, int x, int y, int z) override {
         if (level->getTile(x, y + 1, z) != Tile::rock->id) return false;

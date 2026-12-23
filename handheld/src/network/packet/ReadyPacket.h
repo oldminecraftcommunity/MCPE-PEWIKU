@@ -3,38 +3,27 @@
 
 #include "../Packet.h"
 
-class ReadyPacket: public Packet
+class ReadyPacket : public Packet
 {
 public:
     static constexpr char READY_UNDEFINED = 0;
-	static constexpr char READY_CLIENTGENERATION = 1;
-	static constexpr char READY_REQUESTEDCHUNKS = 2;
+    static constexpr char READY_CLIENTGENERATION = 1;
+    static constexpr char READY_REQUESTEDCHUNKS = 2;
 
-	ReadyPacket()
-	:   type(READY_UNDEFINED)
-	{
-	}
+    ReadyPacket() : type(READY_UNDEFINED) {}
 
-	ReadyPacket(char type)
-    :   type(type)
-    {
+    ReadyPacket(char type) : type(type) {}
+
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_READY));
+        bitStream->Write(type);
     }
 
-	void write(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_READY));
-		bitStream->Write(type);
-	}
+    void read(RakNet::BitStream* bitStream) override { bitStream->Read(type); }
 
-	void read(RakNet::BitStream* bitStream) override
-	{
-        bitStream->Read(type);
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ReadyPacket*)this);
     }
-
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
-	{
-		callback->handle(source, (ReadyPacket*)this);
-	}
 
     char type;
 };

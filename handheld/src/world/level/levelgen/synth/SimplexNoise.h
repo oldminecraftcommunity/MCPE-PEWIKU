@@ -7,15 +7,15 @@ class Random;
 class SimplexNoise
 {
 public:
-	explicit SimplexNoise(Random& random);
+    explicit SimplexNoise(Random& random);
 
-	// From -1 to 1
-	float getValue(float x, float y, float z) const;
+    // From -1 to 1
+    float getValue(float x, float y, float z) const;
 
 private:
-	float getCorner(int gradient, float x, float y, float z) const;
+    float getCorner(int gradient, float x, float y, float z) const;
 
-	unsigned char p[512];
+    unsigned char p[512];
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_LEVELGEN_SYNTH__SimplexNoise_H__*/

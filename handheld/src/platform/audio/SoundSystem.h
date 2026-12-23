@@ -9,21 +9,21 @@ class SoundDesc;
 class SoundSystem
 {
 public:
-	SoundSystem() = default;
-	virtual ~SoundSystem() = default;
+    SoundSystem() = default;
+    virtual ~SoundSystem() = default;
 
-	virtual bool isAvailable() { return false; }
+    virtual bool isAvailable() { return false; }
     virtual void enable(bool status) {}
 
-    virtual void setListenerPos(float x, float y, float z){}
-    virtual void setListenerAngle(float deg){}
+    virtual void setListenerPos(float x, float y, float z) {}
+    virtual void setListenerAngle(float deg) {}
 
-    virtual void load(const std::string& name){}
-    virtual void play(const std::string& name){}
-    virtual void pause(const std::string& name){}
-    virtual void stop(const std::string& name){}
+    virtual void load(const std::string& name) {}
+    virtual void play(const std::string& name) {}
+    virtual void pause(const std::string& name) {}
+    virtual void stop(const std::string& name) {}
 
-	virtual void playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch){}
+    virtual void playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch) {}
 };
 
 #endif /*SoundSystem_H__ */

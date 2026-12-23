@@ -7,13 +7,12 @@
 #include "DyePowderItem.h"
 #include "../level/tile/ClothTile.h"
 
-class ClothTileItem: public TileItem
+class ClothTileItem : public TileItem
 {
     using super = TileItem;
+
 public:
-    ClothTileItem(int id)
-    :   super(id)
-    {
+    ClothTileItem(int id) : super(id) {
         setMaxDamage(0);
         setStackedByData(true);
     }
@@ -24,13 +23,12 @@ public:
     }
 
     /*@Override*/
-    int getLevelDataForAuxValue(int auxValue) override {
-        return auxValue;
-    }
+    int getLevelDataForAuxValue(int auxValue) override { return auxValue; }
 
     /*@Override*/
     std::string getDescriptionId(const ItemInstance* instance) const override {
-        return super::getDescriptionId() + "." + DyePowderItem::COLOR_DESCS[ClothTile::getTileDataForItemAuxValue(instance->getAuxValue())];
+        return super::getDescriptionId() + "." +
+               DyePowderItem::COLOR_DESCS[ClothTile::getTileDataForItemAuxValue(instance->getAuxValue())];
     }
 };
 

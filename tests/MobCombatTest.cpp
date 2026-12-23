@@ -47,7 +47,8 @@ TEST_CASE("Monsters leave loot only when a player fought them") {
     killByPlayer<Zombie>(arena, player, count, false);
     CHECK(arena.countDrops(Item::feather) > count * 0.21);
     CHECK(arena.countDrops(Item::feather) < count * 0.29);
-    const int rare = arena.countDrops(Item::ironIngot) + arena.countDrops(Item::carrot) + arena.countDrops(Item::potato);
+    const int rare =
+        arena.countDrops(Item::ironIngot) + arena.countDrops(Item::carrot) + arena.countDrops(Item::potato);
     CHECK(rare > count * 0.014);
     CHECK(rare < count * 0.037);
     CHECK(arena.countDrops(Item::ironIngot) > 0);
@@ -60,12 +61,12 @@ TEST_CASE("Babies leave as much loot, and pig zombies only gold") {
     killByPlayer<Zombie>(arena, player, count, true);
     CHECK(countOf(arena.takeDrops(), Item::feather) > count * 0.19);
 
-    for (bool babies : { false, true }) {
+    for (bool babies : {false, true}) {
         killByPlayer<PigZombie>(arena, player, count, babies);
         const std::vector<ItemInstance> drops = arena.takeDrops();
         CHECK(countOf(drops, Item::goldIngot) > count * 0.43);
         CHECK(countOf(drops, Item::goldIngot) < count * 0.57);
-        for (const Item* zombieLoot : { Item::feather, Item::ironIngot, Item::carrot, Item::potato })
+        for (const Item* zombieLoot : {Item::feather, Item::ironIngot, Item::carrot, Item::potato})
             CHECK(countOf(drops, zombieLoot) == 0);
     }
 }
@@ -73,7 +74,7 @@ TEST_CASE("Babies leave as much loot, and pig zombies only gold") {
 TEST_CASE("The hit of a player counts for loot during five seconds") {
     MobArena arena;
     Player* player = arena.addPlayer(100.5f, 100.5f);
-    for (int wait : { 60, 140 }) {
+    for (int wait : {60, 140}) {
         for (int i = 0; i < 40; ++i) {
             Zombie* zombie = arena.add(new Zombie(&arena.level), 110.5f + i, 140.5f);
             zombie->hurt(hitBy(player), 1);
@@ -83,8 +84,10 @@ TEST_CASE("The hit of a player counts for loot during five seconds") {
         for (Entity* e : entities)
             if (e->getEntityTypeId() == MobTypes::Zombie) e->hurt(DamageSource(DamageCause::Void), DeadlyDamage);
         const int feathers = arena.countDrops(Item::feather);
-        if (wait < 100) CHECK(feathers > 0);
-        else CHECK(feathers == 0);
+        if (wait < 100)
+            CHECK(feathers > 0);
+        else
+            CHECK(feathers == 0);
         for (Entity* e : arena.level.getAllEntities())
             if (!e->isPlayer()) e->remove();
         arena.tick(1);
@@ -95,7 +98,7 @@ TEST_CASE("Fire goes over from the attacker") {
     MobArena arena;
     Zombie* zombie = arena.add(new Zombie(&arena.level), 110.5f, 110.5f);
     zombie->setOnFire(8);
-    const int seconds[] = { 0, 2, 4, 6, 6 };
+    const int seconds[] = {0, 2, 4, 6, 6};
     for (int difficulty = Difficulty::EASY; difficulty <= Difficulty::NIGHTMARE; ++difficulty) {
         arena.level.difficulty = difficulty;
         Pig pig(&arena.level);
@@ -249,7 +252,7 @@ TEST_CASE("A dying mob is silent") {
 TEST_CASE("Far from players only some monsters stay") {
     MobArena arena;
     Player* player = arena.addPlayer(20.5f, 20.5f);
-    for (int difficulty : { (int)Difficulty::HARD, (int)Difficulty::NIGHTMARE }) {
+    for (int difficulty : {(int)Difficulty::HARD, (int)Difficulty::NIGHTMARE}) {
         arena.level.difficulty = difficulty;
         Zombie* plain = arena.add(new Zombie(&arena.level), 110.5f, 150.5f);
         Zombie* hurt = arena.add(new Zombie(&arena.level), 120.5f, 150.5f);
@@ -312,17 +315,20 @@ TEST_CASE("Two mobs get through a narrow way up") {
 
     int stuck = 0;
     for (int run = 0; run < 10; ++run) {
-        Sheep* sheep[] = { new Sheep(&arena.level), new Sheep(&arena.level) };
-        for (int i = 0; i < 2; ++i) arena.add(sheep[i], 125.5f + run * 0.05f, 127.4f + i * 1.8f);
+        Sheep* sheep[] = {new Sheep(&arena.level), new Sheep(&arena.level)};
+        for (int i = 0; i < 2; ++i)
+            arena.add(sheep[i], 125.5f + run * 0.05f, 127.4f + i * 1.8f);
         bool through = false;
         for (int tick = 0; tick < 600 && !through; ++tick) {
             if (tick % 10 == 0)
-                for (Sheep* s : sheep) s->getNavigation()->moveTo(135.5f, Floor + 1, 128.5f, 1.1f);
+                for (Sheep* s : sheep)
+                    s->getNavigation()->moveTo(135.5f, Floor + 1, 128.5f, 1.1f);
             arena.level.tickEntities();
             through = sheep[0]->x > 130.3f && sheep[1]->x > 130.3f;
         }
         if (!through) ++stuck;
-        for (Sheep* s : sheep) s->remove();
+        for (Sheep* s : sheep)
+            s->remove();
         arena.tick(1);
     }
     CHECK(stuck == 0);

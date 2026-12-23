@@ -8,52 +8,40 @@
 class SoundDesc
 {
 public:
-	SoundDesc()
-	:	buffer(nullptr)
-	{}
+    SoundDesc() : buffer(nullptr) {}
 
     SoundDesc(char* data, int size, int channels, int width, int rate)
-    :   frames(data),
-        size(size),
-        channels(channels),
-        byteWidth(width),
-        frameRate(rate),
-        buffer(data)
-    {
+        : frames(data), size(size), channels(channels), byteWidth(width), frameRate(rate), buffer(data) {
         numFrames = size / (channels * byteWidth);
     }
 
-	SoundDesc(char* data)
-	:	buffer(data)
-	{
-		// header [INT][Channels, BytePerSample, FrameRate, NumFrames]
-		channels  = *((int*)&data[0]);
-		byteWidth = *((int*)&data[4]);
-		frameRate = *((int*)&data[8]);
-		numFrames = *((int*)&data[12]);
+    SoundDesc(char* data) : buffer(data) {
+        // header [INT][Channels, BytePerSample, FrameRate, NumFrames]
+        channels = *((int*)&data[0]);
+        byteWidth = *((int*)&data[4]);
+        frameRate = *((int*)&data[8]);
+        numFrames = *((int*)&data[12]);
 
-		size = channels * byteWidth * numFrames;
-		frames = buffer + 16;
-	}
-
-	bool isValid() const { return buffer != nullptr; }
-    float length() const {
-        return ((float)numFrames) / frameRate;
+        size = channels * byteWidth * numFrames;
+        frames = buffer + 16;
     }
 
-	char* frames;
+    bool isValid() const { return buffer != nullptr; }
+    float length() const { return ((float)numFrames) / frameRate; }
+
+    char* frames;
     int size;
 
-	int channels;
-	int byteWidth;
-	int frameRate;
-	int numFrames;
+    int channels;
+    int byteWidth;
+    int frameRate;
+    int numFrames;
 
     std::string name;
-private:
-	char* buffer;
-};
 
+private:
+    char* buffer;
+};
 
 extern SoundDesc SA_cloth1;
 extern SoundDesc SA_cloth2;
@@ -186,7 +174,5 @@ extern SoundDesc SA_eat1;
 extern SoundDesc SA_eat2;
 extern SoundDesc SA_eat3;
 extern SoundDesc SA_fuse;
-
-
 
 #endif /*NET_MINECRAFT_CLIENT_SOUND__Sound_H__*/

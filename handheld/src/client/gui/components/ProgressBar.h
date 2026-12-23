@@ -4,20 +4,21 @@
 
 // The steps of a long task in one bar. The steps before the current one are full; the current one fills up, or a
 // block runs in it while its progress is not known.
-class ProgressBar : public GuiElement {
+class ProgressBar : public GuiElement
+{
 public:
-	static constexpr int Height = 10;
+    static constexpr int Height = 10;
 
-	explicit ProgressBar(int steps = 1);
+    explicit ProgressBar(int steps = 1);
 
-	void setSteps(int count) { steps = count > 0 ? count : 1; }
-	// A negative fraction is not known
-	void setProgress(int step, float fraction);
+    void setSteps(int count) { steps = count > 0 ? count : 1; }
+    // A negative fraction is not known
+    void setProgress(int step, float fraction);
 
-	void render(Minecraft* minecraft, int xm, int ym) override;
+    void render(Minecraft* minecraft, int xm, int ym) override;
 
 private:
-	int steps;
-	int current = 0;
-	float fraction = -1;
+    int steps;
+    int current = 0;
+    float fraction = -1;
 };

@@ -6,23 +6,24 @@
 #include "TargetGoal.h"
 
 // Turns on whoever hurt the mob, and may call the same kind of mobs nearby to help
-class HurtByTargetGoal: public TargetGoal
+class HurtByTargetGoal : public TargetGoal
 {
-	using super = TargetGoal;
-public:
-	HurtByTargetGoal(PathfinderMob* mob, bool alertSameType);
+    using super = TargetGoal;
 
-	bool canUse() override;
-	void start() override;
+public:
+    HurtByTargetGoal(PathfinderMob* mob, bool alertSameType);
+
+    bool canUse() override;
+    void start() override;
 
 protected:
-	// Turns a mob nearby on the attacker
-	virtual void alertOther(Mob* other, Mob* attacker);
+    // Turns a mob nearby on the attacker
+    virtual void alertOther(Mob* other, Mob* attacker);
 
 private:
-	void alertOthers(Mob* attacker);
+    void alertOthers(Mob* attacker);
 
-	bool alertSameType;
+    bool alertSameType;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL_TARGET__HurtByTargetGoal_H__*/

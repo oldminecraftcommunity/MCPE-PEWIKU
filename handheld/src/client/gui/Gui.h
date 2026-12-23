@@ -14,45 +14,45 @@ class Minecraft;
 struct IntRectangle;
 
 // What the player sees over the game
-class Gui: public GuiComponent, IConfigListener
+class Gui : public GuiComponent, IConfigListener
 {
 public:
-	explicit Gui(Minecraft* minecraft);
-	~Gui() override;
+    explicit Gui(Minecraft* minecraft);
+    ~Gui() override;
 
-	void handleKeyPressed(int key);
+    void handleKeyPressed(int key);
 
-	void tick();
-	void render(float a);
+    void tick();
+    void render(float a);
 
-	void addMessage(const std::string& string);
-	void displayClientMessage(const std::string& messageId);
-	void postError(int errCode);
+    void addMessage(const std::string& string);
+    void displayClientMessage(const std::string& messageId);
+    void postError(int errCode);
 
-	void onConfigChanged(const Config& config) override;
-	void onLevelGenerated();
+    void onConfigChanged(const Config& config) override;
+    void onLevelGenerated();
 
-	void setScissorRect(const IntRectangle& rect);
-	// Vertical position in the interface, including the fraction within a pixel. Without a finger on the screen it
-	// is far above it, where nothing is hovered.
-	float pointerY() const;
+    void setScissorRect(const IntRectangle& rect);
+    // Vertical position in the interface, including the fraction within a pixel. Without a finger on the screen it
+    // is far above it, where nothing is hovered.
+    float pointerY() const;
 
-	Chat chat;
-	Hotbar hotbar;
-	static GuiScale scale;
+    Chat chat;
+    Hotbar hotbar;
+    static GuiScale scale;
 
 private:
-	// The latest messages in the corner of the game
-	void renderChatMessages(int screenWidth);
-	void renderSleepAnimation(int screenWidth, int screenHeight);
-	void renderProgressIndicator(float a);
-	void renderDebugInfo();
+    // The latest messages in the corner of the game
+    void renderChatMessages(int screenWidth);
+    void renderSleepAnimation(int screenWidth, int screenHeight);
+    void renderProgressIndicator(float a);
+    void renderDebugInfo();
 
-	Minecraft* minecraft;
-	PlayerStatus status;
+    Minecraft* minecraft;
+    PlayerStatus status;
 
-	RenderChunk rcFeedbackOuter;
-	RenderChunk rcFeedbackInner;
+    RenderChunk rcFeedbackOuter;
+    RenderChunk rcFeedbackInner;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__Gui_H__*/

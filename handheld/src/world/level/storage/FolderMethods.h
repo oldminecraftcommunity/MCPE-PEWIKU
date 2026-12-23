@@ -5,7 +5,7 @@
 #include <cstdio>
 
 #ifdef WIN32
-	#include <io.h>
+#include <io.h>
 #else
 int _mkdir(const char* name);
 int _access(const char* name, int mode);

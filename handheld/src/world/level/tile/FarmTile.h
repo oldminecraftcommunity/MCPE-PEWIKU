@@ -10,11 +10,10 @@
 #include "CropTile.h"
 #include "Tile.h"
 
-class FarmTile: public Tile {
+class FarmTile : public Tile
+{
 public:
-	FarmTile(int id)
-	:	Tile(id, Material::dirt)
-	{
+    FarmTile(int id) : Tile(id, Material::dirt) {
         tex = 7 + 5 * 16;
         setTicking(true);
         setShape(0, 0, 0, 1, 15 / 16.0f, 1);
@@ -22,22 +21,18 @@ public:
     }
 
     AABB* getAABB(Level* level, int x, int y, int z) override {
-		tmpBB.x0 = (float)x;
-		tmpBB.y0 = (float)y;
-		tmpBB.z0 = (float)z;
-		tmpBB.x1 = (float)(x + 1);
-		tmpBB.y1 = (float)(y + 1);
-		tmpBB.z1 = (float)(z + 1);
-		return &tmpBB;
+        tmpBB.x0 = (float)x;
+        tmpBB.y0 = (float)y;
+        tmpBB.z0 = (float)z;
+        tmpBB.x1 = (float)(x + 1);
+        tmpBB.y1 = (float)(y + 1);
+        tmpBB.z1 = (float)(z + 1);
+        return &tmpBB;
     }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
     int getTexture(int face, int data) override {
         if (face == 1 && data > 0) return tex - 1;
@@ -46,25 +41,25 @@ public:
     }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
-		if (isNearWater(level, x, y, z)) {
-			level->setData(x, y, z, 7);
-		} else {
-			int moisture = level->getData(x, y, z);
-			if (moisture > 0) {
-				level->setData(x, y, z, moisture - 1);
-			} else {
-				if (!isUnderCrops(level, x, y, z)) {
-					level->setTile(x, y, z, Tile::dirt->id);
-				}
-			}
-		}
+        if (isNearWater(level, x, y, z)) {
+            level->setData(x, y, z, 7);
+        } else {
+            int moisture = level->getData(x, y, z);
+            if (moisture > 0) {
+                level->setData(x, y, z, moisture - 1);
+            } else {
+                if (!isUnderCrops(level, x, y, z)) {
+                    level->setTile(x, y, z, Tile::dirt->id);
+                }
+            }
+        }
     }
 
-	void fallOn(Level* level, int x, int y, int z, Entity* entity, float fallDistance) override {
-		if (!level->isClientSide && level->random.nextFloat() < (fallDistance - .5f)) {
-			level->setTile(x, y, z, Tile::dirt->id);
-		}
-	}
+    void fallOn(Level* level, int x, int y, int z, Entity* entity, float fallDistance) override {
+        if (!level->isClientSide && level->random.nextFloat() < (fallDistance - .5f)) {
+            level->setTile(x, y, z, Tile::dirt->id);
+        }
+    }
 
     void neighborChanged(Level* level, int x, int y, int z, int type) override {
         Tile::neighborChanged(level, x, y, z, type);
@@ -74,13 +69,9 @@ public:
         }
     }
 
-    bool blocksLight() {
-        return true;
-    }
-    
-    int getResource(int data, Random* random) override {
-        return Tile::dirt->getResource(0, random);
-    }
+    bool blocksLight() { return true; }
+
+    int getResource(int data, Random* random) override { return Tile::dirt->getResource(0, random); }
 
 private:
     bool isUnderCrops(Level* level, int x, int y, int z) {
@@ -102,8 +93,8 @@ private:
                         return true;
                     }
                 }
-			}
-		}
+            }
+        }
         return false;
     }
 };

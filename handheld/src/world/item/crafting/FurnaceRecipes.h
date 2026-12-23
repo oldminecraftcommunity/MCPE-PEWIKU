@@ -11,23 +11,23 @@ class FurnaceRecipes
 public:
     using Map = std::map<int, ItemInstance>;
 
-	static void teardownFurnaceRecipes();
+    static void teardownFurnaceRecipes();
     static const FurnaceRecipes* getInstance();
 
     bool isFurnaceItem(int itemId) const;
 
-	ItemInstance getResult(int itemId) const;
+    ItemInstance getResult(int itemId) const;
 
     const Map& getRecipes() const;
 
 private:
     FurnaceRecipes();
 
-	void addFurnaceRecipe(int itemId, const ItemInstance& result);
+    void addFurnaceRecipe(int itemId, const ItemInstance& result);
 
     static FurnaceRecipes* instance;
 
-	Map recipes;
+    Map recipes;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM_CRAFTING__FurnaceRecipes_H__*/

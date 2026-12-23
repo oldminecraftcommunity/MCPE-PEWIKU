@@ -14,10 +14,11 @@ class Abilities;
 class GameMode
 {
 protected:
-	Minecraft* minecraft;
+    Minecraft* minecraft;
+
 public:
     GameMode(Minecraft* minecraft);
-	virtual ~GameMode() = default;
+    virtual ~GameMode() = default;
 
     virtual void initLevel(Level* level) {}
 
@@ -33,32 +34,33 @@ public:
     /* void postLevelGen(LevelGen levelGen, Level level) {} */
 
     virtual bool useItem(Player* player, Level* level, ItemInstance* item);
-    virtual bool useItemOn(Player* player, Level* level, ItemInstance* item, int x, int y, int z, int face, const Vec3& hit);
+    virtual bool
+    useItemOn(Player* player, Level* level, ItemInstance* item, int x, int y, int z, int face, const Vec3& hit);
 
-	virtual Player* createPlayer(Level* level);
+    virtual Player* createPlayer(Level* level);
     virtual void initPlayer(Player* player);
     virtual void adjustPlayer(Player* player) {}
     virtual bool canHurtPlayer() { return false; }
 
-	virtual void interact(Player* player, Entity* entity);
+    virtual void interact(Player* player, Entity* entity);
     virtual void attack(Player* player, Entity* entity);
 
     virtual ItemInstance* handleInventoryMouseClick(int containerId, int slotNum, int buttonNum, Player* player);
     virtual void handleCloseInventory(int containerId, Player* player);
 
-	virtual bool isCreativeType() { return false; }
-	virtual bool isSurvivalType() { return false; }
+    virtual bool isCreativeType() { return false; }
+    virtual bool isSurvivalType() { return false; }
 
-	virtual void initAbilities(Abilities& abilities) {}
+    virtual void initAbilities(Abilities& abilities) {}
 
-	virtual void releaseUsingItem(Player* player);
+    virtual void releaseUsingItem(Player* player);
 
-	float oDestroyProgress = 0;
-	float destroyProgress = 0;
+    float oDestroyProgress = 0;
+    float destroyProgress = 0;
 
 protected:
-	int destroyTicks = 0;
-	int destroyDelay = 0;
+    int destroyTicks = 0;
+    int destroyDelay = 0;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GAMEMODE__GameMode_H__*/

@@ -9,37 +9,23 @@
 
 #include "Tile.h"
 
-class TorchTile: public Tile
+class TorchTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
 
 public:
-    TorchTile(int id, int tex)
-	:	super(id, tex, Material::decoration)
-	{
-        this->setTicking(true);
-    }
+    TorchTile(int id, int tex) : super(id, tex, Material::decoration) { this->setTicking(true); }
 
-    AABB* getAABB(Level* level, int x, int y, int z) override {
-        return nullptr;
-    }
+    AABB* getAABB(Level* level, int x, int y, int z) override { return nullptr; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_TORCH;
-    }
+    int getRenderShape() override { return Tile::SHAPE_TORCH; }
 
-    int getRenderLayer() override {
-        return Tile::RENDERLAYER_ALPHATEST;
-    }
-    
+    int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }
+
     bool mayPlace(Level* level, int x, int y, int z) override {
         if (level->isSolidBlockingTile(x - 1, y, z)) {
             return true;
@@ -55,18 +41,19 @@ public:
         return false;
     }
 
-	int getPlacedOnFaceDataValue(Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue) override
-	{
-		int dir = itemValue;
+    int getPlacedOnFaceDataValue(
+        Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue
+    ) override {
+        int dir = itemValue;
 
-		if (face == 1 && isConnection(level, x, y - 1, z)) dir = 5;
-		if (face == 2 && level->isSolidBlockingTile(x, y, z + 1)) dir = 4;
-		if (face == 3 && level->isSolidBlockingTile(x, y, z - 1)) dir = 3;
-		if (face == 4 && level->isSolidBlockingTile(x + 1, y, z)) dir = 2;
-		if (face == 5 && level->isSolidBlockingTile(x - 1, y, z)) dir = 1;
+        if (face == 1 && isConnection(level, x, y - 1, z)) dir = 5;
+        if (face == 2 && level->isSolidBlockingTile(x, y, z + 1)) dir = 4;
+        if (face == 3 && level->isSolidBlockingTile(x, y, z - 1)) dir = 3;
+        if (face == 4 && level->isSolidBlockingTile(x + 1, y, z)) dir = 2;
+        if (face == 5 && level->isSolidBlockingTile(x - 1, y, z)) dir = 1;
 
-		return dir;
-	}
+        return dir;
+    }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
         super::tick(level, x, y, z, random);
@@ -150,6 +137,7 @@ public:
             level->addParticle(PARTICLETYPE(flame), x, y, z, 0, 0, 0);
         }
     }
+
 private:
     bool isConnection(Level* level, int x, int y, int z) {
         if (level->isSolidBlockingTile(x, y, z)) {
@@ -162,16 +150,16 @@ private:
         return false;
     }
 
-	bool checkCanSurvive(Level* level, int x, int y, int z) {
-		if (!mayPlace(level, x, y, z)) {
-			if (level->getTile(x, y, z) == id) {
-				spawnResources(level, x, y, z, level->getData(x, y, z));
-				level->setTile(x, y, z, 0);
-			}
-			return false;
-		}
-		return true;
-	}
+    bool checkCanSurvive(Level* level, int x, int y, int z) {
+        if (!mayPlace(level, x, y, z)) {
+            if (level->getTile(x, y, z) == id) {
+                spawnResources(level, x, y, z, level->getData(x, y, z));
+                level->setTile(x, y, z, 0);
+            }
+            return false;
+        }
+        return true;
+    }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__TorchTile_H__*/

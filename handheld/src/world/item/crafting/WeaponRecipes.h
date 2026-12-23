@@ -9,7 +9,7 @@
 class WeaponRecipes
 {
 public:
-	static void addRecipes( Recipes* r );
+    static void addRecipes(Recipes* r);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM_CRAFTING__WeaponRecipes_H__*/

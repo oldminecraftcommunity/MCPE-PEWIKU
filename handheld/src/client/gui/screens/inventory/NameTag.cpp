@@ -14,25 +14,24 @@ constexpr int TextColor = 0xfff0f0f0;
 constexpr int PointerOffset = 10;
 constexpr int ScreenMargin = 4;
 
-void NameTag::render(Minecraft* minecraft, const std::string& name)
-{
-	const int textScale = Gui::scale.nameTextPixels();
-	const int margin = Frames::Border * Gui::scale.value + 2 * textScale;
-	const int width = minecraft->font->width(name) * textScale + 2 * margin;
-	const int height = 8 * textScale + 2 * margin;
+void NameTag::render(Minecraft* minecraft, const std::string& name) {
+    const int textScale = Gui::scale.nameTextPixels();
+    const int margin = Frames::Border * Gui::scale.value + 2 * textScale;
+    const int width = minecraft->font->width(name) * textScale + 2 * margin;
+    const int height = 8 * textScale + 2 * margin;
 
-	const int right = minecraft->width - ScreenMargin;
-	const int x = Mth::Max(ScreenMargin, Mth::Min(Mouse::getX() + PointerOffset, right - width));
-	const int y = Mth::Max(ScreenMargin, Mouse::getY() - PointerOffset - height);
+    const int right = minecraft->width - ScreenMargin;
+    const int x = Mth::Max(ScreenMargin, Mth::Min(Mouse::getX() + PointerOffset, right - width));
+    const int y = Mth::Max(ScreenMargin, Mouse::getY() - PointerOffset - height);
 
-	const float toGui = Gui::scale.toGui(1);
-	drawShaded(PlateShade, false, [&] {
-		Frames::draw(minecraft, Frames::Raised, x * toGui, y * toGui, width * toGui, height * toGui);
-	});
+    const float toGui = Gui::scale.toGui(1);
+    drawShaded(PlateShade, false, [&] {
+        Frames::draw(minecraft, Frames::Raised, x * toGui, y * toGui, width * toGui, height * toGui);
+    });
 
-	Tesselator& t = Tesselator::instance;
-	glEnable2(GL_BLEND);
-	t.scale2d(textScale * toGui, textScale * toGui);
-	minecraft->font->drawShadow(name, (float)(x + margin) / textScale, (float)(y + margin) / textScale, TextColor);
-	t.resetScale();
+    Tesselator& t = Tesselator::instance;
+    glEnable2(GL_BLEND);
+    t.scale2d(textScale * toGui, textScale * toGui);
+    minecraft->font->drawShadow(name, (float)(x + margin) / textScale, (float)(y + margin) / textScale, TextColor);
+    t.resetScale();
 }

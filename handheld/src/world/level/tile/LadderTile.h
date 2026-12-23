@@ -9,15 +9,12 @@
 
 #include "Tile.h"
 
-class LadderTile: public Tile
+class LadderTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
 
 public:
-    LadderTile(int id, int tex)
-    :	super(id, tex, Material::decoration)
-	{
-    }
+    LadderTile(int id, int tex) : super(id, tex, Material::decoration) {}
 
     AABB* getAABB(Level* level, int x, int y, int z) override {
         int dir = level->getData(x, y, z);
@@ -43,24 +40,14 @@ public:
         return super::getTileAABB(level, x, y, z);
     }
 
-    bool blocksLight() {
-        return false;
-    }
+    bool blocksLight() { return false; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_LADDER;
-    }
-	int getRenderLayer() override {
-        return Tile::RENDERLAYER_ALPHATEST;
-    }
+    int getRenderShape() override { return Tile::SHAPE_LADDER; }
+    int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }
 
     bool mayPlace(Level* level, int x, int y, int z, unsigned char face) override {
         if (level->isSolidBlockingTile(x - 1, y, z)) {
@@ -75,17 +62,18 @@ public:
         return false;
     }
 
-	int getPlacedOnFaceDataValue(Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue) override
-	{
-		int dir = itemValue;
+    int getPlacedOnFaceDataValue(
+        Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue
+    ) override {
+        int dir = itemValue;
 
-		if ((dir == 0 || face == 2) && level->isSolidBlockingTile(x, y, z + 1)) dir = 2;
-		if ((dir == 0 || face == 3) && level->isSolidBlockingTile(x, y, z - 1)) dir = 3;
-		if ((dir == 0 || face == 4) && level->isSolidBlockingTile(x + 1, y, z)) dir = 4;
-		if ((dir == 0 || face == 5) && level->isSolidBlockingTile(x - 1, y, z)) dir = 5;
+        if ((dir == 0 || face == 2) && level->isSolidBlockingTile(x, y, z + 1)) dir = 2;
+        if ((dir == 0 || face == 3) && level->isSolidBlockingTile(x, y, z - 1)) dir = 3;
+        if ((dir == 0 || face == 4) && level->isSolidBlockingTile(x + 1, y, z)) dir = 4;
+        if ((dir == 0 || face == 5) && level->isSolidBlockingTile(x - 1, y, z)) dir = 5;
 
-		return dir;
-	}
+        return dir;
+    }
 
     void neighborChanged(Level* level, int x, int y, int z, int type) override {
         int face = level->getData(x, y, z);
@@ -97,16 +85,14 @@ public:
         if (face == 5 && level->isSolidBlockingTile(x - 1, y, z)) ok = true;
         if (!ok) {
             //spawnResources(level, x, y, z, face); //@crafting
-			popResource(level, x, y, z, ItemInstance(Tile::ladder));
+            popResource(level, x, y, z, ItemInstance(Tile::ladder));
             level->setTile(x, y, z, 0);
         }
 
         super::neighborChanged(level, x, y, z, type);
     }
 
-    int getResourceCount(Random* random) override {
-        return 1;
-    }
+    int getResourceCount(Random* random) override { return 1; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__LadderTile_H__*/

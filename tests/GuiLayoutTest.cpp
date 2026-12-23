@@ -42,13 +42,15 @@ void checkParts(const IntRectangle& area, const std::vector<IntRectangle>& parts
 }
 
 // All sizes of the interface that GuiScale can choose
-template<class Check>
-void forEachSize(const Check& check) {
+template <class Check> void forEachSize(const Check& check) {
     for (int width = GuiScale::MinWidth; width <= 960; width += 7)
-        for (int height = GuiScale::MinHeight; height <= 540; height += 5) check(width, height);
+        for (int height = GuiScale::MinHeight; height <= 540; height += 5)
+            check(width, height);
 }
 
-IntRectangle screen(int width, int height) { return IntRectangle(0, 0, width, height); }
+IntRectangle screen(int width, int height) {
+    return IntRectangle(0, 0, width, height);
+}
 
 } // namespace
 
@@ -92,7 +94,9 @@ TEST_CASE("The parts of the inventory fit every window") {
         for (bool isOnTheRight : {false, true}) {
             const auto layout = InventoryScreenLayout::calculate(width, height, isOnTheRight);
             // Creative has four tabs. They touch the panel, so only the column of them is checked.
-            checkParts(screen(width, height - 22), {layout.close, layout.tab(3), layout.tab(2), layout.tab(1), layout.tab(0)});
+            checkParts(
+                screen(width, height - 22), {layout.close, layout.tab(3), layout.tab(2), layout.tab(1), layout.tab(0)}
+            );
             checkParts(screen(width, height - 22), {layout.panel});
             checkParts(layout.panel, {layout.page});
             CHECK(layout.tab(0).w == 24);
@@ -108,7 +112,10 @@ TEST_CASE("The armor page keeps the player in the frame") {
         checkParts(page, {layout.list, layout.slot(0), layout.slot(1), layout.slot(2), layout.slot(3), layout.player});
         const int modelHeight = (int)(2.05f * layout.modelScale), modelWidth = (int)(1.3f * layout.modelScale);
         const int middle = layout.player.x + layout.player.w / 2;
-        checkParts(layout.player, {IntRectangle(middle - modelWidth / 2, layout.modelFeetY - modelHeight, modelWidth, modelHeight)});
+        checkParts(
+            layout.player,
+            {IntRectangle(middle - modelWidth / 2, layout.modelFeetY - modelHeight, modelWidth, modelHeight)}
+        );
     });
 }
 
@@ -149,8 +156,10 @@ TEST_CASE("The sides of a chest fit every window") {
     forEachSize([](int width, int height) {
         const int half = width / 2;
         const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
-        checkParts(body, {ChestScreenLayout::placeFrame(0, half, height, HeaderHeight),
-                          ChestScreenLayout::placeFrame(half, width - half, height, HeaderHeight)});
+        checkParts(
+            body, {ChestScreenLayout::placeFrame(0, half, height, HeaderHeight),
+                   ChestScreenLayout::placeFrame(half, width - half, height, HeaderHeight)}
+        );
     });
 }
 
@@ -163,8 +172,10 @@ TEST_CASE("The furnace fits every window") {
             const auto placeLabel = [=](const IntRectangle& slot, int y) {
                 return IntRectangle(slot.x + slot.w / 2 - labelWidth / 2, y, labelWidth, 8);
             };
-            checkParts(body, {layout.items, layout.ingredient, layout.fuel, layout.result, layout.description,
-                              placeLabel(layout.ingredient, layout.inputLabelY), placeLabel(layout.fuel, layout.fuelLabelY)});
+            checkParts(
+                body, {layout.items, layout.ingredient, layout.fuel, layout.result, layout.description,
+                       placeLabel(layout.ingredient, layout.inputLabelY), placeLabel(layout.fuel, layout.fuelLabelY)}
+            );
             // The text under the result has the same middle
             CHECK(layout.description.x + layout.description.w / 2 == layout.result.x + layout.result.w / 2);
         }
@@ -175,8 +186,10 @@ TEST_CASE("The pause menu fits every window") {
     forEachSize([](int width, int height) {
         for (int rows : {3, 4}) {
             const auto layout = PauseScreenLayout::calculate(width, height, rows, 1);
-            std::vector<IntRectangle> parts = {IntRectangle(layout.column.x, layout.titleY, layout.column.w, 12), layout.options(1),
-                                               layout.thirdPerson, layout.players};
+            std::vector<IntRectangle> parts = {
+                IntRectangle(layout.column.x, layout.titleY, layout.column.w, 12), layout.options(1),
+                layout.thirdPerson, layout.players
+            };
             for (int row = 0; row < rows; ++row)
                 if (row != 1) parts.push_back(layout.button(row));
             checkParts(screen(width, height), parts);
@@ -276,7 +289,8 @@ TEST_CASE("A message, what is under it and its answers fit every window") {
                 const auto layout = MessageScreenLayout::calculate(width, height, text, body, answers, 26);
                 std::vector<IntRectangle> parts = {layout.text};
                 if (body > 0) parts.push_back(layout.body);
-                for (int i = 0; i < answers; ++i) parts.push_back(layout.answer(i));
+                for (int i = 0; i < answers; ++i)
+                    parts.push_back(layout.answer(i));
                 checkParts(screen(width, height), parts);
                 CHECK(layout.text.w == MessageScreenLayout::column(width));
                 CHECK(layout.text.x - (width - layout.text.right()) <= 1);

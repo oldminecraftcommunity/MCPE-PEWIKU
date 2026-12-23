@@ -10,7 +10,7 @@
 #include "../../../../util/Mth.h"
 #include "../../../../util/Random.h"
 
-class ClayFeature: public Feature
+class ClayFeature : public Feature
 {
     int tile;
     int count;
@@ -43,9 +43,9 @@ public:
             float r = (sin(d * Mth::PI / count) + 1) * ss + 1;
             float hr = (sin(d * Mth::PI / count) + 1) * ss + 1;
 
-            for (int x2 = (int) (xx - r / 2); x2 <= (int) (xx + r * 0.5f); x2++)
-                for (int y2 = (int) (yy - hr / 2); y2 <= (int) (yy + hr * 0.5f); y2++)
-                    for (int z2 = (int) (zz - r / 2); z2 <= (int) (zz + r * 0.5f); z2++) {
+            for (int x2 = (int)(xx - r / 2); x2 <= (int)(xx + r * 0.5f); x2++)
+                for (int y2 = (int)(yy - hr / 2); y2 <= (int)(yy + hr * 0.5f); y2++)
+                    for (int z2 = (int)(zz - r / 2); z2 <= (int)(zz + r * 0.5f); z2++) {
                         float xd = ((x2 + 0.5f) - xx) / (r * 0.5f);
                         float yd = ((y2 + 0.5f) - yy) / (hr * 0.5f);
                         float zd = ((z2 + 0.5f) - zz) / (r * 0.5f);

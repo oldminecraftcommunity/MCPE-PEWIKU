@@ -9,7 +9,7 @@
 #include "../../tile/CactusTile.h"
 /* import net.minecraft.world.level.tile.* */
 
-class CactusFeature: public Feature
+class CactusFeature : public Feature
 {
 public:
     bool place(Level* level, Random* random, int x, int y, int z) override {
@@ -20,9 +20,9 @@ public:
             if (level->isEmptyTile(x2, y2, z2)) {
                 int h = 1 + random->nextInt(random->nextInt(3) + 1);
                 for (int yy = 0; yy < h; yy++) {
-                    if (Tile::cactus->canSurvive(level, x2, y2+yy, z2)) {
+                    if (Tile::cactus->canSurvive(level, x2, y2 + yy, z2)) {
                         //LOGI("Creating cactus part at  {}, {}, {}\n", x, y, z);
-                        level->setTileNoUpdate(x2, y2+yy, z2, Tile::cactus->id);
+                        level->setTileNoUpdate(x2, y2 + yy, z2, Tile::cactus->id);
                     }
                 }
             }

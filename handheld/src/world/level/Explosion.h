@@ -21,18 +21,17 @@ public:
     void explode();
     void finalizeExplosion();
 
-	float x, y, z;
-	float r;
+    float x, y, z;
+    float r;
 
-	TilePosSet toBlow;
+    TilePosSet toBlow;
 
-	bool fire = false;
-	Entity* source;
+    bool fire = false;
+    Entity* source;
 
 private:
-	Random random;
-	Level* level;
-
+    Random random;
+    Level* level;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__Explosion_H__*/

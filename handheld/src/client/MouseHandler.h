@@ -8,11 +8,11 @@ class ITurnInput;
 class MouseHandler
 {
 public:
-	MouseHandler(ITurnInput* turnInput);
-	MouseHandler();
-	~MouseHandler();
+    MouseHandler(ITurnInput* turnInput);
+    MouseHandler();
+    ~MouseHandler();
 
-	void setTurnInput(ITurnInput* turnInput);
+    void setTurnInput(ITurnInput* turnInput);
 
     // Locks the cursor to the window and hides it. A release without a grab leaves the cursor alone.
     void grab();
@@ -21,9 +21,10 @@ public:
     void poll();
 
     float xd = 0, yd = 0;
+
 private:
-	ITurnInput* _turnInput;
-	bool _grabbed = false;
+    ITurnInput* _turnInput;
+    bool _grabbed = false;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__MouseHandler_H__*/

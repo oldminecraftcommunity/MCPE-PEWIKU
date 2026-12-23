@@ -9,25 +9,25 @@
 class EntityShadows
 {
 public:
-	EntityShadows();
+    EntityShadows();
 
-	// The feet are relative to the camera
-	void add(const Vec3& feet, float radius);
-	// Draws the added shadows and forgets them
-	void render(float r, float g, float b, float alpha);
+    // The feet are relative to the camera
+    void add(const Vec3& feet, float radius);
+    // Draws the added shadows and forgets them
+    void render(float r, float g, float b, float alpha);
 
-	void onGraphicsReset();
+    void onGraphicsReset();
 
 private:
-	struct Shadow {
-		Vec3 feet;
-		float radius;
-	};
-	int buildVolumes();
+    struct Shadow {
+        Vec3 feet;
+        float radius;
+    };
+    int buildVolumes();
 
-	std::vector<Shadow> shadows;
-	GLuint bufferId;
-	bool hasStencil;
+    std::vector<Shadow> shadows;
+    GLuint bufferId;
+    bool hasStencil;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__EntityShadows_H__*/

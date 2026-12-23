@@ -8,24 +8,24 @@
 class Animal;
 
 // An animal in love walks to a partner in love and, after a while next to it, they have a baby
-class BreedGoal: public Goal
+class BreedGoal : public Goal
 {
 public:
-	BreedGoal(Animal* animal, float speedModifier);
+    BreedGoal(Animal* animal, float speedModifier);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void stop() override;
-	void tick() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void stop() override;
+    void tick() override;
 
 private:
-	Animal* getPartner();
-	void breed(Animal& partner);
+    Animal* getPartner();
+    void breed(Animal& partner);
 
-	Animal* animal;
-	float speedModifier;
-	int partnerId;
-	int loveTime;
+    Animal* animal;
+    float speedModifier;
+    int partnerId;
+    int loveTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__BreedGoal_H__*/

@@ -37,239 +37,219 @@
 #include "../world/level/tile/LevelEvent.h"
 #include "../world/entity/item/FallingTile.h"
 
-static MultiPlayerLevel* mpcast(Level* l) { return (MultiPlayerLevel*) l; }
+static MultiPlayerLevel* mpcast(Level* l) {
+    return (MultiPlayerLevel*)l;
+}
 
 ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
-	: minecraft(minecraft),
-	  raknetInstance(raknetInstance) {
-	rakPeer = raknetInstance->getPeer();
+    : minecraft(minecraft), raknetInstance(raknetInstance) {
+    rakPeer = raknetInstance->getPeer();
 }
 
 ClientSideNetworkHandler::~ClientSideNetworkHandler() = default;
 
-void ClientSideNetworkHandler::requestChunks()
-{
-	while (requestNextChunkIndex < NumRequestChunks && requestNextChunkIndex - chunksReceived < MaxChunkRequestsInFlight)
-	{
-		const IntPair& chunk = requestNextChunkIndexList[requestNextChunkIndex];
-		RequestChunkPacket packet(chunk.x, chunk.y);
-		raknetInstance->send(packet);
-		requestNextChunkIndex++;
-	}
+void ClientSideNetworkHandler::requestChunks() {
+    while (requestNextChunkIndex < NumRequestChunks &&
+           requestNextChunkIndex - chunksReceived < MaxChunkRequestsInFlight) {
+        const IntPair& chunk = requestNextChunkIndexList[requestNextChunkIndex];
+        RequestChunkPacket packet(chunk.x, chunk.y);
+        raknetInstance->send(packet);
+        requestNextChunkIndex++;
+    }
 }
 
-bool ClientSideNetworkHandler::areAllChunksLoaded()
-{
-	return chunksReceived >= NumRequestChunks;
+bool ClientSideNetworkHandler::areAllChunksLoaded() {
+    return chunksReceived >= NumRequestChunks;
 }
 
-bool ClientSideNetworkHandler::getNearChunkProgress(int& received, int& total) const
-{
-	int x = CHUNK_CACHE_WIDTH / 2, z = CHUNK_CACHE_WIDTH / 2;
-	if (const Player* player = minecraft ? minecraft->player : nullptr) {
-		x = Mth::floor(player->x / (float)CHUNK_WIDTH);
-		z = Mth::floor(player->z / (float)CHUNK_DEPTH);
-	}
-	const NearChunks::Count around = NearChunks::count(chunksLoaded, CHUNK_CACHE_WIDTH, x, z);
-	received = around.received;
-	total = around.total;
-	return true;
+bool ClientSideNetworkHandler::getNearChunkProgress(int& received, int& total) const {
+    int x = CHUNK_CACHE_WIDTH / 2, z = CHUNK_CACHE_WIDTH / 2;
+    if (const Player* player = minecraft ? minecraft->player : nullptr) {
+        x = Mth::floor(player->x / (float)CHUNK_WIDTH);
+        z = Mth::floor(player->z / (float)CHUNK_DEPTH);
+    }
+    const NearChunks::Count around = NearChunks::count(chunksLoaded, CHUNK_CACHE_WIDTH, x, z);
+    received = around.received;
+    total = around.total;
+    return true;
 }
 
-bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
-{
-	if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH) {
-		LOGE("Error: Tried to request chunk ({}, {})\n", x, z);
-		return true;
-	}
-	return chunksLoaded[x * CHUNK_CACHE_WIDTH + z];
-	//return areAllChunksLoaded();
+bool ClientSideNetworkHandler::isChunkLoaded(int x, int z) {
+    if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH) {
+        LOGE("Error: Tried to request chunk ({}, {})\n", x, z);
+        return true;
+    }
+    return chunksLoaded[x * CHUNK_CACHE_WIDTH + z];
+    //return areAllChunksLoaded();
 }
 
-void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid)
-{
-	LOGI("onConnect, server guid: {}, local guid: {}\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
-	serverGuid = hostGuid;
+void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid) {
+    LOGI("onConnect, server guid: {}, local guid: {}\n", hostGuid.ToString(), rakPeer->GetMyGUID().ToString());
+    serverGuid = hostGuid;
 
-	clearChunksLoaded();
-	LoginPacket packet(minecraft->user->name, SharedConstants::NetworkProtocolVersion,
-		minecraft->getClientId().getId());
-	raknetInstance->send(packet);
+    clearChunksLoaded();
+    LoginPacket packet(
+        minecraft->user->name, SharedConstants::NetworkProtocolVersion, minecraft->getClientId().getId()
+    );
+    raknetInstance->send(packet);
 }
 
-void ClientSideNetworkHandler::onUnableToConnect()
-{
-	LOGI("onUnableToConnect\n");
-	minecraft->onDisconnected(I18n::get("disconnectionScreen.cantConnect"));
+void ClientSideNetworkHandler::onUnableToConnect() {
+    LOGI("onUnableToConnect\n");
+    minecraft->onDisconnected(I18n::get("disconnectionScreen.cantConnect"));
 }
 
-void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
-{
-	LOGI("onDisconnect\n");
-	minecraft->onDisconnected(I18n::get("disconnectionScreen.disconnected"));
+void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
+    LOGI("onDisconnect\n");
+    minecraft->onDisconnected(I18n::get("disconnectionScreen.disconnected"));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginStatusPacket* packet) {
-	if (packet->status == LoginStatus::Success) {
-		raknetInstance->setIsLoggedIn(true);
-		return;
-	}
+    if (packet->status == LoginStatus::Success) {
+        raknetInstance->setIsLoggedIn(true);
+        return;
+    }
 
-	if (packet->status == LoginStatus::Failed_ClientOld) {
-		LOGI("Disconnect! Client is outdated!\n");
+    if (packet->status == LoginStatus::Failed_ClientOld) {
+        LOGI("Disconnect! Client is outdated!\n");
 #ifndef STANDALONE_SERVER
-		minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedClient")));
+        minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedClient")));
 #endif
-	}
-	if (packet->status == LoginStatus::Failed_ServerOld) {
-		LOGI("Disconnect! Server is outdated!\n");
+    }
+    if (packet->status == LoginStatus::Failed_ServerOld) {
+        LOGI("Disconnect! Server is outdated!\n");
 #ifndef STANDALONE_SERVER
-		minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedServer")));
+        minecraft->setScreen(new DisconnectionScreen(I18n::get("disconnectionScreen.outdatedServer")));
 #endif
-	}
+    }
 }
 
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGamePacket* packet) {
+    LOGI("StartGamePacket\n");
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGamePacket* packet)
-{
-	LOGI("StartGamePacket\n");
+    // Desktop survival block removed
 
-	// Desktop survival block removed
+    const std::string levelId = LevelStorageSource::getTempLevelId(minecraft->getClientId().getCopyNumber());
+    LevelStorageSource* storageSource = minecraft->getLevelSource();
+    storageSource->deleteLevel(levelId);
+    //level = new Level(storageSource->selectLevel(levelId, true), "temp", packet->levelSeed, SharedConstants::StorageVersion);
+    MultiPlayerLevel* level = new MultiPlayerLevel(
+        storageSource->selectLevel(levelId, true), "temp",
+        LevelSettings(packet->levelSeed, LevelSettings::validateGameType(packet->gameType)),
+        SharedConstants::StorageVersion
+    );
+    level->isClientSide = true;
 
+    bool isCreative = (packet->gameType == GameType::Creative);
+    LocalPlayer* player = new LocalPlayer(minecraft, level, minecraft->user, level->dimension->id, isCreative);
+    player->owner = rakPeer->GetMyGUID();
+    player->entityId = packet->entityId;
+    player->moveTo(packet->x, packet->y, packet->z, player->yRot, player->xRot);
 
-	const std::string levelId = LevelStorageSource::getTempLevelId(minecraft->getClientId().getCopyNumber());
-	LevelStorageSource* storageSource = minecraft->getLevelSource();
-	storageSource->deleteLevel(levelId);
-	//level = new Level(storageSource->selectLevel(levelId, true), "temp", packet->levelSeed, SharedConstants::StorageVersion);
-	MultiPlayerLevel* level = new MultiPlayerLevel(
-		storageSource->selectLevel(levelId, true),
-		"temp",
-		LevelSettings(packet->levelSeed, LevelSettings::validateGameType(packet->gameType)),
-		SharedConstants::StorageVersion);
-	level->isClientSide = true;
+    LOGI("new pos: {:f}, {:f} [{:f} - {:f}]\n", player->x, player->z, player->bb.y0, player->bb.y1);
 
-	bool isCreative = (packet->gameType == GameType::Creative);
-	LocalPlayer* player = new LocalPlayer(minecraft, level, minecraft->user, level->dimension->id, isCreative);
-	player->owner = rakPeer->GetMyGUID();
-	player->entityId = packet->entityId;
-	player->moveTo(packet->x, packet->y, packet->z, player->yRot, player->xRot);
-
-	LOGI("new pos: {:f}, {:f} [{:f} - {:f}]\n", player->x, player->z, player->bb.y0, player->bb.y1);
-
-	minecraft->setLevel(level, "ClientSideNetworkHandler -> setLevel", player);
-	minecraft->setIsCreativeMode(isCreative);
+    minecraft->setLevel(level, "ClientSideNetworkHandler -> setLevel", player);
+    minecraft->setIsCreativeMode(isCreative);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet)
-{
-	LOGI("MessagePacket\n");
-	minecraft->showMessage(ChatText::format(packet->source.C_String(), packet->message.C_String()));
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet) {
+    LOGI("MessagePacket\n");
+    minecraft->showMessage(ChatText::format(packet->source.C_String(), packet->message.C_String()));
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimePacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimePacket* packet) {
+    if (!level) return;
 
-	LOGI("SetTimePacket\n");
-	level->setTime(packet->time);
-	level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : packet->time);
+    LOGI("SetTimePacket\n");
+    level->setTime(packet->time);
+    level->getLevelData()->setStopTime(packet->dayCycleActive ? -1 : packet->time);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntityPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntityPacket* packet) {
+    if (!level) return;
 
-	Entity* e = EntityFactory::CreateEntity(packet->type, level);
-	if (!e)
-		return;
+    Entity* e = EntityFactory::CreateEntity(packet->type, level);
+    if (!e) return;
 
-	e->entityId = packet->entityId;
-	e->setPos(packet->x, packet->y, packet->z);
+    e->entityId = packet->entityId;
+    e->setPos(packet->x, packet->y, packet->z);
 
-	// Entity Specific stuff here
-	switch (packet->type)
-	{
-		case EntityTypes::IdFallingTile: {
-			int data = -packet->data();
-            FallingTile* ft = (FallingTile*) e;
-            ft->tile = data & 0xff;
-            ft->data = data >> 16;
-			break;
-		}
-		case EntityTypes::IdArrow: {
-			Entity* owner = level->getEntity(packet->data());
-			if (owner && owner->isMob())
-				((Arrow*)e)->ownerId = owner->entityId;
-			break;
-		}
-		default:
-			break;
-	}
+    // Entity Specific stuff here
+    switch (packet->type) {
+    case EntityTypes::IdFallingTile: {
+        int data = -packet->data();
+        FallingTile* ft = (FallingTile*)e;
+        ft->tile = data & 0xff;
+        ft->data = data >> 16;
+        break;
+    }
+    case EntityTypes::IdArrow: {
+        Entity* owner = level->getEntity(packet->data());
+        if (owner && owner->isMob()) ((Arrow*)e)->ownerId = owner->entityId;
+        break;
+    }
+    default: break;
+    }
 
     if (packet->hasMovementData()) {
-		/*
-		e->xd = packet->xd;
-		e->yd = packet->yd;
-		e->zd = packet->zd;
-		*/
-		e->lerpMotion(packet->xd, packet->yd, packet->zd);
-		//LOGI("Client: reading entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
-	}
+        /*
+        e->xd = packet->xd;
+        e->yd = packet->yd;
+        e->zd = packet->zd;
+        */
+        e->lerpMotion(packet->xd, packet->yd, packet->zd);
+        //LOGI("Client: reading entity with {:f}, {:f}, {:f}\n", e->xd, e->yd, e->zd);
+    }
 
-	mpcast(level)->putEntity(packet->entityId, e);
+    mpcast(level)->putEntity(packet->entityId, e);
 }
-void ClientSideNetworkHandler::handle( const RakNet::RakNetGUID& source, AddPaintingPacket* packet ) {
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPaintingPacket* packet) {
+    if (!level) return;
 
-	Painting* painting = new Painting(level, packet->xTile, packet->yTile, packet->zTile, packet->dir, packet->motive);
-	mpcast(level)->putEntity(packet->entityId, painting);
+    Painting* painting = new Painting(level, packet->xTile, packet->yTile, packet->zTile, packet->dir, packet->motive);
+    mpcast(level)->putEntity(packet->entityId, painting);
 }
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPacket* packet)
-{
-	LOGI("AddMobPacket ({})\n", static_cast<const void*>(level));
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPacket* packet) {
+    LOGI("AddMobPacket ({})\n", static_cast<const void*>(level));
 
-	if (!level) {
-		LOGW("Trying to add a mob with no level!\n");
-		//we skip this since we will get this player anyway when we request level
-		return;
-	}
-	if (!packet->type) {
-		LOGE("Trying to add a mob without a type id\n");
-		return;
-	}
+    if (!level) {
+        LOGW("Trying to add a mob with no level!\n");
+        //we skip this since we will get this player anyway when we request level
+        return;
+    }
+    if (!packet->type) {
+        LOGE("Trying to add a mob without a type id\n");
+        return;
+    }
 
-	Mob* mob = MobFactory::CreateMob(packet->type, level);
-	if (!mob) {
-		LOGE("Server tried to add an unknown mob type! :{}\n", packet->type);
-		return;
-	}
+    Mob* mob = MobFactory::CreateMob(packet->type, level);
+    if (!mob) {
+        LOGE("Server tried to add an unknown mob type! :{}\n", packet->type);
+        return;
+    }
 
-	mob->entityId = packet->entityId;
-	mob->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
-	mob->getEntityData()->assignValues(&packet->unpack);
-	level->addEntity(mob);
+    mob->entityId = packet->entityId;
+    mob->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
+    mob->getEntityData()->assignValues(&packet->unpack);
+    level->addEntity(mob);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlayerPacket* packet)
-{
-	if (!level) {
-		//we skip this since we will get this player anyway when we request level
-		return;
-	}
-	LOGI("AddPlayerPacket\n");
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlayerPacket* packet) {
+    if (!level) {
+        //we skip this since we will get this player anyway when we request level
+        return;
+    }
+    LOGI("AddPlayerPacket\n");
 
-	Player* player = new RemotePlayer(level, minecraft->isCreativeMode());
-	minecraft->gameMode->initAbilities(player->abilities);
-	player->entityId = packet->entityId;
-	level->addEntity(player);
+    Player* player = new RemotePlayer(level, minecraft->isCreativeMode());
+    minecraft->gameMode->initAbilities(player->abilities);
+    player->entityId = packet->entityId;
+    level->addEntity(player);
 
-	player->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
-	player->name = packet->name.C_String();
-	player->owner = packet->owner;
-	player->getEntityData()->assignValues(&packet->unpack);
+    player->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
+    player->name = packet->name.C_String();
+    player->owner = packet->owner;
+    player->getEntityData()->assignValues(&packet->unpack);
     int slot = Inventory::MAX_SELECTION_SIZE;
     if (packet->carriedItemId == 0) {
         player->inventory->clearSlot(slot);
@@ -278,383 +258,353 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
         player->inventory->replaceSlot(slot, &newItem);
     }
     player->inventory->moveToSelectedSlot(slot, true);
-	//player->resetPos();
+    //player->resetPos();
 
-	minecraft->showMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
+    minecraft->showMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemovePlayerPacket* packet) {
-	if (!level || source == minecraft->player->owner) return;
+    if (!level || source == minecraft->player->owner) return;
 
-	if (Player* player = findPlayer(level, packet->entityId, &packet->owner)) {
-		player->reallyRemoveIfPlayer = true;
-		level->removeEntity(player);
-	}
+    if (Player* player = findPlayer(level, packet->entityId, &packet->owner)) {
+        player->reallyRemoveIfPlayer = true;
+        level->removeEntity(player);
+    }
 
-	//for (int i = (int)level->players.size()-1; i >= 0; --i) {
-	//	if (level->players[i]->owner == source) {
-	//		level->players[i]->reallyRemoveIfPlayer = true;
-	//		level->players.erase(level->players.begin() + i);
-	//		break;
-	//	}
-	//}
+    //for (int i = (int)level->players.size()-1; i >= 0; --i) {
+    //  if (level->players[i]->owner == source) {
+    //      level->players[i]->reallyRemoveIfPlayer = true;
+    //      level->players.erase(level->players.begin() + i);
+    //      break;
+    //  }
+    //}
 
-	//if (!player) return;
+    //if (!player) return;
 
-	//std::string message = packet->name.C_String();
-	//message += " joined the game";
-	//minecraft->gui.addMessage(message);
+    //std::string message = packet->name.C_String();
+    //message += " joined the game";
+    //minecraft->gui.addMessage(message);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveEntityPacket* packet)
-{
-	if (!level) return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveEntityPacket* packet) {
+    if (!level) return;
 
-	Entity* entity = level->getEntity(packet->entityId);
-	LOGI("RemoveEntityPacket {} {}, {}\n", static_cast<const void*>(entity),
-		 static_cast<const void*>(minecraft->player), entity ? (int)(entity->isPlayer()) : -1);
-	if (!entity) return;
+    Entity* entity = level->getEntity(packet->entityId);
+    LOGI(
+        "RemoveEntityPacket {} {}, {}\n", static_cast<const void*>(entity), static_cast<const void*>(minecraft->player),
+        entity ? (int)(entity->isPlayer()) : -1
+    );
+    if (!entity) return;
 
-	level->removeEntity(entity);
+    level->removeEntity(entity);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemEntityPacket* packet)
-{
-	if (!level) return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemEntityPacket* packet) {
+    if (!level) return;
 
-	ItemEntity* entity = new ItemEntity(level, packet->x, packet->y, packet->z, ItemInstance(packet->itemId, packet->itemCount, packet->auxValue));
-	entity->xd = packet->xa();
-	entity->yd = packet->ya();
-	entity->zd = packet->za();
-	//LOGI("item-entity @ client: {:f}, {:f}, {:f}\n", entity->xd, entity->yd, entity->zd);
+    ItemEntity* entity = new ItemEntity(
+        level, packet->x, packet->y, packet->z, ItemInstance(packet->itemId, packet->itemCount, packet->auxValue)
+    );
+    entity->xd = packet->xa();
+    entity->yd = packet->ya();
+    entity->zd = packet->za();
+    //LOGI("item-entity @ client: {:f}, {:f}, {:f}\n", entity->xd, entity->yd, entity->zd);
 
-	mpcast(level)->putEntity(packet->id, entity);
+    mpcast(level)->putEntity(packet->id, entity);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, TakeItemEntityPacket* packet) {
-	if (!level) return;
+    if (!level) return;
 
-	Entity* e = level->getEntity(packet->itemId);
-	if (!e)
-		return;
-	
-	ItemInstance item;
-	if (e->isItemEntity()) {
-		item = ((ItemEntity*) e)->item;
+    Entity* e = level->getEntity(packet->itemId);
+    if (!e) return;
+
+    ItemInstance item;
+    if (e->isItemEntity()) {
+        item = ((ItemEntity*)e)->item;
 #ifndef STANDALONE_SERVER
-		if (Entity* to = level->getEntity(packet->playerId))
-			minecraft->particleEngine->add(new TakeAnimationParticle(level, (ItemEntity*)e, to, -0.5f));
+        if (Entity* to = level->getEntity(packet->playerId))
+            minecraft->particleEngine->add(new TakeAnimationParticle(level, (ItemEntity*)e, to, -0.5f));
 #endif
-	}
-	else if (e->getEntityTypeId() == EntityTypes::IdArrow)
-		item = ItemInstance(Item::arrow);
+    } else if (e->getEntityTypeId() == EntityTypes::IdArrow)
+        item = ItemInstance(Item::arrow);
 
-	if (item.isNull())
-		return;
+    if (item.isNull()) return;
 
-	// try take it and if we don't have space; re-throw it
-	if (minecraft->player->entityId == packet->playerId
-	&& !minecraft->player->inventory->add(&item)) {
-		DropItemPacket dropPacket(packet->playerId, item);
-		minecraft->raknetInstance->send(dropPacket);
-	}
-	level->playSound(e, "random.pop", 0.2f, 1.0f * 2.f);
+    // try take it and if we don't have space; re-throw it
+    if (minecraft->player->entityId == packet->playerId && !minecraft->player->inventory->add(&item)) {
+        DropItemPacket dropPacket(packet->playerId, item);
+        minecraft->raknetInstance->send(dropPacket);
+    }
+    level->playSound(e, "random.pop", 0.2f, 1.0f * 2.f);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlayerPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlayerPacket* packet) {
+    if (!level) return;
 
-	//printf("MovePlayerPacket\n");
-	Entity* entity = level->getEntity(packet->entityId);
-	if (entity)
-	{
-		entity->lerpTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot, 3);
-	}
+    //printf("MovePlayerPacket\n");
+    Entity* entity = level->getEntity(packet->entityId);
+    if (entity) {
+        entity->lerpTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot, 3);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MoveEntityPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MoveEntityPacket* packet) {
+    if (!level) return;
 
-	//printf("MovePlayerPacket\n");
-	Entity* entity = level->getEntity(packet->entityId);
-	if (entity)
-	{
-		float xRot = packet->hasRot? packet->xRot : entity->xRot;
-		float yRot = packet->hasRot? packet->yRot : entity->yRot;
-		entity->lerpTo(packet->x, packet->y, packet->z, yRot, xRot, 3);
-	}
+    //printf("MovePlayerPacket\n");
+    Entity* entity = level->getEntity(packet->entityId);
+    if (entity) {
+        float xRot = packet->hasRot ? packet->xRot : entity->xRot;
+        float yRot = packet->hasRot ? packet->yRot : entity->yRot;
+        entity->lerpTo(packet->x, packet->y, packet->z, yRot, xRot, 3);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UpdateBlockPacket* packet)
-{
-	if (!level) return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UpdateBlockPacket* packet) {
+    if (!level) return;
 
-	//LOGI("UpdateBlockPacket @ {}, {}, {}\n", packet->x, packet->y, packet->z);
+    //LOGI("UpdateBlockPacket @ {}, {}, {}\n", packet->x, packet->y, packet->z);
 
-	int x = packet->x, z = packet->z;
+    int x = packet->x, z = packet->z;
 
-	if (isChunkLoaded(x >> 4, z >> 4))
-	{
-		//LOGI("chunk is loaded - UPDATE @ {}, {}, {} -- {}, {}\n", x, packet->y, z, packet->blockId, packet->blockData);
+    if (isChunkLoaded(x >> 4, z >> 4)) {
+        //LOGI("chunk is loaded - UPDATE @ {}, {}, {} -- {}, {}\n", x, packet->y, z, packet->blockId, packet->blockData);
 
-		int y = packet->y;
-		int tileId = Tile::transformToValidBlockId(packet->blockId, x, y, z);
-		level->setTileAndData(x, y, z, tileId, packet->blockData);
-	} else {
-		SBufferedBlockUpdate update;
-		update.blockId = packet->blockId;
-		update.blockData = packet->blockData;
-		update.setData = true;
-		update.x = packet->x;
-		update.y = packet->y;
-		update.z = packet->z;
-		bufferedBlockUpdates.push_back(update);
-	}
+        int y = packet->y;
+        int tileId = Tile::transformToValidBlockId(packet->blockId, x, y, z);
+        level->setTileAndData(x, y, z, tileId, packet->blockData);
+    } else {
+        SBufferedBlockUpdate update;
+        update.blockId = packet->blockId;
+        update.blockData = packet->blockData;
+        update.setData = true;
+        update.x = packet->x;
+        update.y = packet->y;
+        update.z = packet->z;
+        bufferedBlockUpdates.push_back(update);
+    }
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ExplodePacket* packet) {
-	if (!level) return;
-	Explosion explosion(level, nullptr, packet->x, packet->y, packet->z, packet->r);
-	explosion.toBlow.insert(packet->toBlow.begin(), packet->toBlow.end());
-	explosion.finalizeExplosion();
+    if (!level) return;
+    Explosion explosion(level, nullptr, packet->x, packet->y, packet->z, packet->r);
+    explosion.toBlow.insert(packet->toBlow.begin(), packet->toBlow.end());
+    explosion.finalizeExplosion();
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LevelEventPacket* packet) {
-	if (!level) return;
-	if(packet->eventId == LevelEvent::ALL_PLAYERS_SLEEPING) {
-		minecraft->player->setAllPlayersSleeping();
-	}
-	else {
-		minecraft->level->levelEvent(nullptr, packet->eventId, packet->x, packet->y, packet->z, packet->data);
-	}
+    if (!level) return;
+    if (packet->eventId == LevelEvent::ALL_PLAYERS_SLEEPING) {
+        minecraft->player->setAllPlayersSleeping();
+    } else {
+        minecraft->level->levelEvent(nullptr, packet->eventId, packet->x, packet->y, packet->z, packet->data);
+    }
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, TileEventPacket* packet) {
-	if (!level) return;
-	minecraft->level->tileEvent(packet->x, packet->y, packet->z, packet->b0, packet->b1);
+    if (!level) return;
+    minecraft->level->tileEvent(packet->x, packet->y, packet->z, packet->b0, packet->b1);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, EntityEventPacket* packet) {
-	if (!level) return;
+    if (!level) return;
 
-	Entity* e = level->getEntity(packet->entityId);
-	if (e) e->handleEntityEvent(packet->eventId);
+    Entity* e = level->getEntity(packet->entityId);
+    if (e) e->handleEntityEvent(packet->eventId);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityLinkPacket* packet) {
-	if (!level) return;
+    if (!level) return;
 
-	Entity* rider = level->getEntity(packet->riderId);
-	if (!rider) return;
-	Entity* mount = packet->riddenId ? level->getEntity(packet->riddenId) : nullptr;
-	if (mount) rider->startRiding(*mount);
-	else rider->stopRiding();
+    Entity* rider = level->getEntity(packet->riderId);
+    if (!rider) return;
+    Entity* mount = packet->riddenId ? level->getEntity(packet->riddenId) : nullptr;
+    if (mount)
+        rider->startRiding(*mount);
+    else
+        rider->stopRiding();
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDataPacket* packet)
-{
-	if (!level) {
-		LOGI("level @ handle ChunkDataPacket is 0\n");
-		return;
-	}
-	if (packet->x < 0 || packet->x >= CHUNK_CACHE_WIDTH || packet->z < 0 || packet->z >= CHUNK_CACHE_WIDTH) {
-		LOGE("Chunk ({}, {}) is outside the world\n", packet->x, packet->z);
-		return;
-	}
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDataPacket* packet) {
+    if (!level) {
+        LOGI("level @ handle ChunkDataPacket is 0\n");
+        return;
+    }
+    if (packet->x < 0 || packet->x >= CHUNK_CACHE_WIDTH || packet->z < 0 || packet->z >= CHUNK_CACHE_WIDTH) {
+        LOGE("Chunk ({}, {}) is outside the world\n", packet->x, packet->z);
+        return;
+    }
 
-	LevelChunk* chunk = level->getChunkSource()->create(packet->x, packet->z);
-	if (!chunk || chunk->isEmpty())
-	{
-		LOGI("Failed to find write-able chunk\n");
-		return;
-	}
+    LevelChunk* chunk = level->getChunkSource()->create(packet->x, packet->z);
+    if (!chunk || chunk->isEmpty()) {
+        LOGI("Failed to find write-able chunk\n");
+        return;
+    }
 
-	//unsigned char* blockIds = chunk->getBlockData();
-	DataLayer& blockData = chunk->data;
+    //unsigned char* blockIds = chunk->getBlockData();
+    DataLayer& blockData = chunk->data;
 
-	const int setSize = LEVEL_HEIGHT / 8;
-	const int setShift = 4; // power of LEVEL_HEIGHT / 8
+    const int setSize = LEVEL_HEIGHT / 8;
+    const int setShift = 4; // power of LEVEL_HEIGHT / 8
 
-	bool recalcHeight = false;
+    bool recalcHeight = false;
 
-	int x0 = 16, x1 = 0, z0 = 16, z1 = 0, y0 = LEVEL_HEIGHT, y1 = 0;
-	int rx = packet->x << 4;
-	int rz = packet->z << 4;
+    int x0 = 16, x1 = 0, z0 = 16, z1 = 0, y0 = LEVEL_HEIGHT, y1 = 0;
+    int rx = packet->x << 4;
+    int rz = packet->z << 4;
 
-	unsigned char readBlockBuffer[setSize];
-	unsigned char readDataBuffer[setSize / 2];
+    unsigned char readBlockBuffer[setSize];
+    unsigned char readDataBuffer[setSize / 2];
 
-	bool broken = false;
-	for (int i = 0; i < CHUNK_COLUMNS && !broken; i++)
-	{
-		unsigned char updateBits = 0;
-		packet->chunkData.Read(updateBits);
+    bool broken = false;
+    for (int i = 0; i < CHUNK_COLUMNS && !broken; i++) {
+        unsigned char updateBits = 0;
+        packet->chunkData.Read(updateBits);
 
-		if (updateBits > 0)
-		{
-			recalcHeight = true;
-			// As the host has it, so that a saved copy of the world has all the changes
-			chunk->updateMap[i] |= updateBits;
+        if (updateBits > 0) {
+            recalcHeight = true;
+            // As the host has it, so that a saved copy of the world has all the changes
+            chunk->updateMap[i] |= updateBits;
 
-			int colX = (i % CHUNK_WIDTH);
-			int colZ = (i / CHUNK_WIDTH);
-			int colDataPosition = colX << 11 | colZ << 7;
+            int colX = (i % CHUNK_WIDTH);
+            int colZ = (i / CHUNK_WIDTH);
+            int colDataPosition = colX << 11 | colZ << 7;
 
-			for (int set = 0; set < 8; set++)
-			{
-				if ((updateBits & (1 << set)) != 0) 
-				{
-					// Otherwise a short packet fills the chunk with what the buffers held before
-					if (!packet->chunkData.Read((char*)readBlockBuffer, setSize) ||
-						!packet->chunkData.Read((char*)readDataBuffer, setSize / 2))
-					{
-						LOGW("Broken data of chunk {}, {}\n", packet->x, packet->z);
-						broken = true;
-						break;
-					}
+            for (int set = 0; set < 8; set++) {
+                if ((updateBits & (1 << set)) != 0) {
+                    // Otherwise a short packet fills the chunk with what the buffers held before
+                    if (!packet->chunkData.Read((char*)readBlockBuffer, setSize) ||
+                        !packet->chunkData.Read((char*)readDataBuffer, setSize / 2)) {
+                        LOGW("Broken data of chunk {}, {}\n", packet->x, packet->z);
+                        broken = true;
+                        break;
+                    }
 
-					for (int part = 0; part < setSize; part++)
-					{
-						//if (readBlockBuffer[part] == ((Tile*)Tile::grass)->id)
-						//	readBlockBuffer[part] = 255;
-						int x = rx + colX;
-						int y = (set << setShift) + part;
-						int z = rz + colZ;
+                    for (int part = 0; part < setSize; part++) {
+                        //if (readBlockBuffer[part] == ((Tile*)Tile::grass)->id)
+                        //  readBlockBuffer[part] = 255;
+                        int x = rx + colX;
+                        int y = (set << setShift) + part;
+                        int z = rz + colZ;
 
-						int tileId = Tile::transformToValidBlockId(readBlockBuffer[part], x, y, z);
-						level->setTileNoUpdate(x, y, z, tileId);
-					}
-					// ((part & 1) == 0) ? readDataBuffer[part >> 1] & 0xf : (readDataBuffer[part >> 1] & 0xf0) >> 4
+                        int tileId = Tile::transformToValidBlockId(readBlockBuffer[part], x, y, z);
+                        level->setTileNoUpdate(x, y, z, tileId);
+                    }
+                    // ((part & 1) == 0) ? readDataBuffer[part >> 1] & 0xf : (readDataBuffer[part >> 1] & 0xf0) >> 4
 
-					//packet->chunkData.Read((char*)(&blockIds[colDataPosition + (set << setShift)]), setSize);
-					// block data is only 4 bits per block
-					//packet->chunkData.Read((char*)(&blockData.data[(colDataPosition + (set << setShift)) >> 1]), setSize >> 1);
+                    //packet->chunkData.Read((char*)(&blockIds[colDataPosition + (set << setShift)]), setSize);
+                    // block data is only 4 bits per block
+                    //packet->chunkData.Read((char*)(&blockData.data[(colDataPosition + (set << setShift)) >> 1]), setSize >> 1);
 
-					memcpy(&blockData.data[(colDataPosition + (set << setShift)) >> 1], readDataBuffer, setSize >> 1);
-				}
+                    memcpy(&blockData.data[(colDataPosition + (set << setShift)) >> 1], readDataBuffer, setSize >> 1);
+                }
 
-				if (((1 << set) << setShift) < y0)
-				{
-					y0 = ((1 << set) << setShift);
-				}
-				if (((1 << set) << setShift) + (LEVEL_HEIGHT / 8) - 1 > y1)
-				{
-					y1 = ((1 << set) << setShift) + (LEVEL_HEIGHT / 8) - 1;
-				}
-			}
-			if ((i % CHUNK_WIDTH) < x0)
-			{
-				x0 = (i % CHUNK_WIDTH);
-			}
-			if ((i % CHUNK_WIDTH) > x1)
-			{
-				x1 = (i % CHUNK_WIDTH);
-			}
-			if ((i / CHUNK_WIDTH) < z0)
-			{
-				z0 = (i / CHUNK_WIDTH);
-			}
-			if ((i / CHUNK_WIDTH) > z1)
-			{
-				z1 = (i / CHUNK_WIDTH);
-			}
-		}
-	}
+                if (((1 << set) << setShift) < y0) {
+                    y0 = ((1 << set) << setShift);
+                }
+                if (((1 << set) << setShift) + (LEVEL_HEIGHT / 8) - 1 > y1) {
+                    y1 = ((1 << set) << setShift) + (LEVEL_HEIGHT / 8) - 1;
+                }
+            }
+            if ((i % CHUNK_WIDTH) < x0) {
+                x0 = (i % CHUNK_WIDTH);
+            }
+            if ((i % CHUNK_WIDTH) > x1) {
+                x1 = (i % CHUNK_WIDTH);
+            }
+            if ((i / CHUNK_WIDTH) < z0) {
+                z0 = (i / CHUNK_WIDTH);
+            }
+            if ((i / CHUNK_WIDTH) > z1) {
+                z1 = (i / CHUNK_WIDTH);
+            }
+        }
+    }
 
- 	if (recalcHeight)
- 	{
-// 		chunk->recalcHeightmap();
-// 		//chunk->recalcBlockLights();
- 		level->setTilesDirty((packet->x << 4) + x0, y0, (packet->z << 4) + z0, (packet->x << 4) + x1, y1, (packet->z << 4) + z1);
-// 		int rx = packet->x << 4;
-// 		int rz = packet->z << 4;
-// 		level->updateLight(LightLayer::Block, x0 + rx - 1, y0, z0 + rz - 1, x1 + rx + 1, y1, z1 + rz + 1);
-// 		//for (int cx = x0; cx < x1; cx++)
-// 		//{
-// 		//	for (int cz = z0; cz < z1; cz++)
-// 		//	{
-// 		//		for (int cy = y0; cy < y1; cy++)
-// 		//		{
-// 					//level->updateLight(LightLayer::Sky, cx + rx, cy, cz + rz, cx + rx, cy, cz + rz);
-// 		//			level->updateLight(LightLayer::Block, cx + rx - 1, cy, cz + rz - 1, cx + rx + 1, cy, cz + rz + 1);
-// 		//		}
-// 		//	}
-// 		//}
-// 
- 	}
-	//chunk->terrainPopulated = true;
-	if (recalcHeight) chunk->unsaved = true;
+    if (recalcHeight) {
+        //      chunk->recalcHeightmap();
+        //      //chunk->recalcBlockLights();
+        level->setTilesDirty(
+            (packet->x << 4) + x0, y0, (packet->z << 4) + z0, (packet->x << 4) + x1, y1, (packet->z << 4) + z1
+        );
+        //      int rx = packet->x << 4;
+        //      int rz = packet->z << 4;
+        //      level->updateLight(LightLayer::Block, x0 + rx - 1, y0, z0 + rz - 1, x1 + rx + 1, y1, z1 + rz + 1);
+        //      //for (int cx = x0; cx < x1; cx++)
+        //      //{
+        //      //  for (int cz = z0; cz < z1; cz++)
+        //      //  {
+        //      //      for (int cy = y0; cy < y1; cy++)
+        //      //      {
+        //                  //level->updateLight(LightLayer::Sky, cx + rx, cy, cz + rz, cx + rx, cy, cz + rz);
+        //      //          level->updateLight(LightLayer::Block, cx + rx - 1, cy, cz + rz - 1, cx + rx + 1, cy, cz + rz + 1);
+        //      //      }
+        //      //  }
+        //      //}
+        //
+    }
+    //chunk->terrainPopulated = true;
+    if (recalcHeight) chunk->unsaved = true;
 
-	bool& loaded = chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z];
-	const bool isNew = !loaded;
-	if (isNew) {
-		loaded = true;
-		chunksReceived++;
-	}
-	applyBufferedBlockUpdates(packet->x, packet->z);
+    bool& loaded = chunksLoaded[packet->x * CHUNK_CACHE_WIDTH + packet->z];
+    const bool isNew = !loaded;
+    if (isNew) {
+        loaded = true;
+        chunksReceived++;
+    }
+    applyBufferedBlockUpdates(packet->x, packet->z);
 
-	if (!areAllChunksLoaded())
-	{
-		requestChunks();
-	}
-	else if (isNew)
-	{
-		ReadyPacket packet(ReadyPacket::READY_REQUESTEDCHUNKS);
-		raknetInstance->send(packet);
-	}
+    if (!areAllChunksLoaded()) {
+        requestChunks();
+    } else if (isNew) {
+        ReadyPacket packet(ReadyPacket::READY_REQUESTEDCHUNKS);
+        raknetInstance->send(packet);
+    }
 }
 
 // The updates came before their chunk and are older than it. Applied later, they would undo newer updates
-void ClientSideNetworkHandler::applyBufferedBlockUpdates(int chunkX, int chunkZ)
-{
-	BlockUpdateList otherChunks;
-	for (const SBufferedBlockUpdate& update : bufferedBlockUpdates) {
-		if ((update.x >> 4) != chunkX || (update.z >> 4) != chunkZ) {
-			otherChunks.push_back(update);
-			continue;
-		}
-		int tileId = Tile::transformToValidBlockId(update.blockId, update.x, update.y, update.z);
-		if (update.setData)
-			level->setTileAndData(update.x, update.y, update.z, tileId, update.blockData);
-		else
-			level->setTile(update.x, update.y, update.z, tileId);
-	}
-	bufferedBlockUpdates.swap(otherChunks);
+void ClientSideNetworkHandler::applyBufferedBlockUpdates(int chunkX, int chunkZ) {
+    BlockUpdateList otherChunks;
+    for (const SBufferedBlockUpdate& update : bufferedBlockUpdates) {
+        if ((update.x >> 4) != chunkX || (update.z >> 4) != chunkZ) {
+            otherChunks.push_back(update);
+            continue;
+        }
+        int tileId = Tile::transformToValidBlockId(update.blockId, update.x, update.y, update.z);
+        if (update.setData)
+            level->setTileAndData(update.x, update.y, update.z, tileId, update.blockData);
+        else
+            level->setTile(update.x, update.y, update.z, tileId);
+    }
+    bufferedBlockUpdates.swap(otherChunks);
 }
 
 class _ChunkSorter
 {
 public:
-    _ChunkSorter(int x, int z)
-    :   x(x),
-        y(z)
-    {
-    }
-    
-    bool operator() (const IntPair& a, const IntPair& b) {
+    _ChunkSorter(int x, int z) : x(x), y(z) {}
+
+    bool operator()(const IntPair& a, const IntPair& b) {
         const int ax = a.x - x, ay = a.y - y;
         const int bx = b.x - x, by = b.y - y;
-        return (ax*ax + ay*ay) < (bx*bx + by*by);
+        return (ax * ax + ay * ay) < (bx * bx + by * by);
     }
+
 private:
     int x;
     int y;
 };
 
-
 void ClientSideNetworkHandler::arrangeRequestChunkOrder() {
-	clearChunksLoaded();
+    clearChunksLoaded();
 
     // Default sort is around center of the world
     int cx = CHUNK_CACHE_WIDTH / 2;
     int cz = CHUNK_CACHE_WIDTH / 2;
 
     // If player exists, let's sort around him
-    Player* p = minecraft? minecraft->player : nullptr;
+    Player* p = minecraft ? minecraft->player : nullptr;
     if (p) {
         cx = Mth::floor(p->x / (float)CHUNK_WIDTH);
         cz = Mth::floor(p->z / (float)CHUNK_DEPTH);
@@ -664,170 +614,140 @@ void ClientSideNetworkHandler::arrangeRequestChunkOrder() {
     std::sort(requestNextChunkIndexList, requestNextChunkIndexList + NumRequestChunks, sorter);
 }
 
-void ClientSideNetworkHandler::levelGenerated(Level* level)
-{
-	this->level = level;
-	ReadyPacket packet(ReadyPacket::READY_CLIENTGENERATION);
-	raknetInstance->send(packet);
+void ClientSideNetworkHandler::levelGenerated(Level* level) {
+    this->level = level;
+    ReadyPacket packet(ReadyPacket::READY_CLIENTGENERATION);
+    raknetInstance->send(packet);
 
     arrangeRequestChunkOrder();
-	requestChunks();
+    requestChunks();
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerEquipmentPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerEquipmentPacket* packet) {
+    if (!level) return;
 
-	Entity* entity = level->getEntity(packet->entityId);
-	if (!entity || !entity->isPlayer())
-		return;
+    Entity* entity = level->getEntity(packet->entityId);
+    if (!entity || !entity->isPlayer()) return;
 
-	Player* player = (Player*)entity;
-	// make sure it's not our local player
-	if (player->owner == rakPeer->GetMyGUID())
-	{
-		printf("Attempted to modify local player's inventory\n");
-		return;
-	}
-	// override the player's inventory
-	//int slot = player->inventory->getSlot(packet->itemId, packet->itemAuxValue);
-	//if (slot >= 0) {
-	//	player->inventory->moveToSelectedSlot(slot, true);
-		//item->id = packet->itemId;
-		//item->setAuxValue(packet->itemAuxValue);
-		//item->count = 63;
-	int slot = Inventory::MAX_SELECTION_SIZE;
-	if (slot >= 0) {
-		if (packet->itemId == 0) {
-			player->inventory->clearSlot(slot);
-		} else {
-			ItemInstance newItem(packet->itemId, 63, packet->itemAuxValue);
-			player->inventory->replaceSlot(slot, &newItem);
-		}
-		player->inventory->moveToSelectedSlot(slot, true);
-	} else {
-		LOGW("Warning: Remote player doesn't have his thing, Odd!\n");
-	}
+    Player* player = (Player*)entity;
+    // make sure it's not our local player
+    if (player->owner == rakPeer->GetMyGUID()) {
+        printf("Attempted to modify local player's inventory\n");
+        return;
+    }
+    // override the player's inventory
+    //int slot = player->inventory->getSlot(packet->itemId, packet->itemAuxValue);
+    //if (slot >= 0) {
+    //  player->inventory->moveToSelectedSlot(slot, true);
+    //item->id = packet->itemId;
+    //item->setAuxValue(packet->itemAuxValue);
+    //item->count = 63;
+    int slot = Inventory::MAX_SELECTION_SIZE;
+    if (slot >= 0) {
+        if (packet->itemId == 0) {
+            player->inventory->clearSlot(slot);
+        } else {
+            ItemInstance newItem(packet->itemId, 63, packet->itemAuxValue);
+            player->inventory->replaceSlot(slot, &newItem);
+        }
+        player->inventory->moveToSelectedSlot(slot, true);
+    } else {
+        LOGW("Warning: Remote player doesn't have his thing, Odd!\n");
+    }
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerArmorEquipmentPacket* packet) {
-	if (!level)
-		return;
+    if (!level) return;
 
-	Entity* entity = level->getEntity(packet->entityId);
-	if (!entity || !entity->isPlayer())
-		return;
+    Entity* entity = level->getEntity(packet->entityId);
+    if (!entity || !entity->isPlayer()) return;
 
-	Player* player = (Player*)entity;
-	// make sure it's not our local player, since that should be UpdateArmorPacket
-	if (player->owner == rakPeer->GetMyGUID()) {
-		printf("Attempted to modify local player's armor visually\n");
-		return;
-	}
+    Player* player = (Player*)entity;
+    // make sure it's not our local player, since that should be UpdateArmorPacket
+    if (player->owner == rakPeer->GetMyGUID()) {
+        printf("Attempted to modify local player's armor visually\n");
+        return;
+    }
 
-	packet->fillIn(player);
+    packet->fillIn(player);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, InteractPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, InteractPacket* packet) {
+    if (!level) return;
 
-	Entity* src = level->getEntity(packet->sourceId);
-	Entity* entity = level->getEntity(packet->targetId);
-	if (src && entity && src->isPlayer())
-	{
-		Player* player = (Player*) src;
-		if (InteractPacket::Attack == packet->action)
-			minecraft->gameMode->attack(player, entity);
-		if (InteractPacket::Interact == packet->action)
-			minecraft->gameMode->interact(player, entity);
-	}
+    Entity* src = level->getEntity(packet->sourceId);
+    Entity* entity = level->getEntity(packet->targetId);
+    if (src && entity && src->isPlayer()) {
+        Player* player = (Player*)src;
+        if (InteractPacket::Attack == packet->action) minecraft->gameMode->attack(player, entity);
+        if (InteractPacket::Interact == packet->action) minecraft->gameMode->interact(player, entity);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityDataPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityDataPacket* packet) {
+    if (!level) return;
 
-	LOGI("SetEntityDataPacket\n");
+    LOGI("SetEntityDataPacket\n");
 
-	Entity* e = level->getEntity(packet->id);
-	if (e) {
-		SynchedEntityData* data = e->getEntityData();
-		if (data)
-			data->assignValues(&packet->getUnpackedData());
-	}
+    Entity* e = level->getEntity(packet->id);
+    if (e) {
+        SynchedEntityData* data = e->getEntityData();
+        if (data) data->assignValues(&packet->getUnpackedData());
+    }
 }
 
-void ClientSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SetEntityMotionPacket* packet )
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntityMotionPacket* packet) {
+    if (!level) return;
 
-	if (Entity* e = level->getEntity(packet->id)) {
-		/*
-		e->xd = packet->xd;
-		e->yd = packet->yd;
-		e->zd = packet->zd;
-		*/
-		e->lerpMotion(packet->xd, packet->yd, packet->zd);
-	}
+    if (Entity* e = level->getEntity(packet->id)) {
+        /*
+        e->xd = packet->xd;
+        e->yd = packet->yd;
+        e->zd = packet->zd;
+        */
+        e->lerpMotion(packet->xd, packet->yd, packet->zd);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimatePacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AnimatePacket* packet) {
+    if (!level) return;
 
     // Own player - Then don't play... :
     if (minecraft->player->entityId == packet->entityId) {
         if (packet->action == AnimatePacket::Swing) return;
     }
 
-	Entity* entity = level->getEntity(packet->entityId);
-	if (!entity || !entity->isPlayer())
-        return;
-    
-	Player* player = (Player*) entity;
+    Entity* entity = level->getEntity(packet->entityId);
+    if (!entity || !entity->isPlayer()) return;
+
+    Player* player = (Player*)entity;
 
     switch (packet->action) {
-	case AnimatePacket::Swing:
-		player->swing();
-		break;
-	case AnimatePacket::WAKE_UP:
-		player->stopSleepInBed(false, false, false);
-		break;
-	default:
-		LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action));
-		break;
-	}
+    case AnimatePacket::Swing: player->swing(); break;
+    case AnimatePacket::WAKE_UP: player->stopSleepInBed(false, false, false); break;
+    default: LOGW("Unknown Animate action: {}\n", static_cast<int>(packet->action)); break;
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemPacket* packet)
-{
-}
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemPacket* packet) {}
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetHealthPacket* packet)
-{
-	if (!level || !minecraft->player)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetHealthPacket* packet) {
+    if (!level || !minecraft->player) return;
 
-	// The first one is the saved health, not a hit
-	if (isHealthReceived)
-		minecraft->player->hurtTo(packet->health);
-	else
-		minecraft->player->health = packet->health;
-	isHealthReceived = true;
+    // The first one is the saved health, not a hit
+    if (isHealthReceived)
+        minecraft->player->hurtTo(packet->health);
+    else
+        minecraft->player->health = packet->health;
+    isHealthReceived = true;
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetSpawnPositionPacket* packet) {
-	if (!level || !minecraft || !minecraft->player) return;
-	if (!level->inRange(packet->x, packet->y, packet->z)) return;
+    if (!level || !minecraft || !minecraft->player) return;
+    if (!level->inRange(packet->x, packet->y, packet->z)) return;
 
-	minecraft->player->setRespawnPosition(Pos(packet->x, packet->y, packet->z));
-	level->getLevelData()->setSpawn(packet->x, packet->y, packet->z);
+    minecraft->player->setRespawnPosition(Pos(packet->x, packet->y, packet->z));
+    level->getLevelData()->setSpawn(packet->x, packet->y, packet->z);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, HurtArmorPacket* packet) {
@@ -838,111 +758,96 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, HurtArmo
     minecraft->player->hurtArmor(packet->dmg);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RespawnPacket* packet)
-{
-	if (level) {
-		//LOGI("RespawnPacket! {}\n", static_cast<const void*>(findPlayer(level, packet->entityId, NULL)));
-		NetEventCallback::handle(level, source, packet );
-	}
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RespawnPacket* packet) {
+    if (level) {
+        //LOGI("RespawnPacket! {}\n", static_cast<const void*>(findPlayer(level, packet->entityId, NULL)));
+        NetEventCallback::handle(level, source, packet);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerOpenPacket* packet)
-{
-	if (!level || !minecraft || !minecraft->player)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerOpenPacket* packet) {
+    if (!level || !minecraft || !minecraft->player) return;
 
-	Player* player = minecraft->player;
-	if (packet->type == ContainerType::FURNACE) {
-		FurnaceTileEntity* te = new FurnaceTileEntity();
-		te->clientSideOnly = true;
-		player->openFurnace(te);
-		if (!player->containerMenu) delete te;
-	}
-	if (packet->type == ContainerType::CONTAINER) {
-		TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z);
-		if (TileEntity::isType(te, TileEntityType::Chest))
-			player->openContainer(static_cast<ChestTileEntity*>(te));
-	}
+    Player* player = minecraft->player;
+    if (packet->type == ContainerType::FURNACE) {
+        FurnaceTileEntity* te = new FurnaceTileEntity();
+        te->clientSideOnly = true;
+        player->openFurnace(te);
+        if (!player->containerMenu) delete te;
+    }
+    if (packet->type == ContainerType::CONTAINER) {
+        TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z);
+        if (TileEntity::isType(te, TileEntityType::Chest)) player->openContainer(static_cast<ChestTileEntity*>(te));
+    }
 
-	if (player->containerMenu) {
-		player->containerMenu->containerId = packet->containerId;
-	} else {
-		ContainerClosePacket closed(packet->containerId);
-		raknetInstance->send(closed);
-	}
+    if (player->containerMenu) {
+        player->containerMenu->containerId = packet->containerId;
+    } else {
+        ContainerClosePacket closed(packet->containerId);
+        raknetInstance->send(closed);
+    }
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet)
-{
-	if (minecraft && minecraft->player && minecraft->player->containerMenu)
-		minecraft->player->closeContainer();
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet) {
+    if (minecraft && minecraft->player && minecraft->player->containerMenu) minecraft->player->closeContainer();
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetContentPacket* packet)
-{
-	if (!minecraft || !minecraft->player)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetContentPacket* packet) {
+    if (!minecraft || !minecraft->player) return;
 
-	LocalPlayer* player = minecraft->player;
-	BaseContainerMenu* menu = player->getMenu(packet->containerId);
-	if (!menu) return;
+    LocalPlayer* player = minecraft->player;
+    BaseContainerMenu* menu = player->getMenu(packet->containerId);
+    if (!menu) return;
 
-	for (unsigned int i = 0; i < packet->items.size(); ++i)
-		menu->setSlot(i, &packet->items[i]);
+    for (unsigned int i = 0; i < packet->items.size(); ++i)
+        menu->setSlot(i, &packet->items[i]);
 
-	// The host sends what it keeps for this guest, from here on the guest changes it
-	if (menu == &player->inventoryMenu) player->inventory->setHotbar(packet->hotbar);
-	if (menu != player->containerMenu) player->inventoryMirror.start(*menu);
+    // The host sends what it keeps for this guest, from here on the guest changes it
+    if (menu == &player->inventoryMenu) player->inventory->setHotbar(packet->hotbar);
+    if (menu != player->containerMenu) player->inventoryMirror.start(*menu);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet)
-{
-	if (!minecraft->player) return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetSlotPacket* packet) {
+    if (!minecraft->player) return;
 
-	if (BaseContainerMenu* menu = minecraft->player->getMenu(packet->containerId))
-		menu->setSlot(packet->slot, &packet->item);
+    if (BaseContainerMenu* menu = minecraft->player->getMenu(packet->containerId))
+        menu->setSlot(packet->slot, &packet->item);
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetDataPacket* packet)
-{
-	//LOGI("ContainerSetData\n");
-	if (minecraft->player && minecraft->player->containerMenu && minecraft->player->containerMenu->containerId == packet->containerId) {
-		//LOGI("client: SetData2 {}, {}\n", packet->id, packet->value);
-		minecraft->player->containerMenu->setData(packet->id, packet->value);
-	}
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerSetDataPacket* packet) {
+    //LOGI("ContainerSetData\n");
+    if (minecraft->player && minecraft->player->containerMenu &&
+        minecraft->player->containerMenu->containerId == packet->containerId) {
+        //LOGI("client: SetData2 {}, {}\n", packet->id, packet->value);
+        minecraft->player->containerMenu->setData(packet->id, packet->value);
+    }
 }
 
-void ClientSideNetworkHandler::handle( const RakNet::RakNetGUID& source, ChatPacket* packet )
-{
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChatPacket* packet) {
 #ifndef STANDALONE_SERVER
-	minecraft->gui.displayClientMessage(packet->message);
+    minecraft->gui.displayClientMessage(packet->message);
 #endif
 }
 
-void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet)
-{
-	if (!level)
-		return;
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) {
+    if (!level) return;
 
-	if (TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z))
-		te->onUpdatePacket(packet->data);
+    if (TileEntity* te = level->getTileEntity(packet->x, packet->y, packet->z)) te->onUpdatePacket(packet->data);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet) {
-    if (!level)
-		return;
-	//assert(level != NULL && "level is NULL @ handle(AdventureSettingsPacket*)");
+    if (!level) return;
+    //assert(level != NULL && "level is NULL @ handle(AdventureSettingsPacket*)");
 
     packet->fillIn(level->adventureSettings);
-	if (packet->hasDifficulty()) level->difficulty = packet->getDifficulty();
+    if (packet->hasDifficulty()) level->difficulty = packet->getDifficulty();
 }
 
-void ClientSideNetworkHandler::clearChunksLoaded()
-{
-	// Init the chunk positions
-	for (int i = 0; i < NumRequestChunks; ++i) {
-		requestNextChunkIndexList[i].x = i/CHUNK_WIDTH;
-		requestNextChunkIndexList[i].y = i%CHUNK_WIDTH;
-		chunksLoaded[i] = false;
-	}
+void ClientSideNetworkHandler::clearChunksLoaded() {
+    // Init the chunk positions
+    for (int i = 0; i < NumRequestChunks; ++i) {
+        requestNextChunkIndexList[i].x = i / CHUNK_WIDTH;
+        requestNextChunkIndexList[i].y = i % CHUNK_WIDTH;
+        chunksLoaded[i] = false;
+    }
 }

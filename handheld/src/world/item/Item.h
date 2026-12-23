@@ -17,47 +17,35 @@ class ShearsItem;
 
 class Item
 {
-    static constexpr int MAX_STACK_SIZE = 64;//Container::LARGE_MAX_STACK_SIZE;
+    static constexpr int MAX_STACK_SIZE = 64; //Container::LARGE_MAX_STACK_SIZE;
 public:
-	static constexpr int MAX_ITEMS = 512;//32000;
+    static constexpr int MAX_ITEMS = 512; //32000;
     static constexpr int ICON_COLUMNS = 16;
     static const std::string ICON_DESCRIPTION_PREFIX;
 
-    class Tier {
+    class Tier
+    {
         const int level;
         const int uses;
         const float speed;
         const int damage;
-	public:
-		static const Tier WOOD;
-		static const Tier STONE;
-		static const Tier IRON;
-		static const Tier EMERALD;
-		static const Tier GOLD;
 
-		Tier(int level, int uses, float speed, int damage)
-		:	level(level),
-			uses(uses),
-			speed(speed),
-			damage(damage)
-		{
-        }
+    public:
+        static const Tier WOOD;
+        static const Tier STONE;
+        static const Tier IRON;
+        static const Tier EMERALD;
+        static const Tier GOLD;
 
-        int getUses() const {
-            return uses;
-        }
+        Tier(int level, int uses, float speed, int damage) : level(level), uses(uses), speed(speed), damage(damage) {}
 
-        float getSpeed() const {
-            return speed;
-        }
+        int getUses() const { return uses; }
 
-        int getAttackDamageBonus() const {
-            return damage;
-        }
+        float getSpeed() const { return speed; }
 
-        int getLevel() const {
-            return level;
-        }
+        int getAttackDamageBonus() const { return damage; }
+
+        int getLevel() const { return level; }
     };
 
 public:
@@ -179,17 +167,17 @@ public:
     static Item* fish_raw;
     static Item* fish_cooked;
 
-	static Item* melon;
-	static Item* seeds_melon;
+    static Item* melon;
+    static Item* seeds_melon;
 
-	static Item* carrot;
-	static Item* potato;
-	static Item* potatoBaked;
-	static Item* beetroot;
-	static Item* seeds_beetroot;
-	static Item* beetrootSoup;
+    static Item* carrot;
+    static Item* potato;
+    static Item* potatoBaked;
+    static Item* beetroot;
+    static Item* seeds_beetroot;
+    static Item* beetrootSoup;
 
-	static Item* spawnEgg;
+    static Item* spawnEgg;
 
     static Item* dye_powder;
     static Item* bone;
@@ -200,34 +188,33 @@ public:
 
     static Item* diode;
 
-	static ShearsItem* shears;
+    static ShearsItem* shears;
 
-	static Item* beef_raw;
-	static Item* beef_cooked;
-	static Item* chicken_raw;
-	static Item* chicken_cooked;
+    static Item* beef_raw;
+    static Item* beef_cooked;
+    static Item* chicken_raw;
+    static Item* chicken_cooked;
 
-	static Item* netherbrick;
-	static Item* netherQuartz;
+    static Item* netherbrick;
+    static Item* netherQuartz;
 
     static Item* record_01;
     static Item* record_02;
 
-	static Item* camera;
+    static Item* camera;
 
-	static void initItems();
-	static void teardownItems();
+    static void initItems();
+    static void teardownItems();
 
-	Item(int id)
-		: id(256 + id) {
-		if (items[this->id] != nullptr) {
+    Item(int id) : id(256 + id) {
+        if (items[this->id] != nullptr) {
             printf("Item conflict id @ %d! Id already used\n", this->id);
         }
 
         items[this->id] = this;
-	}
+    }
 
-	virtual ~Item() = default;
+    virtual ~Item() = default;
 
     virtual Item* setIcon(int icon) {
         this->icon = icon;
@@ -239,148 +226,102 @@ public:
         return this;
     }
 
-	virtual bool canBeDepleted() {
-		return maxDamage > 0 && !_isStackedByData;
-	}
+    virtual bool canBeDepleted() { return maxDamage > 0 && !_isStackedByData; }
 
-	virtual int getIcon(int auxValue) {
-		return icon;
-	}
+    virtual int getIcon(int auxValue) { return icon; }
 
     virtual Item* setIcon(int column, int row) {
         icon = column + row * ICON_COLUMNS;
         return this;
     }
 
-	virtual bool useOn(ItemInstance* itemInstance, Level* level, int x, int y, int z, int face) {
+    virtual bool useOn(ItemInstance* itemInstance, Level* level, int x, int y, int z, int face) { return false; }
+
+    virtual bool useOn(
+        ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX,
+        float clickY, float clickZ
+    ) {
         return false;
     }
 
-    virtual bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
-        return false;
+    virtual int getUseDuration(ItemInstance* itemInstance) { return 0; }
+
+    virtual ItemInstance useTimeDepleted(ItemInstance* itemInstance, Level* level, Player* player);
+
+    virtual float getDestroySpeed(ItemInstance* itemInstance, Tile* tile) { return 1; }
+
+    virtual ItemInstance* use(ItemInstance* itemInstance, Level* level, Player* player) { return itemInstance; }
+
+    virtual int getMaxStackSize() { return maxStackSize; }
+
+    virtual int getLevelDataForAuxValue(int auxValue) { return 0; }
+
+    virtual bool isStackedByData() { return _isStackedByData; }
+
+    Item* setCategory(int category) {
+        this->category = category;
+        return this;
     }
 
-	virtual int getUseDuration(ItemInstance* itemInstance) {
-		return 0;
-	}
+    virtual int getMaxDamage() { return maxDamage; }
 
-	virtual ItemInstance useTimeDepleted(ItemInstance* itemInstance, Level* level, Player* player);
+    virtual void hurtEnemy(ItemInstance* itemInstance, Mob* victim, Mob* attacker) {}
 
-    virtual float getDestroySpeed(ItemInstance* itemInstance, Tile* tile) {
-        return 1;
-    }
+    virtual bool mineBlock(ItemInstance* itemInstance, int tile, int x, int y, int z, Mob* owner) { return false; }
 
-    virtual ItemInstance* use(ItemInstance* itemInstance, Level* level, Player* player) {
-        return itemInstance;
-    }
+    virtual int getAttackDamage(Entity* entity) { return 1; }
 
-    virtual int getMaxStackSize() {
-        return maxStackSize;
-    }
+    virtual bool canDestroySpecial(const Tile* tile) const { return false; }
 
-    virtual int getLevelDataForAuxValue(int auxValue) {
-        return 0;
-    }
-
-    virtual bool isStackedByData() {
-        return _isStackedByData;
-    }
-
-	Item* setCategory(int category) {
-		this->category = category;
-		return this;
-	}
-
-    virtual int getMaxDamage() {
-        return maxDamage;
-    }
-
-    virtual void hurtEnemy(ItemInstance* itemInstance, Mob* victim, Mob* attacker) {
-    }
-
-    virtual bool mineBlock(ItemInstance* itemInstance, int tile, int x, int y, int z, Mob* owner) {
-		return false;
-    }
-
-    virtual int getAttackDamage(Entity* entity) {
-        return 1;
-    }
-
-    virtual bool canDestroySpecial(const Tile* tile) const {
-        return false;
-    }
-
-    virtual void interactEnemy(ItemInstance* itemInstance, Mob* victim, Mob* attacker) {
-    }
+    virtual void interactEnemy(ItemInstance* itemInstance, Mob* victim, Mob* attacker) {}
 
     virtual Item* handEquipped() {
         _handEquipped = true;
         return this;
     }
 
-    virtual bool isHandEquipped() const {
-        return _handEquipped;
-    }
+    virtual bool isHandEquipped() const { return _handEquipped; }
 
-    virtual bool isMirroredArt() const {
-        return false;
-    }
+    virtual bool isMirroredArt() const { return false; }
 
-	// Chickens follow and breed with seeds
-	virtual bool isSeed() const {
-		return false;
-	}
-	virtual bool isFood() const {
-		return false;
-	}
+    // Chickens follow and breed with seeds
+    virtual bool isSeed() const { return false; }
+    virtual bool isFood() const { return false; }
 
-	virtual bool isArmor() const {
-		return false;
-	}
+    virtual bool isArmor() const { return false; }
 
     virtual Item* setDescriptionId(const std::string& id) {
         descriptionId = ICON_DESCRIPTION_PREFIX + id;
         return this;
     }
 
-    virtual std::string getDescription() const {
-        return I18n::get(getDescriptionId());
-    }
+    virtual std::string getDescription() const { return I18n::get(getDescriptionId()); }
 
     virtual std::string getDescription(const ItemInstance* instance) const {
         return I18n::get(getDescriptionId(instance));
     }
 
-    virtual std::string getDescriptionId() const {
-        return descriptionId;
-    }
+    virtual std::string getDescriptionId() const { return descriptionId; }
 
-    virtual std::string getDescriptionId(const ItemInstance* instance) const {
-        return descriptionId;
-    }
+    virtual std::string getDescriptionId(const ItemInstance* instance) const { return descriptionId; }
 
     virtual Item* setCraftingRemainingItem(Item* craftingRemainingItem) {
         if (maxStackSize > 1) {
-			printf("Max stack size must be 1 for items with crafting results\n");
+            printf("Max stack size must be 1 for items with crafting results\n");
         }
         this->craftingRemainingItem = craftingRemainingItem;
         return this;
     }
 
-    virtual Item* getCraftingRemainingItem() {
-        return craftingRemainingItem;
-    }
+    virtual Item* getCraftingRemainingItem() { return craftingRemainingItem; }
 
-    virtual bool hasCraftingRemainingItem() const {
-        return craftingRemainingItem != nullptr;
-    }
+    virtual bool hasCraftingRemainingItem() const { return craftingRemainingItem != nullptr; }
 
-    virtual std::string getName() const {
-        return I18n::get(getDescriptionId() + ".name");
-    }
+    virtual std::string getName() const { return I18n::get(getDescriptionId() + ".name"); }
 
-	virtual void releaseUsing( ItemInstance* itemInstance, Level* level, Player* player, int durationLeft ) {}
-	virtual UseAnim::UseAnimation getUseAnimation() {return UseAnim::none;}
+    virtual void releaseUsing(ItemInstance* itemInstance, Level* level, Player* player, int durationLeft) {}
+    virtual UseAnim::UseAnimation getUseAnimation() { return UseAnim::none; }
+
 protected:
     static Random random;
 
@@ -389,28 +330,27 @@ protected:
         return this;
     }
 
-	Item* setMaxDamage(int maxDamage) {
+    Item* setMaxDamage(int maxDamage) {
         this->maxDamage = maxDamage;
         return this;
-	}
-	
+    }
 
 public:
     const int id;
-	int maxDamage = 32;
+    int maxDamage = 32;
 
-	int icon;
-	int category = -1;
+    int icon;
+    int category = -1;
 
 protected:
-	int maxStackSize = MAX_STACK_SIZE;
+    int maxStackSize = MAX_STACK_SIZE;
 
 private:
-	bool _handEquipped = false;
-	bool _isStackedByData = false;
+    bool _handEquipped = false;
+    bool _isStackedByData = false;
 
-	Item* craftingRemainingItem = nullptr;
-	std::string descriptionId;
+    Item* craftingRemainingItem = nullptr;
+    std::string descriptionId;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__Item_H__*/

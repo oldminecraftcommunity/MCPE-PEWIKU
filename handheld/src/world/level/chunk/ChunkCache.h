@@ -9,40 +9,36 @@
 #include "../Level.h"
 #include "../LevelConstants.h"
 
-class ChunkCache: public ChunkSource {
+class ChunkCache : public ChunkSource
+{
     //static const int CHUNK_CACHE_WIDTH = CHUNK_CACHE_WIDTH; // WAS 32;
     static constexpr int MAX_SAVES = 2;
+
 public:
-	ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
-		: source(source_),
-		  storage(storage_),
-		  level(level_) {
-		isChunkCache = true;
+    ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
+        : source(source_), storage(storage_), level(level_) {
+        isChunkCache = true;
         //emptyChunk = new EmptyLevelChunk(level_, emptyChunkBlocks, 0, 0);
-		emptyChunk = new EmptyLevelChunk(level_, nullptr, 0, 0);
-		memset(chunks, 0, sizeof(LevelChunk*) * CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH);
-	}
-
-	~ChunkCache() override {
-		delete source;
-		delete emptyChunk;
-
-		for (int i = 0; i < CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH; i++)
-		{
-			if (chunks[i])
-			{
-				chunks[i]->deleteBlockData();
-				delete chunks[i];
-			}
-		}
-	}
-
-    bool fits(int x, int z) {
-        return (x >= 0 && z >= 0 && x < CHUNK_CACHE_WIDTH && z < CHUNK_CACHE_WIDTH);
+        emptyChunk = new EmptyLevelChunk(level_, nullptr, 0, 0);
+        memset(chunks, 0, sizeof(LevelChunk*) * CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH);
     }
 
+    ~ChunkCache() override {
+        delete source;
+        delete emptyChunk;
+
+        for (int i = 0; i < CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH; i++) {
+            if (chunks[i]) {
+                chunks[i]->deleteBlockData();
+                delete chunks[i];
+            }
+        }
+    }
+
+    bool fits(int x, int z) { return (x >= 0 && z >= 0 && x < CHUNK_CACHE_WIDTH && z < CHUNK_CACHE_WIDTH); }
+
     bool hasChunk(int x, int z) override {
-		// with a fixed world size, chunks outside the fitting area are always available (emptyChunks)
+        // with a fixed world size, chunks outside the fitting area are always available (emptyChunks)
         if (!fits(x, z)) return true;
 
         if (x == xLast && z == zLast && last != nullptr) {
@@ -54,18 +50,16 @@ public:
         return chunks[slot] != nullptr && (chunks[slot] == emptyChunk || chunks[slot]->isAt(x, z));
     }
 
-    LevelChunk* create(int x, int z) override {
-        return getChunk(x, z);
-    }
+    LevelChunk* create(int x, int z) override { return getChunk(x, z); }
 
     LevelChunk* getChunk(int x, int z) override {
-		//static Stopwatch sw;
-		//sw.start();
+        //static Stopwatch sw;
+        //sw.start();
 
-		if (x == xLast && z == zLast && last != nullptr) {
+        if (x == xLast && z == zLast && last != nullptr) {
             return last;
         }
-		if (!fits(x, z)) return emptyChunk;
+        if (!fits(x, z)) return emptyChunk;
         //if (!level->isFindingSpawn && !fits(x, z)) return emptyChunk;
         int xs = x & (CHUNK_CACHE_WIDTH - 1);
         int zs = z & (CHUNK_CACHE_WIDTH - 1);
@@ -92,33 +86,40 @@ public:
                 chunks[slot]->load();
             }
 
-            if (!chunks[slot]->terrainPopulated && hasChunk(x + 1, z + 1) && hasChunk(x, z + 1) && hasChunk(x + 1, z)) postProcess(this, x, z);
-            if (hasChunk(x - 1, z) && !getChunk(x - 1, z)->terrainPopulated && hasChunk(x - 1, z + 1) && hasChunk(x, z + 1) && hasChunk(x - 1, z)) postProcess(this, x - 1, z);
-            if (hasChunk(x, z - 1) && !getChunk(x, z - 1)->terrainPopulated && hasChunk(x + 1, z - 1) && hasChunk(x, z - 1) && hasChunk(x + 1, z)) postProcess(this, x, z - 1);
-            if (hasChunk(x - 1, z - 1) && !getChunk(x - 1, z - 1)->terrainPopulated && hasChunk(x - 1, z - 1) && hasChunk(x, z - 1) && hasChunk(x - 1, z)) postProcess(this, x - 1, z - 1);
+            if (!chunks[slot]->terrainPopulated && hasChunk(x + 1, z + 1) && hasChunk(x, z + 1) && hasChunk(x + 1, z))
+                postProcess(this, x, z);
+            if (hasChunk(x - 1, z) && !getChunk(x - 1, z)->terrainPopulated && hasChunk(x - 1, z + 1) &&
+                hasChunk(x, z + 1) && hasChunk(x - 1, z))
+                postProcess(this, x - 1, z);
+            if (hasChunk(x, z - 1) && !getChunk(x, z - 1)->terrainPopulated && hasChunk(x + 1, z - 1) &&
+                hasChunk(x, z - 1) && hasChunk(x + 1, z))
+                postProcess(this, x, z - 1);
+            if (hasChunk(x - 1, z - 1) && !getChunk(x - 1, z - 1)->terrainPopulated && hasChunk(x - 1, z - 1) &&
+                hasChunk(x, z - 1) && hasChunk(x - 1, z))
+                postProcess(this, x - 1, z - 1);
         }
         xLast = x;
         zLast = z;
         last = chunks[slot];
 
-		//sw.stop();
-		//sw.printEvery(500000, "ChunkCache::load: ");
+        //sw.stop();
+        //sw.printEvery(500000, "ChunkCache::load: ");
 
         return chunks[slot];
     }
 
-	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) override {
-		return source->getMobsAt(mobCategory, x, y, z);
-	}
+    Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) override {
+        return source->getMobsAt(mobCategory, x, y, z);
+    }
 
     void postProcess(ChunkSource* parent, int x, int z) override {
-		if (!fits(x, z)) return;
+        if (!fits(x, z)) return;
         LevelChunk* chunk = getChunk(x, z);
         if (!chunk->terrainPopulated) {
             chunk->terrainPopulated = true;
             if (source != nullptr) {
                 source->postProcess(parent, x, z);
-				chunk->clearUpdateMap();
+                chunk->clearUpdateMap();
             }
         }
     }
@@ -162,39 +163,34 @@ public:
         return source->tick();
     }
 
-    bool shouldSave() override {
-        return true;
+    bool shouldSave() override { return true; }
+
+    std::string gatherStats() override { return "ChunkCache: 1024"; }
+
+    void saveAll(bool onlyUnsaved) override {
+        if (storage != nullptr) {
+            std::vector<LevelChunk*> chunks;
+            for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z)
+                for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x) {
+                    LevelChunk* chunk = level->getChunk(x, z);
+                    if (!onlyUnsaved || chunk->shouldSave(false)) chunks.push_back(chunk);
+                }
+            storage->saveAll(level, chunks);
+        }
     }
 
-    std::string gatherStats() override {
-        return "ChunkCache: 1024";
-    }
-	
-	void saveAll(bool onlyUnsaved) override {
-		if (storage != nullptr) {
-			std::vector<LevelChunk*> chunks;
-			for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z)
-			for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x) {
-				LevelChunk* chunk = level->getChunk(x, z);
-				if (!onlyUnsaved || chunk->shouldSave(false))
-					chunks.push_back( chunk );
-			}
-			storage->saveAll(level, chunks);
-		}
-	}
 private:
     LevelChunk* load(int x, int z) {
         if (storage == nullptr) return emptyChunk;
-		if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH)
-		{
-			return emptyChunk;
-		}
+        if (x < 0 || x >= CHUNK_CACHE_WIDTH || z < 0 || z >= CHUNK_CACHE_WIDTH) {
+            return emptyChunk;
+        }
         //try {
-            LevelChunk* levelChunk = storage->load(level, x, z);
-            if (levelChunk != nullptr) {
-                levelChunk->lastSaveTime = level->getTime();
-            }
-            return levelChunk;
+        LevelChunk* levelChunk = storage->load(level, x, z);
+        if (levelChunk != nullptr) {
+            levelChunk->lastSaveTime = level->getTime();
+        }
+        return levelChunk;
         //} catch (Exception e) {
         //    e.printStackTrace();
         //    return emptyChunk;
@@ -204,7 +200,7 @@ private:
     void saveEntities(LevelChunk* levelChunk) {
         if (storage == nullptr) return;
         //try {
-            storage->saveEntities(level, levelChunk);
+        storage->saveEntities(level, levelChunk);
         //} catch (Error e) {
         //    e.printStackTrace();
         //}
@@ -213,26 +209,26 @@ private:
     void save(LevelChunk* levelChunk) {
         if (storage == nullptr) return;
         //try {
-            levelChunk->lastSaveTime = level->getTime();
-            storage->save(level, levelChunk);
+        levelChunk->lastSaveTime = level->getTime();
+        storage->save(level, levelChunk);
         //} catch (IOException e) {
         //    e.printStackTrace();
         //}
     }
 
 public:
-	int xLast = -999999999;
-	int zLast = -999999999;
+    int xLast = -999999999;
+    int zLast = -999999999;
 
 private:
-	//unsigned char emptyChunkBlocks[LevelChunk::ChunkBlockCount];
+    //unsigned char emptyChunkBlocks[LevelChunk::ChunkBlockCount];
     LevelChunk* emptyChunk;
     ChunkSource* source;
     ChunkStorage* storage;
     LevelChunk* chunks[CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH];
     Level* level;
 
-	LevelChunk* last = nullptr;
+    LevelChunk* last = nullptr;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_CHUNK__ChunkCache_H__*/

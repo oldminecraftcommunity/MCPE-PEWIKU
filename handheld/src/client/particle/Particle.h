@@ -10,16 +10,17 @@
 
 class CompoundTag;
 
-class Particle: public Entity {
-	using super = Entity;
+class Particle : public Entity
+{
+    using super = Entity;
 
 public:
-	static float xOff, yOff, zOff;
-	static Vec3 viewDir;
+    static float xOff, yOff, zOff;
+    static Vec3 viewDir;
 
     Particle(Level* level, float x, float y, float z, float xa, float ya, float za);
 
-	~Particle() override = default;
+    ~Particle() override = default;
 
     Particle* setPower(float power);
     Particle* scale(float scale);
@@ -32,16 +33,19 @@ public:
     int getLifetime() const { return lifetime; }
     void setLifetime(int lifetime) { this->lifetime = lifetime; }
 
-	void addAdditonalSaveData(CompoundTag& entityTag) override {}
-	void readAdditionalSaveData(const CompoundTag& tag) override {}
+    void addAdditonalSaveData(CompoundTag& entityTag) override {}
+    void readAdditionalSaveData(const CompoundTag& tag) override {}
 
-	int getEntityTypeId() const override { return 0; }
+    int getEntityTypeId() const override { return 0; }
 
 protected:
-	// Particles neither fall hard nor float
-	void checkFallDamage(float ya, bool onGround) override {}
+    // Particles neither fall hard nor float
+    void checkFallDamage(float ya, bool onGround) override {}
 
-    void renderQuad(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0, float v1);
+    void renderQuad(
+        Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0,
+        float v1
+    );
 
     int tex;
     float uo, vo;

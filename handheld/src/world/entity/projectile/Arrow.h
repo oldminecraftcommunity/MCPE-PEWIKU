@@ -9,7 +9,7 @@ class Level;
 class Mob;
 class CompoundTag;
 
-class Arrow: public Entity
+class Arrow : public Entity
 {
     using super = Entity;
     // base damage, multiplied with velocity
@@ -23,32 +23,34 @@ public:
     void _init();
 
     void shoot(float xd, float yd, float zd, float pow, float uncertainty);
-    
-	void lerpMotion(float xd, float yd, float zd) override;
 
-	void tick() override;
+    void lerpMotion(float xd, float yd, float zd) override;
 
-	int getEntityTypeId() const override;
+    void tick() override;
 
-	void addAdditonalSaveData(CompoundTag& tag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    int getEntityTypeId() const override;
 
-	void playerTouch(Player* player) override;
+    void addAdditonalSaveData(CompoundTag& tag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
+
+    void playerTouch(Player* player) override;
 
     float getShadowHeightOffs() override;
 
-	int getAuxData() override;
-	int getOwnerId() const override { return ownerId; }
-	bool isInGround() const { return inGround; }
+    int getAuxData() override;
+    int getOwnerId() const override { return ownerId; }
+    bool isInGround() const { return inGround; }
+
 public:
     bool playerArrow;
     int shakeTime;
     int ownerId;
     bool critArrow;
+
 private:
-	Entity* findHitEntity(const Vec3& from, const Vec3& to);
-	bool passesFire(const Vec3& from, const Vec3& to);
-	void bounceOff();
+    Entity* findHitEntity(const Vec3& from, const Vec3& to);
+    bool passesFire(const Vec3& from, const Vec3& to);
+    void bounceOff();
 
     int xTile;
     int yTile;

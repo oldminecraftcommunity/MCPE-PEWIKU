@@ -9,31 +9,33 @@
 
 #include "TileEntity.h"
 
-class SignTileEntity: public TileEntity
+class SignTileEntity : public TileEntity
 {
-	using super = TileEntity;
+    using super = TileEntity;
+
 public:
-	static constexpr int MAX_LINE_LENGTH = 15;
-	// Cuts a line to MAX_LINE_LENGTH characters
-	static void limitLine(std::string& line);
+    static constexpr int MAX_LINE_LENGTH = 15;
+    // Cuts a line to MAX_LINE_LENGTH characters
+    static void limitLine(std::string& line);
     static constexpr int NUM_LINES = 4;
 
-	SignTileEntity();
+    SignTileEntity();
 
     /*@Override*/
-	bool save(CompoundTag& tag) override;
-	/*@Override*/
-	void load(const CompoundTag& tag) override;
-	bool shouldSave() override;
+    bool save(CompoundTag& tag) override;
+    /*@Override*/
+    void load(const CompoundTag& tag) override;
+    bool shouldSave() override;
 
     bool isEditable();
     void setEditable(bool isEditable);
-	void setLevelAndPos(Level* level, int x, int y, int z) override;
+    void setLevelAndPos(Level* level, int x, int y, int z) override;
 
-	Packet* getUpdatePacket() override;
-	void onUpdatePacket(const CompoundTag& tag) override;
+    Packet* getUpdatePacket() override;
+    void onUpdatePacket(const CompoundTag& tag) override;
 
     std::string messages[NUM_LINES];
+
 private:
     void loadMessages(const CompoundTag& tag);
 

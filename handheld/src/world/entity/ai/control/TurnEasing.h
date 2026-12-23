@@ -6,20 +6,20 @@
 class TurnEasing
 {
 public:
-	TurnEasing();
+    TurnEasing();
 
-	void start();
-	void tick();
+    void start();
+    void tick();
 
-	// The turn of this tick, at most maxTurn degrees
-	float limit(float maxTurn) const;
-	// The share of the walking speed with so many degrees left to turn
-	float getWalkShare(float degreesLeft) const;
+    // The turn of this tick, at most maxTurn degrees
+    float limit(float maxTurn) const;
+    // The share of the walking speed with so many degrees left to turn
+    float getWalkShare(float degreesLeft) const;
 
 private:
-	bool isActive() const;
+    bool isActive() const;
 
-	int age;
+    int age;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__TurnEasing_H__*/

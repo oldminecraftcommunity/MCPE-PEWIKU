@@ -12,16 +12,12 @@
 
 class Random;
 
-class CactusTile: public Tile
+class CactusTile : public Tile
 {
     using super = Tile;
 
 public:
-    CactusTile(int id, int tex)
-    :   super(id, tex, Material::cactus)
-    {
-        setTicking(true);
-    }
+    CactusTile(int id, int tex) : super(id, tex, Material::cactus) { setTicking(true); }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
         if (level->isEmptyTile(x, y + 1, z)) {
@@ -31,8 +27,8 @@ public:
             }
             if (height < 3) {
                 int age = level->getData(x, y, z);
-				// It takes way to long on pocket edition becuase of fewer ticks
-                if (age >= /*15*/10) {
+                // It takes way to long on pocket edition becuase of fewer ticks
+                if (age >= /*15*/ 10) {
                     level->setTile(x, y + 1, z, id);
                     level->setData(x, y, z, 0);
                 } else {
@@ -60,25 +56,19 @@ public:
 
     int getTexture(int face) override {
         if (face == 1) return tex - 1;
-        if (face == 0) return tex + 1;
-        else return tex;
+        if (face == 0)
+            return tex + 1;
+        else
+            return tex;
     }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_CACTUS;
-    }
-    
-    int getRenderLayer() override {
-        return Tile::RENDERLAYER_ALPHATEST;
-    }
+    int getRenderShape() override { return Tile::SHAPE_CACTUS; }
+
+    int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }
 
     bool mayPlace(Level* level, int x, int y, int z) override {
         if (!super::mayPlace(level, x, y, z)) return false;
@@ -88,7 +78,7 @@ public:
 
     void neighborChanged(Level* level, int x, int y, int z, int type) override {
         if (!canSurvive(level, x, y, z)) {
-			// Should always spawn a cactus when this happens
+            // Should always spawn a cactus when this happens
             this->spawnResources(level, x, y, z, level->getData(x, y, z), 1);
             level->setTile(x, y, z, 0);
         }

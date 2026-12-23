@@ -8,20 +8,20 @@
 class Mob;
 
 // Now and then stops and looks aside
-class RandomLookAroundGoal: public Goal
+class RandomLookAroundGoal : public Goal
 {
 public:
-	RandomLookAroundGoal(Mob* mob);
+    RandomLookAroundGoal(Mob* mob);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
-	void tick() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
+    void tick() override;
 
 private:
-	Mob* mob;
-	float relX, relZ;
-	int lookTime;
+    Mob* mob;
+    float relX, relZ;
+    int lookTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__RandomLookAroundGoal_H__*/

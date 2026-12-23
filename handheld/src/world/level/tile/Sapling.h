@@ -9,16 +9,15 @@
 #include "../levelgen/feature/BirchFeature.h"
 #include "../levelgen/feature/TreeFeature.h"
 
-class Sapling: public Bush
+class Sapling : public Bush
 {
     using super = Bush;
 
     static constexpr int TYPE_MASK = 3;
     static constexpr int AGE_BIT = 8;
+
 public:
-    Sapling(int id, int tex)
-    :   super(id, tex)
-    {
+    Sapling(int id, int tex) : super(id, tex) {
         float ss = 0.4f;
         setShape(0.5f - ss, 0, 0.5f - ss, 0.5f + ss, ss * 2, 0.5f + ss);
     }
@@ -32,7 +31,7 @@ public:
             if (random->nextInt(7) == 0) {
                 int data = level->getData(x, y, z);
                 if ((data & AGE_BIT) == 0) {
-					//@attn @fix : was setData, but it only works if using sendTileUpdate
+                    //@attn @fix : was setData, but it only works if using sendTileUpdate
                     level->setDataNoUpdate(x, y, z, data | AGE_BIT);
                 } else {
                     growTree(level, x, y, z, random);
@@ -48,8 +47,8 @@ public:
             return 15 + 16 * 3;
         } else if (data == LeafTile::BIRCH_LEAF) {
             return 15 + 16 * 4;
-        //} else if (data == TYPE_JUNGLE) {
-        //    return 14 + 16;
+            //} else if (data == TYPE_JUNGLE) {
+            //    return 14 + 16;
         } else {
             return super::getTexture(face, data);
         }
@@ -67,33 +66,33 @@ public:
             f = new SpruceFeature(true);
         } else if (data == LeafTile::BIRCH_LEAF) {
             f = new BirchFeature(true);
-//         } else if (data == TYPE_JUNGLE) {
-// 
-//             // check for mega tree
-//             for (ox = 0; ox >= -1; ox--) {
-//                 for (oz = 0; oz >= -1; oz--) {
-//                     if (isSapling(level, x + ox, y, z + oz, TYPE_JUNGLE) &&
-//                             isSapling(level, x + ox + 1, y, z + oz, TYPE_JUNGLE) &&
-//                             isSapling(level, x + ox, y, z + oz + 1, TYPE_JUNGLE) &&
-//                             isSapling(level, x + ox + 1, y, z + oz + 1, TYPE_JUNGLE)) {
-//                         f = /*new*/ MegaTreeFeature(true, 10 + random.nextInt(20), TreeTile::JUNGLE_TRUNK, LeafTile::JUNGLE_LEAF);
-//                         multiblock = true;
-//                         break;
-//                     }
-//                 }
-//                 if (f) {
-//                     break;
-//                 }
-//             }
-//             if (!f) {
-//                 ox = oz = 0;
-//                 f = new TreeFeature(true, 4 + random.nextInt(7), TreeTile::JUNGLE_TRUNK, LeafTile::JUNGLE_LEAF, false);
-//             }
+            //         } else if (data == TYPE_JUNGLE) {
+            //
+            //             // check for mega tree
+            //             for (ox = 0; ox >= -1; ox--) {
+            //                 for (oz = 0; oz >= -1; oz--) {
+            //                     if (isSapling(level, x + ox, y, z + oz, TYPE_JUNGLE) &&
+            //                             isSapling(level, x + ox + 1, y, z + oz, TYPE_JUNGLE) &&
+            //                             isSapling(level, x + ox, y, z + oz + 1, TYPE_JUNGLE) &&
+            //                             isSapling(level, x + ox + 1, y, z + oz + 1, TYPE_JUNGLE)) {
+            //                         f = /*new*/ MegaTreeFeature(true, 10 + random.nextInt(20), TreeTile::JUNGLE_TRUNK, LeafTile::JUNGLE_LEAF);
+            //                         multiblock = true;
+            //                         break;
+            //                     }
+            //                 }
+            //                 if (f) {
+            //                     break;
+            //                 }
+            //             }
+            //             if (!f) {
+            //                 ox = oz = 0;
+            //                 f = new TreeFeature(true, 4 + random.nextInt(7), TreeTile::JUNGLE_TRUNK, LeafTile::JUNGLE_LEAF, false);
+            //             }
         } else {
             //if (random->nextInt(10) == 0) {
             //    f = new BasicTree(true);
             //} else
-                f = new TreeFeature(true);
+            f = new TreeFeature(true);
         }
 
         if (multiblock) {
@@ -124,9 +123,7 @@ public:
     }
 
 protected:
-    int getSpawnResourcesAuxValue(int data) override {
-        return data & TYPE_MASK;
-    }
+    int getSpawnResourcesAuxValue(int data) override { return data & TYPE_MASK; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__Sapling_H__*/

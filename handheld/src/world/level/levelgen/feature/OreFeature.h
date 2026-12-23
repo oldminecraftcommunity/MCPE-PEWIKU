@@ -10,12 +10,13 @@
 #include "../../../../util/Mth.h"
 #include "../../../../util/Random.h"
 
-class OreFeature: public Feature {
+class OreFeature : public Feature
+{
     int tile;
     int count;
 
 public:
-	OreFeature(int tile, int count) {
+    OreFeature(int tile, int count) {
         this->tile = tile;
         this->count = count;
     }
@@ -32,9 +33,8 @@ public:
         float y0 = (float)(y + random->nextInt(3) + 2);
         float y1 = (float)(y + random->nextInt(3) + 2);
 
-
         for (int D = 0; D <= count; D++) {
-			float d = (float) D;
+            float d = (float)D;
             float xx = x0 + (x1 - x0) * d / count;
             float yy = y0 + (y1 - y0) * d / count;
             float zz = z0 + (z1 - z0) * d / count;
@@ -43,13 +43,13 @@ public:
             float r = (Mth::sin(d * Mth::PI / count) + 1) * ss + 1;
             float hr = (Mth::sin(d * Mth::PI / count) + 1) * ss + 1;
 
-            int xt0 = (int) (xx - r / 2);
-            int yt0 = (int) (yy - hr / 2);
-            int zt0 = (int) (zz - r / 2);
+            int xt0 = (int)(xx - r / 2);
+            int yt0 = (int)(yy - hr / 2);
+            int zt0 = (int)(zz - r / 2);
 
-            int xt1 = (int) (xx + r / 2);
-            int yt1 = (int) (yy + hr / 2);
-            int zt1 = (int) (zz + r / 2);
+            int xt1 = (int)(xx + r / 2);
+            int yt1 = (int)(yy + hr / 2);
+            int zt1 = (int)(zz + r / 2);
 
             for (int x2 = xt0; x2 <= xt1; x2++) {
                 float xd = ((x2 + 0.5f) - xx) / (r / 2);
@@ -60,7 +60,8 @@ public:
                             for (int z2 = zt0; z2 <= zt1; z2++) {
                                 float zd = ((z2 + 0.5f) - zz) / (r / 2);
                                 if (xd * xd + yd * yd + zd * zd < 1) {
-                                    if (level->getTile(x2, y2, z2) == Tile::rock->id) level->setTileNoUpdate(x2, y2, z2, tile);
+                                    if (level->getTile(x2, y2, z2) == Tile::rock->id)
+                                        level->setTileNoUpdate(x2, y2, z2, tile);
                                 }
                             }
                         }
@@ -68,7 +69,6 @@ public:
                 }
             }
         }
-
 
         return true;
     }

@@ -5,28 +5,24 @@
 
 #include "../Packet.h"
 
-class ContainerClosePacket: public Packet
+class ContainerClosePacket : public Packet
 {
 public:
     ContainerClosePacket() = default;
 
-	ContainerClosePacket(int containerId)
-		: Packet(RELIABLE_ORDERED),
-		  containerId(static_cast<unsigned char>(containerId)) {
-	}
+    ContainerClosePacket(int containerId)
+        : Packet(RELIABLE_ORDERED), containerId(static_cast<unsigned char>(containerId)) {}
 
-	void read(RakNet::BitStream* bitStream) override {
-        bitStream->Read(containerId);
-    }
+    void read(RakNet::BitStream* bitStream) override { bitStream->Read(containerId); }
 
     void write(RakNet::BitStream* bitStream) override {
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERCLOSE));
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERCLOSE));
         bitStream->Write(containerId);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
-		callback->handle(source, (ContainerClosePacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ContainerClosePacket*)this);
+    }
 
     unsigned char containerId = 0;
 };

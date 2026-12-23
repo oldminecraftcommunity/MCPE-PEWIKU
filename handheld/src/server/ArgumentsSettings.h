@@ -5,23 +5,24 @@
 #include "PropertiesFile.h"
 
 // The command line of a dedicated server: `--name value`
-class ArgumentsSettings {
+class ArgumentsSettings
+{
 public:
-	ArgumentsSettings(int numArguments, char** arguments);
+    ArgumentsSettings(int numArguments, char** arguments);
 
-	const std::string& getExternalPath() const { return externalPath; }
-	const std::string& getCachePath() const { return cachePath; }
-	const std::string& getServerKey() const { return serverKey; }
-	bool getShowHelp() const { return showHelp; }
-	/// The other arguments, see ServerSettings
-	const Properties& getServerSettings() const { return serverSettings; }
+    const std::string& getExternalPath() const { return externalPath; }
+    const std::string& getCachePath() const { return cachePath; }
+    const std::string& getServerKey() const { return serverKey; }
+    bool getShowHelp() const { return showHelp; }
+    /// The other arguments, see ServerSettings
+    const Properties& getServerSettings() const { return serverSettings; }
 
 private:
-	std::string externalPath;
-	std::string cachePath;
-	std::string serverKey;
-	bool showHelp;
-	Properties serverSettings;
+    std::string externalPath;
+    std::string cachePath;
+    std::string serverKey;
+    bool showHelp;
+    Properties serverSettings;
 };
 
 #endif

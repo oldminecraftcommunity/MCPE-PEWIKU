@@ -6,31 +6,31 @@
 #include "Model.h"
 #include "geom/ModelPart.h"
 class ItemInstance;
-class HumanoidModel: public Model
+class HumanoidModel : public Model
 {
 public:
     HumanoidModel(float g = 0, float yOffset = 0);
 
-	void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
+    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
 
-	void render(HumanoidModel* model, float scale);
+    void render(HumanoidModel* model, float scale);
     void render(Entity* e, float time, float r, float bob, float yRot, float xRot, float scale) override;
-	void renderHorrible(float time, float r, float bob, float yRot, float xRot, float scale) override;
-	void onGraphicsReset() override;
-	// For armour: takes the pose of the model it covers rather than working one out
-	void followPose(const HumanoidModel* model) { poseSource = model; }
+    void renderHorrible(float time, float r, float bob, float yRot, float xRot, float scale) override;
+    void onGraphicsReset() override;
+    // For armour: takes the pose of the model it covers rather than working one out
+    void followPose(const HumanoidModel* model) { poseSource = model; }
 
-	ModelPart head, /*hair,*/ body, arm0, arm1, leg0, leg1;//, ear;
-	bool holdingLeftHand = false;
-	bool holdingRightHand = false;
-	bool sneaking = false;
-	bool bowAndArrow = false;
+    ModelPart head, /*hair,*/ body, arm0, arm1, leg0, leg1; //, ear;
+    bool holdingLeftHand = false;
+    bool holdingRightHand = false;
+    bool sneaking = false;
+    bool bowAndArrow = false;
 
 private:
-	void copyPose(const HumanoidModel& model);
-	void renderParts(float scale);
+    void copyPose(const HumanoidModel& model);
+    void renderParts(float scale);
 
-	const HumanoidModel* poseSource = nullptr;
+    const HumanoidModel* poseSource = nullptr;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__HumanoidModel_H__*/

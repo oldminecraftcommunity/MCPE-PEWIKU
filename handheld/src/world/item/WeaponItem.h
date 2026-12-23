@@ -10,14 +10,12 @@
 #include "../level/Level.h"
 #include "../level/tile/Tile.h"
 
-class WeaponItem: public Item
+class WeaponItem : public Item
 {
-	using super = Item;
+    using super = Item;
+
 public:
-    WeaponItem(int id, const Item::Tier& tier)
-	:	super(id),
-		tier(tier)
-	{
+    WeaponItem(int id, const Item::Tier& tier) : super(id), tier(tier) {
         maxStackSize = 1;
         setMaxDamage(tier.getUses());
 
@@ -43,13 +41,9 @@ public:
         return true;
     }
 
-    int getAttackDamage(Entity* entity) override {
-        return damage;
-    }
+    int getAttackDamage(Entity* entity) override { return damage; }
 
-    bool isHandEquipped() const override {
-        return true;
-    }
+    bool isHandEquipped() const override { return true; }
 
     //UseAnim getUseAnimation(ItemInstance itemInstance) {
     //    return UseAnim.block;
@@ -65,9 +59,7 @@ public:
     }
 
     // /*@Override*/
-    bool canDestroySpecial(const Tile* tile) const override {
-        return tile->id == Tile::web->id;
-    }
+    bool canDestroySpecial(const Tile* tile) const override { return tile->id == Tile::web->id; }
 
     ///*@Override*/
     //int getEnchantmentValue() {

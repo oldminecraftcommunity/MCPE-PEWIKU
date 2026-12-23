@@ -154,7 +154,8 @@ TEST_CASE("After a restart a mob stands as it stood") {
     Sheep* lamb = new Sheep(&arena.level);
     lamb->setAge(-24000);
     arena.add(lamb, 110.5f, 110.5f);
-    for (int i = 0; i < 5; ++i) lamb = arena.reload(lamb);
+    for (int i = 0; i < 5; ++i)
+        lamb = arena.reload(lamb);
     CHECK(lamb->x == doctest::Approx(110.5f));
     CHECK(lamb->z == doctest::Approx(110.5f));
     CHECK((lamb->bb.x0 + lamb->bb.x1) / 2 == doctest::Approx(110.5f));
@@ -184,7 +185,7 @@ TEST_CASE("After a restart a zombie has the bonuses it spawned with") {
 
 TEST_CASE("After a restart monsters of the night are still such") {
     MobArena arena;
-    for (bool isNightly : { false, true }) {
+    for (bool isNightly : {false, true}) {
         Zombie* zombie = arena.add(new Zombie(&arena.level), 128.5f, 128.5f);
         if (isNightly) zombie->setNightly();
         CHECK(arena.reload(zombie)->isSurfaceMob() == isNightly);

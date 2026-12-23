@@ -13,7 +13,7 @@
 
 namespace {
 
-const CreativeTab Tabs[] = { CreativeTab::Blocks, CreativeTab::Decorations, CreativeTab::Tools, CreativeTab::Items };
+const CreativeTab Tabs[] = {CreativeTab::Blocks, CreativeTab::Decorations, CreativeTab::Tools, CreativeTab::Items};
 
 // Blocks that the player gets by using an item, states of other blocks, and what does not work
 std::set<int> getHiddenIds() {
@@ -27,8 +27,10 @@ std::set<int> getHiddenIds() {
     };
     // clang-format on
     std::set<int> ids;
-    for (const Tile* tile : tiles) ids.insert(tile->id);
-    for (const Item* item : { Item::camera, Item::clock, Item::compass }) ids.insert(item->id);
+    for (const Tile* tile : tiles)
+        ids.insert(tile->id);
+    for (const Item* item : {Item::camera, Item::clock, Item::compass})
+        ids.insert(item->id);
     return ids;
 }
 

@@ -5,10 +5,7 @@
 #include "../material/Material.h"
 #include "../Level.h"
 
-LiquidTileDynamic::LiquidTileDynamic(int id, const Material* material)
-:	super(id, material),
-	maxCount(0)
-{}
+LiquidTileDynamic::LiquidTileDynamic(int id, const Material* material) : super(id, material), maxCount(0) {}
 
 void LiquidTileDynamic::tick(Level* level, int x, int y, int z, Random* random) {
     int depth = getDepth(level, x, y, z);
@@ -113,12 +110,13 @@ bool LiquidTileDynamic::canSpreadTo(Level* level, int x, int y, int z) {
 
 bool LiquidTileDynamic::isWaterBlocking(Level* level, int x, int y, int z) {
     int t = level->getTile(x, y, z);
-	if (t == 0) return false;
-    if (t == Tile::door_wood->id /*|| t == Tile::door_iron->id */ || t == Tile::sign->id || t == Tile::ladder->id || t == Tile::reeds->id) {
+    if (t == 0) return false;
+    if (t == Tile::door_wood->id /*|| t == Tile::door_iron->id */ || t == Tile::sign->id || t == Tile::ladder->id ||
+        t == Tile::reeds->id) {
         return true;
     }
     const Material* m = Tile::tiles[t]->material;
-	if (m->blocksMotion()) return true;
+    if (m->blocksMotion()) return true;
     if (m->isSolid()) return true;
     return false;
 }

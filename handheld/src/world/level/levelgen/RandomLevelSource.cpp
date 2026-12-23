@@ -15,48 +15,50 @@
 constexpr int MAX_BUFFER_SIZE = 1024;
 
 RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool spawnMobs)
-	: random(seed),
-	  lperlinNoise1(&random, 16),
-	  lperlinNoise2(&random, 16),
-	  perlinNoise1(&random, 8),
-	  perlinNoise2(&random, 4),
-	  perlinNoise3(&random, 4),
-	  scaleNoise(&random, 10),
-	  depthNoise(&random, 16),
-	  forestNoise(&random, 8),
-	  level(level),
-	  spawnMobs(spawnMobs) {
-	for (int i=0; i<32; ++i)
-	for (int j=0; j<32; ++j)
-		waterDepths[i][j] = 0;
+    : random(seed),
+      lperlinNoise1(&random, 16),
+      lperlinNoise2(&random, 16),
+      perlinNoise1(&random, 8),
+      perlinNoise2(&random, 4),
+      perlinNoise3(&random, 4),
+      scaleNoise(&random, 10),
+      depthNoise(&random, 16),
+      forestNoise(&random, 8),
+      level(level),
+      spawnMobs(spawnMobs) {
+    for (int i = 0; i < 32; ++i)
+        for (int j = 0; j < 32; ++j)
+            waterDepths[i][j] = 0;
 
-	buffer = new float[MAX_BUFFER_SIZE];
+    buffer = new float[MAX_BUFFER_SIZE];
 }
 
 RandomLevelSource::~RandomLevelSource() {
 
-	// chunks are deleted in the chunk cache instead
-	//ChunkMap::iterator it = chunkMap.begin();
-	//while (it != chunkMap.end()) {
-	//	it->second->deleteBlockData(); //@attn: we delete the block data here, for now
-	//	delete it->second;
-	//	++it;
-	//}
+    // chunks are deleted in the chunk cache instead
+    //ChunkMap::iterator it = chunkMap.begin();
+    //while (it != chunkMap.end()) {
+    //  it->second->deleteBlockData(); //@attn: we delete the block data here, for now
+    //  delete it->second;
+    //  ++it;
+    //}
 
-	delete[] buffer;
-	delete[] pnr;
-	delete[] ar;
-	delete[] br;
-	delete[] sr;
-	delete[] dr;
-	delete[] fi;
-	delete[] fis;
+    delete[] buffer;
+    delete[] pnr;
+    delete[] ar;
+    delete[] br;
+    delete[] sr;
+    delete[] dr;
+    delete[] fi;
+    delete[] fis;
 }
 
 /*public*/
-void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* blocks, /*Biome*/void* biomes, float* temperatures) {
-	
-	int xChunks = 16 / CHUNK_WIDTH;
+void RandomLevelSource::prepareHeights(
+    int xOffs, int zOffs, unsigned char* blocks, /*Biome*/ void* biomes, float* temperatures
+) {
+
+    int xChunks = 16 / CHUNK_WIDTH;
     int waterHeight = Level::DEPTH - 64;
 
     int xSize = xChunks + 1;
@@ -67,7 +69,7 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
     for (int xc = 0; xc < xChunks; xc++) {
         for (int zc = 0; zc < xChunks; zc++) {
             for (int yc = 0; yc < 128 / CHUNK_HEIGHT; yc++) {
-                float yStep = 1 / (float) CHUNK_HEIGHT;
+                float yStep = 1 / (float)CHUNK_HEIGHT;
                 float s0 = buffer[((xc + 0) * zSize + (zc + 0)) * ySize + (yc + 0)];
                 float s1 = buffer[((xc + 0) * zSize + (zc + 1)) * ySize + (yc + 0)];
                 float s2 = buffer[((xc + 1) * zSize + (zc + 0)) * ySize + (yc + 0)];
@@ -79,7 +81,7 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
                 float s3a = (buffer[((xc + 1) * zSize + (zc + 1)) * ySize + (yc + 1)] - s3) * yStep;
 
                 for (int y = 0; y < CHUNK_HEIGHT; y++) {
-                    float xStep = 1 / (float) CHUNK_WIDTH;
+                    float xStep = 1 / (float)CHUNK_WIDTH;
 
                     float _s0 = s0;
                     float _s1 = s1;
@@ -89,12 +91,12 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
                     for (int x = 0; x < CHUNK_WIDTH; x++) {
                         int offs = (x + xc * CHUNK_WIDTH) << 11 | (0 + zc * CHUNK_WIDTH) << 7 | (yc * CHUNK_HEIGHT + y);
                         int step = 1 << 7;
-                        float zStep = 1 / (float) CHUNK_WIDTH;
+                        float zStep = 1 / (float)CHUNK_WIDTH;
 
                         float val = _s0;
                         float vala = (_s1 - _s0) * zStep;
                         for (int z = 0; z < CHUNK_WIDTH; z++) {
-// + (zc * CHUNK_WIDTH + z)];
+                            // + (zc * CHUNK_WIDTH + z)];
                             float temp = temperatures[(xc * CHUNK_WIDTH + x) * 16 + (zc * CHUNK_WIDTH + z)];
                             int tileId = 0;
                             if (yc * CHUNK_HEIGHT + y < waterHeight) {
@@ -109,7 +111,7 @@ void RandomLevelSource::prepareHeights(int xOffs, int zOffs, unsigned char* bloc
                             } else {
                             }
 
-                            blocks[offs] = (unsigned char) tileId;
+                            blocks[offs] = (unsigned char)tileId;
                             offs += step;
                             val += vala;
                         }
@@ -137,22 +139,22 @@ void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* block
 
     for (int x = 0; x < 16; x++) {
         for (int z = 0; z < 16; z++) {
-			float temp = 1; // @todo: read temp from BiomeSource
+            float temp = 1; // @todo: read temp from BiomeSource
             Biome* b = biomes[x + z * 16];
             bool sand = (sandBuffer[x + z * 16] + random.nextFloat() * 0.2f) > 0;
             bool gravel = (gravelBuffer[x + z * 16] + random.nextFloat() * 0.2f) > 3;
-            int runDepth = (int) (depthBuffer[x + z * 16] / 3 + 3 + random.nextFloat() * 0.25f);
+            int runDepth = (int)(depthBuffer[x + z * 16] / 3 + 3 + random.nextFloat() * 0.25f);
 
             int run = -1;
 
-			char top = b->topMaterial;
+            char top = b->topMaterial;
             char material = b->material;
 
             for (int y = 127; y >= 0; y--) {
                 int offs = (z * 16 + x) * 128 + y;
 
                 if (y <= 0 + random.nextInt(5)) {
-                    blocks[offs] = (char) Tile::unbreakable->id;
+                    blocks[offs] = (char)Tile::unbreakable->id;
                 } else {
                     int old = blocks[offs];
 
@@ -162,32 +164,34 @@ void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* block
                         if (run == -1) {
                             if (runDepth <= 0) {
                                 top = 0;
-                                material = (char) Tile::rock->id;
+                                material = (char)Tile::rock->id;
                             } else if (y >= waterHeight - 4 && y <= waterHeight + 1) {
                                 top = b->topMaterial;
-								material = b->material;
-								
-								//@attn: ?
+                                material = b->material;
+
+                                //@attn: ?
                                 if (gravel) {
-									top = 0;
-									material = (char) Tile::gravel->id;
-								}
+                                    top = 0;
+                                    material = (char)Tile::gravel->id;
+                                }
                                 if (sand) {
-									top = (char) Tile::sand->id;
-									material = (char) Tile::sand->id;
-								}
+                                    top = (char)Tile::sand->id;
+                                    material = (char)Tile::sand->id;
+                                }
                             }
 
                             if (y < waterHeight && top == 0) {
-								if (temp < 0.15f)
-									top = (char) Tile::ice->id;
-								else
-									top = (char) Tile::calmWater->id;
-							}
+                                if (temp < 0.15f)
+                                    top = (char)Tile::ice->id;
+                                else
+                                    top = (char)Tile::calmWater->id;
+                            }
 
                             run = runDepth;
-                            if (y >= waterHeight - 1) blocks[offs] = top;
-                            else blocks[offs] = material;
+                            if (y >= waterHeight - 1)
+                                blocks[offs] = top;
+                            else
+                                blocks[offs] = material;
                         } else if (run > 0) {
                             run--;
                             blocks[offs] = material;
@@ -196,7 +200,7 @@ void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* block
                             // runs
                             if (run == 0 && material == Tile::sand->id) {
                                 run = random.nextInt(4);
-                                material = (char) Tile::sandStone->id;
+                                material = (char)Tile::sandStone->id;
                             }
                         }
                     }
@@ -206,11 +210,10 @@ void RandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* block
     }
 }
 
-
 /*public*/
 void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 
-	level->isGeneratingTerrain = true;
+    level->isGeneratingTerrain = true;
 
     HeavyTile::instaFall = true;
     // As in 0.12, the ticks that the decoration schedules run before the chunk is done
@@ -228,29 +231,29 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     const unsigned int zScale = random.nextInt() / 2 * 2 + 1;
     random.setSeed(static_cast<int>(xt * xScale + zt * zScale) ^ level->getSeed());
 
-	// //@todo: hide those chunks if they are aren't visible
-//    if (random.nextInt(4) == 0) {
-//        int x = xo + random.nextInt(16) + 8;
-//        int y = random.nextInt(128);
-//        int z = zo + random.nextInt(16) + 8;
-//        LakeFeature feature(Tile::calmWater->id);
-//		feature.place(level, &random, x, y, z);
-//        LOGI("Adding underground lake @ ({},{},{})\n", x, y, z);
-//    }
+    // //@todo: hide those chunks if they are aren't visible
+    //    if (random.nextInt(4) == 0) {
+    //        int x = xo + random.nextInt(16) + 8;
+    //        int y = random.nextInt(128);
+    //        int z = zo + random.nextInt(16) + 8;
+    //        LakeFeature feature(Tile::calmWater->id);
+    //      feature.place(level, &random, x, y, z);
+    //        LOGI("Adding underground lake @ ({},{},{})\n", x, y, z);
+    //    }
 
-	////@todo: hide those chunks if they are aren't visible
- //   if (random.nextInt(8) == 0) {
- //       int x = xo + random.nextInt(16) + 8;
- //       int y = random.nextInt(random.nextInt(120) + 8);
- //       int z = zo + random.nextInt(16) + 8;
- //       if (y < 64 || random.nextInt(10) == 0) {
-	//		LakeFeature feature(Tile::calmLava->id);
-	//		feature.place(level, &random, x, y, z);
-	//	}
- //   }
+    ////@todo: hide those chunks if they are aren't visible
+    //   if (random.nextInt(8) == 0) {
+    //       int x = xo + random.nextInt(16) + 8;
+    //       int y = random.nextInt(random.nextInt(120) + 8);
+    //       int z = zo + random.nextInt(16) + 8;
+    //       if (y < 64 || random.nextInt(10) == 0) {
+    //      LakeFeature feature(Tile::calmLava->id);
+    //      feature.place(level, &random, x, y, z);
+    //  }
+    //   }
 
-	static float totalTime = 0;
-	const double st = getTimeS();
+    static float totalTime = 0;
+    const double st = getTimeS();
 
     //for (int i = 0; i < 8; i++) {
     //    int x = xo + random.nextInt(16) + 8;
@@ -264,7 +267,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16);
         ClayFeature feature(32);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 20; i++) {
@@ -272,7 +275,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::dirt->id, 32);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 10; i++) {
@@ -280,7 +283,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::gravel->id, 32);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 20; i++) {
@@ -288,7 +291,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::coalOre->id, 16);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 20; i++) {
@@ -296,7 +299,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(64);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::ironOre->id, 8);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -304,7 +307,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(32);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::goldOre->id, 8);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 8; i++) {
@@ -312,7 +315,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(16);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::redStoneOre->id, 7);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 1; i++) {
@@ -320,7 +323,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(16);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::emeraldOre->id, 7);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     // lapis ore
@@ -329,21 +332,21 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(16) + random.nextInt(16);
         int z = zo + random.nextInt(16);
         OreFeature feature(Tile::lapisOre->id, 6);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     const float ss = 0.5f;
-    int oFor = (int) ((forestNoise.getValue(xo * ss, zo * ss) / 8 + random.nextFloat() * 4 + 4) / 3);
-    int forests = 0;//1; (java: 0)
+    int oFor = (int)((forestNoise.getValue(xo * ss, zo * ss) / 8 + random.nextFloat() * 4 + 4) / 3);
+    int forests = 0; //1; (java: 0)
     if (random.nextInt(10) == 0) forests += 1;
 
-    if (biome == Biome::forest) forests += oFor + 2; // + 5
-    if (biome == Biome::rainForest) forests += oFor + 2; //+ 5
+    if (biome == Biome::forest) forests += oFor + 2;         // + 5
+    if (biome == Biome::rainForest) forests += oFor + 2;     //+ 5
     if (biome == Biome::seasonalForest) forests += oFor + 1; // 2
     if (biome == Biome::taiga) {
-		forests += oFor + 1; // + 5
-		//LOGI("Biome is taiga!\n");
-	}
+        forests += oFor + 1; // + 5
+                             //LOGI("Biome is taiga!\n");
+    }
 
     if (biome == Biome::desert) forests -= 20;
     if (biome == Biome::tundra) forests -= 20;
@@ -352,14 +355,14 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     for (int i = 0; i < forests; i++) {
         int x = xo + random.nextInt(16) + 8;
         int z = zo + random.nextInt(16) + 8;
-		int y = level->getHeightmap(x, z);
+        int y = level->getHeightmap(x, z);
         Feature* tree = biome->getTreeFeature(&random);
-		if (tree) {
-	        tree->init(1, 1, 1);
-		    tree->place(level, &random, x, y, z);
-			delete tree;
-		}
-		//printf("placing tree at %d, %d, %d\n", x, y, z);
+        if (tree) {
+            tree->init(1, 1, 1);
+            tree->place(level, &random, x, y, z);
+            delete tree;
+        }
+        //printf("placing tree at %d, %d, %d\n", x, y, z);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -367,14 +370,14 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         FlowerFeature feature(Tile::flower->id);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     if (random.nextInt(2) == 0) {
         int x = xo + random.nextInt(16) + 8;
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
-		FlowerFeature feature(Tile::rose->id);
+        FlowerFeature feature(Tile::rose->id);
         feature.place(level, &random, x, y, z);
     }
 
@@ -383,7 +386,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         FlowerFeature feature(Tile::mushroom1->id);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     if (random.nextInt(8) == 0) {
@@ -391,27 +394,26 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         FlowerFeature feature(Tile::mushroom2->id);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
-	/*int grassCount = 1;
-	for (int i = 0; i < grassCount; i++) {
-		int x = xo + random.nextInt(16) + 8;
-		int y = random.nextInt(Level::genDepth);
-		int z = zo + random.nextInt(16) + 8;
-		Feature* grassFeature = biome->getGrassFeature(&random);
-		if (grassFeature) {
-			grassFeature->place(level, &random, x, y, z);
-			delete grassFeature;
-		}
-	}*/
+    /*int grassCount = 1;
+    for (int i = 0; i < grassCount; i++) {
+        int x = xo + random.nextInt(16) + 8;
+        int y = random.nextInt(Level::genDepth);
+        int z = zo + random.nextInt(16) + 8;
+        Feature* grassFeature = biome->getGrassFeature(&random);
+        if (grassFeature) {
+            grassFeature->place(level, &random, x, y, z);
+            delete grassFeature;
+        }
+    }*/
     for (int i = 0; i < 10; i++) {
         int x = xo + random.nextInt(16) + 8;
         int y = random.nextInt(128);
         int z = zo + random.nextInt(16) + 8;
         ReedsFeature feature;
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
-	
 
     //if (random.nextInt(32) == 0) {
     //    int x = xo + random.nextInt(16) + 8;
@@ -437,7 +439,7 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(random.nextInt(120) + 8);
         int z = zo + random.nextInt(16) + 8;
         SpringFeature feature(Tile::water->id);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
     for (int i = 0; i < 20; i++) {
@@ -445,22 +447,23 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
         int y = random.nextInt(random.nextInt(random.nextInt(112) + 8) + 8);
         int z = zo + random.nextInt(16) + 8;
         SpringFeature feature(Tile::lava->id);
-		feature.place(level, &random, x, y, z);
+        feature.place(level, &random, x, y, z);
     }
 
-	if (spawnMobs && !level->isClientSide)
-		MobSpawner::postProcessSpawnMobs(level, biome, xo + 8, zo + 8, 16, 16, &random);
+    if (spawnMobs && !level->isClientSide)
+        MobSpawner::postProcessSpawnMobs(level, biome, xo + 8, zo + 8, 16, 16, &random);
 
-	//LOGI("Reading temp: 1\n");
+    //LOGI("Reading temp: 1\n");
     float* temperatures = level->getBiomeSource()->getTemperatureBlock(/*NULL,*/ xo + 8, zo + 8, 16, 16);
     for (int x = xo + 8; x < xo + 8 + 16; x++)
         for (int z = zo + 8; z < zo + 8 + 16; z++) {
             int xp = x - (xo + 8);
-            int zp = z - (zo + 8); 
+            int zp = z - (zo + 8);
             int y = level->getTopSolidBlock(x, z);
             float temp = temperatures[xp * 16 + zp] - (y - 64) / 64.0f * SNOW_SCALE;
             if (temp < SNOW_CUTOFF) {
-                if (y > 0 && y < 128 && level->isEmptyTile(x, y, z) && level->getMaterial(x, y - 1, z)->blocksMotion()) {
+                if (y > 0 && y < 128 && level->isEmptyTile(x, y, z) &&
+                    level->getMaterial(x, y - 1, z)->blocksMotion()) {
                     if (level->getMaterial(x, y - 1, z) != Material::ice) level->setTile(x, y, z, Tile::topSnow->id);
                 }
             }
@@ -471,13 +474,13 @@ void RandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
     level->setTickQueue(levelTicks);
 
     const double et = getTimeS();
-    totalTime += static_cast<float>(et-st);
+    totalTime += static_cast<float>(et - st);
 
     //printf("Time to place features: %f. Total %f\n", et - st, totalTime);
 
     HeavyTile::instaFall = false;
 
-	level->isGeneratingTerrain = false;
+    level->isGeneratingTerrain = false;
 }
 
 LevelChunk* RandomLevelSource::create(int x, int z) {
@@ -485,26 +488,25 @@ LevelChunk* RandomLevelSource::create(int x, int z) {
 }
 
 LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
-	//static int chunkx = 0;
-	int hashedPos = ChunkPos::hashCode(xOffs, zOffs);
+    //static int chunkx = 0;
+    int hashedPos = ChunkPos::hashCode(xOffs, zOffs);
 
-	ChunkMap::iterator it = chunkMap.find(hashedPos);
-	if (it != chunkMap.end())
-		return it->second;
+    ChunkMap::iterator it = chunkMap.find(hashedPos);
+    if (it != chunkMap.end()) return it->second;
 
     // Unsigned: the products wrap around, which is undefined for signed types.
     random.setSeed(static_cast<int>(xOffs * 341872712u + zOffs * 132899541u)); //@fix
 
     unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
     LevelChunk* levelChunk = new LevelChunk(level, blocks, xOffs, zOffs);
-	chunkMap.insert(std::make_pair(hashedPos, levelChunk));
+    chunkMap.insert(std::make_pair(hashedPos, levelChunk));
 
-	Biome** biomes = level->getBiomeSource()->getBiomeBlock(/*biomes, */xOffs * 16, zOffs * 16, 16, 16);
+    Biome** biomes = level->getBiomeSource()->getBiomeBlock(/*biomes, */ xOffs * 16, zOffs * 16, 16, 16);
     float* temperatures = level->getBiomeSource()->temperatures;
-    prepareHeights(xOffs, zOffs, blocks, nullptr, temperatures);//biomes, temperatures);
+    prepareHeights(xOffs, zOffs, blocks, nullptr, temperatures); //biomes, temperatures);
     buildSurfaces(xOffs, zOffs, blocks, biomes);
 
-	//caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+    //caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
     levelChunk->recalcHeightmap();
 
     return levelChunk;
@@ -512,10 +514,10 @@ LevelChunk* RandomLevelSource::getChunk(int xOffs, int zOffs) {
 
 /*private*/
 float* RandomLevelSource::getHeights(float* buffer, int x, int y, int z, int xSize, int ySize, int zSize) {
-	const int size = xSize * ySize * zSize;
-	if (size > MAX_BUFFER_SIZE) {
-		LOGI("RandomLevelSource::getHeights: TOO LARGE BUFFER REQUESTED: {} (max {})\n", size, MAX_BUFFER_SIZE);
-	}
+    const int size = xSize * ySize * zSize;
+    if (size > MAX_BUFFER_SIZE) {
+        LOGI("RandomLevelSource::getHeights: TOO LARGE BUFFER REQUESTED: {} (max {})\n", size, MAX_BUFFER_SIZE);
+    }
 
     float s = 1 * 684.412f;
     float hs = 1 * 684.412f;
@@ -525,7 +527,9 @@ float* RandomLevelSource::getHeights(float* buffer, int x, int y, int z, int xSi
     sr = scaleNoise.getRegion(sr, x, z, xSize, zSize, 1.121f, 1.121f, 0.5f);
     dr = depthNoise.getRegion(dr, x, z, xSize, zSize, 200.0f, 200.0f, 0.5f);
 
-    pnr = perlinNoise1.getRegion(pnr, (float)x, (float)y, (float)z, xSize, ySize, zSize, s / 80.0f, hs / 160.0f, s / 80.0f);
+    pnr = perlinNoise1.getRegion(
+        pnr, (float)x, (float)y, (float)z, xSize, ySize, zSize, s / 80.0f, hs / 160.0f, s / 80.0f
+    );
     ar = lperlinNoise1.getRegion(ar, (float)x, (float)y, (float)z, xSize, ySize, zSize, s, hs, s);
     br = lperlinNoise2.getRegion(br, (float)x, (float)y, (float)z, xSize, ySize, zSize, s, hs, s);
 
@@ -548,7 +552,6 @@ float* RandomLevelSource::getHeights(float* buffer, int x, int y, int z, int xSi
             float scale = ((sr[pp] + 256.0f) / 512);
             scale *= dd;
             if (scale > 1) scale = 1;
-
 
             float depth = (dr[pp] / 8000.0f);
             if (depth < 0) depth = -depth * 0.3f;
@@ -583,9 +586,12 @@ float* RandomLevelSource::getHeights(float* buffer, int x, int y, int z, int xSi
                 float cc = br[p] / 512;
 
                 float v = (pnr[p] / 10 + 1) / 2;
-                if (v < 0) val = bb;
-                else if (v > 1) val = cc;
-                else val = bb + (cc - bb) * v;
+                if (v < 0)
+                    val = bb;
+                else if (v > 1)
+                    val = cc;
+                else
+                    val = bb + (cc - bb) * v;
                 val -= yOffs;
 
                 if (yy > ySize - 4) {
@@ -612,12 +618,21 @@ void RandomLevelSource::calcWaterDepths(ChunkSource* parent, int xt, int zt) {
             int zp = zo + z + 7;
             int h = level->getHeightmap(xp, zp);
             if (h <= 0) {
-                if (level->getHeightmap(xp - 1, zp) > 0 || level->getHeightmap(xp + 1, zp) > 0 || level->getHeightmap(xp, zp - 1) > 0 || level->getHeightmap(xp, zp + 1) > 0) {
+                if (level->getHeightmap(xp - 1, zp) > 0 || level->getHeightmap(xp + 1, zp) > 0 ||
+                    level->getHeightmap(xp, zp - 1) > 0 || level->getHeightmap(xp, zp + 1) > 0) {
                     bool hadWater = false;
-                    if (hadWater || (level->getTile(xp - 1, y, zp) == Tile::calmWater->id && level->getData(xp - 1, y, zp) < 7)) hadWater = true;
-                    if (hadWater || (level->getTile(xp + 1, y, zp) == Tile::calmWater->id && level->getData(xp + 1, y, zp) < 7)) hadWater = true;
-                    if (hadWater || (level->getTile(xp, y, zp - 1) == Tile::calmWater->id && level->getData(xp, y, zp - 1) < 7)) hadWater = true;
-                    if (hadWater || (level->getTile(xp, y, zp + 1) == Tile::calmWater->id && level->getData(xp, y, zp + 1) < 7)) hadWater = true;
+                    if (hadWater ||
+                        (level->getTile(xp - 1, y, zp) == Tile::calmWater->id && level->getData(xp - 1, y, zp) < 7))
+                        hadWater = true;
+                    if (hadWater ||
+                        (level->getTile(xp + 1, y, zp) == Tile::calmWater->id && level->getData(xp + 1, y, zp) < 7))
+                        hadWater = true;
+                    if (hadWater ||
+                        (level->getTile(xp, y, zp - 1) == Tile::calmWater->id && level->getData(xp, y, zp - 1) < 7))
+                        hadWater = true;
+                    if (hadWater ||
+                        (level->getTile(xp, y, zp + 1) == Tile::calmWater->id && level->getData(xp, y, zp + 1) < 7))
+                        hadWater = true;
                     if (hadWater) {
                         for (int x2 = -5; x2 <= 5; x2++) {
                             for (int z2 = -5; z2 <= 5; z2++) {
@@ -649,19 +664,19 @@ void RandomLevelSource::calcWaterDepths(ChunkSource* parent, int xt, int zt) {
 
 bool RandomLevelSource::hasChunk(int x, int y) {
     //return x >= 0 && x < 16 && y >= 0 && y < 16;
-	return true;
+    return true;
 }
 
 bool RandomLevelSource::tick() {
-	return false;
+    return false;
 }
 
 bool RandomLevelSource::shouldSave() {
-	return true;
+    return true;
 }
 
 std::string RandomLevelSource::gatherStats() {
-	return "RandomLevelSource";
+    return "RandomLevelSource";
 }
 
 //bool RandomLevelSource::save(bool force, ProgressListener progressListener) {
@@ -673,51 +688,40 @@ Biome::MobList RandomLevelSource::getMobsAt(const MobCategory& mobCategory, int 
     if (biomeSource == nullptr) {
         return Biome::MobList();
     }
-//    static Stopwatch sw; sw.start();
+    //    static Stopwatch sw; sw.start();
     Biome* biome = biomeSource->getBiome(x, z);
-//    sw.stop();
-//    sw.printEvery(10, "getBiome::");
+    //    sw.stop();
+    //    sw.printEvery(10, "getBiome::");
     if (biome == nullptr) {
         return Biome::MobList();
     }
     return biome->getMobs(mobCategory);
 }
 
+LevelChunk* PerformanceTestChunkSource::create(int x, int z) {
+    unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
+    memset(blocks, 0, LevelChunk::ChunkBlockCount);
 
-LevelChunk* PerformanceTestChunkSource::create(int x, int z)
-{
-	unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
-	memset(blocks, 0, LevelChunk::ChunkBlockCount);
+    for (int y = 0; y < 65; y++) {
+        if (y < 60) {
+            for (int x = (y + 1) & 1; x < 16; x += 2) {
+                for (int z = y & 1; z < 16; z += 2) {
+                    blocks[x << 11 | z << 7 | y] = 3;
+                }
+            }
+        } else {
+            for (int x = 0; x < 16; x += 2) {
+                for (int z = 0; z < 16; z += 2) {
+                    blocks[x << 11 | z << 7 | y] = 3;
+                }
+            }
+        }
+    }
 
-	for (int y = 0; y < 65; y++)
-	{
-		if (y < 60)
-		{
-			for (int x = (y + 1) & 1; x < 16; x += 2)
-			{
-				for (int z = y & 1; z < 16; z += 2)
-				{
-					blocks[x << 11 | z << 7 | y] = 3;
-				}
-			}
-		}
-		else
-		{
-			for (int x = 0; x < 16; x += 2)
-			{
-				for (int z = 0; z < 16; z += 2)
-				{
-					blocks[x << 11 | z << 7 | y] = 3;
-				}
-			}
+    LevelChunk* levelChunk = new LevelChunk(level, blocks, x, z);
 
-		}
-	}
+    //caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+    levelChunk->recalcHeightmap();
 
-	LevelChunk* levelChunk = new LevelChunk(level, blocks, x, z);
-
-	//caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
-	levelChunk->recalcHeightmap();
-
-	return levelChunk;
+    return levelChunk;
 }

@@ -10,27 +10,27 @@ class Mob;
 
 // The shared part of door goals: finds a wooden door the mob bumps into on its path,
 // and runs until the mob has passed it
-class DoorInteractGoal: public Goal
+class DoorInteractGoal : public Goal
 {
 public:
-	DoorInteractGoal(Mob* mob);
+    DoorInteractGoal(Mob* mob);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
-	void tick() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
+    void tick() override;
 
 protected:
-	Mob* mob;
-	int doorX, doorY, doorZ;
-	DoorTile* doorTile;
+    Mob* mob;
+    int doorX, doorY, doorZ;
+    DoorTile* doorTile;
 
 private:
-	bool findDoorOnPath();
-	DoorTile* getDoorTile(int x, int y, int z);
+    bool findDoorOnPath();
+    DoorTile* getDoorTile(int x, int y, int z);
 
-	bool passed;
-	float doorOpenDirX, doorOpenDirZ;
+    bool passed;
+    float doorOpenDirX, doorOpenDirZ;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__DoorInteractGoal_H__*/

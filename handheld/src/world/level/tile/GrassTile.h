@@ -10,16 +10,17 @@
 
 #include "Tile.h"
 
-class GrassTile: public Tile
+class GrassTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-	static constexpr int MIN_BRIGHTNESS = 4;
+    static constexpr int MIN_BRIGHTNESS = 4;
 
-	GrassTile(int id);
+    GrassTile(int id);
 
-	int getTexture(LevelSource* level, int x, int y, int z, int face) override;
-	int getTexture(int face, int data) override;
+    int getTexture(LevelSource* level, int x, int y, int z, int face) override;
+    int getTexture(int face, int data) override;
     int getColor(LevelSource* level, int x, int y, int z) override;
 
     void tick(Level* level, int x, int y, int z, Random* random) override;

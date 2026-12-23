@@ -8,17 +8,17 @@
 class Mob;
 
 // Makes the mob jump on its next AI tick
-class JumpControl: public Control
+class JumpControl : public Control
 {
 public:
-	JumpControl(Mob* mob);
+    JumpControl(Mob* mob);
 
-	void jump();
-	void tick();
+    void jump();
+    void tick();
 
 private:
-	Mob* mob;
-	bool _jump;
+    Mob* mob;
+    bool _jump;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__JumpControl_H__*/

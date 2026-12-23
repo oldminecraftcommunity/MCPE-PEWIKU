@@ -9,9 +9,10 @@
 class Tile;
 class Tier;
 
-class ShovelItem: public DiggerItem
+class ShovelItem : public DiggerItem
 {
     using super = DiggerItem;
+
 public:
     ShovelItem(int id, const Tier& tier);
 

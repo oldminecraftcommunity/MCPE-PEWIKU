@@ -3,9 +3,7 @@
 #include "../material/Material.h"
 #include "../Level.h"
 
-LiquidTileStatic::LiquidTileStatic(int id, const Material* material)
-:	super(id, material)
-{
+LiquidTileStatic::LiquidTileStatic(int id, const Material* material) : super(id, material) {
     setTicking(false);
     if (material == Material::lava) setTicking(true);
 }

@@ -5,14 +5,15 @@
 #include "../level/tile/FireTile.h"
 #include "../entity/player/Player.h"
 
-FlintAndSteelItem::FlintAndSteelItem(int id)
-:   super(id)
-{
-	setMaxStackSize(1);
-	setMaxDamage(64);
+FlintAndSteelItem::FlintAndSteelItem(int id) : super(id) {
+    setMaxStackSize(1);
+    setMaxDamage(64);
 }
 
-bool FlintAndSteelItem::useOn(ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
+bool FlintAndSteelItem::useOn(
+    ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY,
+    float clickZ
+) {
     if (face == 0) y--;
     if (face == 1) y++;
     if (face == 2) z--;

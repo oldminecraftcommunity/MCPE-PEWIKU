@@ -8,27 +8,28 @@
 class CompoundTag;
 class Level;
 
-class Chicken: public Animal
+class Chicken : public Animal
 {
     using super = Animal;
+
 public:
     Chicken(Level* level);
 
-	int getEntityTypeId() const override;
+    int getEntityTypeId() const override;
 
     /*@Override*/
     int getMaxHealth() override;
 
     void aiStep() override;
-	bool isFood(const ItemInstance* item) override;
+    bool isFood(const ItemInstance* item) override;
 
-	// A chicken that a baby zombie rides lays no eggs
-	bool isChickenJockey() const;
-	void setChickenJockey(bool jockey);
-	void positionRider(Entity& rider) override;
+    // A chicken that a baby zombie rides lays no eggs
+    bool isChickenJockey() const;
+    void setChickenJockey(bool jockey);
+    void positionRider(Entity& rider) override;
 
-	void addAdditonalSaveData(CompoundTag& tag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& tag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
     void causeFallDamage(float distance) override;
@@ -41,19 +42,19 @@ protected:
     void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/) override;
 
 private:
-	void updateFlap();
-	void layEggs();
-	void resetEggTime();
+    void updateFlap();
+    void layEggs();
+    void resetEggTime();
 
 public:
-	float flap;
-	float flapSpeed;
-	float oFlapSpeed, oFlap;
-	float flapping;
+    float flap;
+    float flapSpeed;
+    float oFlapSpeed, oFlap;
+    float flapping;
 
 private:
-	int eggTime;
-	bool chickenJockey;
+    int eggTime;
+    bool chickenJockey;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Chicken_H__*/

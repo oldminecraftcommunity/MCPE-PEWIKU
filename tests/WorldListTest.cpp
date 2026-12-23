@@ -13,7 +13,8 @@
 
 namespace {
 
-class FakeLevels : public LevelStorageSource {
+class FakeLevels : public LevelStorageSource
+{
 public:
     std::set<std::string> ids;
 
@@ -42,8 +43,9 @@ TEST_CASE("A line of the server file gives the same server back") {
 
 TEST_CASE("Broken lines of the server file are skipped") {
     ExternalServer server;
-    for (const char* line : {"", "1", "1:name", "1:name:19132", "1::host:19132", "1:name::19132",
-                             "1:name:host:", "1:name:host:0", "1:name:host:65536", "1:name:host:port"}) {
+    for (const char* line :
+         {"", "1", "1:name", "1:name:19132", "1::host:19132", "1:name::19132", "1:name:host:", "1:name:host:0",
+          "1:name:host:65536", "1:name:host:port"}) {
         CAPTURE(line);
         CHECK_FALSE(ExternalServerFile::parse(line, server));
     }

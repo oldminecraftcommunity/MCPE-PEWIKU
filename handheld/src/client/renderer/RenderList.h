@@ -7,33 +7,32 @@ class RenderChunk;
 
 class RenderList
 {
-	static constexpr int MAX_NUM_OBJECTS = 1024 * 3;
+    static constexpr int MAX_NUM_OBJECTS = 1024 * 3;
 
 public:
-	RenderList();
-	~RenderList();
+    RenderList();
+    ~RenderList();
 
     void init(float xOff, float yOff, float zOff);
 
-	void addR(const RenderChunk& chunk);
+    void addR(const RenderChunk& chunk);
 
-	__inline void next() { ++listIndex; }
+    __inline void next() { ++listIndex; }
 
     void render();
-	void renderChunks();
+    void renderChunks();
 
     void clear();
 
+    float xOff, yOff, zOff;
+    RenderChunk* rlists;
 
-	float xOff, yOff, zOff;
-	RenderChunk* rlists;
-
-	int listIndex;
-	bool inited;
-	bool rendered;
+    int listIndex;
+    bool inited;
+    bool rendered;
 
 private:
-	int bufferLimit;
+    int bufferLimit;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__RenderList_H__*/

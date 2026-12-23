@@ -9,19 +9,19 @@
 class PathfinderMob;
 
 // Walks back towards the home area of a mob that left it
-class MoveTowardsRestrictionGoal: public Goal
+class MoveTowardsRestrictionGoal : public Goal
 {
 public:
-	MoveTowardsRestrictionGoal(PathfinderMob* mob, float speedModifier);
+    MoveTowardsRestrictionGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
 
 private:
-	PathfinderMob* mob;
-	float speedModifier;
-	Vec3 wanted;
+    PathfinderMob* mob;
+    float speedModifier;
+    Vec3 wanted;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__MoveTowardsRestrictionGoal_H__*/

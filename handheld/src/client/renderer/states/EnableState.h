@@ -4,14 +4,10 @@
 #include "../gles.h"
 
 struct EnableState {
-	GLenum state;
+    GLenum state;
 
-	EnableState(GLenum s) : state(s) {
-		glEnable2(state);
-	}
-	~EnableState() {
-		glDisable2(state);
-	}
+    EnableState(GLenum s) : state(s) { glEnable2(state); }
+    ~EnableState() { glDisable2(state); }
 };
 
 #endif // ENABLESTATE_H

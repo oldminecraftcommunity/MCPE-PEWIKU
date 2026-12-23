@@ -19,22 +19,23 @@ class CompoundTag;
  * otherwise similar to Animal
  *
  */
-class WaterAnimal: public PathfinderMob, public Creature
+class WaterAnimal : public PathfinderMob, public Creature
 {
     using super = PathfinderMob;
+
 public:
     WaterAnimal(Level* level);
 
     /*@Override*/
     bool isWaterMob() override;
 
-	void addAdditonalSaveData(CompoundTag& entityTag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& entityTag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
-	bool canSpawn() override;
+    bool canSpawn() override;
 
     int getAmbientSoundInterval() override;
-	int getCreatureBaseType() const override;
+    int getCreatureBaseType() const override;
 
 protected:
     bool removeWhenFarAway() override;

@@ -7,10 +7,13 @@
 namespace {
 
 // The area is 100 high and the content 300
-DragScroll makeScroll() { return DragScroll(100, 300); }
+DragScroll makeScroll() {
+    return DragScroll(100, 300);
+}
 
 void letFly(DragScroll& scroll, double from, int milliseconds) {
-    for (int ms = 0; ms <= milliseconds; ms += 16) scroll.update(0, from + ms);
+    for (int ms = 0; ms <= milliseconds; ms += 16)
+        scroll.update(0, from + ms);
 }
 
 } // namespace
@@ -125,7 +128,8 @@ TEST_CASE("A quick drag travels the same distance with or without intermediate f
     quick.press(85, 0);
     slow.press(85, 0);
     quick.update(20, 65);
-    for (int i = 1; i <= 65; ++i) slow.update(float(85 - i), i);
+    for (int i = 1; i <= 65; ++i)
+        slow.update(float(85 - i), i);
     CHECK(quick.getOffset() == slow.getOffset());
     CHECK(quick.getOffset() == 60);
 }

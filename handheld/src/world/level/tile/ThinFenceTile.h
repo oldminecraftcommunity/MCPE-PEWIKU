@@ -7,43 +7,32 @@
 #include "../material/Material.h"
 #include "../../phys/AABB.h"
 
-class ThinFenceTile: public Tile
+class ThinFenceTile : public Tile
 {
     using super = Tile;
+
 public:
     ThinFenceTile(int id, int tex, int edgeTex, const Material* material, bool dropsResources)
-    :   super(id, tex, material),
-        edgeTexture(edgeTex),
-        dropsResources(dropsResources)
-    {
-    }
+        : super(id, tex, material), edgeTexture(edgeTex), dropsResources(dropsResources) {}
 
     /*@Override*/
-    int getResource(int data, Random* random/*, int playerBonusLevel*/) override {
+    int getResource(int data, Random* random /*, int playerBonusLevel*/) override {
         if (!dropsResources) {
             return 0;
         }
-        return super::getResource(data, random/*, playerBonusLevel*/);
+        return super::getResource(data, random /*, playerBonusLevel*/);
     }
 
     /*@Override*/
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
     /*@Override*/
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-	int getRenderLayer() override {
-		return Tile::RENDERLAYER_ALPHATEST;
-	}
+    int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }
 
     /*@Override*/
-    int getRenderShape() override {
-        return Tile::SHAPE_IRON_FENCE;
-    }
+    int getRenderShape() override { return Tile::SHAPE_IRON_FENCE; }
 
     /*@Override*/
     bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face) override {
@@ -53,7 +42,7 @@ public:
     }
 
     /*@Override*/
-    void addAABBs(Level* level, int x, int y, int z, const AABB* box, std::vector<AABB>& boxes ) override {
+    void addAABBs(Level* level, int x, int y, int z, const AABB* box, std::vector<AABB>& boxes) override {
         bool n = attachsTo(level->getTile(x, y, z - 1));
         bool s = attachsTo(level->getTile(x, y, z + 1));
         bool w = attachsTo(level->getTile(x - 1, y, z));
@@ -82,9 +71,7 @@ public:
     }
 
     /*@Override*/
-    void updateDefaultShape() override {
-        setShape(0, 0, 0, 1, 1, 1);
-    }
+    void updateDefaultShape() override { setShape(0, 0, 0, 1, 1, 1); }
 
     /*@Override*/
     void updateShape(LevelSource* level, int x, int y, int z) override {
@@ -118,13 +105,10 @@ public:
         setShape(minX, 0, minZ, maxX, 1, maxZ);
     }
 
-    int getEdgeTexture() {
-        return edgeTexture;
-    }
+    int getEdgeTexture() { return edgeTexture; }
 
-	bool attachsTo(int tile) {
-        return Tile::solid[tile] || tile == id || tile == Tile::glass->id;
-    }
+    bool attachsTo(int tile) { return Tile::solid[tile] || tile == id || tile == Tile::glass->id; }
+
 private:
     int edgeTexture;
     const bool dropsResources;

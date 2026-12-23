@@ -8,36 +8,36 @@
 #include "geom/ModelPart.h"
 #include "../../world/entity/Entity.h"
 
-class CreeperModel: public Model
+class CreeperModel : public Model
 {
     using super = Model;
+
 public:
     ModelPart head, /*hair,*/ body, leg0, leg1, leg2, leg3;
 
     CreeperModel(float g = 0)
-    :   head(0, 0),
-        //hair(32, 0),
-        body(16, 16),
-        leg0(0, 16),
-        leg1(0, 16),
-        leg2(0, 16),
-        leg3(0, 16)
-    {
+        : head(0, 0),
+          //hair(32, 0),
+          body(16, 16),
+          leg0(0, 16),
+          leg1(0, 16),
+          leg2(0, 16),
+          leg3(0, 16) {
         float yo = 4;
 
-    	head.setModel(this);
-    	//hair.setModel(this);
-    	body.setModel(this);
-    	leg0.setModel(this);
-    	leg1.setModel(this);
-    	leg2.setModel(this);
-    	leg3.setModel(this);
+        head.setModel(this);
+        //hair.setModel(this);
+        body.setModel(this);
+        leg0.setModel(this);
+        leg1.setModel(this);
+        leg2.setModel(this);
+        leg3.setModel(this);
 
         head.addBox(-4, -8, -4, 8, 8, 8, g); // Head
         head.setPos(0, yo, 0);
 
-//         hair.addBox(-4, -8, -4, 8, 8, 8, g + 0.5f); // Head
-//         hair.setPos(0, yo, 0);
+        //         hair.addBox(-4, -8, -4, 8, 8, 8, g + 0.5f); // Head
+        //         hair.setPos(0, yo, 0);
 
         body.addBox(-4, 0, -2, 8, 12, 4, g); // Body
         body.setPos(0, yo, 0);
@@ -68,10 +68,10 @@ public:
     }
 
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
-        head.yRot = yRot / (float) (180 / Mth::PI);
-        head.xRot = xRot / (float) (180 / Mth::PI);
+        head.yRot = yRot / (float)(180 / Mth::PI);
+        head.xRot = xRot / (float)(180 / Mth::PI);
 
-		const float pend = (Mth::cos(time * 0.6662f) * 1.4f) * r;
+        const float pend = (Mth::cos(time * 0.6662f) * 1.4f) * r;
         leg0.xRot = pend;
         leg1.xRot = -pend;
         leg2.xRot = -pend;

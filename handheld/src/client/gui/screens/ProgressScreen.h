@@ -5,30 +5,31 @@
 #include "loading/LoadingState.h"
 
 // While a world is built or loaded, or the game joins a server. Joining can be cancelled at any stage.
-class ProgressScreen : public MessageScreen {
+class ProgressScreen : public MessageScreen
+{
 public:
-	// The subject is the name of the world or the server
-	explicit ProgressScreen(Loading::Purpose purpose = Loading::Purpose::SavedWorld, const std::string& subject = "");
+    // The subject is the name of the world or the server
+    explicit ProgressScreen(Loading::Purpose purpose = Loading::Purpose::SavedWorld, const std::string& subject = "");
 
-	void init() override;
-	void tick() override;
-	void render(int xm, int ym, float a) override;
-	bool renderGameBehind() override { return false; }
+    void init() override;
+    void tick() override;
+    void render(int xm, int ym, float a) override;
+    bool renderGameBehind() override { return false; }
 
 private:
-	void refresh();
-	// The connection ends once the world is not being built
-	void cancel();
-	void watchChunks();
-	void leaveFor(Screen* next);
+    void refresh();
+    // The connection ends once the world is not being built
+    void cancel();
+    void watchChunks();
+    void leaveFor(Screen* next);
 
-	const Loading::Purpose purpose;
-	LoadingProgress progress;
-	Loading::State state;
-	double startTime = 0;
-	TextButton* cancelButton = nullptr;
-	bool isCancelled = false;
-	bool isLeaving = false;
-	int lastChunks = -1;
-	double lastChunkTime = 0;
+    const Loading::Purpose purpose;
+    LoadingProgress progress;
+    Loading::State state;
+    double startTime = 0;
+    TextButton* cancelButton = nullptr;
+    bool isCancelled = false;
+    bool isLeaving = false;
+    int lastChunks = -1;
+    double lastChunkTime = 0;
 };

@@ -9,23 +9,16 @@
 #include "../Level.h"
 #include "../../phys/AABB.h"
 
-class FenceTile: public Tile
+class FenceTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-    FenceTile(int id, int tex)
-    :   super(id, tex, Material::wood)
-    {
-    }
+    FenceTile(int id, int tex) : super(id, tex, Material::wood) {}
 
-    FenceTile(int id, int tex, const Material* material)
-    :   super(id, tex, material)
-    {
-    }
+    FenceTile(int id, int tex, const Material* material) : super(id, tex, material) {}
 
-    bool mayPlace(Level* level, int x, int y, int z) override {
-        return super::mayPlace(level, x, y, z);
-    }
+    bool mayPlace(Level* level, int x, int y, int z) override { return super::mayPlace(level, x, y, z); }
 
     /*@Override*/
     AABB* getAABB(Level* level, int x, int y, int z) override {
@@ -52,8 +45,8 @@ public:
             east = 1;
         }
 
-		tmpBB.set((float)x + west, (float)y, (float)z + north, (float)x + east, (float)y + 1.5f, (float)z + south);
-		return &tmpBB;
+        tmpBB.set((float)x + west, (float)y, (float)z + north, (float)x + east, (float)y + 1.5f, (float)z + south);
+        return &tmpBB;
     }
 
     /*@Override*/
@@ -84,21 +77,13 @@ public:
         setShape(west, 0, north, east, 1.0f, south);
     }
 
-    bool blocksLight() {
-        return false;
-    }
+    bool blocksLight() { return false; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_FENCE;
-    }
+    int getRenderShape() override { return Tile::SHAPE_FENCE; }
 
     bool connectsTo(LevelSource* level, int x, int y, int z) {
         int tile = level->getTile(x, y, z);

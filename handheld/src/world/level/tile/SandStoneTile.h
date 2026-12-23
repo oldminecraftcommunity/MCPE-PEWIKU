@@ -11,27 +11,26 @@
 #include "Tile.h"
 #include "MultiTextureTile.h"
 
-class SandStoneTile: public MultiTextureTile
+class SandStoneTile : public MultiTextureTile
 {
-	using super = MultiTextureTile;
+    using super = MultiTextureTile;
+
 public:
-	SandStoneTile(int id, const int* textures, int texCount)
-	:	super(id, textures, texCount, Material::stone)
-	{}
+    SandStoneTile(int id, const int* textures, int texCount) : super(id, textures, texCount, Material::stone) {}
 
-	int getTexture(int face, int data) override {
-		if (face == Facing::UP || (face == Facing::DOWN && data > 0)) {
-			return 11 * 16;//tex - 16;
-		}
-		if (face == Facing::DOWN) {
-			return 13 * 16;//tex + 16;
-		}
-		return super::getTexture(face, data);
-	}
+    int getTexture(int face, int data) override {
+        if (face == Facing::UP || (face == Facing::DOWN && data > 0)) {
+            return 11 * 16; //tex - 16;
+        }
+        if (face == Facing::DOWN) {
+            return 13 * 16; //tex + 16;
+        }
+        return super::getTexture(face, data);
+    }
 
-	static constexpr int TYPE_DEFAULT     = 0;
-	static constexpr int TYPE_HEIROGLYPHS = 1;
-	static constexpr int TYPE_SMOOTHSIDE  = 2;
+    static constexpr int TYPE_DEFAULT = 0;
+    static constexpr int TYPE_HEIROGLYPHS = 1;
+    static constexpr int TYPE_SMOOTHSIDE = 2;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__SandStoneTile_H__*/

@@ -12,17 +12,11 @@ public:
 
     float u, v;
 
-	VertexPT() = default;
+    VertexPT() = default;
 
-    VertexPT(float x, float y, float z, float u_, float v_)
-		:	pos(x, y, z),
-			u(u_),
-			v(v_)
-	{}
+    VertexPT(float x, float y, float z, float u_, float v_) : pos(x, y, z), u(u_), v(v_) {}
 
-    VertexPT remap(float u, float v) {
-        return VertexPT(*this, u, v);
-    }
+    VertexPT remap(float u, float v) { return VertexPT(*this, u, v); }
 
     VertexPT(const VertexPT& vertex, float u_, float v_) {
         pos = vertex.pos;

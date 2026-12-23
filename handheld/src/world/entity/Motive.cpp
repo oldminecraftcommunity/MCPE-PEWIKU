@@ -31,54 +31,47 @@ const Motive Motive::Water("Water", 32, 32, 6 * 16, 10 * 16, false);
 const Motive* Motive::DefaultImage = &Motive::Kebab;
 
 std::vector<const Motive*> Motive::getAllMotivesAsList() {
-	std::vector<const Motive*> motives;
-	motives.push_back(&Kebab);
-	motives.push_back(&Aztec2);
-	motives.push_back(&Alban);
-	motives.push_back(&Bomb);
-	motives.push_back(&Plant);
-	motives.push_back(&Wasteland);
-	motives.push_back(&Pool);
-	motives.push_back(&Courbet);
-	motives.push_back(&Sea);
-	motives.push_back(&Sunset);
-	motives.push_back(&Creebet);
-	motives.push_back(&Wanderer);
-	motives.push_back(&Graham);
-	motives.push_back(&Match);
-	motives.push_back(&Bust);
-	motives.push_back(&Stage);
-	motives.push_back(&Void);
-	motives.push_back(&SkullAndRoses);
-	motives.push_back(&Fighters);
-	motives.push_back(&Pointer);
-	motives.push_back(&Pigscene);
-	motives.push_back(&BurningSkull);
-	motives.push_back(&Skeleton);
-	motives.push_back(&DonkeyKong);
+    std::vector<const Motive*> motives;
+    motives.push_back(&Kebab);
+    motives.push_back(&Aztec2);
+    motives.push_back(&Alban);
+    motives.push_back(&Bomb);
+    motives.push_back(&Plant);
+    motives.push_back(&Wasteland);
+    motives.push_back(&Pool);
+    motives.push_back(&Courbet);
+    motives.push_back(&Sea);
+    motives.push_back(&Sunset);
+    motives.push_back(&Creebet);
+    motives.push_back(&Wanderer);
+    motives.push_back(&Graham);
+    motives.push_back(&Match);
+    motives.push_back(&Bust);
+    motives.push_back(&Stage);
+    motives.push_back(&Void);
+    motives.push_back(&SkullAndRoses);
+    motives.push_back(&Fighters);
+    motives.push_back(&Pointer);
+    motives.push_back(&Pigscene);
+    motives.push_back(&BurningSkull);
+    motives.push_back(&Skeleton);
+    motives.push_back(&DonkeyKong);
 
-	motives.push_back(&Earth);
-	motives.push_back(&Wind);
-	motives.push_back(&Fire);
-	motives.push_back(&Water);
+    motives.push_back(&Earth);
+    motives.push_back(&Wind);
+    motives.push_back(&Fire);
+    motives.push_back(&Water);
 
-	return motives;
+    return motives;
 }
 
-const Motive* Motive::getMotiveByName( const std::string& name ) {
-	std::vector<const Motive*> allMovies = getAllMotivesAsList();
-	for(std::vector<const Motive*>::iterator i = allMovies.begin(); i != allMovies.end(); ++i) {
-		if((*i)->name == name)
-			return *i;
-	}
-	return DefaultImage;
+const Motive* Motive::getMotiveByName(const std::string& name) {
+    std::vector<const Motive*> allMovies = getAllMotivesAsList();
+    for (std::vector<const Motive*>::iterator i = allMovies.begin(); i != allMovies.end(); ++i) {
+        if ((*i)->name == name) return *i;
+    }
+    return DefaultImage;
 }
 
-Motive::Motive( std::string name, int w, int h, int uo, int vo, bool isPublic /*= true*/ )
-:	name(name),
-	w(w),
-	h(h),
-	uo(uo),
-	vo(vo),
-	isPublic(isPublic)
-{}
+Motive::Motive(std::string name, int w, int h, int uo, int vo, bool isPublic /*= true*/)
+    : name(name), w(w), h(h), uo(uo), vo(vo), isPublic(isPublic) {}

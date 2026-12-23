@@ -5,22 +5,21 @@
 
 /* import static org.lwjgl.opengl.GL11.* */
 
-
 // 1) Stolen and ported to java from the web somewhere.
 // 2) ... and then ported back to C++!
 
 //***********************************************************************//
-//																		 //
-//		- "Talk to me like I'm a 3 year old!" Programming Lessons -		 //
-//																		 //
-//		$Author:		DigiBen		digiben@gametutorials.com			 //
-//																		 //
-//		$Program:		Frustum Culling									 //
-//																		 //
-//		$Description:	Demonstrates checking if shapes are in view		 //
-//																		 //
-//		$Date:			8/28/01											 //
-//																		 //
+//                                                                       //
+//      - "Talk to me like I'm a 3 year old!" Programming Lessons -      //
+//                                                                       //
+//      $Author:        DigiBen     digiben@gametutorials.com            //
+//                                                                       //
+//      $Program:       Frustum Culling                                  //
+//                                                                       //
+//      $Description:   Demonstrates checking if shapes are in view      //
+//                                                                       //
+//      $Date:          8/28/01                                          //
+//                                                                       //
 //***********************************************************************//
 
 //#include "main.h"
@@ -28,23 +27,25 @@
 #include "FrustumData.h"
 #include "../../../util/Mth.h"
 
-class Frustum: public FrustumData
+class Frustum : public FrustumData
 {
 public:
     Frustum(const float* projection, const float* modelView);
 
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
     /////
-    /////	This normalizes a plane (A side) from a given frustum.
+    /////   This normalizes a plane (A side) from a given frustum.
     /////
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
 private:
-    void normalizePlane(float frustum[6][4], int side)
-    {
+    void normalizePlane(float frustum[6][4], int side) {
         // Here we calculate the magnitude of the normal to the plane (point A B C)
         // Remember that (A, B, C) is that same thing as the normal's (X, Y, Z).
         // To calculate magnitude you use the equation:  magnitude = sqrt( x^2 + y^2 + z^2)
-        float invMagnitude = Mth::invSqrt(frustum[side][A] * frustum[side][A] + frustum[side][B] * frustum[side][B] + frustum[side][C] * frustum[side][C]);
+        float invMagnitude = Mth::invSqrt(
+            frustum[side][A] * frustum[side][A] + frustum[side][B] * frustum[side][B] +
+            frustum[side][C] * frustum[side][C]
+        );
 
         // Then we divide the plane's values by it's magnitude.
         // This makes it easier to work with.
@@ -54,8 +55,7 @@ private:
         frustum[side][D] *= invMagnitude;
     }
 
-    void calculateFrustum(const float* proj, const float* modl)
-    {
+    void calculateFrustum(const float* proj, const float* modl) {
         float clip[16];
         clip[0] = modl[0] * proj[0] + modl[1] * proj[4] + modl[2] * proj[8] + modl[3] * proj[12];
         clip[1] = modl[0] * proj[1] + modl[1] * proj[5] + modl[2] * proj[9] + modl[3] * proj[13];

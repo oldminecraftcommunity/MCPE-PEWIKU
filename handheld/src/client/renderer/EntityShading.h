@@ -10,21 +10,21 @@ class Vec3;
 class EntityShading
 {
 public:
-	// The lights stay where the modelview has the world's axes at this moment
-	static void begin();
-	static void end();
-	// For what is drawn without normals
-	static float getLight(const Vec3& normal);
+    // The lights stay where the modelview has the world's axes at this moment
+    static void begin();
+    static void end();
+    // For what is drawn without normals
+    static float getLight(const Vec3& normal);
 
-	// For a draw call. A normal is three signed bytes.
-	static void enableNormals(GLsizei stride, const GLvoid* pointer);
-	static void disableNormals();
+    // For a draw call. A normal is three signed bytes.
+    static void enableNormals(GLsizei stride, const GLvoid* pointer);
+    static void disableNormals();
 
-	// Draws what the Tesselator built with normals
-	static void draw(GLuint bufferId, GLsizei vertices);
+    // Draws what the Tesselator built with normals
+    static void draw(GLuint bufferId, GLsizei vertices);
 
 private:
-	static bool isOn;
+    static bool isOn;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__EntityShading_H__*/

@@ -9,107 +9,107 @@ constexpr float CoastMs = 300, SpringMs = 50;
 constexpr float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
 
 DragScroll::DragScroll(int areaHeight, int contentHeight) {
-	resize(areaHeight, contentHeight);
+    resize(areaHeight, contentHeight);
 }
 
 void DragScroll::resize(int areaHeight, int contentHeight) {
-	limit = contentHeight > areaHeight ? (float)(contentHeight - areaHeight) : 0.0f;
-	offset = clamp(offset);
-	flying = false;
+    limit = contentHeight > areaHeight ? (float)(contentHeight - areaHeight) : 0.0f;
+    offset = clamp(offset);
+    flying = false;
 }
 
 float DragScroll::clamp(float value) const {
-	return value < 0 ? 0 : value > limit ? limit : value;
+    return value < 0 ? 0 : value > limit ? limit : value;
 }
 
 void DragScroll::press(float y, double timeMs) {
-	pressed = true;
-	dragged = flying = false;
-	offset = clamp(offset);
-	pressY = lastY = y;
-	pressOffset = offset;
-	pressTime = lastDragTime = timeMs;
+    pressed = true;
+    dragged = flying = false;
+    offset = clamp(offset);
+    pressY = lastY = y;
+    pressOffset = offset;
+    pressTime = lastDragTime = timeMs;
 }
 
 void DragScroll::drag(float y, double timeMs) {
-	if (!dragged) {
-		if (std::abs(y - pressY) < DragThreshold) return;
-		// The movement past the threshold counts too, even when one long frame holds all of it
-		dragged = true;
-		pressY += y > pressY ? DragThreshold : -DragThreshold;
-	}
-	if (y == lastY) return;
-	lastY = y;
-	lastDragTime = timeMs;
-	const float wanted = pressOffset - (y - pressY);
-	// Behind an end the content moves two times slower
-	offset = clamp(wanted) + (wanted - clamp(wanted)) / 2;
+    if (!dragged) {
+        if (std::abs(y - pressY) < DragThreshold) return;
+        // The movement past the threshold counts too, even when one long frame holds all of it
+        dragged = true;
+        pressY += y > pressY ? DragThreshold : -DragThreshold;
+    }
+    if (y == lastY) return;
+    lastY = y;
+    lastDragTime = timeMs;
+    const float wanted = pressOffset - (y - pressY);
+    // Behind an end the content moves two times slower
+    offset = clamp(wanted) + (wanted - clamp(wanted)) / 2;
 }
 
 bool DragScroll::release(float y, double timeMs) {
-	if (!pressed) return false;
-	// A click inside one frame has not been seen by update
-	if (y != lastY) drag(y, timeMs);
-	const bool wasDragged = dragged, isFlick = dragged && timeMs - lastDragTime <= FlickMs;
-	pressed = dragged = false;
-	const float duration = (float)(timeMs - pressTime);
-	speed = isFlick ? (offset - pressOffset) / (duration > 16 ? duration : 16) : 0;
-	if (std::abs(speed) < MinFlickSpeed) speed = 0;
-	releaseOffset = offset;
-	releaseTime = timeMs;
-	flying = speed != 0 || offset != clamp(offset);
+    if (!pressed) return false;
+    // A click inside one frame has not been seen by update
+    if (y != lastY) drag(y, timeMs);
+    const bool wasDragged = dragged, isFlick = dragged && timeMs - lastDragTime <= FlickMs;
+    pressed = dragged = false;
+    const float duration = (float)(timeMs - pressTime);
+    speed = isFlick ? (offset - pressOffset) / (duration > 16 ? duration : 16) : 0;
+    if (std::abs(speed) < MinFlickSpeed) speed = 0;
+    releaseOffset = offset;
+    releaseTime = timeMs;
+    flying = speed != 0 || offset != clamp(offset);
 
-	if (offset != clamp(offset)) {
-		edge = clamp(offset);
-		edgeTime = 0;
-	} else if (speed != 0) {
-		edge = speed > 0 ? limit : 0;
-		// The time when the glide reaches the end, from the inverse of its exponent; -1 when it stops short
-		const float fraction = (edge - offset) / (speed * CoastMs);
-		edgeTime = fraction < 1 ? -CoastMs * std::log1p(-fraction) : -1;
-	}
-	return wasDragged;
+    if (offset != clamp(offset)) {
+        edge = clamp(offset);
+        edgeTime = 0;
+    } else if (speed != 0) {
+        edge = speed > 0 ? limit : 0;
+        // The time when the glide reaches the end, from the inverse of its exponent; -1 when it stops short
+        const float fraction = (edge - offset) / (speed * CoastMs);
+        edgeTime = fraction < 1 ? -CoastMs * std::log1p(-fraction) : -1;
+    }
+    return wasDragged;
 }
 
 void DragScroll::update(float y, double timeMs) {
-	if (pressed) drag(y, timeMs);
-	if (flying) fly((float)(timeMs - releaseTime));
+    if (pressed) drag(y, timeMs);
+    if (flying) fly((float)(timeMs - releaseTime));
 }
 
 // Counted from the release: a late frame neither skips a step nor changes the path
 void DragScroll::fly(float elapsedMs) {
-	if (edgeTime < 0 || elapsedMs < edgeTime) {
-		const float travel = -std::expm1(-elapsedMs / CoastMs);
-		offset = releaseOffset + speed * CoastMs * travel;
-		if (std::abs(speed * CoastMs * (1 - travel)) < 0.01f) {
-			offset = clamp(releaseOffset + speed * CoastMs);
-			flying = false;
-		}
-		return;
-	}
+    if (edgeTime < 0 || elapsedMs < edgeTime) {
+        const float travel = -std::expm1(-elapsedMs / CoastMs);
+        offset = releaseOffset + speed * CoastMs * travel;
+        if (std::abs(speed * CoastMs * (1 - travel)) < 0.01f) {
+            offset = clamp(releaseOffset + speed * CoastMs);
+            flying = false;
+        }
+        return;
+    }
 
-	// A critically damped spring back to the end, which starts with the speed that the glide had there
-	const float t = elapsedMs - edgeTime;
-	const float distance = releaseOffset - clamp(releaseOffset);
-	const float velocity = speed * std::exp(-edgeTime / CoastMs);
-	const float decay = std::exp(-t / SpringMs);
-	const float displacement = (distance + (velocity + distance / SpringMs) * t) * decay;
-	offset = edge + displacement;
-	if (std::abs(displacement) < 0.01f && std::abs(velocity * decay) < 0.001f) {
-		offset = edge;
-		flying = false;
-	}
+    // A critically damped spring back to the end, which starts with the speed that the glide had there
+    const float t = elapsedMs - edgeTime;
+    const float distance = releaseOffset - clamp(releaseOffset);
+    const float velocity = speed * std::exp(-edgeTime / CoastMs);
+    const float decay = std::exp(-t / SpringMs);
+    const float displacement = (distance + (velocity + distance / SpringMs) * t) * decay;
+    offset = edge + displacement;
+    if (std::abs(displacement) < 0.01f && std::abs(velocity * decay) < 0.001f) {
+        offset = edge;
+        flying = false;
+    }
 }
 
 void DragScroll::scrollBy(float pixels) {
-	flying = false;
-	offset = clamp(offset + pixels);
-	brightTicks = 8;
+    flying = false;
+    offset = clamp(offset + pixels);
+    brightTicks = 8;
 }
 
 void DragScroll::tick() {
-	const bool isBright = dragged || flying || brightTicks > 0;
-	if (brightTicks > 0) --brightTicks;
-	brightness += isBright ? 0.33f : -0.1f;
-	brightness = brightness < 0 ? 0 : brightness > 1 ? 1 : brightness;
+    const bool isBright = dragged || flying || brightTicks > 0;
+    if (brightTicks > 0) --brightTicks;
+    brightness += isBright ? 0.33f : -0.1f;
+    brightness = brightness < 0 ? 0 : brightness > 1 ? 1 : brightness;
 }

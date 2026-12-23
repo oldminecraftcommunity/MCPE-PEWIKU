@@ -2,47 +2,47 @@
 #define NET_MINECRAFT_NETWORK_PACKET__AddPaintingPacket_H__
 #include "../Packet.h"
 #include "../../world/entity/Painting.h"
-class AddPaintingPacket : public Packet {
+class AddPaintingPacket : public Packet
+{
 public:
-	AddPaintingPacket() : Packet(RELIABLE_ORDERED), entityId(0), xTile(0), yTile(0), zTile(0), dir(-1) {
-	
-	}
-	AddPaintingPacket(Painting* painting) : Packet(RELIABLE_ORDERED) {
-		entityId = painting->entityId;
-		xTile = painting->xTile;
-		yTile = painting->yTile;
-		zTile = painting->zTile;
-		dir = painting->dir;
-		motive = painting->motive->name;
-	}
-	void write(RakNet::BitStream* bitStream) override {
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ADDPAINTING));
-		bitStream->Write(entityId);
-		bitStream->Write(xTile);
-		bitStream->Write(yTile);
-		bitStream->Write(zTile);
-		bitStream->Write(dir);
-		RakNet::RakString rakMotive = RakNet::RakString::NonVariadic(motive.c_str());
-		bitStream->Write(rakMotive);
-	}
-	void read(RakNet::BitStream* bitStream) override {
-		bitStream->Read(entityId);
-		bitStream->Read(xTile);
-		bitStream->Read(yTile);
-		bitStream->Read(zTile);
-		bitStream->Read(dir);
-		RakNet::RakString rakMotive;
-		bitStream->Read(rakMotive);
-		motive = std::string(rakMotive.C_String());
-	}
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
-		callback->handle(source, (AddPaintingPacket*)this);
-	}
+    AddPaintingPacket() : Packet(RELIABLE_ORDERED), entityId(0), xTile(0), yTile(0), zTile(0), dir(-1) {}
+    AddPaintingPacket(Painting* painting) : Packet(RELIABLE_ORDERED) {
+        entityId = painting->entityId;
+        xTile = painting->xTile;
+        yTile = painting->yTile;
+        zTile = painting->zTile;
+        dir = painting->dir;
+        motive = painting->motive->name;
+    }
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_ADDPAINTING));
+        bitStream->Write(entityId);
+        bitStream->Write(xTile);
+        bitStream->Write(yTile);
+        bitStream->Write(zTile);
+        bitStream->Write(dir);
+        RakNet::RakString rakMotive = RakNet::RakString::NonVariadic(motive.c_str());
+        bitStream->Write(rakMotive);
+    }
+    void read(RakNet::BitStream* bitStream) override {
+        bitStream->Read(entityId);
+        bitStream->Read(xTile);
+        bitStream->Read(yTile);
+        bitStream->Read(zTile);
+        bitStream->Read(dir);
+        RakNet::RakString rakMotive;
+        bitStream->Read(rakMotive);
+        motive = std::string(rakMotive.C_String());
+    }
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (AddPaintingPacket*)this);
+    }
+
 public:
-	int entityId;
-	int xTile, yTile, zTile;
-	int dir;
-	std::string motive;
+    int entityId;
+    int xTile, yTile, zTile;
+    int dir;
+    std::string motive;
 };
 
 #endif /* NET_MINECRAFT_NETWORK_PACKET__AddPaintingPacket_H__ */

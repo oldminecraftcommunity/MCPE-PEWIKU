@@ -5,13 +5,13 @@
 
 #include "WaterDropParticle.h"
 
-class SplashParticle: public WaterDropParticle
+class SplashParticle : public WaterDropParticle
 {
-	using super = WaterDropParticle;
+    using super = WaterDropParticle;
+
 public:
     SplashParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
-	:	super(level, x, y, z, xa, ya, za)
-	{
+        : super(level, x, y, z, xa, ya, za) {
         gravity = 0.04f;
         tex = 16 + 4 + sharedRandom.nextInt(4);
         if (ya == 0 && (xa != 0 || za != 0)) {

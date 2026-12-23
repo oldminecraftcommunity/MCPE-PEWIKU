@@ -9,19 +9,24 @@
 #include "../DyePowderItem.h"
 #include "../../level/tile/Tile.h"
 
-class FoodRecipes {
+class FoodRecipes
+{
 public:
     static void addRecipes(Recipes* r) {
-        r->addShapelessRecipe(ItemInstance(Item::mushroomStew), //
-                definition(0, Tile::mushroom1, 0, Tile::mushroom2, 0, Item::bowl));
+        r->addShapelessRecipe(
+            ItemInstance(Item::mushroomStew), //
+            definition(0, Tile::mushroom1, 0, Tile::mushroom2, 0, Item::bowl)
+        );
 
         // As in 0.8: four beetroots, the bowl under them on the left
-        r->addShapedRecipe(ItemInstance(Item::beetrootSoup), //
-                "BB", //
-                "BB", //
-                "# ", //
+        r->addShapedRecipe(
+            ItemInstance(Item::beetrootSoup), //
+            "BB",                             //
+            "BB",                             //
+            "# ",                             //
 
-                definition('B', Item::beetroot, '#', Item::bowl));
+            definition('B', Item::beetroot, '#', Item::bowl)
+        );
 
         //r->addShapedRecipe(/*new*/ ItemInstance(Item::cookie, 8), //
         //        "#X#", //
@@ -29,16 +34,16 @@ public:
         //        definition('X', /*new*/ ItemInstance(Item::dye_powder, 1, DyePowderItem::BROWN), '#', Item::wheat));
 
         r->addShapedRecipe(/*new*/ ItemInstance(Tile::melon), //
-                "MMM", //
-                "MMM", //
-                "MMM", //
+                           "MMM",                             //
+                           "MMM",                             //
+                           "MMM",                             //
 
-                definition('M', Item::melon));
+                           definition('M', Item::melon));
 
         r->addShapedRecipe(/*new*/ ItemInstance(Item::seeds_melon), //
-                "M", //
+                           "M",                                     //
 
-                definition('M', Item::melon));
+                           definition('M', Item::melon));
 
         //r->addShapedRecipe(/*new*/ ItemInstance(Item::seeds_pumpkin, 4), //
         //        "M", //

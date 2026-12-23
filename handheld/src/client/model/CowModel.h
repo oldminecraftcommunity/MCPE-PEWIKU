@@ -5,9 +5,10 @@
 
 #include "QuadrupedModel.h"
 
-class CowModel: public QuadrupedModel
+class CowModel : public QuadrupedModel
 {
     using super = QuadrupedModel;
+
 public:
     CowModel();
 };

@@ -10,11 +10,7 @@ class SmoothFloat
     float lastAmount;
 
 public:
-	SmoothFloat()
-	:	targetValue(0),
-		remainingValue(0),
-		lastAmount(0)
-	{}
+    SmoothFloat() : targetValue(0), remainingValue(0), lastAmount(0) {}
 
     float getNewDeltaValue(float deltaValue, float accelerationAmount) {
         targetValue += deltaValue;
@@ -29,9 +25,7 @@ public:
         return deltaValue;
     }
 
-    float getTargetValue() {
-        return targetValue;
-    }
+    float getTargetValue() { return targetValue; }
 };
 
 #endif /*UTIL__SmoothFloat_H__*/

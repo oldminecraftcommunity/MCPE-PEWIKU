@@ -8,7 +8,7 @@
 #include "../levelgen/feature/PineFeature.h"
 #include "../levelgen/feature/SpruceFeature.h"
 
-class TaigaBiome: public Biome
+class TaigaBiome : public Biome
 {
 public:
     Feature* getTreeFeature(Random* random) override {

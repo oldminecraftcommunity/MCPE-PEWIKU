@@ -4,40 +4,46 @@
 #include "../entity/item/ItemEntity.h"
 #include "../Facing.h"
 
-HoeItem::HoeItem( int id, Tier tier ) : super(id), tier(tier) {
-	maxStackSize = 1;
-	setMaxDamage(tier.getUses());
+HoeItem::HoeItem(int id, Tier tier) : super(id), tier(tier) {
+    maxStackSize = 1;
+    setMaxDamage(tier.getUses());
 }
 
-bool HoeItem::useOn( ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ ) {
-	//if (!player.mayBuild(x, y, z)) return false;
+bool HoeItem::useOn(
+    ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY,
+    float clickZ
+) {
+    //if (!player.mayBuild(x, y, z)) return false;
 
-	int targetType = level->getTile(x, y, z);
-	int above = level->getTile(x, y + 1, z);
-	
-	const bool isSoil = targetType == Tile::grass->id || targetType == Tile::dirt->id;
-	if (face != Facing::DOWN && above == 0 && isSoil) {
-		Tile* tile = Tile::farmland;
-		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, tile->soundType->getStepSound(), (tile->soundType->getVolume() + 1) / 2, tile->soundType->getPitch() * 0.8f);
-		itemInstance->hurtAndBreak(1, player);
-		if (level->isClientSide) return true;
-		level->setTile(x, y, z, tile->id);
-		if(targetType == Tile::grass->id && level->random.nextInt( 8 ) == 0) {
-			float s = 0.7f;
-			float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-			float yo = level->random.nextFloat() * s + (1 - s) * 2.5f;
-			float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-			Item* seed = level->random.nextInt(15) == 0 ? Item::seeds_beetroot : Item::seeds_wheat;
-			ItemEntity* item = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, ItemInstance(seed));
-			item->throwTime = 10;
-			level->addEntity(item);
-		}
-		return true;
-	}
+    int targetType = level->getTile(x, y, z);
+    int above = level->getTile(x, y + 1, z);
 
-	return false;
+    const bool isSoil = targetType == Tile::grass->id || targetType == Tile::dirt->id;
+    if (face != Facing::DOWN && above == 0 && isSoil) {
+        Tile* tile = Tile::farmland;
+        level->playSound(
+            x + 0.5f, y + 0.5f, z + 0.5f, tile->soundType->getStepSound(), (tile->soundType->getVolume() + 1) / 2,
+            tile->soundType->getPitch() * 0.8f
+        );
+        itemInstance->hurtAndBreak(1, player);
+        if (level->isClientSide) return true;
+        level->setTile(x, y, z, tile->id);
+        if (targetType == Tile::grass->id && level->random.nextInt(8) == 0) {
+            float s = 0.7f;
+            float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+            float yo = level->random.nextFloat() * s + (1 - s) * 2.5f;
+            float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+            Item* seed = level->random.nextInt(15) == 0 ? Item::seeds_beetroot : Item::seeds_wheat;
+            ItemEntity* item = new ItemEntity(level, float(x) + xo, float(y) + yo, float(z) + zo, ItemInstance(seed));
+            item->throwTime = 10;
+            level->addEntity(item);
+        }
+        return true;
+    }
+
+    return false;
 }
 
 bool HoeItem::isHandEquipped() const {
-	return true;
+    return true;
 }

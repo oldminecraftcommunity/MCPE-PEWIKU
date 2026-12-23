@@ -11,16 +11,17 @@ class Player;
 class PlayerStorage
 {
 public:
-	explicit PlayerStorage(const std::string& levelPath);
+    explicit PlayerStorage(const std::string& levelPath);
 
-	// Guests without an id are not saved
-	void save(Player& player) const;
-	// False if the player has no file or the file is broken
-	bool load(Player& player) const;
+    // Guests without an id are not saved
+    void save(Player& player) const;
+    // False if the player has no file or the file is broken
+    bool load(Player& player) const;
+
 private:
-	std::string getFileName(const Player& player) const;
+    std::string getFileName(const Player& player) const;
 
-	const std::string folder;
+    const std::string folder;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_STORAGE__PlayerStorage_H__*/

@@ -5,7 +5,8 @@
 
 #include "Biome.h"
 
-class FlatBiome: public Biome {
+class FlatBiome : public Biome
+{
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_BIOME__FlatBiome_H__*/

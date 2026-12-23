@@ -15,47 +15,49 @@ class Tesselator;
 class Chunk
 {
     static constexpr int NumLayers = 3;
+
 public:
     Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf);
 
     void setPos(int x, int y, int z);
 
-	void rebuild();
-	void setDirty();
-	void setClean();
-	bool isDirty();
-	void reset();
+    void rebuild();
+    void setDirty();
+    void setClean();
+    bool isDirty();
+    void reset();
 
     float distanceToSqr(const Entity* player) const;
     float squishedDistanceToSqr(const Entity* player) const;
 
-	RenderChunk& getRenderChunk(int layer);
+    RenderChunk& getRenderChunk(int layer);
 
-	bool isEmpty();
+    bool isEmpty();
     void cull(Culler* culler);
 
-	static void resetUpdates();
+    static void resetUpdates();
 
-	Level* level;
+    Level* level;
 
-	static int updates;// = 0;
+    static int updates; // = 0;
 
-	int x, y, z, xs, ys, zs;
-	bool empty[NumLayers];
-	int xm, ym, zm;
-	float radius;
-	AABB bb;
+    int x, y, z, xs, ys, zs;
+    bool empty[NumLayers];
+    int xm, ym, zm;
+    float radius;
+    AABB bb;
 
-	int id;
-	bool visible = false;
+    int id;
+    bool visible = false;
 
-	RenderChunk renderChunk[NumLayers];
+    RenderChunk renderChunk[NumLayers];
+
 private:
-	Tesselator& t;
-	GLuint* vboBuffers;
-	bool compiled = false;
-	bool dirty = false;
-	bool _empty = true;
+    Tesselator& t;
+    GLuint* vboBuffers;
+    bool compiled = false;
+    bool dirty = false;
+    bool _empty = true;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__Chunk_H__*/

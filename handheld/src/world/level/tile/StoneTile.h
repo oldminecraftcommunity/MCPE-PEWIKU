@@ -8,17 +8,12 @@
 
 #include "Tile.h"
 
-class StoneTile: public Tile
+class StoneTile : public Tile
 {
 public:
-    StoneTile(int id, int tex)
-	:	Tile(id, tex, Material::stone)
-	{
-    }
+    StoneTile(int id, int tex) : Tile(id, tex, Material::stone) {}
 
-    int getResource(int data, Random* random) override {
-        return Tile::stoneBrick->id;
-    }
+    int getResource(int data, Random* random) override { return Tile::stoneBrick->id; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__StoneTile_H__*/

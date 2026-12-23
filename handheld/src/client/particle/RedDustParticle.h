@@ -6,16 +6,15 @@
 #include "../renderer/Tesselator.h"
 #include "../../world/level/Level.h"
 
-
-class RedDustParticle: public Particle
+class RedDustParticle : public Particle
 {
-	using super = Particle;
+    using super = Particle;
+
 public:
     float oSize;
 
     RedDustParticle(Level* level, float x, float y, float z, float rCol, float gCol, float bCol, float scale = 1.0f)
-    :	super(level, x, y, z, 0, 0, 0)
-	{
+        : super(level, x, y, z, 0, 0, 0) {
         xd *= 0.1f;
         yd *= 0.1f;
         zd *= 0.1f;
@@ -23,15 +22,15 @@ public:
         if (rCol == 0) {
             rCol = 1;
         }
-        float brr = (float) Mth::random() * 0.4f + 0.6f;
-        this->rCol = ((float) (Mth::random() * 0.2f) + 0.8f) * rCol * brr;
-        this->gCol = ((float) (Mth::random() * 0.2f) + 0.8f) * gCol * brr;
-        this->bCol = ((float) (Mth::random() * 0.2f) + 0.8f) * bCol * brr;
+        float brr = (float)Mth::random() * 0.4f + 0.6f;
+        this->rCol = ((float)(Mth::random() * 0.2f) + 0.8f) * rCol * brr;
+        this->gCol = ((float)(Mth::random() * 0.2f) + 0.8f) * gCol * brr;
+        this->bCol = ((float)(Mth::random() * 0.2f) + 0.8f) * bCol * brr;
         size *= 0.75f;
         size *= scale;
         oSize = size;
 
-        lifetime = (int) (8 / (Mth::random() * 0.8 + 0.2));
+        lifetime = (int)(8 / (Mth::random() * 0.8 + 0.2));
         lifetime = (int)(lifetime * scale);
         noPhysics = false;
     }

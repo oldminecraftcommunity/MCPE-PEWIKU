@@ -44,78 +44,78 @@ class Options;
 class CaptureMode
 {
 public:
-	static CaptureMode* fromEnvironment();
-	~CaptureMode();
+    static CaptureMode* fromEnvironment();
+    ~CaptureMode();
 
-	// Called around Minecraft::update(); afterFrame runs before the buffers are swapped
-	void beforeFrame(Minecraft& mc);
-	void afterFrame(Minecraft& mc);
+    // Called around Minecraft::update(); afterFrame runs before the buffers are swapped
+    void beforeFrame(Minecraft& mc);
+    void afterFrame(Minecraft& mc);
 
 private:
-	struct Shot {
-		std::string name;
-		float x, y, z;
-		float yaw, pitch;
-		bool aboveSurface;
-	};
-	struct Fill {
-		int x1, y1, z1;
-		int x2, y2, z2;
-		int tile, data;
-	};
-	struct Figure {
-		bool isDrop;
-		int id;
-		float x, y, z, yaw;
-	};
-	enum State { Starting, Ui, Generating, Holding, Freezing, Finished };
+    struct Shot {
+        std::string name;
+        float x, y, z;
+        float yaw, pitch;
+        bool aboveSurface;
+    };
+    struct Fill {
+        int x1, y1, z1;
+        int x2, y2, z2;
+        int tile, data;
+    };
+    struct Figure {
+        bool isDrop;
+        int id;
+        float x, y, z, yaw;
+    };
+    enum State { Starting, Ui, Generating, Holding, Freezing, Finished };
 
-	CaptureMode();
-	bool load(const std::string& specPath);
-	void log(const char* format, ...);
+    CaptureMode();
+    bool load(const std::string& specPath);
+    void log(const char* format, ...);
 
-	void startWorld(Minecraft& mc);
-	void setShotOptions(Options& options);
-	void applyFills(Minecraft& mc);
-	void whitenTerrain(Minecraft& mc);
-	void writeSurvey(Minecraft& mc);
-	void beginShot(Minecraft& mc);
-	void addFigures(Minecraft& mc);
-	// Returns the eye height it placed the camera at
-	float placeCamera(Minecraft& mc);
-	void finish(Minecraft& mc);
+    void startWorld(Minecraft& mc);
+    void setShotOptions(Options& options);
+    void applyFills(Minecraft& mc);
+    void whitenTerrain(Minecraft& mc);
+    void writeSurvey(Minecraft& mc);
+    void beginShot(Minecraft& mc);
+    void addFigures(Minecraft& mc);
+    // Returns the eye height it placed the camera at
+    float placeCamera(Minecraft& mc);
+    void finish(Minecraft& mc);
 
-	std::string _dir;
-	FILE* _log;
+    std::string _dir;
+    FILE* _log;
 
-	long _seed;
-	int _viewDistance;
-	bool _survey;
-	bool _untextured;
-	bool _still;
-	int _time; // negative when the spec sets none
-	std::vector<Fill> _fills;
-	std::vector<Figure> _figures;
-	std::vector<int> _figureIds; // of the entities in the world
-	std::vector<Shot> _shots;
+    long _seed;
+    int _viewDistance;
+    bool _survey;
+    bool _untextured;
+    bool _still;
+    int _time; // negative when the spec sets none
+    std::vector<Fill> _fills;
+    std::vector<Figure> _figures;
+    std::vector<int> _figureIds; // of the entities in the world
+    std::vector<Shot> _shots;
 
-	struct Action {
-		std::string kind, text;
-		int args[4];
-	};
-	bool loadActions(std::istream& words);
-	void doAction(Minecraft& mc, const Action& action);
-	void saveScreen(Minecraft& mc, const std::string& name);
+    struct Action {
+        std::string kind, text;
+        int args[4];
+    };
+    bool loadActions(std::istream& words);
+    void doAction(Minecraft& mc, const Action& action);
+    void saveScreen(Minecraft& mc, const std::string& name);
 
-	std::vector<Action> _actions;
-	size_t _action;
-	int64_t _nextActionTime;
-	std::string _uiName; // empty when the spec has camera shots
-	bool _uiInWorld;
-	State _state;
-	size_t _shot;
-	long _holdUntil;
-	int _framesLeft;
+    std::vector<Action> _actions;
+    size_t _action;
+    int64_t _nextActionTime;
+    std::string _uiName; // empty when the spec has camera shots
+    bool _uiInWorld;
+    State _state;
+    size_t _shot;
+    long _holdUntil;
+    int _framesLeft;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__CaptureMode_H__*/

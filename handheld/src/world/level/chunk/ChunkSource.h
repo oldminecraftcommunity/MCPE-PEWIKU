@@ -12,15 +12,13 @@ class LevelChunk;
 class ChunkSource
 {
 public:
-	bool isChunkCache;
+    bool isChunkCache;
 
-	ChunkSource()
-	:	isChunkCache(false)
-	{}
+    ChunkSource() : isChunkCache(false) {}
 
-	virtual ~ChunkSource() = default;
+    virtual ~ChunkSource() = default;
 
-	virtual bool hasChunk(int x, int y) = 0;
+    virtual bool hasChunk(int x, int y) = 0;
 
     virtual LevelChunk* getChunk(int x, int z) = 0;
 
@@ -33,9 +31,9 @@ public:
     virtual bool tick() = 0;
 
     virtual bool shouldSave() = 0;
-	virtual void saveAll(bool onlyUnsaved) {}
+    virtual void saveAll(bool onlyUnsaved) {}
 
-	virtual Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) = 0;
+    virtual Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z) = 0;
 
     /**
      * Returns some stats that are rendered when the user holds F3.

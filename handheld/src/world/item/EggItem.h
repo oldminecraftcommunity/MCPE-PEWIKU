@@ -9,21 +9,17 @@
 #include "../entity/projectile/ThrownEgg.h"
 #include "../level/Level.h"
 
-class EggItem: public Item
+class EggItem : public Item
 {
     using super = Item;
+
 public:
-    EggItem(int id)
-	:	super(id)
-	{
-        maxStackSize = 16;
-    }
+    EggItem(int id) : super(id) { maxStackSize = 16; }
 
     ItemInstance* use(ItemInstance* instance, Level* level, Player* player) override {
-        if (!player->abilities.instabuild)
-            instance->count--;
+        if (!player->abilities.instabuild) instance->count--;
 
-		level->playSound(player, "random.bow", 0.5f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
+        level->playSound(player, "random.bow", 0.5f, 0.4f / (random.nextFloat() * 0.4f + 0.8f));
         if (!level->isClientSide) level->addEntity(new ThrownEgg(level, player));
         return instance;
     }

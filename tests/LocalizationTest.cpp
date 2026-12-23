@@ -7,9 +7,12 @@
 #include "world/level/tile/Tile.h"
 
 TEST_CASE("Localization reads the text of a .lang file") {
-    Localization language("es_419", "\xef\xbb\xbf" "language.name=Espa\xc3\xb1ol\r\n"
-        "language.region=M\xc3\xa9xico\r\n# menu.play=ignored\r\nno separator\n"
-        "menu.play=old\nmenu.play = a=b\nempty=\n");
+    Localization language(
+        "es_419", "\xef\xbb\xbf"
+                  "language.name=Espa\xc3\xb1ol\r\n"
+                  "language.region=M\xc3\xa9xico\r\n# menu.play=ignored\r\nno separator\n"
+                  "menu.play=old\nmenu.play = a=b\nempty=\n"
+    );
     CHECK(language.code == "es_419");
     CHECK(language.name == "Espa\xc3\xb1ol");
     CHECK(language.region == "M\xc3\xa9xico");
@@ -60,7 +63,8 @@ TEST_CASE("I18n puts arguments into a translation") {
 
 TEST_CASE("Items name their variants and share descriptions between them") {
     initWorldStatics();
-    const ItemInstance oak(Tile::treeTrunk->id, 1, 0), birch(Tile::treeTrunk->id, 1, 2), unknown(Tile::treeTrunk->id, 1, 9);
+    const ItemInstance oak(Tile::treeTrunk->id, 1, 0), birch(Tile::treeTrunk->id, 1, 2),
+        unknown(Tile::treeTrunk->id, 1, 9);
     CHECK(oak.getDescriptionId() == "tile.log.oak");
     CHECK(birch.getDescriptionId() == "tile.log.birch");
     CHECK(unknown.getDescriptionId() == "tile.log.oak");

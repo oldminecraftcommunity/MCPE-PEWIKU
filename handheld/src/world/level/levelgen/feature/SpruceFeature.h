@@ -9,14 +9,12 @@
 #include "../../tile/LeafTile.h"
 #include "../../tile/TreeTile.h"
 
-class SpruceFeature: public Feature
+class SpruceFeature : public Feature
 {
-	using super = Feature;
+    using super = Feature;
+
 public:
-	SpruceFeature(bool doUpdate = false)
-	:	super(doUpdate)
-	{
-	}
+    SpruceFeature(bool doUpdate = false) : super(doUpdate) {}
 
     bool place(Level* level, Random* random, int x, int y, int z) override {
 
@@ -57,7 +55,9 @@ public:
 
         // must stand on ground
         int belowTile = level->getTile(x, y - 1, z);
-        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) || y >= Level::DEPTH - treeHeight - 1) return false;
+        if ((belowTile != ((Tile*)Tile::grass)->id && belowTile != Tile::dirt->id) ||
+            y >= Level::DEPTH - treeHeight - 1)
+            return false;
 
         placeBlock(level, x, y - 1, z, Tile::dirt->id);
 
@@ -74,7 +74,8 @@ public:
                 for (int zz = z - currentRadius; zz <= z + currentRadius; zz++) {
                     int zo = zz - (z);
                     if (std::abs(xo) == currentRadius && std::abs(zo) == currentRadius && currentRadius > 0) continue;
-                    if (!Tile::solid[level->getTile(xx, yy, zz)]) placeBlock(level, xx, yy, zz, Tile::leaves->id, LeafTile::EVERGREEN_LEAF);
+                    if (!Tile::solid[level->getTile(xx, yy, zz)])
+                        placeBlock(level, xx, yy, zz, Tile::leaves->id, LeafTile::EVERGREEN_LEAF);
                 }
             }
 
@@ -92,7 +93,8 @@ public:
         int topOffset = random->nextInt(3);
         for (int hh = 0; hh < treeHeight - topOffset; hh++) {
             int t = level->getTile(x, y + hh, z);
-            if (t == 0 || t == Tile::leaves->id) placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, TreeTile::DARK_TRUNK);
+            if (t == 0 || t == Tile::leaves->id)
+                placeBlock(level, x, y + hh, z, Tile::treeTrunk->id, TreeTile::DARK_TRUNK);
         }
         return true;
     }

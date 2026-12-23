@@ -17,8 +17,7 @@
 
 void initWorldStatics() {
     static bool done = false;
-    if (done)
-        return;
+    if (done) return;
     done = true;
 
     Mth::initMth();

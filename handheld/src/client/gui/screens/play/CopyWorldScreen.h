@@ -3,19 +3,20 @@
 #include "../FormScreen.h"
 
 // Asks for the name of the copy of the host's world
-class CopyWorldScreen : public FormScreen {
+class CopyWorldScreen : public FormScreen
+{
 public:
-	explicit CopyWorldScreen(const std::string& levelId);
-	void init() override;
-	void tick() override;
+    explicit CopyWorldScreen(const std::string& levelId);
+    void init() override;
+    void tick() override;
 
 protected:
-	void close() override;
+    void close() override;
 
 private:
-	void save();
+    void save();
 
-	const std::string levelId;
-	TextBox* nameBox = nullptr;
-	HeaderButton action;
+    const std::string levelId;
+    TextBox* nameBox = nullptr;
+    HeaderButton action;
 };

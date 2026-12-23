@@ -8,7 +8,8 @@
 
 class BaseContainerMenu;
 
-class IContainerListener {
+class IContainerListener
+{
 public:
     virtual ~IContainerListener() = default;
     virtual void refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) {}
@@ -18,34 +19,35 @@ public:
 
 class TileEntity;
 
-class BaseContainerMenu {
+class BaseContainerMenu
+{
 public:
-	using ItemList = std::vector<ItemInstance>;
+    using ItemList = std::vector<ItemInstance>;
 
     BaseContainerMenu(int containerType);
     virtual ~BaseContainerMenu() = default;
 
-	// The player starts and stops to look inside. Not called when the world goes away
-	virtual void onOpened() {}
-	virtual void onClosed() {}
+    // The player starts and stops to look inside. Not called when the world goes away
+    virtual void onOpened() {}
+    virtual void onClosed() {}
 
     virtual ItemList getItems() = 0;
 
-	virtual void setSlot(int slot, ItemInstance* item) = 0;
-	virtual void setData( int id, int value ) {}
+    virtual void setSlot(int slot, ItemInstance* item) = 0;
+    virtual void setData(int id, int value) {}
 
-	virtual void setListener(IContainerListener* listener);
-	virtual void broadcastChanges();
+    virtual void setListener(IContainerListener* listener);
+    virtual void broadcastChanges();
 
-	virtual bool isResultSlot(int slot) { return false; }
-	//virtual bool stillValid( Player* player );
-	virtual bool tileEntityDestroyedIsInvalid( int tileEntityId ) = 0;
+    virtual bool isResultSlot(int slot) { return false; }
+    //virtual bool stillValid( Player* player );
+    virtual bool tileEntityDestroyedIsInvalid(int tileEntityId) = 0;
 
     int containerId;
-	int containerType;
+    int containerType;
     IContainerListener* listener;
 
-	ItemList lastSlots;
+    ItemList lastSlots;
 };
 
 #endif /*NET_MINECRAFT_WORLD_INVENTORY__BaseContainerMenu_H__*/

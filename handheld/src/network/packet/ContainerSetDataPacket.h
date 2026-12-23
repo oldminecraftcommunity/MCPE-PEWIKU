@@ -5,34 +5,33 @@
 
 #include "../Packet.h"
 
-class ContainerSetDataPacket: public Packet
+class ContainerSetDataPacket : public Packet
 {
 public:
     ContainerSetDataPacket() = default;
 
-	ContainerSetDataPacket(int containerId, int id, int value)
-		: Packet(RELIABLE_ORDERED),
-		  id(static_cast<short>(id)),
-		  value(static_cast<short>(value)),
-		  containerId(static_cast<unsigned char>(containerId)) {
-	}
+    ContainerSetDataPacket(int containerId, int id, int value)
+        : Packet(RELIABLE_ORDERED),
+          id(static_cast<short>(id)),
+          value(static_cast<short>(value)),
+          containerId(static_cast<unsigned char>(containerId)) {}
 
-	void write(RakNet::BitStream* bitStream) override {
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETDATA));
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERSETDATA));
         bitStream->Write(containerId);
         bitStream->Write(id);
         bitStream->Write(value);
     }
 
-	void read(RakNet::BitStream* bitStream) override {
+    void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(id);
         bitStream->Read(value);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
-		callback->handle(source, (ContainerSetDataPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ContainerSetDataPacket*)this);
+    }
 
     short id = 0;
     short value = 0;

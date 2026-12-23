@@ -7,7 +7,7 @@
 #include "../../../util/Random.h"
 #include "../levelgen/feature/TreeFeature.h"
 
-class RainforestBiome: public Biome
+class RainforestBiome : public Biome
 {
 public:
     Feature* getTreeFeature(Random* random) override {

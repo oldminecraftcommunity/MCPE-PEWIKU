@@ -9,38 +9,27 @@
 #include "../../level/Level.h"
 #include "../../phys/HitResult.h"
 
-class ThrownEgg: public Throwable
+class ThrownEgg : public Throwable
 {
-	using super = Throwable;
+    using super = Throwable;
+
 public:
-    ThrownEgg(Level* level)
-	:	super(level)
-	{
-		entityRendererId = ER_THROWNEGG_RENDERER;
-	}
+    ThrownEgg(Level* level) : super(level) { entityRendererId = ER_THROWNEGG_RENDERER; }
 
-    ThrownEgg(Level* level, Mob* mob)
-	:	super(level, mob)
-	{
-		entityRendererId = ER_THROWNEGG_RENDERER;
-	}
+    ThrownEgg(Level* level, Mob* mob) : super(level, mob) { entityRendererId = ER_THROWNEGG_RENDERER; }
 
-    ThrownEgg(Level* level, float x, float y, float z)
-	:	super(level, x, y, z)
-	{
-		entityRendererId = ER_THROWNEGG_RENDERER;
-	}
+    ThrownEgg(Level* level, float x, float y, float z) : super(level, x, y, z) {
+        entityRendererId = ER_THROWNEGG_RENDERER;
+    }
 
-	int getEntityTypeId() const override {
-		return EntityTypes::IdThrownEgg;
-	}
+    int getEntityTypeId() const override { return EntityTypes::IdThrownEgg; }
 
     /*@Override*/
 protected:
-	void onHit(const HitResult& res) override {
+    void onHit(const HitResult& res) override {
         if (res.type == ENTITY) bump(res.entity);
 
-		if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {
+        if (!level->isClientSide && sharedRandom.nextInt(8) == 0) {
             int count = 1;
             if (sharedRandom.nextInt(32) == 0) count = 4;
             for (int i = 0; i < count; i++) {
@@ -54,8 +43,7 @@ protected:
         for (int i = 0; i < 6; i++)
             level->addParticle(PARTICLETYPE(snowballpoof), x, y, z, 0, 0, 0);
 
-        if (!level->isClientSide)
-            remove();
+        if (!level->isClientSide) remove();
     }
 };
 

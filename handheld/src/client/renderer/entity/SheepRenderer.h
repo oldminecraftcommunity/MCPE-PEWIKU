@@ -6,18 +6,20 @@
 #include "MobRenderer.h"
 class Mob;
 
-class SheepRenderer: public MobRenderer
+class SheepRenderer : public MobRenderer
 {
     using super = MobRenderer;
 
 public:
     SheepRenderer(Model* model, Model* armor, float shadow);
-	~SheepRenderer() override;
+    ~SheepRenderer() override;
+
 protected:
-	int prepareArmor(Mob* sheep, int layer, float a) override;
-	void renderModel(Mob* sheep, float time, float r, float bob, float yRot, float xRot, float scale) override;
+    int prepareArmor(Mob* sheep, int layer, float a) override;
+    void renderModel(Mob* sheep, float time, float r, float bob, float yRot, float xRot, float scale) override;
+
 private:
-	void setWoolColor(int color);
+    void setWoolColor(int color);
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__SheepRenderer_H__*/

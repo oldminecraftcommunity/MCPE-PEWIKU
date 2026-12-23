@@ -10,17 +10,17 @@
 class ClientId
 {
 public:
-	explicit ClientId(const std::string& folder);
+    explicit ClientId(const std::string& folder);
 
-	// Never 0
-	int getId() const { return id; }
-	// 1 for the first copy
-	int getCopyNumber() const { return copyNumber; }
+    // Never 0
+    int getId() const { return id; }
+    // 1 for the first copy
+    int getCopyNumber() const { return copyNumber; }
 
 private:
-	LockedFile file;
-	int copyNumber;
-	int id;
+    LockedFile file;
+    int copyNumber;
+    int id;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__ClientId_H__*/

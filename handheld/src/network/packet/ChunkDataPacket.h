@@ -7,69 +7,58 @@
 class ChunkDataPacket : public Packet
 {
 public:
+    int x = 0, z = 0;
+    RakNet::BitStream chunkData;
+    LevelChunk* chunk = nullptr;
 
-	int x = 0, z = 0;
-	RakNet::BitStream chunkData;
-	LevelChunk* chunk = nullptr;
+    ChunkDataPacket() = default;
 
-	ChunkDataPacket() = default;
+    ChunkDataPacket(int x, int z, LevelChunk* chunk) : x(x), z(z), chunk(chunk) {}
 
-	ChunkDataPacket(int x, int z, LevelChunk* chunk)
-	:	x(x),
-		z(z),
-		chunk(chunk)
-	{
-	}
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_CHUNKDATA));
 
-	void write(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CHUNKDATA));
+        bitStream->Write(x);
+        bitStream->Write(z);
 
-		bitStream->Write(x);
-		bitStream->Write(z);
+        unsigned char* blockIds = chunk->getBlockData();
+        DataLayer& blockData = chunk->data;
 
-		unsigned char* blockIds = chunk->getBlockData();
-		DataLayer& blockData = chunk->data;
+        const int setSize = LEVEL_HEIGHT / 8;
+        const int setShift = 4; // power of LEVEL_HEIGHT / 8
 
-		const int setSize = LEVEL_HEIGHT / 8;
-		const int setShift = 4; // power of LEVEL_HEIGHT / 8
+        chunkData.Reset();
+        for (int i = 0; i < CHUNK_COLUMNS; i++) {
+            unsigned char updateBits = chunk->updateMap[i];
+            chunkData.Write(updateBits);
 
-		chunkData.Reset();
-		for (int i = 0; i < CHUNK_COLUMNS; i++)
-		{
-			unsigned char updateBits = chunk->updateMap[i];
-			chunkData.Write(updateBits);
+            if (updateBits > 0) {
+                int colDataPosition = (i % CHUNK_WIDTH) << 11 | (i / CHUNK_WIDTH) << 7;
 
-			if (updateBits > 0)
-			{
-				int colDataPosition = (i % CHUNK_WIDTH) << 11 | (i / CHUNK_WIDTH) << 7;
+                for (int set = 0; set < 8; set++) {
+                    if ((updateBits & (1 << set)) != 0) {
+                        chunkData.Write((const char*)(&blockIds[colDataPosition + (set << setShift)]), setSize);
+                        // block data is only 4 bits per block
+                        chunkData.Write(
+                            (const char*)(&blockData.data[(colDataPosition + (set << setShift)) >> 1]), setSize >> 1
+                        );
+                    }
+                }
+            }
+        }
 
-				for (int set = 0; set < 8; set++)
-				{
-					if ((updateBits & (1 << set)) != 0) 
-					{
-						chunkData.Write((const char*)(&blockIds[colDataPosition + (set << setShift)]), setSize);
-						// block data is only 4 bits per block
-						chunkData.Write((const char*)(&blockData.data[(colDataPosition + (set << setShift)) >> 1]), setSize >> 1);
-					}
-				}
-			}
-		}
+        bitStream->Write(chunkData);
+    }
 
-		bitStream->Write(chunkData);
-	}
+    void read(RakNet::BitStream* bitStream) override {
+        bitStream->Read(x);
+        bitStream->Read(z);
+        bitStream->Read(chunkData);
+    }
 
-	void read(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Read(x);
-		bitStream->Read(z);
-		bitStream->Read(chunkData);
-	}
-
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
-	{
-		callback->handle(source, (ChunkDataPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ChunkDataPacket*)this);
+    }
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__ChunkDataPacket_H__*/

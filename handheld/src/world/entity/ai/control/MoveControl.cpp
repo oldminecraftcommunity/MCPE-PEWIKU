@@ -10,50 +10,39 @@
 constexpr float MaxTurn = 30;
 
 MoveControl::MoveControl(Mob* mob)
-:	mob(mob),
-	wantedX(mob->x),
-	wantedY(mob->y),
-	wantedZ(mob->z),
-	speedModifier(0),
-	_hasWanted(false)
-{
+    : mob(mob), wantedX(mob->x), wantedY(mob->y), wantedZ(mob->z), speedModifier(0), _hasWanted(false) {}
+
+bool MoveControl::hasWanted() const {
+    return _hasWanted;
 }
 
-bool MoveControl::hasWanted() const
-{
-	return _hasWanted;
+float MoveControl::getSpeedModifier() const {
+    return speedModifier;
 }
 
-float MoveControl::getSpeedModifier() const
-{
-	return speedModifier;
+void MoveControl::setWantedPosition(float x, float y, float z, float speedModifier) {
+    wantedX = x;
+    wantedY = y;
+    wantedZ = z;
+    this->speedModifier = speedModifier;
+    _hasWanted = true;
 }
 
-void MoveControl::setWantedPosition(float x, float y, float z, float speedModifier)
-{
-	wantedX = x;
-	wantedY = y;
-	wantedZ = z;
-	this->speedModifier = speedModifier;
-	_hasWanted = true;
-}
+void MoveControl::tick() {
+    mob->setYya(0);
+    if (!_hasWanted) return;
+    _hasWanted = false;
 
-void MoveControl::tick()
-{
-	mob->setYya(0);
-	if (!_hasWanted) return;
-	_hasWanted = false;
+    const int yFloor = Mth::floor(mob->bb.y0 + 0.01f);
+    const float xd = wantedX - mob->x;
+    const float zd = wantedZ - mob->z;
+    const float yd = wantedY - yFloor;
+    if (xd * xd + yd * yd + zd * zd < MIN_SPEED_SQR) return;
 
-	const int yFloor = Mth::floor(mob->bb.y0 + 0.01f);
-	const float xd = wantedX - mob->x;
-	const float zd = wantedZ - mob->z;
-	const float yd = wantedY - yFloor;
-	if (xd * xd + yd * yd + zd * zd < MIN_SPEED_SQR) return;
+    const float yRotD = std::atan2(zd, xd) * Mth::RADDEG - 90;
+    const TurnEasing& easing = mob->getTurnEasing();
+    mob->yRot = Mth::turnTowards(mob->yRot, yRotD, easing.limit(MaxTurn));
+    mob->setSpeed(speedModifier * mob->getMovementSpeed() * easing.getWalkShare(yRotD - mob->yRot));
 
-	const float yRotD = std::atan2(zd, xd) * Mth::RADDEG - 90;
-	const TurnEasing& easing = mob->getTurnEasing();
-	mob->yRot = Mth::turnTowards(mob->yRot, yRotD, easing.limit(MaxTurn));
-	mob->setSpeed(speedModifier * mob->getMovementSpeed() * easing.getWalkShare(yRotD - mob->yRot));
-
-	if (yd > 0 && xd * xd + zd * zd < 1) mob->getJumpControl()->jump();
+    if (yd > 0 && xd * xd + zd * zd < 1) mob->getJumpControl()->jump();
 }

@@ -4,16 +4,12 @@
 //package net.minecraft.world.level.material;
 #include "Material.h"
 
-class WebMaterial: public Material
+class WebMaterial : public Material
 {
 public:
-    WebMaterial() {
-        notAlwaysDestroyable();
-    }
+    WebMaterial() { notAlwaysDestroyable(); }
 
-    bool blocksMotion() const override {
-        return false;
-    }
+    bool blocksMotion() const override { return false; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_MATERIAL__WebMaterial_H__*/

@@ -9,38 +9,38 @@
 #include "../../world/entity/Entity.h"
 #include "../../util/Mth.h"
 
-class SpiderModel: public Model
+class SpiderModel : public Model
 {
     using super = Model;
+
 public:
     ModelPart head, body0, body1, leg0, leg1, leg2, leg3, leg4, leg5, leg6, leg7;
 
     SpiderModel()
-    :   head(32, 4),
-        body0(0, 0),
-        body1(0, 12),
-        leg0(18, 0),
-        leg1(18, 0),
-        leg2(18, 0),
-        leg3(18, 0),
-        leg4(18, 0),
-        leg5(18, 0),
-        leg6(18, 0),
-        leg7(18, 0)
-    {
+        : head(32, 4),
+          body0(0, 0),
+          body1(0, 12),
+          leg0(18, 0),
+          leg1(18, 0),
+          leg2(18, 0),
+          leg3(18, 0),
+          leg4(18, 0),
+          leg5(18, 0),
+          leg6(18, 0),
+          leg7(18, 0) {
         float g = 0;
 
-    	head.setModel(this);
-    	body0.setModel(this);
-    	body0.setModel(this);
-    	leg0.setModel(this);
-    	leg1.setModel(this);
-    	leg2.setModel(this);
-    	leg3.setModel(this);
-    	leg4.setModel(this);
-    	leg5.setModel(this);
-    	leg6.setModel(this);
-    	leg7.setModel(this);
+        head.setModel(this);
+        body0.setModel(this);
+        body0.setModel(this);
+        leg0.setModel(this);
+        leg1.setModel(this);
+        leg2.setModel(this);
+        leg3.setModel(this);
+        leg4.setModel(this);
+        leg5.setModel(this);
+        leg6.setModel(this);
+        leg7.setModel(this);
 
         float yo = 18 + 6 - 9;
 
@@ -96,10 +96,10 @@ public:
     }
 
     void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
-        head.yRot = yRot / (float) (180 / Mth::PI);
-        head.xRot = xRot / (float) (180 / Mth::PI);
+        head.yRot = yRot / (float)(180 / Mth::PI);
+        head.xRot = xRot / (float)(180 / Mth::PI);
 
-        const float sr = (float) Mth::PI / 4.0f;
+        const float sr = (float)Mth::PI / 4.0f;
         leg0.zRot = -sr;
         leg1.zRot = sr;
 
@@ -113,38 +113,38 @@ public:
         leg7.zRot = sr;
 
         //float ro = -(float) Mth::PI / 2.0f * 0;
-        const float ur = (float) Mth::PI / 8.0f;
-		const float ur2 = sr;
+        const float ur = (float)Mth::PI / 8.0f;
+        const float ur2 = sr;
 
-        leg0.yRot =  ur2;
+        leg0.yRot = ur2;
         leg1.yRot = -ur2;
-        leg2.yRot =  ur;
+        leg2.yRot = ur;
         leg3.yRot = -ur;
         leg4.yRot = -ur;
         leg5.yRot = +ur;
         leg6.yRot = -ur2;
         leg7.yRot = +ur2;
 
-		//static Stopwatch w;
-		//w.start();
+        //static Stopwatch w;
+        //w.start();
 
         time *= 2;
-        float c0 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 0 / 4.0f) * 0.4f) * r;
-        float c1 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 2 / 4.0f) * 0.4f) * r;
-        float c2 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 1 / 4.0f) * 0.4f) * r;
-        float c3 = -((float) Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 3 / 4.0f) * 0.4f) * r;
+        float c0 = -((float)Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 0 / 4.0f) * 0.4f) * r;
+        float c1 = -((float)Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 2 / 4.0f) * 0.4f) * r;
+        float c2 = -((float)Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 1 / 4.0f) * 0.4f) * r;
+        float c3 = -((float)Mth::cos(time * 0.6662f * 2 + Mth::PI * 2 * 3 / 4.0f) * 0.4f) * r;
 
-		//LOGI("spider: {:f}, {:f}, {:f}, {:f}\n", c0, c1, c2, c3);
+        //LOGI("spider: {:f}, {:f}, {:f}, {:f}\n", c0, c1, c2, c3);
 
-        float s0 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 0 / 4.0f) * 0.4f) * r;
-        float s1 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 2 / 4.0f) * 0.4f) * r;
-        float s2 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 1 / 4.0f) * 0.4f) * r;
-        float s3 = std::abs((float) Mth::sin(time * 0.6662f + Mth::PI * 2 * 3 / 4.0f) * 0.4f) * r;
+        float s0 = std::abs((float)Mth::sin(time * 0.6662f + Mth::PI * 2 * 0 / 4.0f) * 0.4f) * r;
+        float s1 = std::abs((float)Mth::sin(time * 0.6662f + Mth::PI * 2 * 2 / 4.0f) * 0.4f) * r;
+        float s2 = std::abs((float)Mth::sin(time * 0.6662f + Mth::PI * 2 * 1 / 4.0f) * 0.4f) * r;
+        float s3 = std::abs((float)Mth::sin(time * 0.6662f + Mth::PI * 2 * 3 / 4.0f) * 0.4f) * r;
 
-		//w.stop();
-		//w.printEvery(100);
+        //w.stop();
+        //w.printEvery(100);
 
-		//LOGI("spiddy: {:f}, {:f}, {:f}, {:f}\n", s0, s1, s2, s3);
+        //LOGI("spiddy: {:f}, {:f}, {:f}, {:f}\n", s0, s1, s2, s3);
 
         leg0.yRot += c0;
         leg1.yRot -= c0;

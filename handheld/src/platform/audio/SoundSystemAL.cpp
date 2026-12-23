@@ -32,27 +32,27 @@ static const ALenum AL_FORMAT_MONO16 = 0x1101;
 static const ALenum AL_FORMAT_STEREO8 = 0x1102;
 static const ALenum AL_FORMAT_STEREO16 = 0x1103;
 
-using alGetErrorProc = ALenum (__cdecl*)();
-using alDistanceModelProc = void (__cdecl*)(ALenum value);
-using alGenSourcesProc = void (__cdecl*)(ALsizei n, ALuint* sources);
-using alDeleteSourcesProc = void (__cdecl*)(ALsizei n, const ALuint* sources);
-using alSourcefProc = void (__cdecl*)(ALuint sid, ALenum param, ALfloat value);
-using alSourceiProc = void (__cdecl*)(ALuint sid, ALenum param, ALint value);
-using alSource3fProc = void (__cdecl*)(ALuint sid, ALenum param, ALfloat v1, ALfloat v2, ALfloat v3);
-using alSourcePlayProc = void (__cdecl*)(ALuint sid);
-using alSourceStopProc = void (__cdecl*)(ALuint sid);
-using alGetSourceiProc = void (__cdecl*)(ALuint sid, ALenum param, ALint* value);
-using alListenerfvProc = void (__cdecl*)(ALenum param, const ALfloat* values);
-using alListener3fProc = void (__cdecl*)(ALenum param, ALfloat v1, ALfloat v2, ALfloat v3);
-using alGenBuffersProc = void (__cdecl*)(ALsizei n, ALuint* buffers);
-using alDeleteBuffersProc = void (__cdecl*)(ALsizei n, const ALuint* buffers);
-using alBufferDataProc = void (__cdecl*)(ALuint bid, ALenum format, const ALvoid* data, ALsizei size, ALsizei freq);
+using alGetErrorProc = ALenum(__cdecl*)();
+using alDistanceModelProc = void(__cdecl*)(ALenum value);
+using alGenSourcesProc = void(__cdecl*)(ALsizei n, ALuint* sources);
+using alDeleteSourcesProc = void(__cdecl*)(ALsizei n, const ALuint* sources);
+using alSourcefProc = void(__cdecl*)(ALuint sid, ALenum param, ALfloat value);
+using alSourceiProc = void(__cdecl*)(ALuint sid, ALenum param, ALint value);
+using alSource3fProc = void(__cdecl*)(ALuint sid, ALenum param, ALfloat v1, ALfloat v2, ALfloat v3);
+using alSourcePlayProc = void(__cdecl*)(ALuint sid);
+using alSourceStopProc = void(__cdecl*)(ALuint sid);
+using alGetSourceiProc = void(__cdecl*)(ALuint sid, ALenum param, ALint* value);
+using alListenerfvProc = void(__cdecl*)(ALenum param, const ALfloat* values);
+using alListener3fProc = void(__cdecl*)(ALenum param, ALfloat v1, ALfloat v2, ALfloat v3);
+using alGenBuffersProc = void(__cdecl*)(ALsizei n, ALuint* buffers);
+using alDeleteBuffersProc = void(__cdecl*)(ALsizei n, const ALuint* buffers);
+using alBufferDataProc = void(__cdecl*)(ALuint bid, ALenum format, const ALvoid* data, ALsizei size, ALsizei freq);
 
-using alcOpenDeviceProc = ALCdevice* (__cdecl*)(const ALCchar* devicename);
-using alcCloseDeviceProc = ALCboolean (__cdecl*)(ALCdevice* device);
-using alcCreateContextProc = ALCcontext* (__cdecl*)(ALCdevice* device, const ALCint* attrlist);
-using alcMakeContextCurrentProc = ALCboolean (__cdecl*)(ALCcontext* context);
-using alcDestroyContextProc = void (__cdecl*)(ALCcontext* context);
+using alcOpenDeviceProc = ALCdevice*(__cdecl*)(const ALCchar* devicename);
+using alcCloseDeviceProc = ALCboolean(__cdecl*)(ALCdevice* device);
+using alcCreateContextProc = ALCcontext*(__cdecl*)(ALCdevice * device, const ALCint* attrlist);
+using alcMakeContextCurrentProc = ALCboolean(__cdecl*)(ALCcontext* context);
+using alcDestroyContextProc = void(__cdecl*)(ALCcontext* context);
 
 static HMODULE g_openAlModule = nullptr;
 static alGetErrorProc p_alGetError = nullptr;
@@ -76,15 +76,12 @@ static alcCreateContextProc p_alcCreateContext = nullptr;
 static alcMakeContextCurrentProc p_alcMakeContextCurrent = nullptr;
 static alcDestroyContextProc p_alcDestroyContext = nullptr;
 
-template <typename T>
-static bool loadAlProc(T& target, const char* name)
-{
+template <typename T> static bool loadAlProc(T& target, const char* name) {
     target = (T)GetProcAddress(g_openAlModule, name);
     return target != nullptr;
 }
 
-static bool ensureOpenALLoaded()
-{
+static bool ensureOpenALLoaded() {
     if (g_openAlModule) {
         return true;
     }
@@ -94,27 +91,17 @@ static bool ensureOpenALLoaded()
         return false;
     }
 
-    bool ok =
-        loadAlProc(p_alGetError, "alGetError") &&
-        loadAlProc(p_alDistanceModel, "alDistanceModel") &&
-        loadAlProc(p_alGenSources, "alGenSources") &&
-        loadAlProc(p_alDeleteSources, "alDeleteSources") &&
-        loadAlProc(p_alSourcef, "alSourcef") &&
-        loadAlProc(p_alSourcei, "alSourcei") &&
-        loadAlProc(p_alSource3f, "alSource3f") &&
-        loadAlProc(p_alSourcePlay, "alSourcePlay") &&
-        loadAlProc(p_alSourceStop, "alSourceStop") &&
-        loadAlProc(p_alGetSourcei, "alGetSourcei") &&
-        loadAlProc(p_alListenerfv, "alListenerfv") &&
-        loadAlProc(p_alListener3f, "alListener3f") &&
-        loadAlProc(p_alGenBuffers, "alGenBuffers") &&
-        loadAlProc(p_alDeleteBuffers, "alDeleteBuffers") &&
-        loadAlProc(p_alBufferData, "alBufferData") &&
-        loadAlProc(p_alcOpenDevice, "alcOpenDevice") &&
-        loadAlProc(p_alcCloseDevice, "alcCloseDevice") &&
-        loadAlProc(p_alcCreateContext, "alcCreateContext") &&
-        loadAlProc(p_alcMakeContextCurrent, "alcMakeContextCurrent") &&
-        loadAlProc(p_alcDestroyContext, "alcDestroyContext");
+    bool ok = loadAlProc(p_alGetError, "alGetError") && loadAlProc(p_alDistanceModel, "alDistanceModel") &&
+              loadAlProc(p_alGenSources, "alGenSources") && loadAlProc(p_alDeleteSources, "alDeleteSources") &&
+              loadAlProc(p_alSourcef, "alSourcef") && loadAlProc(p_alSourcei, "alSourcei") &&
+              loadAlProc(p_alSource3f, "alSource3f") && loadAlProc(p_alSourcePlay, "alSourcePlay") &&
+              loadAlProc(p_alSourceStop, "alSourceStop") && loadAlProc(p_alGetSourcei, "alGetSourcei") &&
+              loadAlProc(p_alListenerfv, "alListenerfv") && loadAlProc(p_alListener3f, "alListener3f") &&
+              loadAlProc(p_alGenBuffers, "alGenBuffers") && loadAlProc(p_alDeleteBuffers, "alDeleteBuffers") &&
+              loadAlProc(p_alBufferData, "alBufferData") && loadAlProc(p_alcOpenDevice, "alcOpenDevice") &&
+              loadAlProc(p_alcCloseDevice, "alcCloseDevice") && loadAlProc(p_alcCreateContext, "alcCreateContext") &&
+              loadAlProc(p_alcMakeContextCurrent, "alcMakeContextCurrent") &&
+              loadAlProc(p_alcDestroyContext, "alcDestroyContext");
 
     if (!ok) {
         FreeLibrary(g_openAlModule);
@@ -169,21 +156,16 @@ static bool ensureOpenALLoaded()
 
 static const char* errIdString = nullptr;
 
-static unsigned short _readLE16(const unsigned char* p)
-{
+static unsigned short _readLE16(const unsigned char* p) {
     return (unsigned short)((unsigned short)p[0] | ((unsigned short)p[1] << 8));
 }
 
-static unsigned int _readLE32(const unsigned char* p)
-{
-    return (unsigned int)p[0]
-         | ((unsigned int)p[1] << 8)
-         | ((unsigned int)p[2] << 16)
-         | ((unsigned int)p[3] << 24);
+static unsigned int _readLE32(const unsigned char* p) {
+    return (unsigned int)p[0] | ((unsigned int)p[1] << 8) | ((unsigned int)p[2] << 16) | ((unsigned int)p[3] << 24);
 }
 
-static bool _loadWavPcm(const std::string& path, std::vector<char>& pcm, int& channels, int& bitsPerSample, int& sampleRate)
-{
+static bool
+_loadWavPcm(const std::string& path, std::vector<char>& pcm, int& channels, int& bitsPerSample, int& sampleRate) {
     pcm.clear();
     channels = 0;
     bitsPerSample = 0;
@@ -276,35 +258,33 @@ void checkError() {
 
     while (1) {
         ALenum err = alGetError();
-        if(err == AL_NO_ERROR) return;
+        if (err == AL_NO_ERROR) return;
 
-        LOGI("### SoundSystemAL error: {} ####: {}\n", err, errIdString==nullptr?"(none)":errIdString);
+        LOGI("### SoundSystemAL error: {} ####: {}\n", err, errIdString == nullptr ? "(none)" : errIdString);
     }
 }
 
-//typedef ALvoid	AL_APIENTRY	(*alBufferDataStaticProcPtr) (const ALint bid, ALenum format, ALvoid *data, ALsizei size, ALsizei freq);
+//typedef ALvoid    AL_APIENTRY (*alBufferDataStaticProcPtr) (const ALint bid, ALenum format, ALvoid *data, ALsizei size, ALsizei freq);
 //ALvoid alBufferDataStaticProc(const ALint bid, ALenum format, ALvoid* data, ALsizei size, ALsizei freq)
 //{
-//	static alBufferDataStaticProcPtr proc = NULL;
-//    
+//  static alBufferDataStaticProcPtr proc = NULL;
+//
 //    if (proc == NULL) {
 //        proc = (alBufferDataStaticProcPtr) alcGetProcAddress(NULL, (const ALCchar*) "alBufferDataStatic");
 //    }
 //
 //    if (proc)
 //        proc(bid, format, data, size, freq);
-//	
+//
 //    return;
 //}
 //
-SoundSystemAL::SoundSystemAL()
-{
+SoundSystemAL::SoundSystemAL() {
     _buffers.reserve(64);
-	init();
+    init();
 }
 
-SoundSystemAL::~SoundSystemAL()
-{
+SoundSystemAL::~SoundSystemAL() {
     if (!available) return;
 
     alDeleteSources(MaxNumSources, _sources);
@@ -323,14 +303,13 @@ SoundSystemAL::~SoundSystemAL()
     }
 
     alcMakeContextCurrent(nullptr);
-	alcDestroyContext(context);
-	
-	// Close the device
-	alcCloseDevice(device);
+    alcDestroyContext(context);
+
+    // Close the device
+    alcCloseDevice(device);
 }
 
-void SoundSystemAL::init()
-{
+void SoundSystemAL::init() {
 #ifdef _WIN32
     if (!ensureOpenALLoaded()) {
         available = false;
@@ -338,19 +317,19 @@ void SoundSystemAL::init()
     }
 #endif
 
-	device = alcOpenDevice(nullptr);
-	if(device) {
-		context = alcCreateContext(device, nullptr);
-		alcMakeContextCurrent(context);
-        
+    device = alcOpenDevice(nullptr);
+    if (device) {
+        context = alcCreateContext(device, nullptr);
+        alcMakeContextCurrent(context);
+
         alDistanceModel(AL_LINEAR_DISTANCE_CLAMPED);
-        
+
         alGenSources(MaxNumSources, _sources);
-		for(int index = 0; index < MaxNumSources; index++) {
+        for (int index = 0; index < MaxNumSources; index++) {
             ALuint sourceID = _sources[index];
-            
+
             alSourcef(sourceID, AL_ROLLOFF_FACTOR, 0.0f);
-		}
+        }
 
         alGenSources(1, &_musicSource);
         if (_musicSource) {
@@ -358,18 +337,17 @@ void SoundSystemAL::init()
             alSource3f(_musicSource, AL_POSITION, 0.0f, 0.0f, 0.0f);
             alSourcei(_musicSource, AL_LOOPING, AL_FALSE);
         }
-        
-		float listenerPos[] = {0, 0, 0};
-		float listenerOri[] = {0.0, 1.0, 0.0, 0.0, 0.0, 1.0};
-		float listenerVel[] = {0, 0, 0};
-		alListenerfv(AL_POSITION, listenerPos);
-		alListenerfv(AL_ORIENTATION, listenerOri);
-		alListenerfv(AL_VELOCITY, listenerVel);
-        
+
+        float listenerPos[] = {0, 0, 0};
+        float listenerOri[] = {0.0, 1.0, 0.0, 0.0, 0.0, 1.0};
+        float listenerVel[] = {0, 0, 0};
+        alListenerfv(AL_POSITION, listenerPos);
+        alListenerfv(AL_ORIENTATION, listenerOri);
+        alListenerfv(AL_VELOCITY, listenerVel);
+
         errIdString = "Init audio";
         checkError();
-	}
-    else {
+    } else {
         available = false;
     }
 }
@@ -380,8 +358,7 @@ void SoundSystemAL::enable(bool status) {
     if (status) {
         alcMakeContextCurrent(context);
         errIdString = "Enable audio";
-    }
-    else {
+    } else {
         alcMakeContextCurrent(nullptr);
         errIdString = "Disable audio";
     }
@@ -391,11 +368,10 @@ void SoundSystemAL::enable(bool status) {
 
 void SoundSystemAL::destroy() {}
 
-void SoundSystemAL::setListenerPos( float x, float y, float z )
-{
+void SoundSystemAL::setListenerPos(float x, float y, float z) {
     if (!available) return;
     // Note: listener position is thought to be 0,0,0 now
-    
+
     /*
     if (_listenerPos.x != x || _listenerPos.y != y || _listenerPos.z != z) {
         _listenerPos.set(x, y, z);
@@ -410,28 +386,26 @@ void SoundSystemAL::setListenerPos( float x, float y, float z )
   */
 }
 
-void SoundSystemAL::setListenerAngle( float deg )
-{
+void SoundSystemAL::setListenerAngle(float deg) {
     if (!available) return;
     if (_rotation != deg) {
         _rotation = deg;
 
         float rad = deg * Mth::DEGRAD;
 
-        static ALfloat orientation[] = {0, 0, 0,    0, 1, 0};
-        orientation[0] = -Mth::sin( rad );
-        orientation[2] =  Mth::cos( rad );
+        static ALfloat orientation[] = {0, 0, 0, 0, 1, 0};
+        orientation[0] = -Mth::sin(rad);
+        orientation[2] = Mth::cos(rad);
         alListenerfv(AL_ORIENTATION, orientation);
     }
 }
 
-void SoundSystemAL::playAt( const SoundDesc& sound, float x, float y, float z, float volume, float pitch )
-{
+void SoundSystemAL::playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) {
     if (!available) return;
     if (pitch < 0.01f) pitch = 1;
 
     //LOGI("playing sound '{}' with volume/pitch: {:f}, {:f} @ {:f}, {:f}, {:f}\n", sound.name, volume, pitch, x, y, z);
-    
+
     ALuint bufferID;
     if (!getBufferId(sound, &bufferID)) {
         errIdString = "Get buffer (failed)";
@@ -456,32 +430,31 @@ void SoundSystemAL::playAt( const SoundDesc& sound, float x, float y, float z, f
     alSourcei(sourceID, AL_BUFFER, 0);
     errIdString = "unbind";
     checkError();
-  	alSourcei(sourceID, AL_BUFFER, bufferID);
+    alSourcei(sourceID, AL_BUFFER, bufferID);
     errIdString = "bind";
     checkError();
 
     alSourcef(sourceID, AL_PITCH, pitch);
     errIdString = "pitch";
     checkError();
-	alSourcef(sourceID, AL_GAIN, volume);
+    alSourcef(sourceID, AL_GAIN, volume);
     errIdString = "gain";
     checkError();
-	
+
     alSourcei(sourceID, AL_LOOPING, AL_FALSE);
     errIdString = "looping";
     checkError();
-	alSource3f(sourceID, AL_POSITION, x, y, z);
+    alSource3f(sourceID, AL_POSITION, x, y, z);
     errIdString = "position";
     checkError();
-	
-	alSourcePlay(sourceID);
+
+    alSourcePlay(sourceID);
     errIdString = "source play";
 
     checkError();
 }
 
-bool SoundSystemAL::playMusicWavFile(const std::string& path, float volume)
-{
+bool SoundSystemAL::playMusicWavFile(const std::string& path, float volume) {
     if (!available || !_musicSource) return false;
 
     std::vector<char> pcm;
@@ -523,22 +496,19 @@ bool SoundSystemAL::playMusicWavFile(const std::string& path, float volume)
     return true;
 }
 
-void SoundSystemAL::stopMusic()
-{
+void SoundSystemAL::stopMusic() {
     if (!available || !_musicSource) return;
 
     alSourceStop(_musicSource);
     alSourcei(_musicSource, AL_BUFFER, 0);
 }
 
-void SoundSystemAL::setMusicVolume(float volume)
-{
+void SoundSystemAL::setMusicVolume(float volume) {
     if (!available || !_musicSource) return;
     alSourcef(_musicSource, AL_GAIN, volume);
 }
 
-bool SoundSystemAL::isMusicPlaying() const
-{
+bool SoundSystemAL::isMusicPlaying() const {
     if (!available || !_musicSource) return false;
 
     ALint state = 0;
@@ -547,16 +517,14 @@ bool SoundSystemAL::isMusicPlaying() const
 }
 
 /*static*/
-void SoundSystemAL::removeStoppedSounds()
-{
-}
+void SoundSystemAL::removeStoppedSounds() {}
 
 bool SoundSystemAL::getFreeSourceIndex(int* sourceIndex) {
     if (!available) return false;
     for (int i = 0; i < MaxNumSources; ++i) {
         ALint state;
         alGetSourcei(_sources[i], AL_SOURCE_STATE, &state);
-        if(state != AL_PLAYING) {
+        if (state != AL_PLAYING) {
             *sourceIndex = i;
             return true;
         }
@@ -579,16 +547,15 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
         LOGE("Err: sound is invalid @ getBufferId! {}\n", sound.name);
         return false;
     }
-    
+
     ALuint bufferID;
     alGenBuffers(1, &bufferID);
     errIdString = "Gen buffer";
     checkError();
-    
-    ALenum format = (sound.byteWidth==2) ?
-        (sound.channels==2? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16)
-    :   (sound.channels==2? AL_FORMAT_STEREO8  : AL_FORMAT_MONO8);
-    
+
+    ALenum format = (sound.byteWidth == 2) ? (sound.channels == 2 ? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16)
+                                           : (sound.channels == 2 ? AL_FORMAT_STEREO8 : AL_FORMAT_MONO8);
+
     alBufferData(bufferID, format, sound.frames, sound.size, sound.frameRate);
     //LOGI("Creating {} ({}) from sound: '{}'\n", bufferID, static_cast<const void*>(sound.frames), sound.name);
     errIdString = "Buffer data";
@@ -596,8 +563,7 @@ bool SoundSystemAL::getBufferId(const SoundDesc& sound, ALuint* buf) {
     checkError();
 
     //LOGI("Sound ch: {}, fmt: {}, frames: {}, len: {:f}, fr: {}, sz: {}, numfr: {}\n", sound.channels, format, static_cast<const void*>(sound.frames), sound.length(), sound.frameRate, sound.size, sound.numFrames);
-    
-    
+
     Buffer buffer;
     buffer.inited = true;
     buffer.framePtr = sound.frames;

@@ -3,9 +3,7 @@
 long TickNextTickData::C = 0;
 
 TickNextTickData::TickNextTickData(int x_, int y_, int z_, int tileId_)
-	: c(++C), x(x_), y(y_), z(z_), tileId(tileId_)
-{
-}
+    : c(++C), x(x_), y(y_), z(z_), tileId(tileId_) {}
 
 bool TickNextTickData::operator==(const TickNextTickData& t) const {
     return x == t.x && y == t.y && z == t.z && tileId == t.tileId;

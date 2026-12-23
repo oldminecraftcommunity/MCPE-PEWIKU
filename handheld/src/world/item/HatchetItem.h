@@ -10,9 +10,10 @@ class Tile;
 class Tier;
 class Material;
 
-class HatchetItem: public DiggerItem
+class HatchetItem : public DiggerItem
 {
     using super = DiggerItem;
+
 public:
     HatchetItem(int id, const Tier& tier);
 

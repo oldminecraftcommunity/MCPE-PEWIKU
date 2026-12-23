@@ -3,7 +3,8 @@
 
 //package net.minecraft.world.entity;
 
-class Creature {
+class Creature
+{
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__Creature_H__*/

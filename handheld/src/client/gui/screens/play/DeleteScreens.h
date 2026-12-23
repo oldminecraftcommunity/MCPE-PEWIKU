@@ -4,12 +4,14 @@
 #include "../../../../network/ExternalServerFile.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
 
-class DeleteWorldScreen : public MessageScreen {
+class DeleteWorldScreen : public MessageScreen
+{
 public:
-	explicit DeleteWorldScreen(const LevelSummary& world);
+    explicit DeleteWorldScreen(const LevelSummary& world);
 };
 
-class DeleteServerScreen : public MessageScreen {
+class DeleteServerScreen : public MessageScreen
+{
 public:
-	explicit DeleteServerScreen(const ExternalServer& server);
+    explicit DeleteServerScreen(const ExternalServer& server);
 };

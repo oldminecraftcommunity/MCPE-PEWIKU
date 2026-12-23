@@ -9,24 +9,24 @@ class Animal;
 
 // A young animal keeps near the nearest grown one of its kind.
 // It takes no controls, so it shares the navigation with the other goals, as in 0.12
-class FollowParentGoal: public Goal
+class FollowParentGoal : public Goal
 {
 public:
-	FollowParentGoal(Animal* animal, float speedModifier);
+    FollowParentGoal(Animal* animal, float speedModifier);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
-	void stop() override;
-	void tick() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
+    void stop() override;
+    void tick() override;
 
 private:
-	Animal* getParent();
+    Animal* getParent();
 
-	Animal* animal;
-	float speedModifier;
-	int parentId;
-	int timeToRecalcPath;
+    Animal* animal;
+    float speedModifier;
+    int parentId;
+    int timeToRecalcPath;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__FollowParentGoal_H__*/

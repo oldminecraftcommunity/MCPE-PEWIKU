@@ -6,7 +6,7 @@
     point "problem" */
 
 #ifdef PEWIKU_VLD
-	#include <vld.h>
+#include <vld.h>
 #endif
 
 #include "platform/log.h"
@@ -15,10 +15,9 @@
 #define MAIN_CLASS NinecraftApp
 
 #ifdef WIN32
-	#include "main_win32.h"
+#include "main_win32.h"
 #endif
 
 #ifdef __linux__
-    #include "main_unix.h"
+#include "main_unix.h"
 #endif
-

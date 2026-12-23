@@ -5,16 +5,17 @@
 #include <string>
 
 // Options under a common title
-class OptionsGroup : public GuiElementContainer {
+class OptionsGroup : public GuiElementContainer
+{
 public:
-	explicit OptionsGroup(const std::string& titleId);
+    explicit OptionsGroup(const std::string& titleId);
 
-	// Skips a hidden option
-	OptionsGroup& add(Minecraft* minecraft, const Options::Option* option);
+    // Skips a hidden option
+    OptionsGroup& add(Minecraft* minecraft, const Options::Option* option);
 
-	void setupPositions() override;
-	void render(Minecraft* minecraft, int xm, int ym) override;
+    void setupPositions() override;
+    void render(Minecraft* minecraft, int xm, int ym) override;
 
 private:
-	const std::string title;
+    const std::string title;
 };

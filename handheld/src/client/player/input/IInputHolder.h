@@ -9,67 +9,59 @@
 
 class Player;
 
-class IInputHolder: public IConfigListener
+class IInputHolder : public IConfigListener
 {
 public:
-	IInputHolder()
-	:	mousex(0),
-		mousey(0),
-		alpha(0)
-	{}
+    IInputHolder() : mousex(0), mousey(0), alpha(0) {}
 
-	~IInputHolder() override = default;
+    ~IInputHolder() override = default;
 
-	virtual void render(float alpha) {}
+    virtual void render(float alpha) {}
 
-	virtual bool allowPicking() { 
-		mousex = Mouse::getX();
-		mousey = Mouse::getY();
-		return Mouse::getButtonState(MouseAction::ACTION_LEFT) == MouseAction::DATA_DOWN;
-	}
+    virtual bool allowPicking() {
+        mousex = Mouse::getX();
+        mousey = Mouse::getY();
+        return Mouse::getButtonState(MouseAction::ACTION_LEFT) == MouseAction::DATA_DOWN;
+    }
 
-	void onConfigChanged(const Config& c) override {
-		getMoveInput()->onConfigChanged(c);
-		getTurnInput()->onConfigChanged(c);
-		getBuildInput()->onConfigChanged(c);
-	}
+    void onConfigChanged(const Config& c) override {
+        getMoveInput()->onConfigChanged(c);
+        getTurnInput()->onConfigChanged(c);
+        getBuildInput()->onConfigChanged(c);
+    }
 
-	virtual IMoveInput*		getMoveInput() = 0;
-	virtual ITurnInput*		getTurnInput() = 0;
-	virtual IBuildInput*	getBuildInput() = 0;
+    virtual IMoveInput* getMoveInput() = 0;
+    virtual ITurnInput* getTurnInput() = 0;
+    virtual IBuildInput* getBuildInput() = 0;
 
-	float mousex, mousey;
-	float alpha;
+    float mousex, mousey;
+    float alpha;
 };
 
-
-class CustomInputHolder: public IInputHolder
+class CustomInputHolder : public IInputHolder
 {
 public:
-	CustomInputHolder(IMoveInput* move, ITurnInput* turn, IBuildInput* build)
-	{
-		setInputs(move, turn, build);
-	}
+    CustomInputHolder(IMoveInput* move, ITurnInput* turn, IBuildInput* build) { setInputs(move, turn, build); }
 
-	~CustomInputHolder() override {
-		delete _move;
-		delete _turn;
-		delete _build;
-	}
-	void setInputs(IMoveInput* move, ITurnInput* turn, IBuildInput* build) {
-		_move = move;
-		_turn = turn;
-		_build = build;
-	}
+    ~CustomInputHolder() override {
+        delete _move;
+        delete _turn;
+        delete _build;
+    }
+    void setInputs(IMoveInput* move, ITurnInput* turn, IBuildInput* build) {
+        _move = move;
+        _turn = turn;
+        _build = build;
+    }
 
-	IMoveInput*		getMoveInput() override	{ return _move; }
-	ITurnInput*		getTurnInput() override	{ return _turn; }
-	IBuildInput*	getBuildInput() override { return _build; }
+    IMoveInput* getMoveInput() override { return _move; }
+    ITurnInput* getTurnInput() override { return _turn; }
+    IBuildInput* getBuildInput() override { return _build; }
 
 private:
-	IMoveInput*		_move;
-	ITurnInput*		_turn;
-	IBuildInput*	_build;
+    IMoveInput* _move;
+    ITurnInput* _turn;
+    IBuildInput* _build;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__IInputHolder_H__*/

@@ -8,7 +8,7 @@
 class Level;
 class CompoundTag;
 
-class FallingTile: public Entity
+class FallingTile : public Entity
 {
 public:
     FallingTile(Level* level);
@@ -20,18 +20,18 @@ public:
 
     void tick() override;
 
-	int getEntityTypeId() const override;
+    int getEntityTypeId() const override;
 
-	float getShadowHeightOffs() override;
+    float getShadowHeightOffs() override;
 
     Level* getLevel();
 
 protected:
-	void addAdditonalSaveData(CompoundTag& tag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& tag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
 public:
-	int tile;
+    int tile;
     int data;
 
     int time;

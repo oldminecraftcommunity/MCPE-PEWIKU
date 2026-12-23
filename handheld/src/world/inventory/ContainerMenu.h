@@ -9,25 +9,27 @@
 class Container;
 class ItemInstance;
 
-class ContainerMenu: public BaseContainerMenu
+class ContainerMenu : public BaseContainerMenu
 {
-	using super = BaseContainerMenu;
+    using super = BaseContainerMenu;
+
 public:
     ContainerMenu(Container* container, int tileEntityId = -1);
 
     ~ContainerMenu() override = default;
 
-	void onOpened() override;
-	void onClosed() override;
+    void onOpened() override;
+    void onClosed() override;
 
     void setSlot(int slot, ItemInstance* item) override;
-	std::vector<ItemInstance> getItems() override;
+    std::vector<ItemInstance> getItems() override;
 
-	bool tileEntityDestroyedIsInvalid( int tileEntityId ) override;
+    bool tileEntityDestroyedIsInvalid(int tileEntityId) override;
 
-	Container* container;
+    Container* container;
+
 protected:
-	int tileEntityId;
+    int tileEntityId;
 };
 
 #endif /*NET_MINECRAFT_WORLD_INVENTORY__ContainerMenu_H__*/

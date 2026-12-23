@@ -25,27 +25,27 @@ public:
     static constexpr int TEXTURE_COUNT = 5;
 
     ParticleEngine(Level* level, Textures* textures);
-	~ParticleEngine();
+    ~ParticleEngine();
 
     void add(Particle* p);
-	void destroy(int x, int y, int z);
-	// For a tile that is already gone
-	void destroy(int x, int y, int z, Tile* tile, int data);
+    void destroy(int x, int y, int z);
+    // For a tile that is already gone
+    void destroy(int x, int y, int z, Tile* tile, int data);
 
     void tick();
     void render(Entity* player, float a);
     void renderLit(Entity* player, float a);
 
-	void setLevel(Level* level);
+    void setLevel(Level* level);
 
-	void crack(int x, int y, int z, int face);
+    void crack(int x, int y, int z, int face);
 
-	std::string countParticles();
+    std::string countParticles();
 
 protected:
-	void clear();
+    void clear();
 
-	Level* level;
+    Level* level;
 
 private:
     ParticleList particles[TEXTURE_COUNT];

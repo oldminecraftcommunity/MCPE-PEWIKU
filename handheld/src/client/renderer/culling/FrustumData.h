@@ -11,12 +11,12 @@ class FrustumData
 {
 public:
     //enum FrustumSide
-    static constexpr int RIGHT = 0; // The RIGHT side of the frustum
-    static constexpr int LEFT = 1; // The LEFT    side of the frustum
+    static constexpr int RIGHT = 0;  // The RIGHT side of the frustum
+    static constexpr int LEFT = 1;   // The LEFT    side of the frustum
     static constexpr int BOTTOM = 2; // The BOTTOM side of the frustum
-    static constexpr int TOP = 3; // The TOP side of the frustum
-    static constexpr int BACK = 4; // The BACK   side of the frustum
-    static constexpr int FRONT = 5; // The FRONT side of the frustum
+    static constexpr int TOP = 3;    // The TOP side of the frustum
+    static constexpr int BACK = 4;   // The BACK   side of the frustum
+    static constexpr int FRONT = 5;  // The FRONT side of the frustum
 
     // Like above, instead of saying a number for the ABC and D of the plane, we
     // want to be more descriptive.
@@ -27,34 +27,27 @@ public:
 
     float m_Frustum[6][4];
 
-	bool pointInFrustum(float x, float y, float z)
-    {
-        for (int i = 0; i < 6; i++)
-        {
-            if (m_Frustum[i][A] * x + m_Frustum[i][B] * y + m_Frustum[i][C] * z + m_Frustum[i][D] <= 0)
-            {
+    bool pointInFrustum(float x, float y, float z) {
+        for (int i = 0; i < 6; i++) {
+            if (m_Frustum[i][A] * x + m_Frustum[i][B] * y + m_Frustum[i][C] * z + m_Frustum[i][D] <= 0) {
                 return false;
             }
         }
-    
+
         return true;
     }
-    bool sphereInFrustum(float x, float y, float z, float radius)
-    {
-        for (int i = 0; i < 6; i++)
-        {
-            if (m_Frustum[i][A] * x + m_Frustum[i][B] * y + m_Frustum[i][C] * z + m_Frustum[i][D] <= -radius)
-            {
+    bool sphereInFrustum(float x, float y, float z, float radius) {
+        for (int i = 0; i < 6; i++) {
+            if (m_Frustum[i][A] * x + m_Frustum[i][B] * y + m_Frustum[i][C] * z + m_Frustum[i][D] <= -radius) {
                 return false;
             }
         }
-    
+
         return true;
     }
     // Of the eight corners only the two extreme ones matter for a plane: the box is inside when the nearest is,
     // and outside when the farthest is
-    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const
-    {
+    bool cubeFullyInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const {
         for (const auto& p : m_Frustum) {
             const float x = p[A] < 0 ? x2 : x1;
             const float y = p[B] < 0 ? y2 : y1;
@@ -64,8 +57,7 @@ public:
         return true;
     }
 
-    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const
-    {
+    bool cubeInFrustum(float x1, float y1, float z1, float x2, float y2, float z2) const {
         for (const auto& p : m_Frustum) {
             const float x = p[A] < 0 ? x1 : x2;
             const float y = p[B] < 0 ? y1 : y2;
@@ -75,9 +67,6 @@ public:
         return true;
     }
 
-    bool isVisible(const AABB& aabb)
-    {
-        return cubeInFrustum(aabb.x0, aabb.y0, aabb.z0, aabb.x1, aabb.y1, aabb.z1);
-    }
+    bool isVisible(const AABB& aabb) { return cubeInFrustum(aabb.x0, aabb.y0, aabb.z0, aabb.x1, aabb.y1, aabb.z1); }
 };
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_CULLING__FrustumData_H__*/

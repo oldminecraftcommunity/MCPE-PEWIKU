@@ -5,9 +5,10 @@
 
 #include "Item.h"
 
-class ArmorItem: public Item
+class ArmorItem : public Item
 {
-	using super = Item;
+    using super = Item;
+
 public:
     static constexpr int SLOT_HEAD = 0;
     static constexpr int SLOT_TORSO = 1;
@@ -17,31 +18,32 @@ public:
     static const int healthPerSlot[4];
 
     class ArmorMaterial
-	{
-	public:
-		/// p0-p3 are slot protection values
-        ArmorMaterial(int tier, int durabilityMultiplier, int p0, int p1, int p2, int p3);//, int enchantmentValue);
+    {
+    public:
+        /// p0-p3 are slot protection values
+        ArmorMaterial(int tier, int durabilityMultiplier, int p0, int p1, int p2, int p3); //, int enchantmentValue);
 
         int getHealthForSlot(int slot) const;
 
-        int getDefenseForSlot(int slot) const; 
+        int getDefenseForSlot(int slot) const;
         /* int getEnchantmentValue() const {
             return enchantmentValue;
         } */
 
-		// From the worst to the best: cloth, gold, chain, iron, diamond
-		const int tier;
-	private:
-		int durabilityMultiplier;
-		int slotProtections[4];
-		//int enchantmentValue;
+        // From the worst to the best: cloth, gold, chain, iron, diamond
+        const int tier;
+
+    private:
+        int durabilityMultiplier;
+        int slotProtections[4];
+        //int enchantmentValue;
     };
 
-	static const ArmorMaterial CLOTH;
-	static const ArmorMaterial CHAIN;
-	static const ArmorMaterial IRON;
-	static const ArmorMaterial GOLD;
-	static const ArmorMaterial DIAMOND;
+    static const ArmorMaterial CLOTH;
+    static const ArmorMaterial CHAIN;
+    static const ArmorMaterial IRON;
+    static const ArmorMaterial GOLD;
+    static const ArmorMaterial DIAMOND;
 
     const int slot;
     const int defense;
@@ -50,12 +52,12 @@ public:
 
     ArmorItem(int id, const ArmorMaterial& armorType, int icon, int slot);
 
-	static constexpr int NumTiers = 5;
-	// The armour a mob spawns with
-	static Item* getArmorForSlot(int slot, int tier);
+    static constexpr int NumTiers = 5;
+    // The armour a mob spawns with
+    static Item* getArmorForSlot(int slot, int tier);
 
-	bool isArmor() const override;
-/*
+    bool isArmor() const override;
+    /*
     int getEnchantmentValue() const {
         return armorType.getEnchantmentValue();
     }

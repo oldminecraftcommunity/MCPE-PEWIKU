@@ -5,18 +5,19 @@
 #include <string>
 
 // A row of a list: a text on the left, its control on the right
-class LabeledRow : public GuiElementContainer {
+class LabeledRow : public GuiElementContainer
+{
 public:
-	LabeledRow(const std::string& label, int labelColor, GuiControl* control);
+    LabeledRow(const std::string& label, int labelColor, GuiControl* control);
 
-	void setupPositions() override;
-	void render(Minecraft* minecraft, int xm, int ym) override;
+    void setupPositions() override;
+    void render(Minecraft* minecraft, int xm, int ym) override;
 
 protected:
-	std::string label;
+    std::string label;
 
-	GuiControl& control;
+    GuiControl& control;
 
 private:
-	const int labelColor;
+    const int labelColor;
 };

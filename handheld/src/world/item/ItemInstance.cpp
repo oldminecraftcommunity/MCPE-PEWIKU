@@ -6,7 +6,7 @@
 #include "../../nbt/Tag.h"
 
 ItemInstance::ItemInstance() {
-	init(0, 0, 0);
+    init(0, 0, 0);
 }
 
 ItemInstance::ItemInstance(const Tile* tile) {
@@ -34,21 +34,21 @@ ItemInstance::ItemInstance(const Item* item, int count, int auxValue) {
 }
 
 ItemInstance::ItemInstance(int id, int count, int damage) {
-	init(id, count, damage);
+    init(id, count, damage);
 }
 
 void ItemInstance::init(int id, int count, int damage) {
-	this->id = id;
-	this->count = count;
-	this->auxValue = damage;
+    this->id = id;
+    this->count = count;
+    this->auxValue = damage;
 }
 
 bool ItemInstance::isNull() const {
-	return (id|count|auxValue) == 0;
+    return (id | count | auxValue) == 0;
 }
 
 void ItemInstance::setNull() {
-	id = count = auxValue = 0;
+    id = count = auxValue = 0;
 }
 
 //ItemInstance::ItemInstance(CompoundTag itemTag) {
@@ -60,11 +60,13 @@ ItemInstance ItemInstance::remove(int count) {
     return /*new*/ ItemInstance(id, count, auxValue);
 }
 
-bool ItemInstance::useOn(Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) {
+bool ItemInstance::useOn(
+    Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ
+) {
     if (getItem()->useOn(this, player, level, x, y, z, face, clickX, clickY, clickZ)) {
-		//player.awardStat(Stats.itemUsed[id], 1);
-		return true;
-	}
+        //player.awardStat(Stats.itemUsed[id], 1);
+        return true;
+    }
     return false;
 }
 
@@ -84,9 +86,9 @@ bool ItemInstance::isStackable() const {
     return getMaxStackSize() > 1 && (!isDamageableItem() || !isDamaged());
 }
 
-bool ItemInstance::isStackable( const ItemInstance* a, const ItemInstance* b ) {
-	return a && b && a->id == b->id && b->isStackable()
-		&& (!b->isStackedByData() || a->getAuxValue() == b->getAuxValue());
+bool ItemInstance::isStackable(const ItemInstance* a, const ItemInstance* b) {
+    return a && b && a->id == b->id && b->isStackable() &&
+           (!b->isStackedByData() || a->getAuxValue() == b->getAuxValue());
 }
 
 bool ItemInstance::isDamageableItem() const {
@@ -115,7 +117,7 @@ int ItemInstance::getAuxValue() const {
     return auxValue;
 }
 void ItemInstance::setAuxValue(int value) {
-	auxValue = value;
+    auxValue = value;
 }
 
 int ItemInstance::getMaxDamage() const {
@@ -123,8 +125,7 @@ int ItemInstance::getMaxDamage() const {
 }
 
 bool ItemInstance::hurt(int damage) {
-    if (!isDamageableItem())
-        return false;
+    if (!isDamageableItem()) return false;
 
     auxValue += damage;
     return auxValue > getMaxDamage();
@@ -157,8 +158,7 @@ bool ItemInstance::canDestroySpecial(Tile* tile) {
     return Item::items[id]->canDestroySpecial(tile);
 }
 
-void ItemInstance::snap(Player* player) {
-}
+void ItemInstance::snap(Player* player) {}
 
 void ItemInstance::interactEnemy(Mob* victim, Mob* attacker) {
     Item::items[id]->interactEnemy(this, victim, attacker);
@@ -177,11 +177,11 @@ bool ItemInstance::matches(const ItemInstance* a, const ItemInstance* b) {
 
 /*static*/
 bool ItemInstance::matchesNulls(const ItemInstance* a, const ItemInstance* b) {
-	bool aNull = !a || a->isNull();
-	bool bNull = !b || b->isNull();
-	if (aNull && bNull) return true;
-	if (aNull || bNull) return false;
-	return a->matches(b);
+    bool aNull = !a || a->isNull();
+    bool bNull = !b || b->isNull();
+    if (aNull && bNull) return true;
+    if (aNull || bNull) return false;
+    return a->matches(b);
 }
 
 /**
@@ -196,7 +196,7 @@ bool ItemInstance::sameItem(ItemInstance* b) {
 }
 
 std::string ItemInstance::getDescriptionId() const {
-    return id? Item::items[id]->getDescriptionId(this) : "EmptyItemInstance";
+    return id ? Item::items[id]->getDescriptionId(this) : "EmptyItemInstance";
 }
 
 ItemInstance* ItemInstance::setDescriptionId(const std::string& id) {
@@ -204,13 +204,13 @@ ItemInstance* ItemInstance::setDescriptionId(const std::string& id) {
 }
 
 std::string ItemInstance::getName() const {
-	return I18n::get(getDescriptionId() + ".name");
+    return I18n::get(getDescriptionId() + ".name");
 }
 
 std::string ItemInstance::toString() const {
-	std::stringstream ss;
+    std::stringstream ss;
     ss << count << " x " << getDescriptionId() << "(" << id << ")" << "@" << auxValue;
-	return ss.str();
+    return ss.str();
 }
 
 /*static*/
@@ -219,93 +219,87 @@ ItemInstance* ItemInstance::clone(const ItemInstance* item) {
 }
 
 /*static*/
-ItemInstance ItemInstance::cloneSafe( const ItemInstance* item ) {
-	return item? *item : ItemInstance();
+ItemInstance ItemInstance::cloneSafe(const ItemInstance* item) {
+    return item ? *item : ItemInstance();
 }
 
 /*private*/
 bool ItemInstance::matches(const ItemInstance* b) const {
-    return (id == b->id)
-		&& (count == b->count)
-		&& (auxValue == b->auxValue);
+    return (id == b->id) && (count == b->count) && (auxValue == b->auxValue);
 }
 
 CompoundTag ItemInstance::save() const {
-	CompoundTag tag;
-	tag.putShort("id", (short)id);
-	tag.putByte("Count", (char)count);
-	tag.putShort("Damage", (short)auxValue);
-	return tag;
+    CompoundTag tag;
+    tag.putShort("id", (short)id);
+    tag.putByte("Count", (char)count);
+    tag.putShort("Damage", (short)auxValue);
+    return tag;
 }
 
 void ItemInstance::load(const CompoundTag& tag) {
-	id = tag.getShort("id");
-	count = (unsigned char)tag.getByte("Count");
-	auxValue = tag.getShort("Damage");
+    id = tag.getShort("id");
+    count = (unsigned char)tag.getByte("Count");
+    auxValue = tag.getShort("Damage");
 }
 
 ListTag ItemInstance::saveList(const ItemInstance* items, int count) {
-	ListTag list;
-	for (int i = 0; i < count; ++i)
-		list.add(items[i].save());
-	return list;
+    ListTag list;
+    for (int i = 0; i < count; ++i)
+        list.add(items[i].save());
+    return list;
 }
 
 void ItemInstance::loadList(const ListTag& list, ItemInstance* items, int count) {
-	for (int i = 0; i < count && i < list.size(); ++i)
-		if (const CompoundTag* tag = list.getCompound(i)) items[i].load(*tag);
+    for (int i = 0; i < count && i < list.size(); ++i)
+        if (const CompoundTag* tag = list.getCompound(i)) items[i].load(*tag);
 }
 
-bool ItemInstance::operator==( const ItemInstance& rhs ) const {
-	return id		== rhs.id
-		&& auxValue == rhs.auxValue
-		&& count    == rhs.count;
+bool ItemInstance::operator==(const ItemInstance& rhs) const {
+    return id == rhs.id && auxValue == rhs.auxValue && count == rhs.count;
 }
 
 ItemInstance* ItemInstance::fromTag(const CompoundTag& tag) {
-	ItemInstance* item = new ItemInstance();
-	item->load(tag);
-	if (item->getItem() == nullptr) {
-		delete item;
-		item = nullptr;
-	}
-	return item;
+    ItemInstance* item = new ItemInstance();
+    item->load(tag);
+    if (item->getItem() == nullptr) {
+        delete item;
+        item = nullptr;
+    }
+    return item;
 }
 
 Item* ItemInstance::getItem() const {
-	return Item::items[id];
+    return Item::items[id];
 }
 
 int ItemInstance::getColor() const {
-	return id < 256 ? Tile::tiles[id]->getColor(auxValue) : 0xffffff;
+    return id < 256 ? Tile::tiles[id]->getColor(auxValue) : 0xffffff;
 }
 
 int ItemInstance::getIcon() const {
-	return Item::items[id]->getIcon(this->auxValue);
+    return Item::items[id]->getIcon(this->auxValue);
 }
-void ItemInstance::releaseUsing( Level* level, Player* player, int durationLeft ) {
-	getItem()->releaseUsing(this, level, player, durationLeft);
+void ItemInstance::releaseUsing(Level* level, Player* player, int durationLeft) {
+    getItem()->releaseUsing(this, level, player, durationLeft);
 }
 
 int ItemInstance::getUseDuration() {
-	return getItem()->getUseDuration(this);
+    return getItem()->getUseDuration(this);
 }
 
 UseAnim::UseAnimation ItemInstance::getUseAnimation() const {
-	return getItem()->getUseAnimation();
+    return getItem()->getUseAnimation();
 }
 
-ItemInstance ItemInstance::useTimeDepleted( Level* level, Player* player ) {
-	return getItem()->useTimeDepleted(this, level, player);
+ItemInstance ItemInstance::useTimeDepleted(Level* level, Player* player) {
+    return getItem()->useTimeDepleted(this, level, player);
 }
 
-bool ItemInstance::isArmorItem( const ItemInstance* instance ) {
-	if (!instance)
-		return false;
+bool ItemInstance::isArmorItem(const ItemInstance* instance) {
+    if (!instance) return false;
 
-	Item* item = instance->getItem();
-	if (!item)
-		return false;
+    Item* item = instance->getItem();
+    if (!item) return false;
 
-	return item->isArmor();
+    return item->isArmor();
 }

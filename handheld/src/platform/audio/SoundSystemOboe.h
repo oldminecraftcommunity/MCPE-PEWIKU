@@ -7,16 +7,16 @@
 class SoundSystemOboe final : public SoundSystem
 {
 public:
-	SoundSystemOboe();
-	~SoundSystemOboe() override;
+    SoundSystemOboe();
+    ~SoundSystemOboe() override;
 
-	void enable(bool status) override;
-	void setListenerAngle(float degrees) override;
-	void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) override;
+    void enable(bool status) override;
+    void setListenerAngle(float degrees) override;
+    void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) override;
 
 private:
-	class Mixer;
+    class Mixer;
 
-	std::unique_ptr<Mixer> mixer;
-	float listenerAngle = 0;
+    std::unique_ptr<Mixer> mixer;
+    float listenerAngle = 0;
 };

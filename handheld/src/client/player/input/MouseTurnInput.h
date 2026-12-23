@@ -5,39 +5,38 @@
 #include "../../../platform/input/Mouse.h"
 
 /** A Mouse Turn input */
-class MouseTurnInput : public ITurnInput {
+class MouseTurnInput : public ITurnInput
+{
 public:
-	static constexpr int MODE_OFFSET = 1;
-	static constexpr int MODE_DELTA  = 2;
+    static constexpr int MODE_OFFSET = 1;
+    static constexpr int MODE_DELTA = 2;
 
-	MouseTurnInput(int mode_, int centerX, int centerY)
-	:	mode(mode_),
-		_centerX((float)centerX),
-		_centerY((float)centerY)
-	{}
+    MouseTurnInput(int mode_, int centerX, int centerY)
+        : mode(mode_), _centerX((float)centerX), _centerY((float)centerY) {}
 
-	void onConfigChanged(const Config& config) override {
-		_centerX = ((float) config.width ) * 0.5f;
-		_centerY = ((float) config.height) * 0.5f;
-	}
+    void onConfigChanged(const Config& config) override {
+        _centerX = ((float)config.width) * 0.5f;
+        _centerY = ((float)config.height) * 0.5f;
+    }
 
-	TurnDelta getTurnDelta() override {
-		float dx = 0, dy = 0;
-		if ( MODE_DELTA == mode ) {
-			dx = (float)Mouse::getDX();
-			dy = (float)Mouse::getDY();
-		} else if (MODE_OFFSET == mode) {
-			float dt = getDeltaTime();
-			dx = linearTransform( (float)Mouse::getX() - _centerX, 40, 0.4f ) * dt;
-			dy = linearTransform( (float)Mouse::getY() - _centerY, 30, 0.6f ) * dt;
-		}
-		return TurnDelta(dx, dy);
-	}
+    TurnDelta getTurnDelta() override {
+        float dx = 0, dy = 0;
+        if (MODE_DELTA == mode) {
+            dx = (float)Mouse::getDX();
+            dy = (float)Mouse::getDY();
+        } else if (MODE_OFFSET == mode) {
+            float dt = getDeltaTime();
+            dx = linearTransform((float)Mouse::getX() - _centerX, 40, 0.4f) * dt;
+            dy = linearTransform((float)Mouse::getY() - _centerY, 30, 0.6f) * dt;
+        }
+        return TurnDelta(dx, dy);
+    }
 
-	int mode;
+    int mode;
+
 private:
-	float _centerX;
-	float _centerY;
+    float _centerX;
+    float _centerY;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_MouseTurnInput_H__*/

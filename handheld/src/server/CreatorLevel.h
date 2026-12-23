@@ -3,13 +3,17 @@
 
 #include "../world/level/Level.h"
 
-class CreatorLevel: public Level
+class CreatorLevel : public Level
 {
-	using super = Level;
-public:
-	CreatorLevel(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);
+    using super = Level;
 
-	void tick() override;
+public:
+    CreatorLevel(
+        LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion,
+        Dimension* fixedDimension = nullptr
+    );
+
+    void tick() override;
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL__CreatorLevel_H__ */

@@ -10,11 +10,7 @@
 class Vec3
 {
 public:
-	Vec3()
-	:	x(0),
-		y(0),
-		z(0)
-	{}
+    Vec3() : x(0), y(0), z(0) {}
 
     Vec3(float x, float y, float z) {
         if (x == -0.0f) x = 0.0f;
@@ -32,29 +28,23 @@ public:
         return this;
     }
 
-	Vec3 operator+(const Vec3& rhs) const {
-		return Vec3(x + rhs.x, y + rhs.y, z + rhs.z);
-	}
-	Vec3& operator+=(const Vec3& rhs) {
-		x += rhs.x;
-		y += rhs.y;
-		z += rhs.z;
-		return *this;
-	}
-
-	Vec3 operator-(const Vec3& rhs) const {
-		return Vec3(x - rhs.x, y - rhs.y, z - rhs.z);
-	}
-	Vec3& operator-=(const Vec3& rhs) {
-		x -= rhs.x;
-		y -= rhs.y;
-		z -= rhs.z;
-		return *this;
-	}
-
-    Vec3 operator*(float k) const {
-        return Vec3(x * k, y * k, z * k);
+    Vec3 operator+(const Vec3& rhs) const { return Vec3(x + rhs.x, y + rhs.y, z + rhs.z); }
+    Vec3& operator+=(const Vec3& rhs) {
+        x += rhs.x;
+        y += rhs.y;
+        z += rhs.z;
+        return *this;
     }
+
+    Vec3 operator-(const Vec3& rhs) const { return Vec3(x - rhs.x, y - rhs.y, z - rhs.z); }
+    Vec3& operator-=(const Vec3& rhs) {
+        x -= rhs.x;
+        y -= rhs.y;
+        z -= rhs.z;
+        return *this;
+    }
+
+    Vec3 operator*(float k) const { return Vec3(x * k, y * k, z * k); }
     Vec3& operator*=(float k) {
         x *= k;
         y *= k;
@@ -68,9 +58,7 @@ public:
         return Vec3(x / dist, y / dist, z / dist); // newTemp
     }
 
-    float dot(const Vec3& p) const {
-        return x * p.x + y * p.y + z * p.z;
-    }
+    float dot(const Vec3& p) const { return x * p.x + y * p.y + z * p.z; }
 
     Vec3 cross(const Vec3& p) const {
         return Vec3(y * p.z - z * p.y, z * p.x - x * p.z, x * p.y - y * p.x); // newTemp
@@ -79,31 +67,29 @@ public:
     Vec3 add(float x, float y, float z) const {
         return Vec3(this->x + x, this->y + y, this->z + z); // newTemp
     }
-	Vec3& addSelf(float x, float y, float z) {
-		this->x += x;
-		this->y += y;
-		this->z += z;
-		return *this;
-	}
+    Vec3& addSelf(float x, float y, float z) {
+        this->x += x;
+        this->y += y;
+        this->z += z;
+        return *this;
+    }
     Vec3 sub(float x, float y, float z) const {
         return Vec3(this->x - x, this->y - y, this->z - z); // newTemp
     }
-	Vec3& subSelf(float x, float y, float z) {
-		this->x -= x;
-		this->y -= y;
-		this->z -= z;
-		return *this;
-	}
+    Vec3& subSelf(float x, float y, float z) {
+        this->x -= x;
+        this->y -= y;
+        this->z -= z;
+        return *this;
+    }
 
-	void negate() {
-		x = -x;
-		y = -y;
-		z = -z;
-	}
+    void negate() {
+        x = -x;
+        y = -y;
+        z = -z;
+    }
 
-	Vec3 negated() const {
-		return Vec3(-x, -y, -z);
-	}
+    Vec3 negated() const { return Vec3(-x, -y, -z); }
 
     float distanceTo(const Vec3& p) const {
         float xd = p.x - x;
@@ -126,9 +112,7 @@ public:
         return xd * xd + yd * yd + zd * zd;
     }
 
-    float length() const {
-        return sqrt(x * x + y * y + z * z);
-    }
+    float length() const { return sqrt(x * x + y * y + z * z); }
 
     bool clipX(const Vec3& b, float xt, Vec3& result) const {
         float xd = b.x - x;
@@ -140,8 +124,8 @@ public:
         float d = (xt - x) / xd;
         if (d < 0 || d > 1) return false;
 
-		result.set(x + xd * d, y + yd * d, z + zd * d);
-		return true;
+        result.set(x + xd * d, y + yd * d, z + zd * d);
+        return true;
     }
 
     bool clipY(const Vec3& b, float yt, Vec3& result) const {
@@ -154,8 +138,8 @@ public:
         float d = (yt - y) / yd;
         if (d < 0 || d > 1) return false;
 
-		result.set(x + xd * d, y + yd * d, z + zd * d);
-		return true;
+        result.set(x + xd * d, y + yd * d, z + zd * d);
+        return true;
     }
 
     bool clipZ(const Vec3& b, float zt, Vec3& result) const {
@@ -168,14 +152,14 @@ public:
         float d = (zt - z) / zd;
         if (d < 0 || d > 1) return false;
 
-		result.set(x + xd * d, y + yd * d, z + zd * d);
-		return true;
+        result.set(x + xd * d, y + yd * d, z + zd * d);
+        return true;
     }
 
     std::string toString() const {
-		std::stringstream ss;
-		ss << "Vec3(" << x << "," << y << "," << z << ")";
-		return ss.str();
+        std::stringstream ss;
+        ss << "Vec3(" << x << "," << y << "," << z << ")";
+        return ss.str();
     }
 
     Vec3 lerp(const Vec3& v, float a) const {
@@ -221,11 +205,9 @@ public:
         this->z = zz;
     }
 
-	static Vec3 fromPolarXY(float angle, float radius) {
-		return Vec3( radius * cos(angle), radius * sin(angle), 0 );
-	}
+    static Vec3 fromPolarXY(float angle, float radius) { return Vec3(radius * cos(angle), radius * sin(angle), 0); }
 
-	float x, y, z;
+    float x, y, z;
 };
 
 #endif /*NET_MINECRAFT_WORLD_PHYS__Vec3_H__*/

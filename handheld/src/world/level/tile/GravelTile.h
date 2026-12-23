@@ -8,14 +8,12 @@
 
 #include "HeavyTile.h"
 
-class GravelTile: public HeavyTile
+class GravelTile : public HeavyTile
 {
     using super = HeavyTile;
+
 public:
-    GravelTile(int type, int tex)
-	:	super(type, tex)
-	{
-	}
+    GravelTile(int type, int tex) : super(type, tex) {}
 
     int getResource(int data, Random* random) override {
         if (random->nextInt(10) == 0) return Item::flint->id;

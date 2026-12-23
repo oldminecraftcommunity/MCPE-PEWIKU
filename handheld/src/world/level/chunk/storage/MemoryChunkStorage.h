@@ -5,6 +5,8 @@
 
 #include "ChunkStorage.h"
 
-class MemoryChunkStorage: public ChunkStorage {};
+class MemoryChunkStorage : public ChunkStorage
+{
+};
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_CHUNK_STORAGE__MemoryChunkStorage_H__*/

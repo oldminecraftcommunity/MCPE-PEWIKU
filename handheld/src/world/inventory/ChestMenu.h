@@ -4,12 +4,15 @@
 class ChestTileEntity;
 
 // Closes when either half of a large chest is gone
-class ChestMenu : public ContainerMenu {
-	using super = ContainerMenu;
-public:
-	explicit ChestMenu(ChestTileEntity* chest);
+class ChestMenu : public ContainerMenu
+{
+    using super = ContainerMenu;
 
-	bool tileEntityDestroyedIsInvalid(int tileEntityId) override;
+public:
+    explicit ChestMenu(ChestTileEntity* chest);
+
+    bool tileEntityDestroyedIsInvalid(int tileEntityId) override;
+
 private:
-	int pairId; // -1 for a small chest
+    int pairId; // -1 for a small chest
 };

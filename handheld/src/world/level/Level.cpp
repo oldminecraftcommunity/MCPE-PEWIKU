@@ -38,73 +38,75 @@
 #include "../Difficulty.h"
 #include "../../network/packet/ExplodePacket.h"
 
-Level::Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings,
-			 int generatorVersion, Dimension* fixedDimension /* = nullptr */)
-	: lightEngine(this),
-	  random(1),
-	  levelStorage(levelStorage) {
-	_init(levelName, settings, generatorVersion, fixedDimension);
+Level::Level(
+    LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion,
+    Dimension* fixedDimension /* = nullptr */
+)
+    : lightEngine(this), random(1), levelStorage(levelStorage) {
+    _init(levelName, settings, generatorVersion, fixedDimension);
 }
 
 Level::~Level() {
-	LOGI("Erasing chunk source\n");
-	delete _chunkSource;
-	LOGI("Erasing dimension\n");
-	delete dimension;
-	delete _pathFinder;
+    LOGI("Erasing chunk source\n");
+    delete _chunkSource;
+    LOGI("Erasing dimension\n");
+    delete dimension;
+    delete _pathFinder;
 
-	std::set<Entity*> all;
-	all.insert(entities.begin(), entities.end());
-	all.insert(players.begin(), players.end());
-	PendingList::iterator it = _pendingPlayerRemovals.begin();
-	while (it != _pendingPlayerRemovals.end()) {
-		all.insert(it->e);
-		++it;
-	}
-	for (std::set<Entity*>::iterator it = all.begin(); it != all.end(); ++it)
-		delete *it;
+    std::set<Entity*> all;
+    all.insert(entities.begin(), entities.end());
+    all.insert(players.begin(), players.end());
+    PendingList::iterator it = _pendingPlayerRemovals.begin();
+    while (it != _pendingPlayerRemovals.end()) {
+        all.insert(it->e);
+        ++it;
+    }
+    for (std::set<Entity*>::iterator it = all.begin(); it != all.end(); ++it)
+        delete *it;
 
-	std::set<TileEntity*> allTileEntities;
-	allTileEntities.insert(tileEntities.begin(), tileEntities.end());
-	allTileEntities.insert(pendingTileEntities.begin(), pendingTileEntities.end());
-	for (std::set<TileEntity*>::iterator it = allTileEntities.begin(); it != allTileEntities.end(); ++it)
-		delete *it;
+    std::set<TileEntity*> allTileEntities;
+    allTileEntities.insert(tileEntities.begin(), tileEntities.end());
+    allTileEntities.insert(pendingTileEntities.begin(), pendingTileEntities.end());
+    for (std::set<TileEntity*>::iterator it = allTileEntities.begin(); it != allTileEntities.end(); ++it)
+        delete *it;
 }
 
-void Level::_init(const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension) {
+void Level::_init(
+    const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension
+) {
 
-	isGeneratingTerrain = false;
+    isGeneratingTerrain = false;
 
-	LevelData* preparedData = levelStorage->prepareLevel(this);
+    LevelData* preparedData = levelStorage->prepareLevel(this);
     _isNew = (preparedData == nullptr);
 
     if (preparedData == nullptr) {
         levelData = LevelData(settings, levelName, generatorVersion);
     } else {
-		levelData = *preparedData;
+        levelData = *preparedData;
         levelData.setLevelName(levelName);
     }
 
-	if (fixedDimension != nullptr) {
-		dimension = fixedDimension;
-	} else {
-		dimension = DimensionFactory::createDefaultDimension( &levelData );
-	}
+    if (fixedDimension != nullptr) {
+        dimension = fixedDimension;
+    } else {
+        dimension = DimensionFactory::createDefaultDimension(&levelData);
+    }
 
     dimension->init(this);
     _chunkSource = createChunkSource();
 
-	_pathFinder = new PathFinder();
-	_nightMode = false;
+    _pathFinder = new PathFinder();
+    _nightMode = false;
     updateSkyDarken();
 }
 
 /*protected*/
 ChunkSource* Level::createChunkSource() {
-	if (!levelStorage) return dimension->createRandomLevelSource();
+    if (!levelStorage) return dimension->createRandomLevelSource();
 
-	ChunkStorage* chunkStorage = levelStorage->createChunkStorage(dimension);
-	return new ChunkCache(this, chunkStorage, dimension->createRandomLevelSource());
+    ChunkStorage* chunkStorage = levelStorage->createChunkStorage(dimension);
+    return new ChunkCache(this, chunkStorage, dimension->createRandomLevelSource());
 }
 
 /*public*/
@@ -123,7 +125,7 @@ bool Level::checkAndHandleWater(const AABB& box, const Material* material, Entit
     }
 
     bool ok = false;
-    Vec3 current(0,0,0);
+    Vec3 current(0, 0, 0);
     for (int x = x0; x < x1; x++)
         for (int y = y0; y < y1; y++)
             for (int z = z0; z < z1; z++) {
@@ -154,12 +156,12 @@ Player* Level::getNearestPlayer(Entity* source, float maxDist) {
 /*public*/
 Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
     float maxDistSqr = maxDist * maxDist;
-	float best = -1;
+    float best = -1;
     Player* result = nullptr;
     for (unsigned int i = 0; i < players.size(); i++) {
         Player* p = players[i];
-		if (p->removed) continue;
-		float dist = p->distanceToSqr(x, y, z);
+        if (p->removed) continue;
+        float dist = p->distanceToSqr(x, y, z);
         if ((maxDist < 0 || dist < maxDistSqr) && (best == -1 || dist < best)) {
             best = dist;
             result = p;
@@ -169,137 +171,135 @@ Player* Level::getNearestPlayer(float x, float y, float z, float maxDist) {
 }
 
 Player* Level::getNearestAttackablePlayer(Entity* source, float maxDist) {
-	float best = -1;
-	Player* result = nullptr;
-	for (unsigned int i = 0; i < players.size(); i++) {
-		Player* p = players[i];
-		if (p->removed || p->abilities.invulnerable || !p->isAlive()) continue;
-		const float range = p->isSneaking() ? maxDist * 0.8f : maxDist;
-		const float dist = p->distanceToSqr(source->x, source->y, source->z);
-		if ((maxDist < 0 || dist < range * range) && (best == -1 || dist < best)) {
-			best = dist;
-			result = p;
-		}
-	}
-	return result;
+    float best = -1;
+    Player* result = nullptr;
+    for (unsigned int i = 0; i < players.size(); i++) {
+        Player* p = players[i];
+        if (p->removed || p->abilities.invulnerable || !p->isAlive()) continue;
+        const float range = p->isSneaking() ? maxDist * 0.8f : maxDist;
+        const float dist = p->distanceToSqr(source->x, source->y, source->z);
+        if ((maxDist < 0 || dist < range * range) && (best == -1 || dist < best)) {
+            best = dist;
+            result = p;
+        }
+    }
+    return result;
 }
 
 /*public*/
 void Level::tick() {
-	if (!isClientSide && levelData.getSpawnMobs()) {
-		static int _mobSpawnTick = 0;
-		if (++_mobSpawnTick >= MobSpawner::TickInterval) {
-			_mobSpawnTick = 0;
-			TIMER_PUSH("mobSpawner");
-			MobSpawner::tick(this, _spawnEnemies && difficulty > Difficulty::PEACEFUL, _spawnFriendlies);
-			TIMER_POP();
-		}
-	}
+    if (!isClientSide && levelData.getSpawnMobs()) {
+        static int _mobSpawnTick = 0;
+        if (++_mobSpawnTick >= MobSpawner::TickInterval) {
+            _mobSpawnTick = 0;
+            TIMER_PUSH("mobSpawner");
+            MobSpawner::tick(this, _spawnEnemies && difficulty > Difficulty::PEACEFUL, _spawnFriendlies);
+            TIMER_POP();
+        }
+    }
 
-	TIMER_PUSH("chunkSource");
-	_chunkSource->tick();
+    TIMER_PUSH("chunkSource");
+    _chunkSource->tick();
 
-	updateSkyDarken();
-	if(_nightMode) {
-		long curTime = levelData.getTime();
-		if(curTime % TICKS_PER_DAY  != MIDDLE_OF_NIGHT_TIME) {
-			if(curTime % TICKS_PER_DAY < MIDDLE_OF_NIGHT_TIME && (curTime + 20) % TICKS_PER_DAY > MIDDLE_OF_NIGHT_TIME) {
-				curTime = MIDDLE_OF_NIGHT_TIME;
-				SetTimePacket packet(levelData, curTime);
-				raknetInstance->send(packet);
-			}
-			else {
-				curTime += 20;
-				if(curTime % 20  == 0) {
-					SetTimePacket packet(levelData, curTime);
-					raknetInstance->send(packet);
-				}
-			}
-			setTime(curTime%TICKS_PER_DAY);
-		}
-	}
-	else {
-		long time = levelData.getTime() + 1;
-		//if (time % (saveInterval) == 0) {
-		//    save(false, NULL);
-		//}
-		levelData.setTime(time);
-		if ((time & 255) == 0) {
-			SetTimePacket packet(levelData, time);
-			raknetInstance->send(packet);
-		}
-	}
-	TIMER_POP_PUSH("tickPending");
-	tickPendingTicks(false);
+    updateSkyDarken();
+    if (_nightMode) {
+        long curTime = levelData.getTime();
+        if (curTime % TICKS_PER_DAY != MIDDLE_OF_NIGHT_TIME) {
+            if (curTime % TICKS_PER_DAY < MIDDLE_OF_NIGHT_TIME &&
+                (curTime + 20) % TICKS_PER_DAY > MIDDLE_OF_NIGHT_TIME) {
+                curTime = MIDDLE_OF_NIGHT_TIME;
+                SetTimePacket packet(levelData, curTime);
+                raknetInstance->send(packet);
+            } else {
+                curTime += 20;
+                if (curTime % 20 == 0) {
+                    SetTimePacket packet(levelData, curTime);
+                    raknetInstance->send(packet);
+                }
+            }
+            setTime(curTime % TICKS_PER_DAY);
+        }
+    } else {
+        long time = levelData.getTime() + 1;
+        //if (time % (saveInterval) == 0) {
+        //    save(false, NULL);
+        //}
+        levelData.setTime(time);
+        if ((time & 255) == 0) {
+            SetTimePacket packet(levelData, time);
+            raknetInstance->send(packet);
+        }
+    }
+    TIMER_POP_PUSH("tickPending");
+    tickPendingTicks(false);
 
-	TIMER_POP_PUSH("tickTiles");
+    TIMER_POP_PUSH("tickTiles");
     tickTiles();
 
-	TIMER_POP_PUSH("sendEntityData");
-	for (unsigned int i = 0; i < entities.size(); ++i) {
-		Entity* e = entities[i];
-		SynchedEntityData* data = e->getEntityData();
-		if (data && data->isDirty()) {
-			SetEntityDataPacket packet(e->entityId, *data);
-			raknetInstance->send(packet);
-		}
-	}
+    TIMER_POP_PUSH("sendEntityData");
+    for (unsigned int i = 0; i < entities.size(); ++i) {
+        Entity* e = entities[i];
+        SynchedEntityData* data = e->getEntityData();
+        if (data && data->isDirty()) {
+            SetEntityDataPacket packet(e->entityId, *data);
+            raknetInstance->send(packet);
+        }
+    }
 
-	//if (!_pendingEntityData.empty()) {
-	//	for (EntityMap::iterator it = _pendingEntityData.begin(); it != _pendingEntityData.end(); ++it) {
-	//		SetEntityDataPacket packet(it->first, it->second->getEntityData());
-	//		raknetInstance->send(packet);
-	//	}
-	//	_pendingEntityData.clear();
-	//}
-	TIMER_POP();
+    //if (!_pendingEntityData.empty()) {
+    //  for (EntityMap::iterator it = _pendingEntityData.begin(); it != _pendingEntityData.end(); ++it) {
+    //      SetEntityDataPacket packet(it->first, it->second->getEntityData());
+    //      raknetInstance->send(packet);
+    //  }
+    //  _pendingEntityData.clear();
+    //}
+    TIMER_POP();
 }
 
 /*protected*/
 void Level::tickTiles() {
     _chunksToPoll.clear();
 
-	// clang-format off
-	constexpr int pollChunkOffsets[] = {
-		-1,-4,  0,-4,  1,-4,  -2,-3,  -1,-3,  0,-3,  1,-3,  2,-3,  -3,-2,
-		-2,-2,  -1,-2,  0,-2,  1,-2,  2,-2,  3,-2,  -4,-1,  -3,-1,  -2,-1,
-		-1,-1,  0,-1,  1,-1,  2,-1,  3,-1,  4,-1,  -4,0,  -3,0,  -2,0,  -1,0,
-		0,0,  1,0,  2,0,  3,0,  4,0,  -4,1,  -3,1,  -2,1,  -1,1,  0,1,  1,1,
-		2,1,  3,1,  4,1,  -3,2,  -2,2,  -1,2,  0,2, 1,2,  2,2,  3,2,  -2,3,
-		-1,3,  0,3,  1,3,  2,3,  -1,4,  0,4,  1,4
-	};
-	// clang-format on
-	const int pollChunkOffsetsSize = sizeof(pollChunkOffsets) / sizeof(int);
+    // clang-format off
+    constexpr int pollChunkOffsets[] = {
+        -1,-4,  0,-4,  1,-4,  -2,-3,  -1,-3,  0,-3,  1,-3,  2,-3,  -3,-2,
+        -2,-2,  -1,-2,  0,-2,  1,-2,  2,-2,  3,-2,  -4,-1,  -3,-1,  -2,-1,
+        -1,-1,  0,-1,  1,-1,  2,-1,  3,-1,  4,-1,  -4,0,  -3,0,  -2,0,  -1,0,
+        0,0,  1,0,  2,0,  3,0,  4,0,  -4,1,  -3,1,  -2,1,  -1,1,  0,1,  1,1,
+        2,1,  3,1,  4,1,  -3,2,  -2,2,  -1,2,  0,2, 1,2,  2,2,  3,2,  -2,3,
+        -1,3,  0,3,  1,3,  2,3,  -1,4,  0,4,  1,4
+    };
+    // clang-format on
+    const int pollChunkOffsetsSize = sizeof(pollChunkOffsets) / sizeof(int);
 
-	TIMER_PUSH("buildList");
-	//static Stopwatch w;
-	//w.start();
+    TIMER_PUSH("buildList");
+    //static Stopwatch w;
+    //w.start();
     for (size_t i = 0; i < players.size(); i++) {
         Player* player = players[i];
         int xx = Mth::floor(player->x / 16);
         int zz = Mth::floor(player->z / 16);
 
-		for (int i = 0; i < pollChunkOffsetsSize; i += 2) {
-			const int xp = xx + pollChunkOffsets[i];
-			const int zp = zz + pollChunkOffsets[i+1];
-			if (xp >= 0 && xp < CHUNK_CACHE_WIDTH &&
-				zp >= 0 && zp < CHUNK_CACHE_WIDTH)
-				_chunksToPoll.insert(ChunkPos(xp, zp));
-		}
+        for (int i = 0; i < pollChunkOffsetsSize; i += 2) {
+            const int xp = xx + pollChunkOffsets[i];
+            const int zp = zz + pollChunkOffsets[i + 1];
+            if (xp >= 0 && xp < CHUNK_CACHE_WIDTH && zp >= 0 && zp < CHUNK_CACHE_WIDTH)
+                _chunksToPoll.insert(ChunkPos(xp, zp));
+        }
     }
-	TIMER_POP();
+    TIMER_POP();
 
     //if (delayUntilNextMoodSound > 0) delayUntilNextMoodSound--;
-	TIMER_PUSH("loop");
+    TIMER_PUSH("loop");
     for (ChunkPosSet::iterator it = _chunksToPoll.begin(); it != _chunksToPoll.end(); ++it) {
-		const ChunkPos& cp = *it;
+        const ChunkPos& cp = *it;
         int xo = cp.x * 16;
         int zo = cp.z * 16;
         // LevelSource region = new Region(this, xo, 0, zo, xo + 16, 128, zo + 16);
-		TIMER_PUSH("getChunk");
+        TIMER_PUSH("getChunk");
         LevelChunk* lc = this->getChunk(cp.x, cp.z);
-		TIMER_POP_PUSH("tickChunk");
-		//lc->tick();
+        TIMER_POP_PUSH("tickChunk");
+        //lc->tick();
 
         //if (delayUntilNextMoodSound == 0) {
         //    randValue = randValue * 3 + addend;
@@ -320,7 +320,7 @@ void Level::tickTiles() {
         //    }
         //}
 
-		TIMER_POP_PUSH("tickTiles");
+        TIMER_POP_PUSH("tickTiles");
         for (int i = 0; i < 20; i++) { //@todo: CHUNK_TILE_TICK_COUNT
             _randValue = _randValue * 3 + _addend;
             int val = (_randValue >> 2);
@@ -333,23 +333,23 @@ void Level::tickTiles() {
                 Tile::tiles[id]->tick(this, x + xo, y, z + zo, &random);
             }
         }
-		TIMER_POP();
+        TIMER_POP();
     }
-	TIMER_POP();
-	//w.stop();
-	//w.printEvery(30, "ticktiles");
+    TIMER_POP();
+    //w.stop();
+    //w.printEvery(30, "ticktiles");
 }
 
 bool Level::tickPendingTicks(bool force) {
-	auto count = std::ssize(_tickNextTickSet);
+    auto count = std::ssize(_tickNextTickSet);
     if (count > MAX_TICK_TILES_PER_TICK) count = MAX_TICK_TILES_PER_TICK;
     for (int i = 0; i < count; i++) {
-		TickDataSet::iterator td = _tickNextTickSet.begin();
+        TickDataSet::iterator td = _tickNextTickSet.begin();
         if (!force && td->delay > levelData.getTime()) {
             break;
         }
 
-		int r = 8;
+        int r = 8;
         if (hasChunksAt(td->x - r, td->y - r, td->z - r, td->x + r, td->y + r, td->z + r)) {
             int id = getTile(td->x, td->y, td->z);
             if (id == td->tileId && id > 0) {
@@ -362,38 +362,37 @@ bool Level::tickPendingTicks(bool force) {
 }
 
 TickDataSet* Level::setTickQueue(TickDataSet* queue) {
-	TickDataSet* previous = _tickQueue;
-	_tickQueue = queue;
-	return previous;
+    TickDataSet* previous = _tickQueue;
+    _tickQueue = queue;
+    return previous;
 }
 
 void Level::tickAllPendingTicks(TickDataSet& queue) {
-	while (!queue.empty()) {
-		const TickNextTickData td = *queue.begin();
-		queue.erase(queue.begin());
+    while (!queue.empty()) {
+        const TickNextTickData td = *queue.begin();
+        queue.erase(queue.begin());
 
-		const int r = 8;
-		if (hasChunksAt(td.x - r, td.y - r, td.z - r, td.x + r, td.y + r, td.z + r)) {
-			const int id = getTile(td.x, td.y, td.z);
-			if (id == td.tileId && id > 0) {
-				Tile::tiles[id]->tick(this, td.x, td.y, td.z, &random);
-			}
-		}
-	}
+        const int r = 8;
+        if (hasChunksAt(td.x - r, td.y - r, td.z - r, td.x + r, td.y + r, td.z + r)) {
+            const int id = getTile(td.x, td.y, td.z);
+            if (id == td.tileId && id > 0) {
+                Tile::tiles[id]->tick(this, td.x, td.y, td.z, &random);
+            }
+        }
+    }
 }
 
 /*public*/
 void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
-	if (player) {
-		if (const std::optional<CompoundTag>& playerTag = levelData.getLoadedPlayerTag()) {
-			player->load(*playerTag);
-			levelData.setLoadedPlayerTag(std::nullopt);
-		} else {
-			levelData.setLoadedPlayerTo(player);
-		}
-		if (doAddPlayer)
-			addEntity(player);
-	}
+    if (player) {
+        if (const std::optional<CompoundTag>& playerTag = levelData.getLoadedPlayerTag()) {
+            player->load(*playerTag);
+            levelData.setLoadedPlayerTag(std::nullopt);
+        } else {
+            levelData.setLoadedPlayerTo(player);
+        }
+        if (doAddPlayer) addEntity(player);
+    }
     //} catch (Exception e) {
     //    e.printStackTrace();
     //}
@@ -401,31 +400,31 @@ void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 
 // The search only reads tiles within its reach, copied into a Region
 bool Level::findPath(Path* path, Entity* from, Entity* to, float maxDist, const PathOptions& options) {
-	TIMER_PUSH("pathfind");
-	const int r = (int) (maxDist + 16);
-	const int x = Mth::floor(from->x);
-	const int y = Mth::floor(from->y);
-	const int z = Mth::floor(from->z);
-	Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
-	_pathFinder->setLevelSource(&region);
-	_pathFinder->setOptions(options);
-	const bool found = _pathFinder->findPath(*path, from, to, maxDist);
-	TIMER_POP();
-	return found;
+    TIMER_PUSH("pathfind");
+    const int r = (int)(maxDist + 16);
+    const int x = Mth::floor(from->x);
+    const int y = Mth::floor(from->y);
+    const int z = Mth::floor(from->z);
+    Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
+    _pathFinder->setLevelSource(&region);
+    _pathFinder->setOptions(options);
+    const bool found = _pathFinder->findPath(*path, from, to, maxDist);
+    TIMER_POP();
+    return found;
 }
 
 bool Level::findPath(Path* path, Entity* from, int xt, int yt, int zt, float maxDist, const PathOptions& options) {
-	TIMER_PUSH("pathfind");
-	const int r = (int) (maxDist + 8);
-	const int x = Mth::floor(from->x);
-	const int y = Mth::floor(from->y);
-	const int z = Mth::floor(from->z);
-	Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
-	_pathFinder->setLevelSource(&region);
-	_pathFinder->setOptions(options);
-	const bool found = _pathFinder->findPath(*path, from, xt, yt, zt, maxDist);
-	TIMER_POP();
-	return found;
+    TIMER_PUSH("pathfind");
+    const int r = (int)(maxDist + 8);
+    const int x = Mth::floor(from->x);
+    const int y = Mth::floor(from->y);
+    const int z = Mth::floor(from->z);
+    Region region(this, x - r, y - r, z - r, x + r, y + r, z + r);
+    _pathFinder->setLevelSource(&region);
+    _pathFinder->setOptions(options);
+    const bool found = _pathFinder->findPath(*path, from, xt, yt, zt, maxDist);
+    TIMER_POP();
+    return found;
 }
 
 /**
@@ -442,10 +441,10 @@ void Level::setInitialSpawn() {
         xSpawn += random.nextIntDifference(32);
         zSpawn += random.nextIntDifference(32);
 
-		if (xSpawn < 4) xSpawn += 32;
-		if (xSpawn >= LEVEL_WIDTH-4) xSpawn -= 32;
-		if (zSpawn < 4) zSpawn += 32;
-		if (zSpawn >= LEVEL_DEPTH-4) zSpawn -= 32;
+        if (xSpawn < 4) xSpawn += 32;
+        if (xSpawn >= LEVEL_WIDTH - 4) xSpawn -= 32;
+        if (zSpawn < 4) zSpawn += 32;
+        if (zSpawn >= LEVEL_DEPTH - 4) zSpawn -= 32;
     }
     levelData.setSpawn(xSpawn, ySpawn, zSpawn);
     isFindingSpawn = false;
@@ -462,10 +461,10 @@ void Level::validateSpawn() {
         xSpawn += random.nextIntDifference(8);
         zSpawn += random.nextIntDifference(8);
 
-		if (xSpawn < 4) xSpawn += 8;
-		if (xSpawn >= LEVEL_WIDTH-4) xSpawn -= 8;
-		if (zSpawn < 4) zSpawn += 8;
-		if (zSpawn >= LEVEL_DEPTH-4) zSpawn -= 8;
+        if (xSpawn < 4) xSpawn += 8;
+        if (xSpawn >= LEVEL_WIDTH - 4) xSpawn -= 8;
+        if (zSpawn < 4) zSpawn += 8;
+        if (zSpawn >= LEVEL_DEPTH - 4) zSpawn -= 8;
     }
     levelData.setXSpawn(xSpawn);
     levelData.setZSpawn(zSpawn);
@@ -502,11 +501,11 @@ int Level::getTopTileY(int x, int z) {
 //
 
 //void Level::saveAllChunks() {
-//	_chunkSource->saveAll();
+//  _chunkSource->saveAll();
 //}
 
 void Level::saveLevelData() {
-	levelStorage->saveLevelData(levelData, &players);
+    levelStorage->saveLevelData(levelData, &players);
 }
 
 //    bool pauseSave(int step) {
@@ -516,7 +515,7 @@ void Level::saveLevelData() {
 //    }
 
 //void Level::savePlayerData() {
-//	levelStorage->savePlayerData(&levelData, players);
+//  levelStorage->savePlayerData(&levelData, players);
 //}
 
 int Level::getTile(int x, int y, int z) {
@@ -525,10 +524,10 @@ int Level::getTile(int x, int y, int z) {
     //}
     if (y < 0) return 0;
     if (y >= DEPTH) return 0;
-	//if (z == 128) {
-	//	int a = 0;
-	//}
-	//LOGI("{} ", z);
+    //if (z == 128) {
+    //  int a = 0;
+    //}
+    //LOGI("{} ", z);
     return getChunk(x >> 4, z >> 4)->getTile(x & 15, y, z & 15);
 }
 
@@ -540,7 +539,6 @@ bool Level::hasChunkAt(int x, int y, int z) {
     if (y < 0 || y >= Level::DEPTH) return false;
     return hasChunk(x >> 4, z >> 4);
 }
-
 
 bool Level::hasChunksAt(int x, int y, int z, int r) {
     return hasChunksAt(x - r, y - r, z - r, x + r, y + r, z + r);
@@ -612,17 +610,17 @@ int Level::getData(int x, int y, int z) {
 }
 
 void Level::setData(int x, int y, int z, int data) {
-	//// @newway
-	//if (setDataNoUpdate(x, y, z, data)) {
- //       int t = getTile(x, y, z);
-	//	if (Tile::sendTileData[t]) {
-	//		tileUpdated(x, y, z, t);
-	//	} else {
-	//		updateNeighborsAt(x, y, z, t);
-	//	}
-	//}
+    //// @newway
+    //if (setDataNoUpdate(x, y, z, data)) {
+    //       int t = getTile(x, y, z);
+    //  if (Tile::sendTileData[t]) {
+    //      tileUpdated(x, y, z, t);
+    //  } else {
+    //      updateNeighborsAt(x, y, z, t);
+    //  }
+    //}
 
-	// @oldway
+    // @oldway
     if (setDataNoUpdate(x, y, z, data)) {
         tileUpdated(x, y, z, getTile(x, y, z));
     }
@@ -638,18 +636,18 @@ bool Level::setDataNoUpdate(int x, int y, int z, int data) {
     x &= 15;
     z &= 15;
 
-	//return c->setData(x, y, z, data);
+    //return c->setData(x, y, z, data);
 
-	if (c->getData(x, y, z) != data) {
-		c->setData(x, y, z, data);
-		return true;
-	}
-	return false;
+    if (c->getData(x, y, z) != data) {
+        c->setData(x, y, z, data);
+        return true;
+    }
+    return false;
 }
 
 bool Level::setTile(int x, int y, int z, int tile) {
     if (setTileNoUpdate(x, y, z, tile)) {
-		//printf("TILE UPDATED %d, %d, %d\n", x, y, z);
+        //printf("TILE UPDATED %d, %d, %d\n", x, y, z);
         tileUpdated(x, y, z, tile);
         return true;
     }
@@ -782,7 +780,7 @@ bool Level::isSkyLit(int x, int y, int z) {
     x &= 15;
     z &= 15;
 
-	return c->isSkyLit(x, y, z);
+    return c->isSkyLit(x, y, z);
 }
 
 int Level::getHeightmap(int x, int z) {
@@ -796,14 +794,15 @@ int Level::getHeightmap(int x, int z) {
 }
 
 BiomeSource* Level::getBiomeSource() {
-	return dimension->biomeSource;
+    return dimension->biomeSource;
 }
-Biome* Level::getBiome( int x, int z ) {
-	return dimension->biomeSource->getBiome(x, z);
+Biome* Level::getBiome(int x, int z) {
+    return dimension->biomeSource->getBiome(x, z);
 }
 
 int Level::getBrightness(const LightLayer& layer, int x, int y, int z) {
-    if (y < 0 || y >= DEPTH/* || x < -MAX_LEVEL_SIZE || z < -MAX_LEVEL_SIZE || x >= MAX_LEVEL_SIZE || z > MAX_LEVEL_SIZE*/) {
+    if (y < 0 ||
+        y >= DEPTH /* || x < -MAX_LEVEL_SIZE || z < -MAX_LEVEL_SIZE || x >= MAX_LEVEL_SIZE || z > MAX_LEVEL_SIZE*/) {
         return layer.surrounding;
     }
     int xc = x >> 4;
@@ -826,7 +825,7 @@ CellLight Level::getLightInCell(int x, int y, int z) {
 }
 
 float Level::getBrightness(int x, int y, int z) {
-	return dimension->brightnessRamp[getRawBrightness(x, y, z)];
+    return dimension->brightnessRamp[getRawBrightness(x, y, z)];
 }
 
 bool Level::isDay() {
@@ -834,20 +833,21 @@ bool Level::isDay() {
 }
 
 float Level::getMoonBrightness() {
-	constexpr float BrightnessPerPhase[8] = { 1, 0.75f, 0.5f, 0.25f, 0, 0.25f, 0.5f, 0.75f };
-	return BrightnessPerPhase[(getTime() / TICKS_PER_DAY) % 8];
+    constexpr float BrightnessPerPhase[8] = {1, 0.75f, 0.5f, 0.25f, 0, 0.25f, 0.5f, 0.75f};
+    return BrightnessPerPhase[(getTime() / TICKS_PER_DAY) % 8];
 }
 
 float Level::getSpecialMultiplier() {
-	const int danger = Difficulty::getDanger(difficulty);
-	if (danger == Difficulty::PEACEFUL) return 0;
-	// 0.12 clamps the age of the world in ticks rather than in hours, so this part is full at once
-	const float worldAge = 0.25f;
-	// 0.12 counts every chunk as lived in for half the time
-	float local = (danger == Difficulty::HARD ? 0.5f : 0.375f) + Mth::clamp(getMoonBrightness() * 0.25f, 0.0f, worldAge);
-	if (danger == Difficulty::EASY) local *= 0.5f;
-	const float scaled = danger * (0.75f + worldAge + local);
-	return Mth::clamp((scaled - 2) / 2, 0.0f, 1.0f);
+    const int danger = Difficulty::getDanger(difficulty);
+    if (danger == Difficulty::PEACEFUL) return 0;
+    // 0.12 clamps the age of the world in ticks rather than in hours, so this part is full at once
+    const float worldAge = 0.25f;
+    // 0.12 counts every chunk as lived in for half the time
+    float local =
+        (danger == Difficulty::HARD ? 0.5f : 0.375f) + Mth::clamp(getMoonBrightness() * 0.25f, 0.0f, worldAge);
+    if (danger == Difficulty::EASY) local *= 0.5f;
+    const float scaled = danger * (0.75f + worldAge + local);
+    return Mth::clamp((scaled - 2) / 2, 0.0f, 1.0f);
 }
 
 //HitResult Level::clip(const Vec3& a, const Vec3& b) {
@@ -860,9 +860,9 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
     SwStartStopper w(sw);
 
     if (A.x != A.x || A.y != A.y || A.z != A.z) return HitResult(); //@kludge This is actually a way to do it
-	if (b.x != b.x || b.y != b.y || b.z != b.z) return HitResult();
+    if (b.x != b.x || b.y != b.y || b.z != b.z) return HitResult();
 
-	Vec3 a(A);
+    Vec3 a(A);
 
     int xTile1 = Mth::floor(b.x);
     int yTile1 = Mth::floor(b.y);
@@ -874,10 +874,8 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
 
     int maxIterations = 200;
     while (maxIterations-- >= 0) {
-		if (a.x != a.x || a.y != a.y || a.z != a.z)
-			return HitResult();
-        if (xTile0 == xTile1 && yTile0 == yTile1 && zTile0 == zTile1)
-			return HitResult();
+        if (a.x != a.x || a.y != a.y || a.z != a.z) return HitResult();
+        if (xTile0 == xTile1 && yTile0 == yTile1 && zTile0 == zTile1) return HitResult();
 
         float xClip = 999;
         float yClip = 999;
@@ -906,22 +904,28 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
 
         int face = 0;
         if (xDist < yDist && xDist < zDist) {
-            if (xTile1 > xTile0) face = 4;
-            else face = 5;
+            if (xTile1 > xTile0)
+                face = 4;
+            else
+                face = 5;
 
             a.x = xClip;
             a.y += yd * xDist;
             a.z += zd * xDist;
         } else if (yDist < zDist) {
-            if (yTile1 > yTile0) face = 0;
-            else face = 1;
+            if (yTile1 > yTile0)
+                face = 0;
+            else
+                face = 1;
 
             a.x += xd * yDist;
             a.y = yClip;
             a.z += zd * yDist;
         } else {
-            if (zTile1 > zTile0) face = 2;
-            else face = 3;
+            if (zTile1 > zTile0)
+                face = 2;
+            else
+                face = 3;
 
             a.x += xd * zDist;
             a.y += yd * zDist;
@@ -929,17 +933,17 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
         }
 
         Vec3 tPos(a.x, a.y, a.z);
-        xTile0 = (int) (tPos.x = (float)Mth::floor(a.x));
+        xTile0 = (int)(tPos.x = (float)Mth::floor(a.x));
         if (face == 5) {
             xTile0--;
             tPos.x++;
         }
-        yTile0 = (int) (tPos.y = (float)Mth::floor(a.y));
+        yTile0 = (int)(tPos.y = (float)Mth::floor(a.y));
         if (face == 1) {
             yTile0--;
             tPos.y++;
         }
-        zTile0 = (int) (tPos.z = (float)Mth::floor(a.z));
+        zTile0 = (int)(tPos.z = (float)Mth::floor(a.z));
         if (face == 3) {
             zTile0--;
             tPos.z++;
@@ -949,13 +953,13 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
         int data = getData(xTile0, yTile0, zTile0);
         Tile* tile = Tile::tiles[t];
 
-		if (solidOnly && tile != nullptr && tile->getAABB(this, xTile0, yTile0, zTile0) == nullptr) {
-			// No collision
-		} else if (t > 0 && tile->mayPick(data, liquid)) {
-			if(xTile0 >= 0 && zTile0 >= 0 && xTile0 < LEVEL_WIDTH && zTile0 < LEVEL_WIDTH) {
-				HitResult r = tile->clip(this, xTile0, yTile0, zTile0, a, b);
-				if (r.isHit()) return r;
-			}
+        if (solidOnly && tile != nullptr && tile->getAABB(this, xTile0, yTile0, zTile0) == nullptr) {
+            // No collision
+        } else if (t > 0 && tile->mayPick(data, liquid)) {
+            if (xTile0 >= 0 && zTile0 >= 0 && xTile0 < LEVEL_WIDTH && zTile0 < LEVEL_WIDTH) {
+                HitResult r = tile->clip(this, xTile0, yTile0, zTile0, a, b);
+                if (r.isHit()) return r;
+            }
         }
     }
     return HitResult();
@@ -980,12 +984,12 @@ void Level::levelEvent(Player* source, int type, int x, int y, int z, int data) 
 }
 
 void Level::tileEvent(int x, int y, int z, int b0, int b1) {
-	int t = getTile(x, y, z);
-	if (t > 0) Tile::tiles[t]->triggerEvent(this, x, y, z, b0, b1);
+    int t = getTile(x, y, z);
+    if (t > 0) Tile::tiles[t]->triggerEvent(this, x, y, z, b0, b1);
 
-	for (unsigned int i = 0; i < _listeners.size(); i++) {
-		_listeners[i]->tileEvent(x, y, z, b0, b1);
-	}
+    for (unsigned int i = 0; i < _listeners.size(); i++) {
+        _listeners[i]->tileEvent(x, y, z, b0, b1);
+    }
 }
 
 //
@@ -999,20 +1003,21 @@ void Level::tileEvent(int x, int y, int z, int b0, int b1) {
 //    }
 //
 
-void Level::addParticle(const std::string& id, float x, float y, float z, float xd, float yd, float zd, int data /* = 0 */) {
-	for (unsigned int i = 0; i < _listeners.size(); i++)
+void Level::
+    addParticle(const std::string& id, float x, float y, float z, float xd, float yd, float zd, int data /* = 0 */) {
+    for (unsigned int i = 0; i < _listeners.size(); i++)
         _listeners[i]->addParticle(id, x, y, z, xd, yd, zd, data);
 }
 
-void Level::addParticle(ParticleType::Id id, float x, float y, float z, float xd, float yd, float zd, int data /* = 0 */) {
-	for (unsigned int i = 0; i < _listeners.size(); i++)
-		_listeners[i]->addParticle(id, x, y, z, xd, yd, zd, data);
+void Level::
+    addParticle(ParticleType::Id id, float x, float y, float z, float xd, float yd, float zd, int data /* = 0 */) {
+    for (unsigned int i = 0; i < _listeners.size(); i++)
+        _listeners[i]->addParticle(id, x, y, z, xd, yd, zd, data);
 }
 
 bool Level::addEntity(Entity* e) {
-	Entity* prev = getEntity(e->entityId);
-	if (prev)
-		removeEntity(prev);
+    Entity* prev = getEntity(e->entityId);
+    if (prev) removeEntity(prev);
 
     int xc = Mth::floor(e->x / 16.f);
     int zc = Mth::floor(e->z / 16.f);
@@ -1021,35 +1026,34 @@ bool Level::addEntity(Entity* e) {
     //if (e->isPlayer()) {
     //    forced = true;
     //}
-	bool forced = true;
+    bool forced = true;
 
-	if (forced/* || hasChunk(xc, zc)*/) {
-		if (e->isPlayer() && std::find(players.begin(), players.end(), e) == players.end()) {
-			players.push_back( (Player*) e );
-		}
-		getChunk(xc, zc)->addEntity(e);
-		entities.push_back(e);
-		entityIdLookup[e->entityId] = e;
-		entityAdded(e);
-		return true;
-	}
+    if (forced /* || hasChunk(xc, zc)*/) {
+        if (e->isPlayer() && std::find(players.begin(), players.end(), e) == players.end()) {
+            players.push_back((Player*)e);
+        }
+        getChunk(xc, zc)->addEntity(e);
+        entities.push_back(e);
+        entityIdLookup[e->entityId] = e;
+        entityAdded(e);
+        return true;
+    }
 
-	return false;
+    return false;
 }
 
-Entity* Level::getEntity(int entityId)
-{
-	// TODO: Lookup map
-	/*for (unsigned int i = 0; i < entities.size(); i++)
-	{
-		if (entities[i]->entityId == entityId)
-		{
-			return entities[i];
-		}
-	}
-	return NULL;*/
-	EntityMap::const_iterator cit = entityIdLookup.find(entityId);
-	return (cit != entityIdLookup.end())? cit->second : nullptr;
+Entity* Level::getEntity(int entityId) {
+    // TODO: Lookup map
+    /*for (unsigned int i = 0; i < entities.size(); i++)
+    {
+        if (entities[i]->entityId == entityId)
+        {
+            return entities[i];
+        }
+    }
+    return NULL;*/
+    EntityMap::const_iterator cit = entityIdLookup.find(entityId);
+    return (cit != entityIdLookup.end()) ? cit->second : nullptr;
 }
 
 /*protected*/
@@ -1066,34 +1070,32 @@ void Level::entityRemoved(Entity* e) {
     }
 }
 
-Mob* Level::getMob(int entityId)
-{
-	Entity* entity = getEntity(entityId);
-	return (entity && entity->isMob())? (Mob*)entity : nullptr;
+Mob* Level::getMob(int entityId) {
+    Entity* entity = getEntity(entityId);
+    return (entity && entity->isMob()) ? (Mob*)entity : nullptr;
 }
 
 void Level::removeEntity(Entity* e) {
     e->remove();
-	if (e->isPlayer() && e->reallyRemoveIfPlayer) {
-		Util::remove(players, (Player*) e);
+    if (e->isPlayer() && e->reallyRemoveIfPlayer) {
+        Util::remove(players, (Player*)e);
     }
 }
 
 void Level::tileEntityChanged(int x, int y, int z, TileEntity* te) {
-	if (this->hasChunkAt(x, y, z)) {
-		getChunkAt(x, z)->markUnsaved();
-	}
-	for (unsigned int i = 0; i < _listeners.size(); i++) {
-		_listeners[i]->tileEntityChanged(x, y, z, te);
-	}
+    if (this->hasChunkAt(x, y, z)) {
+        getChunkAt(x, z)->markUnsaved();
+    }
+    for (unsigned int i = 0; i < _listeners.size(); i++) {
+        _listeners[i]->tileEntityChanged(x, y, z, te);
+    }
 }
-
 
 //void Level::removeEntityImmediately(Entity* e) {
 //    e->remove();
 //
-//	if (e->isPlayer()) {
-//		Util::remove(players, (Player*)e);
+//  if (e->isPlayer()) {
+//      Util::remove(players, (Player*)e);
 //    }
 //
 //    int xc = e->xChunk;
@@ -1102,16 +1104,15 @@ void Level::tileEntityChanged(int x, int y, int z, TileEntity* te) {
 //        getChunk(xc, zc)->removeEntity(e);
 //    }
 //
-//	Util::remove(entities, e);
+//  Util::remove(entities, e);
 //}
 
 Biome::MobSpawnerData Level::getRandomMobSpawnAt(const MobCategory& mobCategory, int x, int y, int z) {
-	Biome::MobList mobList = _chunkSource->getMobsAt(mobCategory, x, y, z);
+    Biome::MobList mobList = _chunkSource->getMobsAt(mobCategory, x, y, z);
     if (mobList.empty()) return Biome::MobSpawnerData();
 
-	Biome::MobSpawnerData* data = (Biome::MobSpawnerData*) WeighedRandom::getRandomItem(&random, mobList);
-	if (!data)
-		return Biome::MobSpawnerData();
+    Biome::MobSpawnerData* data = (Biome::MobSpawnerData*)WeighedRandom::getRandomItem(&random, mobList);
+    if (!data) return Biome::MobSpawnerData();
     return *data;
 }
 
@@ -1120,13 +1121,13 @@ void Level::addListener(LevelListener* listener) {
 }
 
 void Level::removeListener(LevelListener* listener) {
-	ListenerList::iterator it = std::find(_listeners.begin(), _listeners.end(), listener);
-	_listeners.erase(it);
+    ListenerList::iterator it = std::find(_listeners.begin(), _listeners.end(), listener);
+    _listeners.erase(it);
 }
 
 std::vector<AABB>& Level::getCubes(const Entity* source, const AABB& box_) { //@attn: check the AABB* new/delete stuff
-	boxes.clear();
-	const AABB* box = &box_;
+    boxes.clear();
+    const AABB* box = &box_;
     int x0 = Mth::floor(box->x0);
     int x1 = Mth::floor(box->x1 + 1);
     int y0 = Mth::floor(box->y0);
@@ -1143,13 +1144,11 @@ std::vector<AABB>& Level::getCubes(const Entity* source, const AABB& box_) { //@
                         tile->addAABBs(this, x, y, z, box, boxes);
                     }
                 }
+            } else {
+                //int breakPoint = 0;
             }
-			else
-			{
-				//int breakPoint = 0;
-			}
         }
-	/*
+    /*
     float r = 0.25;
     List<Entity> ee = getEntities(source, box.grow(r, r, r));
     for (int i = 0; i < ee.size(); i++) {
@@ -1163,7 +1162,7 @@ std::vector<AABB>& Level::getCubes(const Entity* source, const AABB& box_) { //@
             boxes.add(collideBox);
         }
     }
-	*/
+    */
 
     return boxes;
 }
@@ -1174,20 +1173,20 @@ int Level::getSkyDarken(float a) {
     float br = 1 - (Mth::cos(td * Mth::PI * 2) * 2 + 0.5f);
     if (br < 0.0f) br = 0.0f;
     if (br > 0.80f) br = 0.80f; //@note; was 1.0f
-    return ((int) (br * 11));
+    return ((int)(br * 11));
 }
 
 Vec3 Level::getSkyColor(Entity* source, float a) {
     float td = getTimeOfDay(a);
 
-	float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
+    float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
     if (br < 0.0f) br = 0.0f;
     if (br > 1.0f) br = 1.0f;
 
-//    int xx = Mth::floor(source->x);
-//    int zz = Mth::floor(source->z);
-//    float temp = 0.5;//(float) getBiomeSource().getTemperature(xx, zz);
-    int skyColor = 0x6a9ee0;//getBiomeSource().getBiome(xx, zz).getSkyColor(temp);
+    //    int xx = Mth::floor(source->x);
+    //    int zz = Mth::floor(source->z);
+    //    float temp = 0.5;//(float) getBiomeSource().getTemperature(xx, zz);
+    int skyColor = 0x6a9ee0; //getBiomeSource().getBiome(xx, zz).getSkyColor(temp);
 
     float r = ((skyColor >> 16) & 0xff) / 255.0f;
     float g = ((skyColor >> 8) & 0xff) / 255.0f;
@@ -1199,52 +1198,51 @@ Vec3 Level::getSkyColor(Entity* source, float a) {
     return Vec3(r, g, b);
 }
 
-Vec3 Level::getCloudColor( float a ) {
-	float td = getTimeOfDay(a);
+Vec3 Level::getCloudColor(float a) {
+    float td = getTimeOfDay(a);
 
-	float br = Mth::cos(td * Mth::PI * 2) * 2.0f + 0.5f;
-	if (br < 0.0f) br = 0.0f;
-	if (br > 1.0f) br = 1.0f;
-	long cloudColor = 0xffffff; 
-	float r = ((cloudColor >> 16) & 0xff) / 255.0f;
-	float g = ((cloudColor >> 8) & 0xff) / 255.0f;
-	float b = ((cloudColor) & 0xff) / 255.0f;
+    float br = Mth::cos(td * Mth::PI * 2) * 2.0f + 0.5f;
+    if (br < 0.0f) br = 0.0f;
+    if (br > 1.0f) br = 1.0f;
+    long cloudColor = 0xffffff;
+    float r = ((cloudColor >> 16) & 0xff) / 255.0f;
+    float g = ((cloudColor >> 8) & 0xff) / 255.0f;
+    float b = ((cloudColor) & 0xff) / 255.0f;
 
-	float rainLevel = 0;//getRainLevel(a);
-	if (rainLevel > 0) {
-		float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.6f;
+    float rainLevel = 0; //getRainLevel(a);
+    if (rainLevel > 0) {
+        float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.6f;
 
-		float ba = 1 - rainLevel * 0.95f;
-		r = r * ba + mid * (1 - ba);
-		g = g * ba + mid * (1 - ba);
-		b = b * ba + mid * (1 - ba);
-	}
+        float ba = 1 - rainLevel * 0.95f;
+        r = r * ba + mid * (1 - ba);
+        g = g * ba + mid * (1 - ba);
+        b = b * ba + mid * (1 - ba);
+    }
 
-	r *= br * 0.90f + 0.10f;
-	g *= br * 0.90f + 0.10f;
-	b *= br * 0.85f + 0.15f;
+    r *= br * 0.90f + 0.10f;
+    g *= br * 0.90f + 0.10f;
+    b *= br * 0.85f + 0.15f;
 
-	float thunderLevel = 0; //getThunderLevel(a);
-	if (thunderLevel > 0) {
-		float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.2f;
+    float thunderLevel = 0; //getThunderLevel(a);
+    if (thunderLevel > 0) {
+        float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.2f;
 
-		float ba = 1 - thunderLevel * 0.95f;
-		r = r * ba + mid * (1 - ba);
-		g = g * ba + mid * (1 - ba);
-		b = b * ba + mid * (1 - ba);
-	}
+        float ba = 1 - thunderLevel * 0.95f;
+        r = r * ba + mid * (1 - ba);
+        g = g * ba + mid * (1 - ba);
+        b = b * ba + mid * (1 - ba);
+    }
 
-	return Vec3(r, g, b);
+    return Vec3(r, g, b);
 }
 
 float Level::getTimeOfDay(float a) {
-	if (levelData.getStopTime() >= 0)
-		return dimension->getTimeOfDay(levelData.getStopTime(), 0);
-	return dimension->getTimeOfDay(levelData.getTime(), a);
-	//int time = 20 * levelData.getTime();
-	//float out = dimension->getTimeOfDay(time, a);
-	//LOGI("getTime: {}, dayTime: {:f}\n", time, out);
-	//return out;
+    if (levelData.getStopTime() >= 0) return dimension->getTimeOfDay(levelData.getStopTime(), 0);
+    return dimension->getTimeOfDay(levelData.getTime(), a);
+    //int time = 20 * levelData.getTime();
+    //float out = dimension->getTimeOfDay(time, a);
+    //LOGI("getTime: {}, dayTime: {:f}\n", time, out);
+    //return out;
 }
 
 float Level::getSunAngle(float a) {
@@ -1276,12 +1274,12 @@ Vec3 Level::getFogColor(float a) {
 }
 
 bool Level::findNextTopSolidTileUnder(TilePos& pos) {
-	if (!hasChunk(pos.x >> 4, pos.z >> 4)) return false;
-	while (getTile(pos.x, pos.y--, pos.z) != 0)
-		if (pos.y < 0) return false;
-	for (; pos.y >= 0; --pos.y)
-		if (getMaterial(pos.x, pos.y, pos.z)->isSolidBlocking()) return true;
-	return false;
+    if (!hasChunk(pos.x >> 4, pos.z >> 4)) return false;
+    while (getTile(pos.x, pos.y--, pos.z) != 0)
+        if (pos.y < 0) return false;
+    for (; pos.y >= 0; --pos.y)
+        if (getMaterial(pos.x, pos.y, pos.z)->isSolidBlocking()) return true;
+    return false;
 }
 
 int Level::getTopSolidBlock(int x, int z) {
@@ -1299,8 +1297,7 @@ int Level::getTopSolidBlock(int x, int z) {
     while (y > 0) {
         int t = levelChunk->getTile(x, y, z);
         if (t == 0 /*|| !(Tile::tiles[t]->material->blocksMotion() || Tile::tiles[t]->material->isLiquid())*/
-			|| !(Tile::tiles[t]->material->blocksMotion())
-			|| Tile::tiles[t]->material == Material::leaves) {
+            || !(Tile::tiles[t]->material->blocksMotion()) || Tile::tiles[t]->material == Material::leaves) {
             y--;
         } else {
             return y + 1;
@@ -1324,7 +1321,7 @@ float Level::getStarBrightness(float a) {
 }
 
 void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
-	TickNextTickData td(x, y, z, tileId);
+    TickNextTickData td(x, y, z, tileId);
     int r = 8;
     if (instaTick) {
         if (hasChunksAt(td.x - r, td.y - r, td.z - r, td.x + r, td.y + r, td.z + r)) {
@@ -1340,151 +1337,151 @@ void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
         if (tileId > 0) {
             td.setDelay(tickDelay + levelData.getTime());
         }
-		TickDataSet& queue = _tickQueue ? *_tickQueue : _tickNextTickSet;
-		if (queue.find(td) == queue.end()) {
-			queue.insert(td);
+        TickDataSet& queue = _tickQueue ? *_tickQueue : _tickNextTickSet;
+        if (queue.find(td) == queue.end()) {
+            queue.insert(td);
         }
     }
 }
 
 void Level::tickEntities() {
-	TIMER_PUSH("entities");
+    TIMER_PUSH("entities");
 
-	TIMER_PUSH("remove");
-	//Util::removeAll<Entity*>(entities, _entitiesToRemove);
- //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
- //       Entity* e = _entitiesToRemove[j];
- //       int xc = e->xChunk;
- //       int zc = e->zChunk;
- //       if (e->inChunk && hasChunk(xc, zc)) {
- //           getChunk(xc, zc)->removeEntity(e);
- //       }
- //   }
- //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
- //       entityRemoved(_entitiesToRemove[j]);
-	//	//LOGI("a1 &e@delt: {}", static_cast<const void*>(_entitiesToRemove[j]));
-	//	delete _entitiesToRemove[j];
-	//	//LOGI("a2");
- //   }
- //   _entitiesToRemove.clear();
+    TIMER_PUSH("remove");
+    //Util::removeAll<Entity*>(entities, _entitiesToRemove);
+    //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
+    //       Entity* e = _entitiesToRemove[j];
+    //       int xc = e->xChunk;
+    //       int zc = e->zChunk;
+    //       if (e->inChunk && hasChunk(xc, zc)) {
+    //           getChunk(xc, zc)->removeEntity(e);
+    //       }
+    //   }
+    //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
+    //       entityRemoved(_entitiesToRemove[j]);
+    //  //LOGI("a1 &e@delt: {}", static_cast<const void*>(_entitiesToRemove[j]));
+    //  delete _entitiesToRemove[j];
+    //  //LOGI("a2");
+    //   }
+    //   _entitiesToRemove.clear();
 
-	EntityList pendingRemovedEntities;
+    EntityList pendingRemovedEntities;
 
-	TIMER_POP_PUSH("regular");
+    TIMER_POP_PUSH("regular");
     for (unsigned int i = 0; i < entities.size(); i++) {
         Entity* e = entities[i];
 
-		// A mount ticks its rider
-		Entity* mount = e->getRiding();
-		if (mount && !mount->removed && !e->removed) continue;
-		if (mount) e->stopRiding();
+        // A mount ticks its rider
+        Entity* mount = e->getRiding();
+        if (mount && !mount->removed && !e->removed) continue;
+        if (mount) e->stopRiding();
 
         if (!e->removed) {
             tick(e);
         }
 
-		TIMER_PUSH("remove");
+        TIMER_PUSH("remove");
         if (e->removed && (!e->isPlayer() || e->reallyRemoveIfPlayer)) {
             int xc = e->xChunk;
             int zc = e->zChunk;
             if (e->inChunk && hasChunk(xc, zc)) {
                 getChunk(xc, zc)->removeEntity(e);
             }
-			entityIdLookup.erase(e->entityId);
-			entities.erase(entities.begin() + (i--));
-			e->stopRiding();
-			if (Entity* rider = e->getRider()) rider->stopRiding();
+            entityIdLookup.erase(e->entityId);
+            entities.erase(entities.begin() + (i--));
+            e->stopRiding();
+            if (Entity* rider = e->getRider()) rider->stopRiding();
             entityRemoved(e);
-			pendingRemovedEntities.push_back(e);
+            pendingRemovedEntities.push_back(e);
         }
-		TIMER_POP();
+        TIMER_POP();
     }
-	
-	TIMER_POP_PUSH("remove");
-	for (unsigned int i = 0; i < pendingRemovedEntities.size(); ++i) {
-		Entity* e = pendingRemovedEntities[i];
-		//if (!e->isPlayer()) // @todo: remove fast as heck
-		if (e->isPlayer())
-			_pendingPlayerRemovals.push_back( PRInfo(e, 16) );
-		else
-			delete e;
 
-	} pendingRemovedEntities.clear();
+    TIMER_POP_PUSH("remove");
+    for (unsigned int i = 0; i < pendingRemovedEntities.size(); ++i) {
+        Entity* e = pendingRemovedEntities[i];
+        //if (!e->isPlayer()) // @todo: remove fast as heck
+        if (e->isPlayer())
+            _pendingPlayerRemovals.push_back(PRInfo(e, 16));
+        else
+            delete e;
+    }
+    pendingRemovedEntities.clear();
 
-	// Yes, I know this is bad, but it's extremely few players
-	// to remove anyway.
-	for (int i = (int)_pendingPlayerRemovals.size()-1; i >= 0; --i) {
-		PRInfo& pr = _pendingPlayerRemovals[i];
-		if (--pr.ticks <= 0) {
-			LOGI("deleting: {}\n", static_cast<const void*>(pr.e));
-			delete pr.e;
-			_pendingPlayerRemovals.erase(_pendingPlayerRemovals.begin() + i);
-		}
-	}
+    // Yes, I know this is bad, but it's extremely few players
+    // to remove anyway.
+    for (int i = (int)_pendingPlayerRemovals.size() - 1; i >= 0; --i) {
+        PRInfo& pr = _pendingPlayerRemovals[i];
+        if (--pr.ticks <= 0) {
+            LOGI("deleting: {}\n", static_cast<const void*>(pr.e));
+            delete pr.e;
+            _pendingPlayerRemovals.erase(_pendingPlayerRemovals.begin() + i);
+        }
+    }
 
-	TIMER_POP_PUSH("tileEntities");
-	updatingTileEntities = true;
-	//LOGI("num tile entities {}\n", tileEntities.size());
-	for (unsigned int i = 0; i < tileEntities.size(); ++i) {
-		TileEntity* te = tileEntities[i];
-		if (!te->isRemoved() && te->level != nullptr) {
-			if (hasChunkAt(te->x, te->y, te->z)) {
-				te->tick();
-			}
-		}
+    TIMER_POP_PUSH("tileEntities");
+    updatingTileEntities = true;
+    //LOGI("num tile entities {}\n", tileEntities.size());
+    for (unsigned int i = 0; i < tileEntities.size(); ++i) {
+        TileEntity* te = tileEntities[i];
+        if (!te->isRemoved() && te->level != nullptr) {
+            if (hasChunkAt(te->x, te->y, te->z)) {
+                te->tick();
+            }
+        }
 
-		if (/*te->isFinished() || */te->isRemoved()) {
+        if (/*te->isFinished() || */ te->isRemoved()) {
 
-			for (int j = 0; j < 10; ++j)
-				LOGI("REmoved tile-entity @ {}, {}, {}\n", te->x, te->y, te->z);
+            for (int j = 0; j < 10; ++j)
+                LOGI("REmoved tile-entity @ {}, {}, {}\n", te->x, te->y, te->z);
 
-			tileEntities.erase(tileEntities.begin() + (i--));
+            tileEntities.erase(tileEntities.begin() + (i--));
 
-			if (hasChunk(te->x >> 4, te->z >> 4)) {
-				LevelChunk* lc = getChunk(te->x >> 4, te->z >> 4);
-				if (lc != nullptr) {
-					lc->removeTileEntity(te->x & 15, te->y, te->z & 15);
-				}
-			}
-			delete te;
-		}
-	}
-	updatingTileEntities = false;
+            if (hasChunk(te->x >> 4, te->z >> 4)) {
+                LevelChunk* lc = getChunk(te->x >> 4, te->z >> 4);
+                if (lc != nullptr) {
+                    lc->removeTileEntity(te->x & 15, te->y, te->z & 15);
+                }
+            }
+            delete te;
+        }
+    }
+    updatingTileEntities = false;
 
-	TIMER_POP_PUSH("pendingTileEntities");
-	if (!pendingTileEntities.empty()) {
-		for (unsigned int i = 0; i < pendingTileEntities.size(); ++i) {
-			TileEntity* e = pendingTileEntities[i];
-			if (!e->isRemoved()) {
-				bool found = false;
-				for (unsigned int j = 0; j < tileEntities.size(); ++j) {
-					if (tileEntities[j] == e) {
-						found = true;
-						break;
-					}
-				}
-				int xx = e->x, yy = e->y, zz = e->z;
+    TIMER_POP_PUSH("pendingTileEntities");
+    if (!pendingTileEntities.empty()) {
+        for (unsigned int i = 0; i < pendingTileEntities.size(); ++i) {
+            TileEntity* e = pendingTileEntities[i];
+            if (!e->isRemoved()) {
+                bool found = false;
+                for (unsigned int j = 0; j < tileEntities.size(); ++j) {
+                    if (tileEntities[j] == e) {
+                        found = true;
+                        break;
+                    }
+                }
+                int xx = e->x, yy = e->y, zz = e->z;
 
-				LevelChunk* lc = getChunk(xx >> 4, zz >> 4);
-				bool has = lc && lc->hasTileEntityAt(e);
-				if (!found) {
-					if (!has) tileEntities.push_back(e);
-					else {
-						delete e;
-						e = nullptr;
-					}
-				}
+                LevelChunk* lc = getChunk(xx >> 4, zz >> 4);
+                bool has = lc && lc->hasTileEntityAt(e);
+                if (!found) {
+                    if (!has)
+                        tileEntities.push_back(e);
+                    else {
+                        delete e;
+                        e = nullptr;
+                    }
+                }
 
-				if (e && lc) lc->setTileEntity(xx & 15, yy, zz & 15, e);
-				sendTileUpdated(xx, yy, zz);
-			}
-		}
-		pendingTileEntities.clear();
-	}
+                if (e && lc) lc->setTileEntity(xx & 15, yy, zz & 15, e);
+                sendTileUpdated(xx, yy, zz);
+            }
+        }
+        pendingTileEntities.clear();
+    }
 
-
-	TIMER_POP();
-	TIMER_POP();
+    TIMER_POP();
+    TIMER_POP();
 }
 
 void Level::tick(Entity* e) {
@@ -1506,17 +1503,19 @@ void Level::tick(Entity* e, bool actual) {
     e->xRotO = e->xRot;
 
     if (actual && e->inChunk) {
-		if (e->isRiding()) e->rideTick();
-		else e->tick();
+        if (e->isRiding())
+            e->rideTick();
+        else
+            e->tick();
     }
 
-	TIMER_PUSH("chunkCheck");
+    TIMER_PUSH("chunkCheck");
     // SANITY!!
-	if (e->x != e->x) e->x = e->xOld; // @note: checking for NaN, not sure about Infinite
-	if (e->y != e->y) e->y = e->yOld;
-	if (e->z != e->z) e->z = e->zOld;
-	if (e->xRot != e->xRot) e->xRot = e->xRotO;
-	if (e->yRot != e->yRot) e->yRot = e->yRotO;
+    if (e->x != e->x) e->x = e->xOld; // @note: checking for NaN, not sure about Infinite
+    if (e->y != e->y) e->y = e->yOld;
+    if (e->z != e->z) e->z = e->zOld;
+    if (e->xRot != e->xRot) e->xRot = e->xRotO;
+    if (e->yRot != e->yRot) e->yRot = e->yRotO;
 
     int xcn = Mth::floor(e->x / 16.0f);
     int ycn = Mth::floor(e->y / 16.0f);
@@ -1534,20 +1533,22 @@ void Level::tick(Entity* e, bool actual) {
             e->inChunk = false;
         }
     }
-	TIMER_POP();
+    TIMER_POP();
 
-	Entity* rider = e->getRider();
-	if (actual && e->inChunk && rider) {
-		if (rider->removed) rider->stopRiding();
-		else tick(rider);
-	}
+    Entity* rider = e->getRider();
+    if (actual && e->inChunk && rider) {
+        if (rider->removed)
+            rider->stopRiding();
+        else
+            tick(rider);
+    }
 
-	// Save player info every n:th second
-	const double now = getTimeS();
-	if (now - _lastSavedPlayerTime >= 30) {
-		saveLevelData();
-		_lastSavedPlayerTime = now;
-	}
+    // Save player info every n:th second
+    const double now = getTimeS();
+    if (now - _lastSavedPlayerTime >= 30) {
+        saveLevelData();
+        _lastSavedPlayerTime = now;
+    }
 }
 
 bool Level::isUnobstructed(const AABB& aabb) {
@@ -1584,11 +1585,11 @@ bool Level::containsAnyLiquid(const AABB& box) {
 
 bool Level::containsFireTile(const AABB& box) {
     const int x0 = Mth::floor(box.x0);
-    const int x1 = (int) std::ceil(box.x1);
+    const int x1 = (int)std::ceil(box.x1);
     const int y0 = Mth::floor(box.y0);
-    const int y1 = (int) std::ceil(box.y1);
+    const int y1 = (int)std::ceil(box.y1);
     const int z0 = Mth::floor(box.z0);
-    const int z1 = (int) std::ceil(box.z1);
+    const int z1 = (int)std::ceil(box.z1);
 
     if (hasChunksAt(x0, y0, z0, x1, y1, z1)) {
         for (int x = x0; x < x1; x++)
@@ -1653,14 +1654,14 @@ void Level::explode(Entity* source, float x, float y, float z, float r) {
 
 /* in java, this returns an Explosion */
 void Level::explode(Entity* source, float x, float y, float z, float r, bool fire) {
-	if (!isClientSide) {
-		Explosion explosion(this, source, x, y, z, r);
-		explosion.fire = fire;
-		explosion.explode();
-		explosion.finalizeExplosion();
-		ExplodePacket packet(x, y, z, r, explosion.toBlow);
-		raknetInstance->send(packet);
-	}
+    if (!isClientSide) {
+        Explosion explosion(this, source, x, y, z, r);
+        explosion.fire = fire;
+        explosion.explode();
+        explosion.finalizeExplosion();
+        ExplodePacket packet(x, y, z, r, explosion.toBlow);
+        raknetInstance->send(packet);
+    }
 }
 
 float Level::getSeenPercent(const Vec3& center, const AABB& bb) {
@@ -1675,22 +1676,20 @@ float Level::getSeenPercent(const Vec3& center, const AABB& bb) {
                 float x = bb.x0 + (bb.x1 - bb.x0) * xx;
                 float y = bb.y0 + (bb.y1 - bb.y0) * yy;
                 float z = bb.z0 + (bb.z1 - bb.z0) * zz;
-				if (!clip(Vec3(x, y, z), center).isHit()) hits++;
+                if (!clip(Vec3(x, y, z), center).isHit()) hits++;
                 count++;
             }
 
-    return hits / (float) count;
+    return hits / (float)count;
 }
 
-bool Level::isSolidBlockingTile(int x, int y, int z)
-{
+bool Level::isSolidBlockingTile(int x, int y, int z) {
     Tile* tile = Tile::tiles[getTile(x, y, z)];
     if (tile == nullptr) return false;
     return tile->material->isSolidBlocking() && tile->isCubeShaped();
 }
 
-bool Level::isTopSolidBlocking(int x, int y, int z)
-{
+bool Level::isTopSolidBlocking(int x, int y, int z) {
     Tile* tile = Tile::tiles[getTile(x, y, z)];
     if (tile == nullptr) return false;
     if (tile->material->isSolidBlocking() && Tile::solid[tile->id]) return true;
@@ -1702,20 +1701,20 @@ bool Level::isTopSolidBlocking(int x, int y, int z)
 }
 
 bool Level::isSolidRenderTile(int x, int y, int z) {
-	Tile* tile = Tile::tiles[getTile(x, y, z)];
-	if (tile == nullptr) return false;
-	return tile->isSolidRender();
+    Tile* tile = Tile::tiles[getTile(x, y, z)];
+    if (tile == nullptr) return false;
+    return tile->isSolidRender();
 }
 
 bool Level::extinguishFire(int x, int y, int z, int face) {
-	switch (face) {
-		case Facing::DOWN : y--; break;
-		case Facing::UP   : y++; break;
-		case Facing::NORTH: z--; break;
-		case Facing::SOUTH: z++; break;
-		case Facing::WEST : x--; break;
-		case Facing::EAST : x++; break;
-	}
+    switch (face) {
+    case Facing::DOWN: y--; break;
+    case Facing::UP: y++; break;
+    case Facing::NORTH: z--; break;
+    case Facing::SOUTH: z++; break;
+    case Facing::WEST: x--; break;
+    case Facing::EAST: x++; break;
+    }
 
     if (getTile(x, y, z) != Tile::fire->id) return false;
 
@@ -1732,53 +1731,49 @@ bool Level::extinguishFire(int x, int y, int z, int face) {
 //    }
 //
 TileEntity* Level::getTileEntity(int x, int y, int z) {
-	LevelChunk* lc = getChunk(x >> 4, z >> 4);
-	if (!lc) return nullptr;
+    LevelChunk* lc = getChunk(x >> 4, z >> 4);
+    if (!lc) return nullptr;
 
-	if (TileEntity* tileEntity = lc->getTileEntity(x & 15, y, z & 15))
-		return tileEntity;
+    if (TileEntity* tileEntity = lc->getTileEntity(x & 15, y, z & 15)) return tileEntity;
 
-	for (unsigned int i = 0; i < pendingTileEntities.size(); ++i) {
-		TileEntity* e = pendingTileEntities[i];
-		if (!e->isRemoved() && e->x == x && e->y == y && e->z == z)
-			return e;
-	}
-	return nullptr;
+    for (unsigned int i = 0; i < pendingTileEntities.size(); ++i) {
+        TileEntity* e = pendingTileEntities[i];
+        if (!e->isRemoved() && e->x == x && e->y == y && e->z == z) return e;
+    }
+    return nullptr;
 }
 
 void Level::setTileEntity(int x, int y, int z, TileEntity* tileEntity) {
-	if (!tileEntity || tileEntity->isRemoved())
-		return;
+    if (!tileEntity || tileEntity->isRemoved()) return;
 
-	if (updatingTileEntities) {
-		tileEntity->setLevelAndPos(this, x, y, z);
-		tileEntity->clearRemoved();
-		pendingTileEntities.push_back(tileEntity);
-	} else {
-		tileEntities.push_back(tileEntity);
+    if (updatingTileEntities) {
+        tileEntity->setLevelAndPos(this, x, y, z);
+        tileEntity->clearRemoved();
+        pendingTileEntities.push_back(tileEntity);
+    } else {
+        tileEntities.push_back(tileEntity);
 
-		LevelChunk* lc = getChunk(x >> 4, z >> 4);
-		if (lc != nullptr) lc->setTileEntity(x & 15, y, z & 15, tileEntity);
-	}
+        LevelChunk* lc = getChunk(x >> 4, z >> 4);
+        if (lc != nullptr) lc->setTileEntity(x & 15, y, z & 15, tileEntity);
+    }
 }
 
 void Level::removeTileEntity(int x, int y, int z) {
-	TileEntity* te = getTileEntity(x, y, z);
-	if (te && updatingTileEntities) {
-		te->setRemoved();
-		Util::remove(pendingTileEntities, te);
-	} else {
-		LevelChunk* lc = getChunk(x >> 4, z >> 4);
-		if (lc) lc->removeTileEntity(x & 15, y, z & 15);
+    TileEntity* te = getTileEntity(x, y, z);
+    if (te && updatingTileEntities) {
+        te->setRemoved();
+        Util::remove(pendingTileEntities, te);
+    } else {
+        LevelChunk* lc = getChunk(x >> 4, z >> 4);
+        if (lc) lc->removeTileEntity(x & 15, y, z & 15);
 
-		if (te) {
-			Util::remove(pendingTileEntities, te);
-			Util::remove(tileEntities, te);
-			delete te;
-		}
-	}
+        if (te) {
+            Util::remove(pendingTileEntities, te);
+            Util::remove(tileEntities, te);
+            delete te;
+        }
+    }
 }
-
 
 //
 //    void forceSave(ProgressListener progressListener) {
@@ -1787,7 +1782,7 @@ void Level::removeTileEntity(int x, int y, int z) {
 //
 
 void Level::updateLights() {
-	lightEngine.update();
+    lightEngine.update();
 }
 
 void Level::setSpawnSettings(bool spawnEnemies, bool spawnFriendlies) {
@@ -1855,7 +1850,7 @@ const EntityList& Level::getAllEntities() {
 //
 /*
 void Level::addEntities(const EntityList& list) {
-	entities.insert(entities.end(), list.begin(), list.end());
+    entities.insert(entities.end(), list.begin(), list.end());
     for (int j = 0; j < (int)list.size(); j++) {
         entityAdded(list[j]);
     }
@@ -1863,7 +1858,7 @@ void Level::addEntities(const EntityList& list) {
 */
 
 //void Level::removeEntities(const EntityList& list) {
-//	_entitiesToRemove.insert(_entitiesToRemove.end(), list.begin(), list.end());
+//  _entitiesToRemove.insert(_entitiesToRemove.end(), list.begin(), list.end());
 //}
 
 void Level::prepare() {
@@ -1871,7 +1866,7 @@ void Level::prepare() {
         ;
 }
 
-bool Level::mayPlace(int tileId, int x, int y, int z, bool ignoreEntities,unsigned char face) {
+bool Level::mayPlace(int tileId, int x, int y, int z, bool ignoreEntities, unsigned char face) {
     int targetType = getTile(x, y, z);
     const Tile* targetTile = Tile::tiles[targetType];
     Tile* tile = Tile::tiles[tileId];
@@ -1879,7 +1874,9 @@ bool Level::mayPlace(int tileId, int x, int y, int z, bool ignoreEntities,unsign
     AABB* aabb = tile->getAABB(this, x, y, z);
     if (ignoreEntities) aabb = nullptr;
     if (aabb != nullptr && !isUnobstructed(*aabb)) return false;
-    if (targetTile == Tile::water || targetTile == Tile::calmWater || targetTile == Tile::lava || targetTile == Tile::calmLava || targetTile == (Tile*)(Tile::fire) || targetTile == Tile::topSnow) targetTile = nullptr;
+    if (targetTile == Tile::water || targetTile == Tile::calmWater || targetTile == Tile::lava ||
+        targetTile == Tile::calmLava || targetTile == (Tile*)(Tile::fire) || targetTile == Tile::topSnow)
+        targetTile = nullptr;
     if (tileId > 0 && targetTile == nullptr) {
         if (tile->mayPlace(this, x, y, z, face)) {
             return true;
@@ -1974,23 +1971,23 @@ bool Level::mayInteract(Player* player, int xt, int yt, int zt) {
 }
 
 void Level::broadcastEntityEvent(Entity* e, char eventId) {
-	if (isClientSide) return;
+    if (isClientSide) return;
 
-	EntityEventPacket packet(e->entityId, eventId);
-	raknetInstance->send(packet);
+    EntityEventPacket packet(e->entityId, eventId);
+    raknetInstance->send(packet);
 }
 
 void Level::broadcastRiding(Entity& rider) {
-	if (isClientSide) return;
+    if (isClientSide) return;
 
-	Entity* mount = rider.getRiding();
-	SetEntityLinkPacket packet(SetEntityLinkPacket::RIDING, rider.entityId, mount ? mount->entityId : 0);
-	raknetInstance->send(packet);
+    Entity* mount = rider.getRiding();
+    SetEntityLinkPacket packet(SetEntityLinkPacket::RIDING, rider.entityId, mount ? mount->entityId : 0);
+    raknetInstance->send(packet);
 }
 
 /*
 void Level::removeAllPendingEntityRemovals() {
-	//Util::removeAll(entities, _entitiesToRemove);
+    //Util::removeAll(entities, _entitiesToRemove);
  //   //entities.removeAll(entitiesToRemove);
  //   for (int j = 0; j < (int)_entitiesToRemove.size(); j++) {
  //       Entity* e = _entitiesToRemove[j];
@@ -2015,7 +2012,7 @@ void Level::removeAllPendingEntityRemovals() {
             if (e->inChunk && hasChunk(xc, zc)) {
                 getChunk(xc, zc)->removeEntity(e);
             }
-			entities.erase( entities.begin() + (i--) );
+            entities.erase( entities.begin() + (i--) );
             entityRemoved(e);
         }
     }
@@ -2039,112 +2036,96 @@ LevelData* Level::getLevelData() {
     return &levelData;
 }
 
-void Level::takePicture( TripodCamera* cam, Entity* e )
-{
-	for (unsigned int i = 0; i < _listeners.size(); ++i)
-		_listeners[i]->takePicture(cam, e);
+void Level::takePicture(TripodCamera* cam, Entity* e) {
+    for (unsigned int i = 0; i < _listeners.size(); ++i)
+        _listeners[i]->takePicture(cam, e);
 }
 
-int Level::getEntitiesOfType( int entityType, const AABB& bb, EntityList& list )
-{
-	int xc0 = Mth::floor((bb.x0 - 2) / 16);
-	int xc1 = Mth::floor((bb.x1 + 2) / 16);
-	int zc0 = Mth::floor((bb.z0 - 2) / 16);
-	int zc1 = Mth::floor((bb.z1 + 2) / 16);
-	int count = -(int)list.size();
-	for (int xc = xc0; xc <= xc1; xc++)
-		for (int zc = zc0; zc <= zc1; zc++) {
-			if (hasChunk(xc, zc)) {
-				getChunk(xc, zc)->getEntitiesOfType(entityType, bb, list);
-			}
-		}
-	return static_cast<int>(list.size()) + count;
+int Level::getEntitiesOfType(int entityType, const AABB& bb, EntityList& list) {
+    int xc0 = Mth::floor((bb.x0 - 2) / 16);
+    int xc1 = Mth::floor((bb.x1 + 2) / 16);
+    int zc0 = Mth::floor((bb.z0 - 2) / 16);
+    int zc1 = Mth::floor((bb.z1 + 2) / 16);
+    int count = -(int)list.size();
+    for (int xc = xc0; xc <= xc1; xc++)
+        for (int zc = zc0; zc <= zc1; zc++) {
+            if (hasChunk(xc, zc)) {
+                getChunk(xc, zc)->getEntitiesOfType(entityType, bb, list);
+            }
+        }
+    return static_cast<int>(list.size()) + count;
 }
 
-int Level::getEntitiesOfClass( int type, const AABB& bb, EntityList& list ) {
-	int xc0 = Mth::floor((bb.x0 - 2) / 16);
-	int xc1 = Mth::floor((bb.x1 + 2) / 16);
-	int zc0 = Mth::floor((bb.z0 - 2) / 16);
-	int zc1 = Mth::floor((bb.z1 + 2) / 16);
-	int count = -(int)list.size();
-	for (int xc = xc0; xc <= xc1; xc++)
-		for (int zc = zc0; zc <= zc1; zc++) {
-			if (hasChunk(xc, zc)) {
-				getChunk(xc, zc)->getEntitiesOfClass(type, bb, list);
-			}
-		}
-	return static_cast<int>(list.size()) + count;
+int Level::getEntitiesOfClass(int type, const AABB& bb, EntityList& list) {
+    int xc0 = Mth::floor((bb.x0 - 2) / 16);
+    int xc1 = Mth::floor((bb.x1 + 2) / 16);
+    int zc0 = Mth::floor((bb.z0 - 2) / 16);
+    int zc1 = Mth::floor((bb.z1 + 2) / 16);
+    int count = -(int)list.size();
+    for (int xc = xc0; xc <= xc1; xc++)
+        for (int zc = zc0; zc <= zc1; zc++) {
+            if (hasChunk(xc, zc)) {
+                getChunk(xc, zc)->getEntitiesOfClass(type, bb, list);
+            }
+        }
+    return static_cast<int>(list.size()) + count;
 }
 
-int Level::countInstanceOfBaseType( int baseTypeId ) {
-	if (baseTypeId < MobTypes::BaseEnemy || baseTypeId > MobTypes::BaseWaterCreature) {
-		LOGE("Bad typeId sent to Level::countInstanceOf. Note that only Base types (MobTypes::Base*) are supported for now.\n");
-		return -1;
-	}
+int Level::countInstanceOfBaseType(int baseTypeId) {
+    if (baseTypeId < MobTypes::BaseEnemy || baseTypeId > MobTypes::BaseWaterCreature) {
+        LOGE(
+            "Bad typeId sent to Level::countInstanceOf. Note that only Base types (MobTypes::Base*) are supported for now.\n"
+        );
+        return -1;
+    }
 
-	int n = 0;
-	for (unsigned int i = 0; i < entities.size(); ++i) 
-		if (baseTypeId == entities[i]->getCreatureBaseType())
-			++n;
-	return n;
+    int n = 0;
+    for (unsigned int i = 0; i < entities.size(); ++i)
+        if (baseTypeId == entities[i]->getCreatureBaseType()) ++n;
+    return n;
 }
 
-void Level::dispatchEntityData( Entity* e )
-{
-	if (isClientSide) return;
-	_pendingEntityData.insert(std::make_pair(e->entityId, e));
+void Level::dispatchEntityData(Entity* e) {
+    if (isClientSide) return;
+    _pendingEntityData.insert(std::make_pair(e->entityId, e));
 }
 
-void Level::saveGame()
-{
-	if (levelStorage) {
-		levelStorage->saveGame(this);
-		saveLevelData();
-	}
+void Level::saveGame() {
+    if (levelStorage) {
+        levelStorage->saveGame(this);
+        saveLevelData();
+    }
 }
 
-void Level::loadEntities()
-{
-	if (levelStorage)
-		levelStorage->loadEntities(this, nullptr);
+void Level::loadEntities() {
+    if (levelStorage) levelStorage->loadEntities(this, nullptr);
 }
 
-void Level::updateSkyDarken()
-{
-	skyDarken = getSkyDarken(1);
+void Level::updateSkyDarken() {
+    skyDarken = getSkyDarken(1);
 }
 
-void Level::removePlayer( Player* player )
-{
-	for (unsigned int i = 0; i < players.size(); ++i)
-	if (players[i] == player) {
-		players.erase( players.begin() + i );
-	}
+void Level::removePlayer(Player* player) {
+    for (unsigned int i = 0; i < players.size(); ++i)
+        if (players[i] == player) {
+            players.erase(players.begin() + i);
+        }
 }
 
 int Level::isNightMode() {
-	return _nightMode;
+    return _nightMode;
 }
 
-void Level::setNightMode( bool isNightMode ) {
-	_nightMode = isNightMode;
+void Level::setNightMode(bool isNightMode) {
+    _nightMode = isNightMode;
 }
 
-bool Level::inRange( int x, int y, int z ) {
-	return x >= 0 && x < LEVEL_WIDTH
-		&& y >= 0 && y < LEVEL_HEIGHT
-		&& z >= 0 && z < LEVEL_DEPTH;
+bool Level::inRange(int x, int y, int z) {
+    return x >= 0 && x < LEVEL_WIDTH && y >= 0 && y < LEVEL_HEIGHT && z >= 0 && z < LEVEL_DEPTH;
 }
 
 //
 // AdventureSettings
 //
 AdventureSettings::AdventureSettings()
-:	doTickTime(true),
-	noPvP(false),
-	noPvM(false),
-	noMvP(false),
-	immutableWorld(false),
-	showNameTags(false)
-{
-}
+    : doTickTime(true), noPvP(false), noPvM(false), noMvP(false), immutableWorld(false), showNameTags(false) {}

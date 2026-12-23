@@ -15,17 +15,17 @@ class Mob;
 
 class TileEntityRenderDispatcher
 {
-	using RendererMap = std::map<TileEntityRendererId, TileEntityRenderer*>;
-	using RendererIterator = RendererMap::iterator;
-	using RendererCIterator = RendererMap::const_iterator;
+    using RendererMap = std::map<TileEntityRendererId, TileEntityRenderer*>;
+    using RendererIterator = RendererMap::iterator;
+    using RendererCIterator = RendererMap::const_iterator;
 
 public:
-	~TileEntityRenderDispatcher();
+    ~TileEntityRenderDispatcher();
 
-	static TileEntityRenderDispatcher* getInstance();
-	static void destroy();
+    static TileEntityRenderDispatcher* getInstance();
+    static void destroy();
 
-	void setLevel(Level* level);
+    void setLevel(Level* level);
     void prepare(Level* level, Textures* textures, Font* font, Mob* player, float a);
 
     void render(TileEntity* e, float a);
@@ -35,12 +35,14 @@ public:
 
     Font* getFont();
 
-    TileEntityRenderer* getRenderer( TileEntity* entity );
-    TileEntityRenderer* getRenderer( TileEntityRendererId rendererId );
+    TileEntityRenderer* getRenderer(TileEntity* entity);
+    TileEntityRenderer* getRenderer(TileEntityRendererId rendererId);
 
-	void onGraphicsReset();
+    void onGraphicsReset();
+
 private:
-	TileEntityRenderDispatcher();
+    TileEntityRenderDispatcher();
+
 public:
     static float xOff, yOff, zOff;
 
@@ -51,11 +53,12 @@ public:
     float playerRotX = 0;
 
     float xPlayer = 0, yPlayer = 0, zPlayer = 0;
-private:
-	static TileEntityRenderDispatcher* instance;
 
-	Font* _font = nullptr;
-	RendererMap _renderers;
+private:
+    static TileEntityRenderDispatcher* instance;
+
+    Font* _font = nullptr;
+    RendererMap _renderers;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_TILEENTITY__TileEntityRenderDispatcher_H__*/

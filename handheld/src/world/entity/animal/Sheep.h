@@ -19,11 +19,11 @@
 
 class EatTileGoal;
 
-class Sheep: public Animal
+class Sheep : public Animal
 {
-	using super = Animal;
+    using super = Animal;
 
-	static constexpr int EAT_ANIMATION_TICKS = SharedConstants::TicksPerSecond * 2;
+    static constexpr int EAT_ANIMATION_TICKS = SharedConstants::TicksPerSecond * 2;
     static constexpr int DATA_WOOL_ID = 16;
 
 public:
@@ -35,11 +35,11 @@ public:
     /*@Override*/
     int getMaxHealth() override;
 
-	/*@Override*/
+    /*@Override*/
     void aiStep() override;
 
     //*@Override*/
-	void handleEntityEvent(char id) override;
+    void handleEntityEvent(char id) override;
 
     float getHeadEatPositionScale(float a);
     float getHeadEatAngleScale(float a);
@@ -47,24 +47,25 @@ public:
     /*@Override*/
     bool interact(Player* player) override;
 
-	void newServerAiStep() override;
-	void finalizeMobSpawn() override;
-	Animal* getBreedOffspring(Animal* partner) override;
-	// The sheep ate grass: its wool grows back, and a lamb grows up a minute sooner
-	void ate();
+    void newServerAiStep() override;
+    void finalizeMobSpawn() override;
+    Animal* getBreedOffspring(Animal* partner) override;
+    // The sheep ate grass: its wool grows back, and a lamb grows up a minute sooner
+    void ate();
 
-	void addAdditonalSaveData(CompoundTag& tag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& tag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
-	int getColor() const;
+    int getColor() const;
     void setColor(int color);
 
-	static int getSheepColor(Random* random);
+    static int getSheepColor(Random* random);
 
-	bool isSheared() const;
+    bool isSheared() const;
     void setSheared(bool value);
 
-	int getEntityTypeId() const override;
+    int getEntityTypeId() const override;
+
 protected:
     /*@Override*/
     void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/) override;
@@ -79,10 +80,10 @@ protected:
     std::string getDeathSound() override;
 
 private:
-	void shear();
+    void shear();
 
     int eatAnimationTick;
-	EatTileGoal* eatTileGoal;
+    EatTileGoal* eatTileGoal;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_ANIMAL__Sheep_H__*/

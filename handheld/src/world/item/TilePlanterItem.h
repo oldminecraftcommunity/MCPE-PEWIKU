@@ -9,35 +9,35 @@
 #include "Item.h"
 #include "ItemInstance.h"
 
-class TilePlanterItem: public Item
+class TilePlanterItem : public Item
 {
-	using super = Item;
+    using super = Item;
 
-	int tileId;
+    int tileId;
+
 public:
-    TilePlanterItem(int id, Tile* tile)
-	:	super(id)
-	{
-        tileId = tile->id;
-    }
+    TilePlanterItem(int id, Tile* tile) : super(id) { tileId = tile->id; }
 
-    bool useOn(ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override {
+    bool useOn(
+        ItemInstance* instance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY,
+        float clickZ
+    ) override {
         if (level->getTile(x, y, z) == Tile::topSnow->id) {
             face = 0;
         } else {
-			switch (face) {
-				case Facing::DOWN : y--; break;
-                case Facing::UP   : y++; break;
-                case Facing::NORTH: z--; break;
-                case Facing::SOUTH: z++; break;
-                case Facing::WEST : x--; break;
-                case Facing::EAST : x++; break;
-			}
+            switch (face) {
+            case Facing::DOWN: y--; break;
+            case Facing::UP: y++; break;
+            case Facing::NORTH: z--; break;
+            case Facing::SOUTH: z++; break;
+            case Facing::WEST: x--; break;
+            case Facing::EAST: x++; break;
+            }
         }
 
         if (instance->count == 0) return false;
 
-		if (level->mayPlace(tileId, x, y, z, false, static_cast<unsigned char>(face))) {
+        if (level->mayPlace(tileId, x, y, z, false, static_cast<unsigned char>(face))) {
             //Tile* tile = Tile::tiles[tileId];
             if (level->setTile(x, y, z, tileId)) {
                 //Tile::tiles[tileId]->setPlacedOnFace(level, x, y, z, face);

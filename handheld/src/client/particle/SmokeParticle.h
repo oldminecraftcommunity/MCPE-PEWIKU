@@ -5,16 +5,15 @@
 
 #include "Particle.h"
 
-class SmokeParticle: public Particle
+class SmokeParticle : public Particle
 {
-	using super = Particle;
+    using super = Particle;
 
 public:
     float oSize;
 
     SmokeParticle(Level* level, float x, float y, float z, float xa, float ya, float za, float scale = 1.0f)
-    :	super(level, x, y, z, 0, 0, 0)
-	{
+        : super(level, x, y, z, 0, 0, 0) {
         xd *= 0.1f;
         yd *= 0.1f;
         zd *= 0.1f;
@@ -22,12 +21,12 @@ public:
         yd += ya;
         zd += za;
 
-        rCol = gCol = bCol = (float) (Mth::random() * 0.5f);
+        rCol = gCol = bCol = (float)(Mth::random() * 0.5f);
         size *= 0.75f;
         size *= scale;
         oSize = size;
 
-        lifetime = (int) (scale * 8.0f / (Mth::random() * 0.8f + 0.2f));
+        lifetime = (int)(scale * 8.0f / (Mth::random() * 0.8f + 0.2f));
         noPhysics = false;
     }
 

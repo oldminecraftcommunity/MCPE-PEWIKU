@@ -7,25 +7,23 @@
 #include "Tile.h"
 #include "../material/Material.h"
 
-class Bush: public Tile
+class Bush : public Tile
 {
 public:
-	Bush(int id, int tex)
-	:	Tile(id, Material::plant)
-	{
-		this->tex = tex;
-		setTicking(true);
-		float ss = 0.2f;
-		this->setShape(0.5f - ss, 0, 0.5f - ss, 0.5f + ss, ss * 3, 0.5f + ss);
-	}
-	Bush(int id, int tex, const Material* material) : Tile(id, material) {
-		this->tex = tex;
-		setTicking(true);
-		float ss = 0.2f;
-		this->setShape(0.5f - ss, 0, 0.5f - ss, 0.5f + ss, ss * 3, 0.5f + ss);
-	}
+    Bush(int id, int tex) : Tile(id, Material::plant) {
+        this->tex = tex;
+        setTicking(true);
+        float ss = 0.2f;
+        this->setShape(0.5f - ss, 0, 0.5f - ss, 0.5f + ss, ss * 3, 0.5f + ss);
+    }
+    Bush(int id, int tex, const Material* material) : Tile(id, material) {
+        this->tex = tex;
+        setTicking(true);
+        float ss = 0.2f;
+        this->setShape(0.5f - ss, 0, 0.5f - ss, 0.5f + ss, ss * 3, 0.5f + ss);
+    }
 
-	bool mayPlace(Level* level, int x, int y, int z, unsigned char face) override {
+    bool mayPlace(Level* level, int x, int y, int z, unsigned char face) override {
         return mayPlaceOn(level->getTile(x, y - 1, z));
     }
 
@@ -34,47 +32,34 @@ public:
         checkAlive(level, x, y, z);
     }
 
-    void tick(Level* level, int x, int y, int z, Random* random) override {
-        checkAlive(level, x, y, z);
-    }
+    void tick(Level* level, int x, int y, int z, Random* random) override { checkAlive(level, x, y, z); }
 
     bool canSurvive(Level* level, int x, int y, int z) override {
-        return (level->getRawBrightness(x, y, z)>=8 || level->canSeeSky(x, y, z)) && mayPlaceOn(level->getTile(x, y - 1, z));
+        return (level->getRawBrightness(x, y, z) >= 8 || level->canSeeSky(x, y, z)) &&
+               mayPlaceOn(level->getTile(x, y - 1, z));
     }
 
-    AABB* getAABB(Level* level, int x, int y, int z) override {
-        return nullptr;
-    }
+    AABB* getAABB(Level* level, int x, int y, int z) override { return nullptr; }
 
-    bool blocksLight() {
-        return false;
-    }
-    bool isSolidRender() override {
-        return false;
-    }
+    bool blocksLight() { return false; }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
-    int getRenderShape() override {
-        return Tile::SHAPE_CROSS_TEXTURE;
-    }
+    int getRenderShape() override { return Tile::SHAPE_CROSS_TEXTURE; }
 
-	int getRenderLayer() override {
-        return Tile::RENDERLAYER_ALPHATEST;
-    }
+    int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }
 
 protected:
     virtual bool mayPlaceOn(int tile) {
         return tile == ((Tile*)Tile::grass)->id || tile == Tile::dirt->id || tile == Tile::farmland->id;
     }
 
-	void checkAlive(Level* level, int x, int y, int z) {
+    void checkAlive(Level* level, int x, int y, int z) {
         if (!canSurvive(level, x, y, z)) {
             this->spawnResources(level, x, y, z, level->getData(x, y, z));
             level->setTile(x, y, z, 0);
-			//printf("died! @ %d,%d,%d\n", x, y, z);
+            //printf("died! @ %d,%d,%d\n", x, y, z);
         }
     }
 };

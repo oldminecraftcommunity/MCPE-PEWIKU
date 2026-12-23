@@ -38,7 +38,8 @@ const long Seed = -987654321;
 // A free place above the ground
 const int X = 128, Y = 110, Z = 128;
 
-class LocalTestPlayer : public Player {
+class LocalTestPlayer : public Player
+{
 public:
     explicit LocalTestPlayer(Level* level) : Player(level, false) {
         // A debug build gives test items
@@ -134,7 +135,9 @@ void load(Level& level) {
     level.loadPlayer(new LocalTestPlayer(&level), true);
 }
 
-std::string pathOf(const char* file) { return std::string(Folder) + "/" + file; }
+std::string pathOf(const char* file) {
+    return std::string(Folder) + "/" + file;
+}
 
 // "<name> <size> <hash>" for every file. Only the time of the save differs between two runs, so it becomes 0.
 std::string savedFiles() {
@@ -144,8 +147,7 @@ std::string savedFiles() {
         REQUIRE_MESSAGE(readFile(pathOf(name), bytes), name);
         const std::string field = "LastPlayed";
         const std::size_t at = bytes.find(field);
-        if (at != std::string::npos)
-            bytes.replace(at + field.size(), sizeof(std::int64_t), sizeof(std::int64_t), '\0');
+        if (at != std::string::npos) bytes.replace(at + field.size(), sizeof(std::int64_t), sizeof(std::int64_t), '\0');
 
         Hash hash;
         hash.add(bytes.data(), bytes.size());
@@ -195,6 +197,5 @@ TEST_CASE("A saved world matches its golden file and loads back the same") {
     CHECK(filesAgain == files);
 
     // The files of a failed test stay for a look
-    if (same && filesAgain == files)
-        removeFiles();
+    if (same && filesAgain == files) removeFiles();
 }

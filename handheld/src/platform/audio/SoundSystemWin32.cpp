@@ -23,21 +23,16 @@
 #pragma comment(lib, "dsound.lib")
 #pragma comment(lib, "winmm.lib")
 
-static unsigned short _readLE16(const unsigned char* p)
-{
+static unsigned short _readLE16(const unsigned char* p) {
     return (unsigned short)((unsigned short)p[0] | ((unsigned short)p[1] << 8));
 }
 
-static unsigned int _readLE32(const unsigned char* p)
-{
-    return (unsigned int)p[0]
-         | ((unsigned int)p[1] << 8)
-         | ((unsigned int)p[2] << 16)
-         | ((unsigned int)p[3] << 24);
+static unsigned int _readLE32(const unsigned char* p) {
+    return (unsigned int)p[0] | ((unsigned int)p[1] << 8) | ((unsigned int)p[2] << 16) | ((unsigned int)p[3] << 24);
 }
 
-static bool _loadWavPcm(const std::string& path, std::vector<char>& pcm, int& channels, int& bitsPerSample, int& sampleRate)
-{
+static bool
+_loadWavPcm(const std::string& path, std::vector<char>& pcm, int& channels, int& bitsPerSample, int& sampleRate) {
     pcm.clear();
     channels = 0;
     bitsPerSample = 0;
@@ -124,19 +119,17 @@ static bool _loadWavPcm(const std::string& path, std::vector<char>& pcm, int& ch
 }
 
 SoundSystemWin32::SoundSystemWin32()
-:   _device(nullptr),
-    _musicBuffer(nullptr),
-    _listenerX(0.0f),
-    _listenerY(0.0f),
-    _listenerZ(0.0f),
-    _listenerDeg(0.0f)
-{
+    : _device(nullptr),
+      _musicBuffer(nullptr),
+      _listenerX(0.0f),
+      _listenerY(0.0f),
+      _listenerZ(0.0f),
+      _listenerDeg(0.0f) {
     _voices.reserve(MAX_VOICES);
     initDevice();
 }
 
-SoundSystemWin32::~SoundSystemWin32()
-{
+SoundSystemWin32::~SoundSystemWin32() {
     stopMusic();
     cleanupAllVoices();
     if (_device) {
@@ -145,8 +138,7 @@ SoundSystemWin32::~SoundSystemWin32()
     }
 }
 
-void SoundSystemWin32::initDevice()
-{
+void SoundSystemWin32::initDevice() {
     if (_device) return;
 
     LPDIRECTSOUND8 ds = nullptr;
@@ -189,8 +181,7 @@ void SoundSystemWin32::initDevice()
     }
 }
 
-void SoundSystemWin32::cleanupStoppedVoices()
-{
+void SoundSystemWin32::cleanupStoppedVoices() {
     LPDIRECTSOUNDBUFFER buffer = nullptr;
     for (size_t i = 0; i < _voices.size();) {
         DWORD status = 0;
@@ -204,8 +195,7 @@ void SoundSystemWin32::cleanupStoppedVoices()
     }
 }
 
-void SoundSystemWin32::cleanupAllVoices()
-{
+void SoundSystemWin32::cleanupAllVoices() {
     for (size_t i = 0; i < _voices.size(); ++i) {
         LPDIRECTSOUNDBUFFER buffer = (LPDIRECTSOUNDBUFFER)_voices[i].buffer;
         if (buffer) {
@@ -216,8 +206,7 @@ void SoundSystemWin32::cleanupAllVoices()
     _voices.clear();
 }
 
-long SoundSystemWin32::toDSVolume(float gain)
-{
+long SoundSystemWin32::toDSVolume(float gain) {
     if (gain <= 0.0001f) return DSBVOLUME_MIN;
     if (gain >= 1.0f) return DSBVOLUME_MAX;
 
@@ -229,27 +218,23 @@ long SoundSystemWin32::toDSVolume(float gain)
     return out;
 }
 
-long SoundSystemWin32::toDSPan(float pan)
-{
+long SoundSystemWin32::toDSPan(float pan) {
     if (pan < -1.0f) pan = -1.0f;
     if (pan > 1.0f) pan = 1.0f;
     return (long)(pan * 10000.0f);
 }
 
-void SoundSystemWin32::setListenerPos(float x, float y, float z)
-{
+void SoundSystemWin32::setListenerPos(float x, float y, float z) {
     _listenerX = x;
     _listenerY = y;
     _listenerZ = z;
 }
 
-void SoundSystemWin32::setListenerAngle(float deg)
-{
+void SoundSystemWin32::setListenerAngle(float deg) {
     _listenerDeg = deg;
 }
 
-bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume)
-{
+bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume) {
     if (!_device) return false;
 
     std::vector<char> pcm;
@@ -307,8 +292,7 @@ bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume)
     return true;
 }
 
-void SoundSystemWin32::stopMusic()
-{
+void SoundSystemWin32::stopMusic() {
     LPDIRECTSOUNDBUFFER buffer = (LPDIRECTSOUNDBUFFER)_musicBuffer;
     if (!buffer) return;
 
@@ -317,15 +301,13 @@ void SoundSystemWin32::stopMusic()
     _musicBuffer = nullptr;
 }
 
-void SoundSystemWin32::setMusicVolume(float volume)
-{
+void SoundSystemWin32::setMusicVolume(float volume) {
     LPDIRECTSOUNDBUFFER buffer = (LPDIRECTSOUNDBUFFER)_musicBuffer;
     if (!buffer) return;
     buffer->SetVolume(toDSVolume(volume));
 }
 
-bool SoundSystemWin32::isMusicPlaying() const
-{
+bool SoundSystemWin32::isMusicPlaying() const {
     LPDIRECTSOUNDBUFFER buffer = (LPDIRECTSOUNDBUFFER)_musicBuffer;
     if (!buffer) return false;
 
@@ -334,8 +316,7 @@ bool SoundSystemWin32::isMusicPlaying() const
     return (status & DSBSTATUS_PLAYING) != 0;
 }
 
-void SoundSystemWin32::playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch)
-{
+void SoundSystemWin32::playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) {
     (void)y;
     if (!_device) return;
     LPDIRECTSOUND8 device = (LPDIRECTSOUND8)_device;
@@ -483,33 +464,27 @@ void SoundSystemWin32::playAt(const SoundDesc& sound, float x, float y, float z,
 #else
 SoundSystemWin32::SoundSystemWin32() {}
 SoundSystemWin32::~SoundSystemWin32() {}
-bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume)
-{
+bool SoundSystemWin32::playMusicWavFile(const std::string& path, float volume) {
     (void)path;
     (void)volume;
     return false;
 }
 void SoundSystemWin32::stopMusic() {}
-void SoundSystemWin32::setMusicVolume(float volume)
-{
+void SoundSystemWin32::setMusicVolume(float volume) {
     (void)volume;
 }
-bool SoundSystemWin32::isMusicPlaying() const
-{
+bool SoundSystemWin32::isMusicPlaying() const {
     return false;
 }
-void SoundSystemWin32::setListenerPos(float x, float y, float z)
-{
+void SoundSystemWin32::setListenerPos(float x, float y, float z) {
     (void)x;
     (void)y;
     (void)z;
 }
-void SoundSystemWin32::setListenerAngle(float deg)
-{
+void SoundSystemWin32::setListenerAngle(float deg) {
     (void)deg;
 }
-void SoundSystemWin32::playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch)
-{
+void SoundSystemWin32::playAt(const SoundDesc& desc, float x, float y, float z, float volume, float pitch) {
     (void)desc;
     (void)x;
     (void)y;

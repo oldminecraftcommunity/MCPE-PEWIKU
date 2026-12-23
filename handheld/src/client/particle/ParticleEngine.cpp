@@ -6,15 +6,12 @@
 #include "../../world/level/Level.h"
 #include "../../NinecraftApp.h"
 
-ParticleEngine::ParticleEngine(Level* level, Textures* textures)
-:	level(level),
-	textures(textures)
-{
-	textures->loadTexture("particles.png");
+ParticleEngine::ParticleEngine(Level* level, Textures* textures) : level(level), textures(textures) {
+    textures->loadTexture("particles.png");
 }
 
 ParticleEngine::~ParticleEngine() {
-	clear();
+    clear();
 }
 
 void ParticleEngine::add(Particle* p) {
@@ -25,8 +22,8 @@ void ParticleEngine::add(Particle* p) {
 void ParticleEngine::tick() {
     for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
         ParticleList& list = particles[tt];
-		size_t size = list.size();
-		for (size_t i = 0; i < size; ++i) {
+        size_t size = list.size();
+        for (size_t i = 0; i < size; ++i) {
             Particle* p = list[i];
             p->tick();
             if (p->removed) {
@@ -39,28 +36,28 @@ void ParticleEngine::tick() {
 }
 
 void ParticleEngine::render(Entity* player, float a) {
-    float xa = (float) Mth::cos(player->yRot * Mth::PI / 180);
-    float za = (float) Mth::sin(player->yRot * Mth::PI / 180);
+    float xa = (float)Mth::cos(player->yRot * Mth::PI / 180);
+    float za = (float)Mth::sin(player->yRot * Mth::PI / 180);
 
-    float xa2 = -za * (float) Mth::sin(player->xRot * Mth::PI / 180);
-    float za2 = xa * (float) Mth::sin(player->xRot * Mth::PI / 180);
-    float ya = (float) Mth::cos(player->xRot * Mth::PI / 180);
+    float xa2 = -za * (float)Mth::sin(player->xRot * Mth::PI / 180);
+    float za2 = xa * (float)Mth::sin(player->xRot * Mth::PI / 180);
+    float ya = (float)Mth::cos(player->xRot * Mth::PI / 180);
 
-    Particle::xOff = (player->xOld+(player->x-player->xOld)*a);
-    Particle::yOff = (player->yOld+(player->y-player->yOld)*a);
-    Particle::zOff = (player->zOld+(player->z-player->zOld)*a);
-    if (player->isMob()) Particle::viewDir = ((Mob*) player)->getViewVector(a);
+    Particle::xOff = (player->xOld + (player->x - player->xOld) * a);
+    Particle::yOff = (player->yOld + (player->y - player->yOld) * a);
+    Particle::zOff = (player->zOld + (player->z - player->zOld) * a);
+    if (player->isMob()) Particle::viewDir = ((Mob*)player)->getViewVector(a);
     for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
         if (tt == ENTITY_PARTICLE_TEXTURE || particles[tt].size() == 0) continue;
 
         if (tt == MISC_TEXTURE)
-			textures->loadAndBindTexture("particles.png");
-		else if (tt == TERRAIN_TEXTURE)
-			textures->loadAndBindTexture("terrain.png");
+            textures->loadAndBindTexture("particles.png");
+        else if (tt == TERRAIN_TEXTURE)
+            textures->loadAndBindTexture("terrain.png");
         else if (tt == ITEM_TEXTURE)
-			textures->loadAndBindTexture("gui/items.png");
+            textures->loadAndBindTexture("gui/items.png");
         else if (tt == FLAME_TEXTURE)
-			textures->loadAndBindTexture("fire_atlas.png");
+            textures->loadAndBindTexture("fire_atlas.png");
 
         Tesselator& t = Tesselator::instance;
         t.begin();
@@ -72,32 +69,31 @@ void ParticleEngine::render(Entity* player, float a) {
         t.draw();
     }
 
-	renderLit(player, a);
+    renderLit(player, a);
 }
 
 void ParticleEngine::renderLit(Entity* player, float a) {
-	int tt = ENTITY_PARTICLE_TEXTURE;
-	ParticleList& pl = particles[tt];
-	if (pl.empty())
-		return;
+    int tt = ENTITY_PARTICLE_TEXTURE;
+    ParticleList& pl = particles[tt];
+    if (pl.empty()) return;
 
-	float xa = Mth::cos(player->yRot * Mth::DEGRAD);
-	float za = Mth::sin(player->yRot * Mth::DEGRAD);
+    float xa = Mth::cos(player->yRot * Mth::DEGRAD);
+    float za = Mth::sin(player->yRot * Mth::DEGRAD);
 
-	float xs = Mth::sin(player->xRot * Mth::DEGRAD);
-	float xa2 = -za * xs;
-	float za2 = xa * xs;
-	float ya = Mth::cos(player->xRot * Mth::DEGRAD);
-	
+    float xs = Mth::sin(player->xRot * Mth::DEGRAD);
+    float xa2 = -za * xs;
+    float za2 = xa * xs;
+    float ya = Mth::cos(player->xRot * Mth::DEGRAD);
+
     Tesselator& t = Tesselator::instance;
-	for (Particle* p : pl) {
-		p->render(t, a, xa, ya, za, xa2, za2);
+    for (Particle* p : pl) {
+        p->render(t, a, xa, ya, za, xa2, za2);
     }
 }
 
 void ParticleEngine::setLevel(Level* level) {
     this->level = level;
-	clear();
+    clear();
 }
 
 void ParticleEngine::destroy(int x, int y, int z) {
@@ -130,31 +126,30 @@ void ParticleEngine::crack(int x, int y, int z, int face) {
     float xp = x + random.nextFloat() * ((tile->xx1 - tile->xx0) - r * 2) + r + tile->xx0;
     float yp = y + random.nextFloat() * ((tile->yy1 - tile->yy0) - r * 2) + r + tile->yy0;
     float zp = z + random.nextFloat() * ((tile->zz1 - tile->zz0) - r * 2) + r + tile->zz0;
-	switch (face) {
-		case 0: yp = y + tile->yy0 - r; break;
-		case 1: yp = y + tile->yy1 + r; break;
-		case 2: zp = z + tile->zz0 - r; break;
-		case 3: zp = z + tile->zz1 + r; break;
-		case 4: xp = x + tile->xx0 - r; break;
-		case 5: xp = x + tile->xx1 + r; break;
-	}
+    switch (face) {
+    case 0: yp = y + tile->yy0 - r; break;
+    case 1: yp = y + tile->yy1 + r; break;
+    case 2: zp = z + tile->zz0 - r; break;
+    case 3: zp = z + tile->zz1 + r; break;
+    case 4: xp = x + tile->xx0 - r; break;
+    case 5: xp = x + tile->xx1 + r; break;
+    }
     add((new TerrainParticle(level, xp, yp, zp, 0, 0, 0, tile, data))->init(x, y, z)->setPower(0.2f)->scale(0.6f));
 }
 
 std::string ParticleEngine::countParticles() {
-	std::stringstream ss;
-	size_t count = 0;
-	for (int i = 0; i < TEXTURE_COUNT; ++i)
-		count += particles[i].size();
-	ss << count;
-	return ss.str();
+    std::stringstream ss;
+    size_t count = 0;
+    for (int i = 0; i < TEXTURE_COUNT; ++i)
+        count += particles[i].size();
+    ss << count;
+    return ss.str();
 }
 
-void ParticleEngine::clear()
-{
-	for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
-		for (unsigned int i = 0; i < particles[tt].size(); i++)
-			delete particles[tt][i];
-		particles[tt].clear();
-	}
+void ParticleEngine::clear() {
+    for (int tt = 0; tt < TEXTURE_COUNT; tt++) {
+        for (unsigned int i = 0; i < particles[tt].size(); i++)
+            delete particles[tt][i];
+        particles[tt].clear();
+    }
 }

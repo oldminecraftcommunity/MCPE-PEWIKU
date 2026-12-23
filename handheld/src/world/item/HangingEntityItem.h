@@ -2,15 +2,22 @@
 #define NET_MINECRAFT_WORLD_ITEM__HangingEntityItem_H__
 #include "Item.h"
 class HangingEntity;
-class HangingEntityItem : public Item {
-	using super = Item;
+class HangingEntityItem : public Item
+{
+    using super = Item;
+
 public:
-	HangingEntityItem(int id, int type);
-	bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override;
+    HangingEntityItem(int id, int type);
+    bool useOn(
+        ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX,
+        float clickY, float clickZ
+    ) override;
+
 private:
-	HangingEntity* createEntity(Level* level, int x, int y, int z, int dir);
+    HangingEntity* createEntity(Level* level, int x, int y, int z, int dir);
+
 private:
-	int entityType;
+    int entityType;
 };
 
 #endif /* NET_MINECRAFT_WORLD_ITEM__HangingEntityItem_H__ */

@@ -8,19 +8,14 @@
 
 #include "Tile.h"
 
-class ClayTile: public Tile {
+class ClayTile : public Tile
+{
 public:
-    ClayTile(int id, int tex)
-		: Tile(id, tex, Material::clay)
-	{}
-    
-    int getResource(int data, Random* random) override {
-        return Item::clay->id;
-    }
+    ClayTile(int id, int tex) : Tile(id, tex, Material::clay) {}
 
-    int getResourceCount(Random* random) override {
-        return 4;
-    }
+    int getResource(int data, Random* random) override { return Item::clay->id; }
+
+    int getResourceCount(Random* random) override { return 4; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__ClayTile_H__*/

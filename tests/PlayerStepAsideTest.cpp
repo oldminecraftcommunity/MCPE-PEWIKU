@@ -18,7 +18,8 @@ const int Centre = 128, Floor = 100;
 struct Room {
     explicit Room(int halfSize)
         : level(&storage, "room", LevelSettings(1, GameType::Creative), SharedConstants::GeneratorVersion),
-          host(&level, true), guest(&level, true) {
+          host(&level, true),
+          guest(&level, true) {
         const int wall = halfSize + 1;
         for (int x = -wall; x <= wall; ++x)
             for (int z = -wall; z <= wall; ++z) {
@@ -46,7 +47,9 @@ TEST_CASE("A new player does not appear inside another one") {
     Room room(2);
 
     SUBCASE("next to the player") {}
-    SUBCASE("also when the place is in the air above") { room.place(room.guest, 2); }
+    SUBCASE("also when the place is in the air above") {
+        room.place(room.guest, 2);
+    }
     room.stepAside();
 
     CHECK_FALSE(room.guest.bb.intersects(room.host.bb));
@@ -60,10 +63,8 @@ TEST_CASE("A new player does not step into lava or a pit") {
     Room room(1);
     for (int x = -1; x <= 1; ++x)
         for (int z = -1; z <= 1; ++z) {
-            if (x == 0 && z == 0)
-                continue;
-            if (x == 1 && z == 1)
-                continue;
+            if (x == 0 && z == 0) continue;
+            if (x == 1 && z == 1) continue;
             if (x < 0) {
                 room.level.setTile(Centre + x, Floor, Centre + z, Tile::calmLava->id);
             } else {

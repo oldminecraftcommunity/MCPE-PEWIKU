@@ -4,7 +4,8 @@
 #include "AppPlatform.h"
 #include <string>
 
-class AppPlatform_unix : public AppPlatform {
+class AppPlatform_unix : public AppPlatform
+{
 public:
     AppPlatform_unix();
 

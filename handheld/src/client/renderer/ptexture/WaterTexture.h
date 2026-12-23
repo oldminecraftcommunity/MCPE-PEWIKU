@@ -3,20 +3,20 @@
 
 #include "DynamicTexture.h"
 
-class WaterTexture: public DynamicTexture
+class WaterTexture : public DynamicTexture
 {
     using super = DynamicTexture;
     int _tick;
-	int _frame;
+    int _frame;
 
-	float* current;
-	float* next;
-	float* heat;
-	float* heata;
+    float* current;
+    float* next;
+    float* heat;
+    float* heata;
 
 public:
     WaterTexture();
-	~WaterTexture() override;
+    ~WaterTexture() override;
 
     void tick() override;
 };

@@ -14,68 +14,61 @@ constexpr float NearDistanceSqr = 2.5f * 2.5f;
 constexpr int CalmDownTicks = 100;
 
 TemptGoal::TemptGoal(Animal* animal, float speedModifier)
-:	animal(animal),
-	speedModifier(speedModifier),
-	tempterId(0),
-	calmDown(0),
-	timeToRecalcPath(0),
-	oldAvoidWater(false)
-{
-	setRequiredControlFlags(Control::MoveControlFlag | Control::LookControlFlag);
+    : animal(animal),
+      speedModifier(speedModifier),
+      tempterId(0),
+      calmDown(0),
+      timeToRecalcPath(0),
+      oldAvoidWater(false) {
+    setRequiredControlFlags(Control::MoveControlFlag | Control::LookControlFlag);
 }
 
-bool TemptGoal::canUse()
-{
-	if (calmDown > 0) {
-		--calmDown;
-		return false;
-	}
-	Player* player = animal->level->getNearestPlayer(animal, TemptRange);
-	ItemInstance* item = player ? player->inventory->getSelected() : nullptr;
-	if (item == nullptr || !animal->isFood(item)) return false;
-	tempterId = player->entityId;
-	return true;
+bool TemptGoal::canUse() {
+    if (calmDown > 0) {
+        --calmDown;
+        return false;
+    }
+    Player* player = animal->level->getNearestPlayer(animal, TemptRange);
+    ItemInstance* item = player ? player->inventory->getSelected() : nullptr;
+    if (item == nullptr || !animal->isFood(item)) return false;
+    tempterId = player->entityId;
+    return true;
 }
 
-bool TemptGoal::canContinueToUse()
-{
-	return canUse();
+bool TemptGoal::canContinueToUse() {
+    return canUse();
 }
 
-void TemptGoal::start()
-{
-	timeToRecalcPath = 0;
-	PathNavigation* navigation = animal->getNavigation();
-	oldAvoidWater = navigation->getAvoidWater();
-	navigation->setAvoidWater(false);
+void TemptGoal::start() {
+    timeToRecalcPath = 0;
+    PathNavigation* navigation = animal->getNavigation();
+    oldAvoidWater = navigation->getAvoidWater();
+    navigation->setAvoidWater(false);
 }
 
-void TemptGoal::stop()
-{
-	tempterId = 0;
-	PathNavigation* navigation = animal->getNavigation();
-	navigation->stop();
-	navigation->setAvoidWater(oldAvoidWater);
-	calmDown = CalmDownTicks;
+void TemptGoal::stop() {
+    tempterId = 0;
+    PathNavigation* navigation = animal->getNavigation();
+    navigation->stop();
+    navigation->setAvoidWater(oldAvoidWater);
+    calmDown = CalmDownTicks;
 }
 
-void TemptGoal::tick()
-{
-	Player* player = getTempter();
-	if (player == nullptr) return;
-	animal->getLookControl()->setLookAt(player, 30, (float) animal->getMaxHeadXRot());
+void TemptGoal::tick() {
+    Player* player = getTempter();
+    if (player == nullptr) return;
+    animal->getLookControl()->setLookAt(player, 30, (float)animal->getMaxHeadXRot());
 
-	--timeToRecalcPath;
-	if (animal->distanceToSqr(player) < NearDistanceSqr) {
-		animal->getNavigation()->stop();
-	} else if (timeToRecalcPath <= 0) {
-		timeToRecalcPath = 8 + animal->random.nextInt(4);
-		animal->getNavigation()->moveTo(player, speedModifier);
-	}
+    --timeToRecalcPath;
+    if (animal->distanceToSqr(player) < NearDistanceSqr) {
+        animal->getNavigation()->stop();
+    } else if (timeToRecalcPath <= 0) {
+        timeToRecalcPath = 8 + animal->random.nextInt(4);
+        animal->getNavigation()->moveTo(player, speedModifier);
+    }
 }
 
-Player* TemptGoal::getTempter()
-{
-	Entity* e = animal->level->getEntity(tempterId);
-	return e && e->isPlayer() ? (Player*) e : nullptr;
+Player* TemptGoal::getTempter() {
+    Entity* e = animal->level->getEntity(tempterId);
+    return e && e->isPlayer() ? (Player*)e : nullptr;
 }

@@ -12,8 +12,7 @@ void writeLog(LogLevel level, std::string_view format, std::format_args args);
 // A disabled log still evaluates its arguments
 template <bool isEnabled = true, class... Args>
 void formatLog(LogLevel level, std::format_string<Args...> format, Args&&... args) {
-	if constexpr (isEnabled)
-		writeLog(level, format.get(), std::make_format_args(args...));
+    if constexpr (isEnabled) writeLog(level, format.get(), std::make_format_args(args...));
 }
 
 #define LOGV(...) formatLog(LogLevel::Verbose, __VA_ARGS__)

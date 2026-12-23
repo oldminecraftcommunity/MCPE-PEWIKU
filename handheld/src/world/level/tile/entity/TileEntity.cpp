@@ -17,188 +17,167 @@ int TileEntity::_runningId = 0;
 //
 // TileEntityFactory
 //
-TileEntity* TileEntityFactory::createTileEntity( int type )
-{
-	switch(type) {
-	case TileEntityType::Furnace:   return new FurnaceTileEntity();
-	case TileEntityType::Chest:	    return new ChestTileEntity();
-    case TileEntityType::Sign:		return new SignTileEntity();
-    case TileEntityType::NetherReactor:	return new NetherReactorTileEntity();
-	default:
-		LOGE("Can't find TileEntity of type: {}\n", type);
-		return nullptr;
-	}
+TileEntity* TileEntityFactory::createTileEntity(int type) {
+    switch (type) {
+    case TileEntityType::Furnace: return new FurnaceTileEntity();
+    case TileEntityType::Chest: return new ChestTileEntity();
+    case TileEntityType::Sign: return new SignTileEntity();
+    case TileEntityType::NetherReactor: return new NetherReactorTileEntity();
+    default: LOGE("Can't find TileEntity of type: {}\n", type); return nullptr;
+    }
 }
 
 //
 // TileEntity
 //
 
-void TileEntity::initTileEntities()
-{
-	setId(TileEntityType::Furnace, "Furnace");
-	setId(TileEntityType::Chest,   "Chest");
-	setId(TileEntityType::NetherReactor, "NetherReactor");
-	//         setId(ChestTileEntity.class, "Chest");
-	//         setId(RecordPlayerTile.Entity.class, "RecordPlayer");
-	//         setId(DispenserTileEntity.class, "Trap");
-	setId(TileEntityType::Sign, "Sign");
-	//         setId(MobSpawnerTileEntity.class, "MobSpawner");
-	//         setId(MusicTileEntity.class, "Music");
-	//         setId(PistonPieceEntity.class, "Piston");
-	//         setId(BrewingStandTileEntity.class, "Cauldron");
-	//         setId(EnchantmentTableEntity.class, "EnchantTable");
-	//         setId(TheEndPortalTileEntity.class, "Airportal");
+void TileEntity::initTileEntities() {
+    setId(TileEntityType::Furnace, "Furnace");
+    setId(TileEntityType::Chest, "Chest");
+    setId(TileEntityType::NetherReactor, "NetherReactor");
+    //         setId(ChestTileEntity.class, "Chest");
+    //         setId(RecordPlayerTile.Entity.class, "RecordPlayer");
+    //         setId(DispenserTileEntity.class, "Trap");
+    setId(TileEntityType::Sign, "Sign");
+    //         setId(MobSpawnerTileEntity.class, "MobSpawner");
+    //         setId(MusicTileEntity.class, "Music");
+    //         setId(PistonPieceEntity.class, "Piston");
+    //         setId(BrewingStandTileEntity.class, "Cauldron");
+    //         setId(EnchantmentTableEntity.class, "EnchantTable");
+    //         setId(TheEndPortalTileEntity.class, "Airportal");
 }
 
-void TileEntity::teardownTileEntities()
-{
+void TileEntity::teardownTileEntities() {}
 
-}
-
-TileEntity::TileEntity(int tileEntityType)
-	: type(tileEntityType),
-	  runningId(++_runningId) {
-}
+TileEntity::TileEntity(int tileEntityType) : type(tileEntityType), runningId(++_runningId) {}
 
 void TileEntity::load(const CompoundTag& tag) {
-	x = tag.getInt("x");
-	y = tag.getInt("y");
-	z = tag.getInt("z");
-	LOGI("Loaded tile entity @ {}, {}, {}\n", x, y, z);
+    x = tag.getInt("x");
+    y = tag.getInt("y");
+    z = tag.getInt("z");
+    LOGI("Loaded tile entity @ {}, {}, {}\n", x, y, z);
 }
 
 bool TileEntity::save(CompoundTag& tag) {
-	MapTypeId::const_iterator it = classIdMap.find(type);
-	if (it == classIdMap.end()) {
-		LOGE("TileEntityType {} is missing a mapping! This is a bug!\n", type);
-		return false;
-	}
-	tag.putString("id", it->second);
-	tag.putInt("x", x);
-	tag.putInt("y", y);
-	tag.putInt("z", z);
-	return true;
+    MapTypeId::const_iterator it = classIdMap.find(type);
+    if (it == classIdMap.end()) {
+        LOGE("TileEntityType {} is missing a mapping! This is a bug!\n", type);
+        return false;
+    }
+    tag.putString("id", it->second);
+    tag.putInt("x", x);
+    tag.putInt("y", y);
+    tag.putInt("z", z);
+    return true;
 }
 
 TileEntity* TileEntity::loadStatic(const CompoundTag& tag) {
-	TileEntity* entity = nullptr;
+    TileEntity* entity = nullptr;
 
-	std::string id = tag.getString("id");
-	MapIdType::const_iterator cit = idClassMap.find(id);
-	if (cit != idClassMap.end()) {
-		// LOGI("Loading Tile Entity @ {},{},{}\n", tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
-		entity = TileEntityFactory::createTileEntity(cit->second);
-		if (entity) {
-			//LOGI("Loading TileEntity: {}\n", entity->type);
-			entity->load(tag);
-		}
-		else
-			LOGE("Couldn't create TileEntity of type: '{}'\n", cit->second);
-	} else {
-		LOGE("Couldn't find TileEntity type: '{}'\n", id);
-	}
-	return entity;
+    std::string id = tag.getString("id");
+    MapIdType::const_iterator cit = idClassMap.find(id);
+    if (cit != idClassMap.end()) {
+        // LOGI("Loading Tile Entity @ {},{},{}\n", tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
+        entity = TileEntityFactory::createTileEntity(cit->second);
+        if (entity) {
+            //LOGI("Loading TileEntity: {}\n", entity->type);
+            entity->load(tag);
+        } else
+            LOGE("Couldn't create TileEntity of type: '{}'\n", cit->second);
+    } else {
+        LOGE("Couldn't find TileEntity type: '{}'\n", id);
+    }
+    return entity;
 }
 
-int TileEntity::getData() const
-{
-	return level->getData(x, y, z);
+int TileEntity::getData() const {
+    return level->getData(x, y, z);
 }
 
-void TileEntity::setData( int data )
-{
-	level->setData(x, y, z, data);
+void TileEntity::setData(int data) {
+    level->setData(x, y, z, data);
 }
 
-void TileEntity::setChanged()
-{
-	if (level != nullptr)
-		level->tileEntityChanged(x, y, z, this);
+void TileEntity::setChanged() {
+    if (level != nullptr) level->tileEntityChanged(x, y, z, this);
 }
 
-float TileEntity::distanceToSqr( float xPlayer, float yPlayer, float zPlayer )
-{
-	float xd = (x + 0.5f) - xPlayer;
-	float yd = (y + 0.5f) - yPlayer;
-	float zd = (z + 0.5f) - zPlayer;
-	return xd * xd + yd * yd + zd * zd;
+float TileEntity::distanceToSqr(float xPlayer, float yPlayer, float zPlayer) {
+    float xd = (x + 0.5f) - xPlayer;
+    float yd = (y + 0.5f) - yPlayer;
+    float zd = (z + 0.5f) - zPlayer;
+    return xd * xd + yd * yd + zd * zd;
 }
 
 Tile* TileEntity::getTile() const {
-	return Tile::tiles[level->getTile(x, y, z)];
+    return Tile::tiles[level->getTile(x, y, z)];
 }
 
-bool TileEntity::isRemoved() const
-{
-	return remove;
+bool TileEntity::isRemoved() const {
+    return remove;
 }
 
-void TileEntity::setRemoved()
-{
-	remove = true;
+void TileEntity::setRemoved() {
+    remove = true;
 }
 
-void TileEntity::clearRemoved()
-{
-	remove = false;
+void TileEntity::clearRemoved() {
+    remove = false;
 }
 
-void TileEntity::closeMenus()
-{
-	for (Player* player : level->players)
-		player->tileEntityDestroyed(runningId);
+void TileEntity::closeMenus() {
+    for (Player* player : level->players)
+        player->tileEntityDestroyed(runningId);
 }
 
-void TileEntity::triggerEvent( int b0, int b1 )
-{
+void TileEntity::triggerEvent(int b0, int b1) {}
+
+void TileEntity::setId(int type, const std::string& id) {
+    MapIdType::const_iterator cit = idClassMap.find(id);
+    if (cit != idClassMap.end()) {
+        LOGE("Duplicate id: {}\n", id);
+        return;
+    }
+
+    idClassMap.insert(std::make_pair(id, type));
+    classIdMap.insert(std::make_pair(type, id));
 }
 
-void TileEntity::setId( int type, const std::string& id )
-{
-	MapIdType::const_iterator cit = idClassMap.find(id);
-	if (cit != idClassMap.end()) {
-		LOGE("Duplicate id: {}\n", id);
-		return;
-	}
-
-	idClassMap.insert(std::make_pair(id, type));
-	classIdMap.insert(std::make_pair(type, id));
-}
-
-void TileEntity::setLevelAndPos( Level* level, int x, int y, int z ) {
-	this->level = level;
-	this->x = x;
-	this->y = y;
-	this->z = z;
+void TileEntity::setLevelAndPos(Level* level, int x, int y, int z) {
+    this->level = level;
+    this->x = x;
+    this->y = y;
+    this->z = z;
 }
 
 bool TileEntity::isFinished() {
-	return false;
+    return false;
 }
 
 Packet* TileEntity::getUpdatePacket() {
-	return nullptr;
+    return nullptr;
 }
 
-bool TileEntity::isType( int Type ) {
-	return type == Type;
+bool TileEntity::isType(int Type) {
+    return type == Type;
 }
 
-bool TileEntity::isType( TileEntity* te, int Type ) {
-	return te != nullptr && te->isType(Type);
+bool TileEntity::isType(TileEntity* te, int Type) {
+    return te != nullptr && te->isType(Type);
 }
 
-
-int partitionTileEntities( const std::vector<TileEntity*>& in, std::vector<TileEntity*>& keep, std::vector<TileEntity*>& dontKeep ) {
-	std::map<TilePos, TileEntity*> m;
-	for (unsigned int i = 0; i < in.size(); ++i) {
-		TileEntity* e = in[i];
-		TilePos p(e->x, e->y, e->z);
-		if (m.find(p) == m.end() && e->shouldSave()) {
-			m.insert(std::make_pair(p, e));
-			keep.push_back(e);
-		} else dontKeep.push_back(e);
-	}
-	return (int)keep.size();
+int partitionTileEntities(
+    const std::vector<TileEntity*>& in, std::vector<TileEntity*>& keep, std::vector<TileEntity*>& dontKeep
+) {
+    std::map<TilePos, TileEntity*> m;
+    for (unsigned int i = 0; i < in.size(); ++i) {
+        TileEntity* e = in[i];
+        TilePos p(e->x, e->y, e->z);
+        if (m.find(p) == m.end() && e->shouldSave()) {
+            m.insert(std::make_pair(p, e));
+            keep.push_back(e);
+        } else
+            dontKeep.push_back(e);
+    }
+    return (int)keep.size();
 }

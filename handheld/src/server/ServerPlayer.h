@@ -10,48 +10,49 @@ class ItemInstance;
 class FillingContainer;
 class ChestTileEntity;
 
-class ServerPlayer: public Player,
-					public IContainerListener
+class ServerPlayer : public Player, public IContainerListener
 {
     using super = Player;
+
 public:
     ServerPlayer(Minecraft* minecraft, Level* level);
 
-	~ServerPlayer() override;
+    ~ServerPlayer() override;
 
-	void aiStep() override;
-	void tick() override;
-	void take(Entity* e, int orgCount) override;
+    void aiStep() override;
+    void tick() override;
+    void take(Entity* e, int orgCount) override;
 
-	void hurtArmor(int dmg) override;
-	bool isMovedHere() const override { return false; }
-	void onPushed() override;
+    void hurtArmor(int dmg) override;
+    bool isMovedHere() const override { return false; }
+    void onPushed() override;
 
-	void displayClientMessage(const std::string& messageId) override;
+    void displayClientMessage(const std::string& messageId) override;
 
-	void openContainer(ChestTileEntity* furnace) override;
-	void openFurnace(FurnaceTileEntity* furnace) override;
-	void closeContainer() override;
-	void doCloseContainer();
+    void openContainer(ChestTileEntity* furnace) override;
+    void openFurnace(FurnaceTileEntity* furnace) override;
+    void closeContainer() override;
+    void doCloseContainer();
 
-	//
-	// IContainerListener
-	//
-	void setContainerData(BaseContainerMenu* menu, int id, int value) override;
-	void slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) override;
-	void refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) override;
+    //
+    // IContainerListener
+    //
+    void setContainerData(BaseContainerMenu* menu, int id, int value) override;
+    void slotChanged(BaseContainerMenu* menu, int slot, const ItemInstance& item, bool isResultSlot) override;
+    void refreshContainer(BaseContainerMenu* menu, const std::vector<ItemInstance>& items) override;
 
-	void stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint) override;
+    void stopSleepInBed(bool forcefulWakeUp, bool updateLevelList, bool saveRespawnPoint) override;
 
-	void completeUsingItem() override;
+    void completeUsingItem() override;
+
 private:
-	void nextContainerCounter();
-	void setContainerMenu( BaseContainerMenu* menu );
+    void nextContainerCounter();
+    void setContainerMenu(BaseContainerMenu* menu);
 
-	Minecraft* _mc;
+    Minecraft* _mc;
     int _sentHealth;
-	// The id of the open container
-	int _containerCounter;
+    // The id of the open container
+    int _containerCounter;
 };
 
 #endif /*ServerPlayer_H__*/

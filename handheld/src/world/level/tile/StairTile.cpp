@@ -4,18 +4,16 @@
 #include "../../Facing.h"
 #include "StairTile.h"
 
-const int StairTile::DEAD_SPACES[8][2] = {
-	{2, 6}, {3, 7}, {2, 3}, {6, 7},
-	{0, 4}, {1, 5}, {0, 1}, {4, 5}
-};
+const int StairTile::DEAD_SPACES[8][2] = {{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
 
-int StairTile::getPlacedOnFaceDataValue(Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue) {
-	if (face == Facing::DOWN || (face != Facing::UP && clickY > 0.5)) {
-		return itemValue | UPSIDEDOWN_BIT;
-	}
-	return itemValue;
+int StairTile::getPlacedOnFaceDataValue(
+    Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ, int itemValue
+) {
+    if (face == Facing::DOWN || (face != Facing::UP && clickY > 0.5)) {
+        return itemValue | UPSIDEDOWN_BIT;
+    }
+    return itemValue;
 }
-
 
 bool StairTile::setStepShape(LevelSource* level, int x, int y, int z) {
     int data = level->getData(x, y, z);
@@ -195,43 +193,41 @@ bool StairTile::setInnerPieceShape(LevelSource* level, int x, int y, int z) {
     return hasInnerPiece;
 }
 
-HitResult StairTile::clip(Level* level, int xt, int yt, int zt, const Vec3& a, const Vec3& b)
-{
-	HitResult results[8];
+HitResult StairTile::clip(Level* level, int xt, int yt, int zt, const Vec3& a, const Vec3& b) {
+    HitResult results[8];
 
-	int data = level->getData(xt, yt, zt);
-	int dir = data & 0x3;
-	bool upsideDown = (data & UPSIDEDOWN_BIT) == UPSIDEDOWN_BIT;
-	const int* deadSpaces = (const int*)&DEAD_SPACES[dir + (upsideDown ? 4 : 0)];
+    int data = level->getData(xt, yt, zt);
+    int dir = data & 0x3;
+    bool upsideDown = (data & UPSIDEDOWN_BIT) == UPSIDEDOWN_BIT;
+    const int* deadSpaces = (const int*)&DEAD_SPACES[dir + (upsideDown ? 4 : 0)];
 
-	isClipping = true;
-	for (int i = 0; i < 8; i++) {
-		clipStep = i;
-		results[i] = super::clip(level, xt, yt, zt, a, b);
-	}
-	isClipping = false;
+    isClipping = true;
+    for (int i = 0; i < 8; i++) {
+        clipStep = i;
+        results[i] = super::clip(level, xt, yt, zt, a, b);
+    }
+    isClipping = false;
 
-	results[deadSpaces[0]] = HitResult();
-	results[deadSpaces[1]] = HitResult();
+    results[deadSpaces[0]] = HitResult();
+    results[deadSpaces[1]] = HitResult();
 
-	HitResult* closest = nullptr;
-	double closestDist = 0;
+    HitResult* closest = nullptr;
+    double closestDist = 0;
 
-	for (int r = 0; r < 8; r++) {
-		HitResult& result = results[r];
-		if (result.isHit()) {
-			double dist = result.pos.distanceToSqr(b);
+    for (int r = 0; r < 8; r++) {
+        HitResult& result = results[r];
+        if (result.isHit()) {
+            double dist = result.pos.distanceToSqr(b);
 
-			if (dist > closestDist) {
-				closest = &result;
-				closestDist = dist;
-			}
-		}
-	}
-	if (closest == nullptr)
-	{
-		return HitResult();
-	}
+            if (dist > closestDist) {
+                closest = &result;
+                closestDist = dist;
+            }
+        }
+    }
+    if (closest == nullptr) {
+        return HitResult();
+    }
 
-	return *closest;
+    return *closest;
 }

@@ -4,16 +4,17 @@
 #include "LavaTexture.h"
 
 // Flowing lava: the still lava image sliding down
-class LavaSideTexture: public LavaTexture
+class LavaSideTexture : public LavaTexture
 {
-	using super = LavaTexture;
-public:
-	LavaSideTexture();
+    using super = LavaTexture;
 
-	void tick() override;
+public:
+    LavaSideTexture();
+
+    void tick() override;
 
 private:
-	int tickCount;
+    int tickCount;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_PTEXTURE__LavaSideTexture_H__*/

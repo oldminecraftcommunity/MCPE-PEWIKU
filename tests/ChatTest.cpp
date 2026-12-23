@@ -12,13 +12,13 @@ static const size_t MaxMessages = Chat::MAX_MESSAGES;
 
 static std::string repeat(const std::string& text, int count) {
     std::string result;
-    for (int i = 0; i < count; ++i) result += text;
+    for (int i = 0; i < count; ++i)
+        result += text;
     return result;
 }
 
 // What the other side reads
-template<class PacketType>
-static PacketType sendThroughStream(PacketType sent) {
+template <class PacketType> static PacketType sendThroughStream(PacketType sent) {
     RakNet::BitStream stream;
     sent.write(&stream);
     RakNet::MessageID id;
@@ -95,7 +95,8 @@ TEST_CASE("the chat keeps the latest messages") {
     CHECK(chat.getMessages()[1].ticks == 0);
 
     const int revision = chat.getRevision();
-    for (size_t i = 0; i < MaxMessages; ++i) chat.add(std::to_string(i));
+    for (size_t i = 0; i < MaxMessages; ++i)
+        chat.add(std::to_string(i));
     CHECK(chat.getRevision() != revision);
     CHECK(chat.getMessages().size() == MaxMessages);
     CHECK(chat.getMessages().front().text == "0");
@@ -141,7 +142,9 @@ TEST_CASE("the sent lines come back with the unsent one at the end") {
     CHECK(line == "unsent");
     CHECK_FALSE(sent.newer(line));
 
-    for (size_t i = 0; i < SentMessages::MAX_LINES; ++i) sent.add(std::to_string(i));
-    while (sent.older(line)) {}
+    for (size_t i = 0; i < SentMessages::MAX_LINES; ++i)
+        sent.add(std::to_string(i));
+    while (sent.older(line)) {
+    }
     CHECK(line == "0");
 }

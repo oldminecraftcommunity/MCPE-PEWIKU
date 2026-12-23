@@ -6,14 +6,10 @@
 #include "Model.h"
 #include "geom/ModelPart.h"
 
-class ChestModel: public Model
+class ChestModel : public Model
 {
 public:
-    ChestModel()
-    :   lid(0, 0),
-        bottom(0, 19),
-        lock(0, 0)
-    {
+    ChestModel() : lid(0, 0), bottom(0, 19), lock(0, 0) {
         lid.setModel(this);
         lid.setTexSize(64, 64);
         lid.addBox(0.0f, -5.0f, -14.0f, 14, 5, 14, 0.0f);
@@ -36,7 +32,7 @@ public:
         bottom.z = 1.0f;
     }
 
-	using Model::render;
+    using Model::render;
     void render() {
         lock.xRot = lid.xRot;
 

@@ -8,17 +8,17 @@
 class Creeper;
 
 // Stands and swells near a target it sees, and calms down when it loses it
-class SwellGoal: public Goal
+class SwellGoal : public Goal
 {
 public:
-	SwellGoal(Creeper* creeper);
+    SwellGoal(Creeper* creeper);
 
-	bool canUse() override;
-	void start() override;
-	void tick() override;
+    bool canUse() override;
+    void start() override;
+    void tick() override;
 
 private:
-	Creeper* creeper;
+    Creeper* creeper;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__SwellGoal_H__*/

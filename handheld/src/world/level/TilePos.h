@@ -8,28 +8,15 @@ class TilePos
 public:
     int x, y, z;
 
-    TilePos(int x_, int y_, int z_)
-	:	x(x_),
-		y(y_),
-		z(z_)
-	{
-    }
+    TilePos(int x_, int y_, int z_) : x(x_), y(y_), z(z_) {}
 
-	bool operator<(const TilePos& rhs) const {
-		return hashCode() < rhs.hashCode();
-	}
+    bool operator<(const TilePos& rhs) const { return hashCode() < rhs.hashCode(); }
 
-	bool operator==(const TilePos& rhs) const {
-		return x == rhs.x && y == rhs.y && z == rhs.z;
-	}
+    bool operator==(const TilePos& rhs) const { return x == rhs.x && y == rhs.y && z == rhs.z; }
 
-	TilePos below() const {
-		return TilePos(x, y - 1, z);
-	}
+    TilePos below() const { return TilePos(x, y - 1, z); }
 
-    int hashCode() const {
-        return x * 8976890 + y * 981131 + z;
-    }
+    int hashCode() const { return x * 8976890 + y * 981131 + z; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__TilePos_H__*/

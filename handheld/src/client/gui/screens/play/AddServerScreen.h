@@ -2,20 +2,21 @@
 
 #include "../FormScreen.h"
 
-class AddServerScreen : public FormScreen {
+class AddServerScreen : public FormScreen
+{
 public:
-	AddServerScreen();
-	void init() override;
-	void tick() override;
+    AddServerScreen();
+    void init() override;
+    void tick() override;
 
 protected:
-	void close() override;
+    void close() override;
 
 private:
-	void add();
+    void add();
 
-	TextBox* nameBox = nullptr;
-	TextBox* addressBox = nullptr;
-	TextBox* portBox = nullptr;
-	HeaderButton action; // works when the fields are right
+    TextBox* nameBox = nullptr;
+    TextBox* addressBox = nullptr;
+    TextBox* portBox = nullptr;
+    HeaderButton action; // works when the fields are right
 };

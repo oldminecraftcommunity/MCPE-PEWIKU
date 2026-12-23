@@ -5,24 +5,25 @@
 #include "RakNetInstance.h"
 
 // The servers one can join: those that answer in the local network and the saved ones
-class ServerBrowser {
+class ServerBrowser
+{
 public:
-	struct SavedServer {
-		ExternalServer server;
-		HostLookup lookup;
-	};
+    struct SavedServer {
+        ExternalServer server;
+        HostLookup lookup;
+    };
 
-	ServerBrowser(IRakNetInstance& network, const std::vector<ExternalServer>& saved);
+    ServerBrowser(IRakNetInstance& network, const std::vector<ExternalServer>& saved);
 
-	void tick();
+    void tick();
 
-	const std::vector<SavedServer>& getSavedServers() const { return savedServers; }
-	// The last answer of a saved server, null while it is silent
-	const PingedCompatibleServer* getAnswer(const SavedServer& server) const;
-	ServerList getLanServers() const;
+    const std::vector<SavedServer>& getSavedServers() const { return savedServers; }
+    // The last answer of a saved server, null while it is silent
+    const PingedCompatibleServer* getAnswer(const SavedServer& server) const;
+    ServerList getLanServers() const;
 
 private:
-	IRakNetInstance& network;
-	std::vector<SavedServer> savedServers;
-	int ticks = 0;
+    IRakNetInstance& network;
+    std::vector<SavedServer> savedServers;
+    int ticks = 0;
 };

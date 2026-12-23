@@ -14,8 +14,8 @@ FallingTileRenderer::~FallingTileRenderer() {
     delete tileRenderer;
 }
 
-void FallingTileRenderer::render( Entity* e, float x, float y, float z, float rot, float a ) {
-    FallingTile* tile = (FallingTile*) e;
+void FallingTileRenderer::render(Entity* e, float x, float y, float z, float rot, float a) {
+    FallingTile* tile = (FallingTile*)e;
 
     glPushMatrix();
     glTranslatef(x, y, z);

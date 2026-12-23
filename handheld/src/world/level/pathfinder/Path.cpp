@@ -2,130 +2,106 @@
 
 int Path::p = 0;
 
-Path::Path()
-	: id(++p) {
+Path::Path() : id(++p) {}
+
+Path::~Path() {
+    destroy();
 }
 
-Path::~Path()
-{
-	destroy();
+bool Path::isEmpty() const {
+    return length == 0 || nodes == nullptr;
 }
 
-bool Path::isEmpty() const
-{
-	return length == 0 || nodes == nullptr;
+void Path::copyNodes(Node** nodes, int length) {
+    destroy();
+
+    this->capacity = length;
+    this->length = length;
+    this->nodes = new Node*[length];
+
+    for (int i = 0; i < length; ++i)
+        this->nodes[i] = new Node(*nodes[i]);
 }
 
-void Path::copyNodes( Node** nodes, int length )
-{
-	destroy();
+void Path::destroy() {
+    if (nodes) {
+        for (int i = 0; i < capacity; ++i)
+            delete nodes[i];
+        delete[] nodes;
 
-	this->capacity = length;
-	this->length = length;
-	this->nodes = new Node*[length];
-
-	for (int i = 0; i < length; ++i)
-		this->nodes[i] = new Node(*nodes[i]);
+        nodes = nullptr;
+        index = length = capacity = 0;
+    }
 }
 
-void Path::destroy()
-{
-	if (nodes) {
-		for (int i = 0; i < capacity; ++i)
-			delete nodes[i];
-		delete[] nodes;
-
-		nodes = nullptr;
-		index = length = capacity = 0;
-	}
+Node* Path::currentPos() {
+    return nodes[index];
 }
 
-Node* Path::currentPos()
-{
-	return nodes[index];
+Vec3 Path::currentPos(Entity* e) const {
+    return getPos(e, index);
 }
 
-Vec3 Path::currentPos( Entity* e ) const
-{
-	return getPos(e, index);
+void Path::next() {
+    index++;
 }
 
-void Path::next()
-{
-	index++;
+void Path::setSize(int size) {
+    length = Mth::clamp(size, 0, capacity);
 }
 
-void Path::setSize( int size )
-{
-	length = Mth::clamp(size, 0, capacity);
+int Path::getSize() const {
+    return length;
 }
 
-int Path::getSize() const
-{
-	return length;
+bool Path::isDone() const {
+    return index >= length;
 }
 
-bool Path::isDone() const
-{
-	return index >= length;
+Node* Path::last() const {
+    if (length > 0) {
+        return nodes[length - 1];
+    }
+    return nullptr;
 }
 
-Node* Path::last() const
-{
-	if (length > 0) {
-		return nodes[length - 1];
-	}
-	return nullptr;
+Node* Path::get(int i) const {
+    return nodes[i];
 }
 
-Node* Path::get( int i ) const
-{
-	return nodes[i];
+int Path::getIndex() const {
+    return index;
 }
 
-int Path::getIndex() const
-{
-	return index;
+void Path::setIndex(int index) {
+    this->index = index;
 }
 
-void Path::setIndex( int index )
-{
-	this->index = index;
+Vec3 Path::getPos(Entity* e, int index) const {
+    float x = nodes[index]->x + (int)(e->bbWidth + 1) * 0.5f;
+    float z = nodes[index]->z + (int)(e->bbWidth + 1) * 0.5f;
+    float y = nodes[index]->y;
+    return Vec3(x, y, z);
 }
 
-Vec3 Path::getPos( Entity* e, int index ) const
-{
-	float x = nodes[index]->x + (int) (e->bbWidth + 1) * 0.5f;
-	float z = nodes[index]->z + (int) (e->bbWidth + 1) * 0.5f;
-	float y = nodes[index]->y;
-	return Vec3(x, y, z);
+bool Path::sameAs(const Path* path) const {
+    if (!path) return false;
+    if (path->length != length) return false;
+    for (int i = 0; i < length; ++i) {
+        Node& node = *path->nodes[i];
+        if (nodes[i]->x != node.x || nodes[i]->y != node.y || nodes[i]->z != node.z) return false;
+    }
+    return true;
 }
 
-bool Path::sameAs( const Path* path ) const
-{
-	if (!path) return false;
-	if (path->length != length) return false;
-	for (int i = 0; i < length; ++i) {
-		Node& node = *path->nodes[i];
-		if (nodes[i]->x != node.x || nodes[i]->y != node.y || nodes[i]->z != node.z)
-			return false;
-	}
-	return true;
+bool Path::endsIn(const Vec3& pos) const {
+    const Node* end = last();
+    if (end == nullptr) return false;
+    return end->x == Mth::floor(pos.x) && end->y == Mth::floor(pos.y) && end->z == Mth::floor(pos.z);
 }
 
-bool Path::endsIn( const Vec3& pos ) const
-{
-	const Node* end = last();
-	if (end == nullptr) return false;
-	return end->x == Mth::floor(pos.x)
-		&& end->y == Mth::floor(pos.y)
-		&& end->z == Mth::floor(pos.z);
-}
-
-bool Path::endsInXZ( const Vec3& pos ) const
-{
-	const Node* end = last();
-	if (end == nullptr) return false;
-	return end->x == Mth::floor(pos.x)
-		&& end->z == Mth::floor(pos.z);
+bool Path::endsInXZ(const Vec3& pos) const {
+    const Node* end = last();
+    if (end == nullptr) return false;
+    return end->x == Mth::floor(pos.x) && end->z == Mth::floor(pos.z);
 }

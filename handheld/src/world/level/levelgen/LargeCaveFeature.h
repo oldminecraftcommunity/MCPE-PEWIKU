@@ -12,14 +12,17 @@
 #include "../tile/Tile.h"
 #include "../tile/GrassTile.h"
 
-class LargeCaveFeature: public LargeFeature
+class LargeCaveFeature : public LargeFeature
 {
 protected:
     void addRoom(int xOffs, int zOffs, unsigned char* blocks, float xRoom, float yRoom, float zRoom) {
         addTunnel(xOffs, zOffs, blocks, xRoom, yRoom, zRoom, 1 + random.nextFloat() * 6, 0, 0, -1, -1, 0.5);
     }
 
-    void addTunnel(int xOffs, int zOffs, unsigned char* blocks, float xCave, float yCave, float zCave, float thickness, float yRot, float xRot, int step, int dist, float yScale) {
+    void addTunnel(
+        int xOffs, int zOffs, unsigned char* blocks, float xCave, float yCave, float zCave, float thickness, float yRot,
+        float xRot, int step, int dist, float yScale
+    ) {
         float xMid = (float)(xOffs * 16 + 8);
         float zMid = (float)(zOffs * 16 + 8);
 
@@ -37,7 +40,6 @@ protected:
             step = dist / 2;
             singleStep = true;
         }
-
 
         int splitPoint = random.nextInt(dist / 2) + dist / 4;
         bool steep = random.nextInt(6) == 0;
@@ -65,10 +67,15 @@ protected:
             xRota += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2;
             yRota += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4;
 
-
             if (!singleStep && step == splitPoint && thickness > 1) {
-                addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, random.nextFloat() * 0.5f + 0.5f, yRot - Mth::PI / 2, xRot / 3, step, dist, 1.0);
-                addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, random.nextFloat() * 0.5f + 0.5f, yRot + Mth::PI / 2, xRot / 3, step, dist, 1.0);
+                addTunnel(
+                    xOffs, zOffs, blocks, xCave, yCave, zCave, random.nextFloat() * 0.5f + 0.5f, yRot - Mth::PI / 2,
+                    xRot / 3, step, dist, 1.0
+                );
+                addTunnel(
+                    xOffs, zOffs, blocks, xCave, yCave, zCave, random.nextFloat() * 0.5f + 0.5f, yRot + Mth::PI / 2,
+                    xRot / 3, step, dist, 1.0
+                );
                 return;
             }
             if (!singleStep && random.nextInt(4) == 0) continue;
@@ -83,7 +90,9 @@ protected:
                 }
             }
 
-            if (xCave < xMid - 16 - rad * 2 || zCave < zMid - 16 - rad * 2 || xCave > xMid + 16 + rad * 2 || zCave > zMid + 16 + rad * 2) continue;
+            if (xCave < xMid - 16 - rad * 2 || zCave < zMid - 16 - rad * 2 || xCave > xMid + 16 + rad * 2 ||
+                zCave > zMid + 16 + rad * 2)
+                continue;
 
             int x0 = (int)floor(xCave - rad) - xOffs * 16 - 1;
             int x1 = (int)floor(xCave + rad) - xOffs * 16 + 1;
@@ -134,10 +143,11 @@ protected:
                                 if (block == Tile::grass->id) hasGrass = true;
                                 if (block == Tile::rock->id || block == Tile::dirt->id || block == Tile::grass->id) {
                                     if (yy < 10) {
-                                        blocks[p] = (unsigned char) Tile::lava->id;
+                                        blocks[p] = (unsigned char)Tile::lava->id;
                                     } else {
-                                        blocks[p] = (unsigned char) 0;
-                                        if (hasGrass && blocks[p - 1] == Tile::dirt->id) blocks[p - 1] = (unsigned char) Tile::grass->id;
+                                        blocks[p] = (unsigned char)0;
+                                        if (hasGrass && blocks[p - 1] == Tile::dirt->id)
+                                            blocks[p - 1] = (unsigned char)Tile::grass->id;
                                     }
                                 }
                             }

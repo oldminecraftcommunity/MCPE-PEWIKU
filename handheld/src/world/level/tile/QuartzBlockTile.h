@@ -10,55 +10,43 @@
 
 #include "Tile.h"
 
-class QuartzBlockTile: public Tile
+class QuartzBlockTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
+    static constexpr int TYPE_DEFAULT = 0;
+    static constexpr int TYPE_CHISELED = 1;
+    static constexpr int TYPE_LINES = 2;
 
-	static constexpr int TYPE_DEFAULT = 0;
-	static constexpr int TYPE_CHISELED  = 1;
-	static constexpr int TYPE_LINES  = 2;
+    QuartzBlockTile(int id) : super(id, 4 + 13 * 16, Material::stone) {}
 
-	QuartzBlockTile(int id)
-	:	super(id, 4 + 13 * 16, Material::stone)
-	{}
+    int getTexture(int face, int data) override {
+        if (face == Facing::UP || face == Facing::DOWN) {
+            if (data == TYPE_CHISELED) {
+                return 6 + 12 * 16;
+            }
+            if (data == TYPE_LINES) {
+                return 5 + 12 * 16;
+            }
+            if (face == Facing::DOWN) {
+                return 3 + 13 * 16;
+            }
+            return 4 + 12 * 16;
+        }
+        if (data == TYPE_CHISELED) {
+            return 6 + 13 * 16;
+        }
+        if (data == TYPE_LINES) {
+            return 5 + 13 * 16;
+        }
+        return tex;
+    }
 
-	int getTexture(int face, int data) override {
-		if (face == Facing::UP || face == Facing::DOWN) {
-			if (data == TYPE_CHISELED)
-			{
-				return 6 + 12 * 16;
-			}
-			if (data == TYPE_LINES)
-			{
-				return 5 + 12 * 16;
-			}
-			if (face == Facing::DOWN) {
-				return 3 + 13 * 16;
-			}
-			return 4 + 12 * 16;
-		}
-		if (data == TYPE_CHISELED)
-		{
-			return 6 + 13 * 16;
-		}
-		if (data == TYPE_LINES)
-		{
-			return 5 + 13 * 16;
-		}
-		return tex;
-	}
-
-	static int getTileDataForItemAuxValue(int auxValue) {
-		return (auxValue & 0xf);
-	}
+    static int getTileDataForItemAuxValue(int auxValue) { return (auxValue & 0xf); }
 
 protected:
-
-	int getSpawnResourcesAuxValue(int data) override {
-		return data;
-	}
-
+    int getSpawnResourcesAuxValue(int data) override { return data; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__QuartzBlockTile_H__*/

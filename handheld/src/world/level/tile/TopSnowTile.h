@@ -10,19 +10,15 @@
 #include "../../item/ItemInstance.h"
 #include "../../../util/Random.h"
 
-class TopSnowTile: public Tile
+class TopSnowTile : public Tile
 {
 public:
-    TopSnowTile(int id, int tex)
-    :	Tile(id, tex, Material::topSnow)
-	{
+    TopSnowTile(int id, int tex) : Tile(id, tex, Material::topSnow) {
         setShape(0, 0, 0, 1, 1 / 8.0f, 1);
         setTicking(true);
     }
 
-    AABB* getAABB(Level* level, int x, int y, int z) override {
-        return nullptr;
-    }
+    AABB* getAABB(Level* level, int x, int y, int z) override { return nullptr; }
 
     // A low layer is stepped over; a high one only from a tile less than a tile below its top
     bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) override {
@@ -38,17 +34,11 @@ public:
         return y + height / 8.0f - (from.y + under->yy1) <= 1;
     }
 
-    bool blocksLight() {
-        return false;
-    }
+    bool blocksLight() { return false; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
     bool mayPlace(Level* level, int x, int y, int z) override {
         int t = level->getTile(x, y - 1, z);
@@ -56,32 +46,25 @@ public:
         return level->getMaterial(x, y - 1, z)->blocksMotion();
     }
 
-    void neighborChanged(Level* level, int x, int y, int z, int type) override {
-        checkCanSurvive(level, x, y, z);
+    void neighborChanged(Level* level, int x, int y, int z, int type) override { checkCanSurvive(level, x, y, z); }
+
+    void playerDestroy(Level* level, Player* player, int x, int y, int z, int data) override {
+        if (level->isClientSide) return;
+
+        int type = Item::snowBall->id;
+        float s = 0.7f;
+        float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+        float yo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+        float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
+        ItemEntity* item = new ItemEntity(level, x + xo, y + yo, z + zo, ItemInstance(type, 1, 0));
+        item->throwTime = 10;
+        level->addEntity(item);
+        level->setTile(x, y, z, 0);
     }
 
-	void playerDestroy(Level* level, Player* player, int x, int y, int z, int data) override {
-		if (level->isClientSide)
-			return;
+    int getResource(int data, Random* random) override { return Item::snowBall->id; }
 
-		int type = Item::snowBall->id;
-		float s = 0.7f;
-		float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		float yo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		float zo = level->random.nextFloat() * s + (1 - s) * 0.5f;
-		ItemEntity* item = new ItemEntity(level, x + xo, y + yo, z + zo, ItemInstance(type, 1, 0));
-		item->throwTime = 10;
-		level->addEntity(item);
-		level->setTile(x, y, z, 0);
-	}
-
-    int getResource(int data, Random* random) override {
-        return Item::snowBall->id;
-    }
-
-    int getResourceCount(Random* random) override {
-        return 0;
-    }
+    int getResourceCount(Random* random) override { return 0; }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
         if (level->getBrightness(LightLayer::Block, x, y, z) > 11) {
@@ -98,7 +81,7 @@ public:
     }
 
 private:
-	bool checkCanSurvive(Level* level, int x, int y, int z) {
+    bool checkCanSurvive(Level* level, int x, int y, int z) {
         if (!mayPlace(level, x, y, z)) {
             this->spawnResources(level, x, y, z, level->getData(x, y, z));
             level->setTile(x, y, z, 0);

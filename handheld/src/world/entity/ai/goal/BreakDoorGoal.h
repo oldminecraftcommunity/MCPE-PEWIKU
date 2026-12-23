@@ -6,22 +6,23 @@
 #include "DoorInteractGoal.h"
 
 // Bangs on a closed wooden door in the way; on hard difficulty breaks it after 12 seconds
-class BreakDoorGoal: public DoorInteractGoal
+class BreakDoorGoal : public DoorInteractGoal
 {
-	using super = DoorInteractGoal;
-public:
-	BreakDoorGoal(Mob* mob);
+    using super = DoorInteractGoal;
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
-	void tick() override;
+public:
+    BreakDoorGoal(Mob* mob);
+
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
+    void tick() override;
 
 private:
-	void breakDoor();
-	void doorEvent(int type, int data);
+    void breakDoor();
+    void doorEvent(int type, int data);
 
-	int breakTime;
+    int breakTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__BreakDoorGoal_H__*/

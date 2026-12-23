@@ -5,10 +5,11 @@
 class Minecraft;
 class Options;
 
-class Config {
+class Config
+{
 public:
-	int width;
-	int height;
+    int width;
+    int height;
 
     PixelCalc pixelCalc;
     PixelCalc pixelCalcUi;

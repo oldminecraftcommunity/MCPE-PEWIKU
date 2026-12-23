@@ -7,22 +7,20 @@
 class Timer
 {
 public:
-	Timer(float ticksPerSecond)
-		: ticksPerSecond(ticksPerSecond) {
-		lastMs = getTimeMs();
+    Timer(float ticksPerSecond) : ticksPerSecond(ticksPerSecond) {
+        lastMs = getTimeMs();
         lastMsSysTime = lastMs;
         lastTime = lastMs / 1000.0;
-	}
+    }
 
-	void advanceTime() {
+    void advanceTime() {
         int64_t nowMs = getTimeMs();
         int64_t passedMs = nowMs - lastMs;
-        int64_t msSysTime = nowMs;//System.nanoTime() / 1000000;
+        int64_t msSysTime = nowMs; //System.nanoTime() / 1000000;
 
         if (passedMs > 1000) {
             int64_t passedMsSysTime = msSysTime - lastMsSysTime;
-            if (passedMsSysTime == 0)
-                passedMs = passedMsSysTime = 1;
+            if (passedMsSysTime == 0) passedMs = passedMsSysTime = 1;
 
             float adjustTimeT = static_cast<float>(passedMs) / static_cast<float>(passedMsSysTime);
             adjustTime += (adjustTimeT - adjustTime) * 0.2f;
@@ -35,7 +33,7 @@ public:
             lastMsSysTime = msSysTime;
         }
 
-		double now = msSysTime / 1000.0;
+        double now = msSysTime / 1000.0;
         float passedSeconds = static_cast<float>((now - lastTime) * adjustTime);
         lastTime = now;
 
@@ -45,7 +43,7 @@ public:
 
         passedTime += passedSeconds * timeScale * ticksPerSecond;
 
-        ticks = (int) passedTime;
+        ticks = (int)passedTime;
         passedTime -= ticks;
         if (ticks > MAX_TICKS_PER_UPDATE) ticks = MAX_TICKS_PER_UPDATE;
         a = passedTime;
@@ -56,26 +54,25 @@ public:
      */
     void advanceTimeQuickly() {
 
-        float passedSeconds = (float) MAX_TICKS_PER_UPDATE / (float) ticksPerSecond;
+        float passedSeconds = (float)MAX_TICKS_PER_UPDATE / (float)ticksPerSecond;
 
         passedTime += passedSeconds * timeScale * ticksPerSecond;
-        ticks = (int) passedTime;
+        ticks = (int)passedTime;
         passedTime -= ticks;
         a = passedTime;
 
-        lastMs = getTimeMs();//System.currentTimeMillis();
+        lastMs = getTimeMs(); //System.currentTimeMillis();
         lastMsSysTime = lastMs;
     }
 
     void skipTime() {
-        int64_t nowMs = getTimeMs();//System.currentTimeMillis();
+        int64_t nowMs = getTimeMs(); //System.currentTimeMillis();
         int64_t passedMs = nowMs - lastMs;
-        int64_t msSysTime = nowMs;//System.nanoTime() / 1000000;
+        int64_t msSysTime = nowMs; //System.nanoTime() / 1000000;
 
         if (passedMs > 1000) {
             int64_t passedMsSysTime = msSysTime - lastMsSysTime;
-            if (passedMsSysTime == 0)
-                passedMs = passedMsSysTime = 1;
+            if (passedMsSysTime == 0) passedMs = passedMsSysTime = 1;
 
             float adjustTimeT = static_cast<float>(passedMs) / static_cast<float>(passedMsSysTime);
             adjustTime += (adjustTimeT - adjustTime) * 0.2f;
@@ -88,7 +85,7 @@ public:
             lastMsSysTime = msSysTime;
         }
 
-		double now = msSysTime / 1000.0;
+        double now = msSysTime / 1000.0;
         float passedSeconds = static_cast<float>((now - lastTime) * adjustTime);
         lastTime = now;
 
@@ -97,25 +94,25 @@ public:
 
         passedTime += passedSeconds * timeScale * ticksPerSecond;
 
-        ticks = (int) 0;
+        ticks = (int)0;
         if (ticks > MAX_TICKS_PER_UPDATE) ticks = MAX_TICKS_PER_UPDATE;
         passedTime -= ticks;
     }
 
 public:
-	float ticksPerSecond;
-	int ticks = 0;
-	float a = 0;
-	float timeScale = 1.0f;
-	float passedTime = 0;
+    float ticksPerSecond;
+    int ticks = 0;
+    float a = 0;
+    float timeScale = 1.0f;
+    float passedTime = 0;
 
 private:
-	static constexpr int MAX_TICKS_PER_UPDATE = 10;
+    static constexpr int MAX_TICKS_PER_UPDATE = 10;
 
-	double lastTime;
-	int64_t lastMs;
-	int64_t lastMsSysTime;
-	float adjustTime = 1.0f;
+    double lastTime;
+    int64_t lastMs;
+    int64_t lastMsSysTime;
+    float adjustTime = 1.0f;
 };
 
 #endif /*NET_MINECRAFT_CLIENT__Timer_H__*/

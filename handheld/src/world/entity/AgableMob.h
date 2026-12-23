@@ -6,9 +6,10 @@
 //package net.minecraft.world.entity;
 
 // A mob that is born young and grows up
-class AgableMob: public PathfinderMob
+class AgableMob : public PathfinderMob
 {
     using super = PathfinderMob;
+
 public:
     AgableMob(Level* level);
 
@@ -20,8 +21,8 @@ public:
 
     void aiStep() override;
 
-	void addAdditonalSaveData(CompoundTag& tag) override;
-	void readAdditionalSaveData(const CompoundTag& tag) override;
+    void addAdditonalSaveData(CompoundTag& tag) override;
+    void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
     bool getAgableFlag(int flag);

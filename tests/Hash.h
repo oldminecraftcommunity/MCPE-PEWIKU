@@ -7,7 +7,8 @@
 #include <string>
 
 // FNV-1a, 64 bit.
-class Hash {
+class Hash
+{
 public:
     void add(const void* data, std::size_t size) {
         const unsigned char* bytes = static_cast<const unsigned char*>(data);

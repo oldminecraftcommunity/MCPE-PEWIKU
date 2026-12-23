@@ -12,15 +12,15 @@ class Mob;
 class Sensing
 {
 public:
-	Sensing(Mob* mob);
+    Sensing(Mob* mob);
 
-	void tick();
-	bool canSee(Entity* target);
+    void tick();
+    bool canSee(Entity* target);
 
 private:
-	Mob* mob;
-	std::set<Entity*> seen;
-	std::set<Entity*> unseen;
+    Mob* mob;
+    std::set<Entity*> seen;
+    std::set<Entity*> unseen;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_SENSING__Sensing_H__*/

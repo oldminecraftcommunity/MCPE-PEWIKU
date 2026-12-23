@@ -12,121 +12,105 @@
 /*static*/
 TileEntityRenderDispatcher* TileEntityRenderDispatcher::instance = nullptr;
 /*static*/
-float	TileEntityRenderDispatcher::xOff = 0,
-		TileEntityRenderDispatcher::yOff = 0,
-		TileEntityRenderDispatcher::zOff = 0;
+float TileEntityRenderDispatcher::xOff = 0, TileEntityRenderDispatcher::yOff = 0, TileEntityRenderDispatcher::zOff = 0;
 
-TileEntityRenderDispatcher* TileEntityRenderDispatcher::getInstance()
-{
-	if (!instance) instance = new TileEntityRenderDispatcher();
-	return instance;
+TileEntityRenderDispatcher* TileEntityRenderDispatcher::getInstance() {
+    if (!instance) instance = new TileEntityRenderDispatcher();
+    return instance;
 }
 
-TileEntityRenderDispatcher::~TileEntityRenderDispatcher()
-{
-	std::set<TileEntityRenderer*> destroyed;
-	for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit) {
-		if (destroyed.find(cit->second) == destroyed.end()) {
-			destroyed.insert(cit->second);
-			delete cit->second;
-		}
-	}
+TileEntityRenderDispatcher::~TileEntityRenderDispatcher() {
+    std::set<TileEntityRenderer*> destroyed;
+    for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit) {
+        if (destroyed.find(cit->second) == destroyed.end()) {
+            destroyed.insert(cit->second);
+            delete cit->second;
+        }
+    }
 }
 
-void TileEntityRenderDispatcher::destroy()
-{
-	if (instance) {
-		delete instance;
-		instance = nullptr;
-	}
+void TileEntityRenderDispatcher::destroy() {
+    if (instance) {
+        delete instance;
+        instance = nullptr;
+    }
 }
 
-void TileEntityRenderDispatcher::prepare( Level* level, Textures* textures, Font* font, Mob* player, float a )
-{
-	if (this->level != level)
-		setLevel(level);
+void TileEntityRenderDispatcher::prepare(Level* level, Textures* textures, Font* font, Mob* player, float a) {
+    if (this->level != level) setLevel(level);
 
-	this->textures = textures;
-	this->cameraEntity = player;
-	this->_font = font;
+    this->textures = textures;
+    this->cameraEntity = player;
+    this->_font = font;
 
-	playerRotY = player->yRotO + (player->yRot - player->yRotO) * a;
-	playerRotX = player->xRotO + (player->xRot - player->xRotO) * a;
+    playerRotY = player->yRotO + (player->yRot - player->yRotO) * a;
+    playerRotX = player->xRotO + (player->xRot - player->xRotO) * a;
 
-	xPlayer = player->xOld + (player->x - player->xOld) * a;
-	yPlayer = player->yOld + (player->y - player->yOld) * a;
-	zPlayer = player->zOld + (player->z - player->zOld) * a;
+    xPlayer = player->xOld + (player->x - player->xOld) * a;
+    yPlayer = player->yOld + (player->y - player->yOld) * a;
+    zPlayer = player->zOld + (player->z - player->zOld) * a;
 }
 
-void TileEntityRenderDispatcher::render( TileEntity* e, float a )
-{
-	if (e->distanceToSqr(xPlayer, yPlayer, zPlayer) < 64 * 64) {
-		LightTexture::setGlColor(level->getLight(e->x, e->y, e->z));
-		render(e, e->x - xOff, e->y - yOff, e->z - zOff, a);
-	}
+void TileEntityRenderDispatcher::render(TileEntity* e, float a) {
+    if (e->distanceToSqr(xPlayer, yPlayer, zPlayer) < 64 * 64) {
+        LightTexture::setGlColor(level->getLight(e->x, e->y, e->z));
+        render(e, e->x - xOff, e->y - yOff, e->z - zOff, a);
+    }
 }
 
-void TileEntityRenderDispatcher::render( TileEntity* entity, float x, float y, float z, float a )
-{
-	TileEntityRenderer* renderer = getRenderer(entity);
-	if (renderer != nullptr) {
-		renderer->render(entity, x, y, z, a);
-	}
+void TileEntityRenderDispatcher::render(TileEntity* entity, float x, float y, float z, float a) {
+    TileEntityRenderer* renderer = getRenderer(entity);
+    if (renderer != nullptr) {
+        renderer->render(entity, x, y, z, a);
+    }
 }
 
-void TileEntityRenderDispatcher::setLevel( Level* level )
-{
-	this->level = level;
+void TileEntityRenderDispatcher::setLevel(Level* level) {
+    this->level = level;
 
-	for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit)
-		if (cit->second != nullptr)
-			cit->second->onNewLevel(level);
+    for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit)
+        if (cit->second != nullptr) cit->second->onNewLevel(level);
 }
 
-float TileEntityRenderDispatcher::distanceToSqr( float x, float y, float z )
-{
-	float xd = x - xPlayer;
-	float yd = y - yPlayer;
-	float zd = z - zPlayer;
-	return xd * xd + yd * yd + zd * zd;
+float TileEntityRenderDispatcher::distanceToSqr(float x, float y, float z) {
+    float xd = x - xPlayer;
+    float yd = y - yPlayer;
+    float zd = z - zPlayer;
+    return xd * xd + yd * yd + zd * zd;
 }
 
-Font* TileEntityRenderDispatcher::getFont()
-{
-	return _font;
+Font* TileEntityRenderDispatcher::getFont() {
+    return _font;
 }
 
-TileEntityRenderer* TileEntityRenderDispatcher::getRenderer( TileEntity* entity )
-{
-	TileEntityRendererId rendererId = entity->rendererId;
+TileEntityRenderer* TileEntityRenderDispatcher::getRenderer(TileEntity* entity) {
+    TileEntityRendererId rendererId = entity->rendererId;
 
-	//if (rendererId == TR_QUERY_RENDERER)
-	//	rendererId = entity->queryEntityRenderer();
+    //if (rendererId == TR_QUERY_RENDERER)
+    //  rendererId = entity->queryEntityRenderer();
 
-	return getRenderer(rendererId);
+    return getRenderer(rendererId);
 }
 
-TileEntityRenderer* TileEntityRenderDispatcher::getRenderer( TileEntityRendererId rendererId )
-{
-	TileEntityRenderer* renderer = nullptr;
-	RendererCIterator cit = _renderers.find(rendererId);
-	if (cit != _renderers.end()) {
-		renderer = cit->second;
-	}
-	return renderer;
+TileEntityRenderer* TileEntityRenderDispatcher::getRenderer(TileEntityRendererId rendererId) {
+    TileEntityRenderer* renderer = nullptr;
+    RendererCIterator cit = _renderers.find(rendererId);
+    if (cit != _renderers.end()) {
+        renderer = cit->second;
+    }
+    return renderer;
 }
 
-TileEntityRenderDispatcher::TileEntityRenderDispatcher()
-{
-	_renderers.insert(std::make_pair(TR_CHEST_RENDERER, new ChestRenderer()));
+TileEntityRenderDispatcher::TileEntityRenderDispatcher() {
+    _renderers.insert(std::make_pair(TR_CHEST_RENDERER, new ChestRenderer()));
     _renderers.insert(std::make_pair(TR_SIGN_RENDERER, new SignRenderer()));
 
-	for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit)
-		cit->second->init(this);
+    for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit)
+        cit->second->init(this);
 }
 
 void TileEntityRenderDispatcher::onGraphicsReset() {
-	for (RendererIterator it = _renderers.begin(); it != _renderers.end(); ++it) {
-		it->second->onGraphicsReset();
-	}
+    for (RendererIterator it = _renderers.begin(); it != _renderers.end(); ++it) {
+        it->second->onGraphicsReset();
+    }
 }

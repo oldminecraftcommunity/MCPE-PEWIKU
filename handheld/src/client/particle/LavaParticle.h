@@ -6,14 +6,13 @@
 #include "../renderer/Tesselator.h"
 #include "../../world/level/Level.h"
 
-class LavaParticle: public Particle
+class LavaParticle : public Particle
 {
-	using super = Particle;
+    using super = Particle;
     float oSize;
+
 public:
-    LavaParticle(Level* level, float x, float y, float z)
-    :	super(level, x, y, z, 0, 0, 0)
-	{
+    LavaParticle(Level* level, float x, float y, float z) : super(level, x, y, z, 0, 0, 0) {
         xd *= 0.8f;
         yd *= 0.8f;
         zd *= 0.8f;
@@ -23,18 +22,16 @@ public:
         size *= (sharedRandom.nextFloat() * 2 + 0.2f);
         oSize = size;
 
-        lifetime = (int) (16 / (Mth::random() * 0.8 + 0.2));
+        lifetime = (int)(16 / (Mth::random() * 0.8 + 0.2));
         noPhysics = false;
         tex = 49;
     }
 
-    CellLight getLight() override {
-        return CellLight(Level::MAX_BRIGHTNESS, 0);
-    }
+    CellLight getLight() override { return CellLight(Level::MAX_BRIGHTNESS, 0); }
 
     void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
-        float s = (age + a) / (float) lifetime;
-        size = oSize * (1 - s*s);
+        float s = (age + a) / (float)lifetime;
+        size = oSize * (1 - s * s);
         super::render(t, a, xa, ya, za, xa2, za2);
     }
 
@@ -44,7 +41,7 @@ public:
         zo = z;
 
         if (age++ >= lifetime) remove();
-        float odds = age / (float) lifetime;
+        float odds = age / (float)lifetime;
         if (sharedRandom.nextFloat() > odds) level->addParticle(PARTICLETYPE(smoke), x, y, z, xd, yd, zd);
 
         yd -= 0.03f;

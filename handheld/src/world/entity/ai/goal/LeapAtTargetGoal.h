@@ -8,19 +8,19 @@
 class Mob;
 
 // Now and then jumps at a target two to four tiles away
-class LeapAtTargetGoal: public Goal
+class LeapAtTargetGoal : public Goal
 {
 public:
-	LeapAtTargetGoal(Mob* mob, float yd, bool mustBeOnGround);
+    LeapAtTargetGoal(Mob* mob, float yd, bool mustBeOnGround);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
 
 private:
-	Mob* mob;
-	float yd;
-	bool mustBeOnGround;
+    Mob* mob;
+    float yd;
+    bool mustBeOnGround;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__LeapAtTargetGoal_H__*/

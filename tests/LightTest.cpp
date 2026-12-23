@@ -70,22 +70,22 @@ int countWrong(Level& level) {
                 const int sky = (std::max)(y >= height ? 15 : 0, brightestNeighbour(light.sky, x, y, z) - taken);
                 const int block =
                     (std::max)(int(Tile::lightEmission[tile]), brightestNeighbour(light.block, x, y, z) - taken);
-                if (light.sky[at(x, y, z)] != sky || light.block[at(x, y, z)] != block)
-                    ++wrong;
+                if (light.sky[at(x, y, z)] != sky || light.block[at(x, y, z)] != block) ++wrong;
             }
         }
     return wrong;
 }
 
 void changeTiles(Level& level) {
-    const int tiles[] = {0, 0, 0, Tile::rock->id, Tile::glass->id, Tile::calmWater->id, Tile::torch->id, Tile::calmLava->id};
+    const int tiles[] = {
+        0, 0, 0, Tile::rock->id, Tile::glass->id, Tile::calmWater->id, Tile::torch->id, Tile::calmLava->id
+    };
     Random random(1);
     for (int i = 0; i < 20000; ++i) {
         // Around the corner of four chunks, through the ground
         const int x = 112 + random.nextInt(32), z = 112 + random.nextInt(32), y = 50 + random.nextInt(50);
         level.setTileNoUpdate(x, y, z, tiles[random.nextInt(8)]);
-        if (i % 100 == 0)
-            level.updateLights();
+        if (i % 100 == 0) level.updateLights();
     }
     level.updateLights();
 }

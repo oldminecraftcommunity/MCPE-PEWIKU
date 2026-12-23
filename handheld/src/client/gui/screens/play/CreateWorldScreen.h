@@ -2,17 +2,18 @@
 
 #include "WorldFormScreen.h"
 
-class CreateWorldScreen : public WorldFormScreen {
+class CreateWorldScreen : public WorldFormScreen
+{
 public:
-	CreateWorldScreen();
-	void init() override;
+    CreateWorldScreen();
+    void init() override;
 
 private:
-	void gameTypeChanged() override;
-	void addWorldTypes();
-	void create();
+    void gameTypeChanged() override;
+    void addWorldTypes();
+    void create();
 
-	TextBox* nameBox = nullptr;
-	TextBox* seedBox = nullptr;
-	HeaderButton action;
+    TextBox* nameBox = nullptr;
+    TextBox* seedBox = nullptr;
+    HeaderButton action;
 };

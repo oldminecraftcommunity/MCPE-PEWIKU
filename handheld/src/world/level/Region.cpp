@@ -12,11 +12,11 @@ Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
     int xc2 = x2 >> 4;
     int zc2 = z2 >> 4;
 
-	size_x = xc2 - xc1 + 1;
-	size_z = zc2 - zc1 + 1;
-	chunks = new LevelChunk**[size_x];
-	for (int i = 0; i < size_x; ++i)
-		chunks[i] = new LevelChunk*[size_z];
+    size_x = xc2 - xc1 + 1;
+    size_z = zc2 - zc1 + 1;
+    chunks = new LevelChunk**[size_x];
+    for (int i = 0; i < size_x; ++i)
+        chunks[i] = new LevelChunk*[size_z];
 
     for (int xc = xc1; xc <= xc2; xc++) {
         for (int zc = zc1; zc <= zc2; zc++) {
@@ -26,9 +26,9 @@ Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
 }
 
 Region::~Region() {
-	for (int i = 0 ; i < size_x; ++i)
-		delete[] chunks[i];
-	delete[] chunks;
+    for (int i = 0; i < size_x; ++i)
+        delete[] chunks[i];
+    delete[] chunks;
 }
 
 int Region::getTile(int x, int y, int z) {
@@ -38,7 +38,7 @@ int Region::getTile(int x, int y, int z) {
     int xc = (x >> 4) - xc1;
     int zc = (z >> 4) - zc1;
 
-	if (xc < 0 || xc >= size_x || zc < 0 || zc >= size_z) {
+    if (xc < 0 || xc >= size_x || zc < 0 || zc >= size_z) {
         return 0;
     }
 
@@ -48,10 +48,9 @@ int Region::getTile(int x, int y, int z) {
     return lc->getTile(x & 15, y, z & 15);
 }
 
-bool Region::isEmptyTile( int x, int y, int z )
-{
-	//return getTile(x, y, z) == 0; //@todo?
-	return Tile::tiles[getTile(x, y, z)] == nullptr;
+bool Region::isEmptyTile(int x, int y, int z) {
+    //return getTile(x, y, z) == 0; //@todo?
+    return Tile::tiles[getTile(x, y, z)] == nullptr;
 }
 
 //TileEntity getTileEntity(int x, int y, int z) {
@@ -82,11 +81,10 @@ const Material* Region::getMaterial(int x, int y, int z) {
     return Tile::tiles[t]->material;
 }
 
-bool Region::isSolidBlockingTile(int x, int y, int z)
-{
-	Tile* tile = Tile::tiles[getTile(x, y, z)];
-	if (tile == nullptr) return false;
-	return tile->material->isSolidBlocking() && tile->isCubeShaped();
+bool Region::isSolidBlockingTile(int x, int y, int z) {
+    Tile* tile = Tile::tiles[getTile(x, y, z)];
+    if (tile == nullptr) return false;
+    return tile->material->isSolidBlocking() && tile->isCubeShaped();
 }
 
 bool Region::isSolidRenderTile(int x, int y, int z) {
@@ -95,8 +93,8 @@ bool Region::isSolidRenderTile(int x, int y, int z) {
     return tile->isSolidRender();
 }
 
-Biome* Region::getBiome( int x, int z ) {
-	return level->getBiome(x, z);
+Biome* Region::getBiome(int x, int z) {
+    return level->getBiome(x, z);
 }
 
 //BiomeSource getBiomeSource() {

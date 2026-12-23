@@ -5,9 +5,10 @@
 
 #include "GameMode.h"
 
-class CreativeMode: public GameMode
+class CreativeMode : public GameMode
 {
-	using super = GameMode;
+    using super = GameMode;
+
 public:
     CreativeMode(Minecraft* minecraft);
 
@@ -15,13 +16,14 @@ public:
     void continueDestroyBlock(int x, int y, int z, int face) override;
     void stopDestroyBlock() override;
 
-	bool isCreativeType() override;
+    bool isCreativeType() override;
 
-	void initAbilities(Abilities& abilities) override;
+    void initAbilities(Abilities& abilities) override;
 
-	void releaseUsingItem(Player* player) override;
+    void releaseUsingItem(Player* player) override;
+
 private:
-	void creativeDestroyBlock(int x, int y, int z, int face);
+    void creativeDestroyBlock(int x, int y, int z, int face);
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GAMEMODE__CreativeMode_H__*/

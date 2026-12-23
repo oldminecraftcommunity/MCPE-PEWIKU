@@ -8,31 +8,27 @@
 class EglWindow
 {
 public:
-	EglWindow() = default;
-	~EglWindow();
-	EglWindow(const EglWindow&) = delete;
-	EglWindow& operator=(const EglWindow&) = delete;
+    EglWindow() = default;
+    ~EglWindow();
+    EglWindow(const EglWindow&) = delete;
+    EglWindow& operator=(const EglWindow&) = delete;
 
-	bool attach(ANativeWindow* window);
-	// Keeps the context
-	void detach();
-	void release();
+    bool attach(ANativeWindow* window);
+    // Keeps the context
+    void detach();
+    void release();
 
-	bool hasContext() const {
-		return context != EGL_NO_CONTEXT;
-	}
-	bool isAttached() const {
-		return surface != EGL_NO_SURFACE;
-	}
-	bool getSize(int& width, int& height) const;
-	bool swapBuffers();
+    bool hasContext() const { return context != EGL_NO_CONTEXT; }
+    bool isAttached() const { return surface != EGL_NO_SURFACE; }
+    bool getSize(int& width, int& height) const;
+    bool swapBuffers();
 
 private:
-	bool initialize();
-	bool createContext(EGLint version, EGLint renderableType);
+    bool initialize();
+    bool createContext(EGLint version, EGLint renderableType);
 
-	EGLDisplay display = EGL_NO_DISPLAY;
-	EGLConfig config = nullptr;
-	EGLContext context = EGL_NO_CONTEXT;
-	EGLSurface surface = EGL_NO_SURFACE;
+    EGLDisplay display = EGL_NO_DISPLAY;
+    EGLConfig config = nullptr;
+    EGLContext context = EGL_NO_CONTEXT;
+    EGLSurface surface = EGL_NO_SURFACE;
 };

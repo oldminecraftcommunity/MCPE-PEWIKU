@@ -17,7 +17,8 @@
 namespace {
 
 // Air and full light where nothing was put
-class Cells : public LevelSource {
+class Cells : public LevelSource
+{
 public:
     static const int Size = 12;
 
@@ -78,9 +79,11 @@ TEST_CASE("Blocks of all shapes shade the floor beside them") {
     const float full = shadeBeside(Tile::rock);
     CHECK(full == doctest::Approx(0.8f));
 
-    Tile* const casters[] = {Tile::fence, Tile::fenceGate, Tile::glass, Tile::trapdoor, Tile::topSnow, Tile::stoneSlabHalf,
-        Tile::stairs_wood, Tile::stairs_stone, Tile::chest, Tile::bed, Tile::door_wood, Tile::door_iron, Tile::cactus,
-        Tile::sign, Tile::wallSign, Tile::farmland,};
+    Tile* const casters[] = {
+        Tile::fence,       Tile::fenceGate,    Tile::glass,    Tile::trapdoor, Tile::topSnow,   Tile::stoneSlabHalf,
+        Tile::stairs_wood, Tile::stairs_stone, Tile::chest,    Tile::bed,      Tile::door_wood, Tile::door_iron,
+        Tile::cactus,      Tile::sign,         Tile::wallSign, Tile::farmland,
+    };
     for (Tile* tile : casters) {
         CAPTURE(tile->id);
         const float shade = shadeBeside(tile, tile == Tile::wallSign ? 4 : 0);
@@ -97,8 +100,10 @@ TEST_CASE("Blocks of all shapes shade the floor beside them") {
 
 TEST_CASE("Light and shade of a floor have no seams") {
     initWorldStatics();
-    Tile* const tiles[] = {Tile::rock, Tile::fence, Tile::glass, Tile::topSnow, Tile::stoneSlabHalf, Tile::stairs_wood, Tile::chest,
-        Tile::cactus, Tile::door_wood, Tile::torch,};
+    Tile* const tiles[] = {
+        Tile::rock,        Tile::fence, Tile::glass,  Tile::topSnow,   Tile::stoneSlabHalf,
+        Tile::stairs_wood, Tile::chest, Tile::cactus, Tile::door_wood, Tile::torch,
+    };
     Random random(7);
     float largest = 0;
     for (int round = 0; round < 500; ++round) {
@@ -119,7 +124,8 @@ TEST_CASE("Light and shade of a floor have no seams") {
         for (float z = 5; z <= 6; z += 0.25f) {
             const SideLight::Point left = a.at(6, 5, z), right = b.at(6, 5, z);
             largest = (std::max)(largest, std::fabs(left.shade - right.shade));
-            largest = (std::max)(largest, std::fabs(left.light.sky - right.light.sky) + std::fabs(left.light.block - right.light.block));
+            largest = (std::max)(largest, std::fabs(left.light.sky - right.light.sky) +
+                                              std::fabs(left.light.block - right.light.block));
         }
     }
     CHECK(largest < 0.0001f);

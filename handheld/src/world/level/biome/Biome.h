@@ -26,52 +26,50 @@ public:
     static Biome* iceDesert;
     static Biome* tundra;
 
-    class MobSpawnerData: public WeighedRandom::WeighedRandomItem
-	{
-		using super = WeighedRandom::WeighedRandomItem;
-	public:
+    class MobSpawnerData : public WeighedRandom::WeighedRandomItem
+    {
+        using super = WeighedRandom::WeighedRandomItem;
+
+    public:
         int mobClassId;
         int minCount;
         int maxCount;
 
-		MobSpawnerData() = default;
+        MobSpawnerData() = default;
 
         MobSpawnerData(int mobClassId, int probabilityWeight, int minCount, int maxCount)
-		:	super(probabilityWeight),
-            mobClassId(mobClassId),
-            minCount(minCount),
-            maxCount(maxCount)
-		{}
+            : super(probabilityWeight), mobClassId(mobClassId), minCount(minCount), maxCount(maxCount) {}
     };
-	using MobList = std::vector<MobSpawnerData>;
+    using MobList = std::vector<MobSpawnerData>;
 
 protected:
-	Biome();
+    Biome();
 
-	Biome* setName(const std::string& name);
-	Biome* setLeafColor(int leafColor);
-	Biome* setSnowCovered();
-	Biome* setHumid();
-	// On top of the animals of every biome
-	Biome* addFriendly(const MobSpawnerData& data);
-	Biome* clearMobs(bool friendlies = true, bool waterFriendlies = true, bool enemies = true);
+    Biome* setName(const std::string& name);
+    Biome* setLeafColor(int leafColor);
+    Biome* setSnowCovered();
+    Biome* setHumid();
+    // On top of the animals of every biome
+    Biome* addFriendly(const MobSpawnerData& data);
+    Biome* clearMobs(bool friendlies = true, bool waterFriendlies = true, bool enemies = true);
 
-	MobList _enemies;
+    MobList _enemies;
     MobList _friendlies;
     MobList _waterFriendlies;
-	static MobList _emptyMobList;
-public:
-	static int defaultTotalEnemyWeight;
-	static int defaultTotalFriendlyWeight;
+    static MobList _emptyMobList;
 
-	virtual ~Biome() = default;
+public:
+    static int defaultTotalEnemyWeight;
+    static int defaultTotalFriendlyWeight;
+
+    virtual ~Biome() = default;
 
     static void recalc();
-	static void initBiomes();
-	static void teardownBiomes();
+    static void initBiomes();
+    static void teardownBiomes();
 
-	virtual Feature* getTreeFeature(Random* random);
-	virtual Feature* getGrassFeature(Random* random);
+    virtual Feature* getTreeFeature(Random* random);
+    virtual Feature* getGrassFeature(Random* random);
 
     static Biome* getBiome(float temperature, float downfall);
     static Biome* _getBiome(float temperature, float downfall);
@@ -81,19 +79,20 @@ public:
 
     virtual int getSkyColor(float temp);
 
-	// Fire burns slower here
-	bool isHumid() const { return humid; }
+    // Fire burns slower here
+    bool isHumid() const { return humid; }
 
-	virtual MobList& getMobs(const MobCategory& category);
-	virtual float getCreatureProbability();
+    virtual MobList& getMobs(const MobCategory& category);
+    virtual float getCreatureProbability();
 
-	std::string name;
-	char topMaterial;
-	char material;
-	int leafColor;
+    std::string name;
+    char topMaterial;
+    char material;
+    int leafColor;
+
 private:
-	bool humid;
-	static Biome* map[64*64];
+    bool humid;
+    static Biome* map[64 * 64];
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_BIOME__Biome_H__*/

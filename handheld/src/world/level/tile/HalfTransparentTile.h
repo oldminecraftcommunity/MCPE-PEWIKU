@@ -6,24 +6,19 @@
 #include "../LevelSource.h"
 #include "../material/Material.h"
 
-class HalfTransparentTile: public Tile {
+class HalfTransparentTile : public Tile
+{
     bool allowSame;
 
 public:
     /*protected*/
-	HalfTransparentTile(int id, int tex, const Material* material, bool allowSame)
-	:	Tile(id, tex, material)
-	{
+    HalfTransparentTile(int id, int tex, const Material* material, bool allowSame) : Tile(id, tex, material) {
         this->allowSame = allowSame;
     }
 
-	int getRenderLayer() override {
-        return Tile::RENDERLAYER_BLEND;
-    }
+    int getRenderLayer() override { return Tile::RENDERLAYER_BLEND; }
 
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
     bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face) override {
         int id = level->getTile(x, y, z);
@@ -31,9 +26,7 @@ public:
         return Tile::shouldRenderFace(level, x, y, z, face);
     }
 
-    bool blocksLight() {
-        return false;
-    }
+    bool blocksLight() { return false; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__HalfTransparentTile_H__*/

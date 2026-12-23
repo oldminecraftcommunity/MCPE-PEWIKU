@@ -78,12 +78,13 @@ struct RiderTurns {
 
 TEST_CASE("The body of a rider keeps to its mount") {
     RiderTurns zombie, skeleton;
-    for (bool isChased : { false, true }) {
+    for (bool isChased : {false, true}) {
         ChickenJockeyWorld chickens;
         SpiderJockeyWorld spiders;
         // Faces the same way as the chicken, a full turn further
         chickens.zombie->moveTo(chickens.zombie->x, chickens.zombie->y, chickens.zombie->z, 360, 0);
-        Player* prey = isChased ? chickens.add(new Player(&chickens.level, false), 138.5f, 128.5f) : chickens.addPlayer(134.5f, 128.5f);
+        Player* prey = isChased ? chickens.add(new Player(&chickens.level, false), 138.5f, 128.5f)
+                                : chickens.addPlayer(134.5f, 128.5f);
         Player* watched = spiders.addPlayer(134.5f, 128.5f);
         for (int i = 0; i < 3000; ++i) {
             if (isChased) {
@@ -107,7 +108,8 @@ TEST_CASE("The rider of a chicken picks up what lies on the ground") {
     ItemEntity* sword = new ItemEntity(&world.level, 128.5f, Floor + 0.25f, 128.5f, ItemInstance(Item::sword_iron, 1));
     sword->throwTime = 0;
     world.level.addEntity(sword);
-    for (int i = 0; i < 20 && !world.zombie->getCarriedItem(); ++i) world.tick(1);
+    for (int i = 0; i < 20 && !world.zombie->getCarriedItem(); ++i)
+        world.tick(1);
     REQUIRE(world.zombie->getCarriedItem());
     CHECK(world.zombie->getCarriedItem()->id == Item::sword_iron->id);
 }
@@ -154,7 +156,7 @@ TEST_CASE("Under a low ceiling a rider gets off where it sat") {
 }
 
 TEST_CASE("A rider leaves its mount once its own head is under water") {
-    for (int depth : { 1, 5 }) {
+    for (int depth : {1, 5}) {
         SpiderJockeyWorld world;
         world.fill(120, Floor, 120, 140, Floor + depth, 140, Tile::calmWater->id);
         world.tick(3);

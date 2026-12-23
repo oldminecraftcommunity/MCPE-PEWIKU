@@ -5,34 +5,33 @@
 
 constexpr int ColumnWidth = 300, SideMargin = 10;
 
-FormScreen::FormScreen(const std::string& titleId)
-:	MenuScreen(titleId)
-{
-	rows.endSpace = FormLayout::EndSpace;
-	rows.gap = FormLayout::RowGap;
-	list = &rows;
+FormScreen::FormScreen(const std::string& titleId) : MenuScreen(titleId) {
+    rows.endSpace = FormLayout::EndSpace;
+    rows.gap = FormLayout::RowGap;
+    list = &rows;
 }
 
 FieldRow& FormScreen::addField(const std::string& labelId) {
-	return rows.addChild(new FieldRow(*font, labelId.empty() ? "" : I18n::get(labelId)));
+    return rows.addChild(new FieldRow(*font, labelId.empty() ? "" : I18n::get(labelId)));
 }
 
-TextBox& FormScreen::addTextBox(const std::string& labelId, const std::string& text, int maxLength, const std::string& hintId) {
-	TextBox& box = addField(labelId).add(new TextBox(text, maxLength));
-	box.name = I18n::get(labelId);
-	if (!hintId.empty()) box.hint = I18n::get(hintId);
-	tabOrder.push_back(&box);
-	return box;
+TextBox&
+FormScreen::addTextBox(const std::string& labelId, const std::string& text, int maxLength, const std::string& hintId) {
+    TextBox& box = addField(labelId).add(new TextBox(text, maxLength));
+    box.name = I18n::get(labelId);
+    if (!hintId.empty()) box.hint = I18n::get(hintId);
+    tabOrder.push_back(&box);
+    return box;
 }
 
 void FormScreen::setAction(HeaderButton& action) {
-	addHeaderButton(action);
-	tabIndex = (int)tabOrder.size();
-	tabOrder.push_back(&action);
+    addHeaderButton(action);
+    tabIndex = (int)tabOrder.size();
+    tabOrder.push_back(&action);
 }
 
 void FormScreen::setupPositions() {
-	MenuScreen::setupPositions();
-	rows.setArea(FormLayout::placeList(0, width, HeaderBar::Height, height, ColumnWidth, SideMargin));
-	rows.setupPositions();
+    MenuScreen::setupPositions();
+    rows.setArea(FormLayout::placeList(0, width, HeaderBar::Height, height, ColumnWidth, SideMargin));
+    rows.setupPositions();
 }

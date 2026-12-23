@@ -9,40 +9,40 @@
 
 class SoundRepository
 {
-	using SoundList = std::vector<SoundDesc>;
-	using SoundMap = std::map<std::string, SoundList>;
+    using SoundList = std::vector<SoundDesc>;
+    using SoundMap = std::map<std::string, SoundList>;
 
 public:
     bool get(const std::string& name, SoundDesc& sound) {
-		SoundMap::iterator it = map.find(name);
-		if (it == map.end()) {
-			LOGI("Couldn't find a sound with id: {}\n", name);
-			return false;
-		}
-		sound = it->second[Mth::random(static_cast<int>(it->second.size()))];
-		return true;
-	}
-
-	void add(const std::string& name, const SoundDesc& sound) {
-		if (!sound.isValid()) return;
         SoundMap::iterator it = map.find(name);
-		if (it == map.end()) {
-			SoundList list;
-			list.push_back( sound );
-			map.insert( make_pair(name, list) );
-		} else {
-			it->second.push_back(sound);
-		}
-	}
+        if (it == map.end()) {
+            LOGI("Couldn't find a sound with id: {}\n", name);
+            return false;
+        }
+        sound = it->second[Mth::random(static_cast<int>(it->second.size()))];
+        return true;
+    }
 
-	void add(const std::string& name, SoundDesc& sound) {
+    void add(const std::string& name, const SoundDesc& sound) {
+        if (!sound.isValid()) return;
+        SoundMap::iterator it = map.find(name);
+        if (it == map.end()) {
+            SoundList list;
+            list.push_back(sound);
+            map.insert(make_pair(name, list));
+        } else {
+            it->second.push_back(sound);
+        }
+    }
+
+    void add(const std::string& name, SoundDesc& sound) {
         if (!sound.isValid()) return;
         add(name, const_cast<const SoundDesc&>(sound));
         sound.name = name;
-	}
+    }
 
 private:
-	SoundMap map;
+    SoundMap map;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_SOUND__SoundRepository_H__*/

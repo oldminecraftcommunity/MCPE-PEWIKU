@@ -9,24 +9,24 @@ struct IntRectangle;
 class GuiComponent
 {
 public:
-	GuiComponent();
-	virtual ~GuiComponent();
+    GuiComponent();
+    virtual ~GuiComponent();
 
-	void drawString(Font* font, const std::string& str, int x, int y, int color);
-	void drawCenteredString(Font* font, const std::string& str, int x, int y, int color);
+    void drawString(Font* font, const std::string& str, int x, int y, int color);
+    void drawCenteredString(Font* font, const std::string& str, int x, int y, int color);
 
-	void blit(int x, int y, int sx, int sy, int w, int h, int sw=0, int sh=0);
-	void blit(float x, float y, int sx, int sy, float w, float h, int sw=0, int sh=0);
+    void blit(int x, int y, int sx, int sy, int w, int h, int sw = 0, int sh = 0);
+    void blit(float x, float y, int sx, int sy, float w, float h, int sw = 0, int sh = 0);
 
 protected:
     void fill(int x0, int y0, int x1, int y1, int col);
-	void fill(float x0, float y0, float x1, float y1, int col);
-	// A frame one pixel thick
-	void outline(const IntRectangle& area, int col);
+    void fill(float x0, float y0, float x1, float y1, int col);
+    // A frame one pixel thick
+    void outline(const IntRectangle& area, int col);
     void fillGradient(int x0, int y0, int x1, int y1, int col1, int col2);
-	void fillGradient(float x0, float y0, float x1, float y1, int col1, int col2);
+    void fillGradient(float x0, float y0, float x1, float y1, int col1, int col2);
 
-	float blitOffset;
+    float blitOffset;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI__GuiComponent_H__*/

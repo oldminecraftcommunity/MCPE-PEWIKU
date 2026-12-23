@@ -6,14 +6,12 @@
 #include "../level/tile/Tile.h"
 #include "ItemInstance.h"
 
-class TreeTileItem: public TileItem
+class TreeTileItem : public TileItem
 {
-	using super = TileItem;
+    using super = TileItem;
 
 public:
-    TreeTileItem(int id)
-    :	super(id)
-	{
+    TreeTileItem(int id) : super(id) {
         setMaxDamage(0);
         setStackedByData(true);
     }
@@ -22,9 +20,7 @@ public:
         return Tile::treeTrunk->getTexture(2, itemInstance->getAuxValue());
     }
 
-    int getLevelDataForAuxValue(int auxValue) {
-        return auxValue;
-    }
+    int getLevelDataForAuxValue(int auxValue) { return auxValue; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__TreeTileItem_H__*/

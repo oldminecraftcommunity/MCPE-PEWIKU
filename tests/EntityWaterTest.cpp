@@ -46,7 +46,8 @@ TEST_CASE("Water slows an arrow down") {
 TEST_CASE("A current pushes once a tick") {
     MobArena arena;
     // Runs along x from its source
-    for (int i = 0; i < 4; ++i) arena.level.setTileAndDataNoUpdate(128 + i, Floor, 128, Tile::water->id, i);
+    for (int i = 0; i < 4; ++i)
+        arena.level.setTileAndDataNoUpdate(128 + i, Floor, 128, Tile::water->id, i);
     Pig pig(&arena.level);
     pig.moveTo(129.5f, Floor, 128.5f, 0, 0);
     pig.baseTick();
@@ -59,15 +60,18 @@ TEST_CASE("The light of a mob in water changes little by little") {
     Pond pond(8, Noon);
     for (int i = 0; i < 40; ++i) {
         pond.level.tick();
-        for (int k = 0; k < 50; ++k) pond.level.updateLights();
+        for (int k = 0; k < 50; ++k)
+            pond.level.updateLights();
     }
     Sheep* sheep = pond.add(new Sheep(&pond.level), 128.5f, Floor + 0.5f, 128.5f);
     float last = -1, first = -1;
     for (float y = Floor + 0.5f; y < Floor + 9; y += 0.05f) {
         sheep->moveTo(128.5f, y, 128.5f, 0, 0);
         const float sky = sheep->getLight().sky;
-        if (last < 0) first = sky;
-        else CHECK(std::fabs(sky - last) <= 0.16f);
+        if (last < 0)
+            first = sky;
+        else
+            CHECK(std::fabs(sky - last) <= 0.16f);
         last = sky;
     }
     CHECK(first < 5);

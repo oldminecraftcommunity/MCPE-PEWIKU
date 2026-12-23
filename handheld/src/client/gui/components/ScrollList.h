@@ -6,32 +6,33 @@
 
 // A column of rows that scrolls when it is higher than the area. A row keeps its height and gets the width without
 // the place of the scroll bar.
-class ScrollList : public GuiElementContainer {
+class ScrollList : public GuiElementContainer
+{
 public:
-	void setupPositions() override;
-	void tick(Minecraft* minecraft) override;
-	void render(Minecraft* minecraft, int xm, int ym) override;
-	GuiControl* controlAt(int x, int y) override { return rowControlAt(x, (float)y); }
-	GuiControl* rowControlAt(int x, float y);
+    void setupPositions() override;
+    void tick(Minecraft* minecraft) override;
+    void render(Minecraft* minecraft, int xm, int ym) override;
+    GuiControl* controlAt(int x, int y) override { return rowControlAt(x, (float)y); }
+    GuiControl* rowControlAt(int x, float y);
 
-	void scrollToStart() { scroll = DragScroll(); }
-	void scrollTo(const GuiElement& element);
-	void scrollBy(int pixels);
-	// The pointer can move the rows until the release, which tells whether it has
-	void press(int x, float y);
-	bool release(float y);
-	bool isDragged() const { return scroll.isDragged(); }
+    void scrollToStart() { scroll = DragScroll(); }
+    void scrollTo(const GuiElement& element);
+    void scrollBy(int pixels);
+    // The pointer can move the rows until the release, which tells whether it has
+    void press(int x, float y);
+    bool release(float y);
+    bool isDragged() const { return scroll.isDragged(); }
 
-	int gap = 0;      // between the rows
-	int endSpace = 0; // above the first row and under the last one
-	bool hasShadedEdges = false;
-	bool isFramed = false; // the rows also take the place of the bar while there is nothing to scroll
+    int gap = 0;      // between the rows
+    int endSpace = 0; // above the first row and under the last one
+    bool hasShadedEdges = false;
+    bool isFramed = false; // the rows also take the place of the bar while there is nothing to scroll
 
 private:
-	void measureRows(int rowWidth);
-	void placeRows();
+    void measureRows(int rowWidth);
+    void placeRows();
 
-	DragScroll scroll;
-	int contentHeight = 0;
-	ScrollListLayout::RowOffset placed = {};
+    DragScroll scroll;
+    int contentHeight = 0;
+    ScrollListLayout::RowOffset placed = {};
 };

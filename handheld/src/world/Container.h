@@ -9,15 +9,16 @@
 
 class Player;
 
-class ContainerType {
+class ContainerType
+{
 public:
-	static constexpr int NONE          = -9;
-	static constexpr int INVENTORY     = -1;
-    static constexpr int CONTAINER     = 0;
-    static constexpr int WORKBENCH     = 1;
-    static constexpr int FURNACE       = 2;
-    static constexpr int TRAP          = 3;
-    static constexpr int ENCHANTMENT   = 4;
+    static constexpr int NONE = -9;
+    static constexpr int INVENTORY = -1;
+    static constexpr int CONTAINER = 0;
+    static constexpr int WORKBENCH = 1;
+    static constexpr int FURNACE = 2;
+    static constexpr int TRAP = 3;
+    static constexpr int ENCHANTMENT = 4;
     static constexpr int BREWING_STAND = 5;
 };
 
@@ -26,11 +27,8 @@ class Container
 public:
     static constexpr int LARGE_MAX_STACK_SIZE = 64;
 
-	Container(int containerType)
-	:	containerId(-1),
-		containerType(containerType)
-	{}
-	virtual ~Container() = default;
+    Container(int containerType) : containerId(-1), containerType(containerType) {}
+    virtual ~Container() = default;
 
     virtual ItemInstance* getItem(int slot) = 0;
     virtual void setItem(int slot, ItemInstance* item) = 0;
@@ -45,18 +43,18 @@ public:
     virtual void startOpen() = 0;
     virtual void stopOpen() = 0;
 
-	virtual std::vector<ItemInstance> getSlotCopies() {
-		std::vector<ItemInstance> items;
-		ItemInstance NullItem;
-		for (int i = 0; i < getContainerSize(); ++i) {
-			ItemInstance* item = getItem(i);
-			items.push_back( item? *item : NullItem );
-		}
-		return items;
-	}
+    virtual std::vector<ItemInstance> getSlotCopies() {
+        std::vector<ItemInstance> items;
+        ItemInstance NullItem;
+        for (int i = 0; i < getContainerSize(); ++i) {
+            ItemInstance* item = getItem(i);
+            items.push_back(item ? *item : NullItem);
+        }
+        return items;
+    }
 
-	int containerId;
-	int containerType;
+    int containerId;
+    int containerType;
 };
 
 #endif /*NET_MINECRAFT_WORLD__Container_H__*/

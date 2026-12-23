@@ -5,23 +5,22 @@
 
 #include "../Packet.h"
 
-class ContainerOpenPacket: public Packet
+class ContainerOpenPacket : public Packet
 {
 public:
     ContainerOpenPacket() = default;
 
-	ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
-		: Packet(RELIABLE_ORDERED),
-		  containerId(static_cast<unsigned char>(containerId)),
-		  type(static_cast<unsigned char>(type)),
-		  size(static_cast<unsigned char>(size)),
-		  x(x),
-		  y(y),
-		  z(z) {
-	}
+    ContainerOpenPacket(int containerId, int type, int size, int x, int y, int z)
+        : Packet(RELIABLE_ORDERED),
+          containerId(static_cast<unsigned char>(containerId)),
+          type(static_cast<unsigned char>(type)),
+          size(static_cast<unsigned char>(size)),
+          x(x),
+          y(y),
+          z(z) {}
 
-	void write(RakNet::BitStream* bitStream) override {
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINEROPEN));
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINEROPEN));
         bitStream->Write(containerId);
         bitStream->Write(type);
         bitStream->Write(size);
@@ -30,7 +29,7 @@ public:
         bitStream->Write(z);
     }
 
-	void read(RakNet::BitStream* bitStream) override {
+    void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(type);
         bitStream->Read(size);
@@ -39,9 +38,9 @@ public:
         bitStream->Read(z);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
-		callback->handle(source, (ContainerOpenPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ContainerOpenPacket*)this);
+    }
 
     unsigned char containerId = 0;
     unsigned char type = 0;

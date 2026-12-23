@@ -6,63 +6,59 @@
 #include "../Packet.h"
 #include "../../world/entity/Entity.h"
 
-class SetEntityMotionPacket: public Packet
+class SetEntityMotionPacket : public Packet
 {
 public:
-	SetEntityMotionPacket() : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {}
+    SetEntityMotionPacket() : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {}
 
-	SetEntityMotionPacket(Entity* e) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
-		init(e->entityId, e->xd, e->yd, e->zd);
-	}
+    SetEntityMotionPacket(Entity* e) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
+        init(e->entityId, e->xd, e->yd, e->zd);
+    }
 
-	SetEntityMotionPacket(int id, float xd, float yd, float zd) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
-		init(id, xd, yd, zd);
-	}
+    SetEntityMotionPacket(int id, float xd, float yd, float zd) : Packet(UNRELIABLE_SEQUENCED, MovementChannel) {
+        init(id, xd, yd, zd);
+    }
 
-	void write(RakNet::BitStream* bitStream) override
-	{
-		const float M = 3.9f;
-		short xa = (short)(8000.0f * Mth::clamp(xd, -M, M));
-		short ya = (short)(8000.0f * Mth::clamp(yd, -M, M));
-		short za = (short)(8000.0f * Mth::clamp(zd, -M, M));
+    void write(RakNet::BitStream* bitStream) override {
+        const float M = 3.9f;
+        short xa = (short)(8000.0f * Mth::clamp(xd, -M, M));
+        short ya = (short)(8000.0f * Mth::clamp(yd, -M, M));
+        short za = (short)(8000.0f * Mth::clamp(zd, -M, M));
 
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_SETENTITYMOTION));
-		bitStream->Write(id);
-		bitStream->Write(xa);
-		bitStream->Write(ya);
-		bitStream->Write(za);
-	}
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_SETENTITYMOTION));
+        bitStream->Write(id);
+        bitStream->Write(xa);
+        bitStream->Write(ya);
+        bitStream->Write(za);
+    }
 
-	void read(RakNet::BitStream* bitStream) override
-	{
-		short xa, ya, za;
-		bitStream->Read(id);
-		bitStream->Read(xa);
-		bitStream->Read(ya);
-		bitStream->Read(za);
+    void read(RakNet::BitStream* bitStream) override {
+        short xa, ya, za;
+        bitStream->Read(id);
+        bitStream->Read(xa);
+        bitStream->Read(ya);
+        bitStream->Read(za);
 
-		xd = xa / 8000.0f;
-		yd = ya / 8000.0f;
-		zd = za / 8000.0f;
-	}
+        xd = xa / 8000.0f;
+        yd = ya / 8000.0f;
+        zd = za / 8000.0f;
+    }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
-	{
-		callback->handle(source, (SetEntityMotionPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (SetEntityMotionPacket*)this);
+    }
 
 private:
-	void init(int entityId, float xd, float yd, float zd) {
-		this->id = entityId;
-		this->xd = xd;
-		this->yd = yd;
-		this->zd = zd;
-	}
+    void init(int entityId, float xd, float yd, float zd) {
+        this->id = entityId;
+        this->xd = xd;
+        this->yd = yd;
+        this->zd = zd;
+    }
 
 public:
-	int id = 0;
-	float xd = 0, yd = 0, zd = 0;
-
+    int id = 0;
+    float xd = 0, yd = 0, zd = 0;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__SetEntityMotionPacket_H__*/

@@ -10,9 +10,10 @@ class TileEntity;
 class Material;
 
 /*abstract*/
-class EntityTile: public Tile
+class EntityTile : public Tile
 {
     using super = Tile;
+
 public:
     virtual TileEntity* newTileEntity() = 0;
 
@@ -20,6 +21,7 @@ public:
     void onRemove(Level* level, int x, int y, int z) override;
 
     void triggerEvent(Level* level, int x, int y, int z, int b0, int b1) override;
+
 protected:
     EntityTile(int id, const Material* material);
     EntityTile(int id, int tex, const Material* material);

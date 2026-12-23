@@ -17,362 +17,343 @@ constexpr float HitMargin = 0.3f;
 // As of any entity that has been in a fire
 constexpr int BurnSeconds = 15;
 
-Arrow::Arrow( Level* level )
-:   super(level),
-	playerArrow(false),
-	ownerId(0)
-{
-	_init();
+Arrow::Arrow(Level* level) : super(level), playerArrow(false), ownerId(0) {
+    _init();
 }
 
-Arrow::Arrow( Level* level, float x, float y, float z )
-:   super(level),
-	playerArrow(false),
-	ownerId(0)
-{
-	_init();
+Arrow::Arrow(Level* level, float x, float y, float z) : super(level), playerArrow(false), ownerId(0) {
+    _init();
 
-	this->setPos(x, y, z);
-	this->heightOffset = 0;
+    this->setPos(x, y, z);
+    this->heightOffset = 0;
 }
 
-Arrow::Arrow( Level* level, Mob* mob, float power )
-:   super(level),
-	playerArrow(mob->isPlayer()),
-	ownerId(mob->entityId)
-{
-	_init();
+Arrow::Arrow(Level* level, Mob* mob, float power) : super(level), playerArrow(mob->isPlayer()), ownerId(mob->entityId) {
+    _init();
 
-	moveTo(mob->x, mob->y + mob->getHeadHeight(), mob->z, mob->yRot, mob->xRot);
+    moveTo(mob->x, mob->y + mob->getHeadHeight(), mob->z, mob->yRot, mob->xRot);
 
-	const float dx = Mth::cos(yRot * Mth::DEGRAD);
-	const float dz = Mth::sin(yRot * Mth::DEGRAD);
-	x -= dx * 0.16f;
-	y -= 0.1f;
-	z -= dz * 0.16f;
-	this->setPos(x, y, z);
-	this->heightOffset = 0;
+    const float dx = Mth::cos(yRot * Mth::DEGRAD);
+    const float dz = Mth::sin(yRot * Mth::DEGRAD);
+    x -= dx * 0.16f;
+    y -= 0.1f;
+    z -= dz * 0.16f;
+    this->setPos(x, y, z);
+    this->heightOffset = 0;
 
-	const float dxx = Mth::cos(xRot / 180 * Mth::PI);
-	xd = -dz * dxx;
-	zd = dx * dxx;
-	yd = -Mth::sin(xRot / 180 * Mth::PI);
+    const float dxx = Mth::cos(xRot / 180 * Mth::PI);
+    xd = -dz * dxx;
+    zd = dx * dxx;
+    yd = -Mth::sin(xRot / 180 * Mth::PI);
 
-	shoot(xd, yd, zd, power * 1.5f, 1);
+    shoot(xd, yd, zd, power * 1.5f, 1);
 }
 
-void Arrow::_init()
-{
-	entityRendererId = ER_ARROW_RENDERER;
-	setSize(0.5f, 0.5f);
+void Arrow::_init() {
+    entityRendererId = ER_ARROW_RENDERER;
+    setSize(0.5f, 0.5f);
 
-	shakeTime = 0;
-	critArrow = false;
+    shakeTime = 0;
+    critArrow = false;
 
-	xTile = -1;
-	yTile = -1;
-	zTile = -1;
-	lastTile = 0;
-	lastData = 0;
-	inGround = false;
-	life = 0;
-	flightTime = 0;
+    xTile = -1;
+    yTile = -1;
+    zTile = -1;
+    lastTile = 0;
+    lastData = 0;
+    inGround = false;
+    life = 0;
+    flightTime = 0;
 }
 
-void Arrow::shoot( float xd, float yd, float zd, float pow, float uncertainty )
-{
-	float dist = Mth::sqrt(xd * xd + yd * yd + zd * zd);
+void Arrow::shoot(float xd, float yd, float zd, float pow, float uncertainty) {
+    float dist = Mth::sqrt(xd * xd + yd * yd + zd * zd);
 
-	xd /= dist;
-	yd /= dist;
-	zd /= dist;
+    xd /= dist;
+    yd /= dist;
+    zd /= dist;
 
-	const float radius = 0.0075f * uncertainty;
-	xd += sharedRandom.nextGaussian() * radius;
-	yd += sharedRandom.nextGaussian() * radius;
-	zd += sharedRandom.nextGaussian() * radius;
+    const float radius = 0.0075f * uncertainty;
+    xd += sharedRandom.nextGaussian() * radius;
+    yd += sharedRandom.nextGaussian() * radius;
+    zd += sharedRandom.nextGaussian() * radius;
 
-	xd *= pow;
-	yd *= pow;
-	zd *= pow;
+    xd *= pow;
+    yd *= pow;
+    zd *= pow;
 
-	this->xd = xd;
-	this->yd = yd;
-	this->zd = zd;
+    this->xd = xd;
+    this->yd = yd;
+    this->zd = zd;
 
-	float sd = (float) Mth::sqrt(xd * xd + zd * zd);
+    float sd = (float)Mth::sqrt(xd * xd + zd * zd);
 
-	yRotO = this->yRot = (float) (std::atan2(xd, zd) * Mth::RADDEG);
-	xRotO = this->xRot = (float) (std::atan2(yd, sd) * Mth::RADDEG);
-	life = 0;
+    yRotO = this->yRot = (float)(std::atan2(xd, zd) * Mth::RADDEG);
+    xRotO = this->xRot = (float)(std::atan2(yd, sd) * Mth::RADDEG);
+    life = 0;
 }
 
-void Arrow::lerpMotion( float xd, float yd, float zd )
-{
-	this->xd = xd;
-	this->yd = yd;
-	this->zd = zd;
-	if (xRotO == 0 && yRotO == 0) {
-		float sd = (float) Mth::sqrt(xd * xd + zd * zd);
-		yRotO = this->yRot = (float) (std::atan2(xd, zd) * Mth::RADDEG);
-		xRotO = this->xRot = (float) (std::atan2(yd, sd) * Mth::RADDEG);
-		moveTo(x, y, z, yRot, xRot);
-		life = 0;
-	}
+void Arrow::lerpMotion(float xd, float yd, float zd) {
+    this->xd = xd;
+    this->yd = yd;
+    this->zd = zd;
+    if (xRotO == 0 && yRotO == 0) {
+        float sd = (float)Mth::sqrt(xd * xd + zd * zd);
+        yRotO = this->yRot = (float)(std::atan2(xd, zd) * Mth::RADDEG);
+        xRotO = this->xRot = (float)(std::atan2(yd, sd) * Mth::RADDEG);
+        moveTo(x, y, z, yRot, xRot);
+        life = 0;
+    }
 }
 
-void Arrow::tick()
-{
-	super::tick();
+void Arrow::tick() {
+    super::tick();
 
-	if (xRotO == 0 && yRotO == 0) {
-		float sd = (float) Mth::sqrt(xd * xd + zd * zd);
-		yRotO = this->yRot = (float) (std::atan2(xd, zd) * Mth::RADDEG);
-		xRotO = this->xRot = (float) (std::atan2(yd, sd) * Mth::RADDEG);
-	}
+    if (xRotO == 0 && yRotO == 0) {
+        float sd = (float)Mth::sqrt(xd * xd + zd * zd);
+        yRotO = this->yRot = (float)(std::atan2(xd, zd) * Mth::RADDEG);
+        xRotO = this->xRot = (float)(std::atan2(yd, sd) * Mth::RADDEG);
+    }
 
+    {
+        int t = level->getTile(xTile, yTile, zTile);
+        if (t > 0) {
+            Tile::tiles[t]->updateShape(level, xTile, yTile, zTile);
+            AABB* aabb = Tile::tiles[t]->getAABB(level, xTile, yTile, zTile);
+            if (aabb != nullptr && aabb->contains(Vec3(x, y, z))) {
+                inGround = true;
+            }
+        }
+    }
 
-	{
-		int t = level->getTile(xTile, yTile, zTile);
-		if (t > 0) {
-			Tile::tiles[t]->updateShape(level, xTile, yTile, zTile);
-			AABB* aabb = Tile::tiles[t]->getAABB(level, xTile, yTile, zTile);
-			if (aabb != nullptr && aabb->contains(Vec3(x, y, z))) {
-				inGround = true;
-			}
-		}
-	}
+    if (shakeTime > 0) shakeTime--;
 
-	if (shakeTime > 0) shakeTime--;
+    if (inGround) {
+        xd = yd = zd = 0;
+        int tile = level->getTile(xTile, yTile, zTile);
+        int data = level->getData(xTile, yTile, zTile);
+        if (tile == Tile::tnt->id && isOnFire() && !level->isClientSide) {
+            TntTile::ignite(level, xTile, yTile, zTile, this);
+        }
+        if (tile != lastTile || data != lastData) {
+            inGround = false;
+            life = 0;
+            flightTime = 0;
+            return;
+        } else {
+            if (++life == 60 * SharedConstants::TicksPerSecond) remove();
+            return;
+        }
+    } else {
+        flightTime++;
+    }
 
-	if (inGround) {
-		xd = yd = zd = 0;
-		int tile = level->getTile(xTile, yTile, zTile);
-		int data = level->getData(xTile, yTile, zTile);
-		if (tile == Tile::tnt->id && isOnFire() && !level->isClientSide) {
-			TntTile::ignite(level, xTile, yTile, zTile, this);
-		}
-		if (tile != lastTile || data != lastData) {
-			inGround = false;
-			life = 0;
-			flightTime = 0;
-			return;
-		} else {
-			if (++life == 60 * SharedConstants::TicksPerSecond) remove();
-			return;
-		}
-	} else {
-		flightTime++;
-	}
+    Vec3 from(x, y, z);
+    Vec3 to(x + xd, y + yd, z + zd);
+    HitResult res = level->clip(from, to, false, true);
 
-	Vec3 from(x, y, z);
-	Vec3 to(x + xd, y + yd, z + zd);
-	HitResult res = level->clip(from, to, false, true);
+    from.set(x, y, z);
+    to.set(x + xd, y + yd, z + zd);
+    if (res.isHit()) {
+        to.set(res.pos.x, res.pos.y, res.pos.z);
+    }
+    // On a guest it flies on until the host removes it, which comes as late as the arrow itself did
+    Entity* hitEntity = level->isClientSide ? nullptr : findHitEntity(from, to);
+    if (hitEntity != nullptr) {
+        to = hitEntity->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to).pos;
+        res = HitResult(hitEntity);
+    }
+    if (!level->isClientSide && !isOnFire() && passesFire(from, to)) setOnFire(BurnSeconds);
 
-	from.set(x, y, z);
-	to.set(x + xd, y + yd, z + zd);
-	if (res.isHit()) {
-		to.set(res.pos.x, res.pos.y, res.pos.z);
-	}
-	// On a guest it flies on until the host removes it, which comes as late as the arrow itself did
-	Entity* hitEntity = level->isClientSide ? nullptr : findHitEntity(from, to);
-	if (hitEntity != nullptr) {
-		to = hitEntity->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to).pos;
-		res = HitResult(hitEntity);
-	}
-	if (!level->isClientSide && !isOnFire() && passesFire(from, to)) setOnFire(BurnSeconds);
+    if (res.isHit()) {
+        if (res.type == ENTITY) {
+            float pow = Mth::sqrt(xd * xd + yd * yd + zd * zd);
+            int dmg = (int)std::ceil(pow * ARROW_BASE_DAMAGE);
 
-	if (res.isHit()) {
-		if (res.type == ENTITY) {
-			float pow = Mth::sqrt(xd * xd + yd * yd + zd * zd);
-			int dmg = (int) std::ceil(pow * ARROW_BASE_DAMAGE);
+            if (critArrow) dmg += sharedRandom.nextInt(dmg / 2 + 2);
 
-			if (critArrow) dmg += sharedRandom.nextInt(dmg / 2 + 2);
+            //@todo
+            //DamageSource damageSource = NULL;
+            //if (owner == NULL) {
+            //    damageSource = DamageSource.arrow(this, this);
+            //} else {
+            //    damageSource = DamageSource.arrow(this, owner);
+            //}
 
-			//@todo
-			//DamageSource damageSource = NULL;
-			//if (owner == NULL) {
-			//    damageSource = DamageSource.arrow(this, this);
-			//} else {
-			//    damageSource = DamageSource.arrow(this, owner);
-			//}
+            //if (res.entity->hurt(damageSource, dmg)) {
+            //    if (res.entity instanceof Mob) {
 
-			//if (res.entity->hurt(damageSource, dmg)) {
-			//    if (res.entity instanceof Mob) {
+            if (res.entity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), dmg)) {
+                if (res.entity->isMob()) {
+                    ((Mob*)res.entity)->arrowCount++;
+                    if (isOnFire()) ((Mob*)res.entity)->setOnFire(5);
+                }
+                level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
+                remove();
+            } else {
+                bounceOff();
+            }
+        } else {
+            xTile = res.x;
+            yTile = res.y;
+            zTile = res.z;
+            lastTile = level->getTile(xTile, yTile, zTile);
+            lastData = level->getData(xTile, yTile, zTile);
+            xd = (float)(res.pos.x - x);
+            yd = (float)(res.pos.y - y);
+            zd = (float)(res.pos.z - z);
+            float dd = Mth::sqrt(xd * xd + yd * yd + zd * zd);
+            // 0 when it was shot from the very face of the tile
+            if (dd > 0) {
+                x -= (xd / dd) * 0.05f;
+                y -= (yd / dd) * 0.05f;
+                z -= (zd / dd) * 0.05f;
+            }
 
-			if (res.entity->hurt(DamageSource(DamageCause::Projectile, this, level->getEntity(ownerId)), dmg)) {
-				if (res.entity->isMob()) {
-					((Mob*) res.entity)->arrowCount++;
-					if (isOnFire()) ((Mob*) res.entity)->setOnFire(5);
-				}
-				level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
-				remove();
-			} else {
-				bounceOff();
-			}
-		} else {
-			xTile = res.x;
-			yTile = res.y;
-			zTile = res.z;
-			lastTile = level->getTile(xTile, yTile, zTile);
-			lastData = level->getData(xTile, yTile, zTile);
-			xd = (float) (res.pos.x - x);
-			yd = (float) (res.pos.y - y);
-			zd = (float) (res.pos.z - z);
-			float dd = Mth::sqrt(xd * xd + yd * yd + zd * zd);
-			// 0 when it was shot from the very face of the tile
-			if (dd > 0) {
-				x -= (xd / dd) * 0.05f;
-				y -= (yd / dd) * 0.05f;
-				z -= (zd / dd) * 0.05f;
-			}
+            level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
+            inGround = true;
+            shakeTime = 7;
+            critArrow = false;
+        }
+    }
 
-			level->playSound(this, "random.bowhit", 1.0f, 1.2f / (sharedRandom.nextFloat() * 0.2f + 0.9f));
-			inGround = true;
-			shakeTime = 7;
-			critArrow = false;
-		}
-	}
+    if (critArrow) {
+        for (int i = 0; i < 4; i++) {
+            level->addParticle(
+                PARTICLETYPE(crit), x + xd * i / 4.0f, y + yd * i / 4.0f, z + zd * i / 4.0f, -xd, -yd + 0.2f, -zd
+            );
+        }
+    }
 
+    x += xd;
+    y += yd;
+    z += zd;
 
-	if (critArrow) {
-		for (int i = 0; i < 4; i++) {
-			level->addParticle(PARTICLETYPE(crit), x + xd * i / 4.0f, y + yd * i / 4.0f, z + zd * i / 4.0f, -xd, -yd + 0.2f, -zd);
-		}
-	}
+    float sd = Mth::sqrt(xd * xd + zd * zd);
+    yRot = std::atan2(xd, zd) * Mth::RADDEG;
+    xRot = std::atan2(yd, sd) * Mth::RADDEG;
 
-	x += xd;
-	y += yd;
-	z += zd;
+    while (xRot - xRotO < -180)
+        xRotO -= 360;
+    while (xRot - xRotO >= 180)
+        xRotO += 360;
 
-	float sd = Mth::sqrt(xd * xd + zd * zd);
-	yRot = std::atan2(xd, zd) * Mth::RADDEG;
-	xRot = std::atan2(yd, sd) * Mth::RADDEG;
+    while (yRot - yRotO < -180)
+        yRotO -= 360;
+    while (yRot - yRotO >= 180)
+        yRotO += 360;
 
-	while (xRot - xRotO < -180)
-		xRotO -= 360;
-	while (xRot - xRotO >= 180)
-		xRotO += 360;
+    xRot = xRotO + (xRot - xRotO) * 0.2f;
+    yRot = yRotO + (yRot - yRotO) * 0.2f;
 
-	while (yRot - yRotO < -180)
-		yRotO -= 360;
-	while (yRot - yRotO >= 180)
-		yRotO += 360;
+    float inertia = 0.99f;
+    float gravity = 0.05f;
 
-	xRot = xRotO + (xRot - xRotO) * 0.2f;
-	yRot = yRotO + (yRot - yRotO) * 0.2f;
+    if (isInWater()) {
+        for (int i = 0; i < 4; i++) {
+            float s = 1 / 4.0f;
+            level->addParticle(PARTICLETYPE(bubble), x - xd * s, y - yd * s, z - zd * s, xd, yd, zd);
+        }
+        inertia = 0.60f;
+    }
 
+    xd *= inertia;
+    yd *= inertia;
+    zd *= inertia;
+    yd -= gravity;
 
-	float inertia = 0.99f;
-	float gravity = 0.05f;
-
-	if (isInWater()) {
-		for (int i = 0; i < 4; i++) {
-			float s = 1 / 4.0f;
-			level->addParticle(PARTICLETYPE(bubble), x - xd * s, y - yd * s, z - zd * s, xd, yd, zd);
-		}
-		inertia = 0.60f;
-	}
-
-	xd *= inertia;
-	yd *= inertia;
-	zd *= inertia;
-	yd -= gravity;
-
-	setPos(x, y, z);
+    setPos(x, y, z);
 }
 
-Entity* Arrow::findHitEntity( const Vec3& from, const Vec3& to )
-{
-	Entity* hitEntity = nullptr;
-	EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
-	float nearest = 0;
-	for (unsigned int i = 0; i < objects.size(); i++) {
-		Entity* e = objects[i];
-		if (!e->isPickable() || (e->entityId == ownerId && flightTime < 5)) continue;
+Entity* Arrow::findHitEntity(const Vec3& from, const Vec3& to) {
+    Entity* hitEntity = nullptr;
+    EntityList& objects = level->getEntities(this, this->bb.expand(xd, yd, zd).grow(1, 1, 1));
+    float nearest = 0;
+    for (unsigned int i = 0; i < objects.size(); i++) {
+        Entity* e = objects[i];
+        if (!e->isPickable() || (e->entityId == ownerId && flightTime < 5)) continue;
 
-		HitResult p = e->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to);
-		if (p.isHit()) {
-			float dd = from.distanceTo(p.pos);
-			if (dd < nearest || nearest == 0) {
-				hitEntity = e;
-				nearest = dd;
-			}
-		}
-	}
-	return hitEntity;
+        HitResult p = e->bb.grow(HitMargin, HitMargin, HitMargin).clip(from, to);
+        if (p.isHit()) {
+            float dd = from.distanceTo(p.pos);
+            if (dd < nearest || nearest == 0) {
+                hitEntity = e;
+                nearest = dd;
+            }
+        }
+    }
+    return hitEntity;
 }
 
 // It would jump over a fire between two ticks
-bool Arrow::passesFire( const Vec3& from, const Vec3& to )
-{
-	const Vec3 way = to - from;
-	const int steps = (int) std::ceil(way.length() / bbWidth);
-	for (int i = 1; i <= steps; ++i) {
-		const float part = i / (float) steps;
-		if (level->containsFireTile(bb.cloneMove(way.x * part, way.y * part, way.z * part))) return true;
-	}
-	return false;
+bool Arrow::passesFire(const Vec3& from, const Vec3& to) {
+    const Vec3 way = to - from;
+    const int steps = (int)std::ceil(way.length() / bbWidth);
+    for (int i = 1; i <= steps; ++i) {
+        const float part = i / (float)steps;
+        if (level->containsFireTile(bb.cloneMove(way.x * part, way.y * part, way.z * part))) return true;
+    }
+    return false;
 }
 
 // Off an entity that takes no damage, such as one hit a moment ago
-void Arrow::bounceOff()
-{
-	xd *= -0.1f;
-	yd *= -0.1f;
-	zd *= -0.1f;
-	yRot += 180;
-	yRotO += 180;
-	flightTime = 0;
+void Arrow::bounceOff() {
+    xd *= -0.1f;
+    yd *= -0.1f;
+    zd *= -0.1f;
+    yRot += 180;
+    yRotO += 180;
+    flightTime = 0;
 
-	SetEntityMotionPacket packet(this);
-	level->raknetInstance->send(packet);
+    SetEntityMotionPacket packet(this);
+    level->raknetInstance->send(packet);
 }
 
 void Arrow::addAdditonalSaveData(CompoundTag& tag) {
-	tag.putShort("xTile", (short)xTile);
-	tag.putShort("yTile", (short)yTile);
-	tag.putShort("zTile", (short)zTile);
-	tag.putByte("inTile", (char)lastTile);
-	tag.putByte("inData", (char)lastData);
-	tag.putByte("shake", (char)shakeTime);
-	tag.putByte("inGround", (char)(inGround ? 1 : 0));
-	tag.putBoolean("player", playerArrow);
+    tag.putShort("xTile", (short)xTile);
+    tag.putShort("yTile", (short)yTile);
+    tag.putShort("zTile", (short)zTile);
+    tag.putByte("inTile", (char)lastTile);
+    tag.putByte("inData", (char)lastData);
+    tag.putByte("shake", (char)shakeTime);
+    tag.putByte("inGround", (char)(inGround ? 1 : 0));
+    tag.putBoolean("player", playerArrow);
 }
 
 void Arrow::readAdditionalSaveData(const CompoundTag& tag) {
-	xTile = tag.getShort("xTile");
-	yTile = tag.getShort("yTile");
-	zTile = tag.getShort("zTile");
-	lastTile = tag.getByte("inTile") & 0xff;
-	lastData = tag.getByte("inData") & 0xff;
-	shakeTime = tag.getByte("shake") & 0xff;
-	inGround = tag.getByte("inGround") == 1;
-	playerArrow = tag.getBoolean("player");
+    xTile = tag.getShort("xTile");
+    yTile = tag.getShort("yTile");
+    zTile = tag.getShort("zTile");
+    lastTile = tag.getByte("inTile") & 0xff;
+    lastData = tag.getByte("inData") & 0xff;
+    shakeTime = tag.getByte("shake") & 0xff;
+    inGround = tag.getByte("inGround") == 1;
+    playerArrow = tag.getBoolean("player");
 }
 
-void Arrow::playerTouch( Player* player )
-{
-	if (level->isClientSide) return;
+void Arrow::playerTouch(Player* player) {
+    if (level->isClientSide) return;
 
-	if (inGround && playerArrow && shakeTime <= 0) {
-		ItemInstance item(Item::arrow, 1);
-	    if (player->inventory->add(&item)) {
-	        level->playSound(this, "random.pop", 0.2f, ((sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.7f + 1.0f) * 2.f);
-	        player->take(this, 1);
-	        remove();
-	    }
-	}
+    if (inGround && playerArrow && shakeTime <= 0) {
+        ItemInstance item(Item::arrow, 1);
+        if (player->inventory->add(&item)) {
+            level->playSound(
+                this, "random.pop", 0.2f, ((sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.7f + 1.0f) * 2.f
+            );
+            player->take(this, 1);
+            remove();
+        }
+    }
 }
 
 float Arrow::getShadowHeightOffs() {
-	return 0;
+    return 0;
 }
 
 int Arrow::getEntityTypeId() const {
-	return EntityTypes::IdArrow;
+    return EntityTypes::IdArrow;
 }
 
 int Arrow::getAuxData() {
-	return ownerId;
+    return ownerId;
 }

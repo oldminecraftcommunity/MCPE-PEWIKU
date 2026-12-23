@@ -13,30 +13,30 @@
 #include "../../util/Mth.h"
 #include "../../world/entity/item/ItemEntity.h"
 
-class TakeAnimationParticle: public Particle
+class TakeAnimationParticle : public Particle
 {
     using super = Particle;
 
 public:
-	//@todo:itementity
-	TakeAnimationParticle(Level* level, ItemEntity* item, Entity* target, float yOffs)
-		: super(level, item->x, item->y, item->z, item->xd, item->yd, item->zd),
-		  e(level, item->x, item->y, item->z, item->item),
-		  target(target),
-		  yOffs(yOffs) {
-		e.item.count = 1;
-	}
+    //@todo:itementity
+    TakeAnimationParticle(Level* level, ItemEntity* item, Entity* target, float yOffs)
+        : super(level, item->x, item->y, item->z, item->xd, item->yd, item->zd),
+          e(level, item->x, item->y, item->z, item->item),
+          target(target),
+          yOffs(yOffs) {
+        e.item.count = 1;
+    }
 
-	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
+    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
         float time = (life + a) / lifeTime;
-        time = time*time;
+        time = time * time;
 
         float xo = e.x;
         float yo = e.y;
         float zo = e.z;
 
         float xt = target->xOld + (target->x - target->xOld) * a;
-        float yt = target->yOld + (target->y - target->yOld) * a+yOffs;
+        float yt = target->yOld + (target->y - target->yOld) * a + yOffs;
         float zt = target->zOld + (target->z - target->zOld) * a;
 
         float xx = xo + (xt - xo) * time;
@@ -51,8 +51,9 @@ public:
         yy -= yOff;
         zz -= zOff;
 
-        EntityRenderDispatcher::getInstance()->render(&e, xx, yy, zz, e.yRot, a,
-			LightTexture::getColor(level->getLight(xTile, yTile, zTile)));
+        EntityRenderDispatcher::getInstance()->render(
+            &e, xx, yy, zz, e.yRot, a, LightTexture::getColor(level->getLight(xTile, yTile, zTile))
+        );
     }
 
     void tick() override {
@@ -60,18 +61,16 @@ public:
         if (life == lifeTime) remove();
     }
 
-    int getParticleTexture() override {
-        return ParticleEngine::ENTITY_PARTICLE_TEXTURE;
-    }
+    int getParticleTexture() override { return ParticleEngine::ENTITY_PARTICLE_TEXTURE; }
 
 private:
     //Entity* item;
-	ItemEntity e;
+    ItemEntity e;
     Entity* target;
-	//float bx, by, bz;
-	int life = 0;
-	int lifeTime = 3;
-	float yOffs;
+    //float bx, by, bz;
+    int life = 0;
+    int lifeTime = 3;
+    float yOffs;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PARTICLE__TakeAnimationParticle_H__*/

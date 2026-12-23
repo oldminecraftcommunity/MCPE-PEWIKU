@@ -5,36 +5,27 @@
 
 #include "../Packet.h"
 
-class TakeItemEntityPacket: public Packet
+class TakeItemEntityPacket : public Packet
 {
 public:
-    TakeItemEntityPacket() : Packet(RELIABLE_ORDERED) {
+    TakeItemEntityPacket() : Packet(RELIABLE_ORDERED) {}
+
+    TakeItemEntityPacket(int itemId, int playerId) : Packet(RELIABLE_ORDERED), itemId(itemId), playerId(playerId) {}
+
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_TAKEITEMENTITY));
+        bitStream->Write(itemId);
+        bitStream->Write(playerId);
     }
 
-    TakeItemEntityPacket(int itemId, int playerId)
-	:	Packet(RELIABLE_ORDERED),
-		itemId(itemId),
-		playerId(playerId)
-	{
+    void read(RakNet::BitStream* bitStream) override {
+        bitStream->Read(itemId);
+        bitStream->Read(playerId);
     }
 
-	void write(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_TAKEITEMENTITY));
-		bitStream->Write(itemId);
-		bitStream->Write(playerId);
-	}
-
-	void read(RakNet::BitStream* bitStream) override
-	{
-		bitStream->Read(itemId);
-		bitStream->Read(playerId);
-	}
-
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override
-	{
-		callback->handle(source, (TakeItemEntityPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (TakeItemEntityPacket*)this);
+    }
 
     int itemId = 0;
     int playerId = 0;

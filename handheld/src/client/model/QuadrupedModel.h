@@ -8,21 +8,22 @@
 
 class Entity;
 
-class QuadrupedModel: public Model
+class QuadrupedModel : public Model
 {
 public:
     QuadrupedModel(int legSize, float g);
 
     //@Override
-	void render(QuadrupedModel* model, float scale);
+    void render(QuadrupedModel* model, float scale);
     void render(Entity* entity, float time, float r, float bob, float yRot, float xRot, float scale) override;
 
-	void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
+    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override;
 
-	ModelPart head, hair, body, leg0, leg1, leg2, leg3;
+    ModelPart head, hair, body, leg0, leg1, leg2, leg3;
+
 protected:
-	float yHeadOffs = 8;
-	float zHeadOffs = 4;
+    float yHeadOffs = 8;
+    float zHeadOffs = 4;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__QuadrupedModel_H__*/

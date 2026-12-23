@@ -8,16 +8,17 @@
 class PigZombie;
 
 // Turns on a player who hurt it and calls the pig zombies around to join in
-class PigZombieHurtByOtherGoal: public HurtByTargetGoal
+class PigZombieHurtByOtherGoal : public HurtByTargetGoal
 {
-	using super = HurtByTargetGoal;
-public:
-	PigZombieHurtByOtherGoal(PigZombie* pigZombie);
+    using super = HurtByTargetGoal;
 
-	bool canUse() override;
+public:
+    PigZombieHurtByOtherGoal(PigZombie* pigZombie);
+
+    bool canUse() override;
 
 protected:
-	void alertOther(Mob* other, Mob* attacker) override;
+    void alertOther(Mob* other, Mob* attacker) override;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__PigZombieGoals_H__*/

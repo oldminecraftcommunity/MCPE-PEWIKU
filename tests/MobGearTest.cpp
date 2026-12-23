@@ -67,7 +67,8 @@ float getArrowSpread(GearWorld& world, HumanoidMonster* shooter, Mob* target) {
     }
     REQUIRE(shots.size() == 256);
     float squares = 0;
-    for (Vec3& shot : shots) squares += shot.distanceToSqr(Vec3(sum.x / 256, sum.y / 256, sum.z / 256));
+    for (Vec3& shot : shots)
+        squares += shot.distanceToSqr(Vec3(sum.x / 256, sum.y / 256, sum.z / 256));
     return std::sqrt(squares / 256);
 }
 
@@ -232,7 +233,8 @@ TEST_CASE("A zombie keeps its bow when the arrows run out") {
     CHECK(world.offer(zombie, ItemInstance(Item::bone, 1)));
     CHECK(world.offer(zombie, ItemInstance(Item::feather, 1)));
     // Each piece of coal changes what it shows, until that is the bow
-    for (int i = 0; i < 60 && !holds(zombie, Item::bow); ++i) world.offer(zombie, ItemInstance(Item::coal, 1));
+    for (int i = 0; i < 60 && !holds(zombie, Item::bow); ++i)
+        world.offer(zombie, ItemInstance(Item::coal, 1));
     REQUIRE(holds(zombie, Item::bow));
 
     // No better than what it wears
@@ -244,10 +246,11 @@ TEST_CASE("A zombie keeps its bow when the arrows run out") {
 
 TEST_CASE("A full pack gives up junk for a weapon") {
     GearWorld world;
-    const Item* const junk[] = { Item::coal, Item::bone, Item::feather, Item::string };
+    const Item* const junk[] = {Item::coal, Item::bone, Item::feather, Item::string};
     Zombie* zombie = world.spawn<Zombie>();
     Zombie* victim = world.spawn<Zombie>(140.5f);
-    for (const Item* item : junk) CHECK(world.offer(zombie, ItemInstance(item, 1)));
+    for (const Item* item : junk)
+        CHECK(world.offer(zombie, ItemInstance(item, 1)));
 
     // Arrows are of no use before there is a bow
     CHECK_FALSE(world.offer(zombie, ItemInstance(Item::arrow, 2)));
@@ -264,18 +267,21 @@ TEST_CASE("A full pack gives up junk for a weapon") {
 
     // It hits harder than an arrow, so a bow is junk to it
     PigZombie* pigZombie = world.spawn<PigZombie>(150.5f);
-    for (const Item* item : junk) world.offer(pigZombie, ItemInstance(item, 1));
+    for (const Item* item : junk)
+        world.offer(pigZombie, ItemInstance(item, 1));
     CHECK_FALSE(world.offer(pigZombie, ItemInstance(Item::bow, 1)));
 }
 
 TEST_CASE("Spare bows make room for arrows") {
     GearWorld world;
     Zombie* zombie = world.spawn<Zombie>();
-    for (int wear : { 248, 201, 39, 203 }) CHECK(world.offer(zombie, ItemInstance(Item::bow, 1, wear)));
+    for (int wear : {248, 201, 39, 203})
+        CHECK(world.offer(zombie, ItemInstance(Item::bow, 1, wear)));
     CHECK_FALSE(world.offer(zombie, ItemInstance(Item::bow, 1)));
 
     // The least worn bow is the one that stays
-    for (int i = 0; i < 3; ++i) CHECK(world.offer(zombie, ItemInstance(Item::arrow, 64)));
+    for (int i = 0; i < 3; ++i)
+        CHECK(world.offer(zombie, ItemInstance(Item::arrow, 64)));
     CHECK(zombie->fightsWithBow());
     CHECK(zombie->getCarriedItem()->getDamageValue() == 39);
     CHECK_FALSE(world.offer(zombie, ItemInstance(Item::arrow, 64)));
@@ -317,9 +323,12 @@ TEST_CASE("One skeleton in twenty spawns with a sword") {
     for (int i = 0; i < count; ++i) {
         Skeleton skeleton(&world.level);
         skeleton.finalizeMobSpawn();
-        if (holds(&skeleton, Item::sword_stone)) ++stone;
-        else if (holds(&skeleton, Item::sword_iron)) ++iron;
-        else CHECK(holds(&skeleton, Item::bow));
+        if (holds(&skeleton, Item::sword_stone))
+            ++stone;
+        else if (holds(&skeleton, Item::sword_iron))
+            ++iron;
+        else
+            CHECK(holds(&skeleton, Item::bow));
     }
     CHECK(stone + iron > count * 0.035);
     CHECK(stone + iron < count * 0.065);

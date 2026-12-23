@@ -7,9 +7,9 @@ class FoodConstants
 {
 public:
     static constexpr int MAX_FOOD = 20;
-	// number of game ticks to change health because of food
+    // number of game ticks to change health because of food
     static constexpr int HEALTH_TICK_COUNT = 80;
-	static constexpr int HEALTH_TICK_COUNT_SIMPLE = 5;
+    static constexpr int HEALTH_TICK_COUNT_SIMPLE = 5;
     static constexpr int HEAL_LEVEL = 18;
 };
 

@@ -29,7 +29,8 @@ MobArena::MobArena(long time)
     level.raknetInstance = &network;
     level.difficulty = Difficulty::NORMAL;
     for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x)
-        for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z) level.getChunk(x, z);
+        for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z)
+            level.getChunk(x, z);
     level.setTime(time);
     level.tick(); // Sets the light of the sky
 }
@@ -48,11 +49,13 @@ void MobArena::removePlayer(Player* player) {
 void MobArena::fill(int x0, int y0, int z0, int x1, int y1, int z1, int tile) {
     for (int x = x0; x < x1; ++x)
         for (int z = z0; z < z1; ++z)
-            for (int y = y0; y < y1; ++y) level.setTileNoUpdate(x, y, z, tile);
+            for (int y = y0; y < y1; ++y)
+                level.setTileNoUpdate(x, y, z, tile);
 }
 
 void MobArena::tick(int ticks) {
-    for (int i = 0; i < ticks; ++i) level.tickEntities();
+    for (int i = 0; i < ticks; ++i)
+        level.tickEntities();
 }
 
 bool MobArena::has(const Entity* entity) {
@@ -96,8 +99,7 @@ ItemInstance* putInHand(Player* player, const ItemInstance& item) {
     return player->inventory->getSelected();
 }
 
-EffectCounter::EffectCounter(Level& level, const std::string& name)
-    : count(0), level(level), name(name) {
+EffectCounter::EffectCounter(Level& level, const std::string& name) : count(0), level(level), name(name) {
     level.addListener(this);
 }
 
@@ -105,7 +107,9 @@ EffectCounter::~EffectCounter() {
     level.removeListener(this);
 }
 
-void EffectCounter::addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) {
+void EffectCounter::addParticle(
+    const std::string& name, float x, float y, float z, float xa, float ya, float za, int data
+) {
     if (name == this->name) ++count;
 }
 

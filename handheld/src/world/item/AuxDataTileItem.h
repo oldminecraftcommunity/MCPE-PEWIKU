@@ -6,27 +6,22 @@
 #include "TileItem.h"
 #include "../level/tile/Tile.h"
 
-class AuxDataTileItem: public TileItem
+class AuxDataTileItem : public TileItem
 {
     using super = TileItem;
+
 public:
-    AuxDataTileItem(int id, Tile* parentTile)
-    :   super(id),
-        parentTile(parentTile)
-    {
+    AuxDataTileItem(int id, Tile* parentTile) : super(id), parentTile(parentTile) {
         setMaxDamage(0);
         setStackedByData(true);
     }
 
     /*@Override*/
-    int getIcon(int itemAuxValue) override {
-        return parentTile->getTexture(2, itemAuxValue);
-    }
+    int getIcon(int itemAuxValue) override { return parentTile->getTexture(2, itemAuxValue); }
 
     /*@Override*/
-    int getLevelDataForAuxValue(int auxValue) override {
-        return auxValue;
-    }
+    int getLevelDataForAuxValue(int auxValue) override { return auxValue; }
+
 private:
     Tile* parentTile;
 };

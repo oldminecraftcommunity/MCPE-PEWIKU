@@ -9,22 +9,23 @@ class LabeledRow;
 class ToggleButton;
 
 // Saves every change at once
-class EditWorldScreen : public WorldFormScreen {
+class EditWorldScreen : public WorldFormScreen
+{
 public:
-	explicit EditWorldScreen(const LevelSummary& world);
-	void init() override;
+    explicit EditWorldScreen(const LevelSummary& world);
+    void init() override;
 
 private:
-	void gameTypeChanged() override;
-	void setAlwaysDay(bool isOn);
-	void rename();
-	void save();
+    void gameTypeChanged() override;
+    void setAlwaysDay(bool isOn);
+    void rename();
+    void save();
 
-	const LevelSummary world;
-	LevelData levelData;
-	bool isLoaded = false;
+    const LevelSummary world;
+    LevelData levelData;
+    bool isLoaded = false;
 
-	TextBox* nameBox = nullptr;
-	LabeledRow* alwaysDayRow = nullptr; // only for the creative mode
-	ToggleButton* alwaysDay = nullptr;
+    TextBox* nameBox = nullptr;
+    LabeledRow* alwaysDayRow = nullptr; // only for the creative mode
+    ToggleButton* alwaysDay = nullptr;
 };

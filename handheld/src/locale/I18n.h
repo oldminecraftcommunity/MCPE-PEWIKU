@@ -14,19 +14,19 @@ class ItemInstance;
 class I18n
 {
 public:
-	static void loadLanguage(AppPlatform* platform, const std::string& languageCode);
-	static const std::vector<Localization>& getLanguages();
-	static const Localization& getCurrentLanguage();
-	static bool chooseLanguage(const std::string& code);
+    static void loadLanguage(AppPlatform* platform, const std::string& languageCode);
+    static const std::vector<Localization>& getLanguages();
+    static const Localization& getCurrentLanguage();
+    static bool chooseLanguage(const std::string& code);
 
-	static bool get(const std::string& id, std::string& out);
-	/// @return The string, or the id itself when there is none
-	static std::string get(const std::string& id);
-	/// @return The string with the arguments put in, see Util::format
-	static std::string format(const std::string& id, const std::vector<std::string>& args);
+    static bool get(const std::string& id, std::string& out);
+    /// @return The string, or the id itself when there is none
+    static std::string get(const std::string& id);
+    /// @return The string with the arguments put in, see Util::format
+    static std::string format(const std::string& id, const std::vector<std::string>& args);
 
-	/// @return What the item is for, empty when there is no text
-	static std::string getDescriptionString( const ItemInstance& item );
+    /// @return What the item is for, empty when there is no text
+    static std::string getDescriptionString(const ItemInstance& item);
 };
 
 #endif /*NET_MINECRAFT_LOCALE__I18n_H__*/

@@ -8,20 +8,22 @@
 class Player;
 
 // The inventory of a player without the hotbar. The packets about it have a fixed container id.
-class InventoryMenu: public BaseContainerMenu
+class InventoryMenu : public BaseContainerMenu
 {
-	using super = BaseContainerMenu;
+    using super = BaseContainerMenu;
+
 public:
-	static constexpr int CONTAINER_ID = 0;
+    static constexpr int CONTAINER_ID = 0;
 
-	explicit InventoryMenu(Player& player);
+    explicit InventoryMenu(Player& player);
 
-	ItemList getItems() override;
-	void setSlot(int slot, ItemInstance* item) override;
+    ItemList getItems() override;
+    void setSlot(int slot, ItemInstance* item) override;
 
-	bool tileEntityDestroyedIsInvalid(int tileEntityId) override { return false; }
+    bool tileEntityDestroyedIsInvalid(int tileEntityId) override { return false; }
+
 private:
-	Player& player;
+    Player& player;
 };
 
 #endif /*NET_MINECRAFT_WORLD_INVENTORY__InventoryMenu_H__*/

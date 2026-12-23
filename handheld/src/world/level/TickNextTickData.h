@@ -12,14 +12,14 @@ public:
     int x, y, z, tileId;
     long delay = 0;
 
-	TickNextTickData(int x_, int y_, int z_, int tileId_);
+    TickNextTickData(int x_, int y_, int z_, int tileId_);
 
-	int hashCode() const;
+    int hashCode() const;
 
     bool operator==(const TickNextTickData& t) const;
     bool operator<(const TickNextTickData& tnd) const;
 
-	TickNextTickData* setDelay(long l);
+    TickNextTickData* setDelay(long l);
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__TickNextTickData_H__*/

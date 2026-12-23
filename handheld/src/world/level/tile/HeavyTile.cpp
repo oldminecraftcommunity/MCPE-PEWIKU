@@ -5,35 +5,29 @@
 
 bool HeavyTile::instaFall = false;
 
-HeavyTile::HeavyTile( int id, int tex )
-:   super(id, tex, Material::sand)
-{
-}
+HeavyTile::HeavyTile(int id, int tex) : super(id, tex, Material::sand) {}
 
-HeavyTile::HeavyTile( int id, int tex, const Material* material )
-:   super(id, tex, material)
-{
-}
+HeavyTile::HeavyTile(int id, int tex, const Material* material) : super(id, tex, material) {}
 
-void HeavyTile::onPlace( Level* level, int x, int y, int z ) {
+void HeavyTile::onPlace(Level* level, int x, int y, int z) {
     level->addToTickNextTick(x, y, z, id, getTickDelay(level));
 }
 
-void HeavyTile::neighborChanged( Level* level, int x, int y, int z, int type ) {
+void HeavyTile::neighborChanged(Level* level, int x, int y, int z, int type) {
     level->addToTickNextTick(x, y, z, id, getTickDelay(level));
 }
 
-void HeavyTile::tick( Level* level, int x, int y, int z, Random* random ) {
+void HeavyTile::tick(Level* level, int x, int y, int z, Random* random) {
     if (level->runsTiles()) {
         checkSlide(level, x, y, z);
     }
 }
 
-int HeavyTile::getTickDelay( Level* level ) {
+int HeavyTile::getTickDelay(Level* level) {
     return 2;
 }
 
-bool HeavyTile::isFree( Level* level, int x, int y, int z ) {
+bool HeavyTile::isFree(Level* level, int x, int y, int z) {
     int t = level->getTile(x, y, z);
     if (t == 0) return true;
     if (t == ((Tile*)Tile::fire)->id) return true;
@@ -43,7 +37,7 @@ bool HeavyTile::isFree( Level* level, int x, int y, int z ) {
     return false;
 }
 
-void HeavyTile::checkSlide( Level* level, int x, int y, int z ) {
+void HeavyTile::checkSlide(Level* level, int x, int y, int z) {
     int x2 = x;
     int y2 = y;
     int z2 = z;
@@ -65,8 +59,6 @@ void HeavyTile::checkSlide( Level* level, int x, int y, int z ) {
     }
 }
 
-void HeavyTile::falling( FallingTile* entity ) {
-}
+void HeavyTile::falling(FallingTile* entity) {}
 
-void HeavyTile::onLand( Level* level, int xt, int yt, int zt, int data ) {
-}
+void HeavyTile::onLand(Level* level, int xt, int yt, int zt, int data) {}

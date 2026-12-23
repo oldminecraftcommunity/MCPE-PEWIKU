@@ -9,49 +9,49 @@
 
 #include "client/MemoryTracker.h"
 
-
 // Stolen and ported to java from the web somewhere.
 
 //***********************************************************************//
-//																		 //
-//		- "Talk to me like I'm a 3 year old!" Programming Lessons -		 //
-//																		 //
-//		$Author:		DigiBen		digiben@gametutorials.com			 //
-//																		 //
-//		$Program:		Frustum Culling									 //
-//																		 //
-//		$Description:	Demonstrates checking if shapes are in view		 //
-//																		 //
-//		$Date:			8/28/01											 //
-//																		 //
+//                                                                       //
+//      - "Talk to me like I'm a 3 year old!" Programming Lessons -      //
+//                                                                       //
+//      $Author:        DigiBen     digiben@gametutorials.com            //
+//                                                                       //
+//      $Program:       Frustum Culling                                  //
+//                                                                       //
+//      $Description:   Demonstrates checking if shapes are in view      //
+//                                                                       //
+//      $Date:          8/28/01                                          //
+//                                                                       //
 //***********************************************************************//
 
 //#include "main.h"
 
 // We create an enum of the sides so we don't have to call each side 0 or 1.
 // This way it makes it more understandable and readable when dealing with frustum sides.
-/*public*/ class Frustum: public FrustumData
+/*public*/ class Frustum : public FrustumData
 {
     /*private*/ static Frustum frustum = /*new*/ Frustum();
 
-    /*public*/ static FrustumData getFrustum()
-    {
+    /*public*/ static FrustumData getFrustum() {
         frustum.calculateFrustum();
         return frustum;
     }
 
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
     /////
-    /////	This normalizes a plane (A side) from a given frustum.
+    /////   This normalizes a plane (A side) from a given frustum.
     /////
     ///////////////////////////////// NORMALIZE PLANE \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\*
 
-    /*private*/ void normalizePlane(float[][] frustum, int side)
-    {
+    /*private*/ void normalizePlane(float[][] frustum, int side) {
         // Here we calculate the magnitude of the normal to the plane (point A B C)
         // Remember that (A, B, C) is that same thing as the normal's (X, Y, Z).
         // To calculate magnitude you use the equation:  magnitude = sqrt( x^2 + y^2 + z^2)
-        float magnitude = (float) util.Mth.sqrt(frustum[side][A] * frustum[side][A] + frustum[side][B] * frustum[side][B] + frustum[side][C] * frustum[side][C]);
+        float magnitude = (float)util.Mth.sqrt(
+            frustum[side][A] * frustum[side][A] + frustum[side][B] * frustum[side][B] +
+            frustum[side][C] * frustum[side][C]
+        );
 
         // Then we divide the plane's values by it's magnitude.
         // This makes it easier to work with.
@@ -65,8 +65,7 @@
     /*private*/ FloatBuffer _modl = MemoryTracker.createFloatBuffer(16);
     /*private*/ FloatBuffer _clip = MemoryTracker.createFloatBuffer(16);
 
-    /*private*/ void calculateFrustum()
-    {
+    /*private*/ void calculateFrustum() {
         _proj.clear();
         _modl.clear();
         _clip.clear();
@@ -79,7 +78,7 @@
         // By passing in GL_MODELVIEW_MATRIX, we can abstract our model view matrix.
         // This also stores it in an array of [16].
         glGetFloat(GL_MODELVIEW_MATRIX, _modl);
-        
+
         _proj.flip().limit(16);
         _proj.get(proj);
         _modl.flip().limit(16);

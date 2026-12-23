@@ -5,21 +5,18 @@
 
 #include "FoodItem.h"
 
-class BowlFoodItem: public FoodItem
+class BowlFoodItem : public FoodItem
 {
-	using super = FoodItem;
-public:
-	BowlFoodItem(int id, int nutrition)
-	:   super(id, nutrition, false)
-	{
-		setMaxStackSize(1);
-	}
+    using super = FoodItem;
 
-	ItemInstance useTimeDepleted(ItemInstance* instance, Level* level, Player* player) override {
-		super::useTimeDepleted(instance, level, player);
-		*instance = ItemInstance(Item::bowl);
-		return *instance;
-	}
+public:
+    BowlFoodItem(int id, int nutrition) : super(id, nutrition, false) { setMaxStackSize(1); }
+
+    ItemInstance useTimeDepleted(ItemInstance* instance, Level* level, Player* player) override {
+        super::useTimeDepleted(instance, level, player);
+        *instance = ItemInstance(Item::bowl);
+        return *instance;
+    }
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__BowlFoodItem_H__*/

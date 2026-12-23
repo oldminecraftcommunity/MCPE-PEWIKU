@@ -11,9 +11,10 @@ class Level;
 class Mob;
 class Player;
 
-class DyePowderItem: public Item
+class DyePowderItem : public Item
 {
     using super = Item;
+
 public:
     static const std::string COLOR_DESCS[];
     static const int COLOR_RGB[];
@@ -44,7 +45,10 @@ public:
     std::string getDescriptionId(const ItemInstance* itemInstance) const override;
 
     ///*@Override*/
-    bool useOn(ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX, float clickY, float clickZ) override;
+    bool useOn(
+        ItemInstance* itemInstance, Player* player, Level* level, int x, int y, int z, int face, float clickX,
+        float clickY, float clickZ
+    ) override;
 
     ///*@Override*/
     void interactEnemy(ItemInstance* itemInstance, Mob* mob, Mob* attacker) override;

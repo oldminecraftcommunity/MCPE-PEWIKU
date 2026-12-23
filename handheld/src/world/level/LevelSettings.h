@@ -6,54 +6,43 @@
 #include <string>
 
 namespace GameType {
-	const int Undefined = -1;
-	const int Survival = 0;
-	const int Creative = 1;
+const int Undefined = -1;
+const int Survival = 0;
+const int Creative = 1;
 
-	const int Default = Creative;
-}
+const int Default = Creative;
+} // namespace GameType
 
 class LevelSettings
 {
 public:
-    LevelSettings(long seed, int gameType)
-    :   seed(seed),
-        gameType(gameType)
-    {
-    }
-	static LevelSettings None() {
-		return LevelSettings(-1,-1);
-	}
+    LevelSettings(long seed, int gameType) : seed(seed), gameType(gameType) {}
+    static LevelSettings None() { return LevelSettings(-1, -1); }
 
-    long getSeed() const {
-        return seed;
-    }
+    long getSeed() const { return seed; }
 
-    int getGameType() const {
-        return gameType;
-    }
+    int getGameType() const { return gameType; }
 
-	/// @return The number in the text, a hash of other text, a new seed for an empty one
-	static int parseSeed(const std::string& text);
+    /// @return The number in the text, a hash of other text, a new seed for an empty one
+    static int parseSeed(const std::string& text);
 
-	//
-	// Those two should actually not be here
-	// @todo: Move out when we add LevelSettings.cpp :p
-	//
-	static int validateGameType(int gameType) {
+    //
+    // Those two should actually not be here
+    // @todo: Move out when we add LevelSettings.cpp :p
+    //
+    static int validateGameType(int gameType) {
         switch (gameType) {
-		case GameType::Creative:
-		case GameType::Survival:
-            return gameType;
+        case GameType::Creative:
+        case GameType::Survival: return gameType;
         }
         return GameType::Default;
     }
 
-	static std::string gameTypeToString(int gameType) {
-		if (gameType == GameType::Survival) return "Survival";
-		if (gameType == GameType::Creative) return "Creative";
-		return "Undefined";
-	}
+    static std::string gameTypeToString(int gameType) {
+        if (gameType == GameType::Survival) return "Survival";
+        if (gameType == GameType::Creative) return "Creative";
+        return "Undefined";
+    }
 
 private:
     const long seed;

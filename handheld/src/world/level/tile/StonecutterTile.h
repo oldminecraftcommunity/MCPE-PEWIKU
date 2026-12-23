@@ -6,25 +6,22 @@
 #include "../material/Material.h"
 #include "../../entity/player/Player.h"
 
-class StonecutterTile: public Tile
+class StonecutterTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-    StonecutterTile(int id)
-	:	super(id, Material::stone)
-	{
-        tex = 13 + 16 * 2;
-    }
+    StonecutterTile(int id) : super(id, Material::stone) { tex = 13 + 16 * 2; }
 
     int getTexture(int face) override {
-		if (face == Facing::UP) return 9 + 10 * 16;
-		if (face == Facing::DOWN) return 14 + 3 * 16;
-		if (face == Facing::NORTH || face == Facing::SOUTH) return 8 + 10 * 16;
-		return tex;
+        if (face == Facing::UP) return 9 + 10 * 16;
+        if (face == Facing::DOWN) return 14 + 3 * 16;
+        if (face == Facing::NORTH || face == Facing::SOUTH) return 8 + 10 * 16;
+        return tex;
     }
 
-	bool use(Level* level, int x, int y, int z, Player* player) override {
-		player->startStonecutting(x, y, z);
+    bool use(Level* level, int x, int y, int z, Player* player) override {
+        player->startStonecutting(x, y, z);
         return true;
     }
 };

@@ -8,23 +8,23 @@
 class Mob;
 
 // Now and then looks at a player nearby for a few seconds
-class LookAtPlayerGoal: public Goal
+class LookAtPlayerGoal : public Goal
 {
 public:
-	LookAtPlayerGoal(Mob* mob, float lookDistance, float probability);
+    LookAtPlayerGoal(Mob* mob, float lookDistance, float probability);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
-	void stop() override;
-	void tick() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
+    void stop() override;
+    void tick() override;
 
 private:
-	Mob* mob;
-	float lookDistance;
-	float probability;
-	int lookAtId;
-	int lookTime;
+    Mob* mob;
+    float lookDistance;
+    float probability;
+    int lookAtId;
+    int lookTime;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__LookAtPlayerGoal_H__*/

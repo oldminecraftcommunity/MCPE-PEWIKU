@@ -7,39 +7,38 @@
 #include "world/level/storage/MemoryLevelStorage.h"
 #include <string>
 
-
 class Level;
 class LocalPlayer;
 class ExternalFileLevelStorageSource;
 class CaptureMode;
 
-class NinecraftApp: public Minecraft
+class NinecraftApp : public Minecraft
 {
 public:
     NinecraftApp();
-	~NinecraftApp() override;
+    ~NinecraftApp() override;
 
-	void init() override;
-	void teardown();
+    void init() override;
+    void teardown();
 
-	void update() override;
+    void update() override;
 
-	bool handleBack(bool isDown) override;
+    bool handleBack(bool isDown) override;
 
 protected:
-	void onGraphicsReset() override;
+    void onGraphicsReset() override;
 
 private:
-	void initGLStates();
+    void initGLStates();
     void restartServer();
 
-	void updateStats();
+    void updateStats();
 
-	int _frames = 0;
-	// Set when PEWIKU_CAPTURE asks for screenshots (client only)
-	CaptureMode* _capture = nullptr;
+    int _frames = 0;
+    // Set when PEWIKU_CAPTURE asks for screenshots (client only)
+    CaptureMode* _capture = nullptr;
 
-	static bool _hasInitedStatics;
+    static bool _hasInitedStatics;
 };
 
-#endif//NINECRAFTAPP_H__
+#endif //NINECRAFTAPP_H__

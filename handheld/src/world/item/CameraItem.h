@@ -7,20 +7,17 @@
 #include "../entity/player/Player.h"
 #include "../entity/item/TripodCamera.h"
 
-class CameraItem: public Item
+class CameraItem : public Item
 {
-	using super = Item;
+    using super = Item;
 
 public:
-    CameraItem(int id)
-    :	super(id)
-	{
-    }
+    CameraItem(int id) : super(id) {}
 
-	ItemInstance* use(ItemInstance* itemInstance, Level* level, Player* player) override {
-		level->addEntity( new TripodCamera(level, player, player->x, player->y, player->z) );
-		return itemInstance;
-	}
+    ItemInstance* use(ItemInstance* itemInstance, Level* level, Player* player) override {
+        level->addEntity(new TripodCamera(level, player, player->x, player->y, player->z));
+        return itemInstance;
+    }
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__CameraItem_H__*/

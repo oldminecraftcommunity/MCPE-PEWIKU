@@ -5,7 +5,7 @@
 
 #include "Tile.h"
 
-class FireTile: public Tile
+class FireTile : public Tile
 {
 public:
     static constexpr int FLAME_INSTANT = 60;

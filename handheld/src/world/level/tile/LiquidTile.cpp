@@ -89,7 +89,7 @@ void LiquidTile::tick(Level* level, int x, int y, int z, Random* random) {
 }
 
 int LiquidTile::getRenderLayer() {
-    return (material == Material::water)? Tile::RENDERLAYER_BLEND : Tile::RENDERLAYER_OPAQUE;
+    return (material == Material::water) ? Tile::RENDERLAYER_BLEND : Tile::RENDERLAYER_OPAQUE;
 }
 
 void LiquidTile::animateTick(Level* level, int x, int y, int z, Random* random) {
@@ -120,7 +120,8 @@ void LiquidTile::animateTick(Level* level, int x, int y, int z, Random* random) 
             }
         }
     }
-    if (random->nextInt(10) == 0 && level->isTopSolidBlocking(x, y - 1, z) && !level->getMaterial(x, y - 2, z)->blocksMotion()) {
+    if (random->nextInt(10) == 0 && level->isTopSolidBlocking(x, y - 1, z) &&
+        !level->getMaterial(x, y - 2, z)->blocksMotion()) {
         float xx = x + random->nextFloat();
         float yy = y - 1.05f;
         float zz = z + random->nextFloat();
@@ -134,8 +135,8 @@ void LiquidTile::animateTick(Level* level, int x, int y, int z, Random* random) 
 
 float LiquidTile::getSlopeAngle(LevelSource* level, int x, int y, int z, const Material* m) {
     Vec3 flow;
-    if (m == Material::water) flow = ((LiquidTile*) Tile::water)->getFlow(level, x, y, z);
-    if (m == Material::lava) flow = ((LiquidTile*) Tile::lava)->getFlow(level, x, y, z);
+    if (m == Material::water) flow = ((LiquidTile*)Tile::water)->getFlow(level, x, y, z);
+    if (m == Material::lava) flow = ((LiquidTile*)Tile::lava)->getFlow(level, x, y, z);
     if (flow.x == 0 && flow.z == 0) return -1000;
     return atan2(flow.z, flow.x) - Mth::PI * 0.5f;
 }
@@ -149,26 +150,27 @@ void LiquidTile::neighborChanged(Level* level, int x, int y, int z, int type) {
 }
 
 LiquidTile::LiquidTile(int id, const Material* material)
-	: Tile(id, (material == Material::lava ? 14 : 12) * 16 + 13, material)
-{
+    : Tile(id, (material == Material::lava ? 14 : 12) * 16 + 13, material) {
     float yo = 0;
     float e = 0;
 
-	setShape(0 + e, 0 + yo, 0 + e, 1 + e, 1 + yo, 1 + e);
+    setShape(0 + e, 0 + yo, 0 + e, 1 + e, 1 + yo, 1 + e);
     setTicking(true);
 }
 
 void LiquidTile::fizz(Level* level, int x, int y, int z) {
     //level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "random.fizz", 0.5f, 2.6f + (level->random.nextFloat() - level->random.nextFloat()) * 0.8f);
     for (int i = 0; i < 8; i++) {
-        level->addParticle(PARTICLETYPE(largesmoke), (float)x + Mth::random(), (float)y + 1.2f, (float)z + Mth::random(), 0, 0, 0);
+        level->addParticle(
+            PARTICLETYPE(largesmoke), (float)x + Mth::random(), (float)y + 1.2f, (float)z + Mth::random(), 0, 0, 0
+        );
     }
 }
 
 void LiquidTile::trySpreadFire(Level* level, int x, int y, int z, Random* random) {
     if (level->instaTick) return;
 
-    constexpr int sides[6][3] = { {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1} };
+    constexpr int sides[6][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
     for (int i = 0; i < 10; i++) {
         const int xt = x + random->nextInt(3) - 1;
         const int yt = y + random->nextInt(3) - 1;
@@ -188,8 +190,10 @@ void LiquidTile::trySpreadFire(Level* level, int x, int y, int z, Random* random
 }
 
 int LiquidTile::getDepth(Level* level, int x, int y, int z) {
-    if (level->getMaterial(x, y, z) != material) return -1;
-    else return level->getData(x, y, z);
+    if (level->getMaterial(x, y, z) != material)
+        return -1;
+    else
+        return level->getData(x, y, z);
 }
 
 int LiquidTile::getRenderedDepth(LevelSource* level, int x, int y, int z) {
@@ -224,7 +228,7 @@ void LiquidTile::solidifyNextToWater(Level* level, int x, int y, int z) {
 }
 
 Vec3 LiquidTile::getFlow(LevelSource* level, int x, int y, int z) {
-    Vec3 flow(0,0,0);
+    Vec3 flow(0, 0, 0);
     int mid = getRenderedDepth(level, x, y, z);
     for (int d = 0; d < 4; d++) {
 

@@ -4,15 +4,11 @@
 #include "../gles.h"
 
 struct DisableState {
-	GLenum state;
-	bool wasInited;
+    GLenum state;
+    bool wasInited;
 
-	DisableState(GLenum s) : state(s) {
-		glDisable2(state);
-	}
-	~DisableState() {
-		glEnable2(state);
-	}
+    DisableState(GLenum s) : state(s) { glDisable2(state); }
+    ~DisableState() { glEnable2(state); }
 };
 
 #endif // DISABLESTATE_H

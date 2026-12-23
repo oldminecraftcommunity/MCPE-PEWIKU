@@ -4,91 +4,90 @@
 #include "SoundSystem.h"
 
 #if defined(_WIN32)
-    using ALchar = char;
-    using ALboolean = unsigned char;
-    using ALenum = int;
-    using ALint = int;
-    using ALsizei = int;
-    using ALfloat = float;
-    using ALvoid = void;
-    using ALuint = unsigned int;
+using ALchar = char;
+using ALboolean = unsigned char;
+using ALenum = int;
+using ALint = int;
+using ALsizei = int;
+using ALfloat = float;
+using ALvoid = void;
+using ALuint = unsigned int;
 
-    using ALCchar = char;
-    using ALCboolean = unsigned char;
-    using ALCenum = int;
-    using ALCint = int;
+using ALCchar = char;
+using ALCboolean = unsigned char;
+using ALCenum = int;
+using ALCint = int;
 
-    struct ALCdevice_struct;
-    struct ALCcontext_struct;
-    using ALCdevice = ALCdevice_struct;
-    using ALCcontext = ALCcontext_struct;
+struct ALCdevice_struct;
+struct ALCcontext_struct;
+using ALCdevice = ALCdevice_struct;
+using ALCcontext = ALCcontext_struct;
 #else
-    #include <AL/al.h>
-    #include <AL/alc.h>
+#include <AL/al.h>
+#include <AL/alc.h>
 #endif
 
 #include <vector>
 #include <list>
 
-class SoundSystemAL: public SoundSystem
+class SoundSystemAL : public SoundSystem
 {
-	//typedef std::list<SLObjectItf> SoundList;
+    //typedef std::list<SLObjectItf> SoundList;
 public:
     SoundSystemAL();
-	~SoundSystemAL() override;
+    ~SoundSystemAL() override;
 
-	bool isAvailable() override { return available; }
-	virtual void init();
-	virtual void destroy();
+    bool isAvailable() override { return available; }
+    virtual void init();
+    virtual void destroy();
 
     void enable(bool status) override;
-    
-    void setListenerPos(float x, float y, float z) override;
-	void setListenerAngle(float deg) override;
 
-	void load(const std::string& name) override {}
+    void setListenerPos(float x, float y, float z) override;
+    void setListenerAngle(float deg) override;
+
+    void load(const std::string& name) override {}
     void play(const std::string& name) override {}
     void pause(const std::string& name) override {}
     void stop(const std::string& name) override {}
-	void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) override;
-	bool playMusicWavFile(const std::string& path, float volume);
-	void stopMusic();
-	void setMusicVolume(float volume);
-	bool isMusicPlaying() const;
+    void playAt(const SoundDesc& sound, float x, float y, float z, float volume, float pitch) override;
+    bool playMusicWavFile(const std::string& path, float volume);
+    void stopMusic();
+    void setMusicVolume(float volume);
+    bool isMusicPlaying() const;
 
 private:
-    class Buffer {
+    class Buffer
+    {
     public:
-        Buffer()
-        :   inited(false)
-        {}
+        Buffer() : inited(false) {}
         bool inited;
         ALuint bufferID;
         char* framePtr;
     };
-    
-	void removeStoppedSounds();
+
+    void removeStoppedSounds();
 
     static constexpr int MaxNumSources = 12;
 
-	//SoundList playingBuffers;
+    //SoundList playingBuffers;
 
     Vec3 _listenerPos;
-	float _rotation = -9999.9f;
+    float _rotation = -9999.9f;
 
-	bool available = true;
+    bool available = true;
 
-	ALCcontext* context = nullptr;
-	ALCdevice* device = nullptr;
-	ALuint _musicSource = 0;
-	ALuint _musicBuffer = 0;
+    ALCcontext* context = nullptr;
+    ALCdevice* device = nullptr;
+    ALuint _musicSource = 0;
+    ALuint _musicBuffer = 0;
 
-	ALuint _sources[MaxNumSources];
+    ALuint _sources[MaxNumSources];
     std::vector<Buffer> _buffers;
 
     bool getFreeSourceIndex(int* src);
     bool getBufferId(const SoundDesc& sound, ALuint* buf);
-    
+
 public:
 };
 

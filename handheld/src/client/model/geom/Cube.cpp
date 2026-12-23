@@ -5,13 +5,7 @@
 #include "../../../util/Mth.h"
 
 Cube::Cube(ModelPart* modelPart, int xTexOffs, int yTexOffs, float x0, float y0, float z0, int w, int h, int d, float g)
-:   x0(x0),
-    y0(y0),
-    z0(z0),
-    x1(x0 + w),
-    y1(y0 + h),
-    z1(z0 + d)
-{
+    : x0(x0), y0(y0), z0(z0), x1(x0 + w), y1(y0 + h), z1(z0 + d) {
     float x1 = this->x1;
     float y1 = this->y1;
     float z1 = this->z1;
@@ -29,36 +23,50 @@ Cube::Cube(ModelPart* modelPart, int xTexOffs, int yTexOffs, float x0, float y0,
         x0 = tmp;
     }
 
-	vertices[0] = VertexPT(x0, y0, z0, 0, 0);
-	vertices[1] = VertexPT(x1, y0, z0, 0, 8);
-	vertices[2] = VertexPT(x1, y1, z0, 8, 8);
-	vertices[3] = VertexPT(x0, y1, z0, 8, 0);
+    vertices[0] = VertexPT(x0, y0, z0, 0, 0);
+    vertices[1] = VertexPT(x1, y0, z0, 0, 8);
+    vertices[2] = VertexPT(x1, y1, z0, 8, 8);
+    vertices[3] = VertexPT(x0, y1, z0, 8, 0);
 
-	vertices[4] = VertexPT(x0, y0, z1, 0, 0);
-	vertices[5] = VertexPT(x1, y0, z1, 0, 8);
-	vertices[6] = VertexPT(x1, y1, z1, 8, 8);
-	vertices[7] = VertexPT(x0, y1, z1, 8, 0);
+    vertices[4] = VertexPT(x0, y0, z1, 0, 0);
+    vertices[5] = VertexPT(x1, y0, z1, 0, 8);
+    vertices[6] = VertexPT(x1, y1, z1, 8, 8);
+    vertices[7] = VertexPT(x0, y1, z1, 8, 0);
 
-	VertexPT* ptr = vertices - 1;
-	VertexPT* u0 = ++ptr;
-	VertexPT* u1 = ++ptr;
-	VertexPT* u2 = ++ptr;
-	VertexPT* u3 = ++ptr;
+    VertexPT* ptr = vertices - 1;
+    VertexPT* u0 = ++ptr;
+    VertexPT* u1 = ++ptr;
+    VertexPT* u2 = ++ptr;
+    VertexPT* u3 = ++ptr;
 
-	VertexPT* l0 = ++ptr;
-	VertexPT* l1 = ++ptr;
-	VertexPT* l2 = ++ptr;
-	VertexPT* l3 = ++ptr;
+    VertexPT* l0 = ++ptr;
+    VertexPT* l1 = ++ptr;
+    VertexPT* l2 = ++ptr;
+    VertexPT* l3 = ++ptr;
 
-	float xs = modelPart->xTexSize;
-	float ys = modelPart->yTexSize;
+    float xs = modelPart->xTexSize;
+    float ys = modelPart->yTexSize;
 
-	polygons[0] = PolygonQuad(l1, u1, u2, l2, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + d) / xs, (yTexOffs + d + h) / ys); // Right
-	polygons[1] = PolygonQuad(u0, l0, l3, u3, (xTexOffs + 0) / xs, (yTexOffs + d) / ys, (xTexOffs + d) / xs, (yTexOffs + d + h) / ys); // Left
-	polygons[2] = PolygonQuad(l1, l0, u0, u1, (xTexOffs + d) / xs, (yTexOffs + 0) / ys, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys); // Up
-	polygons[3] = PolygonQuad(u2, u3, l3, l2, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + w) / xs, (yTexOffs + 0) / ys); // Down
-	polygons[4] = PolygonQuad(u1, u0, u3, u2, (xTexOffs + d) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w) / xs, (yTexOffs + d + h) / ys); // Front
-	polygons[5] = PolygonQuad(l0, l1, l2, l3, (xTexOffs + d + w + d) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + d + w) / xs, (yTexOffs + d + h) / ys); // Back
+    polygons[0] = PolygonQuad(
+        l1, u1, u2, l2, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + d) / xs,
+        (yTexOffs + d + h) / ys
+    ); // Right
+    polygons[1] = PolygonQuad(
+        u0, l0, l3, u3, (xTexOffs + 0) / xs, (yTexOffs + d) / ys, (xTexOffs + d) / xs, (yTexOffs + d + h) / ys
+    ); // Left
+    polygons[2] = PolygonQuad(
+        l1, l0, u0, u1, (xTexOffs + d) / xs, (yTexOffs + 0) / ys, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys
+    ); // Up
+    polygons[3] = PolygonQuad(
+        u2, u3, l3, l2, (xTexOffs + d + w) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + w) / xs, (yTexOffs + 0) / ys
+    ); // Down
+    polygons[4] = PolygonQuad(
+        u1, u0, u3, u2, (xTexOffs + d) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w) / xs, (yTexOffs + d + h) / ys
+    ); // Front
+    polygons[5] = PolygonQuad(
+        l0, l1, l2, l3, (xTexOffs + d + w + d) / xs, (yTexOffs + d) / ys, (xTexOffs + d + w + d + w) / xs,
+        (yTexOffs + d + h) / ys
+    ); // Back
 
     if (modelPart->mirror) {
         for (int i = 0; i < 6; i++)

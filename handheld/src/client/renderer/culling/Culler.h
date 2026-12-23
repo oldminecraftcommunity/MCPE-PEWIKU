@@ -10,13 +10,13 @@ class Culler
 public:
     virtual ~Culler() = default;
 
-	virtual bool isVisible(const AABB& bb) = 0;
+    virtual bool isVisible(const AABB& bb) = 0;
 
-	virtual bool cubeInFrustum(float x0, float y0, float z0, float x1, float y1, float z1) = 0;
+    virtual bool cubeInFrustum(float x0, float y0, float z0, float x1, float y1, float z1) = 0;
 
-	virtual bool cubeFullyInFrustum(float x0, float y0, float z0, float x1, float y1, float z1) = 0;
+    virtual bool cubeFullyInFrustum(float x0, float y0, float z0, float x1, float y1, float z1) = 0;
 
-	virtual void prepare(float xOff, float yOff, float zOff) {}
+    virtual void prepare(float xOff, float yOff, float zOff) {}
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_CULLING__Culler_H__*/

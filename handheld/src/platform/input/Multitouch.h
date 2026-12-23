@@ -9,157 +9,137 @@ using TouchPointer = MouseDevice;
 class Multitouch
 {
 public:
-	static constexpr int MAX_POINTERS = 12;
+    static constexpr int MAX_POINTERS = 12;
 
-	static bool isPointerDown(int pointerId) {
-		return g(pointerId).isButtonDown(1);
-	}
+    static bool isPointerDown(int pointerId) { return g(pointerId).isButtonDown(1); }
 
-	// The first finger that is down or was lifted since the last tick
-	static int getFirstActivePointerIdEx() {
-		for (int i = 0; i < MAX_POINTERS; ++i)
-			if (_pointers[i].isButtonDown(1)) return i;
-		for (int i = 0; i < MAX_POINTERS; ++i)
-			if (_wasReleased[i]) return i;
-		return -1;
-	}
+    // The first finger that is down or was lifted since the last tick
+    static int getFirstActivePointerIdEx() {
+        for (int i = 0; i < MAX_POINTERS; ++i)
+            if (_pointers[i].isButtonDown(1)) return i;
+        for (int i = 0; i < MAX_POINTERS; ++i)
+            if (_wasReleased[i]) return i;
+        return -1;
+    }
 
-	// Get a list of all active (i.e. marked as touched/down) pointer ids
-	static int getActivePointerIds(const int** const ids) {
-		*ids = _activePointerList;
-		return _activePointerCount;
-	}
+    // Get a list of all active (i.e. marked as touched/down) pointer ids
+    static int getActivePointerIds(const int** const ids) {
+        *ids = _activePointerList;
+        return _activePointerCount;
+    }
 
-	// Get a list of all active (i.e. marked as touched/down) pointer ids
-	static int getActivePointerIdsThisUpdate(const int** const ids) {
-		*ids = _activePointerThisUpdateList;
-		return _activePointerThisUpdateCount;
-	}
+    // Get a list of all active (i.e. marked as touched/down) pointer ids
+    static int getActivePointerIdsThisUpdate(const int** const ids) {
+        *ids = _activePointerThisUpdateList;
+        return _activePointerThisUpdateCount;
+    }
 
-	// Called when no more events will be pushed this update
-	static void commit() {
-		_activePointerCount = 0;
-		_activePointerThisUpdateCount = 0;
-		for (int i = 0; i < MAX_POINTERS; ++i) {
-			bool isDown = _pointers[i].isButtonDown(1);
-			if (isDown) {
-				_activePointerList[_activePointerCount++] = i;
-				_activePointerThisUpdateList[_activePointerThisUpdateCount++] = i;
-			} else if (_wasReleased[i]) {
-				_activePointerThisUpdateList[_activePointerThisUpdateCount++] = i;
-			}
-		}
-	}
+    // Called when no more events will be pushed this update
+    static void commit() {
+        _activePointerCount = 0;
+        _activePointerThisUpdateCount = 0;
+        for (int i = 0; i < MAX_POINTERS; ++i) {
+            bool isDown = _pointers[i].isButtonDown(1);
+            if (isDown) {
+                _activePointerList[_activePointerCount++] = i;
+                _activePointerThisUpdateList[_activePointerThisUpdateCount++] = i;
+            } else if (_wasReleased[i]) {
+                _activePointerThisUpdateList[_activePointerThisUpdateCount++] = i;
+            }
+        }
+    }
 
-	static short getX(int pointerId) { return g(pointerId).getX(); }
-	static short getY(int pointerId) { return g(pointerId).getY(); }
+    static short getX(int pointerId) { return g(pointerId).getX(); }
+    static short getY(int pointerId) { return g(pointerId).getY(); }
 
-	static short getDX(int pointerId) { return g(pointerId).getDX(); }
-	static short getDY(int pointerId) { return g(pointerId).getDY(); }
+    static short getDX(int pointerId) { return g(pointerId).getDX(); }
+    static short getDY(int pointerId) { return g(pointerId).getDY(); }
 
-	static bool wasFirstMovement(int pointerId) { return g(pointerId).wasFirstMovement(); }
+    static bool wasFirstMovement(int pointerId) { return g(pointerId).wasFirstMovement(); }
 
-	static bool isPressed(int pointerId) {
-		return _wasPressed[_clampPointerId(pointerId)];
-	}
-	static bool isReleased(int pointerId) {
-		return _wasReleased[_clampPointerId(pointerId)];
-	}
-	static bool isPressedThisUpdate(int pointerId) {
-		return _wasPressedThisUpdate[_clampPointerId(pointerId)];
-	}
-	static bool isReleasedThisUpdate(int pointerId) {
-		return _wasReleasedThisUpdate[_clampPointerId(pointerId)];
-	}
+    static bool isPressed(int pointerId) { return _wasPressed[_clampPointerId(pointerId)]; }
+    static bool isReleased(int pointerId) { return _wasReleased[_clampPointerId(pointerId)]; }
+    static bool isPressedThisUpdate(int pointerId) { return _wasPressedThisUpdate[_clampPointerId(pointerId)]; }
+    static bool isReleasedThisUpdate(int pointerId) { return _wasReleasedThisUpdate[_clampPointerId(pointerId)]; }
 
-	static void reset() {
-		//LOGI("mtouch is reset\n");
-		_inputs.clear();
-		_index = -1;
+    static void reset() {
+        //LOGI("mtouch is reset\n");
+        _inputs.clear();
+        _index = -1;
 
-		for (int i = 0; i < MAX_POINTERS; ++i) {
-			g(i).reset();
+        for (int i = 0; i < MAX_POINTERS; ++i) {
+            g(i).reset();
 
-			_wasPressed[i] = false;
-			_wasReleased[i] = false;
-		}
-	}
-	static void resetThisUpdate() {
-		for (int i = 0; i < MAX_POINTERS; ++i) {
-			_wasPressedThisUpdate[i] = false;
-			_wasReleasedThisUpdate[i] = false;
-		}
-	}
+            _wasPressed[i] = false;
+            _wasReleased[i] = false;
+        }
+    }
+    static void resetThisUpdate() {
+        for (int i = 0; i < MAX_POINTERS; ++i) {
+            _wasPressedThisUpdate[i] = false;
+            _wasReleasedThisUpdate[i] = false;
+        }
+    }
 
-	static bool next() {
-        if (_index + 1 >= (int)_inputs.size())
-            return false;
+    static bool next() {
+        if (_index + 1 >= (int)_inputs.size()) return false;
 
         ++_index;
         return true;
     }
 
-	static void rewind() {
-		_index = -1;
-	}
+    static void rewind() { _index = -1; }
 
-	static MouseAction& getEvent() {
-		return _inputs[_index];
-	}
+    static MouseAction& getEvent() { return _inputs[_index]; }
 
-	static void feed(char actionButtonId, char buttonData, short x, short y, int pointerId) {
-		pointerId = _clampPointerId(pointerId);
+    static void feed(char actionButtonId, char buttonData, short x, short y, int pointerId) {
+        pointerId = _clampPointerId(pointerId);
 
-		_inputs.push_back(MouseAction(actionButtonId, buttonData, x, y, static_cast<char>(pointerId)));
-		g(pointerId).feed(actionButtonId, buttonData, x, y);
+        _inputs.push_back(MouseAction(actionButtonId, buttonData, x, y, static_cast<char>(pointerId)));
+        g(pointerId).feed(actionButtonId, buttonData, x, y);
 
-		if (actionButtonId > 0) {
-			if (buttonData == MouseAction::DATA_DOWN) {
-				_wasPressed[pointerId] = true;
-				_wasPressedThisUpdate[pointerId] = true;
-				//LOGI("isPressed {} {}\n", pointerId, isPressed(pointerId));
-			}
-			else if (buttonData == MouseAction::DATA_UP) {
-				_wasReleased[pointerId] = true;
-				_wasReleasedThisUpdate[pointerId] = true;
-				//LOGI("isReleased {} {}\n", pointerId, isReleased(pointerId));
-			}
-		}
-	}
+        if (actionButtonId > 0) {
+            if (buttonData == MouseAction::DATA_DOWN) {
+                _wasPressed[pointerId] = true;
+                _wasPressedThisUpdate[pointerId] = true;
+                //LOGI("isPressed {} {}\n", pointerId, isPressed(pointerId));
+            } else if (buttonData == MouseAction::DATA_UP) {
+                _wasReleased[pointerId] = true;
+                _wasReleasedThisUpdate[pointerId] = true;
+                //LOGI("isReleased {} {}\n", pointerId, isReleased(pointerId));
+            }
+        }
+    }
 
-	static int getMaxPointers() {
-		return MAX_POINTERS;
-	}
+    static int getMaxPointers() { return MAX_POINTERS; }
 
 private:
-	static TouchPointer& g(int pointerId) {
-		return _pointers[_clampPointerId(pointerId)];
-	}
+    static TouchPointer& g(int pointerId) { return _pointers[_clampPointerId(pointerId)]; }
 
-	static int _clampPointerId(int p) {
-		if (p < 0) return p;
-		if (p >= MAX_POINTERS) return MAX_POINTERS-1;
-		return p;
-	}
+    static int _clampPointerId(int p) {
+        if (p < 0) return p;
+        if (p >= MAX_POINTERS) return MAX_POINTERS - 1;
+        return p;
+    }
 
-	// Between calls to reset()
-	static bool _wasPressed[MAX_POINTERS];
-	static bool _wasReleased[MAX_POINTERS];
+    // Between calls to reset()
+    static bool _wasPressed[MAX_POINTERS];
+    static bool _wasReleased[MAX_POINTERS];
 
-	// Between calls to resetThisUpdate()
-	static bool _wasPressedThisUpdate[MAX_POINTERS];
-	static bool _wasReleasedThisUpdate[MAX_POINTERS];
+    // Between calls to resetThisUpdate()
+    static bool _wasPressedThisUpdate[MAX_POINTERS];
+    static bool _wasReleasedThisUpdate[MAX_POINTERS];
 
-	static TouchPointer _pointers[MAX_POINTERS];
-	static std::vector<MouseAction> _inputs;
+    static TouchPointer _pointers[MAX_POINTERS];
+    static std::vector<MouseAction> _inputs;
 
-	static int _activePointerList[MAX_POINTERS];
-	static int _activePointerCount;
+    static int _activePointerList[MAX_POINTERS];
+    static int _activePointerCount;
 
-	static int _activePointerThisUpdateList[MAX_POINTERS];
-	static int _activePointerThisUpdateCount;
+    static int _activePointerThisUpdateList[MAX_POINTERS];
+    static int _activePointerThisUpdateCount;
 
-	static int _index;
+    static int _index;
 };
 
 #endif /*MULTITOUCH_H__*/

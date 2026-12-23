@@ -10,26 +10,18 @@
 #include "Tile.h"
 #include "LeafTile.h"
 
-class TreeTile: public Tile
+class TreeTile : public Tile
 {
 public:
-	static constexpr int NORMAL_TRUNK = 0;
-    static constexpr int DARK_TRUNK   = 1;
-    static constexpr int BIRCH_TRUNK  = 2;
+    static constexpr int NORMAL_TRUNK = 0;
+    static constexpr int DARK_TRUNK = 1;
+    static constexpr int BIRCH_TRUNK = 2;
 
-	TreeTile(int id)
-	:	Tile(id, Material::wood)
-	{
-        tex = 20;
-    }
+    TreeTile(int id) : Tile(id, Material::wood) { tex = 20; }
 
-    int getResourceCount(Random* random) override {
-        return 1;
-    }
+    int getResourceCount(Random* random) override { return 1; }
 
-    int getResource(int data, Random* random) override {
-        return Tile::treeTrunk->id;
-    }
+    int getResource(int data, Random* random) override { return Tile::treeTrunk->id; }
 
     void onRemove(Level* level, int x, int y, int z) override {
         int r = LeafTile::REQUIRED_WOOD_RANGE;
@@ -37,31 +29,29 @@ public:
 
         if (level->hasChunksAt(x - r2, y - r2, z - r2, x + r2, y + r2, z + r2)) {
             for (int xo = -r; xo <= r; xo++)
-            for (int yo = -r; yo <= r; yo++)
-            for (int zo = -r; zo <= r; zo++) {
-                int t = level->getTile(x + xo, y + yo, z + zo);
-                if (t == Tile::leaves->id) {
-                    int currentData = level->getData(x + xo, y + yo, z + zo);
-                    if ((currentData & LeafTile::UPDATE_LEAF_BIT) == 0) {
-                        level->setDataNoUpdate(x + xo, y + yo, z + zo, currentData | LeafTile::UPDATE_LEAF_BIT);
+                for (int yo = -r; yo <= r; yo++)
+                    for (int zo = -r; zo <= r; zo++) {
+                        int t = level->getTile(x + xo, y + yo, z + zo);
+                        if (t == Tile::leaves->id) {
+                            int currentData = level->getData(x + xo, y + yo, z + zo);
+                            if ((currentData & LeafTile::UPDATE_LEAF_BIT) == 0) {
+                                level->setDataNoUpdate(x + xo, y + yo, z + zo, currentData | LeafTile::UPDATE_LEAF_BIT);
+                            }
+                        }
                     }
-                }
-            }
         }
     }
 
     int getTexture(int face, int data) override {
         if (face == 1) return 21;
         if (face == 0) return 21;
-        if (data == DARK_TRUNK)  return 4 + 7 * 16;
+        if (data == DARK_TRUNK) return 4 + 7 * 16;
         if (data == BIRCH_TRUNK) return 5 + 7 * 16;
         return 20;
     }
 
 protected:
-    int getSpawnResourcesAuxValue(int data) override {
-        return data;
-    }
+    int getSpawnResourcesAuxValue(int data) override { return data; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__TreeTile_H__*/

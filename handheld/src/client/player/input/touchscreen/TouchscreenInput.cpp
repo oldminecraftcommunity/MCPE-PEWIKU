@@ -31,229 +31,228 @@ static int cUnreadChat = 0;
 //
 
 static void Copy(int n, float* x, float* y, float* dx, float* dy) {
-	for (int i = 0; i < n; ++i) {
-		dx[i] = x[i];
-		dy[i] = y[i];
-	}
+    for (int i = 0; i < n; ++i) {
+        dx[i] = x[i];
+        dy[i] = y[i];
+    }
 }
 
 static void Translate(int n, float* x, float* y, float xt, float yt) {
-	for (int i = 0; i < n; ++i) {
-		x[i] += xt;
-		y[i] += yt;
-	}
+    for (int i = 0; i < n; ++i) {
+        x[i] += xt;
+        y[i] += yt;
+    }
 }
 
 static void Scale(int n, float* x, float* y, float xt, float yt) {
-	for (int i = 0; i < n; ++i) {
-		x[i] *= xt;
-		y[i] *= yt;
-	}
+    for (int i = 0; i < n; ++i) {
+        x[i] *= xt;
+        y[i] *= yt;
+    }
 }
 
-static void Transformed(int n, float* x, float* y, float* dx, float* dy, float xt, float yt, float sx=1.0f, float sy=1.0f) {
-	Copy(n, x, y, dx, dy);
-	Scale(n, dx, dy, sx, sy);
-	Translate(n, dx, dy, xt, yt);
+static void
+Transformed(int n, float* x, float* y, float* dx, float* dy, float xt, float yt, float sx = 1.0f, float sy = 1.0f) {
+    Copy(n, x, y, dx, dy);
+    Scale(n, dx, dy, sx, sy);
+    Translate(n, dx, dy, xt, yt);
 
-	//for (int i = 0; i < n; ++i) {
-	//	LOGI("{}. ({:f}, {:f})\n", i, dx[i], dy[i]);
-	//}
+    //for (int i = 0; i < n; ++i) {
+    //  LOGI("{}. ({:f}, {:f})\n", i, dx[i], dy[i]);
+    //}
 }
 
 TouchscreenInput_TestFps::TouchscreenInput_TestFps(Minecraft* mc, Options* options)
-	: _boundingRectangle(0, 0, 1, 1),
-	  _options(options),
-	  _minecraft(mc) {
-	releaseAllKeys();
-	onConfigChanged( createConfig(mc) );
+    : _boundingRectangle(0, 0, 1, 1), _options(options), _minecraft(mc) {
+    releaseAllKeys();
+    onConfigChanged(createConfig(mc));
 
-	Tesselator& t = Tesselator::instance;
-	const int alpha = 128;
-	t.color( 0xc0c0c0, alpha); cPressed  = t.getColor();
-	t.color( 0xffffff, alpha); cReleased = t.getColor();
-	t.color( 0xffffff, alpha / 4); cDiscreet = t.getColor();
-    t.color( 0xc0c0c0, 80); cPressedPause=t.getColor();
-    t.color( 0xffffff, 80); cReleasedPause=t.getColor();
-	t.color( 0xffffa0, 224); cUnreadChat = t.getColor();
+    Tesselator& t = Tesselator::instance;
+    const int alpha = 128;
+    t.color(0xc0c0c0, alpha);
+    cPressed = t.getColor();
+    t.color(0xffffff, alpha);
+    cReleased = t.getColor();
+    t.color(0xffffff, alpha / 4);
+    cDiscreet = t.getColor();
+    t.color(0xc0c0c0, 80);
+    cPressedPause = t.getColor();
+    t.color(0xffffff, 80);
+    cReleasedPause = t.getColor();
+    t.color(0xffffa0, 224);
+    cUnreadChat = t.getColor();
 }
 
 TouchscreenInput_TestFps::~TouchscreenInput_TestFps() {
-	clear();
+    clear();
 }
 
 void TouchscreenInput_TestFps::clear() {
-	_model.clear();
+    _model.clear();
 
-	delete aUpLeft; aUpLeft = nullptr; // @todo: SAFEDEL
-	delete aUpRight; aUpRight = nullptr;
+    delete aUpLeft;
+    aUpLeft = nullptr; // @todo: SAFEDEL
+    delete aUpRight;
+    aUpRight = nullptr;
 }
 
 bool TouchscreenInput_TestFps::isButtonDown(int areaId) {
-	return _buttons[areaId - AREA_DPAD_FIRST];
+    return _buttons[areaId - AREA_DPAD_FIRST];
 }
-
 
 void TouchscreenInput_TestFps::onConfigChanged(const Config& c) {
-	clear();
+    clear();
 
-	const float w = (float)c.width;
-	const float h = (float)c.height;
+    const float w = (float)c.width;
+    const float h = (float)c.height;
 
-	/*
-	// Code for "Move when touching left side of the screen"
-	float x0[] = {  0,  w * 0.3f,  w * 0.3f,     0 };
-	float y0[] = {	0,	       0,      h-32,  h-32 };
+    /*
+    // Code for "Move when touching left side of the screen"
+    float x0[] = {  0,  w * 0.3f,  w * 0.3f,     0 };
+    float y0[] = {  0,         0,      h-32,  h-32 };
 
-	_model.addArea(AREA_MOVE, new RectangleArea(0, 0, w*0.3f, h-32));
-	*/
+    _model.addArea(AREA_MOVE, new RectangleArea(0, 0, w*0.3f, h-32));
+    */
 
-	// Code for "D-pad with jump in center"
-	// A button is 16 units wide, a unit is 3 to h / 96 pixels
-	const float unit = 3.0f + _options->dpadScale * (h / 96.0f - 3.0f);
-	const float Bw = 16.0f * unit;
-	const float Bh = Bw;
-	// temp data
-	float xx;
-	float yy;
+    // Code for "D-pad with jump in center"
+    // A button is 16 units wide, a unit is 3 to h / 96 pixels
+    const float unit = 3.0f + _options->dpadScale * (h / 96.0f - 3.0f);
+    const float Bw = 16.0f * unit;
+    const float Bh = Bw;
+    // temp data
+    float xx;
+    float yy;
 
-	const float BaseY = -8 + h - 3.0f * Bh;
-	const float BaseX = _options->isLeftHanded? -8 + w - 3 * Bw
-											:	8 + 0;
-	// Setup the bounding rectangle
-	_boundingRectangle = RectangleArea(BaseX, BaseY, BaseX + 3 * Bw, BaseY + 3 * Bh);
+    const float BaseY = -8 + h - 3.0f * Bh;
+    const float BaseX = _options->isLeftHanded ? -8 + w - 3 * Bw : 8 + 0;
+    // Setup the bounding rectangle
+    _boundingRectangle = RectangleArea(BaseX, BaseY, BaseX + 3 * Bw, BaseY + 3 * Bh);
 
-	xx = BaseX + Bw; yy = BaseY;
-	_model.addArea(AREA_DPAD_N, aUp = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
-	xx = BaseX;
-	aUpLeft = new RectangleArea(xx, yy, xx+Bw, yy+Bh);
-	xx = BaseX + 2 * Bw;
-	aUpRight = new RectangleArea(xx, yy, xx+Bw, yy+Bh);
+    xx = BaseX + Bw;
+    yy = BaseY;
+    _model.addArea(AREA_DPAD_N, aUp = new RectangleArea(xx, yy, xx + Bw, yy + Bh));
+    xx = BaseX;
+    aUpLeft = new RectangleArea(xx, yy, xx + Bw, yy + Bh);
+    xx = BaseX + 2 * Bw;
+    aUpRight = new RectangleArea(xx, yy, xx + Bw, yy + Bh);
 
-	xx = BaseX + Bw; yy = BaseY + Bh;
-	_model.addArea(AREA_DPAD_C, aJump = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
+    xx = BaseX + Bw;
+    yy = BaseY + Bh;
+    _model.addArea(AREA_DPAD_C, aJump = new RectangleArea(xx, yy, xx + Bw, yy + Bh));
 
-	xx = BaseX + Bw; yy = BaseY + 2 * Bh;
-	_model.addArea(AREA_DPAD_S, aDown = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
+    xx = BaseX + Bw;
+    yy = BaseY + 2 * Bh;
+    _model.addArea(AREA_DPAD_S, aDown = new RectangleArea(xx, yy, xx + Bw, yy + Bh));
 
-	xx = BaseX; yy = BaseY + Bh;
-	_model.addArea(AREA_DPAD_W, aLeft = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
+    xx = BaseX;
+    yy = BaseY + Bh;
+    _model.addArea(AREA_DPAD_W, aLeft = new RectangleArea(xx, yy, xx + Bw, yy + Bh));
 
-	xx = BaseX + 2 * Bw; yy = BaseY + Bh;
-	_model.addArea(AREA_DPAD_E, aRight = new RectangleArea(xx, yy, xx+Bw, yy+Bh));
+    xx = BaseX + 2 * Bw;
+    yy = BaseY + Bh;
+    _model.addArea(AREA_DPAD_E, aRight = new RectangleArea(xx, yy, xx + Bw, yy + Bh));
 
-	const float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
-	const float btnSize = Mth::Min(18.0f * Gui::scale.value, maxPixels);
-	_model.addArea(AREA_CHAT, aChat = new RectangleArea(w - 4 - btnSize, 4, w - 4, 4 + btnSize));
+    const float maxPixels = _minecraft->pixelCalc.millimetersToPixels(10);
+    const float btnSize = Mth::Min(18.0f * Gui::scale.value, maxPixels);
+    _model.addArea(AREA_CHAT, aChat = new RectangleArea(w - 4 - btnSize, 4, w - 4, 4 + btnSize));
 
-	//rebuild();
+    //rebuild();
 }
 
-void TouchscreenInput_TestFps::setKey( int key, bool state )
-{
-	LOGI("setKey: {}, {}\n", key, static_cast<int>(state));
-	int id = -1;
-	if (key == _options->keyUp.key) id = KEY_UP;
-	if (key == _options->keyDown.key) id = KEY_DOWN;
-	if (key == _options->keyLeft.key) id = KEY_LEFT;
-	if (key == _options->keyRight.key) id = KEY_RIGHT;
-	if (key == _options->keyJump.key) id = KEY_JUMP;
-	if (key == _options->keySneak.key) id = KEY_SNEAK;
-	if (key == _options->keyCraft.key) id = KEY_CRAFT;
-	if (id >= 0) {
-		_keys[id] = state;
-	}
+void TouchscreenInput_TestFps::setKey(int key, bool state) {
+    LOGI("setKey: {}, {}\n", key, static_cast<int>(state));
+    int id = -1;
+    if (key == _options->keyUp.key) id = KEY_UP;
+    if (key == _options->keyDown.key) id = KEY_DOWN;
+    if (key == _options->keyLeft.key) id = KEY_LEFT;
+    if (key == _options->keyRight.key) id = KEY_RIGHT;
+    if (key == _options->keyJump.key) id = KEY_JUMP;
+    if (key == _options->keySneak.key) id = KEY_SNEAK;
+    if (key == _options->keyCraft.key) id = KEY_CRAFT;
+    if (id >= 0) {
+        _keys[id] = state;
+    }
 }
 
-void TouchscreenInput_TestFps::releaseAllKeys()
-{
-	xa = 0;
-	ya = 0;
+void TouchscreenInput_TestFps::releaseAllKeys() {
+    xa = 0;
+    ya = 0;
 
-	for (int i = 0; i<8; ++i)
-		_buttons[i] = false;
-	for (int i = 0; i<NumKeys; ++i)
-		_keys[i] = false;
-	_pressedJump = false;
-	_allowHeightChange = false;
+    for (int i = 0; i < 8; ++i)
+        _buttons[i] = false;
+    for (int i = 0; i < NumKeys; ++i)
+        _keys[i] = false;
+    _pressedJump = false;
+    _allowHeightChange = false;
 }
 
-void TouchscreenInput_TestFps::tick( Player* player )
-{
-	xa = 0;
-	ya = 0;
-	jumping = false;
+void TouchscreenInput_TestFps::tick(Player* player) {
+    xa = 0;
+    ya = 0;
+    jumping = false;
 
-	//bool gotEvent = false;
-	bool heldJump = false;
-	bool tmpForward = false;
-	bool tmpNorthJump = false;
-	bool isChatClicked = false;
+    //bool gotEvent = false;
+    bool heldJump = false;
+    bool tmpForward = false;
+    bool tmpNorthJump = false;
+    bool isChatClicked = false;
 
-	for (int i = 0; i < 8; ++i)
-		_buttons[i] = false;
+    for (int i = 0; i < 8; ++i)
+        _buttons[i] = false;
 
-	const int* pointerIds;
-	int pointerCount = Multitouch::getActivePointerIdsThisUpdate(&pointerIds);
-	for (int i = 0; i < pointerCount; ++i) {
-		int p = pointerIds[i];
-		int x = Multitouch::getX(p);
-		int y = Multitouch::getY(p);
+    const int* pointerIds;
+    int pointerCount = Multitouch::getActivePointerIdsThisUpdate(&pointerIds);
+    for (int i = 0; i < pointerCount; ++i) {
+        int p = pointerIds[i];
+        int x = Multitouch::getX(p);
+        int y = Multitouch::getY(p);
 
-		if (_boundingRectangle.isInside((float)x, (float)y) && _forward && !isChangingFlightHeight)
-		{
-			float angle = Mth::PI + Mth::atan2(y - _boundingRectangle.centerY(), x - _boundingRectangle.centerX());
-			ya = Mth::sin(angle);
-			xa = Mth::cos(angle);
-			tmpForward = true;
-		}
+        if (_boundingRectangle.isInside((float)x, (float)y) && _forward && !isChangingFlightHeight) {
+            float angle = Mth::PI + Mth::atan2(y - _boundingRectangle.centerY(), x - _boundingRectangle.centerX());
+            ya = Mth::sin(angle);
+            xa = Mth::cos(angle);
+            tmpForward = true;
+        }
 
-		int areaId = _model.getPointerId(x, y, p);
-		if (Multitouch::isPressed(p) && (areaId == AREA_CHAT || _chatPointer == p))
-			_chatPointer = areaId == AREA_CHAT ? p : -1;
-		if (areaId < AREA_DPAD_FIRST)
-		{
-			continue;
-		}
+        int areaId = _model.getPointerId(x, y, p);
+        if (Multitouch::isPressed(p) && (areaId == AREA_CHAT || _chatPointer == p))
+            _chatPointer = areaId == AREA_CHAT ? p : -1;
+        if (areaId < AREA_DPAD_FIRST) {
+            continue;
+        }
 
-		bool setButton = false;
+        bool setButton = false;
 
-		if (Multitouch::isPressed(p))
-			_allowHeightChange = (areaId == AREA_DPAD_C);
+        if (Multitouch::isPressed(p)) _allowHeightChange = (areaId == AREA_DPAD_C);
 
-        if (areaId == AREA_DPAD_C)
-		{
-			setButton = true;
-			heldJump = true;
-			// If we're in water or pressed down on the button: jump
-			if (player->isInWater()) {
-				jumping = true;
-			}
-			else if (Multitouch::isPressed(p)) {
-				jumping = true;
-			} // Or if we are walking forward, jump while going forward!
-			else if (_forward && !player->abilities.flying) {
-				areaId = AREA_DPAD_N;
-				tmpNorthJump = true;
-				//jumping = true;
-				ya += 1;
-			}
-		}
+        if (areaId == AREA_DPAD_C) {
+            setButton = true;
+            heldJump = true;
+            // If we're in water or pressed down on the button: jump
+            if (player->isInWater()) {
+                jumping = true;
+            } else if (Multitouch::isPressed(p)) {
+                jumping = true;
+            } // Or if we are walking forward, jump while going forward!
+            else if (_forward && !player->abilities.flying) {
+                areaId = AREA_DPAD_N;
+                tmpNorthJump = true;
+                //jumping = true;
+                ya += 1;
+            }
+        }
 
-		if	(areaId == AREA_DPAD_N)
-		{
-			setButton = true;
-			if (player->isInWater())
-				jumping = true;
-			else if (!isChangingFlightHeight)
-				tmpForward = true;
-			ya += 1;
-		}
-		else if (areaId == AREA_DPAD_S && !_forward)
-		{
-			setButton = true;
+        if (areaId == AREA_DPAD_N) {
+            setButton = true;
+            if (player->isInWater())
+                jumping = true;
+            else if (!isChangingFlightHeight)
+                tmpForward = true;
+            ya += 1;
+        } else if (areaId == AREA_DPAD_S && !_forward) {
+            setButton = true;
             ya -= 1;
-			/*
+            /*
             if (Multitouch::isReleased(p)) {
                 float now = getTimeS();
                 if (now - _sneakTapTime < 0.4f) {
@@ -265,226 +264,218 @@ void TouchscreenInput_TestFps::tick( Player* player )
                     _sneakTapTime = now;
                 }
             }
-			*/
+            */
+        } else if (areaId == AREA_DPAD_W && !_forward) {
+            setButton = true;
+            xa += 1;
+        } else if (areaId == AREA_DPAD_E && !_forward) {
+            setButton = true;
+            xa -= 1;
+        } else if (areaId == AREA_CHAT && _chatPointer == p) {
+            setButton = true;
+            isChatClicked |= Multitouch::isReleased(p);
         }
-		else if (areaId == AREA_DPAD_W && !_forward)
-		{
-			setButton = true;
-			xa += 1;
-		}
-		else if (areaId == AREA_DPAD_E && !_forward)
-		{
-			setButton = true;
-			xa -= 1;
-		}
-		else if (areaId == AREA_CHAT && _chatPointer == p)
-		{
-			setButton = true;
-			isChatClicked |= Multitouch::isReleased(p);
-		}
-		_buttons[areaId - AREA_DPAD_FIRST] = setButton;
-	}
+        _buttons[areaId - AREA_DPAD_FIRST] = setButton;
+    }
 
-	_forward = tmpForward;
+    _forward = tmpForward;
 
-	// Only jump once at a time
-	if (tmpNorthJump) {
-		if (!_northJump)
-			jumping = true;
-		_northJump = true;
-	}
-	else _northJump = false;
+    // Only jump once at a time
+    if (tmpNorthJump) {
+        if (!_northJump) jumping = true;
+        _northJump = true;
+    } else
+        _northJump = false;
 
-	isChangingFlightHeight = false;
-	wantUp   = isButtonDown(AREA_DPAD_N) && (_allowHeightChange & (_pressedJump | wantUp));
-	wantDown = isButtonDown(AREA_DPAD_S) && (_allowHeightChange & (_pressedJump | wantDown));
-	if (player->abilities.flying && (wantUp || wantDown || (heldJump && !_forward)))
-	{
-		isChangingFlightHeight = true;
-		ya = 0;
-	}
-	_renderFlightImage = player->abilities.flying;
+    isChangingFlightHeight = false;
+    wantUp = isButtonDown(AREA_DPAD_N) && (_allowHeightChange & (_pressedJump | wantUp));
+    wantDown = isButtonDown(AREA_DPAD_S) && (_allowHeightChange & (_pressedJump | wantDown));
+    if (player->abilities.flying && (wantUp || wantDown || (heldJump && !_forward))) {
+        isChangingFlightHeight = true;
+        ya = 0;
+    }
+    _renderFlightImage = player->abilities.flying;
 
-	if (_keys[KEY_UP]) ya++;
-	if (_keys[KEY_DOWN]) ya--;
-	if (_keys[KEY_LEFT]) xa++;
-	if (_keys[KEY_RIGHT]) xa--;
-	if (_keys[KEY_JUMP]) jumping = true;
-	//sneaking = _keys[KEY_SNEAK];
-	if (_keys[KEY_CRAFT])
-		player->startCrafting((int)player->x, (int)player->y, (int)player->z, Recipe::SIZE_2X2);
+    if (_keys[KEY_UP]) ya++;
+    if (_keys[KEY_DOWN]) ya--;
+    if (_keys[KEY_LEFT]) xa++;
+    if (_keys[KEY_RIGHT]) xa--;
+    if (_keys[KEY_JUMP]) jumping = true;
+    //sneaking = _keys[KEY_SNEAK];
+    if (_keys[KEY_CRAFT]) player->startCrafting((int)player->x, (int)player->y, (int)player->z, Recipe::SIZE_2X2);
 
-	if (sneaking) {
-		xa *= 0.3f;
-		ya *= 0.3f;
-	}
-	//printf("\n>- %f %f\n", xa, ya);
-	_pressedJump = heldJump;
+    if (sneaking) {
+        xa *= 0.3f;
+        ya *= 0.3f;
+    }
+    //printf("\n>- %f %f\n", xa, ya);
+    _pressedJump = heldJump;
 
-	// Opening a screen resets the pointers
-	if (isChatClicked && !_options->hideGui)
-		openChat();
+    // Opening a screen resets the pointers
+    if (isChatClicked && !_options->hideGui) openChat();
 }
 
-void TouchscreenInput_TestFps::openChat()
-{
-	_chatPointer = -1;
-	_minecraft->soundEngine->playUI("random.click", 1, 1);
-	_minecraft->screenChooser.setScreen(SCREEN_CHAT);
+void TouchscreenInput_TestFps::openChat() {
+    _chatPointer = -1;
+    _minecraft->soundEngine->playUI("random.click", 1, 1);
+    _minecraft->screenChooser.setScreen(SCREEN_CHAT);
 }
 
 static void drawRectangleArea(Tesselator& t, RectangleArea* a, int ux, int vy, float ssz = 64.0f) {
-	const float pm = 1.0f / 256.0f;
-	const float sz = ssz * pm;
-	const float uu = (float)(ux) * pm;
-	const float vv = (float)(vy) * pm;
-	const float x0 = Gui::scale.toGui(a->_x0);
-	const float x1 = Gui::scale.toGui(a->_x1);
-	const float y0 = Gui::scale.toGui(a->_y0);
-	const float y1 = Gui::scale.toGui(a->_y1);
+    const float pm = 1.0f / 256.0f;
+    const float sz = ssz * pm;
+    const float uu = (float)(ux)*pm;
+    const float vv = (float)(vy)*pm;
+    const float x0 = Gui::scale.toGui(a->_x0);
+    const float x1 = Gui::scale.toGui(a->_x1);
+    const float y0 = Gui::scale.toGui(a->_y0);
+    const float y1 = Gui::scale.toGui(a->_y1);
 
-	t.vertexUV(x0, y1, 0, uu,	vv+sz);
-	t.vertexUV(x1, y1, 0, uu+sz,vv+sz);
-	t.vertexUV(x1, y0, 0, uu+sz,vv);
-	t.vertexUV(x0, y0, 0, uu,	vv);
+    t.vertexUV(x0, y1, 0, uu, vv + sz);
+    t.vertexUV(x1, y1, 0, uu + sz, vv + sz);
+    t.vertexUV(x1, y0, 0, uu + sz, vv);
+    t.vertexUV(x0, y0, 0, uu, vv);
 }
 
 static void drawPolygonArea(Tesselator& t, PolygonArea* a, int x, int y) {
-	float pm = 1.0f / 256.0f;
-	float sz = 64.0f * pm;
-	float uu = (float)(x) * pm;
-	float vv = (float)(y) * pm;
+    float pm = 1.0f / 256.0f;
+    float sz = 64.0f * pm;
+    float uu = (float)(x)*pm;
+    float vv = (float)(y)*pm;
 
-	float uvs[] = {uu, vv, uu+sz, vv, uu+sz, vv+sz, uu, vv+sz};
-	const int o = 0;
+    float uvs[] = {uu, vv, uu + sz, vv, uu + sz, vv + sz, uu, vv + sz};
+    const int o = 0;
 
-	for (int j = 0; j < a->_numPoints; ++j) {
-		t.vertexUV(Gui::scale.toGui(a->_x[j]), Gui::scale.toGui(a->_y[j]), 0, uvs[(o+j+j)&7], uvs[(o+j+j+1)&7]);
-	}
+    for (int j = 0; j < a->_numPoints; ++j) {
+        t.vertexUV(
+            Gui::scale.toGui(a->_x[j]), Gui::scale.toGui(a->_y[j]), 0, uvs[(o + j + j) & 7], uvs[(o + j + j + 1) & 7]
+        );
+    }
 }
 
-void TouchscreenInput_TestFps::render( float a ) {
-	//return;
+void TouchscreenInput_TestFps::render(float a) {
+    //return;
 
-	//static Stopwatch sw;
-	//sw.start();
+    //static Stopwatch sw;
+    //sw.start();
 
+    //glColor4f2(1, 0, 1, 1.0f);
+    //glDisable2(GL_CULL_FACE);
+    glDisable2(GL_ALPHA_TEST);
 
-	//glColor4f2(1, 0, 1, 1.0f);
-	//glDisable2(GL_CULL_FACE);
-	glDisable2(GL_ALPHA_TEST);
+    glEnable2(GL_BLEND);
+    glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    _minecraft->textures->loadAndBindTexture("gui/gui.png");
 
-	glEnable2(GL_BLEND);
-	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	_minecraft->textures->loadAndBindTexture("gui/gui.png");
-	
-	//glDisable2(GL_TEXTURE_2D);
+    //glDisable2(GL_TEXTURE_2D);
 
-	rebuild();
-	//drawArrayVTC(_bufferId, 5 * 2 * 3, 24);
+    rebuild();
+    //drawArrayVTC(_bufferId, 5 * 2 * 3, 24);
 
-	glDisable2(GL_BLEND);
-	//glEnable2(GL_TEXTURE_2D);
-	//glEnable2(GL_CULL_FACE);
+    glDisable2(GL_BLEND);
+    //glEnable2(GL_TEXTURE_2D);
+    //glEnable2(GL_CULL_FACE);
 
-	//sw.stop();
-	//sw.printEvery(100, "buttons");
+    //sw.stop();
+    //sw.printEvery(100, "buttons");
 }
 
-const RectangleArea& TouchscreenInput_TestFps::getRectangleArea()
-{
-	return _boundingRectangle;
+const RectangleArea& TouchscreenInput_TestFps::getRectangleArea() {
+    return _boundingRectangle;
 }
-const RectangleArea& TouchscreenInput_TestFps::getChatRectangleArea()
-{
-	return *aChat;
+const RectangleArea& TouchscreenInput_TestFps::getChatRectangleArea() {
+    return *aChat;
 }
 
 void TouchscreenInput_TestFps::rebuild() {
-	if (_options->hideGui)
-		return;
-    
-	Tesselator& t = Tesselator::instance;
-	//LOGI("instance is: {}, {}, {}, {}, {}, {} FOR {}\n", static_cast<const void*>(&t), static_cast<const void*>(aLeft), static_cast<const void*>(aRight), static_cast<const void*>(aUp), static_cast<const void*>(aDown), static_cast<const void*>(aJump), _bufferId);
-	//t.setAccessMode(Tesselator::ACCESS_DYNAMIC);
-	t.begin();
+    if (_options->hideGui) return;
 
-	const int imageU = 0;
-	const int imageV = 107;
-	const int imageSize = 26;
+    Tesselator& t = Tesselator::instance;
+    //LOGI("instance is: {}, {}, {}, {}, {}, {} FOR {}\n", static_cast<const void*>(&t), static_cast<const void*>(aLeft), static_cast<const void*>(aRight), static_cast<const void*>(aUp), static_cast<const void*>(aDown), static_cast<const void*>(aJump), _bufferId);
+    //t.setAccessMode(Tesselator::ACCESS_DYNAMIC);
+    t.begin();
 
-	bool northDiagonals = !isChangingFlightHeight && (_northJump || _forward);
+    const int imageU = 0;
+    const int imageV = 107;
+    const int imageSize = 26;
 
-	// render left button
-	if (northDiagonals || isChangingFlightHeight) t.colorABGR(cDiscreet);
-    else if (isButtonDown(AREA_DPAD_W)) t.colorABGR(cPressed);
-	else						   t.colorABGR(cReleased);
-	drawRectangleArea(t, aLeft, imageU + imageSize, imageV, (float)imageSize);
+    bool northDiagonals = !isChangingFlightHeight && (_northJump || _forward);
 
-	// render right button
-	if (northDiagonals || isChangingFlightHeight) t.colorABGR(cDiscreet);
-	else if (isButtonDown(AREA_DPAD_E)) t.colorABGR(cPressed);
-	else						   t.colorABGR(cReleased);
-	drawRectangleArea(t, aRight, imageU + imageSize * 3, imageV, (float)imageSize);
+    // render left button
+    if (northDiagonals || isChangingFlightHeight)
+        t.colorABGR(cDiscreet);
+    else if (isButtonDown(AREA_DPAD_W))
+        t.colorABGR(cPressed);
+    else
+        t.colorABGR(cReleased);
+    drawRectangleArea(t, aLeft, imageU + imageSize, imageV, (float)imageSize);
 
-	// render forward button
-	if (isButtonDown(AREA_DPAD_N)) t.colorABGR(cPressed);
-	else						   t.colorABGR(cReleased);
-	if (isChangingFlightHeight)
-	{
-		drawRectangleArea(t, aUp, imageU + imageSize * 2, imageV + imageSize, (float)imageSize);
-	}
-	else
-	{
-		drawRectangleArea(t, aUp, imageU, imageV, (float)imageSize);
-	}
-	
-	// render diagonals, if available
-	if (northDiagonals)
-	{
-		t.colorABGR(cReleased);
-		drawRectangleArea(t, aUpLeft, imageU, imageV + imageSize, (float)imageSize);
-		drawRectangleArea(t, aUpRight, imageU + imageSize, imageV + imageSize, (float)imageSize);
-	}
+    // render right button
+    if (northDiagonals || isChangingFlightHeight)
+        t.colorABGR(cDiscreet);
+    else if (isButtonDown(AREA_DPAD_E))
+        t.colorABGR(cPressed);
+    else
+        t.colorABGR(cReleased);
+    drawRectangleArea(t, aRight, imageU + imageSize * 3, imageV, (float)imageSize);
 
-	// render backwards button
-	if (northDiagonals) t.colorABGR(cDiscreet);
-	else if (isButtonDown(AREA_DPAD_S)) t.colorABGR(cPressed);
-	else						   t.colorABGR(cReleased);
-	if (isChangingFlightHeight)
-	{
-		drawRectangleArea(t, aDown, imageU + imageSize * 3, imageV + imageSize, (float)imageSize);
-	}
-	else
-	{
-		drawRectangleArea(t, aDown, imageU + imageSize * 2, imageV, (float)imageSize);
-	}
+    // render forward button
+    if (isButtonDown(AREA_DPAD_N))
+        t.colorABGR(cPressed);
+    else
+        t.colorABGR(cReleased);
+    if (isChangingFlightHeight) {
+        drawRectangleArea(t, aUp, imageU + imageSize * 2, imageV + imageSize, (float)imageSize);
+    } else {
+        drawRectangleArea(t, aUp, imageU, imageV, (float)imageSize);
+    }
 
-	// render jump / flight button
-	if (_renderFlightImage && northDiagonals) t.colorABGR(cDiscreet);
-	else if (isButtonDown(AREA_DPAD_C)) t.colorABGR(cPressed);
-	else						   t.colorABGR(cReleased);
-	if (_renderFlightImage)
-	{
-		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV + imageSize, (float)imageSize);
-	}
-	else
-	{
-		drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
-	}
-	
+    // render diagonals, if available
+    if (northDiagonals) {
+        t.colorABGR(cReleased);
+        drawRectangleArea(t, aUpLeft, imageU, imageV + imageSize, (float)imageSize);
+        drawRectangleArea(t, aUpRight, imageU + imageSize, imageV + imageSize, (float)imageSize);
+    }
 
-	if (!_minecraft->screen) {
-		if (isButtonDown(AREA_CHAT)) t.colorABGR(cPressedPause);
-		else t.colorABGR(_minecraft->gui.chat.hasUnread() ? cUnreadChat : cReleasedPause);
-		drawRectangleArea(t, aChat, 200, 82, 18.0f);
-	}
+    // render backwards button
+    if (northDiagonals)
+        t.colorABGR(cDiscreet);
+    else if (isButtonDown(AREA_DPAD_S))
+        t.colorABGR(cPressed);
+    else
+        t.colorABGR(cReleased);
+    if (isChangingFlightHeight) {
+        drawRectangleArea(t, aDown, imageU + imageSize * 3, imageV + imageSize, (float)imageSize);
+    } else {
+        drawRectangleArea(t, aDown, imageU + imageSize * 2, imageV, (float)imageSize);
+    }
 
-//t.end(true, _bufferId);
-	//return;
+    // render jump / flight button
+    if (_renderFlightImage && northDiagonals)
+        t.colorABGR(cDiscreet);
+    else if (isButtonDown(AREA_DPAD_C))
+        t.colorABGR(cPressed);
+    else
+        t.colorABGR(cReleased);
+    if (_renderFlightImage) {
+        drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV + imageSize, (float)imageSize);
+    } else {
+        drawRectangleArea(t, aJump, imageU + imageSize * 4, imageV, (float)imageSize);
+    }
 
-	t.draw();
-	//RenderChunk _render = t.end(true, _bufferId);
-	//t.setAccessMode(Tesselator::ACCESS_STATIC);
-	//_bufferId = _render.vboId;
+    if (!_minecraft->screen) {
+        if (isButtonDown(AREA_CHAT))
+            t.colorABGR(cPressedPause);
+        else
+            t.colorABGR(_minecraft->gui.chat.hasUnread() ? cUnreadChat : cReleasedPause);
+        drawRectangleArea(t, aChat, 200, 82, 18.0f);
+    }
+
+    //t.end(true, _bufferId);
+    //return;
+
+    t.draw();
+    //RenderChunk _render = t.end(true, _bufferId);
+    //t.setAccessMode(Tesselator::ACCESS_STATIC);
+    //_bufferId = _render.vboId;
 }

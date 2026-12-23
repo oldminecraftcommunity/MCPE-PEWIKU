@@ -4,78 +4,76 @@
 #include "../../level/Level.h"
 #include "../../item/Item.h"
 
-Cow::Cow( Level* level )
-:	super(level)
-{
-	entityRendererId = ER_COW_RENDERER;
+Cow::Cow(Level* level) : super(level) {
+    entityRendererId = ER_COW_RENDERER;
 
-	textureName = "mob/cow.png";
-	setAdultSize(0.9f, 1.3f);
-	attributes.movementSpeed.setBase(0.2f);
-	walkAnimFactor = 1.8f;
+    textureName = "mob/cow.png";
+    setAdultSize(0.9f, 1.3f);
+    attributes.movementSpeed.setBase(0.2f);
+    walkAnimFactor = 1.8f;
 
-	navigation->setAvoidWater(true);
-	addAnimalGoals(2.0f, 1.25f, 0.8f);
+    navigation->setAvoidWater(true);
+    addAnimalGoals(2.0f, 1.25f, 0.8f);
 }
 
 int Cow::getEntityTypeId() const {
-	return MobTypes::Cow;
+    return MobTypes::Cow;
 }
 
 int Cow::getMaxHealth() {
-	return 10;
+    return 10;
 }
 
 void Cow::addAdditonalSaveData(CompoundTag& tag) {
-	super::addAdditonalSaveData(tag);
+    super::addAdditonalSaveData(tag);
 }
 
 void Cow::readAdditionalSaveData(const CompoundTag& tag) {
-	super::readAdditionalSaveData(tag);
+    super::readAdditionalSaveData(tag);
 }
 
-bool Cow::interact( Player* player ) {
-	//ItemInstance item = player->inventory.getSelected();
-	//if (item != NULL && item.id == Item::bucket_empty->id) {
-	//    player->inventory.setItem(player->inventory.selected, /*new*/ ItemInstance(Item::milk));
-	//    return true;
-	//}
-	return super::interact(player);
+bool Cow::interact(Player* player) {
+    //ItemInstance item = player->inventory.getSelected();
+    //if (item != NULL && item.id == Item::bucket_empty->id) {
+    //    player->inventory.setItem(player->inventory.selected, /*new*/ ItemInstance(Item::milk));
+    //    return true;
+    //}
+    return super::interact(player);
 }
 
 const char* Cow::getAmbientSound() {
-	return "mob.cow";
+    return "mob.cow";
 }
 
 std::string Cow::getHurtSound() {
-	return "mob.cowhurt";
+    return "mob.cowhurt";
 }
 
 std::string Cow::getDeathSound() {
-	return "mob.cowhurt";
+    return "mob.cowhurt";
 }
 
 float Cow::getSoundVolume() {
-	return 0.4f;
+    return 0.4f;
 }
 
 int Cow::getDeathLoot() {
-	return Item::leather->id;
+    return Item::leather->id;
 }
 
-void Cow::dropDeathLoot( /*bool wasKilledByPlayer, int playerBonusLevel*/ ) {
-	// drop some leather
-	int count = random.nextInt(3);// + random.nextInt(1 + playerBonusLevel);
-	for (int i = 0; i < count; i++) {
-	    spawnAtLocation(Item::leather->id, 1);
-	}
-	// and some meat
-	count = random.nextInt(3) + 1;
-	for (int i = 0; i < count; i++) {
-	    if (isOnFire()) {
-	        spawnAtLocation(Item::beef_cooked->id, 1);
-	    } else {
-	        spawnAtLocation(Item::beef_raw->id, 1);
-	    }
-	}
+void Cow::dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/) {
+    // drop some leather
+    int count = random.nextInt(3); // + random.nextInt(1 + playerBonusLevel);
+    for (int i = 0; i < count; i++) {
+        spawnAtLocation(Item::leather->id, 1);
+    }
+    // and some meat
+    count = random.nextInt(3) + 1;
+    for (int i = 0; i < count; i++) {
+        if (isOnFire()) {
+            spawnAtLocation(Item::beef_cooked->id, 1);
+        } else {
+            spawnAtLocation(Item::beef_raw->id, 1);
+        }
+    }
 }

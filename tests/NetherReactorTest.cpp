@@ -36,9 +36,10 @@ struct Reactor : MobArena {
 };
 
 std::set<int> reactorItems() {
-    return {Item::yellowDust->id, Item::seeds_melon->id, Tile::mushroom1->id, Tile::mushroom2->id, Item::reeds->id,
-            Tile::cactus->id, Item::netherQuartz->id, Item::arrow->id, Item::bed->id, Item::bone->id, Item::book->id,
-            Item::bow->id, Item::bowl->id, Item::feather->id, Item::painting->id, Item::door_wood->id};
+    return {Item::yellowDust->id, Item::seeds_melon->id, Tile::mushroom1->id,    Tile::mushroom2->id,
+            Item::reeds->id,      Tile::cactus->id,      Item::netherQuartz->id, Item::arrow->id,
+            Item::bed->id,        Item::bone->id,        Item::book->id,         Item::bow->id,
+            Item::bowl->id,       Item::feather->id,     Item::painting->id,     Item::door_wood->id};
 }
 
 } // namespace
@@ -48,7 +49,8 @@ TEST_CASE("A nether reactor gives only the items of its list") {
     REQUIRE(reactor.core() != nullptr);
 
     std::set<int> given;
-    for (int i = 0; i < 5000; ++i) given.insert(reactor.core()->getSpawnItem().id);
+    for (int i = 0; i < 5000; ++i)
+        given.insert(reactor.core()->getSpawnItem().id);
     CHECK(given == reactorItems());
 }
 

@@ -25,12 +25,14 @@ const long Midnight = 14400;
 const int DeadlyDamage = 1000;
 
 // Every chunk is a stone floor in the air, so a level is ready without generating terrain
-class ArenaStorage : public MemoryLevelStorage {
+class ArenaStorage : public MemoryLevelStorage
+{
 public:
     ChunkStorage* createChunkStorage(Dimension* dimension) override { return &chunks; }
 
 private:
-    class Chunks : public ChunkStorage {
+    class Chunks : public ChunkStorage
+    {
     public:
         LevelChunk* load(Level* level, int x, int z) override;
     };
@@ -39,7 +41,8 @@ private:
 };
 
 // A survival level on normal difficulty: a wide stone floor and no mobs
-class MobArena {
+class MobArena
+{
     struct Statics {
         Statics();
     };
@@ -93,13 +96,15 @@ DamageSource hitBy(Entity* attacker);
 ItemInstance* putInHand(Player* player, const ItemInstance& item);
 
 // Counts the sounds and the particles of one name
-class EffectCounter : public LevelListener {
+class EffectCounter : public LevelListener
+{
 public:
     EffectCounter(Level& level, const std::string& name);
     ~EffectCounter() override;
 
     using LevelListener::addParticle;
-    void addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) override;
+    void
+    addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) override;
     void playSound(const std::string& name, float x, float y, float z, float volume, float pitch) override;
 
     int count;

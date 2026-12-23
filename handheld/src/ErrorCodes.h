@@ -3,10 +3,7 @@
 
 namespace ErrorCodes {
 
-enum Enum {
-	Unknown,
-	ContainerRefStillExistsAfterDestruction
-};
+enum Enum { Unknown, ContainerRefStillExistsAfterDestruction };
 
 }
 

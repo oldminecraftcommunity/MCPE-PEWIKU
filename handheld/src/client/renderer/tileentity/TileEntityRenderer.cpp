@@ -5,28 +5,21 @@
 #include "../../../world/level/Level.h"
 #include "../../../world/level/tile/entity/TileEntity.h"
 
-TileEntityRenderer::TileEntityRenderer()
-:   tileEntityRenderDispatcher(nullptr)
-{
+TileEntityRenderer::TileEntityRenderer() : tileEntityRenderDispatcher(nullptr) {}
+
+void TileEntityRenderer::bindTexture(const std::string& resourceName) {
+    Textures* t = tileEntityRenderDispatcher->textures;
+    if (t != nullptr) t->loadAndBindTexture(resourceName);
 }
 
-void TileEntityRenderer::bindTexture( const std::string& resourceName )
-{
-	Textures* t = tileEntityRenderDispatcher->textures;
-	if (t != nullptr) t->loadAndBindTexture(resourceName);
+Level* TileEntityRenderer::getLevel() {
+    return tileEntityRenderDispatcher->level;
 }
 
-Level* TileEntityRenderer::getLevel()
-{
-	return tileEntityRenderDispatcher->level;
+void TileEntityRenderer::init(TileEntityRenderDispatcher* tileEntityRenderDispatcher) {
+    this->tileEntityRenderDispatcher = tileEntityRenderDispatcher;
 }
 
-void TileEntityRenderer::init( TileEntityRenderDispatcher* tileEntityRenderDispatcher )
-{
-	this->tileEntityRenderDispatcher = tileEntityRenderDispatcher;
-}
-
-Font* TileEntityRenderer::getFont()
-{
-	return tileEntityRenderDispatcher->getFont();
+Font* TileEntityRenderer::getFont() {
+    return tileEntityRenderDispatcher->getFont();
 }

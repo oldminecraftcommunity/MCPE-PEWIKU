@@ -6,9 +6,9 @@
 class ITouchScreenModel
 {
 public:
-	virtual ~ITouchScreenModel() = default;
-	virtual int getPointerId(const MouseAction& m) { return m.pointerId; }
-	virtual int getPointerId(int x, int y, int pid) { return pid; }
+    virtual ~ITouchScreenModel() = default;
+    virtual int getPointerId(const MouseAction& m) { return m.pointerId; }
+    virtual int getPointerId(int x, int y, int pid) { return pid; }
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__ITouchScreenModel_H__*/

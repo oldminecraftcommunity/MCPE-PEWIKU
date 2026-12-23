@@ -15,8 +15,9 @@ namespace {
 std::string newWorldHashes(long seed) {
     initWorldStatics();
     MemoryLevelStorage storage;
-    std::unique_ptr<ServerLevel> level(new ServerLevel(
-        &storage, "golden", LevelSettings(seed, GameType::Creative), SharedConstants::GeneratorVersion));
+    std::unique_ptr<ServerLevel> level(
+        new ServerLevel(&storage, "golden", LevelSettings(seed, GameType::Creative), SharedConstants::GeneratorVersion)
+    );
     generateWorld(*level);
     return worldHashes(*level);
 }

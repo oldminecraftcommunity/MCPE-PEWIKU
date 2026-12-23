@@ -9,30 +9,32 @@
 class FurnaceTileEntity;
 class ItemInstance;
 
-class FurnaceMenu: public BaseContainerMenu
+class FurnaceMenu : public BaseContainerMenu
 {
-	using super = BaseContainerMenu;
+    using super = BaseContainerMenu;
+
 public:
     FurnaceMenu(FurnaceTileEntity* furnace);
 
     ~FurnaceMenu() override = default;
 
     void setSlot(int slot, ItemInstance* item) override;
-	void setData(int id, int value) override;
-	std::vector<ItemInstance> getItems() override;
+    void setData(int id, int value) override;
+    std::vector<ItemInstance> getItems() override;
 
-	void broadcastChanges() override;
-	void setListener(IContainerListener* listener) override;
+    void broadcastChanges() override;
+    void setListener(IContainerListener* listener) override;
 
-	bool tileEntityDestroyedIsInvalid( int tileEntityId ) override;
+    bool tileEntityDestroyedIsInvalid(int tileEntityId) override;
 
-	FurnaceTileEntity* furnace;
+    FurnaceTileEntity* furnace;
 
-	int furnaceTileEntityId;
+    int furnaceTileEntityId;
+
 private:
-	int lastTickCount;
-	int lastLitTime;
-	int lastLitDuration;
+    int lastTickCount;
+    int lastLitTime;
+    int lastLitDuration;
 };
 
 #endif /*NET_MINECRAFT_WORLD_INVENTORY__FurnaceMenu_H__*/

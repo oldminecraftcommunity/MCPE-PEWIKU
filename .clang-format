@@ -1,6 +1,6 @@
 BasedOnStyle: LLVM
 
-UseTab: ForIndentation
+UseTab: Never
 IndentWidth: 4
 TabWidth: 4
 
@@ -21,6 +21,7 @@ SpaceBeforeParensOptions:
 
 AllowShortFunctionsOnASingleLine: Inline
 AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortCaseLabelsOnASingleLine: true
 
 PackConstructorInitializers: NextLine
 BreakConstructorInitializers: BeforeColon
@@ -34,4 +35,7 @@ AccessModifierOffset: -4
 IndentAccessModifiers: false
 
 ColumnLimit: 120
+# Commented out code would break
+ReflowComments: Never
+BreakStringLiterals: false
 SortIncludes: false

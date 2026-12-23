@@ -11,18 +11,15 @@
 
 class Level;
 
-class SandTile: public Tile
+class SandTile : public Tile
 {
 public:
     static bool instaFall;
 
-    SandTile(int type, int tex)
-	:	Tile(type, tex, Material::sand)
-	{
-    }
+    SandTile(int type, int tex) : Tile(type, tex, Material::sand) {}
 
-	// id == 0 -> not possible to create via serialization (yet)
-	int getEntityTypeId() const { return 0; } // @todo
+    // id == 0 -> not possible to create via serialization (yet)
+    int getEntityTypeId() const { return 0; } // @todo
 
     void onPlace(Level* level, int x, int y, int z) {
         //level->addToTickNextTick(x, y, z, id, getTickDelay());
@@ -32,13 +29,9 @@ public:
         //level->addToTickNextTick(x, y, z, id, getTickDelay());
     }
 
-    void tick(Level* level, int x, int y, int z, Random* random) {
-		checkSlide(level, x, y, z);
-    }
+    void tick(Level* level, int x, int y, int z, Random* random) { checkSlide(level, x, y, z); }
 
-    int getTickDelay() {
-        return 3;
-    }
+    int getTickDelay() { return 3; }
 
     static bool isFree(Level* level, int x, int y, int z) {
         int t = level->getTile(x, y, z);

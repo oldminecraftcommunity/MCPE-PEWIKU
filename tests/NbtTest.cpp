@@ -79,14 +79,16 @@ const Tag::ByteArray* bytesOf(const CompoundTag& tag, const std::string& name) {
 // `depth` compounds, each inside the one before
 Bytes nested(int depth) {
     Bytes bytes;
-    for (int i = 0; i < depth; ++i) bytes.insert(bytes.end(), {0x0a, 0x00, 0x00});
+    for (int i = 0; i < depth; ++i)
+        bytes.insert(bytes.end(), {0x0a, 0x00, 0x00});
     bytes.insert(bytes.end(), depth, 0x00);
     return bytes;
 }
 
 int depthOf(const CompoundTag& root) {
     int depth = 1;
-    for (const CompoundTag* tag = &root; tag->contains("", TagType::Compound); tag = &tag->getCompound("")) ++depth;
+    for (const CompoundTag* tag = &root; tag->contains("", TagType::Compound); tag = &tag->getCompound(""))
+        ++depth;
     return depth;
 }
 
@@ -209,28 +211,29 @@ TEST_CASE("NBT reads cut and broken data without crashing") {
     }
     SUBCASE("a byte array of negative length reads as empty") {
         // Byte array "b" of length -1. Then int "i" 7.
-        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0xff,
-                                            0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00});
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b',  0xff, 0xff, 0xff,
+                                            0xff, 0x03, 0x01, 0x00, 'i',  0x07, 0x00, 0x00, 0x00, 0x00});
         REQUIRE(bytesOf(loaded, "b"));
         CHECK(bytesOf(loaded, "b")->empty());
         CHECK(loaded.getInt("i") == 7);
     }
     SUBCASE("a byte array longer than the data keeps the bytes there are") {
         // Byte array "b" of length 0x7fffffff, then 2 bytes.
-        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0x7f, 0x05, 0x06});
+        const CompoundTag loaded =
+            readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0x7f, 0x05, 0x06});
         REQUIRE(bytesOf(loaded, "b"));
         CHECK(*bytesOf(loaded, "b") == Tag::ByteArray{5, 6});
     }
     SUBCASE("a list longer than the data keeps the tags there are") {
         // List "l": type float, 1000 tags. Then 2 floats and 3 bytes, too few for a float.
-        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l', 0x05, 0xe8, 0x03, 0x00, 0x00,
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l',  0x05, 0xe8, 0x03, 0x00, 0x00,
                                             0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00});
         CHECK(loaded.getList("l") == ListTag::floats({1, 2}));
     }
     SUBCASE("a list of TAG_End with tags in it reads as empty") {
         // List "l": type end, 2 tags. Then int "i" 7.
-        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l', 0x00, 0x02, 0x00, 0x00, 0x00,
-                                            0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00});
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l',  0x00, 0x02, 0x00, 0x00,
+                                            0x00, 0x03, 0x01, 0x00, 'i',  0x07, 0x00, 0x00, 0x00, 0x00});
         CHECK(loaded.getList("l").size() == 0);
         CHECK(loaded.getInt("i") == 7);
     }

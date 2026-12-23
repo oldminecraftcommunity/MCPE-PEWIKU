@@ -6,32 +6,35 @@
 #include "Synth.h"
 class Random;
 
-class ImprovedNoise: public Synth
+class ImprovedNoise : public Synth
 {
 public:
     ImprovedNoise();
 
     ImprovedNoise(Random* random);
-	
-	void init(Random* random);
+
+    void init(Random* random);
 
     float noise(float _x, float _y, float _z);
 
-	float lerp(float t, float a, float b);
+    float lerp(float t, float a, float b);
 
-	float grad2(int hash, float x, float z);
-	float grad(int hash, float x, float y, float z);
+    float grad2(int hash, float x, float z);
+    float grad(int hash, float x, float y, float z);
 
     float getValue(float x, float y) override;
     float getValue(float x, float y, float z);
 
-    void add(float* buffer, float _x, float _y, float _z, int xSize, int ySize, int zSize, float xs, float ys, float zs, float pow);
+    void
+    add(float* buffer, float _x, float _y, float _z, int xSize, int ySize, int zSize, float xs, float ys, float zs,
+        float pow);
 
     int hashCode();
 
-	float xo, yo, zo;
+    float xo, yo, zo;
+
 private:
-	int p[512];
+    int p[512];
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_LEVELGEN_SYNTH__ImprovedNoise_H__*/

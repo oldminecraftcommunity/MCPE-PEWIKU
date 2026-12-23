@@ -7,38 +7,39 @@
 #include "../renderer/Textures.h"
 #include "../../world/level/Level.h"
 
-class HugeExplosionParticle: public Particle
+class HugeExplosionParticle : public Particle
 {
-	using super = Particle;
-public:
-	HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
-		: super(level, x, y, z, 0, 0, 0),
-		  lifeTime(6 + sharedRandom.nextInt(4)),
-		  size(1 - xa * 0.5f),
-		  textures(textures) {
-		rCol = gCol = bCol = sharedRandom.nextFloat() * 0.6f + 0.4f;
-	}
+    using super = Particle;
 
-	void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
-        int tex = (int) ((life + a) * 15 / lifeTime);
+public:
+    HugeExplosionParticle(Textures* textures, Level* level, float x, float y, float z, float xa, float ya, float za)
+        : super(level, x, y, z, 0, 0, 0),
+          lifeTime(6 + sharedRandom.nextInt(4)),
+          size(1 - xa * 0.5f),
+          textures(textures) {
+        rCol = gCol = bCol = sharedRandom.nextFloat() * 0.6f + 0.4f;
+    }
+
+    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
+        int tex = (int)((life + a) * 15 / lifeTime);
         if (tex > 15) return;
-		textures->loadAndBindTexture("misc/explosion.png");
+        textures->loadAndBindTexture("misc/explosion.png");
 
         float u0 = (tex % 4) / 4.0f;
         float u1 = u0 + 0.999f / 4.0f;
         float v0 = (tex / 4) / 4.0f;
         float v1 = v0 + 0.999f / 4.0f;
 
-//        xa2 = 0;
-//        za2 = 1;
+        //        xa2 = 0;
+        //        za2 = 1;
 
         float r = size + size;
 
         float x = xo + (this->x - xo) * a - xOff;
         float y = yo + (this->y - yo) * a - yOff;
         float z = zo + (this->z - zo) * a - zOff;
-		const float xar = xa * r, yar = ya * r, zar = za * r;
-		const float xa2r = xa2 * r, za2r = za2 * r;
+        const float xar = xa * r, yar = ya * r, zar = za * r;
+        const float xa2r = xa2 * r, za2r = za2 * r;
         t.begin();
         t.color(rCol, gCol, bCol, 1.0f);
         t.vertexUV(x - xar - xa2r, y - yar, z - zar - za2r, u1, v1);
@@ -57,14 +58,13 @@ public:
         if (life == lifeTime) remove();
     }
 
-    int getParticleTexture() override {
-        return ParticleEngine::ENTITY_PARTICLE_TEXTURE;
-    }
+    int getParticleTexture() override { return ParticleEngine::ENTITY_PARTICLE_TEXTURE; }
+
 private:
-	int life = 0;
-	int lifeTime;
-	float size;
-	Textures* textures;
+    int life = 0;
+    int lifeTime;
+    float size;
+    Textures* textures;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PARTICLE__HugeExplosionParticle_H__*/

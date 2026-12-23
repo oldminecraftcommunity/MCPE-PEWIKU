@@ -9,13 +9,10 @@
 #include "Tile.h"
 #include "../../item/DyePowderItem.h"
 
-class OreTile: public Tile
+class OreTile : public Tile
 {
 public:
-    OreTile(int id, int tex)
-	:	Tile(id, tex, Material::stone)
-	{
-    }
+    OreTile(int id, int tex) : Tile(id, tex, Material::stone) {}
 
     int getResource(int data, Random* random) override {
         if (id == Tile::coalOre->id) return Item::coal->id;

@@ -7,15 +7,17 @@
 
 class Level;
 
-class RemotePlayer: public Player
+class RemotePlayer : public Player
 {
-	using super = Player;
+    using super = Player;
+
 public:
-	RemotePlayer(Level* level, bool isCreative);
-	void aiStep() override;
-	void tick() override;
+    RemotePlayer(Level* level, bool isCreative);
+    void aiStep() override;
+    void tick() override;
+
 private:
-	bool hasStartedUsingItem;
+    bool hasStartedUsingItem;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__RemotePlayer_H__*/

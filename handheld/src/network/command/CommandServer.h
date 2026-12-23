@@ -5,14 +5,14 @@
 #include <vector>
 
 #ifdef WIN32
-	#include <WinSock2.h>
-	using SocketHandle = SOCKET;
-	constexpr SocketHandle InvalidSocket = INVALID_SOCKET;
+#include <WinSock2.h>
+using SocketHandle = SOCKET;
+constexpr SocketHandle InvalidSocket = INVALID_SOCKET;
 #else
-	#include <sys/socket.h>
-	#include <netinet/in.h>
-	using SocketHandle = int;
-	constexpr SocketHandle InvalidSocket = -1;
+#include <sys/socket.h>
+#include <netinet/in.h>
+using SocketHandle = int;
+constexpr SocketHandle InvalidSocket = -1;
 #endif
 
 #include "CommandText.h"
@@ -23,60 +23,58 @@ class Minecraft;
 class Packet;
 class CameraEntity;
 
-class ConnectedClient {
+class ConnectedClient
+{
 public:
-	ConnectedClient(SocketHandle socketFd)
-	:	socket(socketFd),
-		lastPoll_blockHit(0)
-	{
-	}
+    ConnectedClient(SocketHandle socketFd) : socket(socketFd), lastPoll_blockHit(0) {}
 
-	SocketHandle socket;
-	LineBuffer input;
+    SocketHandle socket;
+    LineBuffer input;
 
-	int lastPoll_blockHit;
+    int lastPoll_blockHit;
 };
 
-class CommandServer {
+class CommandServer
+{
 public:
-	CommandServer(Minecraft* mc);
-	~CommandServer();
+    CommandServer(Minecraft* mc);
+    ~CommandServer();
 
-	bool init(short port);
-	void tick();
-	//void update();
+    bool init(short port);
+    void tick();
+    //void update();
 private:
-	std::string parse(ConnectedClient& client, const std::string& s);
-	void _close();
+    std::string parse(ConnectedClient& client, const std::string& s);
+    void _close();
 
-	void _updateAccept();
-	void _updateClients();
-	// return true if client is in error/should be removed, false if not
-	bool _updateClient(ConnectedClient& client);
+    void _updateAccept();
+    void _updateClients();
+    // return true if client is in error/should be removed, false if not
+    bool _updateClient(ConnectedClient& client);
 
-	bool handleCheckpoint(bool doRestore);
+    bool handleCheckpoint(bool doRestore);
 
-	void dispatchPacket(Packet& p);
-	std::string handleEventPollMessage( ConnectedClient& client, const std::string& cmd );
-	std::string handleSetSetting(const std::string& setting, int value);
+    void dispatchPacket(Packet& p);
+    std::string handleEventPollMessage(ConnectedClient& client, const std::string& cmd);
+    std::string handleSetSetting(const std::string& setting, int value);
 
-	bool inited = false;
-	SocketHandle serverSocket = InvalidSocket;
-	struct sockaddr_in serverAddress;
+    bool inited = false;
+    SocketHandle serverSocket = InvalidSocket;
+    struct sockaddr_in serverAddress;
 
-	Minecraft* mc;
-	OffsetPosTranslator apiPosTranslate;
+    Minecraft* mc;
+    OffsetPosTranslator apiPosTranslate;
 
-	static constexpr int RestoreHeight = 48;
-	unsigned char* restoreBuffer = nullptr;
-	Pos restorePos;
+    static constexpr int RestoreHeight = 48;
+    unsigned char* restoreBuffer = nullptr;
+    Pos restorePos;
 
-	CameraEntity* camera;
+    CameraEntity* camera;
 
-	std::vector<ConnectedClient> clients;
+    std::vector<ConnectedClient> clients;
 
-	static const std::string Ok;
-	static const std::string Fail;
+    static const std::string Ok;
+    static const std::string Fail;
 };
 
 #endif /*COMMANDSERVER_H__*/

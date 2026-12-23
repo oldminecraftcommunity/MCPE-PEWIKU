@@ -21,8 +21,7 @@ std::vector<std::string> lines(const std::string& text) {
     std::istringstream stream(text);
     std::string line;
     while (std::getline(stream, line)) {
-        if (!line.empty() && line.back() == '\r')
-            line.pop_back();
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         result.push_back(line);
     }
     return result;
@@ -44,17 +43,14 @@ std::string describeDifferences(const std::vector<std::string>& expected, const 
     const std::size_t shown = 10;
     std::vector<std::string> found;
     for (std::size_t i = 0; i < expected.size(); ++i) {
-        if (expected[i] == actual[i])
-            continue;
+        if (expected[i] == actual[i]) continue;
         const std::vector<std::string> e = words(expected[i]);
         const std::vector<std::string> a = words(actual[i]);
         std::string what;
         if (e.size() == 4 && a.size() == 4 && e[0] == a[0] && e[1] == a[1]) {
             what = "chunk " + a[0] + " " + a[1] + ":";
-            if (e[2] != a[2])
-                what += " blocks";
-            if (e[3] != a[3])
-                what += " light";
+            if (e[2] != a[2]) what += " blocks";
+            if (e[3] != a[3]) what += " light";
         } else {
             what = "'" + expected[i] + "' -> '" + actual[i] + "'";
         }
@@ -64,8 +60,7 @@ std::string describeDifferences(const std::vector<std::string>& expected, const 
     std::string text = "lines that differ: " + std::to_string(found.size()) + " of " + std::to_string(expected.size());
     for (std::size_t i = 0; i < found.size() && i < shown; ++i)
         text += "\n  " + found[i];
-    if (found.size() > shown)
-        text += "\n  ...";
+    if (found.size() > shown) text += "\n  ...";
     return text;
 }
 
@@ -73,8 +68,7 @@ std::string describeDifferences(const std::vector<std::string>& expected, const 
 
 bool readFile(const std::string& path, std::string& bytes) {
     std::ifstream file(path, std::ios::binary);
-    if (!file)
-        return false;
+    if (!file) return false;
     std::ostringstream content;
     content << file.rdbuf();
     bytes = content.str();
@@ -99,6 +93,8 @@ bool checkGolden(const std::string& name, const std::string& actual) {
     if (!found)
         FAIL_CHECK("no " << goldenPath << "; check " << actualPath << " and rename it");
     else
-        CHECK_MESSAGE(same, describeDifferences(expectedLines, actualLines) << "\nthe actual text is in " << actualPath);
+        CHECK_MESSAGE(
+            same, describeDifferences(expectedLines, actualLines) << "\nthe actual text is in " << actualPath
+        );
     return same;
 }

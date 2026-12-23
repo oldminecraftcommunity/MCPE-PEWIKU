@@ -3,13 +3,14 @@
 #include "Button.h"
 #include "../../style/Icons.h"
 
-class IconButton : public Button {
+class IconButton : public Button
+{
 public:
-	explicit IconButton(const Icon& icon, int width = 0, int height = 0);
+    explicit IconButton(const Icon& icon, int width = 0, int height = 0);
 
-	Icon icon;
+    Icon icon;
 
 protected:
-	void renderBackground(Minecraft* minecraft, ControlState state) override;
-	void renderFace(Minecraft* minecraft, ControlState state) override;
+    void renderBackground(Minecraft* minecraft, ControlState state) override;
+    void renderFace(Minecraft* minecraft, ControlState state) override;
 };

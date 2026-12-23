@@ -8,8 +8,8 @@ class CompoundTag;
 class EntityFactory
 {
 public:
-	static Entity* CreateEntity(int typeId, Level* level);
-	static Entity* loadEntity(const CompoundTag& tag, Level* level);
+    static Entity* CreateEntity(int typeId, Level* level);
+    static Entity* loadEntity(const CompoundTag& tag, Level* level);
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__EntityFactory_H__*/

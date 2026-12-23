@@ -7,38 +7,32 @@
 #include "../ItemInstance.h"
 #include "Recipe.h"
 
-class ShapedRecipe: public Recipe
+class ShapedRecipe : public Recipe
 {
 public:
     ShapedRecipe(int width, int height, ItemInstance* recipeItems, const ItemInstance& result)
-	:	resultId(result.id),
-		width(width),
-		height(height),
-		recipeItems(recipeItems),
-		result(result)
-		//@todo: move slots to upper left
-	{
-		for (int i = 0; i < width * height; ++i)
-			if (!recipeItems[i].isNull())
-				myItems.add( ItemPack::getIdForItemInstance(&recipeItems[i]));
+        : resultId(result.id),
+          width(width),
+          height(height),
+          recipeItems(recipeItems),
+          result(result)
+    //@todo: move slots to upper left
+    {
+        for (int i = 0; i < width * height; ++i)
+            if (!recipeItems[i].isNull()) myItems.add(ItemPack::getIdForItemInstance(&recipeItems[i]));
     }
 
-	~ShapedRecipe() override {
-		delete[] recipeItems;
-	}
+    ~ShapedRecipe() override { delete[] recipeItems; }
 
-	int getMaxCraftCount(ItemPack& fromItems) override {
+    int getMaxCraftCount(ItemPack& fromItems) override {
 
-		int count = fromItems.getMaxMultipliesOf(myItems);
-		return count;
+        int count = fromItems.getMaxMultipliesOf(myItems);
+        return count;
 
-
-		//return (int)(Mth::random() * Mth::random() * 5);
-	}
-
-    ItemInstance getResultItem() const override {
-        return result;
+        //return (int)(Mth::random() * Mth::random() * 5);
     }
+
+    ItemInstance getResultItem() const override { return result; }
 
     bool matches(CraftingContainer* craftSlots) override {
         for (int xOffs = 0; xOffs <= (3 - width); xOffs++) {
@@ -50,18 +44,16 @@ public:
         return false;
     }
 
-	ItemInstance assemble(CraftingContainer* craftSlots) override {
-		return ItemInstance(result.id, result.count, result.getAuxValue());
-	}
+    ItemInstance assemble(CraftingContainer* craftSlots) override {
+        return ItemInstance(result.id, result.count, result.getAuxValue());
+    }
 
-	int size() override {
-		return width * height;
-	}
+    int size() override { return width * height; }
 
-	virtual std::vector<ItemInstance> getItems() {
-		std::vector<ItemInstance> out;
-		return out;
-	}
+    virtual std::vector<ItemInstance> getItems() {
+        std::vector<ItemInstance> out;
+        return out;
+    }
 
 private:
     bool matches(CraftingContainer* craftSlots, int xOffs, int yOffs, bool xFlip) {
@@ -71,16 +63,15 @@ private:
                 int ys = y - yOffs;
                 ItemInstance expected;
                 if (xs >= 0 && ys >= 0 && xs < width && ys < height) {
-                    if (xFlip) expected = recipeItems[(width - xs - 1) + ys * width];
-                    else expected = recipeItems[xs + ys * width];
+                    if (xFlip)
+                        expected = recipeItems[(width - xs - 1) + ys * width];
+                    else
+                        expected = recipeItems[xs + ys * width];
                 }
                 ItemInstance* item = craftSlots->getItem(x, y);
-                if (!item && expected.isNull())
-                    continue;
-                if ((item == nullptr) ^ expected.isNull())
-                    return false;
-                if (expected.id != item->id)
-                    return false;
+                if (!item && expected.isNull()) continue;
+                if ((item == nullptr) ^ expected.isNull()) return false;
+                if (expected.id != item->id) return false;
                 if (expected.getAuxValue() != Recipe::ANY_AUX_VALUE && expected.getAuxValue() != item->getAuxValue())
                     return false;
             }
@@ -88,18 +79,16 @@ private:
         return true;
     }
 
-	int getCraftingSize() override {
-		return (width <= 2 && height <= 2)? SIZE_2X2 : SIZE_3X3;
-	}
-
+    int getCraftingSize() override { return (width <= 2 && height <= 2) ? SIZE_2X2 : SIZE_3X3; }
 
 public:
-	const int resultId;
+    const int resultId;
+
 private:
-	int width, height;
-	ItemInstance* recipeItems;
-	ItemInstance result;
-	//ItemPack myItems;
+    int width, height;
+    ItemInstance* recipeItems;
+    ItemInstance result;
+    //ItemPack myItems;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ITEM_CRAFTING__ShapedRecipe_H__*/

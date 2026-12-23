@@ -12,7 +12,7 @@ std::optional<std::string> add(LineBuffer& buffer, const std::string& text) {
     return line;
 }
 
-}
+} // namespace
 
 TEST_CASE("A command has a name and arguments in brackets") {
     const std::optional<Command> command = Command::parse("world.setBlock(1,-2,3,4)");

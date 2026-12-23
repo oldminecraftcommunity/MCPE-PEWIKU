@@ -9,19 +9,19 @@
 
 class ChestTileEntity;
 
-class ChestRenderer: public TileEntityRenderer
+class ChestRenderer : public TileEntityRenderer
 {
 public:
     // The texture of a single chest
     static constexpr const char* Texture = "item/chest/normal.png";
 
-    void render( TileEntity* entity, float x, float y, float z, float a ) override;
+    void render(TileEntity* entity, float x, float y, float z, float a) override;
     // Adds a closed chest to the open batch. See Tesselator::tilt
-    void addIcon( float light, float alpha ) const;
+    void addIcon(float light, float alpha) const;
 
 private:
     // With the light and the shade of the blocks around, as the sides of a block have
-    void renderSmooth( const ChestTileEntity* chest, float x, float y, float z, float lidRot, float openness ) const;
+    void renderSmooth(const ChestTileEntity* chest, float x, float y, float z, float lidRot, float openness) const;
 
     ChestModel chestModel;
     LargeChestModel largeChestModel;

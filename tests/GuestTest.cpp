@@ -42,14 +42,16 @@ struct World {
     ServerLevel level;
 };
 
-class LocalTestPlayer : public Player {
+class LocalTestPlayer : public Player
+{
 public:
     explicit LocalTestPlayer(Level* level) : Player(level, false) {}
     bool isLocalPlayer() const override { return true; }
 };
 
 // Takes the packets of the guest the way the host does
-class HostConnection : public IRakNetInstance {
+class HostConnection : public IRakNetInstance
+{
 public:
     explicit HostConnection(Player& copy) : copy(copy) {}
 
@@ -118,7 +120,9 @@ void wear(Player& player, int slot, Item* item, int damage) {
     player.setArmor(slot, &armor);
 }
 
-int countEntities(Level& level) { return (int)level.entities.size(); }
+int countEntities(Level& level) {
+    return (int)level.entities.size();
+}
 
 // A folder that the test leaves empty
 struct Folder {
@@ -140,12 +144,24 @@ TEST_CASE("The host knows every change of a guest's inventory") {
     guest.check();
     CHECK(guest.copy.inventory->getItem(First)->id == Item::coal->id);
 
-    SUBCASE("taken from a stack") { guest.player.inventory->removeItem(First, 3); }
-    SUBCASE("used up") { guest.player.inventory->clearSlot(0); }
-    SUBCASE("moved in the hotbar") { guest.player.inventory->moveToHotbar(0, First + 2); }
-    SUBCASE("worn out") { guest.player.inventory->getItem(First + 2)->hurt(5); }
-    SUBCASE("armor") { wear(guest.player, ArmorItem::SLOT_TORSO, Item::chestplate_iron, 7); }
-    SUBCASE("all dropped") { guest.player.inventory->dropAll(true); }
+    SUBCASE("taken from a stack") {
+        guest.player.inventory->removeItem(First, 3);
+    }
+    SUBCASE("used up") {
+        guest.player.inventory->clearSlot(0);
+    }
+    SUBCASE("moved in the hotbar") {
+        guest.player.inventory->moveToHotbar(0, First + 2);
+    }
+    SUBCASE("worn out") {
+        guest.player.inventory->getItem(First + 2)->hurt(5);
+    }
+    SUBCASE("armor") {
+        wear(guest.player, ArmorItem::SLOT_TORSO, Item::chestplate_iron, 7);
+    }
+    SUBCASE("all dropped") {
+        guest.player.inventory->dropAll(true);
+    }
     guest.check();
 }
 
@@ -172,8 +188,8 @@ TEST_CASE("The hotbar from the network points only into the inventory") {
     initWorldStatics();
     World world;
     Player player(&world.level, false);
-    player.inventory->setHotbar({ First, 3, 1000, -7 });
-    CHECK(player.inventory->getHotbar() == std::vector<int>({ First, -1, -1, -1, -1, -1, -1, -1, -1 }));
+    player.inventory->setHotbar({First, 3, 1000, -7});
+    CHECK(player.inventory->getHotbar() == std::vector<int>({First, -1, -1, -1, -1, -1, -1, -1, -1}));
 }
 
 TEST_CASE("The slot of the held item selects its place in the hotbar") {
@@ -181,7 +197,7 @@ TEST_CASE("The slot of the held item selects its place in the hotbar") {
     World world;
     Player player(&world.level, false);
     Inventory& inventory = *player.inventory;
-    for (Item* item : { Item::coal, Item::stick, Item::flint }) {
+    for (Item* item : {Item::coal, Item::stick, Item::flint}) {
         ItemInstance stack(item, 1);
         inventory.add(&stack);
     }
@@ -212,8 +228,10 @@ TEST_CASE("The menus of a player") {
     CHECK(player.getMenu(1) == nullptr);
 
     ItemInstance coal(Item::coal, 1);
-    for (int slot : { -1, 36, 1000 }) player.inventoryMenu.setSlot(slot, &coal);
-    for (int slot : { -1, 0, 4 }) player.armorMenu.setSlot(slot, &coal);
+    for (int slot : {-1, 36, 1000})
+        player.inventoryMenu.setSlot(slot, &coal);
+    for (int slot : {-1, 0, 4})
+        player.armorMenu.setSlot(slot, &coal);
     CHECK(player.inventory->getNumEmptySlots() == 36);
     CHECK(player.getArmorTypeHash() == 0);
 }
@@ -251,12 +269,12 @@ TEST_CASE("A guest comes back with its items") {
     guest.clientId = 1234;
     guest.moveTo(40.5f, 90, 50.5f, 30, 10);
     guest.health = 7;
-    for (Item* item : { Item::coal, Item::pickAxe_iron }) {
+    for (Item* item : {Item::coal, Item::pickAxe_iron}) {
         ItemInstance stack(item, 1);
         guest.inventory->add(&stack);
     }
     guest.inventory->getItem(First + 1)->hurt(5);
-    guest.inventory->setHotbar({ -1, First + 1, First });
+    guest.inventory->setHotbar({-1, First + 1, First});
     wear(guest, ArmorItem::SLOT_FEET, Item::boots_iron, 3);
     storage.save(guest);
     // Again over the old file
@@ -295,14 +313,14 @@ TEST_CASE("The player of the world is not a guest") {
         return data.createTag(players).getCompound("Player").getShort("Health");
     };
     LevelData data;
-    CHECK(savedHealth(data, { &guest }) == 0);
-    CHECK(savedHealth(data, { &guest, &local }) == 5);
+    CHECK(savedHealth(data, {&guest}) == 0);
+    CHECK(savedHealth(data, {&guest, &local}) == 5);
 
     // A dedicated server has no local player and keeps the one of the world
     CompoundTag loaded;
     loaded.putShort("Health", 9);
     data.setLoadedPlayerTag(loaded);
-    CHECK(savedHealth(data, { &guest }) == 9);
+    CHECK(savedHealth(data, {&guest}) == 9);
 }
 
 TEST_CASE("The id of the game is made up once") {

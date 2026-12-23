@@ -8,7 +8,8 @@
 
 namespace {
 
-class TestContainer : public FillingContainer {
+class TestContainer : public FillingContainer
+{
 public:
     explicit TestContainer(bool isCreative) : FillingContainer(36, 0, 0, isCreative) {}
     void doDrop(ItemInstance*, bool) override {}

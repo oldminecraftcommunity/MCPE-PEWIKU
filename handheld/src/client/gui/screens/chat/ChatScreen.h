@@ -10,47 +10,48 @@
 class Chat;
 
 // The messages of the world and the line where the player types
-class ChatScreen: public Screen
+class ChatScreen : public Screen
 {
-	using super = Screen;
+    using super = Screen;
+
 public:
-	ChatScreen();
+    ChatScreen();
 
-	void init() override;
-	void setupPositions() override;
-	void removed() override;
+    void init() override;
+    void setupPositions() override;
+    void removed() override;
 
-	void updateEvents() override;
-	bool handleBackEvent(bool isDown) override;
-	void tick() override;
-	void render(int xm, int ym, float a) override;
+    void updateEvents() override;
+    bool handleBackEvent(bool isDown) override;
+    void tick() override;
+    void render(int xm, int ym, float a) override;
 
-	bool closeOnPlayerHurt() override { return true; }
+    bool closeOnPlayerHurt() override { return true; }
 
 protected:
-	void keyPressed(int key) override;
-	void keyboardNewChar(char c) override;
+    void keyPressed(int key) override;
+    void keyboardNewChar(char c) override;
 
 private:
-	Chat& chat();
-	void sendMessage();
-	// Closes the screen and forgets the text
-	void cancel();
-	// The system keyboard covers the lower half of a phone's screen
-	void setKeyboardOpen(bool open);
-	void inputChanged();
-	void layoutInput();
-	void showMessages();
+    Chat& chat();
+    void sendMessage();
+    // Closes the screen and forgets the text
+    void cancel();
+    // The system keyboard covers the lower half of a phone's screen
+    void setKeyboardOpen(bool open);
+    void inputChanged();
+    void layoutInput();
+    void showMessages();
 
-	HeaderButton back, hide;
-	IconButton action; // opens the system keyboard or sends the text
-	Button inputArea;
-	ChatInput input;
-	ChatMessageList messages;
+    HeaderButton back, hide;
+    IconButton action; // opens the system keyboard or sends the text
+    Button inputArea;
+    ChatInput input;
+    ChatMessageList messages;
 
-	bool hasSystemKeyboard = false;
-	bool isSendRequested = false;
-	int shownRevision = 0;
+    bool hasSystemKeyboard = false;
+    bool isSendRequested = false;
+    int shownRevision = 0;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__ChatScreen_H__*/

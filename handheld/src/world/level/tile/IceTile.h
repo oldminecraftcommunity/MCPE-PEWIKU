@@ -8,13 +8,12 @@
 #include "../LightLayer.h"
 #include "../../../util/Random.h"
 
-class IceTile: public Tile
+class IceTile : public Tile
 {
-	using super = Tile;
+    using super = Tile;
+
 public:
-    IceTile(int id, int tex)
-	:	super(id, tex, Material::ice)
-	{
+    IceTile(int id, int tex) : super(id, tex, Material::ice) {
         friction = 0.98f;
         setTicking(true);
     }
@@ -26,9 +25,7 @@ public:
         }
     }
 
-    int getResourceCount(Random* random) override {
-        return 0;
-    }
+    int getResourceCount(Random* random) override { return 0; }
 
     void tick(Level* level, int x, int y, int z, Random* random) override {
         if (level->getBrightness(LightLayer::Block, x, y, z) > 11 - Tile::lightBlock[id]) {

@@ -9,19 +9,19 @@
 class PathfinderMob;
 
 // Now and then walks to a random spot it likes
-class RandomStrollGoal: public Goal
+class RandomStrollGoal : public Goal
 {
 public:
-	RandomStrollGoal(PathfinderMob* mob, float speedModifier);
+    RandomStrollGoal(PathfinderMob* mob, float speedModifier);
 
-	bool canUse() override;
-	bool canContinueToUse() override;
-	void start() override;
+    bool canUse() override;
+    bool canContinueToUse() override;
+    void start() override;
 
 private:
-	PathfinderMob* mob;
-	float speedModifier;
-	Vec3 wanted;
+    PathfinderMob* mob;
+    float speedModifier;
+    Vec3 wanted;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__RandomStrollGoal_H__*/

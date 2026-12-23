@@ -9,9 +9,10 @@ class Tile;
 class Tier;
 class ItemInstance;
 
-class PickaxeItem: public DiggerItem
+class PickaxeItem : public DiggerItem
 {
     using super = DiggerItem;
+
 public:
     PickaxeItem(int id, const Tier& tier);
 

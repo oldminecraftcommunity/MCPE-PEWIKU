@@ -9,13 +9,12 @@
 #include "../../tile/Bush.h"
 #include "Feature.h"
 
-class FlowerFeature: public Feature {
+class FlowerFeature : public Feature
+{
 public:
-	int tile;
+    int tile;
 
-    FlowerFeature(int tile) {
-        this->tile = tile;
-    }
+    FlowerFeature(int tile) { this->tile = tile; }
 
     bool place(Level* level, Random* random, int x, int y, int z) override {
         for (int i = 0; i < 64; i++) {
@@ -23,7 +22,7 @@ public:
             int y2 = y + random->nextIntDifference(4);
             int z2 = z + random->nextIntDifference(8);
             if (level->isEmptyTile(x2, y2, z2)) {
-                if (((Bush*) Tile::tiles[tile])->canSurvive(level, x2, y2, z2)) {
+                if (((Bush*)Tile::tiles[tile])->canSurvive(level, x2, y2, z2)) {
                     level->setTileNoUpdate(x2, y2, z2, tile);
                 }
             }

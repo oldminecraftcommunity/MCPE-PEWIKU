@@ -15,28 +15,28 @@ class Biome;
 class LevelSource
 {
 public:
-	virtual ~LevelSource() = default;
+    virtual ~LevelSource() = default;
 
-	virtual int getTile(int x, int y, int z) = 0;
-	virtual bool isEmptyTile(int x, int y, int z) = 0;
+    virtual int getTile(int x, int y, int z) = 0;
+    virtual bool isEmptyTile(int x, int y, int z) = 0;
 
     //virtual TileEntity* getTileEntity(int x, int y, int z) = 0;
 
-	// For drawing
-	CellLight getLight(int x, int y, int z);
+    // For drawing
+    CellLight getLight(int x, int y, int z);
 
     virtual int getData(int x, int y, int z) = 0;
 
     virtual const Material* getMaterial(int xx, int i, int zz) = 0;
 
     virtual bool isSolidRenderTile(int x, int i, int z) = 0;
-	virtual bool isSolidBlockingTile(int x, int i, int z) = 0;
+    virtual bool isSolidBlockingTile(int x, int i, int z) = 0;
 
     //virtual BiomeSource* getBiomeSource() = 0;
-	virtual Biome* getBiome(int x, int z) = 0;
+    virtual Biome* getBiome(int x, int z) = 0;
 
 protected:
-	virtual CellLight getLightInCell(int x, int y, int z) = 0;
+    virtual CellLight getLightInCell(int x, int y, int z) = 0;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__LevelSource_H__*/

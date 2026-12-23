@@ -8,41 +8,29 @@
 #include "../../level/Level.h"
 #include "../../phys/HitResult.h"
 
-class Snowball: public Throwable
+class Snowball : public Throwable
 {
-	using super = Throwable;
+    using super = Throwable;
+
 public:
-    Snowball(Level* level)
-	:	super(level)
-	{
-		entityRendererId = ER_SNOWBALL_RENDERER;
+    Snowball(Level* level) : super(level) { entityRendererId = ER_SNOWBALL_RENDERER; }
+
+    Snowball(Level* level, Mob* mob) : super(level, mob) { entityRendererId = ER_SNOWBALL_RENDERER; }
+
+    Snowball(Level* level, float x, float y, float z) : super(level, x, y, z) {
+        entityRendererId = ER_SNOWBALL_RENDERER;
     }
 
-    Snowball(Level* level, Mob* mob)
-    :	super(level, mob)
-	{
-		entityRendererId = ER_SNOWBALL_RENDERER;
-	}
-
-    Snowball(Level* level, float x, float y, float z)
-    :	super(level, x, y, z)
-	{
-		entityRendererId = ER_SNOWBALL_RENDERER;
-    }
-
-	int getEntityTypeId() const override {
-		return EntityTypes::IdSnowball;
-	}
+    int getEntityTypeId() const override { return EntityTypes::IdSnowball; }
 
     /*@Override*/
-	void onHit(const HitResult& res) override {
+    void onHit(const HitResult& res) override {
         if (res.type == ENTITY) bump(res.entity);
 
-		for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
             level->addParticle(PARTICLETYPE(snowballpoof), x, y, z, 0, 0, 0);
 
-		if (!level->isClientSide)
-            remove();
+        if (!level->isClientSide) remove();
     }
 };
 

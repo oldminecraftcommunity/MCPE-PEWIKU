@@ -3,7 +3,8 @@
 
 //package net.minecraft.world.entity;
 
-class EntityEvent {
+class EntityEvent
+{
 public:
     static constexpr char JUMP = 1;
     static constexpr char HURT = 2;

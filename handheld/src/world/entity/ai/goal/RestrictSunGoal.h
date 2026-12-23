@@ -8,17 +8,17 @@
 class PathfinderMob;
 
 // By day, ends every path before the open sky
-class RestrictSunGoal: public Goal
+class RestrictSunGoal : public Goal
 {
 public:
-	RestrictSunGoal(PathfinderMob* mob);
+    RestrictSunGoal(PathfinderMob* mob);
 
-	bool canUse() override;
-	void start() override;
-	void stop() override;
+    bool canUse() override;
+    void start() override;
+    void stop() override;
 
 private:
-	PathfinderMob* mob;
+    PathfinderMob* mob;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_GOAL__RestrictSunGoal_H__*/

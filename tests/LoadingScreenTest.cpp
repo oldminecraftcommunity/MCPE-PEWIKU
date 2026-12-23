@@ -72,12 +72,12 @@ TEST_CASE("The stages of loading fill the bar step by step") {
 }
 
 TEST_CASE("The loading screen does not go back to a passed stage") {
-    const Loading::State preparing = { Stage::Preparing };
-    const Loading::State terrain = { Stage::Terrain, 99, 100 };
+    const Loading::State preparing = {Stage::Preparing};
+    const Loading::State terrain = {Stage::Terrain, 99, 100};
     CHECK(Loading::advance(preparing, terrain) == preparing);
     CHECK(Loading::advance(terrain, preparing) == preparing);
-    const Loading::State chunks = { Stage::ReceivingWorld, 40, 256 };
-    const Loading::State more = { Stage::ReceivingWorld, 72, 256 };
+    const Loading::State chunks = {Stage::ReceivingWorld, 40, 256};
+    const Loading::State more = {Stage::ReceivingWorld, 72, 256};
     CHECK(Loading::advance(chunks, more) == more);
     CHECK(more.fraction() == doctest::Approx(72 / 256.0));
     CHECK(preparing.fraction() < 0);

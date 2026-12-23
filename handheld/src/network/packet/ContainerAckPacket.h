@@ -5,33 +5,30 @@
 
 #include "../Packet.h"
 
-class ContainerAckPacket: public Packet
+class ContainerAckPacket : public Packet
 {
 public:
     ContainerAckPacket() = default;
 
-	ContainerAckPacket(int containerId, short uid, bool accepted)
-		: uid(uid),
-		  containerId(static_cast<unsigned char>(containerId)),
-		  accepted(accepted) {
-	}
+    ContainerAckPacket(int containerId, short uid, bool accepted)
+        : uid(uid), containerId(static_cast<unsigned char>(containerId)), accepted(accepted) {}
 
-	void write(RakNet::BitStream* bitStream) override {
-		bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERACK));
+    void write(RakNet::BitStream* bitStream) override {
+        bitStream->Write(MinecraftPackets::getMessageId(PACKET_CONTAINERACK));
         bitStream->Write(containerId);
         bitStream->Write(uid);
         bitStream->Write(accepted);
     }
 
-	void read(RakNet::BitStream* bitStream) override {
+    void read(RakNet::BitStream* bitStream) override {
         bitStream->Read(containerId);
         bitStream->Read(uid);
         bitStream->Read(accepted);
     }
 
-	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
-		callback->handle(source, (ContainerAckPacket*)this);
-	}
+    void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
+        callback->handle(source, (ContainerAckPacket*)this);
+    }
 
     short uid = 0;
     unsigned char containerId = 0;

@@ -13,440 +13,434 @@
 #include "../../../../world/entity/player/Player.h"
 #include "../../../../world/entity/player/Inventory.h"
 
-template <class T>
-class ModifyNotify {
+template <class T> class ModifyNotify
+{
 public:
-	ModifyNotify()
-	:	_changed(false)
-	{}
+    ModifyNotify() : _changed(false) {}
 
-	T& getOld() { return _old; }
-	T& getNew() { return _new; }
+    T& getOld() { return _old; }
+    T& getNew() { return _new; }
 
-	bool update(T& val) {
-		_changed = !equals(val);
-		if (_changed) {
-			_old = _new;
-			_new = val;
-		}
-		return _changed;
-	}
+    bool update(T& val) {
+        _changed = !equals(val);
+        if (_changed) {
+            _old = _new;
+            _new = val;
+        }
+        return _changed;
+    }
 
-	bool hasChanged() const { return _changed; }
+    bool hasChanged() const { return _changed; }
 
-	virtual bool equals(const T& newVal) {
-		return _old != newVal;
-	}
+    virtual bool equals(const T& newVal) { return _old != newVal; }
+
 protected:
-	T _old;
+    T _old;
+
 private:
-	T _new;
-	bool _changed;
+    T _new;
+    bool _changed;
 };
 
 //
 // Implementation for unified [Turn & Build Input]
 //
-class UnifiedTurnBuild: public GuiComponent,
-						public ITurnInput,
-						public IBuildInput
+class UnifiedTurnBuild : public GuiComponent, public ITurnInput, public IBuildInput
 {
 public:
-	static constexpr int MODE_OFFSET = 1;
-	static constexpr int MODE_DELTA  = 2;
+    static constexpr int MODE_OFFSET = 1;
+    static constexpr int MODE_DELTA = 2;
 
-	UnifiedTurnBuild(int turnMode, int width, int height, float maxMovementDelta, float sensitivity,
-					 IInputHolder* holder, Minecraft* minecraft)
-		: mode(turnMode),
-		  screenArea(-1, -1, 0, 0),
-		  moveArea(-1, -1, 0, 0),
-		  joyTouchArea(-1, -1, 0, 0),
-		  inventoryArea(-1, -1, 0, 0),
-		  chatArea(-1, -1, 0, 0),
-		  _holder(holder),
-		  _maxMovement(maxMovementDelta),
-		  _options(&minecraft->options) {
-		_area.deleteMe = false;
-		setSensitivity(sensitivity);
-		//((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
-		onConfigChanged(createConfig(minecraft));
+    UnifiedTurnBuild(
+        int turnMode, int width, int height, float maxMovementDelta, float sensitivity, IInputHolder* holder,
+        Minecraft* minecraft
+    )
+        : mode(turnMode),
+          screenArea(-1, -1, 0, 0),
+          moveArea(-1, -1, 0, 0),
+          joyTouchArea(-1, -1, 0, 0),
+          inventoryArea(-1, -1, 0, 0),
+          chatArea(-1, -1, 0, 0),
+          _holder(holder),
+          _maxMovement(maxMovementDelta),
+          _options(&minecraft->options) {
+        _area.deleteMe = false;
+        setSensitivity(sensitivity);
+        //((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
+        onConfigChanged(createConfig(minecraft));
 
-		_lastBuildDownTime = _startTurnTime = getTimeS();
-	}
+        _lastBuildDownTime = _startTurnTime = getTimeS();
+    }
 
-	void setSensitivity(float sensitivity) {
-		_sensitivity = sensitivity;
-	}
+    void setSensitivity(float sensitivity) { _sensitivity = sensitivity; }
 
-	void onConfigChanged(const Config& c) override {
-		if (false && _options->isJoyTouchArea) {
-			int touchWidth = c.width - (int)inventoryArea._x1;
-			if (touchWidth > (int)c.minecraft->pixelCalc.millimetersToPixels(60))
-				touchWidth = (int)c.minecraft->pixelCalc.millimetersToPixels(60);
+    void onConfigChanged(const Config& c) override {
+        if (false && _options->isJoyTouchArea) {
+            int touchWidth = c.width - (int)inventoryArea._x1;
+            if (touchWidth > (int)c.minecraft->pixelCalc.millimetersToPixels(60))
+                touchWidth = (int)c.minecraft->pixelCalc.millimetersToPixels(60);
 
-			int touchHeight = (int)(c.height * 0.4f);
-			if (touchHeight > (int)c.minecraft->pixelCalc.millimetersToPixels(40))
-				touchHeight = (int)c.minecraft->pixelCalc.millimetersToPixels(40);
+            int touchHeight = (int)(c.height * 0.4f);
+            if (touchHeight > (int)c.minecraft->pixelCalc.millimetersToPixels(40))
+                touchHeight = (int)c.minecraft->pixelCalc.millimetersToPixels(40);
 
-			joyTouchArea._x0 = (float)(c.width  - touchWidth);
-			joyTouchArea._y0 = (float)(c.height - touchHeight);
-			joyTouchArea._x1 = (float)c.width;
-			joyTouchArea._y1 = (float)c.height;
+            joyTouchArea._x0 = (float)(c.width - touchWidth);
+            joyTouchArea._y0 = (float)(c.height - touchHeight);
+            joyTouchArea._x1 = (float)c.width;
+            joyTouchArea._y1 = (float)c.height;
 
-			_area.clear();
-			_area.include (&joyTouchArea);
-			_model.clear();
-			_model.addArea(AREA_TURN, &_area);
-		} else {
-			screenArea = RectangleArea(0, 0, (float)c.width, (float)c.height);
-			// Expand the move area a bit
+            _area.clear();
+            _area.include(&joyTouchArea);
+            _model.clear();
+            _model.addArea(AREA_TURN, &_area);
+        } else {
+            screenArea = RectangleArea(0, 0, (float)c.width, (float)c.height);
+            // Expand the move area a bit
             const float border = 10;
-			const float widen = (moveArea._x1-moveArea._x0) * 0.05f + border; // ~5% wider
-			moveArea._x0 -= widen;
-			moveArea._x1 += widen;
-			const float heighten = (moveArea._y1-moveArea._y0) * 0.05f + border; // ~5% taller
-			moveArea._y0 -= heighten;
-			moveArea._y1 += heighten;
+            const float widen = (moveArea._x1 - moveArea._x0) * 0.05f + border; // ~5% wider
+            moveArea._x0 -= widen;
+            moveArea._x1 += widen;
+            const float heighten = (moveArea._y1 - moveArea._y0) * 0.05f + border; // ~5% taller
+            moveArea._y0 -= heighten;
+            moveArea._y1 += heighten;
 
-			chatArea._x0 -= border;
-			chatArea._x1 += border;
-			chatArea._y0 -= border;
-			chatArea._y1 += border;
+            chatArea._x0 -= border;
+            chatArea._x1 += border;
+            chatArea._y0 -= border;
+            chatArea._y1 += border;
 
-			//LOGI("move: {:f}, {:f}, {:f}, {:f}\n", moveArea._x0, moveArea._y0, moveArea._x1, moveArea._y1);
+            //LOGI("move: {:f}, {:f}, {:f}, {:f}\n", moveArea._x0, moveArea._y0, moveArea._x1, moveArea._y1);
 
-			_area.clear();
-			_area.include(&screenArea);
-			_area.exclude(&moveArea);
-			_area.exclude(&inventoryArea);
-			_area.exclude(&chatArea);
-			//LOGI("Movearea: {:f} {:f} {:f} {:f}\n", moveArea._x0, moveArea._x1, moveArea._y0, moveArea._y1);
+            _area.clear();
+            _area.include(&screenArea);
+            _area.exclude(&moveArea);
+            _area.exclude(&inventoryArea);
+            _area.exclude(&chatArea);
+            //LOGI("Movearea: {:f} {:f} {:f} {:f}\n", moveArea._x0, moveArea._x1, moveArea._y0, moveArea._y1);
 
-			_model.clear();
-			_model.addArea(AREA_TURN, &_area);
-		}
-	}
+            _model.clear();
+            _model.addArea(AREA_TURN, &_area);
+        }
+    }
 
-	float calcNewAlpha(float current, float wanted) {
-		if (wanted > current)
-			return Mth::clamp(current + 0.02f, 0.0f, wanted);
-		if (wanted < current)
-			return Mth::clamp(current - 0.04f, wanted, 1.0f);
-		return current;
-	}
+    float calcNewAlpha(float current, float wanted) {
+        if (wanted > current) return Mth::clamp(current + 0.02f, 0.0f, wanted);
+        if (wanted < current) return Mth::clamp(current - 0.04f, wanted, 1.0f);
+        return current;
+    }
 
-	//
-	// Implementation for the ITurnInput part
-	//
-	TurnDelta getTurnDelta() override {
-		float dx = 0, dy = 0;
-		const double now = getTimeS();
+    //
+    // Implementation for the ITurnInput part
+    //
+    TurnDelta getTurnDelta() override {
+        float dx = 0, dy = 0;
+        const double now = getTimeS();
 
-		float cx = 0;
-		float cy = 0;
-		bool isActive = false;
+        float cx = 0;
+        float cy = 0;
+        bool isActive = false;
 
-		const int* pointerIds;
-		bool wasFirstMovement = false;
-		int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
-		for (int i = 0; i < pointerCount; ++i) {
-			int p = pointerIds[i];
-			int x = Multitouch::getX(p);
-			int y = Multitouch::getY(p);
-			int areaId = _model.getPointerId(x, y, p);
+        const int* pointerIds;
+        bool wasFirstMovement = false;
+        int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
+        for (int i = 0; i < pointerCount; ++i) {
+            int p = pointerIds[i];
+            int x = Multitouch::getX(p);
+            int y = Multitouch::getY(p);
+            int areaId = _model.getPointerId(x, y, p);
 
-			if (areaId == AREA_TURN) {
-				isActive = true;
-				cx = (float)x * 0.5f;
-				cy = (float)y * -0.5f;
-				wasFirstMovement = Multitouch::wasFirstMovement(p);
-				break;
-			}
-		}
-		if (isActive && !wasActive) {
-			_startTurnTime = now;
-			_totalMoveDelta = 0;
-			bool isInMovement = _lastPlayer? getSpeedSquared(_lastPlayer) > 0.01f/*.25f*/ : false;
-			//state = isInMovement? State_Turn : State_Deciding;
-			state = State_Deciding;
-			_canDestroy = !isInMovement;
-			_forceCanUse = false;
-			if (!_canDestroy && (_lastPlayer && _lastPlayer->canUseCarriedItemWhileMoving())) {
-				_forceCanUse = true;
-				_canDestroy = true;
-			}
-			_sentFirstRemove = false;
-		} else if (wasActive && !isActive) {
-			_sentFirstRemove = false;
-			state = State_None;
-			//_inBuild = false;
-		}
+            if (areaId == AREA_TURN) {
+                isActive = true;
+                cx = (float)x * 0.5f;
+                cy = (float)y * -0.5f;
+                wasFirstMovement = Multitouch::wasFirstMovement(p);
+                break;
+            }
+        }
+        if (isActive && !wasActive) {
+            _startTurnTime = now;
+            _totalMoveDelta = 0;
+            bool isInMovement = _lastPlayer ? getSpeedSquared(_lastPlayer) > 0.01f /*.25f*/ : false;
+            //state = isInMovement? State_Turn : State_Deciding;
+            state = State_Deciding;
+            _canDestroy = !isInMovement;
+            _forceCanUse = false;
+            if (!_canDestroy && (_lastPlayer && _lastPlayer->canUseCarriedItemWhileMoving())) {
+                _forceCanUse = true;
+                _canDestroy = true;
+            }
+            _sentFirstRemove = false;
+        } else if (wasActive && !isActive) {
+            _sentFirstRemove = false;
+            state = State_None;
+            //_inBuild = false;
+        }
 
-		if (MODE_DELTA == mode && (wasActive || isActive)) {
-//			const float dt = getDeltaTime();
-//			const float MaxTurnX = 100.0f;
-//			const float MaxTurnY = 100.0f;
-			const float DeadZone = 0;//0.25f * dt;//0.02f;
+        if (MODE_DELTA == mode && (wasActive || isActive)) {
+            //          const float dt = getDeltaTime();
+            //          const float MaxTurnX = 100.0f;
+            //          const float MaxTurnY = 100.0f;
+            const float DeadZone = 0; //0.25f * dt;//0.02f;
 
-			if (!wasActive) {
-				cxO = cx;
-				cyO = cy;
-			}
-			if (isActive) {
-				dx = _sensitivity * linearTransform(cx - cxO, DeadZone);// * MaxTurnX;
-				dy = _sensitivity * linearTransform(cy - cyO, DeadZone);// * MaxTurnY;
-				
-				float moveDelta = ( Mth::abs(dx) + Mth::abs(dy) );
-				//LOGI("moveDelta is : {:f}\n", moveDelta);
+            if (!wasActive) {
+                cxO = cx;
+                cyO = cy;
+            }
+            if (isActive) {
+                dx = _sensitivity * linearTransform(cx - cxO, DeadZone); // * MaxTurnX;
+                dy = _sensitivity * linearTransform(cy - cyO, DeadZone); // * MaxTurnY;
 
-				if (moveDelta > _maxMovement) {
-					dx = 0;
-					dy = 0;
-					moveDelta = 0;
-				}
-				_totalMoveDelta += moveDelta;
+                float moveDelta = (Mth::abs(dx) + Mth::abs(dy));
+                //LOGI("moveDelta is : {:f}\n", moveDelta);
 
-				if (state == State_Deciding && _totalMoveDelta >= MaxBuildMovement/* && !_forceCanUse*/)
-					state = State_Turn;
+                if (moveDelta > _maxMovement) {
+                    dx = 0;
+                    dy = 0;
+                    moveDelta = 0;
+                }
+                _totalMoveDelta += moveDelta;
 
-				// If a certain time has passed since we pressed button; check if
-				// we've moved enough to prevent removal state to become activated
-				const float since = static_cast<float>(now - _startTurnTime);
-				if (state == State_Deciding && (since >= (0.001f*RemovalMilliseconds))) {
-					//LOGI("DECIDED!: {:f}\n", _totalMoveDelta);
-					bool isInMovement = _lastPlayer? getSpeedSquared(_lastPlayer) > 0.01f/*.25f*/ : false;
-					if (!_forceCanUse && (_totalMoveDelta > 20.0f || isInMovement)) {
-						state = State_Turn;
-					} else {
-						state = State_Destroy;
-						_canDestroy = true;
-					}
-				}
+                if (state == State_Deciding && _totalMoveDelta >= MaxBuildMovement /* && !_forceCanUse*/)
+                    state = State_Turn;
 
-				// Removing the pointer ketchup-effect that's built into some devices
-				if (wasFirstMovement) {
-					dx = dy = 0;
-				}
+                // If a certain time has passed since we pressed button; check if
+                // we've moved enough to prevent removal state to become activated
+                const float since = static_cast<float>(now - _startTurnTime);
+                if (state == State_Deciding && (since >= (0.001f * RemovalMilliseconds))) {
+                    //LOGI("DECIDED!: {:f}\n", _totalMoveDelta);
+                    bool isInMovement = _lastPlayer ? getSpeedSquared(_lastPlayer) > 0.01f /*.25f*/ : false;
+                    if (!_forceCanUse && (_totalMoveDelta > 20.0f || isInMovement)) {
+                        state = State_Turn;
+                    } else {
+                        state = State_Destroy;
+                        _canDestroy = true;
+                    }
+                }
 
-				cxO = cx;
-				cyO = cy;
+                // Removing the pointer ketchup-effect that's built into some devices
+                if (wasFirstMovement) {
+                    dx = dy = 0;
+                }
+
+                cxO = cx;
+                cyO = cy;
                 //LOGI("move delta: {:f} ({:f}, {:f}), {}\n", moveDelta, dx, dy, state);
-			}
-		} else {
+            }
+        } else {
             // Wasn't active, and isn't active!
             state = State_None;
         }
 
-		updateFeedbackProgressAlpha(now);
+        updateFeedbackProgressAlpha(now);
 
-		wasActive = isActive;
-		return TurnDelta(dx, -dy);
-	}
+        wasActive = isActive;
+        return TurnDelta(dx, -dy);
+    }
 
-	void updateFeedbackProgressAlpha(double now) {
-		const float MinAlphaValue = -0.05f;
-		if (_canDestroy) {
-			// Hack to test out fading in feedback circle
-			const float since = static_cast<float>(now - _startTurnTime);
-			if (state == State_Deciding) {
-				const float wantedAlpha = since / (0.001f*RemovalMilliseconds);
-				_holder->alpha = wantedAlpha * wantedAlpha;
-			} else {
-				if (state == State_Destroy) {
-					_holder->alpha = calcNewAlpha(_holder->alpha, 1);
-				} else if (state == State_Turn || state == State_None) {
-					_holder->alpha = calcNewAlpha(_holder->alpha, 0);
-				}
+    void updateFeedbackProgressAlpha(double now) {
+        const float MinAlphaValue = -0.05f;
+        if (_canDestroy) {
+            // Hack to test out fading in feedback circle
+            const float since = static_cast<float>(now - _startTurnTime);
+            if (state == State_Deciding) {
+                const float wantedAlpha = since / (0.001f * RemovalMilliseconds);
+                _holder->alpha = wantedAlpha * wantedAlpha;
+            } else {
+                if (state == State_Destroy) {
+                    _holder->alpha = calcNewAlpha(_holder->alpha, 1);
+                } else if (state == State_Turn || state == State_None) {
+                    _holder->alpha = calcNewAlpha(_holder->alpha, 0);
+                }
+            }
+        } else {
+            _holder->alpha = MinAlphaValue;
+        }
+        //LOGI("state: {}, canDestroy: {} {}\n", state, _canDestroy, _forceCanUse);
+        //LOGI("alpha: {:f}\n", _holder->alpha);
+    }
 
-			}
-		} else {
-			_holder->alpha = MinAlphaValue;
-		}
-		//LOGI("state: {}, canDestroy: {} {}\n", state, _canDestroy, _forceCanUse);
-		//LOGI("alpha: {:f}\n", _holder->alpha);
-	}
+    bool isInsideArea(float x, float y) { return _area.isInside(x, y); }
 
-	bool isInsideArea(float x, float y) {
-		return _area.isInside(x, y);
-	}
+    int mode;
 
-	int mode;
+    static float getSpeedSquared(Entity* m) {
+        const float xd = m->x - m->xo;
+        const float yd = m->y - m->yo;
+        const float zd = m->z - m->zo;
+        const float speedSquared = xd * xd + yd * yd + zd * zd;
+        return speedSquared;
+    }
 
-	static float getSpeedSquared(Entity* m) {
-		const float xd = m->x - m->xo;
-		const float yd = m->y - m->yo;
-		const float zd = m->z - m->zo;
-		const float speedSquared = xd*xd + yd*yd + zd*zd;
-		return speedSquared;
-	}
+    void render(float alpha) {
+        if (_options->isJoyTouchArea) {
+            fill(
+                Gui::scale.toGui(joyTouchArea._x0), Gui::scale.toGui(joyTouchArea._y0),
+                Gui::scale.toGui(joyTouchArea._x1), Gui::scale.toGui(joyTouchArea._y1), 0x40000000
+            );
+        }
+    }
 
-	void render(float alpha) {
-		if (_options->isJoyTouchArea) {
-			fill(Gui::scale.toGui(joyTouchArea._x0), Gui::scale.toGui(joyTouchArea._y0),
-				Gui::scale.toGui(joyTouchArea._x1), Gui::scale.toGui(joyTouchArea._y1), 0x40000000);
-		}
-	}
+    //
+    // Implementation for the IBuildInput part
+    //
+    bool tickBuild(Player* player, BuildActionIntention* bai) override {
+        _lastPlayer = player;
 
-	//
-	// Implementation for the IBuildInput part
-	//
-	bool tickBuild(Player* player, BuildActionIntention* bai) override {
-		_lastPlayer = player;
+        if (state == State_Destroy) {
+            if (!_sentFirstRemove) {
+                *bai = BuildActionIntention(
+                    (_forceCanUse ? 0 : BuildActionIntention::BAI_FIRSTREMOVE) | BuildActionIntention::BAI_INTERACT
+                );
+                _sentFirstRemove = true;
+            } else {
+                *bai = BuildActionIntention(
+                    (_forceCanUse ? 0 : BuildActionIntention::BAI_REMOVE) | BuildActionIntention::BAI_INTERACT
+                );
+            }
+            return true;
+        }
 
-		if (state == State_Destroy) {
-			if (!_sentFirstRemove) {
-				*bai = BuildActionIntention((_forceCanUse?0:BuildActionIntention::BAI_FIRSTREMOVE) | BuildActionIntention::BAI_INTERACT);
-				_sentFirstRemove = true;
-			} else {
-				*bai = BuildActionIntention((_forceCanUse?0:BuildActionIntention::BAI_REMOVE) | BuildActionIntention::BAI_INTERACT);
-			}
-			return true;
-		}
+        // Rewind the queue, in case someone has used it up before
+        Multitouch::rewind();
+        const double now = getTimeS();
+        allowPicking = false;
+        bool handled = false;
 
-		// Rewind the queue, in case someone has used it up before
-		Multitouch::rewind();
-		const double now = getTimeS();
-		allowPicking = false;
-		bool handled = false;
+        while (Multitouch::next()) {
+            MouseAction& m = Multitouch::getEvent();
+            if (m.action == MouseAction::ACTION_MOVE) continue;
 
-		while (Multitouch::next()) {
-			MouseAction& m = Multitouch::getEvent();
-			if (m.action == MouseAction::ACTION_MOVE) continue;
+            int areaId = _model.getPointerId(m.x, m.y, m.pointerId);
+            if (areaId != AREA_TURN) continue;
 
-			int areaId = _model.getPointerId(m.x, m.y, m.pointerId);
-			if (areaId != AREA_TURN) continue;
+            allowPicking = true;
+            //LOGI("down? {}, up? {} ({}, {})\n", z && (m.data == MouseAction::DATA_DOWN), z && (m.data == MouseAction::DATA_UP), m.x, m.y);
 
-			allowPicking = true;
-			//LOGI("down? {}, up? {} ({}, {})\n", z && (m.data == MouseAction::DATA_DOWN), z && (m.data == MouseAction::DATA_UP), m.x, m.y); 
+            if (_totalMoveDelta <= MaxBuildMovement && (m.data == MouseAction::DATA_UP && !handled)) {
+                const float since = static_cast<float>(now - _lastBuildDownTime);
+                //LOGI("move: ({}) {:.2f} - {:f}\n", state, _totalMoveDelta, since);
+                if (state <= State_Deciding) {
+                    if (since >= 0.0f && since < 0.25f) {
+                        // We've pressed and released in haste; Let's build!
+                        *bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_ATTACK);
+                        handled = true;
+                    }
+                }
+                state = State_None;
+            } else if (m.data == MouseAction::DATA_DOWN) {
+                _lastBuildDownTime = now;
+                _buildMovement = 0;
+                state = State_Deciding;
+            }
+        }
+        return handled;
+    }
 
-			if (_totalMoveDelta <= MaxBuildMovement && (m.data == MouseAction::DATA_UP && !handled)) {
-				const float since = static_cast<float>(now - _lastBuildDownTime);
-				//LOGI("move: ({}) {:.2f} - {:f}\n", state, _totalMoveDelta, since);
-				if (state <= State_Deciding) {
-					if (since >= 0.0f && since < 0.25f) {
-						// We've pressed and released in haste; Let's build!
-						*bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_ATTACK);
-						handled = true;
-					}
-				}
-				state = State_None;
-			} else if (m.data == MouseAction::DATA_DOWN) {
-				_lastBuildDownTime = now;
-				_buildMovement = 0;
-				state = State_Deciding;
-			}
-		}
-		return handled;
-	}
+    bool allowPicking = false;
+    SmoothFloat smoothAlpha;
 
-	bool allowPicking = false;
-	SmoothFloat smoothAlpha;
-	
-	RectangleArea screenArea;
-	RectangleArea moveArea;
-	RectangleArea joyTouchArea;
-	RectangleArea inventoryArea;
-	RectangleArea chatArea;
+    RectangleArea screenArea;
+    RectangleArea moveArea;
+    RectangleArea joyTouchArea;
+    RectangleArea inventoryArea;
+    RectangleArea chatArea;
 
 private:
-	IInputHolder* _holder;
+    IInputHolder* _holder;
 
-	// Turn
-	float cxO = 0, cyO = 0;
-	bool wasActive = false;
+    // Turn
+    float cxO = 0, cyO = 0;
+    bool wasActive = false;
 
-	TouchAreaModel _model;
-	IncludeExcludeArea _area;
+    TouchAreaModel _model;
+    IncludeExcludeArea _area;
 
-	double _startTurnTime;
-	float _totalMoveDelta = 0;
-	float _maxMovement;
-	float _sensitivity;
+    double _startTurnTime;
+    float _totalMoveDelta = 0;
+    float _maxMovement;
+    float _sensitivity;
 
-	Player* _lastPlayer = nullptr;
+    Player* _lastPlayer = nullptr;
 
-	// Build
-	double _lastBuildDownTime;
-	float _buildMovement = 0;
-	bool _sentFirstRemove = false;
-	bool _canDestroy = false;
-	bool _forceCanUse = false;
+    // Build
+    double _lastBuildDownTime;
+    float _buildMovement = 0;
+    bool _sentFirstRemove = false;
+    bool _canDestroy = false;
+    bool _forceCanUse = false;
 
-	int state = State_None;
-	static constexpr int State_None = 0;
-	static constexpr int State_Deciding = 1;
-	static constexpr int State_Turn = 2;
-	static constexpr int State_Destroy = 3;
-	static constexpr int State_Build = 4; // Will never happen
+    int state = State_None;
+    static constexpr int State_None = 0;
+    static constexpr int State_Deciding = 1;
+    static constexpr int State_Turn = 2;
+    static constexpr int State_Destroy = 3;
+    static constexpr int State_Build = 4; // Will never happen
 
-	static constexpr int MaxBuildMovement = 20;
-	static constexpr int RemovalMilliseconds = 400;
+    static constexpr int MaxBuildMovement = 20;
+    static constexpr int RemovalMilliseconds = 400;
 
-	static constexpr int AREA_TURN = 100;
-	Options* _options;
+    static constexpr int AREA_TURN = 100;
+    Options* _options;
 };
 
 class Minecraft;
 
 #if defined(_MSC_VER)
-	#pragma warning( disable : 4355 ) // 'this' pointer in initialization list which is perfectly legal
+#pragma warning(disable : 4355) // 'this' pointer in initialization list which is perfectly legal
 #endif
 
-class TouchInputHolder: public IInputHolder
+class TouchInputHolder : public IInputHolder
 {
 public:
-	TouchInputHolder(Minecraft* mc, Options* options)
-	:	_move(mc, options),
-		_turnBuild(UnifiedTurnBuild::MODE_DELTA, mc->width, mc->height, (float)MovementLimit, 1, this, mc),
-		_mc(mc)
-	{
-		onConfigChanged(createConfig(mc));
-	}
-	~TouchInputHolder() override = default;
+    TouchInputHolder(Minecraft* mc, Options* options)
+        : _move(mc, options),
+          _turnBuild(UnifiedTurnBuild::MODE_DELTA, mc->width, mc->height, (float)MovementLimit, 1, this, mc),
+          _mc(mc) {
+        onConfigChanged(createConfig(mc));
+    }
+    ~TouchInputHolder() override = default;
 
-	void onConfigChanged(const Config& c) override {
-		_move.onConfigChanged(c);
-		_turnBuild.moveArea = _move.getRectangleArea();
-		_turnBuild.chatArea = _move.getChatRectangleArea();
-		_turnBuild.inventoryArea = _mc->gui.hotbar.getTouchArea(_mc->options.isLeftHanded ? 1 : -1);
-		_turnBuild.setSensitivity(c.options->isJoyTouchArea? 1.8f : 1.0f);
-		((ITurnInput*)&_turnBuild)->onConfigChanged(c);
-	}
+    void onConfigChanged(const Config& c) override {
+        _move.onConfigChanged(c);
+        _turnBuild.moveArea = _move.getRectangleArea();
+        _turnBuild.chatArea = _move.getChatRectangleArea();
+        _turnBuild.inventoryArea = _mc->gui.hotbar.getTouchArea(_mc->options.isLeftHanded ? 1 : -1);
+        _turnBuild.setSensitivity(c.options->isJoyTouchArea ? 1.8f : 1.0f);
+        ((ITurnInput*)&_turnBuild)->onConfigChanged(c);
+    }
 
-	bool allowPicking() override {
-		const int* pointerIds;
-		int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
-		for (int i = 0; i < pointerCount; ++i) {
-			int p = pointerIds[i];
-			const float x = Multitouch::getX(p);
-			const float y = Multitouch::getY(p);
+    bool allowPicking() override {
+        const int* pointerIds;
+        int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
+        for (int i = 0; i < pointerCount; ++i) {
+            int p = pointerIds[i];
+            const float x = Multitouch::getX(p);
+            const float y = Multitouch::getY(p);
 
-			if (_turnBuild.isInsideArea(x, y)) {
-				mousex = x;
-				mousey = y;
-				return true;
-			}
-		}
+            if (_turnBuild.isInsideArea(x, y)) {
+                mousex = x;
+                mousey = y;
+                return true;
+            }
+        }
 
-		return false;
-		// return _turnBuild.allowPicking;
-	}
+        return false;
+        // return _turnBuild.allowPicking;
+    }
 
-	void render(float alpha) override {
-		_turnBuild.render(alpha);
-	}
+    void render(float alpha) override { _turnBuild.render(alpha); }
 
-	IMoveInput*		getMoveInput() override  { return &_move; }
-	ITurnInput*		getTurnInput() override  { return &_turnBuild; }
-	IBuildInput*	getBuildInput() override { return &_turnBuild; }
+    IMoveInput* getMoveInput() override { return &_move; }
+    ITurnInput* getTurnInput() override { return &_turnBuild; }
+    IBuildInput* getBuildInput() override { return &_turnBuild; }
 
 private:
-	TouchscreenInput_TestFps _move;
-	UnifiedTurnBuild _turnBuild;
+    TouchscreenInput_TestFps _move;
+    UnifiedTurnBuild _turnBuild;
 
-	Minecraft* _mc;
+    Minecraft* _mc;
 
-	static constexpr int MovementLimit = 200; // per update
+    static constexpr int MovementLimit = 200; // per update
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_TOUCHSCREEN_TouchInputHolder_H__*/

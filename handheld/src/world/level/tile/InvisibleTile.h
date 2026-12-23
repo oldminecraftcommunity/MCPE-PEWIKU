@@ -5,17 +5,12 @@
 
 class InvisibleTile : public Tile
 {
-	using super = Tile;
-public:
-	InvisibleTile(int id, int tex, const Material* material)
-	:	super(id, tex, material)
-	{
-	}
+    using super = Tile;
 
-	int getRenderShape() override
-	{
-		return SHAPE_INVISIBLE;
-	}
+public:
+    InvisibleTile(int id, int tex, const Material* material) : super(id, tex, material) {}
+
+    int getRenderShape() override { return SHAPE_INVISIBLE; }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__InvisibleTile_H__*/

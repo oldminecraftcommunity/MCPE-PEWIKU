@@ -12,12 +12,9 @@ public:
     int vboCount;
     ChunkList chunks;
 
-    RenderChunkHandler() {
-        vboCount = Tesselator::getVboCount();
-    }
+    RenderChunkHandler() { vboCount = Tesselator::getVboCount(); }
 
-    void render() {
-    }
+    void render() {}
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__RenderChunkHandler_H__*/

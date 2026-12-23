@@ -9,15 +9,13 @@
 #include "entity/TileEntity.h"
 #include "../../phys/AABB.h"
 
-class SignTile: public EntityTile
+class SignTile : public EntityTile
 {
-	using super = EntityTile;
+    using super = EntityTile;
+
 public:
     SignTile(int id, int tileEntityClassId, bool onGround)
-	:	super(id, Material::wood),
-		onGround(onGround),
-        tileEntityClassId(tileEntityClassId)
-	{
+        : super(id, Material::wood), onGround(onGround), tileEntityClassId(tileEntityClassId) {
         tex = 4;
         float r = 4 / 16.0f;
         float h = 16 / 16.0f;
@@ -25,9 +23,7 @@ public:
     }
 
     /*@Override*/
-    AABB* getAABB(Level* level, int x, int y, int z) override {
-        return nullptr;
-    }
+    AABB* getAABB(Level* level, int x, int y, int z) override { return nullptr; }
 
     /*@Override*/
     AABB getTileAABB(Level* level, int x, int y, int z) override {
@@ -56,34 +52,22 @@ public:
     }
 
     /*@Override*/
-	int getRenderShape() override {
-        return Tile::SHAPE_INVISIBLE;
-    }
+    int getRenderShape() override { return Tile::SHAPE_INVISIBLE; }
 
     /*@Override*/
-    bool isCubeShaped() override {
-        return false;
-    }
+    bool isCubeShaped() override { return false; }
 
     /*@Override*/
-    bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) override {
-        return true;
-    }
+    bool isPathfindable(LevelSource* level, const TilePos& from, int x, int y, int z) override { return true; }
 
     /*@Override*/
-    bool isSolidRender() override {
-        return false;
-    }
+    bool isSolidRender() override { return false; }
 
     /*@Override*/
-    TileEntity* newTileEntity() override {
-        return TileEntityFactory::createTileEntity(tileEntityClassId);
-    }
+    TileEntity* newTileEntity() override { return TileEntityFactory::createTileEntity(tileEntityClassId); }
 
     /*@Override*/
-    int getResource(int data, Random* random/*, int playerBonusLevel*/) override {
-        return Item::sign->id;
-    }
+    int getResource(int data, Random* random /*, int playerBonusLevel*/) override { return Item::sign->id; }
 
     /*@Override*/
     void neighborChanged(Level* level, int x, int y, int z, int type) override {
@@ -105,6 +89,7 @@ public:
         }
         super::neighborChanged(level, x, y, z, type);
     }
+
 private:
     bool onGround;
     int tileEntityClassId;

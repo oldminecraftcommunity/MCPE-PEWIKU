@@ -6,7 +6,8 @@
 #include <string>
 
 // Serves language files from memory
-class LanguageAssets : public AppPlatform {
+class LanguageAssets : public AppPlatform
+{
 public:
     std::map<std::string, std::string> files;
 

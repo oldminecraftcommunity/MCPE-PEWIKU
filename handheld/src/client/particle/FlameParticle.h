@@ -7,43 +7,40 @@
 #include "../renderer/Tesselator.h"
 #include "../../world/level/Level.h"
 
-class FlameParticle: public Particle
+class FlameParticle : public Particle
 {
-	using super = Particle;
+    using super = Particle;
     float oSize;
+
 public:
     FlameParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
-	:	super(level, x, y, z, xa, ya, za)
-    {
+        : super(level, x, y, z, xa, ya, za) {
         xd = xd * 0.01f + xa;
         yd = yd * 0.01f + ya;
         zd = zd * 0.01f + za;
-        x += (sharedRandom.nextFloat()-sharedRandom.nextFloat()) * 0.05f;
-        y += (sharedRandom.nextFloat()-sharedRandom.nextFloat()) * 0.05f;
-        z += (sharedRandom.nextFloat()-sharedRandom.nextFloat()) * 0.05f;
-        
-		//printf("xd, yd, zd: %f, %f, %f\n", xd, yd, zd);
+        x += (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.05f;
+        y += (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.05f;
+        z += (sharedRandom.nextFloat() - sharedRandom.nextFloat()) * 0.05f;
+
+        //printf("xd, yd, zd: %f, %f, %f\n", xd, yd, zd);
 
         oSize = size;
         rCol = gCol = bCol = 1.0f;
-        
-        lifetime = (int)(8.0f/(Mth::random()*0.8f+0.2f))+4;
+
+        lifetime = (int)(8.0f / (Mth::random() * 0.8f + 0.2f)) + 4;
         noPhysics = true;
         tex = 48;
     }
-    
-    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
-        float s = (age + a) / (float) lifetime;
-        size = oSize * (1 - s*s*0.5f);
-        super::render(t, a, xa, ya, za, xa2, za2);
-    }    
 
-    CellLight getLight() override {
-		return CellLight(Level::MAX_BRIGHTNESS, 0);
+    void render(Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2) override {
+        float s = (age + a) / (float)lifetime;
+        size = oSize * (1 - s * s * 0.5f);
+        super::render(t, a, xa, ya, za, xa2, za2);
     }
 
-    void tick() override
-    {
+    CellLight getLight() override { return CellLight(Level::MAX_BRIGHTNESS, 0); }
+
+    void tick() override {
         xo = x;
         yo = y;
         zo = z;
@@ -55,8 +52,7 @@ public:
         yd *= 0.96f;
         zd *= 0.96f;
 
-        if (onGround)
-        {
+        if (onGround) {
             xd *= 0.7f;
             zd *= 0.7f;
         }

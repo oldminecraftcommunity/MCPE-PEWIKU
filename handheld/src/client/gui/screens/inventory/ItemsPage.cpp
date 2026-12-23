@@ -5,51 +5,41 @@
 #include "../../../../world/entity/player/Inventory.h"
 
 ItemsPage::ItemsPage(Minecraft* minecraft, const std::vector<int>& slots)
-:	InventoryPage(minecraft),
-	slots(slots),
-	pane(this)
-{
-	pane.setCount((int)slots.size());
+    : InventoryPage(minecraft), slots(slots), pane(this) {
+    pane.setCount((int)slots.size());
 }
 
-void ItemsPage::setupPositions(const IntRectangle& area)
-{
-	pane.setFrame(area);
+void ItemsPage::setupPositions(const IntRectangle& area) {
+    pane.setFrame(area);
 }
 
-void ItemsPage::tick()
-{
-	pane.tick();
+void ItemsPage::tick() {
+    pane.tick();
 }
 
-void ItemsPage::render(int xm, int ym, float a)
-{
-	pane.render(minecraft, xm, ym);
+void ItemsPage::render(int xm, int ym, float a) {
+    pane.render(minecraft, xm, ym);
 }
 
-HoveredItem ItemsPage::getHoveredItem()
-{
-	const int index = pane.getHoveredIndex();
-	if (index < 0) return HoveredItem();
-	return HoveredItem(minecraft->player->inventory->getItem(slots[index]), slots[index]);
+HoveredItem ItemsPage::getHoveredItem() {
+    const int index = pane.getHoveredIndex();
+    if (index < 0) return HoveredItem();
+    return HoveredItem(minecraft->player->inventory->getItem(slots[index]), slots[index]);
 }
 
-bool ItemsPage::addItem(const InventoryPane* pane, int index)
-{
-	Inventory* inventory = minecraft->player->inventory;
-	inventory->moveToHotbar(inventory->selected, slots[index]);
-	minecraft->soundEngine->playUI("random.pop2", 1.0f, 0.3f);
-	minecraft->gui.hotbar.flash(inventory->selected);
-	minecraft->gui.hotbar.showItemName();
-	return true;
+bool ItemsPage::addItem(const InventoryPane* pane, int index) {
+    Inventory* inventory = minecraft->player->inventory;
+    inventory->moveToHotbar(inventory->selected, slots[index]);
+    minecraft->soundEngine->playUI("random.pop2", 1.0f, 0.3f);
+    minecraft->gui.hotbar.flash(inventory->selected);
+    minecraft->gui.hotbar.showItemName();
+    return true;
 }
 
-bool ItemsPage::isAllowed(int index)
-{
-	return minecraft->player->inventory->getItem(slots[index]) != nullptr;
+bool ItemsPage::isAllowed(int index) {
+    return minecraft->player->inventory->getItem(slots[index]) != nullptr;
 }
 
-const ItemInstance* ItemsPage::getItem(const InventoryPane* pane, int index)
-{
-	return minecraft->player->inventory->getItem(slots[index]);
+const ItemInstance* ItemsPage::getItem(const InventoryPane* pane, int index) {
+    return minecraft->player->inventory->getItem(slots[index]);
 }
