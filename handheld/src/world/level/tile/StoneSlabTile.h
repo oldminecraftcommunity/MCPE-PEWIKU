@@ -49,6 +49,8 @@ public:
 
     bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face) override;
 
+    int getClosedSides(int data) override;
+
 protected:
     int getSpawnResourcesAuxValue(int data) override;
 

@@ -413,6 +413,7 @@ CellLight Entity::getLight() {
     const int below = Mth::floor(height);
     if (isFullBlock(level, xTile, below, zTile)) return level->getLight(xTile, below + 1, zTile);
     if (isFullBlock(level, xTile, below + 1, zTile)) return level->getLight(xTile, below, zTile);
+    if (!level->isOpenAbove(xTile, below, zTile)) return level->getLight(xTile, yTile, zTile);
     const float share = height - below;
     return level->getLight(xTile, below, zTile) * (1 - share) + level->getLight(xTile, below + 1, zTile) * share;
 }

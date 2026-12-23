@@ -23,7 +23,11 @@ public:
     //virtual TileEntity* getTileEntity(int x, int y, int z) = 0;
 
     // For drawing
-    CellLight getLight(int x, int y, int z);
+    virtual CellLight getLight(int x, int y, int z) = 0;
+    // See Tile::getClosedSides
+    int getClosedSides(int x, int y, int z);
+    // Whether light passes between the cell and the one above it
+    bool isOpenAbove(int x, int y, int z);
 
     virtual int getData(int x, int y, int z) = 0;
 
@@ -34,9 +38,6 @@ public:
 
     //virtual BiomeSource* getBiomeSource() = 0;
     virtual Biome* getBiome(int x, int z) = 0;
-
-protected:
-    virtual CellLight getLightInCell(int x, int y, int z) = 0;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__LevelSource_H__*/

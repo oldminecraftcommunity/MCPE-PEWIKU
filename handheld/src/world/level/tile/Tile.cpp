@@ -39,6 +39,7 @@ const Tile::SoundType Tile::SOUND_SILENT("", 0, 0);
 Tile* Tile::tiles[] = {nullptr};
 int Tile::lightBlock[] = {0};
 int Tile::lightEmission[] = {0};
+bool Tile::closesSides[] = {false};
 bool Tile::solid[] = {false};
 bool Tile::isEntityTile[] = {false};
 bool Tile::translucent[] = {true, false}; // @trans: translucent, @trans "asbMax", some more like "*conditon"
@@ -860,6 +861,10 @@ Tile* Tile::setLightEmission(float f) {
     return this;
 }
 
+int Tile::getClosedSidesAt(LevelSource* level, int x, int y, int z) {
+    return getClosedSides(level->getData(x, y, z));
+}
+
 /*public static*/
 bool Tile::isFaceVisible(Level* level, int x, int y, int z, int f) {
     switch (f) {
@@ -880,6 +885,7 @@ Tile* Tile::init() {
     solid[id] = isSolidRender();
     lightBlock[id] = isSolidRender() ? 255 : 0;
     translucent[id] = !material->blocksLight();
+    closesSides[id] = getClosedSides(0) != 0;
     return this;
 }
 

@@ -3,6 +3,7 @@
 
 //package net.minecraft.world.level.tile;
 
+#include <optional>
 #include <vector>
 
 #include "Tile.h"
@@ -18,6 +19,8 @@ class StairTile : public Tile
     bool isClipping;
     int clipStep;
     int baseData;
+
+    std::optional<int> findCorner(LevelSource* level, int x, int y, int z, int data, int side);
 
 public:
     static constexpr int UPSIDEDOWN_BIT = 4;
@@ -40,7 +43,6 @@ public:
         setDestroyTime(base->destroySpeed);
         setExplodeable(base->explosionResistance / 3);
         setSoundType(*base->soundType);
-        setLightBlock(255);
     }
 
     HitResult clip(Level* level, int xt, int yt, int zt, const Vec3& a, const Vec3& b) override;
@@ -86,6 +88,11 @@ public:
     //    }
 
     bool isSolidRender() override { return false; }
+
+    // The side of the lower step
+    static int getFront(int data);
+    int getClosedSides(int data) override;
+    int getClosedSidesAt(LevelSource* level, int x, int y, int z) override;
 
     bool isCubeShaped() override { return false; }
 

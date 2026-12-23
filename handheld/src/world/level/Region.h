@@ -20,7 +20,7 @@ public:
     int getTile(int x, int y, int z) override;
     bool isEmptyTile(int x, int y, int z) override;
 
-    CellLight getLightInCell(int x, int y, int z) override;
+    CellLight getLight(int x, int y, int z) override;
     int getData(int x, int y, int z) override;
     const Material* getMaterial(int x, int y, int z) override;
     Biome* getBiome(int x, int z) override;

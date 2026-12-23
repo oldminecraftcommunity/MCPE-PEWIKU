@@ -5,6 +5,7 @@
 
 #include "../../util/Mth.h"
 #include "../../world/Direction.h"
+#include "../../world/Facing.h"
 #include "../../world/level/Level.h"
 #include "../../world/level/tile/FenceGateTile.h"
 #include "../../world/level/tile/FenceTile.h"
@@ -188,16 +189,22 @@ void SideLight::calculate(LevelSource* level, Tile* tile, int x, int y, int z, i
 void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth) {
     for (int layer = depth < 1 ? 0 : 1; layer < Layers; ++layer) {
         bool isOpen[3][3];
+        int closedSides[3][3] = {};
         CellLight light[3][3];
         for (int i = 0; i < 3; ++i)
             for (int j = 0; j < 3; ++j) {
                 Tile* other = Tile::tiles[cells[layer][i][j]];
                 isOpen[i][j] = !other || !other->isSolidRender() || Tile::lightEmission[other->id] > 0;
+                if (!other || !Tile::closesSides[other->id]) continue;
+                int position[3];
+                getCell(layer, i, j, position);
+                closedSides[i][j] = level->getClosedSides(position[0], position[1], position[2]);
             }
         if (layer == 0) isOpen[1][1] = true;
 
         // Behind a block in front of the side is another room
-        if (!isOpen[1][1] && depth < 1) return;
+        const bool isFrontOpen = isOpen[1][1] && (closedSides[1][1] >> Facing::OPPOSITE_FACING[face] & 1) == 0;
+        if (layer == 1 && depth < 1 && !isFrontOpen) return;
 
         for (int i = 0; i < 3; ++i)
             for (int j = 0; j < 3; ++j) {
@@ -208,14 +215,30 @@ void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[L
                 light[i][j] = tile->getLight(level, position[0], position[1], position[2]);
             }
 
+        const auto canPass = [&](const int* from, const int* to) {
+            static constexpr int LowSides[3] = {Facing::WEST, Facing::DOWN, Facing::NORTH};
+            const int axis = Axes[face][from[0] != to[0] ? 1 : 2];
+            const int side = LowSides[axis] + (to[0] + to[1] > from[0] + from[1] ? 1 : 0);
+            const int closed =
+                closedSides[from[0]][from[1]] >> side | closedSides[to[0]][to[1]] >> Facing::OPPOSITE_FACING[side];
+            return isOpen[to[0]][to[1]] && (closed & 1) == 0;
+        };
+
         for (int i = 0; i < 2; ++i) {
             for (int j = 0; j < 2; ++j) {
+                // Only the light of one room: it goes both ways around the corner, up to a side that is closed
+                const int around[4][2] = {{1, 1}, {i * 2, 1}, {i * 2, j * 2}, {1, j * 2}};
+                bool isReached[4] = {isOpen[1][1]};
+                for (int k = 1; k < 4 && canPass(around[k - 1], around[k]); ++k)
+                    isReached[k] = true;
+                for (int k = 3; k > 0 && canPass(around[(k + 1) % 4], around[k]); --k)
+                    isReached[k] = true;
+
                 CellLight sum;
                 int count = 0;
                 for (int k = 0; k < 4; ++k) {
-                    const int ci = i + (k & 1), cj = j + (k >> 1);
-                    if (!isOpen[ci][cj]) continue;
-                    sum = sum + light[ci][cj];
+                    if (!isReached[k]) continue;
+                    sum = sum + light[around[k][0]][around[k][1]];
                     ++count;
                 }
                 const CellLight mean = count == 0 ? CellLight() : sum * (1.0f / count);

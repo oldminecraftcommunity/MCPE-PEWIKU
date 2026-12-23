@@ -790,7 +790,7 @@ void Level::sendLightChanged(int x, int y, int z) {
     }
 }
 
-CellLight Level::getLightInCell(int x, int y, int z) {
+CellLight Level::getLight(int x, int y, int z) {
     if (y < 0) return CellLight();
     if (y >= DEPTH) return CellLight(0, MAX_BRIGHTNESS);
     return getChunk(x >> 4, z >> 4)->getLight(x & 15, y, z & 15);

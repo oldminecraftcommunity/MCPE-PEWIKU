@@ -13,7 +13,6 @@ StoneSlabTile::StoneSlabTile(int id, bool fullSize) : Tile(id, 6, Material::ston
     if (!fullSize) {
         setShape(0, 0, 0, 1, 0.5f, 1);
     }
-    setLightBlock(255);
 }
 
 void StoneSlabTile::updateShape(LevelSource* level, int x, int y, int z) {
@@ -143,6 +142,11 @@ bool StoneSlabTile::shouldRenderFace(LevelSource* level, int x, int y, int z, in
         if (face == Facing::DOWN && super::shouldRenderFace(level, x, y, z, face)) return true;
         return !(isHalfSlab(level->getTile(x, y, z)) && (level->getData(x, y, z) & TOP_SLOT_BIT) == 0);
     }
+}
+
+int StoneSlabTile::getClosedSides(int data) {
+    if (fullSize) return 0;
+    return 1 << ((data & TOP_SLOT_BIT) != 0 ? Facing::UP : Facing::DOWN);
 }
 
 int StoneSlabTile::getSpawnResourcesAuxValue(int data) {

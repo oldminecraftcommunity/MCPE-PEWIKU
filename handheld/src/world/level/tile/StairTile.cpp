@@ -15,6 +15,46 @@ int StairTile::getPlacedOnFaceDataValue(
     return itemValue;
 }
 
+int StairTile::getFront(int data) {
+    static constexpr int Fronts[4] = {Facing::WEST, Facing::EAST, Facing::NORTH, Facing::SOUTH};
+    return Fronts[data & 3];
+}
+
+int StairTile::getClosedSides(int data) {
+    const int end = (data & UPSIDEDOWN_BIT) != 0 ? Facing::UP : Facing::DOWN;
+    return 1 << end | 1 << Facing::OPPOSITE_FACING[getFront(data)];
+}
+
+// By the same rules as setStepShape and setInnerPieceShape
+int StairTile::getClosedSidesAt(LevelSource* level, int x, int y, int z) {
+    const int data = level->getData(x, y, z);
+    const int closed = getClosedSides(data);
+    const int front = getFront(data), back = Facing::OPPOSITE_FACING[front];
+    const auto isLocked = [&](int side) {
+        return isLockAttached(level, x + Facing::STEP_X[side], y, z + Facing::STEP_Z[side], data);
+    };
+
+    // Only a quarter is left of the step in an outer corner
+    const std::optional<int> outer = findCorner(level, x, y, z, data, back);
+    if (outer && !isLocked(*outer)) return closed & ~(1 << back);
+
+    // One more quarter covers a side in an inner corner
+    const std::optional<int> inner = findCorner(level, x, y, z, data, front);
+    if (!inner) return closed;
+    const int covered = Facing::OPPOSITE_FACING[*inner];
+    return isLocked(covered) ? closed : closed | 1 << covered;
+}
+
+// The front of the stairs at that side, if they go across these ones
+std::optional<int> StairTile::findCorner(LevelSource* level, int x, int y, int z, int data, int side) {
+    const int otherX = x + Facing::STEP_X[side], otherZ = z + Facing::STEP_Z[side];
+    if (!isStairs(level->getTile(otherX, y, otherZ))) return std::nullopt;
+    const int other = level->getData(otherX, y, otherZ);
+    const bool isAcross = getFront(other) != side && getFront(other) != Facing::OPPOSITE_FACING[side];
+    if (!isAcross || (data & UPSIDEDOWN_BIT) != (other & UPSIDEDOWN_BIT)) return std::nullopt;
+    return getFront(other);
+}
+
 bool StairTile::setStepShape(LevelSource* level, int x, int y, int z) {
     int data = level->getData(x, y, z);
     int dir = data & 0x3;

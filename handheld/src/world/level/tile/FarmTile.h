@@ -4,6 +4,7 @@
 //package net.minecraft.world.level.tile;
 
 #include "../../../util/Random.h"
+#include "../../Facing.h"
 #include "../material/Material.h"
 #include "../Level.h"
 
@@ -17,7 +18,6 @@ public:
         tex = 7 + 5 * 16;
         setTicking(true);
         setShape(0, 0, 0, 1, 15 / 16.0f, 1);
-        setLightBlock(255);
     }
 
     AABB* getAABB(Level* level, int x, int y, int z) override {
@@ -31,6 +31,8 @@ public:
     }
 
     bool isSolidRender() override { return false; }
+
+    int getClosedSides(int data) override { return 1 << Facing::DOWN; }
 
     bool isCubeShaped() override { return false; }
 

@@ -24,3 +24,19 @@ TEST_CASE("What lies on a block that light passes is as bright as on stone") {
         CHECK(item.getLight().sky == 15);
     }
 }
+
+TEST_CASE("What hangs under a roof of slabs is as dark as the room") {
+    MobArena arena(Noon);
+    const int roof = Floor + 2;
+    arena.fill(124, Floor, 124, 131, roof, 131, Tile::rock->id);
+    arena.fill(125, Floor, 125, 130, roof, 130, 0);
+    arena.fill(124, roof, 124, 131, roof + 1, 131, Tile::stoneSlabHalf->id);
+    arena.level.updateLights();
+    CHECK(arena.level.getLight(127, roof, 127).sky == 15);
+
+    for (float y = 0.25f; y < 2; y += 0.25f) {
+        CAPTURE(y);
+        ItemEntity item(&arena.level, 127.5f, Floor + y, 127.5f, ItemInstance(Item::stick, 1));
+        CHECK(item.getLight().sky == 0);
+    }
+}

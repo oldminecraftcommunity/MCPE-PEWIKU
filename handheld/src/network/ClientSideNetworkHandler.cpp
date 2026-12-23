@@ -437,9 +437,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
         return;
     }
 
-    //unsigned char* blockIds = chunk->getBlockData();
-    DataLayer& blockData = chunk->data;
-
     const int setSize = LEVEL_HEIGHT / 8;
     const int setShift = 4; // power of LEVEL_HEIGHT / 8
 
@@ -464,7 +461,6 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 
             int colX = (i % CHUNK_WIDTH);
             int colZ = (i / CHUNK_WIDTH);
-            int colDataPosition = colX << 11 | colZ << 7;
 
             for (int set = 0; set < 8; set++) {
                 if ((updateBits & (1 << set)) != 0) {
@@ -477,22 +473,15 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
                     }
 
                     for (int part = 0; part < setSize; part++) {
-                        //if (readBlockBuffer[part] == ((Tile*)Tile::grass)->id)
-                        //  readBlockBuffer[part] = 255;
                         int x = rx + colX;
                         int y = (set << setShift) + part;
                         int z = rz + colZ;
 
                         int tileId = Tile::transformToValidBlockId(readBlockBuffer[part], x, y, z);
-                        level->setTileNoUpdate(x, y, z, tileId);
+                        // Half a byte for a block
+                        int data = readDataBuffer[part / 2] >> (part % 2 * 4) & 0xf;
+                        level->setTileAndDataNoUpdate(x, y, z, tileId, data);
                     }
-                    // ((part & 1) == 0) ? readDataBuffer[part >> 1] & 0xf : (readDataBuffer[part >> 1] & 0xf0) >> 4
-
-                    //packet->chunkData.Read((char*)(&blockIds[colDataPosition + (set << setShift)]), setSize);
-                    // block data is only 4 bits per block
-                    //packet->chunkData.Read((char*)(&blockData.data[(colDataPosition + (set << setShift)) >> 1]), setSize >> 1);
-
-                    memcpy(&blockData.data[(colDataPosition + (set << setShift)) >> 1], readDataBuffer, setSize >> 1);
                 }
 
                 if (((1 << set) << setShift) < y0) {

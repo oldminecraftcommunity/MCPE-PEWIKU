@@ -49,6 +49,8 @@ public:
     virtual void recalcHeightmapOnly();
 
     unsigned char* getBlockData() { return blocks; }
+    // See Tile::getClosedSides. The index is that of the cell in the block data
+    int getClosedSides(int index);
 
     virtual int getBrightness(const LightLayer& layer, int x, int y, int z);
     virtual int getRawBrightness(int x, int y, int z, int skyDampen);
@@ -105,7 +107,18 @@ public:
 private:
     TileEntity* createTileEntity(int x, int y, int z, int tile);
 
-    void updateLight(int x, int y, int z, int oldTile, int tile);
+    // What the tile in a cell does to light
+    struct TileLight {
+        int taken;
+        int closedSides;
+        int emitted;
+    };
+    TileLight getTileLight(int x, int y, int z);
+    void updateLight(int x, int y, int z, const TileLight& old);
+
+    bool isOpenAbove(int index);
+    int getFallenLight(int light, int index);
+    int findHeight(int x, int from, int z);
     void recalcHeight(int x, int yStart, int z);
 
 public:

@@ -11,6 +11,7 @@
 #include "world/level/LevelSource.h"
 #include "world/level/material/Material.h"
 #include "world/level/tile/StairTile.h"
+#include "world/level/tile/StoneSlabTile.h"
 #include "world/level/tile/Tile.h"
 
 namespace {
@@ -41,9 +42,7 @@ public:
     }
     bool isSolidBlockingTile(int x, int y, int z) override { return isSolidRenderTile(x, y, z); }
     Biome* getBiome(int, int) override { return nullptr; }
-
-protected:
-    CellLight getLightInCell(int x, int y, int z) override { return at(x, y, z).light; }
+    CellLight getLight(int x, int y, int z) override { return at(x, y, z).light; }
 
 private:
     std::vector<Cell> cells_;
@@ -116,8 +115,10 @@ TEST_CASE("Light and shade of a floor have no seams") {
         SideLight a, b;
         a.calculate(&cells, Tile::rock, 5, 4, 5, Facing::UP, 1);
         b.calculate(&cells, Tile::rock, 6, 4, 5, Facing::UP, 1);
-        // Both sides have to be in the open
+        // Both sides have to be in the open, in one room
         if (cells.isSolidRenderTile(5, 5, 5) || cells.isSolidRenderTile(6, 5, 5)) continue;
+        if ((cells.getClosedSides(5, 5, 5) & 1 << Facing::EAST) || (cells.getClosedSides(6, 5, 5) & 1 << Facing::WEST))
+            continue;
         for (float z = 5; z <= 6; z += 0.25f) {
             const SideLight::Point left = a.at(6, 5, z), right = b.at(6, 5, z);
             largest = (std::max)(largest, std::fabs(left.shade - right.shade));
@@ -137,8 +138,47 @@ TEST_CASE("The shape of a tile is the same after the shade around it") {
     SideLight side;
     side.calculate(&cells, stairs, 5, 5, 5, Facing::UP, 0.5f);
     CHECK(stairs->yy1 == 0.5f);
-    // Full light in the cell of the stairs though none gets in
     CHECK(side.at(5, 5.5f, 5).light.sky > 14.9f);
+}
+
+TEST_CASE("The light on a wall is that of its own side of a roof") {
+    const int upperSlab = StoneSlabTile::TOP_SLOT_BIT, upsideDown = StairTile::UPSIDEDOWN_BIT;
+    struct Roof {
+        Tile* tile;
+        int data;
+        bool isOpenToSky;
+    };
+    const Roof roofs[] = {
+        {Tile::stoneSlabHalf, 0, true},
+        {Tile::stoneSlabHalf, upperSlab, false},
+        {Tile::stairs_wood, StairTile::DIR_SOUTH, true},
+        {Tile::stairs_wood, StairTile::DIR_SOUTH | upsideDown, false},
+    };
+    for (const Roof& roof : roofs) {
+        CAPTURE(roof.tile->id);
+        CAPTURE(roof.data);
+        // A wall along x = 4, a dark room to the east of it under a roof at y = 6
+        Cells cells;
+        for (int z = 0; z < Cells::Size; ++z) {
+            for (int y = 0; y < Cells::Size; ++y)
+                cells.at(4, y, z).tile = Tile::rock->id;
+            for (int x = 5; x < Cells::Size; ++x) {
+                for (int y = 0; y < 6; ++y)
+                    cells.at(x, y, z).light = CellLight();
+                Cells::Cell& cell = cells.at(x, 6, z);
+                cell.tile = roof.tile->id;
+                cell.data = roof.data;
+                cell.light = CellLight(0, roof.isOpenToSky ? 15.f : 0.f);
+            }
+        }
+        SideLight below, above;
+        below.calculate(&cells, Tile::rock, 4, 5, 5, Facing::EAST, 1);
+        above.calculate(&cells, Tile::rock, 4, 7, 5, Facing::EAST, 1);
+        for (float z = 5; z <= 6; z += 0.5f) {
+            CHECK(below.at(5, 6, z).light.sky == 0);
+            CHECK(above.at(5, 7, z).light.sky == 15);
+        }
+    }
 }
 
 TEST_CASE("A side light without a calculation has no shade") {

@@ -81,7 +81,8 @@ int LiquidTile::getTickDelay() {
 }
 
 CellLight LiquidTile::getLight(LevelSource* level, int x, int y, int z) {
-    return CellLight::brighter(level->getLight(x, y, z), level->getLight(x, y + 1, z));
+    const CellLight light = level->getLight(x, y, z);
+    return level->isOpenAbove(x, y, z) ? CellLight::brighter(light, level->getLight(x, y + 1, z)) : light;
 }
 
 void LiquidTile::tick(Level* level, int x, int y, int z, Random* random) {

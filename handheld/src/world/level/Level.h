@@ -143,7 +143,7 @@ public:
     int getRawBrightness(int x, int y, int z, bool propagate);
     // For the mobs. Drawing takes getLight
     float getBrightness(int x, int y, int z);
-    CellLight getLightInCell(int x, int y, int z) override;
+    CellLight getLight(int x, int y, int z) override;
     int getBrightness(const LightLayer& layer, int x, int y, int z);
 
     // Until then the light is that of before the last changes of tiles

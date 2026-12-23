@@ -60,7 +60,7 @@ bool Region::isEmptyTile(int x, int y, int z) {
 //    return chunks[xc][zc].getTileEntity(x & 15, y, z & 15);
 //}
 
-CellLight Region::getLightInCell(int x, int y, int z) {
+CellLight Region::getLight(int x, int y, int z) {
     if (y < 0) return CellLight();
     if (y >= Level::DEPTH) return CellLight(0, Level::MAX_BRIGHTNESS);
     return chunks[(x >> 4) - xc1][(z >> 4) - zc1]->getLight(x & 15, y, z & 15);
