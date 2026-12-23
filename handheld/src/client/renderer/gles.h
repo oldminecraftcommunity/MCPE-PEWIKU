@@ -6,9 +6,6 @@
 
 #ifdef ANDROID
 	#define OPENGL_ES
-#endif
-
-#if defined(OPENGL_ES)
 	#define GL_QUADS 0x0007
 	#include "FixedFunction.h"
 #else
@@ -27,28 +24,14 @@
 #endif
 
 
-#define GLERRDEBUG 1
-#if GLERRDEBUG
-//#define GLERR(x) if((x) != 0) { LOGI("GLError: " #x "({})\n", __LINE__) }
 #define GLERR(x) do { const int errCode = glGetError(); if (errCode != 0) LOGE("OpenGL ERROR @{}: #{} @ ({} : {})\n", x, errCode, __FILE__, __LINE__); } while (0)
-#else
-#define GLERR(x) (void)0
-#endif
 
 void anGenBuffers(GLsizei n, GLuint* buffer);
 
 // Of the vertices of the Tesselator
 extern const int VertexSizeBytes;
-#define drawArrayVT_NoState drawArrayVT
-#define drawArrayVTC_NoState drawArrayVTC
 void drawArrayVT(int bufferId, int vertices, int vertexSize = VertexSizeBytes, unsigned int mode = GL_TRIANGLES);
-#ifndef drawArrayVT_NoState
-//void drawArrayVT_NoState(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
-#endif
 void drawArrayVTC(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
-#ifndef drawArrayVTC_NoState
-void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
-#endif
 
 void glInit();
 void gluPerspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar);
@@ -85,7 +68,6 @@ int glhUnProjectf(	float winx, float winy, float winz,
 	
 	#define glColor4f2(r, g, b, a) do{ if (Options::debugGl) LOGI("glColor4f2 @ {}:{} : ({},{},{},{})\n", __FILE__, __LINE__, r, g, b, a); glColor4f(r,g,b,a); GLERR(21); } while(0)
 
-	//#define glBlendMode2(s) do{ if (Options::debugGl) LOGI("glEnable @ {}:{} : {}\n", __FILE__, __LINE__, s); glEnable(s); GLERR(19); } while(0)
 	#define glBlendFunc2(src, dst) do{ if (Options::debugGl) LOGI("glBlendFunc @ {}:{} : {} - {}\n", __FILE__, __LINE__, src, dst); glBlendFunc(src, dst); GLERR(23); } while(0)
 	#define glShadeModel2(s) do{ if (Options::debugGl) LOGI("glShadeModel @ {}:{} : {}\n", __FILE__, __LINE__, s); glShadeModel(s); GLERR(25); } while(0)
 #else
@@ -118,16 +100,5 @@ int glhUnProjectf(	float winx, float winy, float winz,
 	#define glBlendFunc2	glBlendFunc
 	#define glShadeModel2	glShadeModel
 #endif
-
-//
-// Extensions
-//
-#ifdef WIN32
-	#define glGetProcAddress(a) wglGetProcAddress(a)
-#else
-	#define glGetProcAddress(a) (nullptr)
-#endif
-
-
 
 #endif /* NET_MINECRAFT_CLIENT_RENDERER__gles_H__ */

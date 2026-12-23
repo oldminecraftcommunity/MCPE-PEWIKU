@@ -50,7 +50,6 @@ void anGenBuffers(GLsizei n, GLuint* buffers) {
 }
 
 void drawArrayVT(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */, unsigned int mode /* = GL_TRIANGLES */) {
-	//if (Options::debugGl) LOGI("drawArray\n");
 	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
 	glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*) (3 * 4));
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
@@ -61,23 +60,7 @@ void drawArrayVT(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes
 	glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 }
 
-#ifndef drawArrayVT_NoState
-void drawArrayVT_NoState(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */) {
-	//if (Options::debugGl) LOGI("drawArray\n");
-	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-	glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*) (3 * 4));
-	//glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
-	glVertexPointer2(3, GL_FLOAT, vertexSize, 0);
-	//glEnableClientState2(GL_VERTEX_ARRAY);
-	glDrawArrays2(GL_TRIANGLES, 0, vertices);
-	//glDisableClientState2(GL_VERTEX_ARRAY);
-	//glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
-}
-#endif
-
 void drawArrayVTC(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */) {
-	//if (Options::debugGl) LOGI("drawArray\n");
-	//LOGI("draw-vtc: {}, {}, {}\n", bufferId, vertices, vertexSize);
 	glEnableClientState2(GL_VERTEX_ARRAY);
 	glEnableClientState2(GL_TEXTURE_COORD_ARRAY);
 	glEnableClientState2(GL_COLOR_ARRAY);
@@ -95,17 +78,6 @@ void drawArrayVTC(int bufferId, int vertices, int vertexSize /* = VertexSizeByte
 	glDisableClientState2(GL_COLOR_ARRAY); 
 }
 
-#ifndef drawArrayVTC_NoState
-void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */) {
-	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
-
-	glVertexPointer2(  3, GL_FLOAT, vertexSize, 0);
-	glTexCoordPointer2(2, GL_FLOAT, vertexSize, (GLvoid*) (3 * 4));
-	glColorPointer2(4, GL_UNSIGNED_BYTE, vertexSize, (GLvoid*) (5*4));
-
-	glDrawArrays2(GL_TRIANGLES, 0, vertices);
-}
-#endif
 
 
 
