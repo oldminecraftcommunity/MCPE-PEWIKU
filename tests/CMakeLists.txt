@@ -26,6 +26,7 @@ add_executable(pewiku_tests
     GuiLayoutTest.cpp
     GuiScaleTest.cpp
     LevelDatTest.cpp
+    LevelEntitiesTest.cpp
     MobArena.cpp
     MobCombatTest.cpp
     MobGearTest.cpp

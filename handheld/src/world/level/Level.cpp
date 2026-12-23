@@ -1337,7 +1337,8 @@ void Level::tickEntities() {
             if (e->inChunk && hasChunk(xc, zc)) {
                 getChunk(xc, zc)->removeEntity(e);
             }
-            entityIdLookup.erase(e->entityId);
+            // Another entity may have taken its number
+            if (getEntity(e->entityId) == e) entityIdLookup.erase(e->entityId);
             entities.erase(entities.begin() + (i--));
             e->stopRiding();
             if (Entity* rider = e->getRider()) rider->stopRiding();
