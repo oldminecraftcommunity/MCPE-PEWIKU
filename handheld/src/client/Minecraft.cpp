@@ -94,7 +94,6 @@
 #include "gui/Font.h"
 #include "gui/screens/play/CopyWorldScreen.h"
 #include "sound/SoundEngine.h"
-#endif
 
 static void checkGlError(const char* tag) {
 #ifdef GLDEBUG
@@ -106,6 +105,7 @@ static void checkGlError(const char* tag) {
 	}
 #endif /*GLDEBUG*/
 }
+#endif
 
 #if defined(_MSC_VER)
 	#pragma warning( disable : 4355 ) // 'this' pointer in initialization list which is perfectly legal
