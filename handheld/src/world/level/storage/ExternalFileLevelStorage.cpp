@@ -16,11 +16,19 @@ constexpr int ChunkVersion_Entity = 2;
 
 const char* const fnLevelDat = "level.dat";
 const char* const fnPlayerDat = "player.dat";
+const char* const fnEntitiesDat = "entities.dat";
+constexpr int EntitiesVersion = 1;
 
 static SaveFile levelFile(const std::string& directory) {
     return SaveFile(directory + "/" + fnLevelDat, "", [](const SaveFile::Content& file) {
         // The data of version 1 are not tags
         return file.isComplete && (file.version == 1 || NbtIo::isWhole(file.data));
+    });
+}
+
+static SaveFile entityFile(const std::string& directory) {
+    return SaveFile(directory + "/" + fnEntitiesDat, {"ENT\0", 4}, [](const SaveFile::Content& file) {
+        return file.isComplete && NbtIo::isWhole(file.data);
     });
 }
 
@@ -315,18 +323,7 @@ void ExternalFileLevelStorage::saveEntities(Level* level, LevelChunk* levelChunk
     CompoundTag base;
     base.put("Entities", std::move(entityTags));
     base.put("TileEntities", std::move(tileEntityTags));
-    const std::vector<unsigned char> data = NbtIo::write(base);
-
-    FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "wb");
-    if (fp) {
-        const int version = 1;
-        const int numBytes = static_cast<int>(data.size());
-        fwrite("ENT\0", 1, 4, fp);
-        fwrite(&version, sizeof(int), 1, fp);
-        fwrite(&numBytes, sizeof(int), 1, fp);
-        fwrite(data.data(), 1, numBytes, fp);
-        fclose(fp);
-    }
+    entityFile(levelPath).save(EntitiesVersion, NbtIo::write(base));
 }
 
 // A mount is saved inside the tag of its rider
@@ -364,22 +361,10 @@ static void addLoadedTileEntity(Level* level, const CompoundTag& tag) {
 
 void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
     lastSavedEntitiesTick = tickCount;
-    FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "rb");
-    if (!fp) return;
+    const SaveFile::Content file = entityFile(levelPath).read();
+    if (!file.isComplete) return;
 
-    char header[5] = {};
-    int version = 0, numBytes = 0;
-    const bool headerRead = fread(header, 1, 4, fp) == 4 && fread(&version, sizeof(int), 1, fp) == 1 &&
-                            fread(&numBytes, sizeof(int), 1, fp) == 1;
-    const int left = getRemainingFileSize(fp);
-    LOGV("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
-
-    std::vector<unsigned char> data(headerRead && numBytes > 0 && numBytes <= left ? numBytes : 0);
-    const bool complete = !data.empty() && fread(data.data(), data.size(), 1, fp) == 1;
-    fclose(fp);
-    if (!complete) return;
-
-    const std::optional<CompoundTag> tag = NbtIo::read(data);
+    const std::optional<CompoundTag> tag = NbtIo::read(file.data);
     if (!tag) return;
 
     const ListTag& entityTags = tag->getList("Entities");

@@ -167,7 +167,7 @@ std::string savedFiles() {
 }
 
 void removeFiles() {
-    for (const char* name : {"level.dat", "level.dat_old", "entities.dat", "chunks.dat"})
+    for (const char* name : {"level.dat", "level.dat_old", "entities.dat", "entities.dat_old", "chunks.dat"})
         std::remove(pathOf(name).c_str());
 }
 

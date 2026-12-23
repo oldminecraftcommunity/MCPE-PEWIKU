@@ -14,6 +14,7 @@ add_executable(pewiku_tests
     DifficultyTest.cpp
     DoorTest.cpp
     DragScrollTest.cpp
+    EntitiesDatTest.cpp
     EntityLightTest.cpp
     EntityWaterTest.cpp
     ExplosionTest.cpp

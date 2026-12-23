@@ -47,7 +47,8 @@ void ExternalFileLevelStorageSource::addLevelSummaryIfExists(LevelSummaryList& d
         summary.name = levelData.levelName;
         summary.lastPlayed = levelData.getLastPlayed();
         summary.sizeOnDisk = 0;
-        for (const char* file : {"level.dat", "level.dat_old", "player.dat", "chunks.dat", "entities.dat"}) {
+        for (const char* file :
+             {"level.dat", "level.dat_old", "player.dat", "chunks.dat", "entities.dat", "entities.dat_old"}) {
             const int size = getFileSize((directory + "/" + file).c_str());
             if (size > 0) summary.sizeOnDisk += size;
         }
