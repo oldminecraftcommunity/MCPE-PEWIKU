@@ -14,6 +14,8 @@ namespace NbtIo {
 std::vector<unsigned char> write(const CompoundTag& root);
 // Cut or broken data gives the tags before the break. Nothing when it does not start with a compound
 std::optional<CompoundTag> read(std::span<const unsigned char> bytes);
+// False if something is missing, broken or left over
+bool isWhole(std::span<const unsigned char> bytes);
 
 } // namespace NbtIo
 

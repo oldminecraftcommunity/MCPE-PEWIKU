@@ -119,8 +119,7 @@ static bool readLevelFile(const std::string& path, LevelData& levelData) {
     const std::optional<CompoundTag> tag = version >= 2 ? NbtIo::read(data) : std::nullopt;
     if (!tag) return false;
     levelData.getTagData(*tag);
-    // Broken tags end before this one, the last by name
-    return tag->contains("Time");
+    return NbtIo::isWhole(data);
 }
 
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {

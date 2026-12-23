@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -237,6 +238,23 @@ TEST_CASE("NBT reads cut and broken data without crashing") {
         CHECK(loaded.getList("l").size() == 0);
         CHECK(loaded.getInt("i") == 7);
     }
+}
+
+TEST_CASE("NBT data is whole only with all of its bytes") {
+    CHECK(NbtIo::isWhole(everyTypeBytes));
+    for (std::size_t size = 0; size < everyTypeBytes.size(); ++size) {
+        CAPTURE(size);
+        CHECK_FALSE(NbtIo::isWhole(Bytes(everyTypeBytes.begin(), everyTypeBytes.begin() + size)));
+    }
+
+    Bytes longer = everyTypeBytes;
+    longer.push_back(0);
+    CHECK_FALSE(NbtIo::isWhole(longer));
+
+    // As after a power failure
+    Bytes zeros = everyTypeBytes;
+    std::fill(zeros.begin() + zeros.size() / 2, zeros.end(), 0);
+    CHECK_FALSE(NbtIo::isWhole(zeros));
 }
 
 TEST_CASE("NBT stops at tags nested too deep") {

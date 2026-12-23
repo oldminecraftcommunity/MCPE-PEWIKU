@@ -76,6 +76,14 @@ class Reader
 public:
     explicit Reader(std::span<const unsigned char> bytes) : bytes(bytes) {}
 
+    std::optional<CompoundTag> readRoot() {
+        if (readType() != TagType::Compound || !readString()) return std::nullopt;
+        return readCompound(0);
+    }
+
+    bool isAtEnd() const { return !isBroken && bytes.empty(); }
+
+private:
     std::optional<TagType> readType() {
         const std::optional<std::uint8_t> type = readNumber<std::uint8_t>();
         if (!type) return std::nullopt;
@@ -103,7 +111,6 @@ public:
         return compound;
     }
 
-private:
     // Fewer bytes than asked mean that the data has ended
     std::span<const unsigned char> take(std::size_t count) {
         if (count > bytes.size()) {
@@ -178,7 +185,10 @@ std::vector<unsigned char> NbtIo::write(const CompoundTag& root) {
 }
 
 std::optional<CompoundTag> NbtIo::read(std::span<const unsigned char> bytes) {
+    return Reader(bytes).readRoot();
+}
+
+bool NbtIo::isWhole(std::span<const unsigned char> bytes) {
     Reader reader(bytes);
-    if (reader.readType() != TagType::Compound || !reader.readString()) return std::nullopt;
-    return reader.readCompound(0);
+    return reader.readRoot() && reader.isAtEnd();
 }
