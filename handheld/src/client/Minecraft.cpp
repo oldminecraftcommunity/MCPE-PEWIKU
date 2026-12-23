@@ -792,6 +792,7 @@ void Minecraft::handleMouseDown(int button, bool down) {
         int x = hitResult.x;
         int y = hitResult.y;
         int z = hitResult.z;
+        player->sendItems();
         gameMode->continueDestroyBlock(x, y, z, hitResult.f);
         particleEngine->crack(x, y, z, hitResult.f);
         player->swing();
@@ -822,6 +823,7 @@ void Minecraft::handleBuildAction(BuildActionIntention* action) {
         player->swing();
     }
     if (player->isUsingItem()) return;
+    player->sendItems();
     bool mayUse = true;
 
     if (!hitResult.isHit()) {

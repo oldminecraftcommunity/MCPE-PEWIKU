@@ -113,10 +113,8 @@ void LocalPlayer::tick() {
             sentRotY = yRot;
             sentPosAge = 0;
         }
-
-        inventoryMirror.tick();
-        updateSelectedItem();
     }
+    sendItems();
 
     updateArmorTypeHash();
 #ifndef STANDALONE_SERVER
@@ -435,6 +433,12 @@ void LocalPlayer::openTextEdit(TileEntity* tileEntity) {
 #ifndef STANDALONE_SERVER
     if (tileEntity->type == TileEntityType::Sign) minecraft->setScreen(new TextEditScreen((SignTileEntity*)tileEntity));
 #endif
+}
+
+void LocalPlayer::sendItems() {
+    if (!minecraft->isOnline()) return;
+    inventoryMirror.tick();
+    updateSelectedItem();
 }
 
 void LocalPlayer::updateSelectedItem() {

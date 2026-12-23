@@ -32,6 +32,9 @@ public:
         lerpSteps(x, y, z, yRot, xRot, steps);
     }
 
+    // Tells the host the changed items and the held slot, which it must know before an action
+    void sendItems();
+
     void aiStep() override;
     void updateAi() override;
 
