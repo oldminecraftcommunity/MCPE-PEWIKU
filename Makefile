@@ -2,6 +2,7 @@
 
 DEBUG ?= 0
 BUILD_DIR := build$(if $(filter 1,$(DEBUG)),_debug,)
+BUILD_TYPE := $(if $(filter 1,$(DEBUG)),Debug,Release)
 CMAKE ?= cmake
 JOBS ?= $(shell nproc 2>/dev/null || echo 12)
 
@@ -12,7 +13,7 @@ deps:
 	@echo "  sudo apt install build-essential cmake pkg-config libsdl2-dev libglew-dev libpng-dev libopenal-dev libgl-dev"
 
 configure:
-	$(CMAKE) -S . -B $(BUILD_DIR) -DDEBUG=$(DEBUG) -DLOCAL=$(LOCAL)
+	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DDEBUG=$(DEBUG) -DLOCAL=$(LOCAL)
 
 build-client: configure
 	@echo "Jobs: " $(JOBS)
