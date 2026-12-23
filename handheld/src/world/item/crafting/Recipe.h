@@ -33,9 +33,9 @@ private:
 class Recipe
 {
 public:
-	static const int SIZE_2X2;// = 0;
-	static const int SIZE_3X3;// = 1;
-	static const int ANY_AUX_VALUE = -1;
+	static constexpr int SIZE_2X2 = 0;
+	static constexpr int SIZE_3X3 = 1;
+	static constexpr int ANY_AUX_VALUE = -1;
 
 	virtual ~Recipe() = default;
     virtual bool matches(CraftingContainer* craftSlots) = 0;

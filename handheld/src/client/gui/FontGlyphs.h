@@ -26,7 +26,7 @@ public:
 
 	// default8.png has 16 cells in a row. The upper 256 are the 0.11 ones, the
 	// lower 256 are U+0400..U+04FF in order; a texture may lack the lower half.
-	static const int CELLS = 512;
+	static constexpr int CELLS = 512;
 
 	// An empty cell is 1 wide
 	void setWidth(int cell, int width) { widths[cell] = width; }

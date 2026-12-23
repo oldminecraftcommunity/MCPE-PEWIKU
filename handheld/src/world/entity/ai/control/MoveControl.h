@@ -11,8 +11,8 @@ class Mob;
 class MoveControl: public Control
 {
 public:
-	static const float MIN_SPEED;
-	static const float MIN_SPEED_SQR;
+	static constexpr float MIN_SPEED = 0.0005f;
+	static constexpr float MIN_SPEED_SQR = MIN_SPEED * MIN_SPEED;
 
 	MoveControl(Mob* mob);
 	virtual ~MoveControl() = default;

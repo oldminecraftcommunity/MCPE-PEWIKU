@@ -7,9 +7,9 @@ public:
 	using super = Bush;
 
 public:
-	static const int DEAD_SHRUB = 0;
-	static const int TALL_GRASS = 1;
-	static const int FERN = 3;
+	static constexpr int DEAD_SHRUB = 0;
+	static constexpr int TALL_GRASS = 1;
+	static constexpr int FERN = 3;
 
 
 	TallGrass(int id, int tex);

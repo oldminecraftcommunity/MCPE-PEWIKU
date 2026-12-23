@@ -28,12 +28,12 @@ protected:
     void setAgableFlag(int flag, bool value);
 
     // Bits of the flags that the guests get
-    static const int DATAFLAG_ISBABY = 0;
-    static const int DATAFLAG_RESTING = 1;
-    static const int DATAFLAG_INLOVE = 2;
+    static constexpr int DATAFLAG_ISBABY = 0;
+    static constexpr int DATAFLAG_RESTING = 1;
+    static constexpr int DATAFLAG_INLOVE = 2;
 
 private:
-    static const int DATA_FLAGS_ID = 14;
+    static constexpr int DATA_FLAGS_ID = 14;
 
     int age;
 };

@@ -5,7 +5,7 @@
 class LightColors
 {
 public:
-	static const int Levels = 16;
+	static constexpr int Levels = 16;
 
 	struct Color {
 		float brightness() const { return r * 0.3f + g * 0.59f + b * 0.11f; }

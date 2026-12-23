@@ -79,30 +79,30 @@ public:
 	static const SoundType SOUND_SAND;
 	static const SoundType SOUND_SILENT;
 
-    static const int SHAPE_INVISIBLE = -1;
-    static const int SHAPE_BLOCK = 0;
-    static const int SHAPE_CROSS_TEXTURE = 1;
-    static const int SHAPE_TORCH = 2;
-    static const int SHAPE_FIRE = 3;
-    static const int SHAPE_WATER = 4;
-    static const int SHAPE_RED_DUST = 5;
-    static const int SHAPE_ROWS = 6;
-    static const int SHAPE_DOOR = 7;
-    static const int SHAPE_LADDER = 8;
-    static const int SHAPE_RAIL = 9;
-    static const int SHAPE_STAIRS = 10;
-    static const int SHAPE_FENCE = 11;
-    static const int SHAPE_LEVER = 12;
-    static const int SHAPE_CACTUS = 13;
-    static const int SHAPE_BED = 14;
-    static const int SHAPE_DIODE = 15;
-    static const int SHAPE_IRON_FENCE = 18;
-	static const int SHAPE_STEM = 19;
-    static const int SHAPE_FENCE_GATE = 21;
-	static const int SHAPE_ENTITYTILE_ANIMATED = 22;
+    static constexpr int SHAPE_INVISIBLE = -1;
+    static constexpr int SHAPE_BLOCK = 0;
+    static constexpr int SHAPE_CROSS_TEXTURE = 1;
+    static constexpr int SHAPE_TORCH = 2;
+    static constexpr int SHAPE_FIRE = 3;
+    static constexpr int SHAPE_WATER = 4;
+    static constexpr int SHAPE_RED_DUST = 5;
+    static constexpr int SHAPE_ROWS = 6;
+    static constexpr int SHAPE_DOOR = 7;
+    static constexpr int SHAPE_LADDER = 8;
+    static constexpr int SHAPE_RAIL = 9;
+    static constexpr int SHAPE_STAIRS = 10;
+    static constexpr int SHAPE_FENCE = 11;
+    static constexpr int SHAPE_LEVER = 12;
+    static constexpr int SHAPE_CACTUS = 13;
+    static constexpr int SHAPE_BED = 14;
+    static constexpr int SHAPE_DIODE = 15;
+    static constexpr int SHAPE_IRON_FENCE = 18;
+	static constexpr int SHAPE_STEM = 19;
+    static constexpr int SHAPE_FENCE_GATE = 21;
+	static constexpr int SHAPE_ENTITYTILE_ANIMATED = 22;
 
 
-	static const int NUM_BLOCK_TYPES = 256;
+	static constexpr int NUM_BLOCK_TYPES = 256;
 
     static Tile* tiles[NUM_BLOCK_TYPES];
 
@@ -391,9 +391,9 @@ public:
 	// In quarters, from 0 to 3. What each means for a side is up to TileRenderer
 	int getTextureTurn(int face, int x, int y, int z) const;
 
-    static const int RENDERLAYER_OPAQUE;
-    static const int RENDERLAYER_ALPHATEST;
-    static const int RENDERLAYER_BLEND;
+    static constexpr int RENDERLAYER_OPAQUE = 0;
+    static constexpr int RENDERLAYER_ALPHATEST = 1;
+    static constexpr int RENDERLAYER_BLEND = 2;
 protected:
 	AABB tmpBB;
 private:

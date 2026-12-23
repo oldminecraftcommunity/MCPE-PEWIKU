@@ -103,26 +103,26 @@ DataItemClassFactory2(String, std::string);
 
 class SynchedEntityData {
 public:
-	static const int MAX_STRING_DATA_LENGTH = 64;
-	static const int EOF_MARKER = 0x7f;
+	static constexpr int MAX_STRING_DATA_LENGTH = 64;
+	static constexpr int EOF_MARKER = 0x7f;
 
 	using TypeChar = signed char;
 	using TypeShort = short;
 	using TypeInt = int;
 	using TypeFloat = float;
 private:
-    static const int TYPE_BYTE = 0;
-    static const int TYPE_SHORT = 1;
-    static const int TYPE_INT = 2;
-    static const int TYPE_FLOAT = 3;
-    static const int TYPE_STRING = 4;
+    static constexpr int TYPE_BYTE = 0;
+    static constexpr int TYPE_SHORT = 1;
+    static constexpr int TYPE_INT = 2;
+    static constexpr int TYPE_FLOAT = 3;
+    static constexpr int TYPE_STRING = 4;
     // special types (max possible value is 7):
-    static const int TYPE_ITEMINSTANCE = 5;
-    static const int TYPE_POS = 6;
+    static constexpr int TYPE_ITEMINSTANCE = 5;
+    static constexpr int TYPE_POS = 6;
 
     // must have enough bits to fit the type
-    static const int TYPE_MASK = 0xe0;
-    static const int TYPE_SHIFT = 5;
+    static constexpr int TYPE_MASK = 0xe0;
+    static constexpr int TYPE_SHIFT = 5;
 
     // the id value must fit in the remaining bits
     static constexpr int MAX_ID_VALUE = ~TYPE_MASK & 0xff;

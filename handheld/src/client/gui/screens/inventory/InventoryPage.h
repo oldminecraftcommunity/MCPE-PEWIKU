@@ -34,7 +34,7 @@ public:
 
 	const std::vector<Button*>& getButtons() const { return buttons; }
 protected:
-	static const int Gap = 6; // between the parts
+	static constexpr int Gap = 6; // between the parts
 
 	Minecraft* minecraft;
 	std::vector<Button*> buttons; // the page owns and draws them, the screen finds the clicked one

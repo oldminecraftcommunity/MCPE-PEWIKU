@@ -4,8 +4,8 @@
 class Material;
 class DirectionalTile : public Tile {
 public:
-	static const int DIRECTION_MASK = 0x3;
-	static const int DIRECTION_INV_MASK = 0xc;
+	static constexpr int DIRECTION_MASK = 0x3;
+	static constexpr int DIRECTION_INV_MASK = 0xc;
 	static int getDirection(int data) {
 		return data & DIRECTION_MASK;
 	}

@@ -13,7 +13,7 @@ class ChestRenderer: public TileEntityRenderer
 {
 public:
     // The texture of a single chest
-    static const char* const Texture;
+    static constexpr const char* Texture = "item/chest/normal.png";
 
     void render( TileEntity* entity, float x, float y, float z, float a ) override;
     // Adds a closed chest to the open batch. See Tesselator::tilt

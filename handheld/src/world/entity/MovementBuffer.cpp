@@ -2,12 +2,6 @@
 
 #include <algorithm>
 
-// Definitions for C++14, where taking a static constexpr member by reference needs one
-constexpr double MovementBuffer::MaxGap, MovementBuffer::MinDelay, MovementBuffer::MaxDelay, MovementBuffer::DelayMargin;
-constexpr float MovementBuffer::MaxStep;
-const int MovementBuffer::GapCount;
-const size_t MovementBuffer::MaxMoves;
-
 namespace {
 
 float wrapDegrees(float degrees)

@@ -18,12 +18,12 @@ using ChunkMap = std::map<int, LevelChunk*>;
 
 class RandomLevelSource: public ChunkSource
 {
-    static const float SNOW_CUTOFF;
-    static const float SNOW_SCALE;
+    static constexpr float SNOW_CUTOFF = 0.5f;
+    static constexpr float SNOW_SCALE = 0.3f;
 
 public:
-    static const int CHUNK_HEIGHT = 8;
-    static const int CHUNK_WIDTH = 4;
+    static constexpr int CHUNK_HEIGHT = 8;
+    static constexpr int CHUNK_WIDTH = 4;
 
 	RandomLevelSource(Level* level, long seed, int version, bool spawnMobs);
 	~RandomLevelSource() override;

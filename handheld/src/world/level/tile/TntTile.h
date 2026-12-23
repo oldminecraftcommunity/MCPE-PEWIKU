@@ -11,7 +11,7 @@ class TntTile: public Tile
 {
 	using super = Tile;
 public:
-	static const int EXPLODE_BIT = 1;
+	static constexpr int EXPLODE_BIT = 1;
 
 	TntTile(int id, int tex);
 

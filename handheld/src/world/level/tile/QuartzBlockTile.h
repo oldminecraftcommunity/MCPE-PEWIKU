@@ -15,9 +15,9 @@ class QuartzBlockTile: public Tile
 	using super = Tile;
 public:
 
-	static const int TYPE_DEFAULT = 0;
-	static const int TYPE_CHISELED  = 1;
-	static const int TYPE_LINES  = 2;
+	static constexpr int TYPE_DEFAULT = 0;
+	static constexpr int TYPE_CHISELED  = 1;
+	static constexpr int TYPE_LINES  = 2;
 
 	QuartzBlockTile(int id)
 	:	super(id, 4 + 13 * 16, Material::stone)

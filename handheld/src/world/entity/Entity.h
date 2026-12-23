@@ -26,7 +26,7 @@ class Entity
 {
 public:
 	static int entityCounter;
-	static const int TOTAL_AIR_SUPPLY = 15 * SharedConstants::TicksPerSecond;
+	static constexpr int TOTAL_AIR_SUPPLY = 15 * SharedConstants::TicksPerSecond;
 
     Entity(Level* level);
 	virtual ~Entity();
@@ -258,7 +258,7 @@ protected:
 protected:
 	bool firstTick = true;
 	int nextStep = 1;
-	static const int DATA_AIR_SUPPLY_ID = 1;
+	static constexpr int DATA_AIR_SUPPLY_ID = 1;
 	bool isStuckInWeb = false;
 
 private:

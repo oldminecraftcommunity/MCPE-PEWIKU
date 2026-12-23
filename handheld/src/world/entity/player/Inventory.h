@@ -16,10 +16,10 @@ class Inventory: public FillingContainer
 {
 	using super = FillingContainer;
 public:
-	static const int INVENTORY_SIZE_DEMO = 27;
-	static const int MAX_SELECTION_SIZE = 9; // Including "More..." right now for Android.
-	static const int POP_TIME_DURATION = 5;
-	static const int NO_SLOT = -1;
+	static constexpr int INVENTORY_SIZE_DEMO = 27;
+	static constexpr int MAX_SELECTION_SIZE = 9; // Including "More..." right now for Android.
+	static constexpr int POP_TIME_DURATION = 5;
+	static constexpr int NO_SLOT = -1;
 
     Inventory(Player* player, bool creativeMode);
 	~Inventory() override;

@@ -7,7 +7,7 @@
 class NodeTable
 {
 public:
-	static const int MaxNodes = 4096;
+	static constexpr int MaxNodes = 4096;
 
 	NodeTable();
 
@@ -17,9 +17,9 @@ public:
 
 private:
 	// Twice the nodes, so that a free slot is always near
-	static const int SlotBits = 13;
-	static const int SlotCount = 1 << SlotBits;
-	static const short EmptySlot = -1;
+	static constexpr int SlotBits = 13;
+	static constexpr int SlotCount = 1 << SlotBits;
+	static constexpr short EmptySlot = -1;
 
 	static int firstSlot(int hash);
 

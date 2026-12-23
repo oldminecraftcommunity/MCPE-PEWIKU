@@ -28,7 +28,7 @@ public:
 	Point at(float x, float y, float z) const;
 
 private:
-	static const int Layers = 2; // The cell of the tile, the one in front of the side
+	static constexpr int Layers = 2; // The cell of the tile, the one in front of the side
 
 	void calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth);
 	void calculateShade(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth);

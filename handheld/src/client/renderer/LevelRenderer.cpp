@@ -31,8 +31,6 @@
 
 #include "../../client/player/LocalPlayer.h"
 
-/* static */ const int LevelRenderer::CHUNK_SIZE = 16;
-
 LevelRenderer::LevelRenderer(Minecraft* mc)
 	: mc(mc),
 	  textures(mc->textures) {

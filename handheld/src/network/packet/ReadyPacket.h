@@ -6,9 +6,9 @@
 class ReadyPacket: public Packet
 {
 public:
-    static const char READY_UNDEFINED = 0;
-	static const char READY_CLIENTGENERATION = 1;
-	static const char READY_REQUESTEDCHUNKS = 2;
+    static constexpr char READY_UNDEFINED = 0;
+	static constexpr char READY_CLIENTGENERATION = 1;
+	static constexpr char READY_REQUESTEDCHUNKS = 2;
 
 	ReadyPacket()
 	:   type(READY_UNDEFINED)

@@ -17,12 +17,12 @@ class DoorTile: public Tile
 {
 	using super = Tile;
 public:
-	static const int UPPER_BIT = 8;
-	static const int C_DIR_MASK = 3;
-	static const int C_OPEN_MASK = 4;
-	static const int C_LOWER_DATA_MASK = 7;
-	static const int C_IS_UPPER_MASK = 8;
-	static const int C_RIGHT_HINGE_MASK = 16;
+	static constexpr int UPPER_BIT = 8;
+	static constexpr int C_DIR_MASK = 3;
+	static constexpr int C_OPEN_MASK = 4;
+	static constexpr int C_LOWER_DATA_MASK = 7;
+	static constexpr int C_IS_UPPER_MASK = 8;
+	static constexpr int C_RIGHT_HINGE_MASK = 16;
 
 	DoorTile(int id, const Material* material);
 	int getTexture(LevelSource* level, int x, int y, int z, int face) override;

@@ -11,7 +11,7 @@
 
 class ChunkCache: public ChunkSource {
     //static const int CHUNK_CACHE_WIDTH = CHUNK_CACHE_WIDTH; // WAS 32;
-    static const int MAX_SAVES = 2;
+    static constexpr int MAX_SAVES = 2;
 public:
 	ChunkCache(Level* level_, ChunkStorage* storage_, ChunkSource* source_)
 		: source(source_),

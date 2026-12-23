@@ -8,16 +8,16 @@
 class FireTile: public Tile
 {
 public:
-    static const int FLAME_INSTANT = 60;
-    static const int FLAME_EASY = 30;
-    static const int FLAME_MEDIUM = 15;
-    static const int FLAME_HARD = 5;
+    static constexpr int FLAME_INSTANT = 60;
+    static constexpr int FLAME_EASY = 30;
+    static constexpr int FLAME_MEDIUM = 15;
+    static constexpr int FLAME_HARD = 5;
 
-    static const int BURN_INSTANT = 100;
-    static const int BURN_EASY = 60;
-    static const int BURN_MEDIUM = 20;
-    static const int BURN_HARD = 5;
-    static const int BURN_NEVER = 0;
+    static constexpr int BURN_INSTANT = 100;
+    static constexpr int BURN_EASY = 60;
+    static constexpr int BURN_MEDIUM = 20;
+    static constexpr int BURN_HARD = 5;
+    static constexpr int BURN_NEVER = 0;
 
     FireTile(int id, int tex);
 

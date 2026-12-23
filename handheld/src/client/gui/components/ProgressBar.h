@@ -6,7 +6,7 @@
 // block runs in it while its progress is not known.
 class ProgressBar : public GuiElement {
 public:
-	static const int Height = 10;
+	static constexpr int Height = 10;
 
 	explicit ProgressBar(int steps = 1);
 

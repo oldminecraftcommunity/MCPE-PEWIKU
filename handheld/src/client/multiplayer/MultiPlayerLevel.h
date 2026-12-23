@@ -20,7 +20,7 @@ class MultiPlayerLevel: public Level
     using EntityIdMap = std::map<int, Entity*>;
 	using EntitySet = std::set<Entity*>;
 
-    static const int TICKS_BEFORE_RESET = SharedConstants::TicksPerSecond * 4;
+    static constexpr int TICKS_BEFORE_RESET = SharedConstants::TicksPerSecond * 4;
 
     class ResetInfo {
     public:

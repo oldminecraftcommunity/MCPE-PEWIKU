@@ -6,7 +6,7 @@ class CraftingCategoryButton : public IconButton {
 public:
 	explicit CraftingCategoryButton(const Icon& icon);
 
-	static const int Size = 24, GapToList = 2;
+	static constexpr int Size = 24, GapToList = 2;
 protected:
 	void renderBackground(Minecraft* minecraft, ControlState state) override;
 	void renderFace(Minecraft* minecraft, ControlState state) override;

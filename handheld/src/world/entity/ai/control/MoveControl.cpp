@@ -9,9 +9,6 @@
 
 static const float MaxTurn = 30;
 
-const float MoveControl::MIN_SPEED = 0.0005f;
-const float MoveControl::MIN_SPEED_SQR = MIN_SPEED * MIN_SPEED;
-
 MoveControl::MoveControl(Mob* mob)
 :	mob(mob),
 	wantedX(mob->x),

@@ -24,12 +24,12 @@ public:
 
 	int action;
 
-	static const int BAI_BUILD = 1;
-	static const int BAI_REMOVE = 2;
-	static const int BAI_FIRSTREMOVE = 4;
+	static constexpr int BAI_BUILD = 1;
+	static constexpr int BAI_REMOVE = 2;
+	static constexpr int BAI_FIRSTREMOVE = 4;
 
-	static const int BAI_ATTACK = 8;
-	static const int BAI_INTERACT = 16;
+	static constexpr int BAI_ATTACK = 8;
+	static constexpr int BAI_INTERACT = 16;
 };
 
 

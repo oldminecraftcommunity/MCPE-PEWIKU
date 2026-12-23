@@ -14,6 +14,6 @@ public:
 	};
 	using SharedFlagsInformationType = SynchedEntityData::TypeChar;
 	
-	static const unsigned int DATA_SHARED_FLAGS_ID = 0;
+	static constexpr unsigned int DATA_SHARED_FLAGS_ID = 0;
 };
 #endif /* NET_MINECRAFT_WORLD_ENTITY__SharedFlags_H__ */

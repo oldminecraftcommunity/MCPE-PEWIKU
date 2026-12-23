@@ -29,7 +29,7 @@ private:
 
     int maxCount;
 
-	static const int NumDirections = 4;
+	static constexpr int NumDirections = 4;
 
 	bool result[NumDirections];
     int dist[NumDirections];

@@ -38,7 +38,7 @@ protected:
 	// An item that pops out of the tile, as a crop drops it
 	void spawnItem(Level* level, int x, int y, int z, const ItemInstance& item);
 
-	static const int RipeData = 7;
+	static constexpr int RipeData = 7;
 
 private:
 	float getGrowthSpeed(Level* level, int x, int y, int z);

@@ -7,9 +7,9 @@
 class Control
 {
 public:
-	static const int MoveControlFlag = 1;
-	static const int LookControlFlag = 2;
-	static const int JumpControlFlag = 4;
+	static constexpr int MoveControlFlag = 1;
+	static constexpr int LookControlFlag = 2;
+	static constexpr int JumpControlFlag = 4;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_AI_CONTROL__Control_H__*/

@@ -3,12 +3,6 @@
 #include "../Level.h"
 #include "../ChunkPos.h"
 
-const float BiomeSource::zoom = 2 * 1;
-
-const float BiomeSource::tempScale = zoom / 80.0f;
-const float BiomeSource::downfallScale = zoom / 40.0f;
-const float BiomeSource::noiseScale = 1 / 4.0f;
-
 BiomeSource::BiomeSource()
 :	temperatures(nullptr),
 	downfalls(nullptr),

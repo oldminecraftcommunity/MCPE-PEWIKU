@@ -15,7 +15,7 @@ class ChestTile: public EntityTile
 {
 	using super = EntityTile;
 public:
-	static const int EVENT_SET_OPEN_COUNT = 1;
+	static constexpr int EVENT_SET_OPEN_COUNT = 1;
 
 	ChestTile(int id);
 

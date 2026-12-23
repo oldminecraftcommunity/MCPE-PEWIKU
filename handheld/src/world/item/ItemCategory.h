@@ -3,13 +3,13 @@
 
 class ItemCategory {
 public:
-	static const int Structures = 1;
-	static const int Tools		= 2;
-	static const int FoodArmor	= 4;
-	static const int Decorations= 8;
-	static const int Mechanisms = 16;
+	static constexpr int Structures = 1;
+	static constexpr int Tools		= 2;
+	static constexpr int FoodArmor	= 4;
+	static constexpr int Decorations= 8;
+	static constexpr int Mechanisms = 16;
 
-	static const int NUM_CATEGORIES = 5;
+	static constexpr int NUM_CATEGORIES = 5;
 
 	static const char* categoryToString(int id) {
 		switch (id) {

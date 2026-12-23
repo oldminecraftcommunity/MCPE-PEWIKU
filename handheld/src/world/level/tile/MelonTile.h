@@ -10,8 +10,8 @@ public:
 	int getResource(int data, Random* random) override;
 	int getResourceCount(Random* random) override;
 private:
-	static const int TEX = 8 + 8 * 16;
-	static const int TEX_TOP = 9 + 8 * 16;
+	static constexpr int TEX = 8 + 8 * 16;
+	static constexpr int TEX_TOP = 9 + 8 * 16;
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL_TILE__MelonTile_H__ */

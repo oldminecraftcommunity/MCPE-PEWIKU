@@ -7,7 +7,7 @@
 class SetEntityLinkPacket : public Packet
 {
 public:
-	static const int RIDING = 0;
+	static constexpr int RIDING = 0;
 
 	int riderId = 0;
 	// 0 when the rider gets off

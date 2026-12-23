@@ -18,7 +18,7 @@ public:
 	CellLight getLight() override;
 
 private:
-	static const int FRAMES = 32;
+	static constexpr int FRAMES = 32;
 
 	int entityId;
 	float xOffset, yOffset, zOffset;

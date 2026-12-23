@@ -22,7 +22,6 @@ elseif(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
         "${SRC_DIR}/server/CreatorLevel.cpp"
-        "${SRC_DIR}/world/Difficulty.cpp"
         "${SRC_DIR}/world/level/tile/SandTile.cpp"
     )
 else()
@@ -66,7 +65,6 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/Performance.cpp"
     "${SRC_DIR}/SharedConstants.cpp"
     "${SRC_DIR}/client/ClientId.cpp"
-    "${SRC_DIR}/client/OptionStrings.cpp"
     "${SRC_DIR}/client/OptionsFile.cpp"
     "${SRC_DIR}/client/OptionsStorage.cpp"
     "${SRC_DIR}/client/gui/state/Chat.cpp"

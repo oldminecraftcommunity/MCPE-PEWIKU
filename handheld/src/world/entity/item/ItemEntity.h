@@ -14,7 +14,7 @@ class ItemEntity: public Entity
 {
 	using super = Entity;
 
-    static const int LIFETIME;
+    static constexpr int LIFETIME = 5 * 60 * SharedConstants::TicksPerSecond;
 public:
 	ItemEntity(Level* level);
 	ItemEntity(Level* level, float x, float y, float z, const ItemInstance& item);

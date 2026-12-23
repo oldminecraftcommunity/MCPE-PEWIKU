@@ -17,9 +17,6 @@
 #include "../../Difficulty.h"
 #include "../../item/ArmorItem.h"
 
-const float Player::DEFAULT_WALK_SPEED = 0.1f;
-const float Player::DEFAULT_FLY_SPEED = 0.02f;
-
 Player::Player(Level* level, bool isCreative)
 	: super(level),
 	  inventoryMenu(*this),

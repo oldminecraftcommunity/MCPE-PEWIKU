@@ -9,7 +9,7 @@ using TouchPointer = MouseDevice;
 class Multitouch
 {
 public:
-	static const int MAX_POINTERS = 12;
+	static constexpr int MAX_POINTERS = 12;
 
 	static bool isPointerDown(int pointerId) {
 		return g(pointerId).isButtonDown(1);

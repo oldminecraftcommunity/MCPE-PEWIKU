@@ -9,7 +9,7 @@ class Font;
 // Paragraphs centred in a column, each in its own colour
 class TextBlock : public GuiElement {
 public:
-	static const int ParagraphGap = 6;
+	static constexpr int ParagraphGap = 6;
 
 	// An empty text adds nothing
 	void add(const std::string& text, int color);

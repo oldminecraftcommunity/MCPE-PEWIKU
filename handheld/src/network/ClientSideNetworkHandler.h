@@ -101,9 +101,9 @@ private:
 	BlockUpdateList	bufferedBlockUpdates;
 	int chunksReceived = 0;
 
-	static const int NumRequestChunks = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
+	static constexpr int NumRequestChunks = CHUNK_CACHE_WIDTH * CHUNK_CACHE_WIDTH;
     // One request at a time costs a round trip per chunk
-    static const int MaxChunkRequestsInFlight = 32;
+    static constexpr int MaxChunkRequestsInFlight = 32;
 
 	int requestNextChunkIndex = 0;
 	IntPair requestNextChunkIndexList[NumRequestChunks];

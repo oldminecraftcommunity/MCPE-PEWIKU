@@ -12,7 +12,7 @@ class UseItemPacket: public Packet
 {
 public:
 	// The face of an item that is not used on a block; x, y, z are the direction then
-	static const int NO_FACE = 255;
+	static constexpr int NO_FACE = 255;
 
     int x = 0, y = 0, z = 0, face = 0;
 	float clickX = 0, clickY = 0, clickZ = 0;

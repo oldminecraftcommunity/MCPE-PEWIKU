@@ -6,12 +6,12 @@
 class Facing
 {
 public:
-	static const int DOWN = 0;
-	static const int UP = 1;
-	static const int NORTH = 2;
-	static const int SOUTH = 3;
-	static const int WEST = 4;
-	static const int EAST = 5;
+	static constexpr int DOWN = 0;
+	static constexpr int UP = 1;
+	static constexpr int NORTH = 2;
+	static constexpr int SOUTH = 3;
+	static constexpr int WEST = 4;
+	static constexpr int EAST = 5;
     
     static const char* toString(int face) {
         if (face == DOWN)  return "Down";
@@ -23,12 +23,10 @@ public:
         return "Unknown facing";
     }
 
-	// implemented in Direction.cpp
-
-	static const int OPPOSITE_FACING[6];
-	static const int STEP_X[6];
-	static const int STEP_Y[6];
-	static const int STEP_Z[6];
+	static constexpr int OPPOSITE_FACING[6] = { UP, DOWN, SOUTH, NORTH, EAST, WEST };
+	static constexpr int STEP_X[6] = { 0, 0, 0, 0, -1, 1 };
+	static constexpr int STEP_Y[6] = { -1, 1, 0, 0, 0, 0 };
+	static constexpr int STEP_Z[6] = { 0, 0, -1, 1, 0, 0 };
 };
 
 #endif /*NET_MINECRAFT__Facing_H__*/

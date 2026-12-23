@@ -38,7 +38,7 @@ private:
     void cleanupAllVoices();
     static long toDSVolume(float gain);
     static long toDSPan(float pan);
-    static const int MAX_VOICES = 16;
+    static constexpr int MAX_VOICES = 16;
 #endif
 };
 

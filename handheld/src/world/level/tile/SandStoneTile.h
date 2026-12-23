@@ -29,9 +29,9 @@ public:
 		return super::getTexture(face, data);
 	}
 
-	static const int TYPE_DEFAULT     = 0;
-	static const int TYPE_HEIROGLYPHS = 1;
-	static const int TYPE_SMOOTHSIDE  = 2;
+	static constexpr int TYPE_DEFAULT     = 0;
+	static constexpr int TYPE_HEIROGLYPHS = 1;
+	static constexpr int TYPE_SMOOTHSIDE  = 2;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_TILE__SandStoneTile_H__*/

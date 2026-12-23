@@ -12,7 +12,7 @@ public:
 	// The inventory slot of the item, NO_SLOT for an empty hand
 	unsigned char slot = 0;
 
-	static const int NO_SLOT = 255;
+	static constexpr int NO_SLOT = 255;
 
 	PlayerEquipmentPacket() = default;
 

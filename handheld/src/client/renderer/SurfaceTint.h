@@ -28,7 +28,7 @@ private:
 	const float loss[3];
 
 	// Blocks next to each other ask for the same corners
-	static const int KnownSize = 32;
+	static constexpr int KnownSize = 32;
 	struct Known {
 		Known() : x(-1), z(-1), darkness(0) {}
 

@@ -17,7 +17,7 @@ public:
     static const MobCategory monster;
     static const MobCategory creature;
     static const MobCategory waterCreature;
-	static const int numValues = 3;
+	static constexpr int numValues = 3;
 	static const MobCategory* const values[numValues];
 
     int getBaseClassId() const {

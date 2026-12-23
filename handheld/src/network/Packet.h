@@ -154,7 +154,7 @@ public:
 
 	// A position is out of date at once: movement is not sent again, a late older one is dropped,
 	// and lost ordered packets do not hold it back
-	static const char MovementChannel = 1;
+	static constexpr char MovementChannel = 1;
 
 	PacketPriority priority;
 	PacketReliability reliability;

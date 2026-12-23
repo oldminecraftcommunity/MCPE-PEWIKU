@@ -26,7 +26,7 @@ public:
 	static void tesselateSide(const Corner* corners, const SideLight::Point* points, const float colors[4][3]);
 
 	// The light of the darker sides of an icon
-	static const float GuiSouthShade, GuiWestShade;
+	static constexpr float GuiSouthShade = 0.5f, GuiWestShade = 0.73f;
 
     TileRenderer(LevelSource* level = nullptr);
 

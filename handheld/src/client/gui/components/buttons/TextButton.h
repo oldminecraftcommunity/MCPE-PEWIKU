@@ -6,7 +6,7 @@
 
 class TextButton : public Button {
 public:
-	static const int DefaultHeight = 26;
+	static constexpr int DefaultHeight = 26;
 
 	explicit TextButton(const std::string& msg = "", ButtonColor color = ButtonColor::Grey);
 

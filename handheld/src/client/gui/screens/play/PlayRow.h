@@ -6,7 +6,7 @@
 // A row of the play screen: a click starts the game, and a small button at the end does something else
 class PlayRow : public Button {
 public:
-	static const int Height = 34;
+	static constexpr int Height = 34;
 
 	// Null when the row has none
 	IconButton* getDetail() { return detail.visible ? &detail : nullptr; }

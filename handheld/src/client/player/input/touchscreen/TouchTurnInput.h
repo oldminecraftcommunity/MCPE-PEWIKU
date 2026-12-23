@@ -8,8 +8,8 @@
 class TouchTurnInput: public ITurnInput
 {
 public:
-	static const int MODE_OFFSET = 1;
-	static const int MODE_DELTA  = 2;
+	static constexpr int MODE_OFFSET = 1;
+	static constexpr int MODE_DELTA  = 2;
 
 	TouchTurnInput(int mode_)
 	:	mode(mode_),
@@ -82,7 +82,7 @@ private:
 
 	TouchAreaModel _model;
 
-	static const int AREA_TURN = 100;
+	static constexpr int AREA_TURN = 100;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_TOUCHSCREEN_TouchTurnInput_H__*/

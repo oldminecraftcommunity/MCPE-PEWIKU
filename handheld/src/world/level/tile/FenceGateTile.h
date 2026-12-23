@@ -15,8 +15,8 @@ class FenceGateTile: public Tile
 {
     using super = Tile;
 
-    static const int DIRECTION_MASK = 3;
-    static const int OPEN_BIT = 4;
+    static constexpr int DIRECTION_MASK = 3;
+    static constexpr int OPEN_BIT = 4;
 public:
     FenceGateTile(int id, int tex)
     :   super(id, tex, Material::wood)

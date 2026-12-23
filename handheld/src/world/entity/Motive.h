@@ -4,7 +4,7 @@
 #include <vector>
 class Motive {
 public:
-	static const int MAX_MOTIVE_NAME_LENGTH = 13; // "SkullAndRoses".length();
+	static constexpr int MAX_MOTIVE_NAME_LENGTH = 13; // "SkullAndRoses".length();
 
 	Motive(std::string name, int w, int h, int uo, int vo, bool isPublic = true);
 

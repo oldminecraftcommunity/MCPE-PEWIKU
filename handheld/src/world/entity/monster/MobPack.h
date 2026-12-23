@@ -10,8 +10,8 @@ class Random;
 class MobPack
 {
 public:
-	static const int Size = 4;
-	static const int NoSlot = -1;
+	static constexpr int Size = 4;
+	static constexpr int NoSlot = -1;
 
 	struct Slot
 	{

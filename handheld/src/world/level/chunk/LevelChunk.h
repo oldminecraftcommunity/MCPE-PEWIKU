@@ -103,9 +103,9 @@ private:
 	void updateLight(int x, int y, int z, int oldTile, int tile);
 	void recalcHeight(int x, int yStart, int z);
 public:
-	static const int ChunkBlockCount = CHUNK_BLOCK_COUNT;
-	static const int ChunkSize = ChunkBlockCount;
-	static const int UpdateMapBitShift = 4; // power of (LEVEL_HEIGHT / 8) == 16
+	static constexpr int ChunkBlockCount = CHUNK_BLOCK_COUNT;
+	static constexpr int ChunkSize = ChunkBlockCount;
+	static constexpr int UpdateMapBitShift = 4; // power of (LEVEL_HEIGHT / 8) == 16
 
 	int blocksLength; // ? needed or not? (i.e. are all chunks the same size?)
 
@@ -128,7 +128,7 @@ public:
     bool lastSaveHadEntities;
     long lastSaveTime;
 public:
-	static const int EntityBlocksArraySize = 128/16;
+	static constexpr int EntityBlocksArraySize = 128/16;
 	std::vector<Entity*> entityBlocks[EntityBlocksArraySize];
 
 protected:

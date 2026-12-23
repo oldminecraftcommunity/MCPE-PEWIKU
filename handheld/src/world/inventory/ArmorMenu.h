@@ -12,7 +12,7 @@ class ArmorMenu: public BaseContainerMenu
 {
 	using super = BaseContainerMenu;
 public:
-	static const int CONTAINER_ID = 120;
+	static constexpr int CONTAINER_ID = 120;
 
 	explicit ArmorMenu(Player& player);
 

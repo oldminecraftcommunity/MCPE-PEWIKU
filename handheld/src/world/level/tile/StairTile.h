@@ -21,13 +21,13 @@ class StairTile: public Tile
 
 public:
 
-	static const int UPSIDEDOWN_BIT = 4;
+	static constexpr int UPSIDEDOWN_BIT = 4;
 
 	// the direction is the way going up (for normal non-upsidedown stairs)
-	static const int DIR_EAST = 0;
-	static const int DIR_WEST = 1;
-	static const int DIR_SOUTH = 2;
-	static const int DIR_NORTH = 3;
+	static constexpr int DIR_EAST = 0;
+	static constexpr int DIR_WEST = 1;
+	static constexpr int DIR_SOUTH = 2;
+	static constexpr int DIR_NORTH = 3;
 
 	static const int DEAD_SPACES[8][2];
 

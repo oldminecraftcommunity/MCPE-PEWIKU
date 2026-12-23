@@ -16,7 +16,7 @@ class TilePos;
 class MobSpawner
 {
 public:
-	static const int TickInterval = 20;
+	static constexpr int TickInterval = 20;
 
 	// Spawns mobs around a random player, on the surface and on cave floors,
 	// and may remove a mob further away

@@ -52,11 +52,11 @@ private:
 	Random rndDownfall;
 	Random rndNoise;
 
-	static const float zoom;
+	static constexpr float zoom = 2 * 1;
 
-	static const float tempScale;
-	static const float downfallScale;
-	static const float noiseScale;
+	static constexpr float tempScale = zoom / 80.0f;
+	static constexpr float downfallScale = zoom / 40.0f;
+	static constexpr float noiseScale = 1 / 4.0f;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_BIOME__BiomeSource_H__*/

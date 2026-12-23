@@ -6,8 +6,8 @@
 class InteractPacket : public Packet
 {
 public:
-    static const int Interact = 1;
-    static const int Attack = 2;
+    static constexpr int Interact = 1;
+    static constexpr int Attack = 2;
 
     char action = 0;
     int sourceId = 0;

@@ -12,7 +12,7 @@ class Spider: public Monster
 {
 	using super = Monster;
 	using DataFlagIdType = SynchedEntityData::TypeChar;
-	static const int DATA_FLAGS_ID = 16;
+	static constexpr int DATA_FLAGS_ID = 16;
 public:
 	Spider(Level* level);
 

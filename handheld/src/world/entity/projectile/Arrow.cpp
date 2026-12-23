@@ -12,7 +12,6 @@
 #include "../../../network/RakNetInstance.h"
 #include "../../../network/packet/SetEntityMotionPacket.h"
 
-const float Arrow::ARROW_BASE_DAMAGE = 2.0f;
 // Around an entity
 static const float HitMargin = 0.3f;
 // As of any entity that has been in a fire

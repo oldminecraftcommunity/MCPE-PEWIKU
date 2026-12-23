@@ -10,7 +10,7 @@ class Player;
 class Pig: public Animal
 {
 	using super = Animal;
-    static const int DATA_SADDLE_ID = 16;
+    static constexpr int DATA_SADDLE_ID = 16;
 
 public:
     Pig(Level* level);

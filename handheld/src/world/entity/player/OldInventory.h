@@ -9,13 +9,13 @@ class Tile;
 class Inventory
 {
 public:
-    static const int POP_TIME_DURATION = 5;
-    static const int MAX_SELECTION_SIZE = 9; // Including "More..." right now
+    static constexpr int POP_TIME_DURATION = 5;
+    static constexpr int MAX_SELECTION_SIZE = 9; // Including "More..." right now
 
-	static const int INVENTORY_ROWS = 5;
-	static const int INVENTORY_COLS = 9;
-	static const int INVENTORY_SIZE = INVENTORY_COLS * INVENTORY_ROWS;
-    static const int INVENTORY_SIZE_DEMO = 18;
+	static constexpr int INVENTORY_ROWS = 5;
+	static constexpr int INVENTORY_COLS = 9;
+	static constexpr int INVENTORY_SIZE = INVENTORY_COLS * INVENTORY_ROWS;
+    static constexpr int INVENTORY_SIZE_DEMO = 18;
 
     Inventory(Player* player_);
 

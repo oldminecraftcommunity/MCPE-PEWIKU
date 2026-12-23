@@ -34,8 +34,8 @@ private:
 		double time;
 		State state;
 	};
-	static const int GapCount = 4;
-	static const size_t MaxMoves = 32;
+	static constexpr int GapCount = 4;
+	static constexpr size_t MaxMoves = 32;
 
 	void addGap(double gap);
 

@@ -71,7 +71,7 @@ public:
 	float xRot, yRot; // sent as byte
     char cause;
 
-	static const int WANT_RESPAWN = 1;
+	static constexpr int WANT_RESPAWN = 1;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__TeleportEntityPacket_H__*/

@@ -199,8 +199,8 @@ public:
 
 class FileError {
 public:
-	static const int NOT_OPENED = 1;
-	static const int NOT_FULLY_HANDLED = 2;
+	static constexpr int NOT_OPENED = 1;
+	static constexpr int NOT_FULLY_HANDLED = 2;
 };
 //
 //class FileIO {

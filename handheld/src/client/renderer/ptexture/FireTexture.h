@@ -15,8 +15,8 @@ public:
 	void tick() override;
 
 private:
-	static const int W = 16;
-	static const int H = 20;
+	static constexpr int W = 16;
+	static constexpr int H = 20;
 
 	float* current;
 	float* next;

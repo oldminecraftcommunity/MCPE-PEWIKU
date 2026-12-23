@@ -7,8 +7,8 @@
 class KeyboardAction
 {
 public:
-	static const int KEYUP = 0;
-	static const int KEYDOWN = 1;
+	static constexpr int KEYUP = 0;
+	static constexpr int KEYDOWN = 1;
 
 	KeyboardAction(unsigned char keyCode, int state) {
 		this->key = keyCode;
@@ -28,53 +28,53 @@ using KeyboardActionCIt = KeyboardActionVec::const_iterator;
 class Keyboard
 {
 public:
-	static const int KEY_A = 97;
-	static const int KEY_B = 98;
-	static const int KEY_C = 99;
-	static const int KEY_D = 100;
-	static const int KEY_E = 101;
-	static const int KEY_F = 102;
-	static const int KEY_G = 103;
-	static const int KEY_H = 104;
-	static const int KEY_I = 105;
-	static const int KEY_J = 106;
-	static const int KEY_K = 107;
-	static const int KEY_L = 108;
-	static const int KEY_M = 109;
-	static const int KEY_N = 110;
-	static const int KEY_O = 111;
-	static const int KEY_P = 112;
-	static const int KEY_Q = 113;
-	static const int KEY_R = 114;
-	static const int KEY_S = 115;
-	static const int KEY_T = 116;
-	static const int KEY_U = 117;
-	static const int KEY_V = 118;
-	static const int KEY_W = 119;
-	static const int KEY_X = 120;
-	static const int KEY_Y = 121;
-	static const int KEY_Z = 122;
+	static constexpr int KEY_A = 97;
+	static constexpr int KEY_B = 98;
+	static constexpr int KEY_C = 99;
+	static constexpr int KEY_D = 100;
+	static constexpr int KEY_E = 101;
+	static constexpr int KEY_F = 102;
+	static constexpr int KEY_G = 103;
+	static constexpr int KEY_H = 104;
+	static constexpr int KEY_I = 105;
+	static constexpr int KEY_J = 106;
+	static constexpr int KEY_K = 107;
+	static constexpr int KEY_L = 108;
+	static constexpr int KEY_M = 109;
+	static constexpr int KEY_N = 110;
+	static constexpr int KEY_O = 111;
+	static constexpr int KEY_P = 112;
+	static constexpr int KEY_Q = 113;
+	static constexpr int KEY_R = 114;
+	static constexpr int KEY_S = 115;
+	static constexpr int KEY_T = 116;
+	static constexpr int KEY_U = 117;
+	static constexpr int KEY_V = 118;
+	static constexpr int KEY_W = 119;
+	static constexpr int KEY_X = 120;
+	static constexpr int KEY_Y = 121;
+	static constexpr int KEY_Z = 122;
 
-	static const int KEY_BACKSPACE = 8;
-	static const int KEY_RETURN = 13;
+	static constexpr int KEY_BACKSPACE = 8;
+	static constexpr int KEY_RETURN = 13;
 
-	static const int KEY_F1 = 128;
-	static const int KEY_F2 = 129;
-	static const int KEY_F3 = 130;
-	static const int KEY_F4 = 131;
-	static const int KEY_F5 = 132;
-	static const int KEY_F6 = 133;
-	static const int KEY_F7 = 134;
-	static const int KEY_F8 = 135;
-	static const int KEY_F9 = 136;
-	static const int KEY_F10 = 137;
-	static const int KEY_F11 = 138;
-	static const int KEY_F12 = 139;
+	static constexpr int KEY_F1 = 128;
+	static constexpr int KEY_F2 = 129;
+	static constexpr int KEY_F3 = 130;
+	static constexpr int KEY_F4 = 131;
+	static constexpr int KEY_F5 = 132;
+	static constexpr int KEY_F6 = 133;
+	static constexpr int KEY_F7 = 134;
+	static constexpr int KEY_F8 = 135;
+	static constexpr int KEY_F9 = 136;
+	static constexpr int KEY_F10 = 137;
+	static constexpr int KEY_F11 = 138;
+	static constexpr int KEY_F12 = 139;
 
-	static const int KEY_ESCAPE = 27;
-	static const int KEY_SPACE = 32;
-	static const int KEY_LCTRL  = 17;
-	static const int KEY_LSHIFT = 10;
+	static constexpr int KEY_ESCAPE = 27;
+	static constexpr int KEY_SPACE = 32;
+	static constexpr int KEY_LCTRL  = 17;
+	static constexpr int KEY_LSHIFT = 10;
 
 	static bool isKeyDown(int keyCode) {
 		if (keyCode < 0 || keyCode >= 256) {

@@ -7,8 +7,8 @@ class CoalItem: public Item
 {
     using super = Item;
 public:
-    static const int STONE_COAL = 0;
-    static const int CHAR_COAL = 1;
+    static constexpr int STONE_COAL = 0;
+    static constexpr int CHAR_COAL = 1;
 
     CoalItem(int id)
     :   super(id)

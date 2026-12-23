@@ -46,7 +46,7 @@ public:
 		std::string description;
 	};
 	// Marks the mappings that this game adds
-	static const char* const Description;
+	static constexpr const char* Description = "Pewiku";
 
 	virtual ~PortRouter() = default;
 	/// Looks for the router, takes a few seconds

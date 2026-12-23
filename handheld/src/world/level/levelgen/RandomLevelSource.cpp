@@ -12,8 +12,6 @@
 #include "../tile/HeavyTile.h"
 #include "../../../util/Random.h"
 
-const float RandomLevelSource::SNOW_CUTOFF = 0.5f;
-const float RandomLevelSource::SNOW_SCALE = 0.3f;
 static const int MAX_BUFFER_SIZE = 1024;
 
 RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool spawnMobs)

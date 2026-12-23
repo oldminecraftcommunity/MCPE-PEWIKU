@@ -13,10 +13,10 @@ class SignTileEntity: public TileEntity
 {
 	using super = TileEntity;
 public:
-	static const int MAX_LINE_LENGTH = 15;
+	static constexpr int MAX_LINE_LENGTH = 15;
 	// Cuts a line to MAX_LINE_LENGTH characters
 	static void limitLine(std::string& line);
-    static const int NUM_LINES = 4;
+    static constexpr int NUM_LINES = 4;
 
 	SignTileEntity();
 

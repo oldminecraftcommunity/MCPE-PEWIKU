@@ -64,20 +64,20 @@ struct AdventureSettings {
 
 class Level: public LevelSource
 {
-	static const int MAX_TICK_TILES_PER_TICK = 100; // was 1000
+	static constexpr int MAX_TICK_TILES_PER_TICK = 100; // was 1000
 
 public:
-    static const int MAX_LEVEL_SIZE = 32000000;
-    static const short DEPTH = LEVEL_HEIGHT;
-    static const short SEA_LEVEL = DEPTH / 2 - 1;
+    static constexpr int MAX_LEVEL_SIZE = 32000000;
+    static constexpr short DEPTH = LEVEL_HEIGHT;
+    static constexpr short SEA_LEVEL = DEPTH / 2 - 1;
 
-    static const int MAX_BRIGHTNESS = 15;
-    static const int TICKS_PER_DAY = SharedConstants::TicksPerSecond * 60 * 16;// SharedConstants::TicksPerSecond * 60 * 12; // ORG:20*60*20
-	static const int MIDDLE_OF_NIGHT_TIME = 12000;
-	static const int genDepthBits = 7;
-	static const int genDepthBitsPlusFour = genDepthBits + 4;
-	static const int genDepth = 1 << genDepthBits;
-	static const int genDepthMinusOne = genDepth - 1;
+    static constexpr int MAX_BRIGHTNESS = 15;
+    static constexpr int TICKS_PER_DAY = SharedConstants::TicksPerSecond * 60 * 16;// SharedConstants::TicksPerSecond * 60 * 12; // ORG:20*60*20
+	static constexpr int MIDDLE_OF_NIGHT_TIME = 12000;
+	static constexpr int genDepthBits = 7;
+	static constexpr int genDepthBitsPlusFour = genDepthBits + 4;
+	static constexpr int genDepth = 1 << genDepthBits;
+	static constexpr int genDepthMinusOne = genDepth - 1;
 
 
     Level(LevelStorage* levelStorage, const std::string& levelName, const LevelSettings& settings, int generatorVersion, Dimension* fixedDimension = nullptr);

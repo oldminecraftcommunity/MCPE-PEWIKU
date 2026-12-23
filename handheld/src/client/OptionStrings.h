@@ -3,43 +3,43 @@
 
 class OptionStrings {
 public:
-    static const char* Audio_Music;
-    static const char* Audio_Sound;
+	static constexpr const char* Audio_Music = "audio_music";
+	static constexpr const char* Audio_Sound = "audio_sound";
 
-    static const char* Multiplayer_Username;
-    static const char* Multiplayer_ServerVisible;
-    static const char* Multiplayer_Upnp;
-    
-    static const char* Graphics_LowQuality;
-    static const char* Graphics_Fov;
-    static const char* Graphics_GuiSize;
-    static const char* Graphics_RenderDistance;
-    static const char* Graphics_PixelsPerMilimeter;
-    static const char* Graphics_FancyGraphics;
-    static const char* Graphics_FancySkies;
-    static const char* Graphics_AnimateTextures;
-    static const char* Graphics_HideGUI;
-    static const char* Graphics_Gamma;
-    static const char* Graphics_DpadScale;
-    static const char* Graphics_ViewBobbing;
-    static const char* Graphics_OutlineSelection;
-    
-    static const char* Controls_Sensitivity;
-    static const char* Controls_InvertMouse;
-    static const char* Controls_UseTouchScreen;
-	static const char* Controls_UseTouchJoypad;
-    static const char* Controls_IsLefthanded;
-    static const char* Controls_FeedbackVibration;
+	static constexpr const char* Multiplayer_Username = "mp_username";
+	static constexpr const char* Multiplayer_ServerVisible = "mp_server_visible_default";
+	static constexpr const char* Multiplayer_Upnp = "mp_upnp";
 
-	static const char* Game_DifficultyLevel;
-	static const char* Game_Language;
-	static const char* Game_PlayScreenTabs;
-    static const char* Game_ThirdPerson;
+	static constexpr const char* Graphics_LowQuality = "gfx_lowquality";
+	static constexpr const char* Graphics_Fov = "gfx_fov";
+	static constexpr const char* Graphics_GuiSize = "gfx_guisize";
+	static constexpr const char* Graphics_RenderDistance = "gfx_renderdistance";
+	static constexpr const char* Graphics_PixelsPerMilimeter = "gfx_pixelspermm";
+	static constexpr const char* Graphics_FancyGraphics = "gfx_fancygraphics";
+	static constexpr const char* Graphics_FancySkies = "gfx_fancyskies";
+	static constexpr const char* Graphics_AnimateTextures = "gfx_animatetextures";
+	static constexpr const char* Graphics_HideGUI = "gfx_hidegui";
+	static constexpr const char* Graphics_Gamma = "gfx_gamma";
+	static constexpr const char* Graphics_DpadScale = "gfx_dpadscale";
+	static constexpr const char* Graphics_ViewBobbing = "gfx_viewbobbing";
+	static constexpr const char* Graphics_OutlineSelection = "gfx_outlineselection";
 
-    static const char* Last_Game_Version_Major;
-    static const char* Last_Game_Version_Minor;
-    static const char* Last_Game_Version_Patch;
-    static const char* Last_Game_Version_Beta;
+	static constexpr const char* Controls_Sensitivity = "ctrl_sensitivity";
+	static constexpr const char* Controls_InvertMouse = "ctrl_invertmouse";
+	static constexpr const char* Controls_UseTouchScreen = "ctrl_usetouchscreen";
+	static constexpr const char* Controls_UseTouchJoypad = "ctrl_usetouchjoypad";
+	static constexpr const char* Controls_IsLefthanded = "ctrl_islefthanded";
+	static constexpr const char* Controls_FeedbackVibration = "feedback_vibration";
+
+	static constexpr const char* Game_DifficultyLevel = "game_difficulty";
+	static constexpr const char* Game_Language = "game_language";
+	static constexpr const char* Game_PlayScreenTabs = "game_playscreentabs";
+	static constexpr const char* Game_ThirdPerson = "game_thirdperson";
+
+	static constexpr const char* Last_Game_Version_Major = "game_lastversionmajor";
+	static constexpr const char* Last_Game_Version_Minor = "game_lastversionminor";
+	static constexpr const char* Last_Game_Version_Patch = "game_lastversionpatch";
+	static constexpr const char* Last_Game_Version_Beta = "game_lastversionbeta";
 };
 
 #endif /*NET_MINECRAFT_CLIENT__OptionsStrings_H__*/

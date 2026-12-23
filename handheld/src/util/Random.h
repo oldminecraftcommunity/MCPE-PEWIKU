@@ -92,11 +92,11 @@ private:
 	long _seed;
 
 	/* Period parameters */  
-	static const int N = 624;
-	static const int M = 397;
-	static const unsigned int MATRIX_A = 0x9908b0dfUL;   /* constant vector a */
-	static const unsigned int UPPER_MASK = 0x80000000UL; /* most significant w-r bits */
-	static const unsigned int LOWER_MASK = 0x7fffffffUL; /* least significant r bits */
+	static constexpr int N = 624;
+	static constexpr int M = 397;
+	static constexpr unsigned int MATRIX_A = 0x9908b0dfUL;   /* constant vector a */
+	static constexpr unsigned int UPPER_MASK = 0x80000000UL; /* most significant w-r bits */
+	static constexpr unsigned int LOWER_MASK = 0x7fffffffUL; /* least significant r bits */
 
 	unsigned long _mt[N]; /* the array for the state vector  */
 	int _mti; /* _mti==N+1 means _mt[N] is not initialized */

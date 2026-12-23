@@ -12,7 +12,7 @@ struct GuiScale {
 	};
 
 	// All parts of every screen fit an interface of this size
-	static const int MinWidth = 240, MinHeight = 154;
+	static constexpr int MinWidth = 240, MinHeight = 154;
 
 	// The size option moves the scale that suits the window: -1 makes the interface smaller, 1 makes it larger
 	static GuiScale choose(const Window& window, int sizeOption);

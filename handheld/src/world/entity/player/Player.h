@@ -23,12 +23,12 @@ class BaseContainerMenu;
 class TileEntity;
 class BedSleepingResult {
 public:	
-	static const int OK = 0;
-	static const int NOT_POSSIBLE_HERE = 1;
-	static const int NOT_POSSIBLE_NOW = 2;
-	static const int TOO_FAR_AWAY = 3;
-	static const int OTHER_PROBLEM = 4;
-	static const int NOT_SAFE = 5;
+	static constexpr int OK = 0;
+	static constexpr int NOT_POSSIBLE_HERE = 1;
+	static constexpr int NOT_POSSIBLE_NOW = 2;
+	static constexpr int TOO_FAR_AWAY = 3;
+	static constexpr int OTHER_PROBLEM = 4;
+	static constexpr int NOT_SAFE = 5;
 };
 
 class Player: public Mob
@@ -36,17 +36,17 @@ class Player: public Mob
 	using super = Mob;
 	using PlayerFlagIDType = SynchedEntityData::TypeChar;
 
-	static const int DATA_PLAYER_FLAGS_ID = 16;
-	static const int DATA_BED_POSITION_ID = 17;
-	static const int PLAYER_SLEEP_FLAG = 1;
+	static constexpr int DATA_PLAYER_FLAGS_ID = 16;
+	static constexpr int DATA_BED_POSITION_ID = 17;
+	static constexpr int PLAYER_SLEEP_FLAG = 1;
 
 public:
-	static const int MAX_NAME_LENGTH = 16;
-    static const int MAX_HEALTH = 20;
-	static const float DEFAULT_WALK_SPEED;
-	static const float DEFAULT_FLY_SPEED;
-	static const int SLEEP_DURATION = 100;
-	static const int WAKE_UP_DURATION = 10;
+	static constexpr int MAX_NAME_LENGTH = 16;
+    static constexpr int MAX_HEALTH = 20;
+	static constexpr float DEFAULT_WALK_SPEED = 0.1f;
+	static constexpr float DEFAULT_FLY_SPEED = 0.02f;
+	static constexpr int SLEEP_DURATION = 100;
+	static constexpr int WAKE_UP_DURATION = 10;
 
 	Player(Level* level, bool isCreative);
 	~Player() override;

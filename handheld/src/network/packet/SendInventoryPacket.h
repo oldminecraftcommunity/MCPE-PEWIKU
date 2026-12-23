@@ -60,8 +60,8 @@ public:
 	short numItems = 0;
 	unsigned char extra = 0;
 
-	static const int ExtraDrop = 1;
-    static const int NumArmorItems = 4;
+	static constexpr int ExtraDrop = 1;
+    static constexpr int NumArmorItems = 4;
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__SendInventoryPacket_H__*/

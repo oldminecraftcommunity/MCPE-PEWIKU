@@ -110,7 +110,7 @@ public:
 	float passedTime = 0;
 
 private:
-	static const int MAX_TICKS_PER_UPDATE = 10;
+	static constexpr int MAX_TICKS_PER_UPDATE = 10;
 
 	double lastTime;
 	int64_t lastMs;

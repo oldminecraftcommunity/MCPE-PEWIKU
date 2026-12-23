@@ -6,13 +6,13 @@
 class PlayerActionPacket : public Packet
 {
 public:
-	static const int START_DESTROY_BLOCK = 0;
-	static const int ABORT_DESTROY_BLOCK = 1;
-	static const int STOP_DESTROY_BLOCK = 2;
-	static const int GET_UPDATED_BLOCK = 3;
-	static const int DROP_ITEM = 4;
-	static const int RELEASE_USE_ITEM = 5;
-	static const int STOP_SLEEPING = 6;
+	static constexpr int START_DESTROY_BLOCK = 0;
+	static constexpr int ABORT_DESTROY_BLOCK = 1;
+	static constexpr int STOP_DESTROY_BLOCK = 2;
+	static constexpr int GET_UPDATED_BLOCK = 3;
+	static constexpr int DROP_ITEM = 4;
+	static constexpr int RELEASE_USE_ITEM = 5;
+	static constexpr int STOP_SLEEPING = 6;
 
 	PlayerActionPacket()
 	:	x(0),

@@ -44,7 +44,7 @@ protected:
 	std::string getDeathSound() override;
 
 private:
-	static const int DATA_BABY_ID = 12;
+	static constexpr int DATA_BABY_ID = 12;
 
 	void addGoals();
 	void addTargetGoals();

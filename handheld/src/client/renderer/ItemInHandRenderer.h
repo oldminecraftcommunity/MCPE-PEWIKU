@@ -51,7 +51,7 @@ private:
 	float oHeight = 0;
 	TileRenderer tileRenderer;
 
-	static const int MaxNumRenderObjects = 512;
+	static constexpr int MaxNumRenderObjects = 512;
 	RenderCall renderObjects[MaxNumRenderObjects];
 };
 

@@ -23,10 +23,6 @@
 #include "../../item/SaplingTileItem.h"
 #include "../../item/ItemCategory.h"
 
-const int Tile::RENDERLAYER_OPAQUE          = 0;
-const int Tile::RENDERLAYER_ALPHATEST       = 1;
-const int Tile::RENDERLAYER_BLEND           = 2;
-
 const std::string Tile::TILE_DESCRIPTION_PREFIX("tile.");
 
 const Tile::SoundType Tile::SOUND_NORMAL("stone", 1, 1);

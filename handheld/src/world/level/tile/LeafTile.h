@@ -17,16 +17,16 @@ class LeafTile: public TransparentTile
 	using super = TransparentTile;
 
 public:
-	static const int LEAF_TYPE_MASK = 3;
-	static const int REQUIRED_WOOD_RANGE = 4;
+	static constexpr int LEAF_TYPE_MASK = 3;
+	static constexpr int REQUIRED_WOOD_RANGE = 4;
 
 	//@attn @note:	PERSISTENT_LEAF_BIT and UPDATE_LEAF_BIT are reversed
 	//				here, compared to desktop version
-	static const int PERSISTENT_LEAF_BIT = 8; // player-placed
-    static const int UPDATE_LEAF_BIT = 4;
-    static const int NORMAL_LEAF = 0;
-    static const int EVERGREEN_LEAF = 1;
-    static const int BIRCH_LEAF = 2;
+	static constexpr int PERSISTENT_LEAF_BIT = 8; // player-placed
+    static constexpr int UPDATE_LEAF_BIT = 4;
+    static constexpr int NORMAL_LEAF = 0;
+    static constexpr int EVERGREEN_LEAF = 1;
+    static constexpr int BIRCH_LEAF = 2;
 
 	LeafTile(int id, int tex)
 		: super(id, tex, Material::leaves, false),

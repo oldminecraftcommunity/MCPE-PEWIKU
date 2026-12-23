@@ -8,7 +8,7 @@
 class ClothTile: public Tile
 {
 	using super = Tile;
-	static const int COLOR_TEX_POS = 7 * 16 + 1;
+	static constexpr int COLOR_TEX_POS = 7 * 16 + 1;
 public:
     ClothTile(int id)
 	:	super(id, 4 * 16, Material::cloth)

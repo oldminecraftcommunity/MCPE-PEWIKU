@@ -22,7 +22,7 @@ public:
 	//int vertexCount;
 
 private:
-	static const int VERTEX_COUNT = 4;
+	static constexpr int VERTEX_COUNT = 4;
 	bool _flipNormal;
 };
 

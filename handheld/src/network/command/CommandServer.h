@@ -67,7 +67,7 @@ private:
 	Minecraft* mc;
 	OffsetPosTranslator apiPosTranslate;
 
-	static const int RestoreHeight = 48;
+	static constexpr int RestoreHeight = 48;
 	unsigned char* restoreBuffer = nullptr;
 	Pos restorePos;
 

@@ -17,14 +17,14 @@ class TouchscreenInput_TestFps:	public IMoveInput,
 								public GuiComponent
 {
 public:
-    static const int KEY_UP = 0;
-    static const int KEY_DOWN = 1;
-    static const int KEY_LEFT = 2;
-    static const int KEY_RIGHT = 3;
-    static const int KEY_JUMP = 4;
-    static const int KEY_SNEAK = 5;
-	static const int KEY_CRAFT = 6;
-	static const int NumKeys = 7;
+    static constexpr int KEY_UP = 0;
+    static constexpr int KEY_DOWN = 1;
+    static constexpr int KEY_LEFT = 2;
+    static constexpr int KEY_RIGHT = 3;
+    static constexpr int KEY_JUMP = 4;
+    static constexpr int KEY_SNEAK = 5;
+	static constexpr int KEY_CRAFT = 6;
+	static constexpr int NumKeys = 7;
 
     TouchscreenInput_TestFps(Minecraft* mc, Options* options);
 	~TouchscreenInput_TestFps() override;

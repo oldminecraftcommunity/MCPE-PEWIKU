@@ -8,8 +8,6 @@ static const float MaxBodyTurn = 25;
 static const float HeadMovedTurn = 15;
 static const int TicksBeforeTurn = 10;
 
-const float BodyControl::MAX_HEAD_TURN = 75;
-
 BodyControl::BodyControl(Mob* mob)
 :	mob(mob),
 	timeStill(0),

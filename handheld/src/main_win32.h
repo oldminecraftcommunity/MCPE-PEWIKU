@@ -298,7 +298,7 @@ static void toggleResolutions(HWND hwnd, int direction) {
 }
 #endif
 
-static const UINT_PTR MODAL_FRAME_TIMER = 1;
+inline constexpr UINT_PTR MODAL_FRAME_TIMER = 1;
 
 // Moving, resizing, window menus and title bar buttons run their own message loops; a timer draws frames meanwhile
 static void beginModalLoop(HWND hWnd) {

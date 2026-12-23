@@ -16,17 +16,17 @@ public:
     virtual ~Tag() = default;
 	virtual void deleteChildren() {}
 
-    static const char TAG_End		= 0;
-    static const char TAG_Byte		= 1;
-    static const char TAG_Short		= 2;
-    static const char TAG_Int		= 3;
-    static const char TAG_Long		= 4;
-    static const char TAG_Float		= 5;
-    static const char TAG_Double	= 6;
-    static const char TAG_Byte_Array= 7;
-    static const char TAG_String	= 8;
-    static const char TAG_List		= 9;
-    static const char TAG_Compound	= 10;
+    static constexpr char TAG_End		= 0;
+    static constexpr char TAG_Byte		= 1;
+    static constexpr char TAG_Short		= 2;
+    static constexpr char TAG_Int		= 3;
+    static constexpr char TAG_Long		= 4;
+    static constexpr char TAG_Float		= 5;
+    static constexpr char TAG_Double	= 6;
+    static constexpr char TAG_Byte_Array= 7;
+    static constexpr char TAG_String	= 8;
+    static constexpr char TAG_List		= 9;
+    static constexpr char TAG_Compound	= 10;
 
 	static const std::string NullString;
 
@@ -54,9 +54,9 @@ public:
 	virtual Tag* copy() const = 0;
 
 	mutable int errorState = 0;
-	static const int TAGERR_OUT_OF_BOUNDS = 1;
-	static const int TAGERR_BAD_TYPE = 2;
-	static const int TAGERR_BAD_SIZE = 4;
+	static constexpr int TAGERR_OUT_OF_BOUNDS = 1;
+	static constexpr int TAGERR_BAD_TYPE = 2;
+	static constexpr int TAGERR_BAD_SIZE = 4;
 protected:
     Tag(const std::string& name);
 private:

@@ -12,7 +12,7 @@ class InventoryMenu: public BaseContainerMenu
 {
 	using super = BaseContainerMenu;
 public:
-	static const int CONTAINER_ID = 0;
+	static constexpr int CONTAINER_ID = 0;
 
 	explicit InventoryMenu(Player& player);
 

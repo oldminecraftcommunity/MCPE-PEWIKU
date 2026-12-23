@@ -9,8 +9,8 @@
 // The stage in words with its numbers, the bar of the steps under it and the time it all takes
 class LoadingProgress : public GuiElement {
 public:
-	static const int Gap = 3;
-	static const int Height = 2 * Font::DefaultLineHeight + 2 * Gap + ProgressBar::Height;
+	static constexpr int Gap = 3;
+	static constexpr int Height = 2 * Font::DefaultLineHeight + 2 * Gap + ProgressBar::Height;
 
 	explicit LoadingProgress(Loading::Purpose purpose);
 

@@ -6,7 +6,7 @@
 // The lines that the player has sent, for the up and down keys of the chat screen
 class SentMessages {
 public:
-	static const size_t MAX_LINES = 100;
+	static constexpr size_t MAX_LINES = 100;
 
 	void add(const std::string& line);
 

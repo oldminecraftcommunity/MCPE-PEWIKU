@@ -11,7 +11,7 @@ class MouseAction;
 // The items at hand at the bottom of the screen. With a touchscreen the last slot opens the inventory.
 class Hotbar : public GuiComponent {
 public:
-	static const int Height = HotbarLayout::Height;
+	static constexpr int Height = HotbarLayout::Height;
 
 	explicit Hotbar(Minecraft* minecraft);
 

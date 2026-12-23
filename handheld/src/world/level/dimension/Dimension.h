@@ -12,8 +12,8 @@ class ChunkSource;
 class Dimension
 {
 public:
-	static const int NORMAL = 0;
-	static const int NORMAL_DAYCYCLE = 10;
+	static constexpr int NORMAL = 0;
+	static constexpr int NORMAL_DAYCYCLE = 10;
 
 	Dimension();
 	virtual ~Dimension();
@@ -52,7 +52,7 @@ public:
 
 protected:
 	// Mixed with the sky colour in GameRenderer::setupClearColor
-	static const long fogColor = 0xb0d2fc;//0x406fe5;//0xc0d8ff;
+	static constexpr long fogColor = 0xb0d2fc;//0x406fe5;//0xc0d8ff;
 	float sunriseCol[4];
 };
 

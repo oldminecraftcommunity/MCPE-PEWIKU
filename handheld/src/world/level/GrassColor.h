@@ -6,7 +6,7 @@ class GrassColor
 {
 public:
 	// The colour of grass on average
-	static const int Default = 0x87CD49; // MCPE 0.8.1
+	static constexpr int Default = 0x87CD49; // MCPE 0.8.1
 
 	// The colour as it is in the column x, z. All its channels differ by the same amount.
 	static int vary(int color, int x, int z);

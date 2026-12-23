@@ -12,10 +12,10 @@
 class ContainerSetSlotPacket: public Packet
 {
 public:
-	static const char SETTYPE_SET = 0;
-	static const char SETTYPE_ADD = 1;
+	static constexpr char SETTYPE_SET = 0;
+	static constexpr char SETTYPE_ADD = 1;
 	//static const int SETTYPE_SUB = 2;
-	static const char SETTYPE_TAKE = 5;
+	static constexpr char SETTYPE_TAKE = 5;
 
     ContainerSetSlotPacket() = default;
 

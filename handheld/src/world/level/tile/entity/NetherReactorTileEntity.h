@@ -4,7 +4,7 @@
 #include "TileEntity.h"
 class NetherReactorTileEntity : public  TileEntity {
 	using super = TileEntity;
-	static const int NUM_PIG_ZOMBIE_SLOTS = 3;
+	static constexpr int NUM_PIG_ZOMBIE_SLOTS = 3;
 public:
 	NetherReactorTileEntity();
 	bool shouldSave() override;

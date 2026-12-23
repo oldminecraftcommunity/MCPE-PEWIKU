@@ -13,9 +13,9 @@
 class TreeTile: public Tile
 {
 public:
-	static const int NORMAL_TRUNK = 0;
-    static const int DARK_TRUNK   = 1;
-    static const int BIRCH_TRUNK  = 2;
+	static constexpr int NORMAL_TRUNK = 0;
+    static constexpr int DARK_TRUNK   = 1;
+    static constexpr int BIRCH_TRUNK  = 2;
 
 	TreeTile(int id)
 	:	Tile(id, Material::wood)

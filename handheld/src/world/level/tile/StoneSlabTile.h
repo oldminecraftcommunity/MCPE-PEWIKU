@@ -12,15 +12,15 @@ class StoneSlabTile: public Tile
 {
 	using super = Tile;
 public:
-    static const int STONE_SLAB = 0;
-    static const int SAND_SLAB  = 1;
-    static const int WOOD_SLAB  = 2;
-    static const int COBBLESTONE_SLAB = 3;
-	static const int BRICK_SLAB = 4;
-	static const int SMOOTHBRICK_SLAB = 5;
+    static constexpr int STONE_SLAB = 0;
+    static constexpr int SAND_SLAB  = 1;
+    static constexpr int WOOD_SLAB  = 2;
+    static constexpr int COBBLESTONE_SLAB = 3;
+	static constexpr int BRICK_SLAB = 4;
+	static constexpr int SMOOTHBRICK_SLAB = 5;
 
-	static const int TYPE_MASK = 7;
-	static const int TOP_SLOT_BIT = 8;
+	static constexpr int TYPE_MASK = 7;
+	static constexpr int TOP_SLOT_BIT = 8;
 
 
     static const std::string SLAB_NAMES[];

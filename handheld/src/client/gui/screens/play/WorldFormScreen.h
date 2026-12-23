@@ -14,7 +14,7 @@ protected:
 	void chooseGameType(int type);
 	virtual void gameTypeChanged() {}
 
-	static const int MaxNameLength = 16;
+	static constexpr int MaxNameLength = 16;
 
 	int gameType;
 	FieldRow* gameTypes = nullptr;

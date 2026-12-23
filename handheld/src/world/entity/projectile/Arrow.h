@@ -13,7 +13,7 @@ class Arrow: public Entity
 {
     using super = Entity;
     // base damage, multiplied with velocity
-    static const float ARROW_BASE_DAMAGE;
+    static constexpr float ARROW_BASE_DAMAGE = 2.0f;
 
 public:
     Arrow(Level* level);

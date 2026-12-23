@@ -27,9 +27,9 @@ class TripodCamera;
 class LevelRenderer: public LevelListener
 {
 public:
-    static const int CHUNK_SIZE;
-    static const int MAX_VISIBLE_REBUILDS_PER_FRAME = 3;
-    static const int MAX_INVISIBLE_REBUILDS_PER_FRAME = 1;
+    static constexpr int CHUNK_SIZE = 16;
+    static constexpr int MAX_VISIBLE_REBUILDS_PER_FRAME = 3;
+    static constexpr int MAX_INVISIBLE_REBUILDS_PER_FRAME = 1;
 
 	float xOld = -9999;
 	float yOld = -9999;

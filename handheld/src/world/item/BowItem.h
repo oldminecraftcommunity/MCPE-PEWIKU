@@ -14,7 +14,7 @@ class BowItem: public Item
 {
     using super = Item;
 public:
-    static const int MAX_DRAW_DURATION = 20 * 1;
+    static constexpr int MAX_DRAW_DURATION = 20 * 1;
 
     BowItem(int id)
     :   super(id)

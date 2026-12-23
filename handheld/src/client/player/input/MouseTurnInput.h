@@ -7,8 +7,8 @@
 /** A Mouse Turn input */
 class MouseTurnInput : public ITurnInput {
 public:
-	static const int MODE_OFFSET = 1;
-	static const int MODE_DELTA  = 2;
+	static constexpr int MODE_OFFSET = 1;
+	static constexpr int MODE_DELTA  = 2;
 
 	MouseTurnInput(int mode_, int centerX, int centerY)
 	:	mode(mode_),

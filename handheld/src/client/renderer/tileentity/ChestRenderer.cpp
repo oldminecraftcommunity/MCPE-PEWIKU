@@ -11,8 +11,6 @@
 #include "../../../world/level/tile/Tile.h"
 #include "../../../world/level/tile/entity/ChestTileEntity.h"
 
-const char* const ChestRenderer::Texture = "item/chest/normal.png";
-
 static float getRotation( int facing )
 {
 	switch (facing) {

@@ -30,8 +30,8 @@ class Mob: public Entity
 {
 	using super = Entity;
 public:
-    static const int ATTACK_DURATION = 5;
-	static const int SWING_DURATION = 6;
+    static constexpr int ATTACK_DURATION = 5;
+	static constexpr int SWING_DURATION = 6;
 
     Mob(Level* level);
 	~Mob() override;
@@ -121,7 +121,7 @@ public:
     void animateHurt() override;
     virtual int getArmorValue();
 
-	static const int NUM_ARMOR = 4;
+	static constexpr int NUM_ARMOR = 4;
 	// The armour in a slot of ArmorItem, NULL when there is none
 	ItemInstance* getArmor(int slot);
 	void setArmor(int slot, const ItemInstance* item);

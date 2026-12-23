@@ -12,7 +12,7 @@ struct ChatMessage {
 // The messages of the current world and everything about the chat that outlives its screen
 class Chat {
 public:
-	static const size_t MAX_MESSAGES = 30;
+	static constexpr size_t MAX_MESSAGES = 30;
 
 	void add(const std::string& text);
 	void tick();

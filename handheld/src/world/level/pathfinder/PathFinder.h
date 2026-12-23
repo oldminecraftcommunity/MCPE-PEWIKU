@@ -57,7 +57,7 @@ private:
 	void reconstructPath(Path& path, Node* from, Node* to);
 
 	// Without it a target out of reach costs a look at every node in range
-	static const int MaxVisitedNodes = 200;
+	static constexpr int MaxVisitedNodes = 200;
 
 	LevelSource* level;
 	PathOptions options;

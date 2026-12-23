@@ -15,11 +15,11 @@ class Packet;
 
 class TileEntityType {
 public:
-    static const int Undefined = 0;
-    static const int Furnace = 1;
-	static const int Chest = 2;
-	static const int NetherReactor = 3;
-	static const int Sign = 4;
+    static constexpr int Undefined = 0;
+    static constexpr int Furnace = 1;
+	static constexpr int Chest = 2;
+	static constexpr int NetherReactor = 3;
+	static constexpr int Sign = 4;
 };
 
 class TileEntityFactory {

@@ -10,7 +10,7 @@ class BodyControl
 {
 public:
 	// How far the head turns from the body
-	static const float MAX_HEAD_TURN;
+	static constexpr float MAX_HEAD_TURN = 75;
 
 	BodyControl(Mob* mob);
 

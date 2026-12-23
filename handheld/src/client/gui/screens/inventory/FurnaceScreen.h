@@ -36,7 +36,7 @@ private:
 	void renderLabel(const char* textId, const IntRectangle& slot, int y);
 	void renderProgress();
 
-	static const int SlotCount = 3;
+	static constexpr int SlotCount = 3;
 
 	Player* player;
 	FurnaceTileEntity* furnace;

@@ -75,7 +75,7 @@ public:
 	bool isSet(Flags flag) const { return (flags & flag) != 0; }
 
 private:
-	static const int DifficultyShift = 8;
+	static constexpr int DifficultyShift = 8;
 	int getDifficultyBits() const { return (flags >> DifficultyShift) & 7; }
 };
 

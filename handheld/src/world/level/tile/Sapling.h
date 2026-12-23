@@ -13,8 +13,8 @@ class Sapling: public Bush
 {
     using super = Bush;
 
-    static const int TYPE_MASK = 3;
-    static const int AGE_BIT = 8;
+    static constexpr int TYPE_MASK = 3;
+    static constexpr int AGE_BIT = 8;
 public:
     Sapling(int id, int tex)
     :   super(id, tex)

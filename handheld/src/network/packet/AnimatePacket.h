@@ -6,8 +6,8 @@
 class AnimatePacket: public Packet
 {
 public:
-    static const int Swing = 1;
-	static const int WAKE_UP = 3;
+    static constexpr int Swing = 1;
+	static constexpr int WAKE_UP = 3;
 
     int entityId = 0;
     char action = 0;

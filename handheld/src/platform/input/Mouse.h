@@ -9,13 +9,13 @@
 class MouseAction
 {
 public:
-	static const char ACTION_MOVE = 0;
-	static const char ACTION_LEFT = 1;
-	static const char ACTION_RIGHT = 2;
-	static const char ACTION_WHEEL = 3;
+	static constexpr char ACTION_MOVE = 0;
+	static constexpr char ACTION_LEFT = 1;
+	static constexpr char ACTION_RIGHT = 2;
+	static constexpr char ACTION_WHEEL = 3;
 
-	static const char DATA_UP = 0;
-	static const char DATA_DOWN = 1;
+	static constexpr char DATA_UP = 0;
+	static constexpr char DATA_DOWN = 1;
 
 	MouseAction(char actionButtonId, char buttonData, short x, short y, char pointerId);
 	MouseAction(char actionButtonId, char buttonData, short x, short y, short dx, short dy, char pointerId);
@@ -38,7 +38,7 @@ using MouseActionCIt = MouseActionVec::const_iterator;
 class MouseDevice
 {
 public:
-	static const int MAX_NUM_BUTTONS = 4;
+	static constexpr int MAX_NUM_BUTTONS = 4;
 
 	MouseDevice();
 	
@@ -75,7 +75,7 @@ private:
 	char _buttonStates[MAX_NUM_BUTTONS];
 	std::vector<MouseAction> _inputs;
 	int _firstMovementType = 0;
-	static const int DELTA_NOTSET = -9999;
+	static constexpr int DELTA_NOTSET = -9999;
 };
 
 /** A static mouse class, written to resemble the one in lwjgl somewhat

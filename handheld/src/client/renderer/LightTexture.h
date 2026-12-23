@@ -14,7 +14,7 @@ class LightTexture
 public:
 	using Color = LightColors::Color;
 	// A light level in the coordinates of a vertex
-	static const int UnitsPerLevel = 256;
+	static constexpr int UnitsPerLevel = 256;
 
 	// For the frame. gamma: the Brightness option
 	static void update(Level* level, float gamma, float a);
@@ -30,7 +30,7 @@ public:
 	static void disable();
 
 private:
-	static const int Levels = LightColors::Levels;
+	static constexpr int Levels = LightColors::Levels;
 
 	static LightColors colors;
 	static GLuint id;

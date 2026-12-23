@@ -10,7 +10,7 @@ class Font;
 // A bar with a title in the middle and buttons at both ends, which belong to the screen
 class HeaderBar : public GuiElement {
 public:
-	static const int Height = 26;
+	static constexpr int Height = 26;
 
 	explicit HeaderBar(const std::string& titleId);
 

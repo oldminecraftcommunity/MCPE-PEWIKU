@@ -9,8 +9,8 @@ class BedTile : public DirectionalTile
 {
 	using super = DirectionalTile;
 public:
-	static const int HEAD_PIECE_DATA = 0x8;
-	static const int OCCUPIED_DATA = 0x4;
+	static constexpr int HEAD_PIECE_DATA = 0x8;
+	static constexpr int OCCUPIED_DATA = 0x4;
 	static const int HEAD_DIRECTION_OFFSETS[4][2];
 
 	BedTile(int id);

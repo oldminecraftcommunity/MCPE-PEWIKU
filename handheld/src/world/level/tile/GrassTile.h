@@ -14,7 +14,7 @@ class GrassTile: public Tile
 {
 	using super = Tile;
 public:
-	static const int MIN_BRIGHTNESS = 4;
+	static constexpr int MIN_BRIGHTNESS = 4;
 
 	GrassTile(int id);
 

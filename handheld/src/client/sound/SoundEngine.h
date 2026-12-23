@@ -23,9 +23,9 @@ class SoundEngine
 {
 public:
 #if defined(PLATFORM_DESKTOP)
-    static const int SOUND_DISTANCE = 40;
+    static constexpr int SOUND_DISTANCE = 40;
 #else
-    static const int SOUND_DISTANCE = 32;
+    static constexpr int SOUND_DISTANCE = 32;
 #endif
 private:
 

@@ -14,7 +14,7 @@ class Mob;
 
 class MobRenderer: public EntityRenderer
 {
-	static const int MAX_ARMOR_LAYERS = 4;
+	static constexpr int MAX_ARMOR_LAYERS = 4;
 public:
 	// @note: MobRenderer::model will be deleted automagically
 	// Armor models (setArmor(Model*)) is to be deleted by derived classes.

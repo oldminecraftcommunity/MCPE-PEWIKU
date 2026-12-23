@@ -18,14 +18,14 @@ using IntGLMap = std::map<GLuint, GLsizei>;
 
 class Tesselator
 {
-    static const int MAX_MEMORY_USE = 16 * 1024 * 1024;
-    static const int MAX_FLOATS = MAX_MEMORY_USE / 4 / 2;
+    static constexpr int MAX_MEMORY_USE = 16 * 1024 * 1024;
+    static constexpr int MAX_FLOATS = MAX_MEMORY_USE / 4 / 2;
 
 	Tesselator(int size);
 
 public:
-	static const int ACCESS_DYNAMIC = 1;
-	static const int ACCESS_STATIC = 2;
+	static constexpr int ACCESS_DYNAMIC = 1;
+	static constexpr int ACCESS_STATIC = 2;
 
 	static Tesselator instance;
 	// In the vertex

@@ -6,30 +6,30 @@
 //? 3 bits ?
 class BaseTypes {
 public:
-	static const int Entity = 1;
-	static const int Item   = 2;
+	static constexpr int Entity = 1;
+	static constexpr int Item   = 2;
 };
 
 //? 4 bits ?
 class EntityTypes {
 public:
 	/*
-	static const int Mob		= 1;
-	static const int Particle	= 2;
-	static const int ItemEntity = 3;
+	static constexpr int Mob		= 1;
+	static constexpr int Particle	= 2;
+	static constexpr int ItemEntity = 3;
 	*/
 
 	// Forgive me, but I'm not sure I have time to finish my RTTI
 	// implementation -> this. Mobs up to 63, rest on top of that
-	static const int IdItemEntity = 64;
+	static constexpr int IdItemEntity = 64;
 
-	static const int IdPrimedTnt = 65;
-    static const int IdFallingTile = 66;
+	static constexpr int IdPrimedTnt = 65;
+    static constexpr int IdFallingTile = 66;
 
-	static const int IdArrow	= 80;
-	static const int IdSnowball	= 81;
-	static const int IdThrownEgg= 82;
-	static const int IdPainting = 83;
+	static constexpr int IdArrow	= 80;
+	static constexpr int IdSnowball	= 81;
+	static constexpr int IdThrownEgg= 82;
+	static constexpr int IdPainting = 83;
 };
 
 // For now; mobs 0-63
@@ -37,20 +37,20 @@ public:
 // @todo: fix something nicer (but keep the IDs)
 class MobTypes {
 public:
-    static const int BaseEnemy			= 1;
-    static const int BaseCreature		= 2;
-    static const int BaseWaterCreature	= 3;
+    static constexpr int BaseEnemy			= 1;
+    static constexpr int BaseCreature		= 2;
+    static constexpr int BaseWaterCreature	= 3;
 
-	static const int Chicken    = 10;
-	static const int Cow        = 11;
-    static const int Pig        = 12;
-	static const int Sheep      = 13;
+	static constexpr int Chicken    = 10;
+	static constexpr int Cow        = 11;
+    static constexpr int Pig        = 12;
+	static constexpr int Sheep      = 13;
 
-	static const int Zombie		= 32;
-	static const int Creeper	= 33;
-	static const int Skeleton	= 34;
-	static const int Spider		= 35;
-	static const int PigZombie	= 36;
+	static constexpr int Zombie		= 32;
+	static constexpr int Creeper	= 33;
+	static constexpr int Skeleton	= 34;
+	static constexpr int Spider		= 35;
+	static constexpr int PigZombie	= 36;
 };
 
 struct ParticleType {

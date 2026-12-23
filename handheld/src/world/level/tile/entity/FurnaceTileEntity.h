@@ -14,8 +14,8 @@ class FurnaceTileEntity: public TileEntity,
 						 public Container
 {
     using super = TileEntity;
-    static const int BURN_INTERVAL = 10 * 20;
-    static const int NumItems = 3;
+    static constexpr int BURN_INTERVAL = 10 * 20;
+    static constexpr int NumItems = 3;
 public:
     FurnaceTileEntity();
 	~FurnaceTileEntity() override;
@@ -63,9 +63,9 @@ public:
 	int tickCount = 0;
 	ItemInstance items[NumItems];
 
-	static const int SLOT_INGREDIENT = 0;
-	static const int SLOT_FUEL = 1;
-	static const int SLOT_RESULT = 2;
+	static constexpr int SLOT_INGREDIENT = 0;
+	static constexpr int SLOT_FUEL = 1;
+	static constexpr int SLOT_RESULT = 2;
 private:
 	bool _canBeFinished = false;
 	bool finished = false;

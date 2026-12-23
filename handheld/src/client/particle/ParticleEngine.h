@@ -16,13 +16,13 @@ using ParticleList = std::vector<Particle*>;
 class ParticleEngine
 {
 public:
-    static const int MISC_TEXTURE = 0;
-    static const int TERRAIN_TEXTURE = 1;
-    static const int ITEM_TEXTURE = 2;
-    static const int ENTITY_PARTICLE_TEXTURE = 3;
-    static const int FLAME_TEXTURE = 4;
+    static constexpr int MISC_TEXTURE = 0;
+    static constexpr int TERRAIN_TEXTURE = 1;
+    static constexpr int ITEM_TEXTURE = 2;
+    static constexpr int ENTITY_PARTICLE_TEXTURE = 3;
+    static constexpr int FLAME_TEXTURE = 4;
 
-    static const int TEXTURE_COUNT = 5;
+    static constexpr int TEXTURE_COUNT = 5;
 
     ParticleEngine(Level* level, Textures* textures);
 	~ParticleEngine();

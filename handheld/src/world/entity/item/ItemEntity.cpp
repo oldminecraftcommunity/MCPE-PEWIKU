@@ -7,8 +7,6 @@
 #include "../../../util/Mth.h"
 #include "../../../nbt/CompoundTag.h"
 
-const int ItemEntity::LIFETIME = 5 * 60 * SharedConstants::TicksPerSecond; // Five minutes, changed in 0.3.3!
-
 ItemEntity::ItemEntity( Level* level, float x, float y, float z, const ItemInstance& item )
 :	super(level),
 	item(item),

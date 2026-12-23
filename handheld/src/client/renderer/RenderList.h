@@ -7,7 +7,7 @@ class RenderChunk;
 
 class RenderList
 {
-	static const int MAX_NUM_OBJECTS = 1024 * 3;
+	static constexpr int MAX_NUM_OBJECTS = 1024 * 3;
 
 public:
 	RenderList();

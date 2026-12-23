@@ -11,20 +11,20 @@ class Player;
 
 class ContainerType {
 public:
-	static const int NONE          = -9;
-	static const int INVENTORY     = -1;
-    static const int CONTAINER     = 0;
-    static const int WORKBENCH     = 1;
-    static const int FURNACE       = 2;
-    static const int TRAP          = 3;
-    static const int ENCHANTMENT   = 4;
-    static const int BREWING_STAND = 5;
+	static constexpr int NONE          = -9;
+	static constexpr int INVENTORY     = -1;
+    static constexpr int CONTAINER     = 0;
+    static constexpr int WORKBENCH     = 1;
+    static constexpr int FURNACE       = 2;
+    static constexpr int TRAP          = 3;
+    static constexpr int ENCHANTMENT   = 4;
+    static constexpr int BREWING_STAND = 5;
 };
 
 class Container
 {
 public:
-    static const int LARGE_MAX_STACK_SIZE = 64;
+    static constexpr int LARGE_MAX_STACK_SIZE = 64;
 
 	Container(int containerType)
 	:	containerId(-1),

@@ -34,7 +34,7 @@ public:
 	static std::string sanitize(const std::string& str);
 
 	int fontTexture = 0;
-	static const int DefaultLineHeight = 10;
+	static constexpr int DefaultLineHeight = 10;
 	int lineHeight = DefaultLineHeight;
 
 private:

@@ -18,22 +18,22 @@ public:
     static const std::string COLOR_DESCS[];
     static const int COLOR_RGB[];
 
-    static const int BLACK = 0;
-    static const int RED = 1;
-    static const int GREEN = 2;
-    static const int BROWN = 3;
-    static const int BLUE = 4;
-    static const int PURPLE = 5;
-    static const int CYAN = 6;
-    static const int SILVER = 7;
-    static const int GRAY = 8;
-    static const int PINK = 9;
-    static const int LIME = 10;
-    static const int YELLOW = 11;
-    static const int LIGHT_BLUE = 12;
-    static const int MAGENTA = 13;
-    static const int ORANGE = 14;
-    static const int WHITE = 15;
+    static constexpr int BLACK = 0;
+    static constexpr int RED = 1;
+    static constexpr int GREEN = 2;
+    static constexpr int BROWN = 3;
+    static constexpr int BLUE = 4;
+    static constexpr int PURPLE = 5;
+    static constexpr int CYAN = 6;
+    static constexpr int SILVER = 7;
+    static constexpr int GRAY = 8;
+    static constexpr int PINK = 9;
+    static constexpr int LIME = 10;
+    static constexpr int YELLOW = 11;
+    static constexpr int LIGHT_BLUE = 12;
+    static constexpr int MAGENTA = 13;
+    static constexpr int ORANGE = 14;
+    static constexpr int WHITE = 15;
 
     DyePowderItem(int id);
 

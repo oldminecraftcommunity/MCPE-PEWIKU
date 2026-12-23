@@ -9,10 +9,10 @@ class ArmorItem: public Item
 {
 	using super = Item;
 public:
-    static const int SLOT_HEAD = 0;
-    static const int SLOT_TORSO = 1;
-    static const int SLOT_LEGS = 2;
-    static const int SLOT_FEET = 3;
+    static constexpr int SLOT_HEAD = 0;
+    static constexpr int SLOT_TORSO = 1;
+    static constexpr int SLOT_LEGS = 2;
+    static constexpr int SLOT_FEET = 3;
 
     static const int healthPerSlot[4];
 
@@ -50,7 +50,7 @@ public:
 
     ArmorItem(int id, const ArmorMaterial& armorType, int icon, int slot);
 
-	static const int NumTiers = 5;
+	static constexpr int NumTiers = 5;
 	// The armour a mob spawns with
 	static Item* getArmorForSlot(int slot, int tier);
 

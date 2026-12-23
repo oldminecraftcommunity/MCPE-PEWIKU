@@ -55,7 +55,7 @@ protected:
 	const ItemList& getSlotList(int& slot) const override;
 
 private:
-	static const int HalfSize = 9 * 3;
+	static constexpr int HalfSize = 9 * 3;
 
 	bool isBlocked() const;
 	bool canPairWith(TileEntity* other) const;

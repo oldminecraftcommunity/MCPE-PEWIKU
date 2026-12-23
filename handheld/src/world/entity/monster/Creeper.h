@@ -40,9 +40,9 @@ private:
 	int swell;
 	int oldSwell;
 
-	static const int DATA_SWELL_DIR = 16;
-	static const int DATA_IGNITED = 20;
-	static const int MAX_SWELL = 30;
+	static constexpr int DATA_SWELL_DIR = 16;
+	static constexpr int DATA_IGNITED = 20;
+	static constexpr int MAX_SWELL = 30;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Creeper_H__*/

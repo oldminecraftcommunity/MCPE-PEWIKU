@@ -27,8 +27,6 @@ int addMapping(PortRouter& router, int port, const std::string& localAddress) {
 
 }
 
-const char* const PortRouter::Description = "Pewiku";
-
 bool PortForwardingStatus::operator==(const PortForwardingStatus& other) const {
 	return state == other.state && port == other.port && address == other.address && error == other.error;
 }

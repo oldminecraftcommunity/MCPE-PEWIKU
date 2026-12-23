@@ -42,9 +42,9 @@ protected:
 	void leavePeacefulLevel() override;
 
 private:
-	static const int DATA_CARRIED_ITEM_ID = 18;
+	static constexpr int DATA_CARRIED_ITEM_ID = 18;
 	// The first of one for each slot of armour
-	static const int DATA_ARMOR_ID = 19;
+	static constexpr int DATA_ARMOR_ID = 19;
 
 	void pickUpLoot();
 	// Wears better armour and stows the rest; a full pack gives up its least useful item for a more useful one

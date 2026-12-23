@@ -69,7 +69,7 @@ private:
     
 	void removeStoppedSounds();
 
-    static const int MaxNumSources = 12;
+    static constexpr int MaxNumSources = 12;
 
 	//SoundList playingBuffers;
 

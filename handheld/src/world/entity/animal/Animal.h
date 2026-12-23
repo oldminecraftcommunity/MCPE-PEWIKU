@@ -56,8 +56,8 @@ protected:
 	// The goals of every farm animal, in the order of 0.12;
 	// a kind puts its own goals at the free priorities
 	void addAnimalGoals(float panicSpeed, float temptSpeed, float strollSpeed);
-	static const int RiderGoalPriority = 1;
-	static const int GrazeGoalPriority = 6;
+	static constexpr int RiderGoalPriority = 1;
+	static constexpr int GrazeGoalPriority = 6;
 
 private:
 	void spawnHearts(int count);

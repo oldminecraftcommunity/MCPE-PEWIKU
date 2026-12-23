@@ -1753,9 +1753,6 @@ bool TileRenderer::canRender( int renderShape )
 	return false;
 }
 
-const float TileRenderer::GuiSouthShade = 0.5f;
-const float TileRenderer::GuiWestShade = 0.73f;
-
 void TileRenderer::renderGuiBox( Tile* tile, int data, float light, float alpha, float zOffset )
 {
 	Tesselator& t = Tesselator::instance;

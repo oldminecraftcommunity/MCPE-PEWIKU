@@ -94,9 +94,6 @@ int ItemPack::getCount( int id ) const
 
 
 /*static*/
-const int Recipe::SIZE_2X2 = 0;
-const int Recipe::SIZE_3X3 = 1;
-
 bool Recipe::isAnyAuxValue( int id )
 {
 	bool isTile = id < 256;

@@ -7,7 +7,7 @@
 
 class SetHealthPacket: public Packet {
 public:
-	static const int HEALTH_MODIFY_OFFSET = -64;
+	static constexpr int HEALTH_MODIFY_OFFSET = -64;
 
     SetHealthPacket() = default;
 

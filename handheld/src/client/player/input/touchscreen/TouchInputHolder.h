@@ -52,8 +52,8 @@ class UnifiedTurnBuild: public GuiComponent,
 						public IBuildInput
 {
 public:
-	static const int MODE_OFFSET = 1;
-	static const int MODE_DELTA  = 2;
+	static constexpr int MODE_OFFSET = 1;
+	static constexpr int MODE_DELTA  = 2;
 
 	UnifiedTurnBuild(int turnMode, int width, int height, float maxMovementDelta, float sensitivity,
 					 IInputHolder* holder, Minecraft* minecraft)
@@ -373,16 +373,16 @@ private:
 	bool _forceCanUse = false;
 
 	int state = State_None;
-	static const int State_None = 0;
-	static const int State_Deciding = 1;
-	static const int State_Turn = 2;
-	static const int State_Destroy = 3;
-	static const int State_Build = 4; // Will never happen
+	static constexpr int State_None = 0;
+	static constexpr int State_Deciding = 1;
+	static constexpr int State_Turn = 2;
+	static constexpr int State_Destroy = 3;
+	static constexpr int State_Build = 4; // Will never happen
 
-	static const int MaxBuildMovement = 20;
-	static const int RemovalMilliseconds = 400;
+	static constexpr int MaxBuildMovement = 20;
+	static constexpr int RemovalMilliseconds = 400;
 
-	static const int AREA_TURN = 100;
+	static constexpr int AREA_TURN = 100;
 	Options* _options;
 };
 
@@ -446,7 +446,7 @@ private:
 
 	Minecraft* _mc;
 
-	static const int MovementLimit = 200; // per update
+	static constexpr int MovementLimit = 200; // per update
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER_INPUT_TOUCHSCREEN_TouchInputHolder_H__*/

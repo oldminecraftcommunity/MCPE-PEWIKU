@@ -14,7 +14,7 @@ class Tesselator;
 // @note: TileEntity stuff is stripped away
 class Chunk
 {
-    static const int NumLayers = 3;
+    static constexpr int NumLayers = 3;
 public:
     Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf);
 
