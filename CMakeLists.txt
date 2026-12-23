@@ -6,6 +6,11 @@ project(pewiku LANGUAGES C CXX)
 # writes to the same file through mspdbsrv and waits for it; the linker still makes the .pdb of the exe.
 set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
 
+# Incremental linking can fail with LNK1235 when a static library with a precompiled header grows.
+if(MSVC)
+    add_link_options(/INCREMENTAL:NO)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
