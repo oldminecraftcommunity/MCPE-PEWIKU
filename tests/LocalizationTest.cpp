@@ -55,7 +55,8 @@ TEST_CASE("I18n reads one file for each language and falls back to English") {
 TEST_CASE("The language of the system takes the nearest translation") {
     LanguageAssets assets;
     std::string manifest;
-    for (const std::string code : {"en_US", "es_ES", "es_419", "fr_FR", "fr_CA", "pt_BR", "pt_PT", "ru_CIS", "zh_CN", "zh_TW"}) {
+    for (const std::string code :
+         {"en_US", "es_ES", "es_419", "fr_FR", "fr_CA", "pt_BR", "pt_PT", "ru_CIS", "uk_UA", "zh_CN", "zh_TW"}) {
         manifest += '"' + code + "\",\n";
         assets.files["lang/" + code + ".lang"] = "language.name=Name\nlanguage.region=Region\n";
     }
@@ -66,6 +67,7 @@ TEST_CASE("The language of the system takes the nearest translation") {
     };
     CHECK(choose("ru_RU") == "ru_CIS");
     CHECK(choose("ru_KZ") == "ru_CIS");
+    CHECK(choose("uk_UA") == "uk_UA");
     CHECK(choose("fr_CA") == "fr_CA");
     CHECK(choose("fr_BE") == "fr_FR");
     CHECK(choose("es_ES") == "es_ES");
@@ -76,7 +78,7 @@ TEST_CASE("The language of the system takes the nearest translation") {
     // Without a region
     CHECK(choose("es") == "es_ES");
     CHECK(choose("ru_") == "ru_CIS");
-    for (const char* unknown : {"", "_", "C", "POSIX", "uk_UA", "fil_PH"}) {
+    for (const char* unknown : {"", "_", "C", "POSIX", "fil_PH"}) {
         CAPTURE(unknown);
         CHECK(choose(unknown) == "en_US");
     }
