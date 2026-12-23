@@ -11,6 +11,7 @@ add_executable(pewiku_tests
     CreativeItemsTest.cpp
     Damage.cpp
     DataLayerTest.cpp
+    DefaultOptionsTest.cpp
     DifficultyTest.cpp
     DoorTest.cpp
     DragScrollTest.cpp

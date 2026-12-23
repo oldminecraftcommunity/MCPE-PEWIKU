@@ -1,5 +1,6 @@
 #include "Options.h"
 #include "OptionStrings.h"
+#include "PlayerName.h"
 #include "Minecraft.h"
 #include "User.h"
 #include "../locale/I18n.h"
@@ -66,7 +67,7 @@ void Options::initDefaultValues() {
         Mth::clamp(pmm, (float)PIXELS_PER_MILLIMETER_MIN_VALUE, (float)PIXELS_PER_MILLIMETER_MAX_VALUE);
 
     //skin     = "Default";
-    username = "Steve";
+    username = PlayerName::random();
     language = "en_US";
     serverVisible = true;
 
@@ -268,7 +269,7 @@ void Options::set(const Option* item, int value) {
 
 void Options::set(const Option* item, const std::string& value) {
     if (item == &Option::NAME) {
-        username = value.empty() ? "Steve" : value;
+        username = value.empty() ? PlayerName::random() : value;
         if (minecraft->user) minecraft->user->name = username;
     }
     save();

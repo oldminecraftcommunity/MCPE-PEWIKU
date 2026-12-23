@@ -60,6 +60,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/client/ClientId.cpp"
     "${SRC_DIR}/client/OptionsFile.cpp"
     "${SRC_DIR}/client/OptionsStorage.cpp"
+    "${SRC_DIR}/client/PlayerName.cpp"
     "${SRC_DIR}/client/gui/state/Chat.cpp"
     "${SRC_DIR}/client/gui/state/SentMessages.cpp"
     "${SRC_DIR}/client/player/InventoryMirror.cpp"

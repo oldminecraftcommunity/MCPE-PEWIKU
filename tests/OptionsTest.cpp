@@ -91,7 +91,7 @@ TEST_CASE("Broken options keep or limit the value") {
     CHECK(options.brightness == 0.f);
     CHECK(options.music == 0.5f);
     CHECK(options.difficulty == 4);
-    CHECK(options.username == "Steve");
+    CHECK_FALSE(options.username.empty());
     CHECK(options.viewDistance == 3);
 }
 

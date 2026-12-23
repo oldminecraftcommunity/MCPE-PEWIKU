@@ -1,5 +1,6 @@
 #include "Options.h"
 #include "OptionStrings.h"
+#include "PlayerName.h"
 #include "../util/Mth.h"
 #include "../world/Difficulty.h"
 #include <cmath>
@@ -118,7 +119,7 @@ void Options::read(const StringVector& keysAndValues) {
         visitSaved(reader);
     }
 
-    if (username.empty()) username = "Steve";
+    if (username.empty()) username = PlayerName::random();
 }
 
 StringVector Options::write() {
