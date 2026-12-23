@@ -1,6 +1,6 @@
 #include "EntityFactory.h"
 #include "MobFactory.h"
-#include "../../nbt/CompoundTag.h"
+#include "../../nbt/Tag.h"
 
 #include "item/PrimedTnt.h"
 #include "projectile/Arrow.h"
@@ -23,11 +23,9 @@ Entity* EntityFactory::CreateEntity( int typeId, Level* level )
 	return nullptr;
 }
 
-Entity* EntityFactory::loadEntity( CompoundTag* tag, Level* level )
-{
-	if (!tag) return nullptr;
-	if (!tag->contains("id")) return nullptr;
-	int id = tag->getInt("id");
+Entity* EntityFactory::loadEntity(const CompoundTag& tag, Level* level) {
+	if (!tag.contains("id")) return nullptr;
+	int id = tag.getInt("id");
 
 	Entity* e = nullptr;
 

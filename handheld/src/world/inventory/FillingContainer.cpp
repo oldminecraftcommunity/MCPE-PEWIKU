@@ -2,7 +2,7 @@
 #include "../level/tile/TreeTile.h"
 #include "../item/crafting/Recipe.h"
 #include "../../util/Mth.h"
-#include "../../nbt/CompoundTag.h"
+#include "../../nbt/Tag.h"
 #include "../level/tile/StoneSlabTile.h"
 
 #define MAGIX_VAL 255
@@ -22,18 +22,9 @@ FillingContainer::FillingContainer(int numTotalSlots, int numLinkedSlots, int co
 FillingContainer::~FillingContainer()
 {
 	clearInventory();
-	clearSurvivalItems();
 
 	if (numLinkedSlots > 0)
 		delete[] linkedSlots;
-}
-
-void FillingContainer::clearSurvivalItems()
-{
-	if (!survivalItems) return;
-	survivalItems->deleteChildren();
-	delete survivalItems;
-	survivalItems = nullptr;
 }
 
 void FillingContainer::clearInventory()
@@ -174,60 +165,43 @@ void FillingContainer::setItem( int slot, ItemInstance* item )
 	else cell = new ItemInstance(value);
 }
 
-ListTag* FillingContainer::save( ListTag* listTag )
-{
-	//LOGI("Save.inv-creative? {}. Size {}\n", _isCreative, items.size());
-	if (!_isCreative) {
-		ItemInstance selTmp;
-		for (int i = 0; i < (int)items.size(); i++) {
-			ItemInstance* item = items[i];
+ListTag FillingContainer::save() {
+	if (_isCreative) return survivalItems;
 
-			if (i < numLinkedSlots) {
-				int slot = linkedSlots[i].inventorySlot;
-				selTmp = ItemInstance(MAGIX_VAL, MAGIX_VAL, slot);
-				item = &selTmp;
-			}
-			if (item != nullptr) {
-				CompoundTag* tag = new CompoundTag();
-				tag->putByte("Slot", (char) i);
-                
-				if (item->count < 0) item->count = 0;
-				if (item->count > 255) item->count = 255;
-
-                ItemInstance iitem(*item);
-				iitem.save(tag);
-				//LOGI("Saving {} as : {}@{}:{}\n", i, item->id, item->getAuxValue(), item->count);
-				listTag->add(tag);
-			}
+	ListTag list;
+	for (int i = 0; i < (int)items.size(); i++) {
+		ItemInstance link;
+		ItemInstance* item = items[i];
+		if (i < numLinkedSlots) {
+			link = ItemInstance(MAGIX_VAL, MAGIX_VAL, linkedSlots[i].inventorySlot);
+			item = &link;
 		}
-	} else if (survivalItems) {
-		for (int i = 0; i < survivalItems->size(); ++i)
-			listTag->add(survivalItems->get(i)->copy());
+		if (item == nullptr) continue;
+
+		item->count = Mth::clamp(item->count, 0, 255);
+		CompoundTag tag = item->save();
+		tag.putByte("Slot", (char)i);
+		list.add(std::move(tag));
 	}
-	return listTag;
+	return list;
 }
 
-void FillingContainer::load( ListTag* inventoryList )
-{
+void FillingContainer::load(const ListTag& inventoryList) {
 	//LOGI("Load.inv-creative? {}. Size {}\n", _isCreative, items.size());
 	if (_isCreative) {
-		clearSurvivalItems();
-		survivalItems = (ListTag*)inventoryList->copy();
+		survivalItems = inventoryList;
 		return;
 	}
 
 	clearInventory();
 
 	//items = /*new*/ ItemInstance[INVENTORY_SIZE];
-	for (int i = inventoryList->size()-1; i >= 0; --i) {
-		Tag* t = inventoryList->get(i);
-		if (t->getId() != Tag::TAG_Compound) continue;
+	for (int i = inventoryList.size() - 1; i >= 0; --i) {
+		const CompoundTag* tag = inventoryList.getCompound(i);
+		if (!tag) continue;
+		const int slot = tag->getByte("Slot") & 0xff;
 
-		CompoundTag* tag = (CompoundTag*) t;
-        int slot = tag->getByte("Slot") & 0xff;
-		if (slot < 0) continue;
-
-		ItemInstance* item = ItemInstance::fromTag(tag);
+		ItemInstance* item = ItemInstance::fromTag(*tag);
 		if (item != nullptr) {
 			//LOGI("Loading {} as : {}@{}:{}\n", slot, item->id, item->getAuxValue(), item->count);
 			// Special case! (don't we love them!). item->count == 255 means

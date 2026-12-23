@@ -37,8 +37,8 @@ public:
 	void setContainerChanged();
 
 	// Furnace
-    void load(CompoundTag* base) override;
-    bool save(CompoundTag* base) override;
+	void load(const CompoundTag& tag) override;
+	bool save(CompoundTag& tag) override;
 	bool shouldSave() override;
 
 	int getBurnProgress(int max);

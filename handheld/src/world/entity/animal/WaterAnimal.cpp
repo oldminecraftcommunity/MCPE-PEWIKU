@@ -13,13 +13,11 @@ bool WaterAnimal::isWaterMob()
 	return true;
 }
 
-void WaterAnimal::addAdditonalSaveData( CompoundTag* entityTag )
-{
+void WaterAnimal::addAdditonalSaveData(CompoundTag& entityTag) {
 	super::addAdditonalSaveData(entityTag);
 }
 
-void WaterAnimal::readAdditionalSaveData( CompoundTag* tag )
-{
+void WaterAnimal::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
 }
 

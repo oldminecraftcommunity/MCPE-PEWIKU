@@ -25,8 +25,8 @@ public:
 	bool fightsWithBow();
 	void shootAt(Mob* target);
 
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
 	// The gear of a new mob; in 0.12 each of them rolls for armour

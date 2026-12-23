@@ -2,7 +2,7 @@
 
 #include "LanguageAssets.h"
 #include "client/gui/screens/play/PlayListText.h"
-#include "nbt/CompoundTag.h"
+#include "nbt/Tag.h"
 #include "network/ExternalServerFile.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/storage/LevelData.h"
@@ -112,13 +112,9 @@ TEST_CASE("Level data keeps the seed and the time of Always Day") {
     LevelData data(LevelSettings(-2147483647, 1), "Day", 0);
     CHECK(data.getStopTime() == -1);
     data.setStopTime(5000);
-    CompoundTag* tag = data.createTag();
-    LevelData loaded(tag);
+    const LevelData loaded(data.createTag());
     CHECK(loaded.getSeed() == -2147483647);
     CHECK(loaded.getStopTime() == 5000);
 
-    CompoundTag old;
-    CHECK(LevelData(&old).getStopTime() == -1);
-    tag->deleteChildren();
-    delete tag;
+    CHECK(LevelData(CompoundTag()).getStopTime() == -1);
 }

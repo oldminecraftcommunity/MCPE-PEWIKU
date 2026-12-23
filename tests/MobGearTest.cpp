@@ -94,10 +94,9 @@ TEST_CASE("A monster's pack holds four stacks") {
     pack.hold(3);
 
     CompoundTag tag;
-    pack.save(&tag);
+    pack.save(tag);
     MobPack loaded;
-    loaded.load(&tag);
-    tag.deleteChildren();
+    loaded.load(tag);
     REQUIRE(loaded.getHeld());
     CHECK(loaded.getHeld()->id == Item::bone->id);
     CHECK(loaded.getHeld()->count == 2);

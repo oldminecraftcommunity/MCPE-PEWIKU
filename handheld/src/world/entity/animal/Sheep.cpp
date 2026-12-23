@@ -141,18 +141,16 @@ void Sheep::ate()
 	if (isBaby()) setAge(Mth::Min(getAge() + SharedConstants::TicksPerSecond * 60, 0));
 }
 
-void Sheep::addAdditonalSaveData( CompoundTag* tag )
-{
+void Sheep::addAdditonalSaveData(CompoundTag& tag) {
 	super::addAdditonalSaveData(tag);
-	tag->putBoolean("Sheared", isSheared());
-	tag->putByte("Color", (char) getColor());
+	tag.putBoolean("Sheared", isSheared());
+	tag.putByte("Color", (char)getColor());
 }
 
-void Sheep::readAdditionalSaveData( CompoundTag* tag )
-{
+void Sheep::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
-	setSheared(tag->getBoolean("Sheared"));
-	setColor((int) tag->getByte("Color"));
+	setSheared(tag.getBoolean("Sheared"));
+	setColor((int)tag.getByte("Color"));
 }
 
 int Sheep::getColor() const

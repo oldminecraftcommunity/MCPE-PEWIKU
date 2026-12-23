@@ -2,14 +2,13 @@
 #define NET_MINECRAFT_NETWORK_PACKET__EntityDataPacket_H__
 
 #include "../Packet.h"
-#include "../../nbt/CompoundTag.h"
-#include "../../util/RakDataIO.h"
+#include "../../nbt/NbtIo.h"
 
 // The saved data of a tile entity: the text of a sign, the pair of a chest
 class EntityDataPacket: public Packet
 {
 public:
-	// More than a tile entity needs. Nothing limits the nesting of tags, and a big packet could overflow the stack
+	// More than a tile entity needs
 	static constexpr int MAX_DATA_BYTES = 1024;
 
 	int x = 0, y = 0, z = 0;
@@ -26,18 +25,14 @@ public:
 	{
 	}
 
-	~EntityDataPacket() override {
-		data.deleteChildren();
-	}
-
 	void write(RakNet::BitStream* bitStream) override
 	{
 		bitStream->Write(MinecraftPackets::getMessageId(PACKET_ENTITYDATA));
 		bitStream->Write((short)x);
 		bitStream->Write((unsigned char)y);
 		bitStream->Write((short)z);
-		RakDataOutput dos(*bitStream);
-		Tag::writeNamedTag(&data, &dos);
+		const std::vector<unsigned char> bytes = NbtIo::write(data);
+		bitStream->WriteBits(bytes.data(), static_cast<unsigned int>(bytes.size() * 8));
 	}
 
 	void read(RakNet::BitStream* bitStream) override
@@ -51,10 +46,11 @@ public:
 		y = yy;
 		z = zz;
 
-		RakDataInput dis(*bitStream);
-		if (dis.bytesLeft() > MAX_DATA_BYTES || dis.readByte() != Tag::TAG_Compound) return;
-		dis.readString(); // the name
-		data.load(&dis);
+		const unsigned int numBytes = bitStream->GetNumberOfUnreadBits() / 8;
+		if (numBytes > MAX_DATA_BYTES) return;
+		std::vector<unsigned char> bytes(numBytes);
+		bitStream->ReadBits(bytes.data(), numBytes * 8);
+		data = NbtIo::read(bytes).value_or(CompoundTag());
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override

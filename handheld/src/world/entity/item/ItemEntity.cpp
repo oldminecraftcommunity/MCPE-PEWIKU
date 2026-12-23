@@ -5,7 +5,7 @@
 #include "../../level/material/Material.h"
 #include "../../level/tile/Tile.h"
 #include "../../../util/Mth.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 ItemEntity::ItemEntity( Level* level, float x, float y, float z, const ItemInstance& item )
 :	super(level),
@@ -181,17 +181,16 @@ bool ItemEntity::checkInTile( float x, float y, float z )
 	return false;
 }
 
-void ItemEntity::addAdditonalSaveData(CompoundTag* entityTag) {
-    entityTag->putShort("Health", (char) health);
-    entityTag->putShort("Age", (short) age);
-    entityTag->putCompound("Item", item.save(new CompoundTag()));
+void ItemEntity::addAdditonalSaveData(CompoundTag& entityTag) {
+	entityTag.putShort("Health", (char)health);
+	entityTag.putShort("Age", (short)age);
+	entityTag.put("Item", item.save());
 }
 
-void ItemEntity::readAdditionalSaveData(CompoundTag* tag) {
-    health = tag->getShort("Health") & 0xff;
-    age = tag->getShort("Age");
-    CompoundTag* itemTag = tag->getCompound("Item");
-	item.load(itemTag);
+void ItemEntity::readAdditionalSaveData(const CompoundTag& tag) {
+	health = tag.getShort("Health") & 0xff;
+	age = tag.getShort("Age");
+	item.load(tag.getCompound("Item"));
 }
 
 bool ItemEntity::isItemEntity() {

@@ -24,7 +24,7 @@ public:
 	void setModifier(const std::string& name, float amount, Operation operation);
 	void removeModifier(const std::string& name);
 
-	CompoundTag* save() const;
+	CompoundTag save() const;
 	void load(const CompoundTag& tag);
 
 private:
@@ -49,7 +49,7 @@ class MobAttributes
 public:
 	MobAttributes();
 
-	ListTag* save() const;
+	ListTag save() const;
 	void load(const ListTag& list);
 
 	Attribute movementSpeed;

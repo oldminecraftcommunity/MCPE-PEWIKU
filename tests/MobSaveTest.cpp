@@ -121,9 +121,8 @@ TEST_CASE("A new target replaces the one that was saved") {
     zombie->setTarget(second.add(new Pig(&second.level), 120.5f, 128.5f));
     zombie->setTarget(nullptr);
     CompoundTag tag;
-    zombie->saveWithoutId(&tag);
+    zombie->saveWithoutId(tag);
     CHECK_FALSE(tag.contains("Target"));
-    tag.deleteChildren();
 }
 
 TEST_CASE("After a restart a rider sits on its mount") {

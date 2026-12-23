@@ -16,7 +16,7 @@
 #include "../../Difficulty.h"
 #include "../../item/Item.h"
 #include "../../level/Level.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 #include "../../../util/Mth.h"
 
 constexpr float WeaponChance = 0.01f;
@@ -159,16 +159,14 @@ int Zombie::getArmorValue()
 	return Mth::Min(super::getArmorValue() + 2, 20);
 }
 
-void Zombie::addAdditonalSaveData(CompoundTag* entityTag)
-{
+void Zombie::addAdditonalSaveData(CompoundTag& entityTag) {
 	super::addAdditonalSaveData(entityTag);
-	entityTag->putBoolean("IsBaby", isBaby());
+	entityTag.putBoolean("IsBaby", isBaby());
 }
 
-void Zombie::readAdditionalSaveData(CompoundTag* tag)
-{
+void Zombie::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
-	setBaby(tag->getBoolean("IsBaby"));
+	setBaby(tag.getBoolean("IsBaby"));
 }
 
 const char* Zombie::getAmbientSound()

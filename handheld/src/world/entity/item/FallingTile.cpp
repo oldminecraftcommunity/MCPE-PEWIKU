@@ -1,8 +1,7 @@
 #include "FallingTile.h"
 #include "../../level/Level.h"
 #include "../../../util/Random.h"
-#include "../../../nbt/CompoundTag.h"
-
+#include "../../../nbt/Tag.h"
 
 FallingTile::FallingTile( Level* level )
 :	Entity(level),
@@ -100,16 +99,16 @@ Level* FallingTile::getLevel() {
 	return level;
 }
 
-void FallingTile::addAdditonalSaveData( CompoundTag* tag ) {
-	tag->putByte("Tile", (char) tile);
-    tag->putByte("Data", (char) data);
-    tag->putByte("Time", (char) time);
+void FallingTile::addAdditonalSaveData(CompoundTag& tag) {
+	tag.putByte("Tile", (char)tile);
+	tag.putByte("Data", (char)data);
+	tag.putByte("Time", (char)time);
 }
 
-void FallingTile::readAdditionalSaveData( CompoundTag* tag ) {
-	tile = tag->getByte("Tile");
-    data = tag->getByte("Data");
-    time = tag->getByte("Time");
+void FallingTile::readAdditionalSaveData(const CompoundTag& tag) {
+	tile = tag.getByte("Tile");
+	data = tag.getByte("Data");
+	time = tag.getByte("Time");
 }
 
 int FallingTile::getEntityTypeId() const {

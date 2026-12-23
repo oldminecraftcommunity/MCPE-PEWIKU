@@ -5,7 +5,7 @@
 #include "../../item/Item.h"
 #include "../../item/ItemInstance.h"
 #include "../../level/Level.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 // A hen lays an egg every 5 to 10 minutes
 constexpr int EggTimeMin = 6000;
@@ -104,16 +104,14 @@ void Chicken::positionRider(Entity& rider)
 	rider.setPos(x + 0.1f * Mth::sin(bodyRot), y + bbHeight * 0.5f + rider.getRidingHeight(), z - 0.1f * Mth::cos(bodyRot));
 }
 
-void Chicken::addAdditonalSaveData( CompoundTag* tag )
-{
+void Chicken::addAdditonalSaveData(CompoundTag& tag) {
 	super::addAdditonalSaveData(tag);
-	tag->putBoolean("IsChickenJockey", chickenJockey);
+	tag.putBoolean("IsChickenJockey", chickenJockey);
 }
 
-void Chicken::readAdditionalSaveData( CompoundTag* tag )
-{
+void Chicken::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
-	chickenJockey = tag->getBoolean("IsChickenJockey");
+	chickenJockey = tag.getBoolean("IsChickenJockey");
 }
 
 void Chicken::causeFallDamage( float distance )

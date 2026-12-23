@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "SharedConstants.h"
-#include "nbt/CompoundTag.h"
+#include "nbt/Tag.h"
 #include "network/RakNetInstance.h"
 #include "server/ServerLevel.h"
 #include "world/entity/DamageSource.h"
@@ -64,11 +64,10 @@ public:
     // Saves the entity and puts what loads from it in its place, as a restart does
     template <class T> T* reload(T* entity) {
         CompoundTag tag;
-        entity->saveWithoutId(&tag);
+        entity->saveWithoutId(tag);
         entity->remove();
         T* loaded = new T(&level);
-        loaded->load(&tag);
-        tag.deleteChildren();
+        loaded->load(tag);
         level.addEntity(loaded);
         return loaded;
     }

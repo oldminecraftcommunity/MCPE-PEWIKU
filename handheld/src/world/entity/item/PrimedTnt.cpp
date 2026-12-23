@@ -1,5 +1,5 @@
 #include "PrimedTnt.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 PrimedTnt::PrimedTnt( Level* level )
 :	super(level),
@@ -82,12 +82,12 @@ void PrimedTnt::explode()
 	level->explode(this, x, y, z, r);
 }
 
-void PrimedTnt::addAdditonalSaveData(CompoundTag* entityTag) {
-	entityTag->putByte("Fuse", static_cast<char>(life));
+void PrimedTnt::addAdditonalSaveData(CompoundTag& entityTag) {
+	entityTag.putByte("Fuse", static_cast<char>(life));
 }
 
-void PrimedTnt::readAdditionalSaveData(CompoundTag* tag) {
-    life = tag->getByte("Fuse");
+void PrimedTnt::readAdditionalSaveData(const CompoundTag& tag) {
+	life = tag.getByte("Fuse");
 }
 
 int PrimedTnt::getEntityTypeId() const {

@@ -7,7 +7,7 @@
 #include "../../../entity/player/Player.h"
 //#include "../../../item/crafting/FurnaceRecipes.h"
 #include "../../../item/ItemInstance.h"
-#include "../../../../nbt/ListTag.h"
+#include "../../../../nbt/Tag.h"
 #include "../../../item/crafting/FurnaceRecipes.h"
 
 FurnaceTileEntity::FurnaceTileEntity()
@@ -57,51 +57,37 @@ bool FurnaceTileEntity::shouldSave() {
 	return false;
 }
 
-void FurnaceTileEntity::load(CompoundTag* base) {
-	super::load(base);
-	ListTag* inventoryList = base->getList("Items");
-	for (int i = 0; i < 3; ++i)
-		items[i].setNull();
-	for (int i = 0; i < inventoryList->size(); i++) {
-		Tag* tt = inventoryList->get(i);
-		if (tt->getId() == Tag::TAG_Compound) {
-			CompoundTag* tag = (CompoundTag*)tt;
-			int slot = tag->getByte("Slot");
-			if (slot >= 0 && slot < NumItems) {
-				ItemInstance* loaded = ItemInstance::fromTag(tag);
-				if (loaded) {
-					items[slot] = *loaded;
-					delete loaded;
-				} else
-					items[slot].setNull();
-			}
-		} else {
-			LOGE("load @ FurnaceTileEntity failed. item's not a compoundTag!\n");
-		}
+void FurnaceTileEntity::load(const CompoundTag& tag) {
+	super::load(tag);
+	for (ItemInstance& item : items)
+		item.setNull();
+	const ListTag& itemTags = tag.getList("Items");
+	for (int i = 0; i < itemTags.size(); i++) {
+		const CompoundTag* itemTag = itemTags.getCompound(i);
+		if (!itemTag) continue;
+		const int slot = itemTag->getByte("Slot");
+		if (slot < 0 || slot >= NumItems) continue;
+		if (const std::unique_ptr<ItemInstance> item{ItemInstance::fromTag(*itemTag)}) items[slot] = *item;
 	}
 
-	litTime = base->getShort("BurnTime");
-	tickCount = base->getShort("CookTime");
+	litTime = tag.getShort("BurnTime");
+	tickCount = tag.getShort("CookTime");
 	litDuration = getBurnDuration(items[SLOT_FUEL]);
 }
 
-bool FurnaceTileEntity::save(CompoundTag* base) {
-	if (!super::save(base))
-		return false;
+bool FurnaceTileEntity::save(CompoundTag& tag) {
+	if (!super::save(tag)) return false;
 
-	base->putShort("BurnTime", (short) (litTime));
-	base->putShort("CookTime", (short) (tickCount));
-	ListTag* listTag = new ListTag();
-
+	tag.putShort("BurnTime", (short)litTime);
+	tag.putShort("CookTime", (short)tickCount);
+	ListTag itemTags;
 	for (int i = 0; i < NumItems; i++) {
-		if (!items[i].isNull()) {
-			CompoundTag* tag = new CompoundTag();
-			tag->putByte("Slot", (char) i);
-			items[i].save(tag);
-			listTag->add(tag);
-		}
+		if (items[i].isNull()) continue;
+		CompoundTag itemTag = items[i].save();
+		itemTag.putByte("Slot", (char)i);
+		itemTags.add(std::move(itemTag));
 	}
-	base->put("Items", listTag);
+	tag.put("Items", std::move(itemTags));
 	return true;
 }
 

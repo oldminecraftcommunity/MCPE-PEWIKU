@@ -6,7 +6,6 @@
 #include <vector>
 #include <list>
 
-//#include "com/mojang/nbt/CompoundTag.h"
 #include "LevelStorage.h"
 #include "PlayerStorage.h"
 #include "../chunk/storage/ChunkStorage.h"

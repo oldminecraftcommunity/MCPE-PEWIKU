@@ -8,7 +8,7 @@
 #include "../level/tile/LiquidTile.h"
 #include "item/ItemEntity.h"
 #include "../item/ItemInstance.h"
-#include "../../nbt/CompoundTag.h"
+#include "../../nbt/Tag.h"
 #include "../../util/PerfTimer.h"
 
 // How far from its mount a rider gets off, and how many tiles up it may look for room
@@ -923,52 +923,50 @@ void Entity::burn(int dmg) {
 //       return NULL;
 //   }
 
-bool Entity::save(CompoundTag* entityTag) {
+bool Entity::save(CompoundTag& entityTag) {
 	// A mount is kept in the tag of its rider
 	if (rider && !rider->removed) return false;
 	return saveAsMount(entityTag);
 }
 
-bool Entity::saveAsMount(CompoundTag* entityTag) {
+bool Entity::saveAsMount(CompoundTag& entityTag) {
 	int id = getEntityTypeId();
 
     if (removed || id == 0) {
         return false;
     }
-    entityTag->putInt("id", id);
-    saveWithoutId(entityTag);
+	entityTag.putInt("id", id);
+	saveWithoutId(entityTag);
     return true;
 }
 
-void Entity::saveWithoutId(CompoundTag* entityTag) {
-	entityTag->put("Pos", ListTagFloatAdder (x) (y) (z).tag);
-    entityTag->put("Motion", ListTagFloatAdder (xd) (yd) (zd).tag);
-    entityTag->put("Rotation", ListTagFloatAdder (yRot) (xRot).tag);
+void Entity::saveWithoutId(CompoundTag& entityTag) {
+	entityTag.put("Pos", ListTag::floats({x, y, z}));
+	entityTag.put("Motion", ListTag::floats({xd, yd, zd}));
+	entityTag.put("Rotation", ListTag::floats({yRot, xRot}));
 
-    entityTag->putFloat("FallDistance", fallDistance);
-    entityTag->putShort("Fire", (short) onFire);
-    entityTag->putShort("Air", (short) airSupply);
-    entityTag->putBoolean("OnGround", onGround);
+	entityTag.putFloat("FallDistance", fallDistance);
+	entityTag.putShort("Fire", (short)onFire);
+	entityTag.putShort("Air", (short)airSupply);
+	entityTag.putBoolean("OnGround", onGround);
 
-    addAdditonalSaveData(entityTag);
+	addAdditonalSaveData(entityTag);
 
-	CompoundTag* mountTag = new CompoundTag();
-	if (riding && riding->saveAsMount(mountTag)) entityTag->put("Riding", mountTag);
-	else delete mountTag;
+	CompoundTag mountTag;
+	if (riding && riding->saveAsMount(mountTag)) entityTag.put("Riding", std::move(mountTag));
 }
 
-bool Entity::load( CompoundTag* tag )
-{
-    ListTag* pos = tag->getList("Pos");
-    ListTag* motion = tag->getList("Motion");
-    ListTag* rotation = tag->getList("Rotation");
-    setPos(0, 0, 0);
+void Entity::load(const CompoundTag& tag) {
+	const ListTag& pos = tag.getList("Pos");
+	const ListTag& motion = tag.getList("Motion");
+	const ListTag& rotation = tag.getList("Rotation");
+	setPos(0, 0, 0);
 
-    xd = motion->getFloat(0);
-    yd = motion->getFloat(1);
-    zd = motion->getFloat(2);
+	xd = motion.getFloat(0);
+	yd = motion.getFloat(1);
+	zd = motion.getFloat(2);
 
-    if (Mth::abs(xd) > 10.0) {
+	if (Mth::abs(xd) > 10.0) {
         xd = 0;
     }
     if (Mth::abs(yd) > 10.0) {
@@ -978,11 +976,11 @@ bool Entity::load( CompoundTag* tag )
         zd = 0;
     }
 
-    float xx = pos->getFloat(0);
-    float yy = pos->getFloat(1);
-    float zz = pos->getFloat(2);
+	float xx = pos.getFloat(0);
+	float yy = pos.getFloat(1);
+	float zz = pos.getFloat(2);
 
-    // Add a small padding if standing next to the world edges
+	// Add a small padding if standing next to the world edges
     const float padding = bbWidth * 0.5f + 0.001f;
     xx = Mth::clamp(xx, padding, (float)LEVEL_WIDTH - padding);
     zz = Mth::clamp(zz, padding, (float)LEVEL_DEPTH - padding);
@@ -991,18 +989,17 @@ bool Entity::load( CompoundTag* tag )
     yo = yOld = y = yy;
     zo = zOld = z = zz;
 
-    yRotO = yRot = fmod( rotation->getFloat(0), 360.0f);
-    xRotO = xRot = fmod( rotation->getFloat(1), 360.0f);
+	yRotO = yRot = fmod(rotation.getFloat(0), 360.0f);
+	xRotO = xRot = fmod(rotation.getFloat(1), 360.0f);
 
-    fallDistance= tag->getFloat("FallDistance");
-    onFire		= tag->getShort("Fire");
-    airSupply	= tag->getShort("Air");
-    onGround	= tag->getBoolean("OnGround");
+	fallDistance = tag.getFloat("FallDistance");
+	onFire = tag.getShort("Fire");
+	airSupply = tag.getShort("Air");
+	onGround = tag.getBoolean("OnGround");
 
-    setPos(x, y, z);
+	setPos(x, y, z);
 
     readAdditionalSaveData(tag);
-	return (tag->errorState == 0);
 }
 
 //   /*protected*/ const String getEncodeId() {

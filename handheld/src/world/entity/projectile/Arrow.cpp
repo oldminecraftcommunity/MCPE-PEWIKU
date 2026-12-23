@@ -8,7 +8,7 @@
 #include "../../level/tile/TntTile.h"
 #include "../../../util/Mth.h"
 
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 #include "../../../network/RakNetInstance.h"
 #include "../../../network/packet/SetEntityMotionPacket.h"
 
@@ -329,28 +329,26 @@ void Arrow::bounceOff()
 	level->raknetInstance->send(packet);
 }
 
-void Arrow::addAdditonalSaveData( CompoundTag* tag )
-{
-	tag->putShort("xTile", (short) xTile);
-	tag->putShort("yTile", (short) yTile);
-	tag->putShort("zTile", (short) zTile);
-	tag->putByte("inTile", (char) lastTile);
-	tag->putByte("inData", (char) lastData);
-	tag->putByte("shake", (char) shakeTime);
-	tag->putByte("inGround", (char) (inGround ? 1 : 0));
-	tag->putBoolean("player", playerArrow);
+void Arrow::addAdditonalSaveData(CompoundTag& tag) {
+	tag.putShort("xTile", (short)xTile);
+	tag.putShort("yTile", (short)yTile);
+	tag.putShort("zTile", (short)zTile);
+	tag.putByte("inTile", (char)lastTile);
+	tag.putByte("inData", (char)lastData);
+	tag.putByte("shake", (char)shakeTime);
+	tag.putByte("inGround", (char)(inGround ? 1 : 0));
+	tag.putBoolean("player", playerArrow);
 }
 
-void Arrow::readAdditionalSaveData( CompoundTag* tag )
-{
-	xTile = tag->getShort("xTile");
-	yTile = tag->getShort("yTile");
-	zTile = tag->getShort("zTile");
-	lastTile = tag->getByte("inTile") & 0xff;
-	lastData = tag->getByte("inData") & 0xff;
-	shakeTime = tag->getByte("shake") & 0xff;
-	inGround = tag->getByte("inGround") == 1;
-	playerArrow = tag->getBoolean("player");
+void Arrow::readAdditionalSaveData(const CompoundTag& tag) {
+	xTile = tag.getShort("xTile");
+	yTile = tag.getShort("yTile");
+	zTile = tag.getShort("zTile");
+	lastTile = tag.getByte("inTile") & 0xff;
+	lastData = tag.getByte("inData") & 0xff;
+	shakeTime = tag.getByte("shake") & 0xff;
+	inGround = tag.getByte("inGround") == 1;
+	playerArrow = tag.getBoolean("player");
 }
 
 void Arrow::playerTouch( Player* player )

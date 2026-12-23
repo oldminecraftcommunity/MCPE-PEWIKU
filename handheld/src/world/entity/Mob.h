@@ -141,8 +141,8 @@ public:
 	SynchedEntityData* getEntityData() override;
 	const SynchedEntityData* getEntityData() const override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 	virtual void beforeRemove();
 

@@ -38,8 +38,8 @@ public:
 
 	float getWalkTargetValue(int x, int y, int z) override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
 	// For the undead: catches fire under the open sky by day, unless it wears a helmet

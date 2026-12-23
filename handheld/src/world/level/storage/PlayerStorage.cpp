@@ -6,9 +6,7 @@
 
 #include "FolderMethods.h"
 #include "../../entity/player/Player.h"
-#include "../../../nbt/CompoundTag.h"
 #include "../../../nbt/NbtIo.h"
-#include "../../../util/RakDataIO.h"
 
 constexpr char Header[4] = {'P', 'L', 'R', '\0'};
 constexpr int Version = 1;
@@ -28,24 +26,20 @@ void PlayerStorage::save(Player& player) const
 	if (player.clientId == 0 || !createFolderIfNotExists(folder.c_str())) return;
 
 	CompoundTag tag;
-	player.saveWithoutId(&tag);
+	player.saveWithoutId(tag);
 	// A guest that comes back is not in the bed
 	tag.putBoolean("Sleeping", false);
-	RakNet::BitStream stream;
-	RakDataOutput output(stream);
-	NbtIo::write(&tag, &output);
-	tag.deleteChildren();
-	const int size = stream.GetNumberOfBytesUsed();
+	const std::vector<unsigned char> data = NbtIo::write(tag);
+	const int size = static_cast<int>(data.size());
 
 	// A crash must not leave half a file instead of the old one
 	const std::string fileName = getFileName(player);
 	const std::string newFileName = fileName + "_new";
 	FILE* file = fopen(newFileName.c_str(), "wb");
 	if (!file) return;
-	const bool written = fwrite(Header, sizeof(Header), 1, file) == 1
-		&& fwrite(&Version, sizeof(Version), 1, file) == 1
-		&& fwrite(&size, sizeof(size), 1, file) == 1
-		&& fwrite(stream.GetData(), size, 1, file) == 1;
+	const bool written = fwrite(Header, sizeof(Header), 1, file) == 1 &&
+	                     fwrite(&Version, sizeof(Version), 1, file) == 1 && fwrite(&size, sizeof(size), 1, file) == 1 &&
+	                     fwrite(data.data(), size, 1, file) == 1;
 	if (fclose(file) != 0 || !written) {
 		LOGE("Could not save the player {}\n", player.name);
 		return;
@@ -74,12 +68,8 @@ bool PlayerStorage::load(Player& player) const
 	fclose(file);
 	if (!complete) return false;
 
-	RakNet::BitStream stream(data.data(), size, false);
-	RakDataInput input(stream);
-	CompoundTag* tag = NbtIo::read(&input);
+	const std::optional<CompoundTag> tag = NbtIo::read(data);
 	if (!tag) return false;
-	player.load(tag);
-	tag->deleteChildren();
-	delete tag;
+	player.load(*tag);
 	return true;
 }

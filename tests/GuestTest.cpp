@@ -10,7 +10,7 @@
 #include "TestWorld.h"
 #include "client/ClientId.h"
 #include "client/player/InventoryMirror.h"
-#include "nbt/CompoundTag.h"
+#include "nbt/Tag.h"
 #include "network/RakNetInstance.h"
 #include "network/packet/PacketInclude.h"
 #include "server/ServerLevel.h"
@@ -292,18 +292,15 @@ TEST_CASE("The player of the world is not a guest") {
     local.health = 5;
 
     const auto savedHealth = [](LevelData& data, const std::vector<Player*>& players) {
-        std::unique_ptr<CompoundTag> tag(data.createTag(players));
-        const int health = tag->contains("Player") ? tag->getCompound("Player")->getShort("Health") : 0;
-        tag->deleteChildren();
-        return health;
+        return data.createTag(players).getCompound("Player").getShort("Health");
     };
     LevelData data;
     CHECK(savedHealth(data, { &guest }) == 0);
     CHECK(savedHealth(data, { &guest, &local }) == 5);
 
     // A dedicated server has no local player and keeps the one of the world
-    CompoundTag* loaded = new CompoundTag();
-    loaded->putShort("Health", 9);
+    CompoundTag loaded;
+    loaded.putShort("Health", 9);
     data.setLoadedPlayerTag(loaded);
     CHECK(savedHealth(data, { &guest }) == 9);
 }

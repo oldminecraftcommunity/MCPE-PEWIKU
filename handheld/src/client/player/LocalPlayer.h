@@ -35,10 +35,10 @@ public:
 	void setKey(int eventKey, bool eventKeyState);
     void releaseAllKeys();
 
-    void addAdditonalSaveData(CompoundTag* entityTag) override;
-    void readAdditionalSaveData(CompoundTag* entityTag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& entityTag) override;
 
-    void closeContainer() override;
+	void closeContainer() override;
 
 	using Player::drop;
 	void drop(ItemInstance* item, bool randomly) override;

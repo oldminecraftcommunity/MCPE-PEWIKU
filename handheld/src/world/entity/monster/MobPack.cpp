@@ -1,7 +1,6 @@
 #include "MobPack.h"
 
-#include "../../../nbt/CompoundTag.h"
-#include "../../../nbt/ListTag.h"
+#include "../../../nbt/Tag.h"
 #include "../../../util/Random.h"
 
 MobPack::MobPack()
@@ -57,28 +56,26 @@ int MobPack::getRandomSlot(Random& random) const
 	return chosen;
 }
 
-void MobPack::save(CompoundTag* tag)
-{
-	ListTag* list = new ListTag();
-	for (Slot& slot : slots) {
-		CompoundTag* itemTag = slot.item.save(new CompoundTag());
-		itemTag->putBoolean("IsLoot", slot.isLoot);
-		list->add(itemTag);
+void MobPack::save(CompoundTag& tag) const {
+	ListTag list;
+	for (const Slot& slot : slots) {
+		CompoundTag itemTag = slot.item.save();
+		itemTag.putBoolean("IsLoot", slot.isLoot);
+		list.add(std::move(itemTag));
 	}
-	tag->put("Pack", list);
-	tag->putByte("HeldSlot", (char) heldSlot);
+	tag.put("Pack", std::move(list));
+	tag.putByte("HeldSlot", (char)heldSlot);
 }
 
-void MobPack::load(CompoundTag* tag)
-{
-	if (!tag->contains("Pack", Tag::TAG_List)) return;
-	ListTag* list = tag->getList("Pack");
-	for (int i = 0; i < Size && i < list->size(); i++) {
-		Tag* itemTag = list->get(i);
-		if (itemTag->getId() != Tag::TAG_Compound) continue;
-		slots[i].item.load((CompoundTag*) itemTag);
-		slots[i].isLoot = ((CompoundTag*) itemTag)->getBoolean("IsLoot");
+void MobPack::load(const CompoundTag& tag) {
+	if (!tag.contains("Pack", TagType::List)) return;
+	const ListTag& list = tag.getList("Pack");
+	for (int i = 0; i < Size && i < list.size(); i++) {
+		const CompoundTag* itemTag = list.getCompound(i);
+		if (!itemTag) continue;
+		slots[i].item.load(*itemTag);
+		slots[i].isLoot = itemTag->getBoolean("IsLoot");
 	}
-	const int held = tag->getByte("HeldSlot");
+	const int held = tag.getByte("HeldSlot");
 	heldSlot = held >= 0 && held < Size ? held : NoSlot;
 }

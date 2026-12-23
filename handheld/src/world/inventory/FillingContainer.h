@@ -2,12 +2,11 @@
 #define NET_MINECRAFT_WORLD_INVENTORY__FILLINGCONTAINER_H__
 
 #include "../Container.h"
+#include "../../nbt/Tag.h"
 
 #include <vector>
 
 class Player;
-class ListTag;
-class CompoundTag;
 
 class FillingContainer: public Container
 {
@@ -37,8 +36,8 @@ public:
 	void			clearInventory();
 	void			clearInventoryWithDefault();
 
-	ListTag*		save(ListTag* listTag);
-	void			load(ListTag* inventoryList);
+	ListTag save();
+	void load(const ListTag& inventoryList);
 	void			replace( std::vector<ItemInstance> newItems, int count = -1 );
 	void			replaceSlot(int slotId, ItemInstance* ins);
 
@@ -84,8 +83,8 @@ protected:
 	void fixBackwardCompabilityItem( ItemInstance& item );
 private:
 	// A creative container has its own items and keeps the loaded ones for the next save
-	ListTag* survivalItems = nullptr;
-	void clearSurvivalItems();
+	ListTag survivalItems;
+
 public:
 	//
 	// Linked slots

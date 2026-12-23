@@ -1,30 +1,20 @@
 #ifndef COM_MOJANG_NBT__NbtIo_H__
 #define COM_MOJANG_NBT__NbtIo_H__
 
-//package com.mojang.nbt;
+#include <optional>
+#include <span>
+#include <vector>
 
-#include "CompoundTag.h"
-#include "../util/DataIO.h"
+#include "Tag.h"
 
-class NbtIo
-{
-public:
-    static CompoundTag* read(IDataInput* dis) {
-		Tag *tag = Tag::readNamedTag(dis);
-		if (tag && tag->getId() == Tag::TAG_Compound)
-			return (CompoundTag*) tag;
-		if (tag) {
-			tag->deleteChildren();
-			delete tag;
-		}
-		return nullptr;
-    }
+// The bytes of MCPE: little-endian numbers, a string is a 16-bit length and its bytes
+namespace NbtIo {
 
-    static bool write(CompoundTag* tag, IDataOutput* dos) {
-		if (!tag) return false;
-		Tag::writeNamedTag(tag, dos);
-		return true;
-    }
-};
+// The root has an empty name
+std::vector<unsigned char> write(const CompoundTag& root);
+// Cut or broken data gives the tags before the break. Nothing when it does not start with a compound
+std::optional<CompoundTag> read(std::span<const unsigned char> bytes);
+
+} // namespace NbtIo
 
 #endif /*COM_MOJANG_NBT__NbtIo_H__*/

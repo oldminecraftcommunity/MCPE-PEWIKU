@@ -136,11 +136,11 @@ public:
 
 	virtual void setEquippedSlot(int slot, int item, int auxValue);
 
-	virtual bool save(CompoundTag* entityTag);
+	virtual bool save(CompoundTag& entityTag);
 	// Saves the entity even while it carries a rider
-	bool saveAsMount(CompoundTag* entityTag);
-	virtual void saveWithoutId(CompoundTag* entityTag);
-	virtual bool load(CompoundTag* entityTag);
+	bool saveAsMount(CompoundTag& entityTag);
+	virtual void saveWithoutId(CompoundTag& entityTag);
+	virtual void load(const CompoundTag& entityTag);
 	virtual SynchedEntityData* getEntityData();
 	virtual const SynchedEntityData* getEntityData() const;
 
@@ -182,10 +182,10 @@ protected:
 	virtual void lavaHurt();
 	virtual void setOnFire(int seconds);
 
-	virtual void readAdditionalSaveData(CompoundTag* tag) = 0;
-	virtual void addAdditonalSaveData(CompoundTag* tag) = 0;
+	virtual void readAdditionalSaveData(const CompoundTag& tag) = 0;
+	virtual void addAdditonalSaveData(CompoundTag& tag) = 0;
 
-    virtual void playStepSound( int xt, int yt, int zt, int t );
+	virtual void playStepSound( int xt, int yt, int zt, int t );
 public:
 	float x = 0, y = 0, z = 0;
 

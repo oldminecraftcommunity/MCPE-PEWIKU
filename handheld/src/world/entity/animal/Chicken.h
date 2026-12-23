@@ -27,8 +27,9 @@ public:
 	void setChickenJockey(bool jockey);
 	void positionRider(Entity& rider) override;
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
+
 protected:
     void causeFallDamage(float distance) override;
 

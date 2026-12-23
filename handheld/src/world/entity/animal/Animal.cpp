@@ -17,7 +17,7 @@
 #include "../../item/ItemInstance.h"
 #include "../../level/Level.h"
 #include "../../level/tile/Tile.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 constexpr int InLoveTicks = 600;
 // While in love, a heart rises every so many ticks
@@ -179,14 +179,12 @@ void Animal::spawnHearts(int count)
 	}
 }
 
-void Animal::addAdditonalSaveData( CompoundTag* tag )
-{
+void Animal::addAdditonalSaveData(CompoundTag& tag) {
 	super::addAdditonalSaveData(tag);
-	tag->putInt("InLove", inLove);
+	tag.putInt("InLove", inLove);
 }
 
-void Animal::readAdditionalSaveData( CompoundTag* tag )
-{
+void Animal::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
-	inLove = tag->getInt("InLove");
+	inLove = tag.getInt("InLove");
 }

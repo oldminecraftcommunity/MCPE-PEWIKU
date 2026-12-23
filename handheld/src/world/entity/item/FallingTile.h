@@ -27,8 +27,8 @@ public:
     Level* getLevel();
 
 protected:
-	void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 public:
 	int tile;

@@ -7,8 +7,7 @@
 #include "../../../Facing.h"
 #include "../../../entity/player/Player.h"
 #include "../../../../SharedConstants.h"
-#include "../../../../nbt/CompoundTag.h"
-#include "../../../../nbt/ListTag.h"
+#include "../../../../nbt/Tag.h"
 #include "../../../../network/packet/EntityDataPacket.h"
 #include "../../../../util/Mth.h"
 #include <cstdlib>
@@ -72,46 +71,40 @@ bool ChestTileEntity::shouldSave()
 	return true;
 }
 
-void ChestTileEntity::load( CompoundTag* tag )
-{
+void ChestTileEntity::load(const CompoundTag& tag) {
 	super::load(tag);
-	loadPair(*tag);
+	loadPair(tag);
 
-	if (!tag->contains("Items")) return;
-	const ListTag* list = tag->getList("Items");
-	for (int i = 0; i < list->size(); i++) {
-		if (list->get(i)->getId() != Tag::TAG_Compound) continue;
-
-		CompoundTag* itemTag = (CompoundTag*) list->get(i);
+	const ListTag& list = tag.getList("Items");
+	for (int i = 0; i < list.size(); i++) {
+		const CompoundTag* itemTag = list.getCompound(i);
+		if (!itemTag) continue;
 		const int slot = itemTag->getByte("Slot") & 0xff;
 		if (slot >= HalfSize) continue;
 		if (!items[slot]) items[slot] = new ItemInstance();
-		items[slot]->load(itemTag);
+		items[slot]->load(*itemTag);
 	}
 }
 
-bool ChestTileEntity::save( CompoundTag* tag )
-{
+bool ChestTileEntity::save(CompoundTag& tag) {
 	if (!super::save(tag)) return false;
 	savePair(tag);
 
-	ListTag* list = new ListTag();
+	ListTag list;
 	for (int i = 0; i < HalfSize; i++) {
 		if (!items[i] || items[i]->isNull()) continue;
-		CompoundTag* itemTag = new CompoundTag();
-		itemTag->putByte("Slot", (char) i);
-		items[i]->save(itemTag);
-		list->add(itemTag);
+		CompoundTag itemTag = items[i]->save();
+		itemTag.putByte("Slot", (char)i);
+		list.add(std::move(itemTag));
 	}
-	tag->put("Items", list);
+	tag.put("Items", std::move(list));
 	return true;
 }
 
-void ChestTileEntity::savePair( CompoundTag* tag ) const
-{
+void ChestTileEntity::savePair(CompoundTag& tag) const {
 	if (!isMainHalf || (!pair && !isPairSaved)) return;
-	tag->putInt("pairx", xPair);
-	tag->putInt("pairz", zPair);
+	tag.putInt("pairx", xPair);
+	tag.putInt("pairz", zPair);
 }
 
 void ChestTileEntity::loadPair( const CompoundTag& tag )
@@ -125,8 +118,8 @@ void ChestTileEntity::loadPair( const CompoundTag& tag )
 Packet* ChestTileEntity::getUpdatePacket()
 {
 	EntityDataPacket* packet = new EntityDataPacket(x, y, z);
-	super::save(&packet->data);
-	savePair(&packet->data);
+	super::save(packet->data);
+	savePair(packet->data);
 	return packet;
 }
 

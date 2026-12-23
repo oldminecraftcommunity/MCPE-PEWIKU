@@ -1,5 +1,5 @@
 #include "NetherReactorTileEntity.h"
-#include "../../../../nbt/CompoundTag.h"
+#include "../../../../nbt/Tag.h"
 #include "../../../../SharedConstants.h"
 #include "../../../phys/Vec3.h"
 #include "../../../level/Level.h"
@@ -68,20 +68,20 @@ void NetherReactorTileEntity::tick() {
 	}
 }
 
-void NetherReactorTileEntity::load( CompoundTag* tag ) {
+void NetherReactorTileEntity::load(const CompoundTag& tag) {
 	super::load(tag);
-	isInitialized = tag->getBoolean("IsInitialized");
+	isInitialized = tag.getBoolean("IsInitialized");
 	if(isInitialized) {
-		progress = tag->getShort("Progress");
-		hasFinished = tag->getBoolean("HasFinished");
+		progress = tag.getShort("Progress");
+		hasFinished = tag.getBoolean("HasFinished");
 	}
 }
 
-bool NetherReactorTileEntity::save( CompoundTag* tag ) {
+bool NetherReactorTileEntity::save(CompoundTag& tag) {
 	super::save(tag);
-	tag->putBoolean("IsInitialized", isInitialized);
-	tag->putShort("Progress", progress);
-	tag->putBoolean("HasFinished", hasFinished);
+	tag.putBoolean("IsInitialized", isInitialized);
+	tag.putShort("Progress", progress);
+	tag.putBoolean("HasFinished", hasFinished);
 	if(isInitialized && !hasFinished)
 		level->setNightMode(true);
 	return true;

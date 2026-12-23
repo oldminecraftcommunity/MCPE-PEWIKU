@@ -1,47 +1,15 @@
 #include <doctest/doctest.h>
 
-#include <cstddef>
+#include <cstdint>
 #include <cstdio>
-#include <cstring>
-#include <initializer_list>
-#include <memory>
 #include <string>
 #include <vector>
 
-#include <raknet/BitStream.h>
-
 #include "nbt/NbtIo.h"
-#include "util/RakDataIO.h"
 
 namespace {
 
 using Bytes = std::vector<unsigned char>;
-
-// A tag frees its children only in deleteChildren().
-struct DeleteTag {
-    void operator()(Tag* tag) const {
-        tag->deleteChildren();
-        delete tag;
-    }
-};
-
-template <class T>
-using Owned = std::unique_ptr<T, DeleteTag>;
-
-Bytes write(CompoundTag& tag) {
-    RakNet::BitStream stream;
-    RakDataOutput out(stream);
-    REQUIRE(NbtIo::write(&tag, &out));
-    const unsigned char* data = stream.GetData();
-    return Bytes(data, data + stream.GetNumberOfBytesUsed());
-}
-
-// By value: BitStream reads from a non-const buffer.
-Owned<CompoundTag> read(Bytes bytes) {
-    RakNet::BitStream stream(bytes.data(), static_cast<unsigned int>(bytes.size()), false);
-    RakDataInput in(stream);
-    return Owned<CompoundTag>(NbtIo::read(&in));
-}
 
 std::string hex(const Bytes& bytes) {
     std::string text;
@@ -53,45 +21,29 @@ std::string hex(const Bytes& bytes) {
     return text;
 }
 
-ListTag* floats(std::initializer_list<float> values) {
-    ListTag* list = new ListTag();
-    for (float value : values)
-        list->add(new FloatTag("", value));
-    return list;
-}
+CompoundTag everyType() {
+    CompoundTag inner;
+    inner.putInt("x", -1);
 
-std::size_t tagCount(const CompoundTag& tag) {
-    std::vector<Tag*> all;
-    tag.getAllTags(all);
-    return all.size();
-}
-
-CompoundTag* everyType() {
-    CompoundTag* root = new CompoundTag("root");
-    root->putByte("byte", -5);
-    unsigned char bytes[] = {1, 2, 3};
-    TagMemoryChunk chunk;
-    chunk.data = bytes;
-    chunk.len = 3;
-    root->putByteArray("bytes", chunk);
-    CompoundTag* inner = new CompoundTag();
-    inner->putInt("x", -1);
-    root->putCompound("compound", inner);
-    root->putDouble("double", 0.1);
-    root->put("empty", new ListTag());
-    root->putFloat("float", 1.5f);
-    root->putInt("int", 0x12345678);
-    root->put("list", floats({1.0f, -2.0f}));
-    root->putLong("long", 0x0102030405060708LL);
-    root->putShort("short", -2);
-    root->putString("string", "hi");
+    CompoundTag root;
+    root.putByte("byte", -5);
+    root.put("bytes", Tag::ByteArray{1, 2, 3});
+    root.put("compound", inner);
+    root.putDouble("double", 0.1);
+    root.put("empty", ListTag());
+    root.putFloat("float", 1.5f);
+    root.putInt("int", 0x12345678);
+    root.put("list", ListTag::floats({1.0f, -2.0f}));
+    root.putLong("long", 0x0102030405060708LL);
+    root.putShort("short", -2);
+    root.putString("string", "hi");
     return root;
 }
 
 // everyType() as MCPE writes it: little-endian numbers, a string is a 16-bit length and its bytes,
 // a compound writes its tags sorted by name.
 const Bytes everyTypeBytes = {
-    0x0a, 0x04, 0x00, 'r', 'o', 'o', 't',                                     // compound "root"
+    0x0a, 0x00, 0x00,                                                         // compound ""
     0x01, 0x04, 0x00, 'b', 'y', 't', 'e', 0xfb,                               // byte -5
     0x07, 0x05, 0x00, 'b', 'y', 't', 'e', 's', 0x03, 0x00, 0x00, 0x00,       // byte array, 3 bytes:
     0x01, 0x02, 0x03,                                                         //   1 2 3
@@ -109,189 +61,183 @@ const Bytes everyTypeBytes = {
     0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01,
     0x02, 0x05, 0x00, 's', 'h', 'o', 'r', 't', 0xfe, 0xff,                    // short -2
     0x08, 0x06, 0x00, 's', 't', 'r', 'i', 'n', 'g', 0x02, 0x00, 'h', 'i',     // string "hi"
-    0x00,                                                                     // end of "root"
+    0x00,                                                                     // end of the root
 };
+
+CompoundTag readTag(const Bytes& bytes) {
+    const std::optional<CompoundTag> tag = NbtIo::read(bytes);
+    REQUIRE(tag);
+    return *tag;
+}
+
+const Tag::ByteArray* bytesOf(const CompoundTag& tag, const std::string& name) {
+    return tag.getTags().at(name).as<Tag::ByteArray>();
+}
+
+// `depth` compounds, each inside the one before
+Bytes nested(int depth) {
+    Bytes bytes;
+    for (int i = 0; i < depth; ++i) bytes.insert(bytes.end(), {0x0a, 0x00, 0x00});
+    bytes.insert(bytes.end(), depth, 0x00);
+    return bytes;
+}
+
+int depthOf(const CompoundTag& root) {
+    int depth = 1;
+    for (const CompoundTag* tag = &root; tag->contains("", TagType::Compound); tag = &tag->getCompound("")) ++depth;
+    return depth;
+}
 
 } // namespace
 
 TEST_CASE("NBT writes every tag type as the expected bytes") {
-    Owned<CompoundTag> root(everyType());
-    CHECK(hex(write(*root)) == hex(everyTypeBytes));
+    CHECK(hex(NbtIo::write(everyType())) == hex(everyTypeBytes));
 }
 
 TEST_CASE("NBT reads its bytes back into the same tags") {
-    Owned<CompoundTag> root(everyType());
-    const Bytes bytes = write(*root);
-    Owned<CompoundTag> loaded = read(bytes);
-    REQUIRE(loaded);
+    const CompoundTag loaded = readTag(everyTypeBytes);
+    CHECK(loaded == everyType());
+    CHECK(hex(NbtIo::write(loaded)) == hex(everyTypeBytes));
 
-    CHECK(loaded->equals(*root));
-    CHECK(hex(write(*loaded)) == hex(bytes));
-
-    CHECK(loaded->getByte("byte") == static_cast<char>(-5));
-    const TagMemoryChunk array = loaded->getByteArray("bytes");
-    REQUIRE(array.len == 3);
-    CHECK(std::memcmp(array.data, "\x01\x02\x03", 3) == 0);
-    CHECK(loaded->getCompound("compound")->getInt("x") == -1);
-    CHECK(loaded->getDouble("double") == 0.1);
-    CHECK(loaded->getList("empty")->size() == 0);
-    CHECK(loaded->getFloat("float") == 1.5f);
-    CHECK(loaded->getInt("int") == 0x12345678);
-    ListTag* list = loaded->getList("list");
-    REQUIRE(list->size() == 2);
-    CHECK(list->getFloat(0) == 1.0f);
-    CHECK(list->getFloat(1) == -2.0f);
-    CHECK(loaded->getLong("long") == 0x0102030405060708LL);
-    CHECK(loaded->getShort("short") == -2);
-    CHECK(loaded->getString("string") == "hi");
+    CHECK(loaded.getByte("byte") == -5);
+    REQUIRE(bytesOf(loaded, "bytes"));
+    CHECK(*bytesOf(loaded, "bytes") == Tag::ByteArray{1, 2, 3});
+    CHECK(loaded.getCompound("compound").getInt("x") == -1);
+    CHECK(loaded.getDouble("double") == 0.1);
+    CHECK(loaded.contains("empty", TagType::List));
+    CHECK(loaded.getList("empty").size() == 0);
+    CHECK(loaded.getFloat("float") == 1.5f);
+    CHECK(loaded.getInt("int") == 0x12345678);
+    const ListTag& list = loaded.getList("list");
+    REQUIRE(list.size() == 2);
+    CHECK(list.getFloat(0) == 1.0f);
+    CHECK(list.getFloat(1) == -2.0f);
+    CHECK(loaded.getLong("long") == 0x0102030405060708LL);
+    CHECK(loaded.getShort("short") == -2);
+    CHECK(loaded.getString("string") == "hi");
 }
 
-TEST_CASE("NBT equals compares names, types and every value") {
-    Owned<CompoundTag> a(everyType());
-    Owned<CompoundTag> b(everyType());
-    CHECK(a->equals(*b));
-    Owned<Tag> copy(a->copy());
-    CHECK(copy->equals(*a));
+TEST_CASE("NBT tags are equal with the same names, types and values") {
+    const CompoundTag a = everyType();
+    CompoundTag b = a;
+    CHECK(a == b);
+    b.putInt("int", 0);
+    CHECK_FALSE(a == b);
+    CHECK(a.getInt("int") == 0x12345678);
 
-    b->putInt("int", 0);
-    CHECK_FALSE(a->equals(*b));
+    CHECK(ListTag::floats({1, 2}) == ListTag::floats({1, 2}));
+    CHECK_FALSE(ListTag::floats({1, 2}) == ListTag::floats({1, 3}));
+    CHECK_FALSE(ListTag::floats({1, 2}) == ListTag::floats({1}));
 
-    Owned<ListTag> list(floats({1.0f, -2.0f}));
-    Owned<ListTag> same(floats({1.0f, -2.0f}));
-    Owned<ListTag> other(floats({3.0f, 4.0f}));
-    Owned<ListTag> shorter(floats({1.0f}));
-    CHECK(list->equals(*same));
-    CHECK_FALSE(list->equals(*other));
-    CHECK_FALSE(list->equals(*shorter));
-
-    CHECK_FALSE(IntTag("a", 1).equals(IntTag("b", 1)));
+    CompoundTag byte, integer;
+    byte.putByte("a", 1);
+    integer.putInt("a", 1);
+    CHECK_FALSE(byte == integer);
 }
 
 TEST_CASE("CompoundTag::put replaces a tag with the same name") {
-    Owned<CompoundTag> tag(new CompoundTag());
-    tag->putInt("a", 1);
-    tag->putString("a", "two");
-    CHECK(tag->getString("a") == "two");
-    CHECK(tagCount(*tag) == 1);
+    CompoundTag tag;
+    tag.putInt("a", 1);
+    tag.putString("a", "two");
+    CHECK(tag.getString("a") == "two");
+    CHECK(tag.getTags().size() == 1);
 }
 
-TEST_CASE("A missing compound or list reads as an empty tag") {
-    Owned<CompoundTag> tag(new CompoundTag());
-    tag->putInt("number", 1);
-    CHECK(tag->getCompound("none")->isEmpty());
-    CHECK(tag->getList("none")->size() == 0);
-    CHECK(tag->getCompound("number")->isEmpty());
-    CHECK(tagCount(*tag) == 1);
-}
-
-TEST_CASE("ByteArrayTag keeps its own copy of the bytes") {
-    unsigned char bytes[] = {1, 2, 3};
-    TagMemoryChunk chunk;
-    chunk.data = bytes;
-    chunk.len = 3;
-    Owned<CompoundTag> tag(new CompoundTag());
-    tag->putByteArray("a", chunk);
-    bytes[0] = 9;
-    CHECK(static_cast<unsigned char*>(tag->getByteArray("a").data)[0] == 1);
+TEST_CASE("A missing tag or one of another type reads as an empty value") {
+    CompoundTag tag;
+    tag.putInt("number", 1);
+    CHECK(tag.contains("number"));
+    CHECK(tag.contains("number", TagType::Int));
+    CHECK_FALSE(tag.contains("number", TagType::Short));
+    CHECK(tag.getShort("number") == 0);
+    CHECK(tag.getString("number") == "");
+    CHECK(tag.getCompound("number").isEmpty());
+    CHECK(tag.getCompound("none").isEmpty());
+    CHECK(tag.getList("none").size() == 0);
+    CHECK(tag.getTags().size() == 1);
 }
 
 TEST_CASE("NBT strings keep zero bytes and stop at 32767 bytes") {
     const std::string withZero("a\0b", 3);
-    Owned<CompoundTag> tag(new CompoundTag());
-    tag->putString("long", std::string(40000, 'x'));
-    tag->putInt("next", 7);
-    tag->putString("zero", withZero);
+    CompoundTag tag;
+    tag.putString("long", std::string(40000, 'x'));
+    tag.putInt("next", 7);
+    tag.putString("zero", withZero);
 
-    Owned<CompoundTag> loaded = read(write(*tag));
-    REQUIRE(loaded);
-    const std::string text = loaded->getString("long");
-    CHECK(text.size() == 32767);
-    CHECK(text.find_first_not_of('x') == std::string::npos);
-    CHECK(loaded->getInt("next") == 7);
-    CHECK(loaded->getString("zero") == withZero);
-}
-
-TEST_CASE("toString of a byte and of a new list") {
-    CHECK(ByteTag("b", -5).toString() == "-5");
-    CHECK(ListTag().toString() == "0 entries of type TAG_End");
+    const CompoundTag loaded = readTag(NbtIo::write(tag));
+    CHECK(loaded.getString("long") == std::string(32767, 'x'));
+    CHECK(loaded.getInt("next") == 7);
+    CHECK(loaded.getString("zero") == withZero);
 }
 
 TEST_CASE("ListTag keeps one element type and checks its indexes") {
-    Owned<ListTag> list(floats({1.0f}));
-    list->add(new IntTag("", 2));
-    CHECK(list->size() == 1);
-    CHECK((list->errorState & Tag::TAGERR_BAD_TYPE) != 0);
+    ListTag list = ListTag::floats({1.0f});
+    list.add(std::int32_t(2));
+    CHECK(list.size() == 1);
+    CHECK(list.getFloat(-1) == 0);
+    CHECK(list.getFloat(1) == 0);
+    CHECK_FALSE(list.getCompound(0));
+    CHECK_FALSE(list.getCompound(1));
 
-    CHECK_FALSE(list->get(-1));
-    CHECK_FALSE(list->get(1));
-    CHECK((list->errorState & Tag::TAGERR_OUT_OF_BOUNDS) != 0);
+    ListTag compounds;
+    compounds.add(everyType());
+    REQUIRE(compounds.getCompound(0));
+    CHECK(compounds.getCompound(0)->getShort("short") == -2);
 }
 
-TEST_CASE("NbtIo reads and writes only a compound at the top") {
-    const Bytes intAtTop = {0x03, 0x01, 0x00, 'x', 0x05, 0x00, 0x00, 0x00};
-    CHECK_FALSE(read(intAtTop).get());
-
-    RakNet::BitStream stream;
-    RakDataOutput out(stream);
-    CHECK_FALSE(NbtIo::write(nullptr, &out));
+TEST_CASE("NbtIo reads only a compound at the top") {
+    CHECK_FALSE(NbtIo::read(Bytes{0x03, 0x01, 0x00, 'x', 0x05, 0x00, 0x00, 0x00}));
+    CHECK_FALSE(NbtIo::read(Bytes()));
+    CHECK_FALSE(NbtIo::read(Bytes{0x0a, 0x05}));
 }
 
 TEST_CASE("NBT reads cut and broken data without crashing") {
-    SUBCASE("data that ends after a tag ends the compound") {
-        // The root header, "byte" and "bytes".
-        const Bytes cut(everyTypeBytes.begin(), everyTypeBytes.begin() + 30);
-        Owned<CompoundTag> loaded = read(cut);
-        REQUIRE(loaded);
-        CHECK(tagCount(*loaded) == 2);
-        CHECK(loaded->getByteArray("bytes").len == 3);
+    SUBCASE("data cut anywhere keeps the tags before the cut") {
+        for (std::size_t size = 3; size < everyTypeBytes.size(); ++size) {
+            const CompoundTag loaded = readTag(Bytes(everyTypeBytes.begin(), everyTypeBytes.begin() + size));
+            CHECK(loaded.contains("byte") == (size >= 11));
+            CHECK(loaded.getString("string") == (size >= everyTypeBytes.size() - 1 ? "hi" : ""));
+        }
     }
     SUBCASE("a list of an unknown type reads as empty") {
-        // Compound "c" with list "l": type 99, 2 tags.
-        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x09, 0x01, 0x00, 'l', 99, 0x02, 0x00, 0x00, 0x00, 0x00};
-        Owned<CompoundTag> loaded = read(bytes);
-        REQUIRE(loaded);
-        ListTag* list = loaded->getList("l");
-        CHECK(list->size() == 0);
-        CHECK((list->errorState & Tag::TAGERR_BAD_TYPE) != 0);
+        // List "l": type 99, 2 tags.
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l', 99, 0x02, 0x00, 0x00, 0x00, 0x00});
+        CHECK(loaded.contains("l", TagType::List));
+        CHECK(loaded.getList("l").size() == 0);
     }
     SUBCASE("a byte array of negative length reads as empty") {
-        // Compound "c" with byte array "b" of length -1.
-        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0xff, 0x00};
-        Owned<CompoundTag> loaded = read(bytes);
-        REQUIRE(loaded);
-        CHECK(loaded->getByteArray("b").len == 0);
-        CHECK((loaded->get("b")->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+        // Byte array "b" of length -1. Then int "i" 7.
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0xff,
+                                            0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00});
+        REQUIRE(bytesOf(loaded, "b"));
+        CHECK(bytesOf(loaded, "b")->empty());
+        CHECK(loaded.getInt("i") == 7);
     }
     SUBCASE("a byte array longer than the data keeps the bytes there are") {
-        // Compound "c" with byte array "b" of length 0x7fffffff, then 2 bytes.
-        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0x7f, 0x05, 0x06};
-        Owned<CompoundTag> loaded = read(bytes);
-        REQUIRE(loaded);
-        const TagMemoryChunk array = loaded->getByteArray("b");
-        REQUIRE(array.len == 2);
-        CHECK(std::memcmp(array.data, "\x05\x06", 2) == 0);
-        CHECK((loaded->get("b")->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+        // Byte array "b" of length 0x7fffffff, then 2 bytes.
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x07, 0x01, 0x00, 'b', 0xff, 0xff, 0xff, 0x7f, 0x05, 0x06});
+        REQUIRE(bytesOf(loaded, "b"));
+        CHECK(*bytesOf(loaded, "b") == Tag::ByteArray{5, 6});
     }
     SUBCASE("a list longer than the data keeps the tags there are") {
-        // Compound "c" with list "l": type int, 1000 tags. Then 2 ints and 3 bytes, too few for an int.
-        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x09, 0x01, 0x00, 'l', 0x03, 0xe8, 0x03, 0x00, 0x00,
-                             0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-        Owned<CompoundTag> loaded = read(bytes);
-        REQUIRE(loaded);
-        ListTag* list = loaded->getList("l");
-        REQUIRE(list->size() == 2);
-        CHECK(static_cast<IntTag*>(list->get(1))->data == 2);
-        CHECK((list->errorState & Tag::TAGERR_BAD_SIZE) != 0);
+        // List "l": type float, 1000 tags. Then 2 floats and 3 bytes, too few for a float.
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l', 0x05, 0xe8, 0x03, 0x00, 0x00,
+                                            0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00});
+        CHECK(loaded.getList("l") == ListTag::floats({1, 2}));
     }
     SUBCASE("a list of TAG_End with tags in it reads as empty") {
-        // Compound "c" with list "l": type end, 2 tags. Then int "i" 7.
-        const Bytes bytes = {0x0a, 0x01, 0x00, 'c', 0x09, 0x01, 0x00, 'l', 0x00, 0x02, 0x00, 0x00, 0x00,
-                             0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00};
-        Owned<CompoundTag> loaded = read(bytes);
-        REQUIRE(loaded);
-        ListTag* list = loaded->getList("l");
-        CHECK(list->size() == 0);
-        CHECK((list->errorState & Tag::TAGERR_BAD_SIZE) != 0);
-        CHECK(loaded->getInt("i") == 7);
+        // List "l": type end, 2 tags. Then int "i" 7.
+        const CompoundTag loaded = readTag({0x0a, 0x00, 0x00, 0x09, 0x01, 0x00, 'l', 0x00, 0x02, 0x00, 0x00, 0x00,
+                                            0x03, 0x01, 0x00, 'i', 0x07, 0x00, 0x00, 0x00, 0x00});
+        CHECK(loaded.getList("l").size() == 0);
+        CHECK(loaded.getInt("i") == 7);
     }
+}
+
+TEST_CASE("NBT stops at tags nested too deep") {
+    // The root and 128 tags inside it
+    const int deepest = 129;
+    CHECK(depthOf(readTag(nested(deepest))) == deepest);
+    CHECK(depthOf(readTag(nested(deepest + 1))) == deepest);
+    CHECK(depthOf(readTag(nested(1000000))) == deepest);
 }

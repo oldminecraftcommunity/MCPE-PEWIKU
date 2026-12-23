@@ -20,8 +20,8 @@ public:
 
     void aiStep() override;
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
     bool getAgableFlag(int flag);

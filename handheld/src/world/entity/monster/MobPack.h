@@ -39,8 +39,8 @@ public:
 	// Any that has an item
 	int getRandomSlot(Random& random) const;
 
-	void save(CompoundTag* tag);
-	void load(CompoundTag* tag);
+	void save(CompoundTag& tag) const;
+	void load(const CompoundTag& tag);
 
 private:
 	Slot slots[Size];

@@ -17,8 +17,8 @@ public:
 	SavedTarget();
 	explicit SavedTarget(Mob& target);
 
-	void save(CompoundTag* tag) const;
-	void load(CompoundTag* tag);
+	void save(CompoundTag& tag) const;
+	void load(const CompoundTag& tag);
 
 	bool isEmpty() const;
 	// A player may join later; a mob is there at once or never

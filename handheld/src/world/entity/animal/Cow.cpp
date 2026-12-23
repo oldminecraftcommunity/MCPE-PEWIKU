@@ -26,11 +26,11 @@ int Cow::getMaxHealth() {
 	return 10;
 }
 
-void Cow::addAdditonalSaveData( CompoundTag* tag ) {
+void Cow::addAdditonalSaveData(CompoundTag& tag) {
 	super::addAdditonalSaveData(tag);
 }
 
-void Cow::readAdditionalSaveData( CompoundTag* tag ) {
+void Cow::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
 }
 

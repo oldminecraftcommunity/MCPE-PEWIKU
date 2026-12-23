@@ -9,7 +9,7 @@ TileEntity::MapTypeId TileEntity::classIdMap;
 #include "../../Level.h"
 #include "../../TilePos.h"
 #include "../../../entity/player/Player.h"
-#include "../../../../nbt/CompoundTag.h"
+#include "../../../../nbt/Tag.h"
 #include "SignTileEntity.h"
 
 int TileEntity::_runningId = 0;
@@ -61,36 +61,33 @@ TileEntity::TileEntity(int tileEntityType)
 	  runningId(++_runningId) {
 }
 
-void TileEntity::load( CompoundTag* tag )
-{
-	x = tag->getInt("x");
-	y = tag->getInt("y");
-	z = tag->getInt("z");
+void TileEntity::load(const CompoundTag& tag) {
+	x = tag.getInt("x");
+	y = tag.getInt("y");
+	z = tag.getInt("z");
 	LOGI("Loaded tile entity @ {}, {}, {}\n", x, y, z);
 }
 
-bool TileEntity::save( CompoundTag* tag )
-{
+bool TileEntity::save(CompoundTag& tag) {
 	MapTypeId::const_iterator it = classIdMap.find(type);
 	if (it == classIdMap.end()) {
 		LOGE("TileEntityType {} is missing a mapping! This is a bug!\n", type);
 		return false;
 	}
-	tag->putString("id", it->second);
-	tag->putInt("x", x);
-	tag->putInt("y", y);
-	tag->putInt("z", z);
+	tag.putString("id", it->second);
+	tag.putInt("x", x);
+	tag.putInt("y", y);
+	tag.putInt("z", z);
 	return true;
 }
 
-TileEntity* TileEntity::loadStatic( CompoundTag* tag )
-{
+TileEntity* TileEntity::loadStatic(const CompoundTag& tag) {
 	TileEntity* entity = nullptr;
 
-	std::string id = tag->getString("id");
+	std::string id = tag.getString("id");
 	MapIdType::const_iterator cit = idClassMap.find(id);
 	if (cit != idClassMap.end()) {
-		//LOGI("Loading Tile Entity @ {},{},{}\n", tag->getInt("x"), tag->getInt("y"), tag->getInt("z"));
+		// LOGI("Loading Tile Entity @ {},{},{}\n", tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
 		entity = TileEntityFactory::createTileEntity(cit->second);
 		if (entity) {
 			//LOGI("Loading TileEntity: {}\n", entity->type);

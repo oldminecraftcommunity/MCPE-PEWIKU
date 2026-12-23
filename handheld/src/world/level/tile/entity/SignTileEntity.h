@@ -5,7 +5,7 @@
 
 /* import net.minecraft.network.packet.* */
 
-#include "../../../../nbt/CompoundTag.h"
+#include "../../../../nbt/Tag.h"
 
 #include "TileEntity.h"
 
@@ -21,10 +21,10 @@ public:
 	SignTileEntity();
 
     /*@Override*/
-    bool save(CompoundTag* tag) override;
-    /*@Override*/
-    void load(CompoundTag* tag) override;
-    bool shouldSave() override;
+	bool save(CompoundTag& tag) override;
+	/*@Override*/
+	void load(const CompoundTag& tag) override;
+	bool shouldSave() override;
 
     bool isEditable();
     void setEditable(bool isEditable);

@@ -24,8 +24,8 @@ public:
 	// A few spawn as babies, and some of those ride a chicken
 	void finalizeMobSpawn() override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
 	// For zombies that choose their targets their own way

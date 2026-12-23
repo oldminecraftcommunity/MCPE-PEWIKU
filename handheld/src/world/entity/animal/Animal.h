@@ -47,8 +47,8 @@ public:
 	// The nearest live animal of the same kind in the box around, that accept takes
 	Animal* findNearestOfKind(float xzRange, float yRange, const std::function<bool(Animal&)>& accept);
 
-	void addAdditonalSaveData(CompoundTag* tag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 protected:
 	float getWalkTargetValue(int x, int y, int z) override;

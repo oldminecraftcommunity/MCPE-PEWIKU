@@ -28,10 +28,10 @@ public:
     /*@Override*/
     bool isWaterMob() override;
 
-    void addAdditonalSaveData(CompoundTag* entityTag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
-    bool canSpawn() override;
+	bool canSpawn() override;
 
     int getAmbientSoundInterval() override;
 	int getCreatureBaseType() const override;

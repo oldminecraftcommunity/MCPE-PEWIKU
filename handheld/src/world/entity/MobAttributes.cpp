@@ -2,8 +2,7 @@
 
 #include <algorithm>
 
-#include "../../nbt/CompoundTag.h"
-#include "../../nbt/ListTag.h"
+#include "../../nbt/Tag.h"
 
 Attribute::Attribute(const char* name, float base)
 :	name(name),
@@ -45,22 +44,21 @@ void Attribute::updateValue()
 	value = sum * share * factor;
 }
 
-CompoundTag* Attribute::save() const
-{
-	ListTag* modifierTags = new ListTag();
+CompoundTag Attribute::save() const {
+	ListTag modifierTags;
 	for (const Modifier& modifier : modifiers) {
-		CompoundTag* modifierTag = new CompoundTag();
-		modifierTag->putString("Name", modifier.name);
-		modifierTag->putFloat("Amount", modifier.amount);
-		modifierTag->putInt("Operation", modifier.operation);
-		modifierTags->add(modifierTag);
+		CompoundTag modifierTag;
+		modifierTag.putString("Name", modifier.name);
+		modifierTag.putFloat("Amount", modifier.amount);
+		modifierTag.putInt("Operation", modifier.operation);
+		modifierTags.add(std::move(modifierTag));
 	}
 
-	CompoundTag* tag = new CompoundTag();
-	tag->putString("Name", name);
-	tag->putFloat("Base", base);
-	tag->putFloat("Current", value);
-	tag->put("Modifiers", modifierTags);
+	CompoundTag tag;
+	tag.putString("Name", name);
+	tag.putFloat("Base", base);
+	tag.putFloat("Current", value);
+	tag.put("Modifiers", std::move(modifierTags));
 	return tag;
 }
 
@@ -68,12 +66,11 @@ void Attribute::load(const CompoundTag& tag)
 {
 	base = tag.getFloat("Base");
 	modifiers.clear();
-	const ListTag* modifierTags = tag.getList("Modifiers");
-	for (int i = 0; i < modifierTags->size(); ++i) {
-		const Tag* modifierTag = modifierTags->get(i);
-		if (modifierTag->getId() != Tag::TAG_Compound) continue;
-		const CompoundTag& modifier = *(const CompoundTag*) modifierTag;
-		modifiers.push_back({ modifier.getString("Name"), modifier.getFloat("Amount"), modifier.getInt("Operation") });
+	const ListTag& modifierTags = tag.getList("Modifiers");
+	for (int i = 0; i < modifierTags.size(); ++i) {
+		const CompoundTag* modifier = modifierTags.getCompound(i);
+		if (!modifier) continue;
+		modifiers.push_back({modifier->getString("Name"), modifier->getFloat("Amount"), modifier->getInt("Operation")});
 	}
 	updateValue();
 }
@@ -85,19 +82,19 @@ MobAttributes::MobAttributes()
 {
 }
 
-ListTag* MobAttributes::save() const
-{
-	ListTag* list = new ListTag();
-	for (const Attribute* attribute : { &movementSpeed, &followRange, &knockbackResistance }) list->add(attribute->save());
+ListTag MobAttributes::save() const {
+	ListTag list;
+	for (const Attribute* attribute : {&movementSpeed, &followRange, &knockbackResistance})
+		list.add(attribute->save());
 	return list;
 }
 
 void MobAttributes::load(const ListTag& list)
 {
 	for (int i = 0; i < list.size(); ++i) {
-		if (list.get(i)->getId() != Tag::TAG_Compound) continue;
-		const CompoundTag& tag = *(const CompoundTag*) list.get(i);
+		const CompoundTag* tag = list.getCompound(i);
+		if (!tag) continue;
 		for (Attribute* attribute : { &movementSpeed, &followRange, &knockbackResistance })
-			if (attribute->getName() == tag.getString("Name")) attribute->load(tag);
+			if (attribute->getName() == tag->getString("Name")) attribute->load(*tag);
 	}
 }

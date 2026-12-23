@@ -26,8 +26,9 @@ public:
 
 	float getShadowHeightOffs() override;
 protected:
-    void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
+
 private:
     void explode();
 

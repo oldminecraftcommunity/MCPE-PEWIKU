@@ -5,7 +5,7 @@
 #include "../../item/ItemInstance.h"
 #include "../../item/BowItem.h"
 #include "../../inventory/BaseContainerMenu.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 #include "../../../network/RakNetInstance.h"
 #include "../../../network/packet/AnimatePacket.h"
@@ -565,22 +565,20 @@ bool Player::canDestroy(Tile* tile) {
 }
 
 //@SuppressWarnings("unchecked")
-void Player::readAdditionalSaveData(CompoundTag* entityTag) {
-    super::readAdditionalSaveData(entityTag);
+void Player::readAdditionalSaveData(const CompoundTag& entityTag) {
+	super::readAdditionalSaveData(entityTag);
 
-	if (entityTag->contains("Inventory", Tag::TAG_List)) {
-		ListTag* inventoryList = entityTag->getList("Inventory");
-		inventory->load(inventoryList);
-	}
+	if (entityTag.contains("Inventory", TagType::List)) inventory->load(entityTag.getList("Inventory"));
 
-    dimension = entityTag->getInt("Dimension");
+	dimension = entityTag.getInt("Dimension");
 
 	//return;
-	if(entityTag->contains("Sleeping") && entityTag->contains("SleepTimer")
-		&& entityTag->contains("BedPositionX") && entityTag->contains("BedPositionY") && entityTag->contains("BedPositionZ")) {
-			playerIsSleeping = entityTag->getBoolean("Sleeping");
-			sleepCounter = entityTag->getShort("SleepTimer");
-			bedPosition = Pos(entityTag->getInt("BedPositionX"), entityTag->getInt("BedPositionY"), entityTag->getInt("BedPositionZ"));
+	if (entityTag.contains("Sleeping") && entityTag.contains("SleepTimer") && entityTag.contains("BedPositionX") &&
+	    entityTag.contains("BedPositionY") && entityTag.contains("BedPositionZ")) {
+		playerIsSleeping = entityTag.getBoolean("Sleeping");
+		sleepCounter = entityTag.getShort("SleepTimer");
+		bedPosition =
+		    Pos(entityTag.getInt("BedPositionX"), entityTag.getInt("BedPositionY"), entityTag.getInt("BedPositionZ"));
 	} else {
 		playerIsSleeping = false;
 		bedPosition = Pos(0,0,0);
@@ -595,34 +593,28 @@ void Player::readAdditionalSaveData(CompoundTag* entityTag) {
 		entityData.setFlag<SharedFlagsInformation::SharedFlagsInformationType>(DATA_PLAYER_FLAGS_ID, PLAYER_SLEEP_FLAG);
 	}
 	entityData.set<Pos>(DATA_BED_POSITION_ID, bedPosition);
-    if (entityTag->contains("SpawnX") && entityTag->contains("SpawnY") && entityTag->contains("SpawnZ")) {
-		respawnPosition.set(entityTag->getInt("SpawnX"), entityTag->getInt("SpawnY"), entityTag->getInt("SpawnZ"));
-    }
+	if (entityTag.contains("SpawnX") && entityTag.contains("SpawnY") && entityTag.contains("SpawnZ")) {
+		respawnPosition.set(entityTag.getInt("SpawnX"), entityTag.getInt("SpawnY"), entityTag.getInt("SpawnZ"));
+	}
 	playerHasRespawnPosition = respawnPosition.y >= 0;
 }
 
-void Player::addAdditonalSaveData(CompoundTag* entityTag) {
-    super::addAdditonalSaveData(entityTag);
-	
-	ListTag* inventoryTag = inventory->save(new ListTag());
- //   if (inventoryTag->size() > 0)
-		entityTag->put("Inventory", inventoryTag);
-	//else
-	//	delete inventoryTag;
+void Player::addAdditonalSaveData(CompoundTag& entityTag) {
+	super::addAdditonalSaveData(entityTag);
 
-
-    entityTag->putInt("Dimension", dimension);
+	entityTag.put("Inventory", inventory->save());
+	entityTag.putInt("Dimension", dimension);
 	//return;
-	
-	entityTag->putBoolean("Sleeping", isSleeping());
-	entityTag->putShort("SleepTimer", sleepCounter);
-	entityTag->putInt("BedPositionX", bedPosition.x);
-	entityTag->putInt("BedPositionY", bedPosition.y);
-	entityTag->putInt("BedPositionZ", bedPosition.z);
-    
-	entityTag->putInt("SpawnX", respawnPosition.x);
-	entityTag->putInt("SpawnY", respawnPosition.y);
-	entityTag->putInt("SpawnZ", respawnPosition.z);
+
+	entityTag.putBoolean("Sleeping", isSleeping());
+	entityTag.putShort("SleepTimer", sleepCounter);
+	entityTag.putInt("BedPositionX", bedPosition.x);
+	entityTag.putInt("BedPositionY", bedPosition.y);
+	entityTag.putInt("BedPositionZ", bedPosition.z);
+
+	entityTag.putInt("SpawnX", respawnPosition.x);
+	entityTag.putInt("SpawnY", respawnPosition.y);
+	entityTag.putInt("SpawnZ", respawnPosition.z);
 }
 
 //static Pos getRespawnPosition(Level level, CompoundTag entityTag) {

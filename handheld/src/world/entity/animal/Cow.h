@@ -20,10 +20,10 @@ public:
     /*@Override*/
     int getMaxHealth() override;
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
-    bool interact(Player* player) override;
+	bool interact(Player* player) override;
 protected:
     const char* getAmbientSound() override;
     std::string getHurtSound() override;

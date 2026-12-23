@@ -17,15 +17,15 @@ public:
 
 	int getEntityTypeId() const override;
 
-    //void addAdditonalSaveData(CompoundTag* tag) {
-    //    super::addAdditonalSaveData(tag);
-    //    tag->putBoolean("Saddle", hasSaddle());
-    //}
+	// void addAdditonalSaveData(CompoundTag& tag) {
+	//     super::addAdditonalSaveData(tag);
+	//     tag.putBoolean("Saddle", hasSaddle());
+	// }
 
-    //void readAdditionalSaveData(CompoundTag* tag) {
-    //    super::readAdditionalSaveData(tag);
-    //    setSaddle(tag->getBoolean("Saddle"));
-    //}
+	// void readAdditionalSaveData(const CompoundTag& tag) {
+	//     super::readAdditionalSaveData(tag);
+	//     setSaddle(tag.getBoolean("Saddle"));
+	// }
 
 	int getMaxHealth() override;
 	bool isFood(const ItemInstance* item) override;

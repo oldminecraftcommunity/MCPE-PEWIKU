@@ -30,10 +30,10 @@ public:
 
 	int getEntityTypeId() const override;
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
-    void playerTouch(Player* player) override;
+	void playerTouch(Player* player) override;
 
     float getShadowHeightOffs() override;
 

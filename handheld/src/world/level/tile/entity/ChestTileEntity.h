@@ -25,8 +25,8 @@ public:
 	std::string getName() const override;
 
 	bool shouldSave() override;
-	void load(CompoundTag* tag) override;
-	bool save(CompoundTag* tag) override;
+	void load(const CompoundTag& tag) override;
+	bool save(CompoundTag& tag) override;
 
 	// The guests need only the pair, the items come when they open the chest
 	Packet* getUpdatePacket() override;
@@ -60,7 +60,7 @@ private:
 	bool isBlocked() const;
 	bool canPairWith(TileEntity* other) const;
 	void pairWith(ChestTileEntity* second);
-	void savePair(CompoundTag* tag) const;
+	void savePair(CompoundTag& tag) const;
 	void loadPair(const CompoundTag& tag);
 
 	void tickOpening();

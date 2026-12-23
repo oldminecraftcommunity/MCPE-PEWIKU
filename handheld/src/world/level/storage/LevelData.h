@@ -3,7 +3,9 @@
 
 //package net.minecraft.world.level.storage;
 
+#include <optional>
 #include <string>
+#include <vector>
 #include "PlayerData.h"
 #include "../LevelSettings.h"
 #include "../dimension/Dimension.h"
@@ -11,37 +13,31 @@
 // sorry for RakNet dependency, but I really like using BitStream
 #include <raknet/BitStream.h>
 #include "../../../platform/time.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 class LevelData
 {
 public:
-	LevelData();
-    LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion = -1);
-	LevelData(CompoundTag* tag);
-	LevelData(const LevelData& rhs);
-	LevelData& operator=(const LevelData& rhs);
-	~LevelData();
+	LevelData() = default;
+	LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion = -1);
+	explicit LevelData(const CompoundTag& tag);
 
 	void		v1_write(RakNet::BitStream& bitStream);
 	void		v1_read(RakNet::BitStream& bitStream, int storageVersion);
 
-	// Caller's responsibility to destroy this Tag
-    CompoundTag* createTag();
-    CompoundTag* createTag(const std::vector<Player*>& players);
+	CompoundTag createTag() const;
+	CompoundTag createTag(const std::vector<Player*>& players) const;
 
-	void		getTagData(const CompoundTag* tag);
-    void		setTagData(CompoundTag* tag, CompoundTag* playerTag);
+	void getTagData(const CompoundTag& tag);
 
-    long		getSeed() const;
+	long		getSeed() const;
     int			getXSpawn() const;
     int			getYSpawn() const;
     int			getZSpawn() const;
     long		getTime() const;
     long		getSizeOnDisk() const;
 
-	void		 setPlayerTag(CompoundTag* tag);
-	CompoundTag* getLoadedPlayerTag();
+	const std::optional<CompoundTag>& getLoadedPlayerTag() const;
 	void		 setLoadedPlayerTo(Player* p);
 
     int			getDimension();
@@ -54,8 +50,8 @@ public:
 
     void		setTime(long time);
     void		setSizeOnDisk(long sizeOnDisk);
-    void		setLoadedPlayerTag(CompoundTag* playerTag);
-    void		setDimension(int dimension);
+	void setLoadedPlayerTag(std::optional<CompoundTag> playerTag);
+	void		setDimension(int dimension);
 
     std::string getLevelName();
     void		setLevelName(const std::string& levelName);
@@ -78,25 +74,27 @@ public:
 
 public:
 	PlayerData playerData;
-	int playerDataVersion;
+	int playerDataVersion = -1;
 	std::string levelName;
 private:
-	long seed;
-	int xSpawn;
-	int ySpawn;
-	int zSpawn;
-	long time;
-	int64_t lastPlayed;
+	CompoundTag createTagWith(std::optional<CompoundTag> playerTag) const;
+
+	long seed = 0;
+	int xSpawn = 128;
+	int ySpawn = 64;
+	int zSpawn = 128;
+	long time = 0;
+	int64_t lastPlayed = 0;
 	long sizeOnDisk = 0;
-	CompoundTag* loadedPlayerTag;
-	int dimension;
-	int gameType;
+	std::optional<CompoundTag> loadedPlayerTag;
+	int dimension = Dimension::NORMAL;
+	int gameType = GameType::Default;
 	int storageVersion = 0;
 	int stopTime = -1;
-	bool spawnMobs;
+	bool spawnMobs = gameType == GameType::Survival;
 	//@note: This version is never written or loaded to disk. The only purpose
 	//       is to use it in the level generator on server and clients.
-	int generatorVersion;
+	int generatorVersion = SharedConstants::GeneratorVersion;
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_STORAGE__LevelData_H__*/

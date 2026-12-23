@@ -383,11 +383,10 @@ void Level::tickAllPendingTicks(TickDataSet& queue) {
 /*public*/
 void Level::loadPlayer(Player* player, bool doAddPlayer /*= true*/) {
 	if (player) {
-		CompoundTag* loadedPlayerTag = levelData.getLoadedPlayerTag();
-        if (loadedPlayerTag != nullptr) {
-            player->load(loadedPlayerTag);
-            levelData.setLoadedPlayerTag(nullptr);
-        } else {
+		if (const std::optional<CompoundTag>& playerTag = levelData.getLoadedPlayerTag()) {
+			player->load(*playerTag);
+			levelData.setLoadedPlayerTag(std::nullopt);
+		} else {
 			levelData.setLoadedPlayerTo(player);
 		}
 		if (doAddPlayer)

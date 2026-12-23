@@ -27,8 +27,8 @@ public:
 	void tick() override;
     void lerpMotion(float xd, float yd, float zd) override;
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 	bool shouldRenderAtSqrDistance(float distance) override;
 

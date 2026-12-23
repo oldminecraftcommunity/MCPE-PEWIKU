@@ -6,7 +6,7 @@
 #include "../../item/ArmorItem.h"
 #include "../../item/ItemInstance.h"
 #include "../../Difficulty.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 #include "../../../util/Mth.h"
 
 Monster::Monster(Level* level)
@@ -115,18 +115,16 @@ bool Monster::givesLoot()
 	return wasHurtByPlayer() && super::givesLoot();
 }
 
-void Monster::addAdditonalSaveData(CompoundTag* entityTag)
-{
+void Monster::addAdditonalSaveData(CompoundTag& entityTag) {
 	super::addAdditonalSaveData(entityTag);
-	entityTag->putBoolean("SpawnedByNight", nightly);
+	entityTag.putBoolean("SpawnedByNight", nightly);
 	// One saved before is still awaited
 	const SavedTarget target = getTarget() ? SavedTarget(*getTarget()) : savedTarget;
 	target.save(entityTag);
 }
 
-void Monster::readAdditionalSaveData(CompoundTag* tag)
-{
+void Monster::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
-	nightly = tag->getBoolean("SpawnedByNight");
+	nightly = tag.getBoolean("SpawnedByNight");
 	savedTarget.load(tag);
 }

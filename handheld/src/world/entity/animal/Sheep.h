@@ -15,7 +15,7 @@
 
 #include "../../item/Item.h"
 
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 
 class EatTileGoal;
 
@@ -53,10 +53,10 @@ public:
 	// The sheep ate grass: its wool grows back, and a lamb grows up a minute sooner
 	void ate();
 
-    void addAdditonalSaveData(CompoundTag* tag) override;
-    void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
-    int getColor() const;
+	int getColor() const;
     void setColor(int color);
 
 	static int getSheepColor(Random* random);

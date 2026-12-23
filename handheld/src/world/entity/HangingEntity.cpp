@@ -158,34 +158,34 @@ void HangingEntity::push( float xa, float ya, float za ) {
 	}
 }
 
-void HangingEntity::addAdditonalSaveData( CompoundTag* tag ) {
-	tag->putByte("Direction",  (char) dir);
-	tag->putInt("TileX", xTile);
-	tag->putInt("TileY", yTile);
-	tag->putInt("TileZ", zTile);
+void HangingEntity::addAdditonalSaveData(CompoundTag& tag) {
+	tag.putByte("Direction", (char)dir);
+	tag.putInt("TileX", xTile);
+	tag.putInt("TileY", yTile);
+	tag.putInt("TileZ", zTile);
 
 	// Back compat
 	switch (dir) {
 	case Direction::NORTH:
-		tag->putByte("Dir", char(0));
+		tag.putByte("Dir", char(0));
 		break;
 	case Direction::WEST:
-		tag->putByte("Dir", char(1));
+		tag.putByte("Dir", char(1));
 		break;
 	case Direction::SOUTH:
-		tag->putByte("Dir", char(2));
+		tag.putByte("Dir", char(2));
 		break;
 	case Direction::EAST:
-		tag->putByte("Dir", char(3));
+		tag.putByte("Dir", char(3));
 		break;
 	}
 }
 
-void HangingEntity::readAdditionalSaveData( CompoundTag* tag ) {
-	if (tag->contains("Direction")) {
-		dir = tag->getByte("Direction");
+void HangingEntity::readAdditionalSaveData(const CompoundTag& tag) {
+	if (tag.contains("Direction")) {
+		dir = tag.getByte("Direction");
 	} else {
-		switch (tag->getByte("Dir")) {
+		switch (tag.getByte("Dir")) {
 		case 0:
 			dir = Direction::NORTH;
 			break;
@@ -200,9 +200,9 @@ void HangingEntity::readAdditionalSaveData( CompoundTag* tag ) {
 			break;
 		}
 	}
-	xTile = tag->getInt("TileX");
-	yTile = tag->getInt("TileY");
-	zTile = tag->getInt("TileZ");
+	xTile = tag.getInt("TileX");
+	yTile = tag.getInt("TileY");
+	zTile = tag.getInt("TileZ");
 	setDir(dir);
 }
 

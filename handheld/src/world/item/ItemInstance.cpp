@@ -3,8 +3,7 @@
 #include "../level/Level.h"
 #include "../level/tile/Tile.h"
 #include "../entity/Mob.h"
-#include "../../nbt/CompoundTag.h"
-#include "../../nbt/ListTag.h"
+#include "../../nbt/Tag.h"
 
 ItemInstance::ItemInstance() {
 	init(0, 0, 0);
@@ -231,31 +230,30 @@ bool ItemInstance::matches(const ItemInstance* b) const {
 		&& (auxValue == b->auxValue);
 }
 
-CompoundTag* ItemInstance::save(CompoundTag* compoundTag) {
-    compoundTag->putShort("id", (short) id);
-    compoundTag->putByte("Count", (unsigned char) count);
-    compoundTag->putShort("Damage", (short) auxValue);
-    return compoundTag;
+CompoundTag ItemInstance::save() const {
+	CompoundTag tag;
+	tag.putShort("id", (short)id);
+	tag.putByte("Count", (char)count);
+	tag.putShort("Damage", (short)auxValue);
+	return tag;
 }
 
-void ItemInstance::load(CompoundTag* compoundTag) {
-    id = compoundTag->getShort("id");
-    count = (unsigned char) compoundTag->getByte("Count");
-    auxValue = compoundTag->getShort("Damage");
+void ItemInstance::load(const CompoundTag& tag) {
+	id = tag.getShort("id");
+	count = (unsigned char)tag.getByte("Count");
+	auxValue = tag.getShort("Damage");
 }
 
-ListTag* ItemInstance::saveList(ItemInstance* items, int count) {
-	ListTag* list = new ListTag();
-	for (int i = 0; i < count; ++i) list->add(items[i].save(new CompoundTag()));
+ListTag ItemInstance::saveList(const ItemInstance* items, int count) {
+	ListTag list;
+	for (int i = 0; i < count; ++i)
+		list.add(items[i].save());
 	return list;
 }
 
-void ItemInstance::loadList(ListTag* list, ItemInstance* items, int count) {
-	if (list == nullptr) return;
-	for (int i = 0; i < count && i < list->size(); ++i) {
-		Tag* tag = list->get(i);
-		if (tag->getId() == Tag::TAG_Compound) items[i].load((CompoundTag*) tag);
-	}
+void ItemInstance::loadList(const ListTag& list, ItemInstance* items, int count) {
+	for (int i = 0; i < count && i < list.size(); ++i)
+		if (const CompoundTag* tag = list.getCompound(i)) items[i].load(*tag);
 }
 
 bool ItemInstance::operator==( const ItemInstance& rhs ) const {
@@ -264,7 +262,7 @@ bool ItemInstance::operator==( const ItemInstance& rhs ) const {
 		&& count    == rhs.count;
 }
 
-ItemInstance* ItemInstance::fromTag( CompoundTag* tag ) {
+ItemInstance* ItemInstance::fromTag(const CompoundTag& tag) {
 	ItemInstance* item = new ItemInstance();
 	item->load(tag);
 	if (item->getItem() == nullptr) {

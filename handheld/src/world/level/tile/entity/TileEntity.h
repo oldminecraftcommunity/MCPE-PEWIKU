@@ -41,15 +41,15 @@ public:
 	virtual ~TileEntity() = default;
 
 	virtual bool shouldSave() = 0;
-    virtual void load(CompoundTag* tag);
-    virtual bool save(CompoundTag* tag);
+	virtual void load(const CompoundTag& tag);
+	virtual bool save(CompoundTag& tag);
 
-    virtual void tick() {}
+	virtual void tick() {}
 	virtual bool isFinished();
 
-    static TileEntity* loadStatic(CompoundTag* tag);
+	static TileEntity* loadStatic(const CompoundTag& tag);
 
-    virtual void setLevelAndPos(Level* level, int x, int y, int z);
+	virtual void setLevelAndPos(Level* level, int x, int y, int z);
 
     int getData() const;
     void setData(int data);

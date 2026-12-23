@@ -15,7 +15,7 @@
 #include "../../util/PerfTimer.h"
 #include "../../platform/time.h"
 
-#include "../../nbt/CompoundTag.h"
+#include "../../nbt/Tag.h"
 
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/MoveEntityPacket.h"
@@ -769,37 +769,35 @@ bool Mob::isShootable()
 	return true;
 }
 
-void Mob::addAdditonalSaveData( CompoundTag* entityTag )
-{
-	entityTag->putShort("Health", (short) health);
-	entityTag->putShort("HurtTime", (short) hurtTime);
-	entityTag->putShort("DeathTime", (short) deathTime);
-	entityTag->putShort("AttackTime", (short) attackTime);
-	entityTag->putBoolean("Persistent", persistent);
+void Mob::addAdditonalSaveData(CompoundTag& entityTag) {
+	entityTag.putShort("Health", (short)health);
+	entityTag.putShort("HurtTime", (short)hurtTime);
+	entityTag.putShort("DeathTime", (short)deathTime);
+	entityTag.putShort("AttackTime", (short)attackTime);
+	entityTag.putBoolean("Persistent", persistent);
 	if (useNewAi()) {
-		entityTag->putFloat("BodyRot", yBodyRot);
-		entityTag->put("Attributes", attributes.save());
+		entityTag.putFloat("BodyRot", yBodyRot);
+		entityTag.put("Attributes", attributes.save());
 	}
 	for (int i = 0; i < NUM_ARMOR; i++) {
 		if (armor[i].isNull()) continue;
-		entityTag->put("Armor", ItemInstance::saveList(armor, NUM_ARMOR));
+		entityTag.put("Armor", ItemInstance::saveList(armor, NUM_ARMOR));
 		break;
 	}
 
 	//if (isPlayer()) LOGI("Saving {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }
 
-void Mob::readAdditionalSaveData( CompoundTag* tag )
-{
+void Mob::readAdditionalSaveData(const CompoundTag& tag) {
 	alignToRotation();
-	if (tag->contains("BodyRot", Tag::TAG_Float)) yBodyRot = yBodyRotO = tag->getFloat("BodyRot");
-	attributes.load(*tag->getList("Attributes"));
-	health = tag->getShort("Health");
-	hurtTime = tag->getShort("HurtTime");
-	deathTime = tag->getShort("DeathTime");
-	attackTime = tag->getShort("AttackTime");
-	persistent = tag->getBoolean("Persistent");
-	if (tag->contains("Armor", Tag::TAG_List)) ItemInstance::loadList(tag->getList("Armor"), armor, NUM_ARMOR);
+	if (tag.contains("BodyRot", TagType::Float)) yBodyRot = yBodyRotO = tag.getFloat("BodyRot");
+	attributes.load(tag.getList("Attributes"));
+	health = tag.getShort("Health");
+	hurtTime = tag.getShort("HurtTime");
+	deathTime = tag.getShort("DeathTime");
+	attackTime = tag.getShort("AttackTime");
+	persistent = tag.getBoolean("Persistent");
+	if (tag.contains("Armor", TagType::List)) ItemInstance::loadList(tag.getList("Armor"), armor, NUM_ARMOR);
 
 	//if (isPlayer()) LOGI("Reading {}, {}, {}, {}\n", health, hurtTime, deathTime, attackTime);
 }

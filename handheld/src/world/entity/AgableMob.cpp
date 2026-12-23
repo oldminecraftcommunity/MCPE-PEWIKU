@@ -1,7 +1,7 @@
 #include "AgableMob.h"
 
 #include "../level/Level.h"
-#include "../../nbt/CompoundTag.h"
+#include "../../nbt/Tag.h"
 
 // 0.12.3 counts the age twice a tick: a baby grows up in 10 minutes
 constexpr int AgingPerTick = 2;
@@ -47,12 +47,12 @@ void AgableMob::setAgableFlag(int flag, bool value) {
 	else entityData.clearFlag<SynchedEntityData::TypeChar>(DATA_FLAGS_ID, flag);
 }
 
-void AgableMob::addAdditonalSaveData( CompoundTag* tag ) {
-    super::addAdditonalSaveData(tag);
-    tag->putInt("Age", age);
+void AgableMob::addAdditonalSaveData(CompoundTag& tag) {
+	super::addAdditonalSaveData(tag);
+	tag.putInt("Age", age);
 }
 
-void AgableMob::readAdditionalSaveData( CompoundTag* tag ) {
-    super::readAdditionalSaveData(tag);
-    setAge(tag->getInt("Age"));
+void AgableMob::readAdditionalSaveData(const CompoundTag& tag) {
+	super::readAdditionalSaveData(tag);
+	setAge(tag.getInt("Age"));
 }

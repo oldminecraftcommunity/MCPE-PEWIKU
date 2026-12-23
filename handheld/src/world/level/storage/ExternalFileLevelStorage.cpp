@@ -8,7 +8,6 @@
 #include "../tile/TreeTile.h"
 #include "../../entity/EntityFactory.h"
 #include "../../../nbt/NbtIo.h"
-#include "../../../util/RakDataIO.h"
 #include <raknet/GetTime.h>
 #include "../tile/entity/TileEntity.h"
 
@@ -187,17 +186,8 @@ bool ExternalFileLevelStorage::readLevelData(const std::string& directory, Level
 			RakNet::BitStream bitStream(data, size, false);
 			levelData.v1_read(bitStream, version);
 		} else if (version >= 2) {
-			//LOGI("---> Trying to load level with version {}\n", version);
-			RakNet::BitStream bitStream(data, size, false);
-			RakDataInput stream(bitStream);
-			//LOGI("dat: {}\n", datFileName);
-			CompoundTag* tag = NbtIo::read(&stream);
-			if (tag) {
-				levelData.getTagData(tag);
-				tag->deleteChildren();
-				delete tag;
-			}
-			//LOGI("<--- Finished reading level tag: {}\n", static_cast<const void*>(tag));
+			const std::optional<CompoundTag> tag = NbtIo::read({data, static_cast<size_t>(size)});
+			if (tag) levelData.getTagData(*tag);
 		}
 	} while (false);
 
@@ -217,31 +207,21 @@ bool ExternalFileLevelStorage::writeLevelData(const std::string& datFileName, Le
 	if (!file)
         return false;
 
-    //if (levelData.getStorageVersion() == 1) {
-	RakNet::BitStream data;
-	if (levelData.getStorageVersion() == 1)
-		levelData.v1_write(data);
-	else {
-		RakDataOutput buf(data);
-		//LOGI("---> Trying to write level with version {}\n", version);
-		CompoundTag* tag = nullptr;
-		if (players && !players->empty())
-			tag = levelData.createTag(*players);
-		else
-			tag = levelData.createTag();
-
-		NbtIo::write(tag, &buf);
-		tag->deleteChildren();
-		delete tag;
-		//LOGI("<--- Finished writing level data. Size: {}\n", fdout.bytesWritten);
+	std::vector<unsigned char> data;
+	if (levelData.getStorageVersion() == 1) {
+		RakNet::BitStream stream;
+		levelData.v1_write(stream);
+		data.assign(stream.GetData(), stream.GetData() + stream.GetNumberOfBytesUsed());
+	} else {
+		data = NbtIo::write(players ? levelData.createTag(*players) : levelData.createTag());
 	}
 
 	int version = levelData.getStorageVersion(); // 1
 	fwrite(&version, sizeof(version), 1, file);
-	int size = data.GetNumberOfBytesUsed();
+	int size = static_cast<int>(data.size());
 	fwrite(&size, sizeof(size), 1, file);
 
-	fwrite(data.GetData(), 1, size, file);
+	fwrite(data.data(), 1, size, file);
 	fclose(file);
 
 	return true;
@@ -387,22 +367,6 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z)
 	// LightEngine calculates the light anew
 	if (loadedStorageVersion >= ChunkVersion_Light) chunkData->IgnoreBytes(CHUNK_BLOCK_COUNT);
 	chunkData->Read((char*)levelChunk->updateMap, CHUNK_COLUMNS);
-	
-	// This will be difficult to maintain.. Storage version could be per chunk
-	// too (but probably better to just read all -> write all, so that all
-	// chunks got same version anyway)
-	//if (loadedStorageVersion >= ChunkVersion_Entity) {
-	//	int dictSize;
-	//	chunkData->Read(dictSize);
-
-	//	RakDataInput dis(*chunkData);
-	//	Tag* tmp = Tag::readNamedTag(&dis);
-	//	if (tmp && tmp->getId() == Tag::TAG_Compound) {
-	//		CompoundTag* tag = (CompoundTag*) tmp;
-
-	//		delete tmp;
-	//	}
-	//}
 
 	delete [] chunkData->GetData();
 	delete chunkData;
@@ -451,145 +415,98 @@ void ExternalFileLevelStorage::saveEntities( Level* level, LevelChunk* levelChun
 {
 	lastSavedEntitiesTick = tickCount;
 
-	ListTag* entityTags = new ListTag();
-	for (unsigned int i = 0; i < level->entities.size(); ++i) {
-		Entity* e = level->entities[i];
-
-		CompoundTag* tag = new CompoundTag();
-		if (e->save(tag)) {
-			entityTags->add(tag);
-		} else {
-			delete tag;
-		}
+	ListTag entityTags;
+	for (Entity* e : level->entities) {
+		CompoundTag tag;
+		if (e->save(tag)) entityTags.add(std::move(tag));
 	}
 
-	ListTag* tileEntityTags = new ListTag();
-	for (unsigned int i = 0; i < level->tileEntities.size(); ++i) {
-		TileEntity* e = level->tileEntities[i];
-		if (!e->shouldSave()) continue;
-
-		CompoundTag* tag = new CompoundTag();
-		if (e->save(tag)) {
-			tileEntityTags->add(tag);
-		} else {
-			delete tag;
-		}
+	ListTag tileEntityTags;
+	for (TileEntity* e : level->tileEntities) {
+		CompoundTag tag;
+		if (e->shouldSave() && e->save(tag)) tileEntityTags.add(std::move(tag));
 	}
 
 	CompoundTag base;
-	base.put("Entities", entityTags);
-	base.put("TileEntities", tileEntityTags);
-
-	RakNet::BitStream stream;
-	RakDataOutput dos(stream);
-	Tag::writeNamedTag(&base, &dos);
-	int numBytes = stream.GetNumberOfBytesUsed();
+	base.put("Entities", std::move(entityTags));
+	base.put("TileEntities", std::move(tileEntityTags));
+	const std::vector<unsigned char> data = NbtIo::write(base);
 
 	FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "wb");
 	if (fp) {
-		int version = 1;
+		const int version = 1;
+		const int numBytes = static_cast<int>(data.size());
 		fwrite("ENT\0", 1, 4, fp);
 		fwrite(&version, sizeof(int), 1, fp);
 		fwrite(&numBytes, sizeof(int), 1, fp);
-		fwrite(stream.GetData(), 1, numBytes, fp);
+		fwrite(data.data(), 1, numBytes, fp);
 		fclose(fp);
 	}
-	base.deleteChildren();
 }
 
 // A mount is saved inside the tag of its rider
-static void addLoadedEntity(Level* level, CompoundTag* tag) {
+static void addLoadedEntity(Level* level, const CompoundTag& tag) {
 	Entity* rider = EntityFactory::loadEntity(tag, level);
 	if (!rider) return;
 	level->addEntity(rider);
 
-	for (; tag->contains("Riding", Tag::TAG_Compound); tag = tag->getCompound("Riding")) {
-		Entity* mount = EntityFactory::loadEntity(tag->getCompound("Riding"), level);
+	const CompoundTag* riderTag = &tag;
+	while (riderTag->contains("Riding", TagType::Compound)) {
+		const CompoundTag& mountTag = riderTag->getCompound("Riding");
+		Entity* mount = EntityFactory::loadEntity(mountTag, level);
 		if (!mount) return;
 		level->addEntity(mount);
 		rider->startRiding(*mount);
 		rider = mount;
+		riderTag = &mountTag;
 	}
+}
+
+static void addLoadedTileEntity(Level* level, const CompoundTag& tag) {
+	TileEntity* e = TileEntity::loadStatic(tag);
+	if (!e) return;
+
+	LevelChunk* chunk = level->getChunkAt(e->x, e->z);
+	if (chunk && !chunk->hasTileEntityAt(e)) {
+		LOGI("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
+		chunk->addTileEntity(e);
+		return;
+	}
+	if (!chunk)
+		LOGE("Couldn't find chunk at {}, {} to add {}\n", e->x, e->z, e->type);
+	else
+		LOGE("Already have TileEntity at {}, {} to add {}\n", e->x, e->z, e->type);
+	delete e;
 }
 
 void ExternalFileLevelStorage::loadEntities(Level* level, LevelChunk* chunk) {
 	lastSavedEntitiesTick = tickCount;
 	FILE* fp = fopen((levelPath + "/entities.dat").c_str(), "rb");
-	if (fp) {
-		char header[5] = {};
-		int version = 0, numBytes = 0;
-		const bool headerRead = fread(header, 1, 4, fp) == 4
-			&& fread(&version, sizeof(int), 1, fp) == 1
-			&& fread(&numBytes, sizeof(int), 1, fp) == 1;
+	if (!fp) return;
 
-		int left = getRemainingFileSize(fp);
-		if (headerRead && numBytes <= left && numBytes > 0) {
-			unsigned char* buf = new unsigned char[numBytes];
+	char header[5] = {};
+	int version = 0, numBytes = 0;
+	const bool headerRead = fread(header, 1, 4, fp) == 4 && fread(&version, sizeof(int), 1, fp) == 1 &&
+	                        fread(&numBytes, sizeof(int), 1, fp) == 1;
+	const int left = getRemainingFileSize(fp);
+	LOGI("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
 
-			const bool complete = fread(buf, 1, numBytes, fp) == (size_t)numBytes;
+	std::vector<unsigned char> data(headerRead && numBytes > 0 && numBytes <= left ? numBytes : 0);
+	const bool complete = !data.empty() && fread(data.data(), data.size(), 1, fp) == 1;
+	fclose(fp);
+	if (!complete) return;
 
-			RakNet::BitStream stream(buf, numBytes, false);
-			RakDataInput dis(stream);
+	const std::optional<CompoundTag> tag = NbtIo::read(data);
+	if (!tag) return;
 
-			CompoundTag* tag = complete ? NbtIo::read(&dis) : nullptr;
-			// A broken file loads no entities.
-			if (!tag)
-				tag = new CompoundTag();
-			//
-			// Read Entity:es
-			//
-			if (tag->contains("Entities", Tag::TAG_List)) {
-				ListTag* entityTags = tag->getList("Entities");
-				for (int i = 0; i < entityTags->size(); ++i) {
-					Tag* _et = entityTags->get(i);
-					if (!_et || _et->getId() != Tag::TAG_Compound) {
-						LOGE("Entity tag is either NULL or not a compoundTag: {} : {}!\n",
-							 static_cast<const void*>(_et), _et ? _et->getId() : -1);
-						continue;
-					}
-					addLoadedEntity(level, (CompoundTag*)_et);
-				}
-			}
-			//
-			// Read TileEntity:s
-			//
-			if (tag->contains("TileEntities", Tag::TAG_List)) {
-				ListTag* tileEntityTags = tag->getList("TileEntities");
-				for (int i = 0; i < tileEntityTags->size(); ++i) {
-					Tag* _et = tileEntityTags->get(i);
-					if (!_et || _et->getId() != Tag::TAG_Compound) {
-						LOGE("TileEntity tag is either NULL or not a compoundTag: {} : {}!\n",
-							 static_cast<const void*>(_et), _et ? _et->getId() : -1);
-						continue;
-					}
-					CompoundTag* et = (CompoundTag*)_et;
-					if (TileEntity* e = TileEntity::loadStatic(et)) {
-						
-						LevelChunk* chunk = level->getChunkAt(e->x, e->z);
-						if (chunk && !chunk->hasTileEntityAt(e)) {
-							LOGI("Adding TileEntity {} to {}, {}, {}\n", e->type, e->x, e->y, e->z);
-							chunk->addTileEntity(e);
-						} else {
-							if (!chunk)
-								LOGE("Couldn't find chunk at {}, {} to add {}\n", e->x, e->z, e->type);
-							else
-								LOGE("Already have TileEntity at {}, {} to add {}\n", e->x, e->z, e->type);
-							delete e;
-						}
-					}
-				}
-			}
+	const ListTag& entityTags = tag->getList("Entities");
+	for (int i = 0; i < entityTags.size(); ++i)
+		if (const CompoundTag* entityTag = entityTags.getCompound(i)) addLoadedEntity(level, *entityTag);
 
-			tag->deleteChildren();
-			delete tag;
-
-			delete[] buf;
-		}
-		LOGI("header: {}, version: {}, bytes: {} (remaining: {})\n", header, version, numBytes, left);
-
-		//fread(stream.GetData(), 1, numBytes, fp);
-		fclose(fp);
-	}
+	const ListTag& tileEntityTags = tag->getList("TileEntities");
+	for (int i = 0; i < tileEntityTags.size(); ++i)
+		if (const CompoundTag* tileEntityTag = tileEntityTags.getCompound(i))
+			addLoadedTileEntity(level, *tileEntityTag);
 }
 
 void ExternalFileLevelStorage::saveGame(Level* level) {

@@ -9,21 +9,21 @@ SignTileEntity::SignTileEntity()
     rendererId = TR_SIGN_RENDERER;
 }
 
-bool SignTileEntity::save( CompoundTag* tag ) {
+bool SignTileEntity::save(CompoundTag& tag) {
 	if (!super::save(tag))
 		return false;
 
-	tag->putString("Text1", messages[0]);
-	tag->putString("Text2", messages[1]);
-	tag->putString("Text3", messages[2]);
-	tag->putString("Text4", messages[3]);
+	tag.putString("Text1", messages[0]);
+	tag.putString("Text2", messages[1]);
+	tag.putString("Text3", messages[2]);
+	tag.putString("Text4", messages[3]);
 	return true;
 }
 
-void SignTileEntity::load( CompoundTag* tag ) {
+void SignTileEntity::load(const CompoundTag& tag) {
 	editable = false;
 	super::load(tag);
-	loadMessages(*tag);
+	loadMessages(tag);
 }
 
 void SignTileEntity::loadMessages( const CompoundTag& tag ) {
@@ -55,7 +55,7 @@ void SignTileEntity::setEditable( bool isEditable ) {
 
 Packet* SignTileEntity::getUpdatePacket() {
 	EntityDataPacket* packet = new EntityDataPacket(x, y, z);
-	save(&packet->data);
+	save(packet->data);
 	return packet;
 }
 

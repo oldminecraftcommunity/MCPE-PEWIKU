@@ -295,16 +295,14 @@ float LocalPlayer::getFieldOfViewModifier() {
 	}
 	return targetFov;
 }
-void LocalPlayer::addAdditonalSaveData( CompoundTag* entityTag )
-{
+void LocalPlayer::addAdditonalSaveData(CompoundTag& entityTag) {
 	super::addAdditonalSaveData(entityTag);
-	entityTag->putInt("Score", score);
+	entityTag.putInt("Score", score);
 }
 
-void LocalPlayer::readAdditionalSaveData( CompoundTag* entityTag )
-{
+void LocalPlayer::readAdditionalSaveData(const CompoundTag& entityTag) {
 	super::readAdditionalSaveData(entityTag);
-	score = entityTag->getInt("Score");
+	score = entityTag.getInt("Score");
 }
 
 bool LocalPlayer::isSneaking()

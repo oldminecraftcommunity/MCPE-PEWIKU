@@ -98,12 +98,12 @@ public:
     ItemInstance* setDescriptionId(const std::string& id);
 	std::string toString() const;
 
-	CompoundTag* save(CompoundTag* compoundTag);
-	void load(CompoundTag* compoundTag);
-	static ItemInstance* fromTag( CompoundTag* tag );
+	CompoundTag save() const;
+	void load(const CompoundTag& tag);
+	static ItemInstance* fromTag(const CompoundTag& tag);
 	// Slots as a list, the empty ones included, so that each item loads back into its slot
-	static ListTag* saveList(ItemInstance* items, int count);
-	static void loadList(ListTag* list, ItemInstance* items, int count);
+	static ListTag saveList(const ItemInstance* items, int count);
+	static void loadList(const ListTag& list, ItemInstance* items, int count);
 	void releaseUsing( Level* level, Player* player, int durationLeft );
 	int getUseDuration();
 	UseAnim::UseAnimation getUseAnimation() const;

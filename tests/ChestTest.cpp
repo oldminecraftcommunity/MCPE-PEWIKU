@@ -4,7 +4,7 @@
 
 #include "SharedConstants.h"
 #include "TestWorld.h"
-#include "nbt/CompoundTag.h"
+#include "nbt/Tag.h"
 #include "network/packet/EntityDataPacket.h"
 #include "server/ServerLevel.h"
 #include "world/Facing.h"
@@ -29,14 +29,6 @@ public:
 
     ChestTileEntity* opened = nullptr;
 };
-
-struct DeleteTag {
-    void operator()(Tag* tag) const {
-        tag->deleteChildren();
-        delete tag;
-    }
-};
-using OwnedTag = std::unique_ptr<CompoundTag, DeleteTag>;
 
 struct World {
     explicit World(int gameType = GameType::Survival)
@@ -67,9 +59,9 @@ int countAt(ChestTileEntity* chest, int slot) {
     return item ? item->count : 0;
 }
 
-OwnedTag saved(ChestTileEntity* chest) {
-    OwnedTag tag(new CompoundTag());
-    chest->save(tag.get());
+CompoundTag saved(ChestTileEntity* chest) {
+    CompoundTag tag;
+    chest->save(tag);
     return tag;
 }
 
@@ -168,15 +160,15 @@ TEST_CASE("A large chest is saved by halves") {
     World world;
     put(world.place(X, Z, Facing::NORTH), 26, 1);
     put(world.place(X + 1, Z, Facing::NORTH), 26, 2);
-    const OwnedTag second = saved(world.chestAt(X)), main = saved(world.chestAt(X + 1));
-    CHECK(main->getInt("pairx") == X);
-    CHECK(main->getInt("pairz") == Z);
-    CHECK_FALSE(second->contains("pairx"));
+    const CompoundTag second = saved(world.chestAt(X)), main = saved(world.chestAt(X + 1));
+    CHECK(main.getInt("pairx") == X);
+    CHECK(main.getInt("pairz") == Z);
+    CHECK_FALSE(second.contains("pairx"));
 
     World loaded;
     loaded.level.noNeighborUpdate = true;
-    loaded.place(X, Z, Facing::NORTH)->load(second.get());
-    loaded.place(X + 1, Z, Facing::NORTH)->load(main.get());
+    loaded.place(X, Z, Facing::NORTH)->load(second);
+    loaded.place(X + 1, Z, Facing::NORTH)->load(main);
     ChestTileEntity* chest = loaded.chestAt(X + 1);
     CHECK(chest->getPair() == nullptr);
 
@@ -189,7 +181,7 @@ TEST_CASE("A large chest is saved by halves") {
         CHECK(countAt(chest, 53) == 1);
     }
     SUBCASE("a save before this tick keeps the pair") {
-        CHECK(saved(chest)->getInt("pairx") == X);
+        CHECK(saved(chest).getInt("pairx") == X);
     }
 }
 

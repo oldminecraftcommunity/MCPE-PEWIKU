@@ -19,15 +19,15 @@ Painting::Painting( Level* level, int x, int y, int z, int dir, const std::strin
 	entityRendererId = ER_PAINTING_RENDERER;
 }
 
-void Painting::addAdditonalSaveData( CompoundTag* tag ) {
+void Painting::addAdditonalSaveData(CompoundTag& tag) {
 	if(motive != nullptr) {
-		tag->putString("Motive", motive->name);
+		tag.putString("Motive", motive->name);
 	}
 	super::addAdditonalSaveData(tag);
 }
 
-void Painting::readAdditionalSaveData( CompoundTag* tag ) {
-	std::string motiveName = tag->getString("Motive");
+void Painting::readAdditionalSaveData(const CompoundTag& tag) {
+	std::string motiveName = tag.getString("Motive");
 	motive = Motive::getMotiveByName(motiveName);
 	super::readAdditionalSaveData(tag);
 }

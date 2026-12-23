@@ -11,8 +11,8 @@ public:
 
 	void setRandomMotive( int dir );
 
-	void addAdditonalSaveData(CompoundTag* tag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 
 	int getWidth() override;
 	int getHeight() override;

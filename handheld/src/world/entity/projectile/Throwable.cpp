@@ -241,22 +241,22 @@ float Throwable::getShadowHeightOffs() {
 	return 0;
 }
 
-void Throwable::addAdditonalSaveData( CompoundTag* tag ) {
-	tag->putShort("xTile", (short) xTile);
-	tag->putShort("yTile", (short) yTile);
-	tag->putShort("zTile", (short) zTile);
-	tag->putByte("inTile", (char) lastTile);
-	tag->putByte("shake", (char) shakeTime);
-	tag->putByte("inGround", (char) (inGround ? 1 : 0));
+void Throwable::addAdditonalSaveData(CompoundTag& tag) {
+	tag.putShort("xTile", (short)xTile);
+	tag.putShort("yTile", (short)yTile);
+	tag.putShort("zTile", (short)zTile);
+	tag.putByte("inTile", (char)lastTile);
+	tag.putByte("shake", (char)shakeTime);
+	tag.putByte("inGround", (char)(inGround ? 1 : 0));
 }
 
-void Throwable::readAdditionalSaveData( CompoundTag* tag ) {
-	xTile = tag->getShort("xTile");
-	yTile = tag->getShort("yTile");
-	zTile = tag->getShort("zTile");
-	lastTile = tag->getByte("inTile") & 0xff;
-	shakeTime = tag->getByte("shake") & 0xff;
-	inGround = tag->getByte("inGround") == 1;
+void Throwable::readAdditionalSaveData(const CompoundTag& tag) {
+	xTile = tag.getShort("xTile");
+	yTile = tag.getShort("yTile");
+	zTile = tag.getShort("zTile");
+	lastTile = tag.getByte("inTile") & 0xff;
+	shakeTime = tag.getByte("shake") & 0xff;
+	inGround = tag.getByte("inGround") == 1;
 }
 
 int Throwable::getAuxData() {

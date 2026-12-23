@@ -152,9 +152,9 @@ protected:
 	virtual void closeContainer();
 	void setDefaultHeadHeight();
 
-	void readAdditionalSaveData(CompoundTag* entityTag) override;
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	
+	void readAdditionalSaveData(const CompoundTag& entityTag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+
 	void setBedOffset(int bedDirection);
 	bool checkBed();
 

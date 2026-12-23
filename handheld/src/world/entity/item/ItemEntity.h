@@ -30,8 +30,9 @@ protected:
 	AABB getWaterBox() override;
 	void burn(int dmg) override;
 
-	void addAdditonalSaveData(CompoundTag* entityTag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& entityTag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
+
 private:
     bool checkInTile(float x, float y, float z);
 

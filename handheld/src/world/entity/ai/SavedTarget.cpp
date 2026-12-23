@@ -3,8 +3,7 @@
 #include "../Mob.h"
 #include "../player/Player.h"
 #include "../../level/Level.h"
-#include "../../../nbt/CompoundTag.h"
-#include "../../../nbt/ListTag.h"
+#include "../../../nbt/Tag.h"
 
 // The target may have moved for a tick
 constexpr float SearchRange = 1;
@@ -21,27 +20,25 @@ SavedTarget::SavedTarget(Mob& target)
 	if (target.isPlayer()) playerName = ((Player&) target).name;
 }
 
-void SavedTarget::save(CompoundTag* tag) const
-{
+void SavedTarget::save(CompoundTag& tag) const {
 	if (isEmpty()) return;
-	CompoundTag* targetTag = new CompoundTag();
+	CompoundTag targetTag;
 	if (isPlayer()) {
-		targetTag->putString("Player", playerName);
+		targetTag.putString("Player", playerName);
 	} else {
-		targetTag->putInt("id", mobType);
-		targetTag->put("Pos", ListTagFloatAdder (place.x) (place.y) (place.z).tag);
+		targetTag.putInt("id", mobType);
+		targetTag.put("Pos", ListTag::floats({place.x, place.y, place.z}));
 	}
-	tag->put("Target", targetTag);
+	tag.put("Target", std::move(targetTag));
 }
 
-void SavedTarget::load(CompoundTag* tag)
-{
-	if (!tag->contains("Target", Tag::TAG_Compound)) return;
-	const CompoundTag* targetTag = tag->getCompound("Target");
-	playerName = targetTag->getString("Player");
-	mobType = targetTag->getInt("id");
-	ListTag* pos = targetTag->getList("Pos");
-	place = Vec3(pos->getFloat(0), pos->getFloat(1), pos->getFloat(2));
+void SavedTarget::load(const CompoundTag& tag) {
+	if (!tag.contains("Target", TagType::Compound)) return;
+	const CompoundTag& targetTag = tag.getCompound("Target");
+	playerName = targetTag.getString("Player");
+	mobType = targetTag.getInt("id");
+	const ListTag& pos = targetTag.getList("Pos");
+	place = Vec3(pos.getFloat(0), pos.getFloat(1), pos.getFloat(2));
 }
 
 bool SavedTarget::isEmpty() const

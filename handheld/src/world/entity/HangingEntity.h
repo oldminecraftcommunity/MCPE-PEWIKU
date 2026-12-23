@@ -16,8 +16,8 @@ public:
 	bool interact(Player* player) override;
 	void move(float xa, float ya, float za) override;
 	void push(float xa, float ya, float za) override;
-	void addAdditonalSaveData(CompoundTag* tag) override;
-	void readAdditionalSaveData(CompoundTag* tag) override;
+	void addAdditonalSaveData(CompoundTag& tag) override;
+	void readAdditionalSaveData(const CompoundTag& tag) override;
 	virtual int getWidth() = 0;
 	virtual int getHeight() = 0;
 	virtual void dropItem() = 0;

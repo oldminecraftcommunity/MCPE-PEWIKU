@@ -17,8 +17,8 @@ public:
 
 	void finishReactorRun();
 
-	bool save(CompoundTag* tag) override;
-	void load(CompoundTag* tag) override;
+	bool save(CompoundTag& tag) override;
+	void load(const CompoundTag& tag) override;
 	int getNumEnemiesPerLevel(int curLevel);
 	int getNumItemsPerLevel(int curLevel);
 	void spawnItems(int numItems);

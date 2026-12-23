@@ -5,7 +5,7 @@
 #include "../../Difficulty.h"
 #include "../../item/ArmorItem.h"
 #include "../../level/Level.h"
-#include "../../../nbt/CompoundTag.h"
+#include "../../../nbt/Tag.h"
 #include "../../../util/Mth.h"
 
 // As in 0.12: the chance at a special multiplier of 1, and three chances to go up a tier
@@ -287,21 +287,19 @@ void HumanoidMonster::readGearData()
 	for (int i = 0; i < NUM_ARMOR; i++) armor[i] = entityData.getItemInstance(DATA_ARMOR_ID + i);
 }
 
-void HumanoidMonster::addAdditonalSaveData(CompoundTag* entityTag)
-{
+void HumanoidMonster::addAdditonalSaveData(CompoundTag& entityTag) {
 	super::addAdditonalSaveData(entityTag);
 	pack.save(entityTag);
 	int lootSlots = 0;
 	for (int i = 0; i < NUM_ARMOR; i++)
 		if (armorIsLoot[i]) lootSlots |= 1 << i;
-	entityTag->putByte("LootArmor", (char) lootSlots);
+	entityTag.putByte("LootArmor", (char)lootSlots);
 }
 
-void HumanoidMonster::readAdditionalSaveData(CompoundTag* tag)
-{
+void HumanoidMonster::readAdditionalSaveData(const CompoundTag& tag) {
 	super::readAdditionalSaveData(tag);
 	pack.load(tag);
-	const int lootSlots = tag->getByte("LootArmor");
+	const int lootSlots = tag.getByte("LootArmor");
 	for (int i = 0; i < NUM_ARMOR; i++) armorIsLoot[i] = (lootSlots & (1 << i)) != 0;
 	writeGearData();
 }
