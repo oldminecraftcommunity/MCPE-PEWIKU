@@ -39,7 +39,7 @@ EntityRenderDispatcher::EntityRenderDispatcher() : itemInHandRenderer(nullptr) {
     assign(ER_HUMANOID_RENDERER, new HumanoidMobRenderer(new HumanoidModel(), 1));
     assign(ER_PIG_RENDERER, new PigRenderer(new PigModel(), nullptr /*new PigModel(0.5f)*/, 0.8f));
     assign(ER_COW_RENDERER, new MobRenderer(new CowModel(), 0.8f));
-    assign(ER_CHICKEN_RENDERER, new ChickenRenderer(new ChickenModel(), 0.8f));
+    assign(ER_CHICKEN_RENDERER, new ChickenRenderer(new ChickenModel(), 1.1f));
     assign(ER_SHEEP_RENDERER, new SheepRenderer(new SheepModel(), new SheepFurModel(), 0.8f));
     assign(ER_SKELETON_RENDERER, new HumanoidMobRenderer(new SkeletonModel(), 1));
     assign(ER_ZOMBIE_RENDERER, new HumanoidMobRenderer(new ZombieModel(), 1));

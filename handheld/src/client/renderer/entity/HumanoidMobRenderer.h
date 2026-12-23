@@ -19,6 +19,7 @@ public:
     void renderHand();
     void render(Entity* mob_, float x, float y, float z, float rot, float a) override;
     void onGraphicsReset() override;
+    float getShadowRadius(Entity* mob) override;
 
 protected:
     void additionalRendering(Mob* mob, float a) override;

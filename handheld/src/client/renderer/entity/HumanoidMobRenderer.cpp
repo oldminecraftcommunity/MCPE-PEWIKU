@@ -27,6 +27,11 @@ HumanoidMobRenderer::HumanoidMobRenderer(HumanoidModel* humanoidModel, float sha
     legsArmorModel->followPose(humanoidModel);
 }
 
+// The width of a baby is halved already
+float HumanoidMobRenderer::getShadowRadius(Entity* mob) {
+    return EntityRenderer::getShadowRadius(mob);
+}
+
 HumanoidMobRenderer::~HumanoidMobRenderer() {
     delete armorModel;
     delete legsArmorModel;
