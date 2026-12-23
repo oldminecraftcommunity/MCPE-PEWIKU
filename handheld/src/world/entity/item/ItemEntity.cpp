@@ -13,7 +13,6 @@ ItemEntity::ItemEntity(Level* level, float x, float y, float z, const ItemInstan
       age(0),
       throwTime(0),
       bobOffs((float)(Mth::random() * Mth::PI * 2)),
-      tickCount(0),
       health(5),
       lifeTime(LIFETIME) {
     entityRendererId = ER_ITEM_RENDERER;
@@ -31,13 +30,7 @@ ItemEntity::ItemEntity(Level* level, float x, float y, float z, const ItemInstan
 }
 
 ItemEntity::ItemEntity(Level* level)
-    : super(level),
-      age(0),
-      throwTime(0),
-      bobOffs((float)(Mth::random() * Mth::PI * 2)),
-      tickCount(0),
-      health(5),
-      lifeTime(LIFETIME) {
+    : super(level), age(0), throwTime(0), bobOffs((float)(Mth::random() * Mth::PI * 2)), health(5), lifeTime(LIFETIME) {
     entityRendererId = ER_ITEM_RENDERER;
 
     setSize(0.25f, 0.25f);
@@ -80,7 +73,6 @@ void ItemEntity::tick() {
         yd *= -0.5f;
     }
 
-    tickCount++;
     age++;
     if (age >= lifeTime) {
         remove();

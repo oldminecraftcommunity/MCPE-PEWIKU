@@ -50,8 +50,8 @@ TextureData AppPlatform_unix::loadTexture(const std::string& filename_, bool tex
             return out;
         }
 
-        png_set_read_fn(pngPtr, (png_voidp)&source, [](png_structp pngPtr, png_bytep data, png_size_t length) {
-            ((std::istream*)png_get_io_ptr(pngPtr))->read((char*)data, length);
+        png_set_read_fn(pngPtr, (png_voidp)&source, [](png_structp reader, png_bytep data, png_size_t length) {
+            ((std::istream*)png_get_io_ptr(reader))->read((char*)data, length);
         });
         png_read_info(pngPtr, infoPtr);
         out.w = png_get_image_width(pngPtr, infoPtr);

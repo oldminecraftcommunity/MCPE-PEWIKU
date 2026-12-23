@@ -698,7 +698,7 @@ Biome::MobList RandomLevelSource::getMobsAt(const MobCategory& mobCategory, int 
     return biome->getMobs(mobCategory);
 }
 
-LevelChunk* PerformanceTestChunkSource::create(int x, int z) {
+LevelChunk* PerformanceTestChunkSource::create(int chunkX, int chunkZ) {
     unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
     memset(blocks, 0, LevelChunk::ChunkBlockCount);
 
@@ -718,7 +718,7 @@ LevelChunk* PerformanceTestChunkSource::create(int x, int z) {
         }
     }
 
-    LevelChunk* levelChunk = new LevelChunk(level, blocks, x, z);
+    LevelChunk* levelChunk = new LevelChunk(level, blocks, chunkX, chunkZ);
 
     //caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
     levelChunk->recalcHeightmap();

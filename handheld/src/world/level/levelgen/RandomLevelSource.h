@@ -93,7 +93,7 @@ public:
     bool hasChunk(int x, int y) override { return true; };
     LevelChunk* getChunk(int x, int z) override { return create(x, z); };
 
-    LevelChunk* create(int x, int z) override;
+    LevelChunk* create(int chunkX, int chunkZ) override;
     void postProcess(ChunkSource* parent, int x, int z) override {};
 
     bool tick() override { return false; };

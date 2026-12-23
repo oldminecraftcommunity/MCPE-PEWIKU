@@ -45,7 +45,6 @@ public:
     float bobOffs;
 
 private:
-    int tickCount;
     int health;
     int lifeTime;
 };

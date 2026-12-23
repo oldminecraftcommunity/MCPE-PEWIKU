@@ -56,19 +56,16 @@ Level::~Level() {
     std::set<Entity*> all;
     all.insert(entities.begin(), entities.end());
     all.insert(players.begin(), players.end());
-    PendingList::iterator it = _pendingPlayerRemovals.begin();
-    while (it != _pendingPlayerRemovals.end()) {
-        all.insert(it->e);
-        ++it;
-    }
-    for (std::set<Entity*>::iterator it = all.begin(); it != all.end(); ++it)
-        delete *it;
+    for (const PRInfo& removal : _pendingPlayerRemovals)
+        all.insert(removal.e);
+    for (Entity* entity : all)
+        delete entity;
 
     std::set<TileEntity*> allTileEntities;
     allTileEntities.insert(tileEntities.begin(), tileEntities.end());
     allTileEntities.insert(pendingTileEntities.begin(), pendingTileEntities.end());
-    for (std::set<TileEntity*>::iterator it = allTileEntities.begin(); it != allTileEntities.end(); ++it)
-        delete *it;
+    for (TileEntity* tileEntity : allTileEntities)
+        delete tileEntity;
 }
 
 void Level::_init(
@@ -275,8 +272,7 @@ void Level::tickTiles() {
     TIMER_PUSH("buildList");
     //static Stopwatch w;
     //w.start();
-    for (size_t i = 0; i < players.size(); i++) {
-        Player* player = players[i];
+    for (const Player* player : players) {
         int xx = Mth::floor(player->x / 16);
         int zz = Mth::floor(player->z / 16);
 

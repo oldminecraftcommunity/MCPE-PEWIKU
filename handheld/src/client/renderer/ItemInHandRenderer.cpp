@@ -276,13 +276,12 @@ void ItemInHandRenderer::render(float a) {
                 float t = (player->getUseItemDuration() - a + 1);
                 float useProgress = 1 - (t / item->getUseDuration());
 
-                float swing = useProgress;
-                float is = 1 - swing;
+                float is = 1 - useProgress;
                 is = is * is * is;
                 is = is * is * is;
                 is = is * is * is;
                 float iss = 1 - is;
-                glTranslatef(0, Mth::abs(Mth::cos(t / 4 * Mth::PI) * 0.1f) * (swing > 0.2 ? 1 : 0), 0);
+                glTranslatef(0, Mth::abs(Mth::cos(t / 4 * Mth::PI) * 0.1f) * (useProgress > 0.2 ? 1 : 0), 0);
                 glTranslatef(iss * 0.6f, -iss * 0.5f, 0);
                 glRotatef(iss * 90, 0, 1, 0);
                 glRotatef(iss * 10, 1, 0, 0);

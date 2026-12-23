@@ -7,10 +7,7 @@ GoalSelector::InternalGoal::InternalGoal(int prio, Goal* goal)
 
 // Goals are kept in priority order; one of the same priority goes after those already there
 void GoalSelector::addGoal(int prio, Goal* goal) {
-    std::vector<InternalGoal>::iterator place =
-        std::upper_bound(goals.begin(), goals.end(), prio, [](int prio, const InternalGoal& other) {
-            return prio < other.prio;
-        });
+    const auto place = std::ranges::upper_bound(goals, prio, {}, &InternalGoal::prio);
     goals.insert(place, InternalGoal(prio, goal));
 }
 

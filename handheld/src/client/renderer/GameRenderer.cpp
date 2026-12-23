@@ -848,9 +848,9 @@ void GameRenderer::pick(float a) {
         // LOGI("hovered : {} ({:f})\n", mc->hitResult.type, viewVec.y);
         if (pickDirection.y < -.7f) {
             // looking down by more than roughly 45 degrees, fetch a hit to the block standing on
-            Vec3 to = from.add(0, -2.0f, 0);
+            Vec3 below = from.add(0, -2.0f, 0);
 
-            HitResult downHitResult = mc->level->clip(from, to);
+            HitResult downHitResult = mc->level->clip(from, below);
             if (downHitResult.isHit()) {
                 mc->hitResult = downHitResult;
                 mc->hitResult.indirectHit = true;

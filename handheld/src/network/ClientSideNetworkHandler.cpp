@@ -558,8 +558,8 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
     if (!areAllChunksLoaded()) {
         requestChunks();
     } else if (isNew) {
-        ReadyPacket packet(ReadyPacket::READY_REQUESTEDCHUNKS);
-        raknetInstance->send(packet);
+        ReadyPacket ready(ReadyPacket::READY_REQUESTEDCHUNKS);
+        raknetInstance->send(ready);
     }
 }
 

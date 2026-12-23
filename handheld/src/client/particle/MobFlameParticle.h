@@ -21,7 +21,7 @@ public:
 private:
     static constexpr int FRAMES = 32;
 
-    int entityId;
+    int burningEntityId;
     float xOffset, yOffset, zOffset;
     float rise;
 };

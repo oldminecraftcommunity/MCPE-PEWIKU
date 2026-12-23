@@ -3,14 +3,14 @@
 #include <cmath>
 
 MobFlameParticle::MobFlameParticle(Level* level, float x, float y, float z)
-    : super(level, x, y, z, 0, 0, 0), entityId(-1), xOffset(0), yOffset(0), zOffset(0), rise(0) {
+    : super(level, x, y, z, 0, 0, 0), burningEntityId(-1), xOffset(0), yOffset(0), zOffset(0), rise(0) {
     lifetime = 25;
     size *= 3;
     viewOffset = -0.25f;
 }
 
 void MobFlameParticle::setEntity(Entity* e) {
-    entityId = e->entityId;
+    burningEntityId = e->entityId;
     const float halfWidth = 0.5f * e->bbWidth;
     y += 0.7f;
     const float zo = (z - e->z) * halfWidth + (sharedRandom.nextFloat() * 2 - 1) * 0.1f;
@@ -27,7 +27,7 @@ void MobFlameParticle::tick() {
     zo = z;
 
     yOffset += rise;
-    Entity* e = entityId >= 0 ? level->getEntity(entityId) : nullptr;
+    Entity* e = burningEntityId >= 0 ? level->getEntity(burningEntityId) : nullptr;
     if (!e) {
         rise += 0.002f;
     } else if (e->isOnFire()) {

@@ -203,9 +203,9 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
     bool oldServer = packet->clientNetworkLowestSupportedVersion > SharedConstants::NetworkProtocolVersion;
     if (oldClient || oldServer) loginStatus = oldClient ? LoginStatus::Failed_ClientOld : LoginStatus::Failed_ServerOld;
 
-    RakNet::BitStream bitStream;
-    LoginStatusPacket(loginStatus).write(&bitStream);
-    rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+    RakNet::BitStream statusStream;
+    LoginStatusPacket(loginStatus).write(&statusStream);
+    rakPeer->Send(&statusStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 
     if (LoginStatus::Success != loginStatus) return;
 
@@ -218,20 +218,16 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
     _pendingPlayers.push_back(newPlayer);
 
     // send world seed
-    {
-        RakNet::BitStream bitStream;
+    // @todo: Read from LevelData?
+    int gameType = minecraft->isCreativeMode() ? GameType::Creative : GameType::Survival;
 
-        // @todo: Read from LevelData?
-        int gameType = minecraft->isCreativeMode() ? GameType::Creative : GameType::Survival;
-
-        StartGamePacket startGame(
-            level->getSeed(), level->getLevelData()->getGeneratorVersion(), gameType, newPlayer->entityId, newPlayer->x,
-            newPlayer->y - newPlayer->heightOffset, newPlayer->z
-        );
-        startGame.write(&bitStream);
-
-        rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
-    }
+    StartGamePacket startGame(
+        level->getSeed(), level->getLevelData()->getGeneratorVersion(), gameType, newPlayer->entityId, newPlayer->x,
+        newPlayer->y - newPlayer->heightOffset, newPlayer->z
+    );
+    RakNet::BitStream startStream;
+    startGame.write(&startStream);
+    rakPeer->Send(&startStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ReadyPacket* packet) {

@@ -76,8 +76,6 @@ static void closeSocket(SocketHandle socket) {
 #endif
 }
 
-static int t = 0;
-
 template <typename T> static std::string ToStringOk(const T& a) {
     std::stringstream ss;
     ss << a << "\n";
@@ -409,14 +407,14 @@ std::string CommandServer::parse(ConnectedClient& client, const std::string& s) 
     // Entities
     //
     if (cmd == "world.getPlayerIds") {
-        std::stringstream s;
+        std::stringstream ids;
         size_t size = mc->level->players.size();
         for (size_t i = 0; i < size; ++i) {
-            if (i != 0) s << "|";
-            s << mc->level->players[i]->entityId;
+            if (i != 0) ids << "|";
+            ids << mc->level->players[i]->entityId;
         }
-        s << "\n";
-        return s.str();
+        ids << "\n";
+        return ids.str();
     }
 
     //
@@ -509,7 +507,6 @@ void CommandServer::tick() {
 
     _updateAccept();
     _updateClients();
-    ++t;
 
     if (mc->cameraTargetPlayer == camera) {
         camera->tick();

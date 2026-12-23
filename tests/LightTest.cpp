@@ -46,7 +46,9 @@ Light readLight(Level& level) {
 
 int brightestNeighbour(const std::vector<unsigned char>& light, int x, int y, int z) {
     int brightest = 0;
-    const auto look = [&](int x, int y, int z) { brightest = (std::max)(brightest, int(light[at(x, y, z)])); };
+    const auto look = [&](int nextX, int nextY, int nextZ) {
+        brightest = (std::max)(brightest, int(light[at(nextX, nextY, nextZ)]));
+    };
     if (x > 0) look(x - 1, y, z);
     if (x < LEVEL_WIDTH - 1) look(x + 1, y, z);
     if (z > 0) look(x, y, z - 1);

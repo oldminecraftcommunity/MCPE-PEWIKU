@@ -341,8 +341,6 @@ protected:
     LevelStorage* const levelStorage;
     LevelData levelData;
 
-    bool allPlayersAreSleeping = false;
-
     bool _spawnFriendlies = true;
     bool _spawnEnemies = true;
 
