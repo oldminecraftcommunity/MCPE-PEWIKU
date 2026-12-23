@@ -342,15 +342,7 @@ void Minecraft::prepareLevel(const std::string& title) {
     L.stop();
 
     C.start();
-    for (int x = 0; x < CHUNK_CACHE_WIDTH; x++) {
-        for (int z = 0; z < CHUNK_CACHE_WIDTH; z++) {
-            LevelChunk* chunk = level->getChunk(x, z);
-            if (chunk && !chunk->createdFromSave) {
-                chunk->unsaved = false;
-                chunk->clearUpdateMap();
-            }
-        }
-    }
+    level->markGeneratedChunks();
     C.stop();
 
     LOGV("status: 3\n");

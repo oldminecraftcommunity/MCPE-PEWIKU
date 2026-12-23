@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -137,6 +138,7 @@ void load(Level& level) {
         }
     }
     level.updateLights();
+    level.markGeneratedChunks();
     level.loadEntities();
     level.loadPlayer(new LocalTestPlayer(&level), true);
 }
@@ -278,10 +280,27 @@ TEST_CASE("The chunks that a cut file has lost are generated again") {
         const std::vector<std::string> loaded = tilesOfChunks(world->level);
         for (int i = 0; i < ChunkCount; ++i) {
             CAPTURE(i);
-            REQUIRE(chunkAt(world->level, i)->createdFromSave == (i < firstLost));
+            const LevelChunk* chunk = chunkAt(world->level, i);
+            REQUIRE(chunk->createdFromSave == (i < firstLost));
+            REQUIRE(chunk->unsaved == (i >= firstLost));
+            REQUIRE(
+                std::count(chunk->updateMap, chunk->updateMap + CHUNK_COLUMNS, 0xff) ==
+                (i < firstLost ? 0 : CHUNK_COLUMNS)
+            );
             // The ones next to the cut lack the decoration that came from the whole chunks
             if (i < firstLost || i >= firstLost + 2 * CHUNK_CACHE_WIDTH) REQUIRE(loaded[i] == tiles[i]);
         }
+        tiles = loaded;
+        world->level.getChunkSource()->saveAll(true);
+    }
+    // Each in its old place
+    CHECK(std::filesystem::file_size(pathOf("chunks.dat")) <= placeInFile(ChunkCount));
+    {
+        const std::unique_ptr<World> world(new World(LevelSettings(1, GameType::Creative)));
+        load(world->level);
+        CHECK(tilesOfChunks(world->level) == tiles);
+        for (int i = 0; i < ChunkCount; ++i)
+            REQUIRE(chunkAt(world->level, i)->createdFromSave);
     }
     removeFiles();
 }

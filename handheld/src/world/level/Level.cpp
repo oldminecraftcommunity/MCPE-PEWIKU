@@ -2080,6 +2080,19 @@ void Level::dispatchEntityData(Entity* e) {
     _pendingEntityData.insert(std::make_pair(e->entityId, e));
 }
 
+void Level::markGeneratedChunks() {
+    for (int x = 0; x < CHUNK_CACHE_WIDTH; ++x) {
+        for (int z = 0; z < CHUNK_CACHE_WIDTH; ++z) {
+            LevelChunk* chunk = getChunk(x, z);
+            if (chunk->createdFromSave) continue;
+            if (_isNew)
+                chunk->clearUpdateMap();
+            else
+                chunk->fillUpdateMap();
+        }
+    }
+}
+
 void Level::saveGame() {
     if (levelStorage) {
         levelStorage->saveGame(this);

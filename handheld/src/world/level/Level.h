@@ -232,6 +232,8 @@ public:
 
     void prepare();
     bool isNew() { return _isNew; }
+    // Once every chunk is there: a new world has no changes yet, in a saved one the generated chunks replace lost ones
+    void markGeneratedChunks();
 
     int getSeaLevel();
 

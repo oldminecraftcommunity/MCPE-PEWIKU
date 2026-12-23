@@ -239,6 +239,11 @@ void LevelChunk::clearUpdateMap() {
     unsaved = false;
 }
 
+void LevelChunk::fillUpdateMap() {
+    memset(updateMap, 0xff, sizeof(updateMap));
+    unsaved = true;
+}
+
 void LevelChunk::deleteBlockData() {
     delete[] blocks;
     blocks = nullptr;
