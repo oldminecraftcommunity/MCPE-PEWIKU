@@ -51,7 +51,6 @@ public:
 
     static bool readLevelData(const std::string& directory, LevelData& dest);
     static bool readPlayerData(const std::string& filename, LevelData& dest);
-    static bool writeLevelData(const std::string& datFileName, LevelData& dest, const std::vector<Player*>* players);
     static void saveLevelData(const std::string& directory, LevelData& levelData, std::vector<Player*>* players);
 
     int savePendingUnsavedChunks(int maxCount);

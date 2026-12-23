@@ -1,5 +1,6 @@
 #include "LevelData.h"
 #include "RegionFile.h"
+#include "SaveFile.h"
 #include "ExternalFileLevelStorage.h"
 #include "FolderMethods.h"
 #include "../chunk/LevelChunk.h"
@@ -13,10 +14,15 @@
 
 constexpr int ChunkVersion_Entity = 2;
 
-const char* const fnLevelDatOld = "level.dat_old";
-const char* const fnLevelDatNew = "level.dat_new";
 const char* const fnLevelDat = "level.dat";
 const char* const fnPlayerDat = "player.dat";
+
+static SaveFile levelFile(const std::string& directory) {
+    return SaveFile(directory + "/" + fnLevelDat, "", [](const SaveFile::Content& file) {
+        // The data of version 1 are not tags
+        return file.isComplete && (file.version == 1 || NbtIo::isWhole(file.data));
+    });
+}
 
 //
 // Helpers for converting old levels to newer
@@ -73,7 +79,6 @@ ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, c
     : levelId(levelId), levelPath(fullPath), guests(fullPath), loadedStorageVersion(SharedConstants::StorageVersion) {
     createFolderIfNotExists(levelPath.c_str());
 
-    std::string datFileName = levelPath + "/" + fnLevelDat;
     std::string levelFileName = levelPath + "/" + fnPlayerDat;
     loadedLevelData = new LevelData();
     if (readLevelData(levelPath, *loadedLevelData)) {
@@ -98,30 +103,6 @@ bool ExternalFileLevelStorage::openRegionFile() {
     return true;
 }
 
-// False if the file is missing or damaged. Then levelData gets what could be read
-static bool readLevelFile(const std::string& path, LevelData& levelData) {
-    FILE* file = fopen(path.c_str(), "rb");
-    if (!file) return false;
-
-    int version = 0, size = 0;
-    const bool known = fread(&version, sizeof(version), 1, file) == 1 && fread(&size, sizeof(size), 1, file) == 1 &&
-                       size > 0 && size <= getRemainingFileSize(file);
-    std::vector<unsigned char> data(known ? size : 0);
-    const bool complete = known && fread(data.data(), size, 1, file) == 1;
-    fclose(file);
-    if (!complete) return false;
-
-    if (version == 1) {
-        RakNet::BitStream bitStream(data.data(), size, false);
-        levelData.v1_read(bitStream, version);
-        return true;
-    }
-    const std::optional<CompoundTag> tag = version >= 2 ? NbtIo::read(data) : std::nullopt;
-    if (!tag) return false;
-    levelData.getTagData(*tag);
-    return NbtIo::isWhole(data);
-}
-
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {
     if (isReadOnly) return;
 
@@ -136,31 +117,11 @@ void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<P
 void ExternalFileLevelStorage::saveLevelData(
     const std::string& levelPath, LevelData& levelData, std::vector<Player*>* players
 ) {
-    std::string directory = levelPath + "/";
-    std::string tmpFile = directory + fnLevelDatNew;
-    std::string datFile = directory + fnLevelDat;
-    std::string oldFile = directory + fnLevelDatOld;
-
+    LOGV("Writing down level seed as: {}\n", levelData.getSeed());
     levelData.setStorageVersion(SharedConstants::StorageVersion);
-    if (!writeLevelData(tmpFile, levelData, players)) return;
+    const CompoundTag tag = players ? levelData.createTag(*players) : levelData.createTag();
 
-    // The previous save becomes the backup, unless it is damaged
-    if (LevelData previous; readLevelFile(datFile, previous)) {
-        remove(oldFile.c_str());
-        if (rename(datFile.c_str(), oldFile.c_str())) {
-            LOGE("Error@saveLevelData: Couldn't move savefile to level.dat_old\n");
-            return;
-        }
-    }
-    remove(datFile.c_str());
-    // Move the new save to level.dat
-    if (rename(tmpFile.c_str(), datFile.c_str())) {
-        LOGE("Error@saveLevelData: Couldn't move new file to level.dat\n");
-        return;
-    }
-
-    // Remove the temporary save, if the rename didn't do it
-    remove(tmpFile.c_str());
+    levelFile(levelPath).save(SharedConstants::StorageVersion, NbtIo::write(tag));
 }
 
 LevelData* ExternalFileLevelStorage::prepareLevel(Level* _level) {
@@ -169,51 +130,18 @@ LevelData* ExternalFileLevelStorage::prepareLevel(Level* _level) {
 }
 
 bool ExternalFileLevelStorage::readLevelData(const std::string& directory, LevelData& levelData) {
-    const std::string datFile = directory + "/" + fnLevelDat, oldFile = directory + "/" + fnLevelDatOld;
-    if (readLevelFile(datFile, levelData)) return true;
-
-    LevelData backup;
-    if (readLevelFile(oldFile, backup)) {
-        LOGW("{} is damaged or missing, its backup is used\n", datFile);
-        levelData = std::move(backup);
-        return true;
+    const SaveFile file = levelFile(directory);
+    SaveFile::Content content = file.read();
+    if (content.isComplete) {
+        if (content.version == 1) {
+            RakNet::BitStream bitStream(content.data.data(), static_cast<unsigned int>(content.data.size()), false);
+            levelData.v1_read(bitStream, content.version);
+        } else if (const std::optional<CompoundTag> tag = NbtIo::read(content.data)) {
+            levelData.getTagData(*tag);
+        }
     }
-
-    // The chunks of such a world can still be whole
-    const bool isWorld = exists(datFile.c_str()) || exists(oldFile.c_str());
-    if (isWorld) LOGE("{} and its backup are damaged, the seed and the player are lost\n", datFile);
-    return isWorld;
-}
-
-bool ExternalFileLevelStorage::writeLevelData(
-    const std::string& datFileName, LevelData& levelData, const std::vector<Player*>* players
-) {
-    LOGV("Writing down level seed as: {}\n", levelData.getSeed());
-    //return true;
-
-    // Write level info
-    FILE* file = fopen(datFileName.c_str(), "wb");
-    if (!file) return false;
-
-    std::vector<unsigned char> data;
-    if (levelData.getStorageVersion() == 1) {
-        RakNet::BitStream stream;
-        levelData.v1_write(stream);
-        data.assign(stream.GetData(), stream.GetData() + stream.GetNumberOfBytesUsed());
-    } else {
-        data = NbtIo::write(players ? levelData.createTag(*players) : levelData.createTag());
-    }
-
-    const int version = levelData.getStorageVersion(), size = static_cast<int>(data.size());
-    const bool written = fwrite(&version, sizeof(version), 1, file) == 1 && fwrite(&size, sizeof(size), 1, file) == 1 &&
-                         fwrite(data.data(), size, 1, file) == 1;
-    // A full disk can show only here
-    if (fclose(file) != 0 || !written) {
-        LOGE("Could not write {}\n", datFileName);
-        remove(datFileName.c_str());
-        return false;
-    }
-    return true;
+    // The chunks can be whole even if this file is not
+    return file.exists();
 }
 
 bool ExternalFileLevelStorage::readPlayerData(const std::string& filename, LevelData& dest) {

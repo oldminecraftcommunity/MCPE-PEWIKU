@@ -1,14 +1,14 @@
 #include "PlayerStorage.h"
 
-#include <cstdio>
-#include <cstring>
-#include <vector>
+#include <optional>
+#include <string_view>
 
 #include "FolderMethods.h"
+#include "SaveFile.h"
 #include "../../entity/player/Player.h"
 #include "../../../nbt/NbtIo.h"
 
-constexpr char Header[4] = {'P', 'L', 'R', '\0'};
+constexpr std::string_view Signature("PLR\0", 4);
 constexpr int Version = 1;
 
 PlayerStorage::PlayerStorage(const std::string& levelPath) : folder(levelPath + "/players") {}
@@ -24,42 +24,16 @@ void PlayerStorage::save(Player& player) const {
     player.saveWithoutId(tag);
     // A guest that comes back is not in the bed
     tag.putBoolean("Sleeping", false);
-    const std::vector<unsigned char> data = NbtIo::write(tag);
-    const int size = static_cast<int>(data.size());
-
-    // A crash must not leave half a file instead of the old one
-    const std::string fileName = getFileName(player);
-    const std::string newFileName = fileName + "_new";
-    FILE* file = fopen(newFileName.c_str(), "wb");
-    if (!file) return;
-    const bool written = fwrite(Header, sizeof(Header), 1, file) == 1 &&
-                         fwrite(&Version, sizeof(Version), 1, file) == 1 && fwrite(&size, sizeof(size), 1, file) == 1 &&
-                         fwrite(data.data(), size, 1, file) == 1;
-    if (fclose(file) != 0 || !written) {
-        LOGE("Could not save the player {}\n", player.name);
-        return;
-    }
-    remove(fileName.c_str());
-    rename(newFileName.c_str(), fileName.c_str());
+    SaveFile(getFileName(player), Signature).save(Version, NbtIo::write(tag));
 }
 
 bool PlayerStorage::load(Player& player) const {
     if (player.clientId == 0) return false;
 
-    FILE* file = fopen(getFileName(player).c_str(), "rb");
-    if (!file) return false;
+    const SaveFile::Content file = SaveFile(getFileName(player), Signature).read();
+    if (!file.isComplete || file.version != Version) return false;
 
-    char header[sizeof(Header)];
-    int version = 0, size = 0;
-    const bool known = fread(header, sizeof(header), 1, file) == 1 && memcmp(header, Header, sizeof(Header)) == 0 &&
-                       fread(&version, sizeof(version), 1, file) == 1 && version == Version &&
-                       fread(&size, sizeof(size), 1, file) == 1 && size > 0 && size <= getRemainingFileSize(file);
-    std::vector<unsigned char> data(known ? size : 0);
-    const bool complete = known && fread(data.data(), size, 1, file) == 1;
-    fclose(file);
-    if (!complete) return false;
-
-    const std::optional<CompoundTag> tag = NbtIo::read(data);
+    const std::optional<CompoundTag> tag = NbtIo::read(file.data);
     if (!tag) return false;
     player.load(*tag);
     return true;
