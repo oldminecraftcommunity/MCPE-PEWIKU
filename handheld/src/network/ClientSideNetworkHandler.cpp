@@ -37,6 +37,17 @@
 #include "../world/level/tile/LevelEvent.h"
 #include "../world/entity/item/FallingTile.h"
 
+namespace {
+
+void putInHand(Player& player, ItemInstance item) {
+    // The host tells only the held item, any slot will do
+    const int slot = Inventory::MAX_SELECTION_SIZE;
+    player.inventory->replaceSlot(slot, item.isNull() ? nullptr : &item);
+    player.inventory->moveToSelectedSlot(slot, true);
+}
+
+} // namespace
+
 ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
     : minecraft(minecraft), raknetInstance(raknetInstance) {
     rakPeer = raknetInstance->getPeer();
@@ -246,14 +257,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
     player->name = packet->name.C_String();
     player->owner = packet->owner;
     player->getEntityData()->assignValues(&packet->unpack);
-    int slot = Inventory::MAX_SELECTION_SIZE;
-    if (packet->carriedItemId == 0) {
-        player->inventory->clearSlot(slot);
-    } else {
-        ItemInstance newItem(packet->carriedItemId, 1, packet->carriedItemAuxValue);
-        player->inventory->replaceSlot(slot, &newItem);
-    }
-    player->inventory->moveToSelectedSlot(slot, true);
+    putInHand(*player, packet->getCarriedItem());
     //player->resetPos();
 
     minecraft->showMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
@@ -298,9 +302,10 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveEn
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemEntityPacket* packet) {
     if (!level) return;
 
-    ItemEntity* entity = new ItemEntity(
-        level, packet->x, packet->y, packet->z, ItemInstance(packet->itemId, packet->itemCount, packet->auxValue)
-    );
+    const ItemInstance item = packet->getItem();
+    if (item.isNull()) return;
+
+    ItemEntity* entity = new ItemEntity(level, packet->x, packet->y, packet->z, item);
     entity->entityId = packet->id;
     entity->xd = packet->xa();
     entity->yd = packet->ya();
@@ -625,25 +630,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerEq
         LOGW("Attempted to modify local player's inventory\n");
         return;
     }
-    // override the player's inventory
-    //int slot = player->inventory->getSlot(packet->itemId, packet->itemAuxValue);
-    //if (slot >= 0) {
-    //  player->inventory->moveToSelectedSlot(slot, true);
-    //item->id = packet->itemId;
-    //item->setAuxValue(packet->itemAuxValue);
-    //item->count = 63;
-    int slot = Inventory::MAX_SELECTION_SIZE;
-    if (slot >= 0) {
-        if (packet->itemId == 0) {
-            player->inventory->clearSlot(slot);
-        } else {
-            ItemInstance newItem(packet->itemId, 63, packet->itemAuxValue);
-            player->inventory->replaceSlot(slot, &newItem);
-        }
-        player->inventory->moveToSelectedSlot(slot, true);
-    } else {
-        LOGW("Warning: Remote player doesn't have his thing, Odd!\n");
-    }
+    putInHand(*player, packet->getItem());
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerArmorEquipmentPacket* packet) {

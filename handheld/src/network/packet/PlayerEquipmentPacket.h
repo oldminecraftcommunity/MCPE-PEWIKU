@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__PlayerEquipmentPacket_H__
 
 #include "../Packet.h"
+#include "../../world/item/ItemInstance.h"
 
 class PlayerEquipmentPacket : public Packet
 {
@@ -42,6 +43,9 @@ public:
     void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback) override {
         callback->handle(source, (PlayerEquipmentPacket*)this);
     }
+
+    // The count is not sent, the player may eat many before the next packet
+    ItemInstance getItem() const { return PacketUtil::makeItemInstance(itemId, 63, itemAuxValue); }
 };
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__PlayerEquipmentPacket_H__*/

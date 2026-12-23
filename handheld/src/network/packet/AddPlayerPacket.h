@@ -73,6 +73,10 @@ public:
         callback->handle(source, (AddPlayerPacket*)this);
     }
 
+    ItemInstance getCarriedItem() const {
+        return PacketUtil::makeItemInstance(carriedItemId, 1, carriedItemAuxValue);
+    }
+
     RakNet::RakNetGUID owner;
     RakNet::RakString name;
     int entityId = 0;

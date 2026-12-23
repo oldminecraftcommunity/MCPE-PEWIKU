@@ -501,6 +501,41 @@ TEST_CASE("an unknown item from the network becomes an empty one") {
     CHECK(PacketUtil::makeItemInstance(Item::coal->id, 3, 1).count == 3);
 }
 
+TEST_CASE("an item of another version is not shown") {
+    initWorldStatics();
+    AddPlayerPacket player;
+    AddItemEntityPacket dropped;
+    PlayerEquipmentPacket held;
+    dropped.itemCount = 3;
+
+    // A pumpkin of 0.8.1
+    player.carriedItemId = dropped.itemId = 86;
+    held.itemId = 86;
+    CHECK(player.getCarriedItem().isNull());
+    CHECK(dropped.getItem().isNull());
+    CHECK(held.getItem().isNull());
+
+    player.carriedItemId = dropped.itemId = (short)Item::coal->id;
+    held.itemId = (unsigned short)Item::coal->id;
+    CHECK(player.getCarriedItem().id == Item::coal->id);
+    CHECK(dropped.getItem().count == 3);
+    CHECK(held.getItem().id == Item::coal->id);
+}
+
+TEST_CASE("armor of another version is not worn") {
+    MobArena arena;
+    Player* player = arena.addPlayer(8, 8);
+    PlayerArmorEquipmentPacket packet(player);
+    for (int id = 0; id < 128; ++id)
+        if (!Item::exists(id + 256)) packet.head = (signed char)id;
+    REQUIRE(packet.head > 0);
+    packet.torso = (signed char)(Item::chestplate_iron->id - 256);
+    packet.fillIn(player);
+    CHECK(ItemInstance::matchesNulls(player->getArmor(ArmorItem::SLOT_HEAD), nullptr));
+    REQUIRE(player->getArmor(ArmorItem::SLOT_TORSO));
+    CHECK(player->getArmor(ArmorItem::SLOT_TORSO)->id == Item::chestplate_iron->id);
+}
+
 TEST_CASE("a login of an older version is read") {
     LoginPacket packet;
     read(packet, std::string("\0\3Bob\0\0\0\x09\0\0\0\x09", 13));

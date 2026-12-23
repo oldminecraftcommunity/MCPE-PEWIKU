@@ -57,6 +57,8 @@ public:
         callback->handle(source, (AddItemEntityPacket*)this);
     }
 
+    ItemInstance getItem() const { return PacketUtil::makeItemInstance(itemId, itemCount, auxValue); }
+
     float xa() { return (float)(_xa) / 128.0f; }
     float ya() { return (float)(_ya) / 128.0f; }
     float za() { return (float)(_za) / 128.0f; }

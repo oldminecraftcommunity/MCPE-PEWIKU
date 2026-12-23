@@ -64,12 +64,8 @@ private:
     }
 
     void set(Player* p, signed char s, int slot) {
-        if (s < 0)
-            p->setArmor(slot, nullptr);
-        else {
-            ItemInstance item((int)s + 256, 1, 0);
-            p->setArmor(slot, &item);
-        }
+        const ItemInstance item = s < 0 ? ItemInstance() : PacketUtil::makeItemInstance(s + 256, 1, 0);
+        p->setArmor(slot, item.isNull() ? nullptr : &item);
     }
 };
 
