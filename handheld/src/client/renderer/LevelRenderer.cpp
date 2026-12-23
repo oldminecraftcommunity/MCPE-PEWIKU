@@ -2,7 +2,6 @@
 
 #include <cmath>
 
-#include "DirtyChunkSorter.h"
 #include "DistanceChunkSorter.h"
 #include "Chunk.h"
 #include "EntityShading.h"
@@ -135,7 +134,6 @@ void LevelRenderer::allChanged() {
     sortedChunks = new Chunk*[chunksLength];
 
     int id = 0;
-    int count = 0;
 
     xMinChunk = 0;
     yMinChunk = 0;
@@ -154,12 +152,9 @@ void LevelRenderer::allChanged() {
                     new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, &chunkBuffers[id]);
 
                 chunk->visible = true;
-                chunk->id = count++;
-                chunk->setDirty();
-
                 chunks[c] = chunk;
                 sortedChunks[c] = chunk;
-                dirtyChunks.push_back(chunk);
+                dirtyChunks.add(*chunk);
 
                 id += 3;
             }
@@ -170,7 +165,7 @@ void LevelRenderer::allChanged() {
         Entity* player = mc->cameraTargetPlayer;
         if (player != nullptr) {
             this->resortChunks(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
-            DistanceChunkSorter distanceSorter(player);
+            DistanceChunkSorter distanceSorter(Vec3(player->x, player->y, player->z));
             std::sort(sortedChunks, sortedChunks + chunksLength, distanceSorter);
         }
     }
@@ -203,8 +198,6 @@ void LevelRenderer::resortChunks(int xc, int yc, int zc) {
     yMaxChunk = INT_MIN;
     zMaxChunk = INT_MIN;
 
-    int dirty = 0;
-
     int s2 = xChunks * CHUNK_SIZE;
     int s1 = s2 / 2;
 
@@ -235,12 +228,7 @@ void LevelRenderer::resortChunks(int xc, int yc, int zc) {
                 if (yy > yMaxChunk) yMaxChunk = yy;
 
                 Chunk* chunk = chunks[(z * yChunks + y) * xChunks + x];
-                bool wasDirty = chunk->isDirty();
-                chunk->setPos(xx, yy, zz);
-                if (!wasDirty && chunk->isDirty()) {
-                    dirtyChunks.push_back(chunk);
-                    ++dirty;
-                }
+                if (chunk->setPos(xx, yy, zz)) dirtyChunks.add(*chunk);
             }
         }
     }
@@ -250,14 +238,6 @@ int LevelRenderer::render(Mob* player, int layer, float alpha) {
     PROFILE_ZONE("terrain");
     if (mc->options.viewDistance != lastViewDistance) {
         allChanged();
-    }
-
-    for (int i = 0; i < 10; i++) {
-        chunkFixOffs = (chunkFixOffs + 1) % chunksLength;
-        Chunk* c = chunks[chunkFixOffs];
-        if (c->isDirty() && std::find(dirtyChunks.begin(), dirtyChunks.end(), c) == dirtyChunks.end()) {
-            dirtyChunks.push_back(c);
-        }
     }
 
     if (layer == 0) {
@@ -276,7 +256,7 @@ int LevelRenderer::render(Mob* player, int layer, float alpha) {
         zOld = player->z;
 
         resortChunks(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
-        DistanceChunkSorter distanceSorter(player);
+        DistanceChunkSorter distanceSorter(Vec3(player->x, player->y, player->z));
         std::sort(sortedChunks, sortedChunks + chunksLength, distanceSorter);
     }
 
@@ -422,160 +402,15 @@ void LevelRenderer::tick() {
     mobCracks.tick();
 }
 
-bool LevelRenderer::updateDirtyChunks(Mob* player, bool force) {
+void LevelRenderer::updateDirtyChunks(const Mob& camera) {
     PROFILE_ZONE("update chunks");
-    bool slow = false;
+    constexpr std::chrono::milliseconds MaxTime(4);
+    dirtyChunks.rebuild(Vec3(camera.x, camera.y, camera.z), MaxTime);
+}
 
-    if (slow) {
-        DirtyChunkSorter dirtySorter(player);
-        std::sort(dirtyChunks.begin(), dirtyChunks.end(), dirtySorter);
-        const auto s = std::ssize(dirtyChunks) - 1;
-        const auto amount = std::ssize(dirtyChunks);
-        for (std::ptrdiff_t i = 0; i < amount; i++) {
-            Chunk* chunk = dirtyChunks[s - i];
-            if (!force) {
-                if (chunk->distanceToSqr(player) > 16 * 16) {
-                    if (chunk->visible) {
-                        if (i >= MAX_VISIBLE_REBUILDS_PER_FRAME) return false;
-                    } else {
-                        if (i >= MAX_INVISIBLE_REBUILDS_PER_FRAME) return false;
-                    }
-                }
-            } else {
-                if (!chunk->visible) continue;
-            }
-            chunk->rebuild();
-
-            dirtyChunks.erase(std::find(dirtyChunks.begin(), dirtyChunks.end(), chunk)); // @q: s-i?
-            chunk->setClean();
-        }
-
-        return dirtyChunks.size() == 0;
-    } else {
-        const int count = 3;
-
-        DirtyChunkSorter dirtyChunkSorter(player);
-        Chunk* toAdd[count] = {nullptr};
-        std::vector<Chunk*>* nearChunks = nullptr;
-
-        const auto pendingChunkSize = std::ssize(dirtyChunks);
-        int pendingChunkRemoved = 0;
-
-        for (std::ptrdiff_t i = 0; i < pendingChunkSize; i++) {
-            Chunk* chunk = dirtyChunks[i];
-
-            if (!force) {
-                if (chunk->distanceToSqr(player) > 1024.0f) {
-                    int index;
-
-                    // is this chunk in the closest <count>?
-                    for (index = 0; index < count; index++) {
-                        if (toAdd[index] != nullptr && dirtyChunkSorter(toAdd[index], chunk) == false) {
-                            break;
-                        }
-                    }
-
-                    index--;
-
-                    if (index > 0) {
-                        int x = index;
-                        while (--x != 0) {
-                            toAdd[x - 1] = toAdd[x];
-                        }
-                        toAdd[index] = chunk;
-                    }
-
-                    continue;
-                }
-            } else if (!chunk->visible) {
-                continue;
-            }
-
-            // chunk is very close -- always render
-
-            if (nearChunks == nullptr) {
-                nearChunks = new std::vector<Chunk*>();
-            }
-
-            pendingChunkRemoved++;
-            nearChunks->push_back(chunk);
-            dirtyChunks[i] = nullptr;
-        }
-
-        // if there are nearby chunks that need to be prepared for
-        // rendering, sort them and then process them
-        constexpr float MaxFrameTime = 1.0f / 100.0f;
-        Stopwatch chunkWatch;
-        chunkWatch.start();
-
-        if (nearChunks != nullptr) {
-            if (nearChunks->size() > 1) {
-                std::sort(nearChunks->begin(), nearChunks->end(), dirtyChunkSorter);
-            }
-
-            for (auto i = std::ssize(*nearChunks) - 1; i >= 0; i--) {
-                Chunk* chunk = (*nearChunks)[i];
-                chunk->rebuild();
-                chunk->setClean();
-            }
-            delete nearChunks;
-        }
-
-        // render the nearest <count> chunks (farther than 1024 units away)
-        int secondaryRemoved = 0;
-
-        for (int i = count - 1; i >= 0; i--) {
-            Chunk* chunk = toAdd[i];
-            if (chunk != nullptr) {
-
-                float ttt = chunkWatch.stopContinue();
-                if (ttt >= MaxFrameTime) {
-                    break;
-                }
-
-                if (!chunk->visible && i != count - 1) {
-                    // escape early if chunks aren't ready
-                    toAdd[i] = nullptr;
-                    toAdd[0] = nullptr;
-                    break;
-                }
-                toAdd[i]->rebuild();
-                toAdd[i]->setClean();
-                secondaryRemoved++;
-            }
-        }
-
-        // compact by removing nulls
-        size_t cursor = 0;
-        size_t target = 0;
-        const size_t arraySize = dirtyChunks.size();
-        while (cursor != arraySize) {
-            Chunk* chunk = dirtyChunks[cursor];
-            if (chunk != nullptr) {
-                bool remove = false;
-                for (int i = 0; i < count && !remove; i++)
-                    if (chunk == toAdd[i]) {
-                        remove = true;
-                    }
-
-                if (!remove) {
-                    //if (chunk == toAdd[0] || chunk == toAdd[1] || chunk == toAdd[2]) {
-                    //  ; // this chunk was rendered and should be removed
-                    //} else {
-                    if (target != cursor) {
-                        dirtyChunks[target] = chunk;
-                    }
-                    target++;
-                }
-            }
-            cursor++;
-        }
-
-        // trim
-        if (cursor > target) dirtyChunks.erase(dirtyChunks.begin() + target, dirtyChunks.end());
-
-        return pendingChunkSize == (pendingChunkRemoved + secondaryRemoved);
-    }
+void LevelRenderer::updateVisibleChunks() {
+    PROFILE_ZONE("update chunks");
+    dirtyChunks.rebuildVisible();
 }
 
 void LevelRenderer::renderHit(
@@ -686,11 +521,7 @@ void LevelRenderer::setDirty(int x0, int y0, int z0, int x1, int y1, int z1) {
                 if (zz < 0) zz += zChunks;
 
                 int p = ((zz)*yChunks + (yy)) * xChunks + (xx);
-                Chunk* chunk = chunks[p];
-                if (!chunk->isDirty()) {
-                    dirtyChunks.push_back(chunk);
-                    chunk->setDirty();
-                }
+                dirtyChunks.add(*chunks[p]);
             }
         }
     }

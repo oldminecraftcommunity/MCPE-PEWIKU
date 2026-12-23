@@ -251,7 +251,7 @@ void GameRenderer::renderLevel(float a) {
         frustum.prepare(xOff, yOff, zOff);
 
         mc->levelRenderer->cull(&frustum, a);
-        mc->levelRenderer->updateDirtyChunks(cameraEntity, false);
+        mc->levelRenderer->updateDirtyChunks(*cameraEntity);
 
         if (mc->options.fancySkies) {
             prepareAndRenderClouds(levelRenderer, a);
@@ -683,7 +683,7 @@ void GameRenderer::drawSelection(Player* player, float a) {
 }
 
 void GameRenderer::updateAllChunks() {
-    mc->levelRenderer->updateDirtyChunks(mc->cameraTargetPlayer, true);
+    mc->levelRenderer->updateVisibleChunks();
 }
 
 void GameRenderer::settleFog() {

@@ -5,6 +5,7 @@
 
 #include "RenderChunk.h"
 #include "../../world/phys/AABB.h"
+#include "../../world/phys/Vec3.h"
 
 class Level;
 class Entity;
@@ -19,15 +20,16 @@ class Chunk
 public:
     Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf);
 
-    void setPos(int x, int y, int z);
+    // False if the chunk is there already
+    bool setPos(int x, int y, int z);
 
     void rebuild();
     void setDirty();
-    void setClean();
-    bool isDirty();
+    bool isDirty() const;
+    bool isBuilt() const;
     void reset();
 
-    float distanceToSqr(const Entity* player) const;
+    float distanceToSqr(const Vec3& point) const;
     float squishedDistanceToSqr(const Entity* player) const;
 
     RenderChunk& getRenderChunk(int layer);
@@ -47,7 +49,6 @@ public:
     float radius;
     AABB bb;
 
-    int id;
     bool visible = false;
 
     RenderChunk renderChunk[NumLayers];

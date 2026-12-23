@@ -5,6 +5,7 @@
 
 #include "../../world/level/LevelListener.h"
 #include "../../world/phys/Vec3.h"
+#include "RebuildQueue.h"
 #include "RenderList.h"
 #include "TileCracks.h"
 #include "entity/EntityShadows.h"
@@ -28,8 +29,6 @@ class LevelRenderer : public LevelListener
 {
 public:
     static constexpr int CHUNK_SIZE = 16;
-    static constexpr int MAX_VISIBLE_REBUILDS_PER_FRAME = 3;
-    static constexpr int MAX_INVISIBLE_REBUILDS_PER_FRAME = 1;
 
     float xOld = -9999;
     float yOld = -9999;
@@ -61,7 +60,10 @@ public:
     void entityAdded(Entity* entity) override;
 
     void tick();
-    bool updateDirtyChunks(Mob* player, bool force);
+    // As many as there is time for in a frame
+    void updateDirtyChunks(const Mob& camera);
+    // For a picture, however long it takes
+    void updateVisibleChunks();
     void setDirty(int x0, int y0, int z0, int x1, int y1, int z1);
     void tileChanged(int x, int y, int z) override;
     void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) override;
@@ -104,13 +106,12 @@ private:
     RenderList renderList; //[renderListsLength];
 
     int totalChunks = 0, offscreenChunks = 0, renderedChunks = 0, emptyChunks = 0;
-    int chunkFixOffs = 0;
 
     int xMinChunk = 0, yMinChunk = 0, zMinChunk = 0;
     int xMaxChunk = 0, yMaxChunk = 0, zMaxChunk = 0;
 
     Level* level = nullptr;
-    std::vector<Chunk*> dirtyChunks;
+    RebuildQueue<Chunk> dirtyChunks;
 
     Chunk** chunks = nullptr;
     Chunk** sortedChunks = nullptr;

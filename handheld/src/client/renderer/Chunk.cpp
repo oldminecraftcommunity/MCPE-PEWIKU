@@ -26,8 +26,8 @@ Chunk::Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf)
     setPos(x, y, z);
 }
 
-void Chunk::setPos(int x, int y, int z) {
-    if (x == this->x && y == this->y && z == this->z) return;
+bool Chunk::setPos(int x, int y, int z) {
+    if (x == this->x && y == this->y && z == this->z) return false;
 
     reset();
     this->x = x;
@@ -41,12 +41,10 @@ void Chunk::setPos(int x, int y, int z) {
     const float yp = 2.0f;
     const float yn = 0.0f;
     bb.set(x - xzg, y - yn, z - xzg, x + xs + xzg, y + ys + yp, z + zs + xzg);
-
-    setDirty();
+    return true;
 }
 
 void Chunk::rebuild() {
-    if (!dirty) return;
     PROFILE_ZONE("rebuild chunk");
     //if (!visible) return;
     updates++;
@@ -128,13 +126,13 @@ void Chunk::rebuild() {
     }
 
     compiled = true;
-    return;
+    dirty = false;
 }
 
-float Chunk::distanceToSqr(const Entity* player) const {
-    float xd = (float)(player->x - xm);
-    float yd = (float)(player->y - ym);
-    float zd = (float)(player->z - zm);
+float Chunk::distanceToSqr(const Vec3& point) const {
+    const float xd = point.x - xm;
+    const float yd = point.y - ym;
+    const float zd = point.z - zm;
     return xd * xd + yd * yd + zd * zd;
 }
 
@@ -172,12 +170,12 @@ void Chunk::setDirty() {
     dirty = true;
 }
 
-void Chunk::setClean() {
-    dirty = false;
+bool Chunk::isDirty() const {
+    return dirty;
 }
 
-bool Chunk::isDirty() {
-    return dirty;
+bool Chunk::isBuilt() const {
+    return compiled;
 }
 
 void Chunk::resetUpdates() {

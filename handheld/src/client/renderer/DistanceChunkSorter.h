@@ -3,19 +3,18 @@
 
 // package net.minecraft.client.renderer;
 
-#include "../../world/entity/Entity.h"
 #include "Chunk.h"
 
 class DistanceChunkSorter
 {
-    Entity* player;
+    Vec3 camera;
 
 public:
-    DistanceChunkSorter(Entity* player) { this->player = player; }
+    explicit DistanceChunkSorter(const Vec3& camera) : camera(camera) {}
 
     bool operator()(const Chunk* c0, const Chunk* c1) {
-        float d0 = c0->distanceToSqr(player);
-        float d1 = c1->distanceToSqr(player);
+        float d0 = c0->distanceToSqr(camera);
+        float d1 = c1->distanceToSqr(camera);
         if (d0 > 32 * 32 && c0->y < 64) d0 *= 10.0f;
         if (d1 > 32 * 32 && c1->y < 64) d1 *= 10.0f;
         return d0 < d1; //? -1 : 1;
