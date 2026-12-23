@@ -29,12 +29,12 @@
 #include "../../network/packet/SetEntityMotionPacket.h"
 #include "../item/ArmorItem.h"
 
-static const int BurnTimeAtGuest = 8 * SharedConstants::TicksPerSecond;
-static const int GrudgeTime = 3 * SharedConstants::TicksPerSecond;
-static const int HurtByPlayerTime = 5 * SharedConstants::TicksPerSecond;
+constexpr int BurnTimeAtGuest = 8 * SharedConstants::TicksPerSecond;
+constexpr int GrudgeTime = 3 * SharedConstants::TicksPerSecond;
+constexpr int HurtByPlayerTime = 5 * SharedConstants::TicksPerSecond;
 // How far a rider looks aside of its mount, and the share of it that the body turns
-static const float MaxRiderLook = 90;
-static const float RiderBodyShare = 1 / 3.0f;
+constexpr float MaxRiderLook = 90;
+constexpr float RiderBodyShare = 1 / 3.0f;
 
 Mob::Mob(Level* level)
 	: super(level),

@@ -6,8 +6,8 @@
 #include "../../monster/HumanoidMonster.h"
 #include "../../../../util/Mth.h"
 
-static const float AttackRadius = 10;
-static const int SeeTimeBeforeStop = 20;
+constexpr float AttackRadius = 10;
+constexpr int SeeTimeBeforeStop = 20;
 
 ArrowAttackGoal::ArrowAttackGoal(HumanoidMonster* mob, float speedModifier, int attackInterval)
 :	mob(mob),

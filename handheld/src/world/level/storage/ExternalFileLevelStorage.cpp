@@ -12,8 +12,8 @@
 #include <raknet/GetTime.h>
 #include "../tile/entity/TileEntity.h"
 
-static const int ChunkVersion_Light = 1;
-static const int ChunkVersion_Entity = 2;
+constexpr int ChunkVersion_Light = 1;
+constexpr int ChunkVersion_Entity = 2;
 
 const char* const fnLevelDatOld = "level.dat_old";
 const char* const fnLevelDatNew = "level.dat_new";

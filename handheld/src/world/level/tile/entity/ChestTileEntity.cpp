@@ -13,9 +13,9 @@
 #include "../../../../util/Mth.h"
 #include <cstdlib>
 
-static const int OpenDelay = 6;
-static const int SyncInterval = 4 * SharedConstants::TicksPerSecond;
-static const float LidSpeed = 0.1f;
+constexpr int OpenDelay = 6;
+constexpr int SyncInterval = 4 * SharedConstants::TicksPerSecond;
+constexpr float LidSpeed = 0.1f;
 
 ChestTileEntity::ChestTileEntity()
 :	super(TileEntityType::Chest),

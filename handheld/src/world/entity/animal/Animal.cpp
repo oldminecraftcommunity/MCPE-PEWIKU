@@ -19,10 +19,10 @@
 #include "../../level/tile/Tile.h"
 #include "../../../nbt/CompoundTag.h"
 
-static const int InLoveTicks = 600;
+constexpr int InLoveTicks = 600;
 // While in love, a heart rises every so many ticks
-static const int HeartInterval = 16;
-static const int HeartBurst = 7;
+constexpr int HeartInterval = 16;
+constexpr int HeartBurst = 7;
 
 Animal::Animal( Level* level )
 :	super(level),

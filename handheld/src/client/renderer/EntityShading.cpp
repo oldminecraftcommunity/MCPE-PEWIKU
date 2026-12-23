@@ -18,7 +18,7 @@ static const struct {
 	{ {  0,  0,  1, 0 },  0.1f },
 	{ {  0,  0, -1, 0 },  0.1f }
 };
-static const int NumLights = sizeof(Lights) / sizeof(Lights[0]);
+constexpr int NumLights = sizeof(Lights) / sizeof(Lights[0]);
 
 bool EntityShading::isOn = false;
 

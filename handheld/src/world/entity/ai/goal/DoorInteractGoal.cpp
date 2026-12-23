@@ -6,7 +6,7 @@
 #include "../../../level/tile/DoorTile.h"
 #include "../../../../util/Mth.h"
 
-static const float DoorReach = 1.5f;
+constexpr float DoorReach = 1.5f;
 
 DoorInteractGoal::DoorInteractGoal(Mob* mob)
 :	mob(mob),

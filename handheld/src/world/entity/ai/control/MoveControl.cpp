@@ -7,7 +7,7 @@
 #include "../../Mob.h"
 #include "../../../../util/Mth.h"
 
-static const float MaxTurn = 30;
+constexpr float MaxTurn = 30;
 
 MoveControl::MoveControl(Mob* mob)
 :	mob(mob),

@@ -3,7 +3,7 @@
 #include "../components/form/FormLayout.h"
 #include "../../../locale/I18n.h"
 
-static const int ColumnWidth = 300, SideMargin = 10;
+constexpr int ColumnWidth = 300, SideMargin = 10;
 
 FormScreen::FormScreen(const std::string& titleId)
 :	MenuScreen(titleId)

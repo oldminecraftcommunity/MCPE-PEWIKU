@@ -3,7 +3,7 @@
 #include <algorithm>
 
 // A zombie takes 24 ticks to the next stage
-static const int KeepTicks = 40;
+constexpr int KeepTicks = 40;
 
 void TileCracks::add(const TilePos& pos, int stage)
 {

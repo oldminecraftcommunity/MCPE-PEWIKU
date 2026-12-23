@@ -5,7 +5,7 @@
 #include "../../../level/TilePos.h"
 #include "../../../../util/Mth.h"
 
-static const int Tries = 10;
+constexpr int Tries = 10;
 
 bool RandomPos::getPos(Vec3& outPos, PathfinderMob* mob, int xzDist, int yDist)
 {

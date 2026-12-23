@@ -13,7 +13,7 @@
 #include "../../network/packet/RemoveBlockPacket.h"
 #include "../../world/entity/player/Abilities.h"
 
-static const int DestructionTickDelay = 10;
+constexpr int DestructionTickDelay = 10;
 
 CreativeMode::CreativeMode(Minecraft* minecraft)
 :	super(minecraft)

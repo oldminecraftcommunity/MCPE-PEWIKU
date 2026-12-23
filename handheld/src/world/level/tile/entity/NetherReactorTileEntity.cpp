@@ -187,7 +187,7 @@ ItemInstance NetherReactorTileEntity::GetLowOddsSpawnItem() {
 }
 
 bool NetherReactorTileEntity::checkLevelChange( int progress ) {
-	static const int levelChangeTime[] = {10, 13, 20, 22, 25, 30, 34, 36, 38, 40};
+	constexpr int levelChangeTime[] = {10, 13, 20, 22, 25, 30, 34, 36, 38, 40};
 	const int count = sizeof(levelChangeTime) / sizeof(levelChangeTime[0]);
 	for(int a = 0; a < count; ++a) {
 		if(levelChangeTime[a] == progress)

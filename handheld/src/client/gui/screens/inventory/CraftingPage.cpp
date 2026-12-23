@@ -14,11 +14,11 @@
 #include "../../../../world/item/crafting/Recipes.h"
 #include <algorithm>
 
-static const int CategoryGap = 2;
-static const int LineHeight = 10;
-static const int IngredientHeight = 20;
-static const int IngredientColumns = 2, IngredientRows = 2;
-static const int CraftButtonHeight = 24;
+constexpr int CategoryGap = 2;
+constexpr int LineHeight = 10;
+constexpr int IngredientHeight = 20;
+constexpr int IngredientColumns = 2, IngredientRows = 2;
+constexpr int CraftButtonHeight = 24;
 
 CraftingPage::CraftingPage(Minecraft* minecraft, CraftingPlace place)
 :	InventoryPage(minecraft),

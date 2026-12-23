@@ -4,8 +4,8 @@
 #include "../util/RandomPos.h"
 #include "../../PathfinderMob.h"
 
-static const int MaxNoActionTime = 100;
-static const int Interval = 120;
+constexpr int MaxNoActionTime = 100;
+constexpr int Interval = 120;
 
 RandomStrollGoal::RandomStrollGoal(PathfinderMob* mob, float speedModifier)
 :	mob(mob),

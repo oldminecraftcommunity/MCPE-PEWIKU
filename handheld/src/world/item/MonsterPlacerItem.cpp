@@ -25,8 +25,8 @@ const MonsterPlacerItem::Egg MonsterPlacerItem::Eggs[] = {
 };
 const int MonsterPlacerItem::NumEggs = sizeof(Eggs) / sizeof(Eggs[0]);
 
-static const int IconRow = 13;
-static const float BabyAnimalChance = 0.05f;
+constexpr int IconRow = 13;
+constexpr float BabyAnimalChance = 0.05f;
 
 // A mob that does not fit where the egg hit steps toward the player, a block at a time
 static void moveOutOfBlocks(Level* level, Mob& mob, const Vec3& player)

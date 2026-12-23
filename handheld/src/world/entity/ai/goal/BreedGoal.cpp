@@ -5,12 +5,12 @@
 #include "../../animal/Animal.h"
 #include "../../../level/Level.h"
 
-static const float PartnerRange = 8;
-static const int LoveTicks = 60;
-static const float BreedDistance = 3;
+constexpr float PartnerRange = 8;
+constexpr int LoveTicks = 60;
+constexpr float BreedDistance = 3;
 // Ages: the parents rest before they can breed again, the baby grows up
-static const int ParentRestAge = 6000;
-static const int BabyAge = -24000;
+constexpr int ParentRestAge = 6000;
+constexpr int BabyAge = -24000;
 
 BreedGoal::BreedGoal(Animal* animal, float speedModifier)
 :	animal(animal),

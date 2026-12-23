@@ -6,7 +6,7 @@
 #include "../../../player/Player.h"
 #include "../../../../../util/Mth.h"
 
-static const int MaxUnseenTicks = 60;
+constexpr int MaxUnseenTicks = 60;
 
 TargetGoal::TargetGoal(PathfinderMob* mob, bool mustSee, bool mustReach)
 :	mob(mob),

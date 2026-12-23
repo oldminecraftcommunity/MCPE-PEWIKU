@@ -3,8 +3,8 @@
 #include "../../style/GuiColors.h"
 #include "../../../Minecraft.h"
 
-static const int DetailSize = 24, DetailMargin = (PlayRow::Height - DetailSize) / 2;
-static const int TextLeft = 38, TextMargin = 8;
+constexpr int DetailSize = 24, DetailMargin = (PlayRow::Height - DetailSize) / 2;
+constexpr int TextLeft = 38, TextMargin = 8;
 
 PlayRow::PlayRow()
 :	Button(0, Height),

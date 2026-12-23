@@ -3,7 +3,7 @@
 #include <climits>
 #include <random>
 
-static const int MAX_COPIES = 100;
+constexpr int MAX_COPIES = 100;
 
 static std::string getFileName(int copyNumber)
 {

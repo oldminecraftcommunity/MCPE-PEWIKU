@@ -9,8 +9,8 @@
 #include "../../level/tile/Tile.h"
 #include "../../../util/Mth.h"
 
-static const int StuckCheckInterval = 100;
-static const float StuckDistance = 1.5f;
+constexpr int StuckCheckInterval = 100;
+constexpr float StuckDistance = 1.5f;
 
 PathNavigation::PathNavigation(Mob* mob, Level* level)
 :	mob(mob),

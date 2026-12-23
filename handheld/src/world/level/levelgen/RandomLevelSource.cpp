@@ -12,7 +12,7 @@
 #include "../tile/HeavyTile.h"
 #include "../../../util/Random.h"
 
-static const int MAX_BUFFER_SIZE = 1024;
+constexpr int MAX_BUFFER_SIZE = 1024;
 
 RandomLevelSource::RandomLevelSource(Level* level, long seed, int version, bool spawnMobs)
 	: random(seed),

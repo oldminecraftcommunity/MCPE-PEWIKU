@@ -4,7 +4,7 @@
 #include "../../nbt/CompoundTag.h"
 
 // 0.12.3 counts the age twice a tick: a baby grows up in 10 minutes
-static const int AgingPerTick = 2;
+constexpr int AgingPerTick = 2;
 
 AgableMob::AgableMob( Level* level )
 :   super(level),

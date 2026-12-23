@@ -13,7 +13,7 @@
 #include "../../../../world/level/tile/entity/ChestTileEntity.h"
 #include <algorithm>
 
-static const float FlightSeconds = 0.3f;
+constexpr float FlightSeconds = 0.3f;
 
 ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
 :	super(new ChestMenu(chest)),

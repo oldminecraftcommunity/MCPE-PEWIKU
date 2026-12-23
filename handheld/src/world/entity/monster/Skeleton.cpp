@@ -13,8 +13,8 @@
 #include "../../item/Item.h"
 #include "../../level/Level.h"
 
-static const float SwordChance = 0.05f;
-static const float IronSwordShare = 0.25f;
+constexpr float SwordChance = 0.05f;
+constexpr float IronSwordShare = 0.25f;
 
 Skeleton::Skeleton(Level* level)
 :	super(level)

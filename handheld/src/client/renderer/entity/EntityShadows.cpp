@@ -4,10 +4,10 @@
 #include "../../../util/Mth.h"
 
 // The volume that a shadow fills, from the feet down, in radii of the shadow
-static const int NumSides = 13;
-static const float TopRadius = 0.75f, BottomRadius = 0.25f, Depth = 3;
+constexpr int NumSides = 13;
+constexpr float TopRadius = 0.75f, BottomRadius = 0.25f, Depth = 3;
 // Up to the surface of a layer of snow, which feet sink in
-static const float AboveFeet = 0.16f;
+constexpr float AboveFeet = 0.16f;
 
 EntityShadows::EntityShadows()
 :	bufferId(0),

@@ -10,13 +10,8 @@ static Random _rand;
 
 namespace Mth
 {
-	const float PI = 3.1415926535897932384626433832795028841971f; // exactly!
-	const float TWO_PI = 2.0f * PI; // exactly!
-	const float DEGRAD = PI / 180.0f;
-	const float RADDEG = 180.0f / PI;
-
 	static float _sin[65536];
-	static const float _sinScale = 65536.0f / (2.0f * PI);
+	constexpr float _sinScale = 65536.0f / (2.0f * PI);
 
 	void initMth() {
 		for (int i = 0; i < 65536; ++i)

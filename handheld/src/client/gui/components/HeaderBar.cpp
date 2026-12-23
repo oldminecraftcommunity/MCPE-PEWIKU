@@ -8,7 +8,7 @@
 #include "../../renderer/Textures.h"
 #include "../../../locale/I18n.h"
 
-static const int Margin = 4; // around the buttons
+constexpr int Margin = 4; // around the buttons
 
 HeaderBar::HeaderBar(const std::string& titleId)
 :	GuiElement(0, Height),

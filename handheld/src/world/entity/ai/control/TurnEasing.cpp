@@ -3,10 +3,10 @@
 #include "../../../../SharedConstants.h"
 #include "../../../../util/Mth.h"
 
-static const int Duration = SharedConstants::TicksPerSecond;
+constexpr int Duration = SharedConstants::TicksPerSecond;
 // In degrees a tick, so a turn around takes 15 ticks
-static const float TurnGain = 3;
-static const float MaxEasedTurn = 15;
+constexpr float TurnGain = 3;
+constexpr float MaxEasedTurn = 15;
 
 TurnEasing::TurnEasing()
 :	age(Duration)

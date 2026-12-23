@@ -6,8 +6,8 @@
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
-static const int TextColor = 0xfff0f0f0, MissingTextColor = 0xff928a87;
-static const int FlatRowColor = 0xff454140;
+constexpr int TextColor = 0xfff0f0f0, MissingTextColor = 0xff928a87;
+constexpr int FlatRowColor = 0xff454140;
 
 RecipeRow::RecipeRow(const CraftableItem& item)
 :	Button(0, 22),

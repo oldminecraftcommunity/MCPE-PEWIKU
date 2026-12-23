@@ -3,7 +3,7 @@
 #include "../../style/GuiColors.h"
 #include "../../../../util/Mth.h"
 
-static const int ControlGap = 2, NoteGap = 4;
+constexpr int ControlGap = 2, NoteGap = 4;
 
 FieldRow::FieldRow(Font& font, const std::string& label)
 :	font(font),
@@ -12,7 +12,7 @@ FieldRow::FieldRow(Font& font, const std::string& label)
 }
 
 void FieldRow::setupPositions() {
-	static const int LabelHeight = 11;
+	constexpr int LabelHeight = 11;
 	height = label.empty() ? 0 : LabelHeight;
 
 	const int count = (int)controls.size();

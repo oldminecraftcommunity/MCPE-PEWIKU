@@ -12,9 +12,9 @@
 #include "../../../world/level/Level.h"
 #include "../../../world/level/tile/entity/SignTileEntity.h"
 
-static const int SignWidth = 64, SignHeight = 32;
+constexpr int SignWidth = 64, SignHeight = 32;
 // Pixels of the sign for one pixel of the text
-static const float TextScale = 8 / 11.0f;
+constexpr float TextScale = 8 / 11.0f;
 
 TextEditScreen::TextEditScreen(SignTileEntity* sign)
 :	x(sign->x), y(sign->y), z(sign->z),

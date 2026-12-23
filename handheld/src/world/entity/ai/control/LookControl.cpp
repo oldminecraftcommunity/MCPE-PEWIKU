@@ -8,7 +8,7 @@
 #include "../../Mob.h"
 #include "../../../../util/Mth.h"
 
-static const float IdleHeadTurn = 10;
+constexpr float IdleHeadTurn = 10;
 
 LookControl::LookControl(Mob* mob)
 :	mob(mob),

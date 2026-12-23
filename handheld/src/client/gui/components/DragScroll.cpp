@@ -1,12 +1,12 @@
 #include "DragScroll.h"
 #include <cmath>
 
-static const float DragThreshold = 5;
-static const int FlickMs = 100; // a pointer that rested longer before the release does not throw the content
+constexpr float DragThreshold = 5;
+constexpr int FlickMs = 100; // a pointer that rested longer before the release does not throw the content
 // A thrown content slows down e times in CoastMs and passes speed * CoastMs in all. The spring back to an end
 // takes SpringMs for the same.
-static const float CoastMs = 300, SpringMs = 50;
-static const float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
+constexpr float CoastMs = 300, SpringMs = 50;
+constexpr float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
 
 DragScroll::DragScroll(int areaHeight, int contentHeight) {
 	resize(areaHeight, contentHeight);

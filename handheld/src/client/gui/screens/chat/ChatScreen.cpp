@@ -7,9 +7,9 @@
 #include "../../../../network/ChatText.h"
 #include "../../../../platform/input/Keyboard.h"
 
-static const int ActionSize = 20;
-static const int HeaderHeight = 26;
-static const int Margin = 4;
+constexpr int ActionSize = 20;
+constexpr int HeaderHeight = 26;
+constexpr int Margin = 4;
 
 ChatScreen::ChatScreen()
 :	back("gui.back"),

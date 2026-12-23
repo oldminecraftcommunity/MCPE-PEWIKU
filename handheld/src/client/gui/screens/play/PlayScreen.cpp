@@ -12,7 +12,7 @@
 #include "../../../../locale/I18n.h"
 #include <algorithm>
 
-static const int ColumnWidth = 340, SideMargin = 8, RowGap = 3;
+constexpr int ColumnWidth = 340, SideMargin = 8, RowGap = 3;
 
 PlayScreen::PlayScreen(Tab tab)
 :	MenuScreen("playscreen.header.local"),

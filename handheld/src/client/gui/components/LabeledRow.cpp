@@ -16,7 +16,7 @@ void LabeledRow::setupPositions() {
 }
 
 void LabeledRow::render(Minecraft* minecraft, int xm, int ym) {
-	static const int Gap = 4;
+	constexpr int Gap = 4;
 	Font* font = minecraft->font;
 	const float space = (float)(width - control.width - Gap);
 	drawString(font, font->cutToWidth(label, space), x, y + (height - 8) / 2, labelColor);

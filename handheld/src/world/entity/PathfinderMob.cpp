@@ -10,7 +10,7 @@
 #include "../level/Level.h"
 #include "../../util/Mth.h"
 
-static const float NoRestriction = -1;
+constexpr float NoRestriction = -1;
 
 PathfinderMob::PathfinderMob( Level* level )
 :	super(level),

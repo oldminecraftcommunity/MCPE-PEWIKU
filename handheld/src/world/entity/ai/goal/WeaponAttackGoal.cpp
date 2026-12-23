@@ -2,7 +2,7 @@
 
 #include "../../monster/HumanoidMonster.h"
 
-static const int ArrowInterval = 60;
+constexpr int ArrowInterval = 60;
 
 WeaponAttackGoal::WeaponAttackGoal(HumanoidMonster* mob, float speedModifier, bool trackTarget)
 :	mob(mob),

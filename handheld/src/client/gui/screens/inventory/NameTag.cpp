@@ -7,12 +7,12 @@
 #include "../../../../platform/input/Mouse.h"
 #include "../../../../util/Mth.h"
 
-static const float PlateShade = 0.7f;
-static const int TextColor = 0xfff0f0f0;
+constexpr float PlateShade = 0.7f;
+constexpr int TextColor = 0xfff0f0f0;
 
 // In window pixels: the plate moves with the pointer, and its text keeps whole pixels
-static const int PointerOffset = 10;
-static const int ScreenMargin = 4;
+constexpr int PointerOffset = 10;
+constexpr int ScreenMargin = 4;
 
 void NameTag::render(Minecraft* minecraft, const std::string& name)
 {

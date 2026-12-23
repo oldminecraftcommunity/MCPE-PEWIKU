@@ -33,21 +33,21 @@
 static int _shTicks = -1;
 
 // Narrow enough for things to be seen in a small picture
-static const float PictureFov = 45;
+constexpr float PictureFov = 45;
 
 // Share of the render distance where the fog begins
-static const float FogStart = 0.3f;
+constexpr float FogStart = 0.3f;
 // Blocks from the camera to the edge of the clouds, where they have faded out, at any render distance
-static const float CloudRadius = 512;
+constexpr float CloudRadius = 512;
 
 // The fog over the world, the sky and the clouds goes by horizontal distance from the camera, not by
 // depth as GL fog does. OpenGL ES counts it in the shader, see FixedFunction.
 // On the desktop texture unit 2 holds the density as a radial gradient, texgen maps the camera-relative
 // x and z onto it, and the combiner mixes in the fog colour by that density.
-static const int RadialFogSize = 256;
+constexpr int RadialFogSize = 256;
 // The share of the radius where the fog is full: one texel inside the edge of the texture, so that the
 // clamped edge beyond is full too
-static const float RadialFogEnd = 1 - 2.0f / RadialFogSize;
+constexpr float RadialFogEnd = 1 - 2.0f / RadialFogSize;
 
 #ifndef OPENGL_ES
 static GLuint createRadialFogTexture() {

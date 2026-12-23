@@ -155,7 +155,7 @@ void ItemRenderer::renderGuiItem(Textures* textures, const ItemInstance* item, f
 }
 
 void ItemRenderer::addGuiItem(const GuiItem& gui) {
-	static const float CubeSize = 9 / 16.0f;
+	constexpr float CubeSize = 9 / 16.0f;
 	Tesselator& t = Tesselator::instance;
 	const ItemInstance& item = *gui.item;
 	const float alpha = item.count > 0 ? 1 : 0.375f;

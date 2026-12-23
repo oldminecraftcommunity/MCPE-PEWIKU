@@ -7,10 +7,10 @@
 #include "../../../world/level/material/Material.h"
 #include <cmath>
 
-static const int IconSize = 9, IconStep = 8;
-static const int IconCount = Player::MAX_HEALTH / 2; // each stands for two points
-static const int Left = 2, Top = 2;
-static const int ArmorLeft = Left + IconCount * IconStep + 4, AirTop = Top + 10;
+constexpr int IconSize = 9, IconStep = 8;
+constexpr int IconCount = Player::MAX_HEALTH / 2; // each stands for two points
+constexpr int Left = 2, Top = 2;
+constexpr int ArmorLeft = Left + IconCount * IconStep + 4, AirTop = Top + 10;
 
 namespace {
 

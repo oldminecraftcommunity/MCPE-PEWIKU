@@ -19,11 +19,11 @@
 
 // Mobs spawn 24 to 54 blocks from the player and may despawn further out, up to
 // where Mob::checkDespawn removes them anyway
-static const float SpawnRingMin = 24, SpawnRingMax = 54, DespawnRingMax = 96;
+constexpr float SpawnRingMin = 24, SpawnRingMax = 54, DespawnRingMax = 96;
 // Each try picks a tile 2 back to 1 ahead of the floor tile on x and z
-static const int ClusterTries = 5, ClusterSpread = 4;
-static const int MaxLeafSpiderBrightness = 7;
-static const float NaturalBabyChance = 0.5f;
+constexpr int ClusterTries = 5, ClusterSpread = 4;
+constexpr int MaxLeafSpiderBrightness = 7;
+constexpr float NaturalBabyChance = 0.5f;
 
 // A mob type and the category it spawns in
 struct SpawnChoice

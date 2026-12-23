@@ -30,9 +30,9 @@
 #include "../world/entity/item/FallingTile.h"
 
 // Where a guest may be, the world is from 0 to 256
-static const float MinPosition = -128.0f;
-static const float MaxPosition = 384.0f;
-static const float MaxHeight = 512.0f;
+constexpr float MinPosition = -128.0f;
+constexpr float MaxPosition = 384.0f;
+constexpr float MaxHeight = 512.0f;
 
 ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
 	: minecraft(minecraft),

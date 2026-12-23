@@ -5,7 +5,7 @@
 #include "../../../locale/I18n.h"
 
 // The buttons come later, so that a click of the fight does not press them
-static const int WaitTicks = 30;
+constexpr int WaitTicks = 30;
 
 DeathScreen::DeathScreen()
 :	respawn(I18n::get("deathScreen.respawn")),

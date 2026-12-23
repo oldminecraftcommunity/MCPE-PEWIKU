@@ -3,7 +3,7 @@
 #include "../../../PathfinderMob.h"
 #include "../../../../level/Level.h"
 
-static const float AlertRange = 12;
+constexpr float AlertRange = 12;
 
 HurtByTargetGoal::HurtByTargetGoal(PathfinderMob* mob, bool alertSameType)
 :	super(mob, false),

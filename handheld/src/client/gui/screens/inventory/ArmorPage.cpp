@@ -12,7 +12,7 @@
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/ArmorItem.h"
 
-static const int BodySlots = ArmorPageLayout::Slots;
+constexpr int BodySlots = ArmorPageLayout::Slots;
 
 ArmorPage::ArmorPage(Minecraft* minecraft)
 :	InventoryPage(minecraft),

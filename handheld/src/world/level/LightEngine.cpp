@@ -10,12 +10,12 @@
 #include "tile/Tile.h"
 
 // A cell is x, z and y in one number, as the index in a chunk is
-static const int YBits = 7;
-static const int ZBits = 8;
+constexpr int YBits = 7;
+constexpr int ZBits = 8;
 
-static const int StepY = 1;
-static const int StepZ = 1 << YBits;
-static const int StepX = 1 << (YBits + ZBits);
+constexpr int StepY = 1;
+constexpr int StepZ = 1 << YBits;
+constexpr int StepX = 1 << (YBits + ZBits);
 
 static_assert(LEVEL_HEIGHT == 1 << YBits && LEVEL_DEPTH == 1 << ZBits, "A cell does not fit in its number");
 

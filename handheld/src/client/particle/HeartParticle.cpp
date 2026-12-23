@@ -1,6 +1,6 @@
 #include "HeartParticle.h"
 
-static const int HeartTexture = 16 * 5;
+constexpr int HeartTexture = 16 * 5;
 
 HeartParticle::HeartParticle(Level* level, float x, float y, float z, float xa, float ya, float za)
 :	super(level, x, y, z, 0, 0, 0)

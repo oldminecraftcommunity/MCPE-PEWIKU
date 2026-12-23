@@ -9,9 +9,9 @@
 #include "../../../level/tile/TallGrass.h"
 #include "../../../level/tile/Tile.h"
 
-static const int EatAnimationTicks = 40;
+constexpr int EatAnimationTicks = 40;
 // The tick of the animation at which the grass goes
-static const int BiteTick = 4;
+constexpr int BiteTick = 4;
 
 EatTileGoal::EatTileGoal(Sheep* sheep)
 :	sheep(sheep),

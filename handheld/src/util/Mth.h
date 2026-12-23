@@ -4,13 +4,14 @@
 #include <vector>
 #include <set>
 #include <algorithm>
+#include <numbers>
 
 namespace Mth {
 
-	extern const float PI;
-	extern const float TWO_PI;
-	extern const float RADDEG;
-	extern const float DEGRAD;
+	inline constexpr float PI = std::numbers::pi_v<float>;
+	inline constexpr float TWO_PI = 2 * PI;
+	inline constexpr float RADDEG = 180 / PI;
+	inline constexpr float DEGRAD = PI / 180;
 
 	void initMth();
 

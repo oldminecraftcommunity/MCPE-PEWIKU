@@ -3,7 +3,7 @@
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
-static const float IconSize = 16;
+constexpr float IconSize = 16;
 
 InventoryTab::InventoryTab(const ItemInstance& icon, bool isOnTheRight)
 :	icon(icon),

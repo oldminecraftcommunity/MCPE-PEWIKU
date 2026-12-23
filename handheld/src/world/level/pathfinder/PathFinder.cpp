@@ -11,7 +11,7 @@
 #include "../../entity/Entity.h"
 #include "../../../util/Mth.h"
 
-static const int MaxFall = 3;
+constexpr int MaxFall = 3;
 
 PathFinder::PathFinder()
 :	level(nullptr)

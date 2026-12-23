@@ -2,7 +2,7 @@
 
 #include "Spider.h"
 
-static const float DarkBrightness = 0.5f;
+constexpr float DarkBrightness = 0.5f;
 
 SpiderAttackGoal::SpiderAttackGoal(Spider* spider)
 :	super(spider, 1.0f, true)

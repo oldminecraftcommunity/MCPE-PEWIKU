@@ -15,9 +15,9 @@
 
 using GridLayout::CellSize;
 
-static const int TouchMargin = 6; // a drag can start this far above or below the cells
-static const float IconOffset = 5; // of a 16x16 icon in a cell
-static const int MovedTicks = 7;
+constexpr int TouchMargin = 6; // a drag can start this far above or below the cells
+constexpr float IconOffset = 5; // of a 16x16 icon in a cell
+constexpr int MovedTicks = 7;
 
 InventoryPane::InventoryPane(IInventoryPaneCallback* owner)
 :	owner(owner)

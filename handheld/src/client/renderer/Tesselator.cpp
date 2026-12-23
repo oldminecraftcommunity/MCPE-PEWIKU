@@ -232,7 +232,7 @@ void Tesselator::resetTilt() {
 
 // A turn by 45 degrees around the vertical axis, then by 30 around the horizontal one
 void Tesselator::tiltVertex(float& x, float& y, float& z) const {
-	static const float Sin45 = 0.70710678f, Sin30 = 0.5f, Cos30 = 0.86602540f;
+	constexpr float Sin45 = 0.70710678f, Sin30 = 0.5f, Cos30 = 0.86602540f;
 	const float right = (x + z - 1) * Sin45;
 	const float nearness = (z - x) * Sin45;
 	const float down = nearness * Sin30 - (y - 0.5f) * Cos30;

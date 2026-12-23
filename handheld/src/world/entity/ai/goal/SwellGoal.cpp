@@ -4,8 +4,8 @@
 #include "../Sensing.h"
 #include "../../monster/Creeper.h"
 
-static const float StartDistance = 3;
-static const float KeepDistance = 7;
+constexpr float StartDistance = 3;
+constexpr float KeepDistance = 7;
 
 SwellGoal::SwellGoal(Creeper* creeper)
 :	creeper(creeper)

@@ -7,11 +7,11 @@
 #include "../../player/Player.h"
 #include "../../../level/Level.h"
 
-static const float TemptRange = 10;
+constexpr float TemptRange = 10;
 // The animal stops this close to the player
-static const float NearDistanceSqr = 2.5f * 2.5f;
+constexpr float NearDistanceSqr = 2.5f * 2.5f;
 // After a player puts the food away, the animal ignores food for a while
-static const int CalmDownTicks = 100;
+constexpr int CalmDownTicks = 100;
 
 TemptGoal::TemptGoal(Animal* animal, float speedModifier)
 :	animal(animal),

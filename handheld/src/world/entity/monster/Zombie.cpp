@@ -19,16 +19,16 @@
 #include "../../../nbt/CompoundTag.h"
 #include "../../../util/Mth.h"
 
-static const float WeaponChance = 0.01f;
-static const float HardWeaponChance = 0.05f;
-static const float RareLootChance = 0.025f;
-static const float BabyChance = 0.05f;
-static const float BabySpeedBoost = 0.5f;
+constexpr float WeaponChance = 0.01f;
+constexpr float HardWeaponChance = 0.05f;
+constexpr float RareLootChance = 0.025f;
+constexpr float BabyChance = 0.05f;
+constexpr float BabySpeedBoost = 0.5f;
 static const char* const BabyModifier = "Baby speed boost";
 static const char* const SpawnModifier = "RandomSpawnBonus";
-static const float ChickenJockeyChance = 0.08f;
+constexpr float ChickenJockeyChance = 0.08f;
 // A baby rides a chicken this close, or one that comes with it
-static const float ChickenRange = 10;
+constexpr float ChickenRange = 10;
 
 Zombie::Zombie(Level* level)
 :	Zombie(level, true)

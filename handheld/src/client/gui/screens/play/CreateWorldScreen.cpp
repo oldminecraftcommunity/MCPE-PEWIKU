@@ -8,7 +8,7 @@
 #include "../../../../world/level/LevelSettings.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
 
-static const int MaxSeedLength = 32;
+constexpr int MaxSeedLength = 32;
 
 CreateWorldScreen::CreateWorldScreen()
 :	WorldFormScreen("createWorldScreen.header.local", GameType::Default),

@@ -8,7 +8,7 @@
 #include "../../../nbt/CompoundTag.h"
 
 // A hen lays an egg every 5 to 10 minutes
-static const int EggTimeMin = 6000;
+constexpr int EggTimeMin = 6000;
 
 Chicken::Chicken( Level* level )
 :   super(level),

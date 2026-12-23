@@ -52,7 +52,7 @@ static std::vector<ListedItem> createList()
 		Tile::ironBlock, Item::ironIngot, Tile::goldBlock, Item::goldIngot,
 		Tile::emeraldBlock, Item::emerald, Tile::lapisBlock
 	};
-	static const int Colors[] = {
+	constexpr int Colors[] = {
 		DyePowderItem::WHITE, DyePowderItem::RED, DyePowderItem::ORANGE, DyePowderItem::YELLOW,
 		DyePowderItem::LIME, DyePowderItem::GREEN, DyePowderItem::CYAN, DyePowderItem::LIGHT_BLUE,
 		DyePowderItem::BLUE, DyePowderItem::PURPLE, DyePowderItem::MAGENTA, DyePowderItem::PINK

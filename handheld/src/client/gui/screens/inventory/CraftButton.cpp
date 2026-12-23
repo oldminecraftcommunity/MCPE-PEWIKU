@@ -7,7 +7,7 @@ CraftButton::CraftButton() : TextButton(I18n::get("inventoryScreen.craft")) {}
 
 void CraftButton::renderFace(Minecraft* minecraft, ControlState state)
 {
-	static const int IconSize = 16, Gap = 5;
+	constexpr int IconSize = 16, Gap = 5;
 	const std::string count = std::to_string(result.count) + "x";
 
 	Font* font = minecraft->font;

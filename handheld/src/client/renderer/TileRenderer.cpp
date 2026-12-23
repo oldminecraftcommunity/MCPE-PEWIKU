@@ -27,10 +27,10 @@
 // Light a block face gets by its direction, as red, green, blue factors: the top a little warm, the
 // rest a little cool. In luma the top is 1.0, north and south (-Z, +Z) 0.8, west and east (-X, +X)
 // 0.6, the bottom 0.5.
-static const float ShadeBottom[3]     = { 0.50f, 0.50f, 0.50f };
-static const float ShadeTop[3]        = { 1.00f, 1.00f, 1.00f };
-static const float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
-static const float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
+constexpr float ShadeBottom[3]     = { 0.50f, 0.50f, 0.50f };
+constexpr float ShadeTop[3]        = { 1.00f, 1.00f, 1.00f };
+constexpr float ShadeNorthSouth[3] = { 0.80f, 0.80f, 0.80f };
+constexpr float ShadeWestEast[3]   = { 0.60f, 0.60f, 0.60f };
 
 static const float* const FaceShades[6] = {
 	ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast
@@ -39,7 +39,7 @@ static const float* const FaceShades[6] = {
 // Two triangles blend the values at the corners of a side as the bilinear blend does only if both diagonals
 // add up to the same; the difference, summed over red, green and blue, is the twist. Below this twist
 // a channel is off by under 1.3 of 255 levels at most.
-static const float MaxTwist = 0.02f;
+constexpr float MaxTwist = 0.02f;
 
 // How much a light level more adds to red, green and blue together at this level, see LightTexture
 static float getBrightnessOfLevel(float level) {
@@ -142,7 +142,7 @@ void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points
 		}
 		// Two quads of the middle and three corners each. The tesselator cuts a quad along its first
 		// and third vertex, so each quad gives two of the triangles around the middle.
-		static const int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
+		constexpr int halves[2][3] = { { 0, 1, 2 }, { 2, 3, 0 } };
 		for (int h = 0; h < 2; ++h) {
 			putCorner(m, middle, middleColor);
 			for (int j = 0; j < 3; ++j) {

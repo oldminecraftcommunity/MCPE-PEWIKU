@@ -8,7 +8,7 @@
 #include "../../item/Item.h"
 #include "../../level/Level.h"
 
-static const float AlertRadius = 12;
+constexpr float AlertRadius = 12;
 
 PigZombie::PigZombie(Level* level)
 :	super(level, false),

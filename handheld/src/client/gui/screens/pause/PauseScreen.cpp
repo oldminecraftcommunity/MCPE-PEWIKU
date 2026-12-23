@@ -9,8 +9,8 @@
 #include "../../../../network/PortForwarding.h"
 #include "../../../../world/level/Level.h"
 
-static const int OptionsRow = 1;
-static const int ForwardingLines = 2;
+constexpr int OptionsRow = 1;
+constexpr int ForwardingLines = 2;
 
 PauseScreen::PauseScreen()
 :	back(I18n::get("pauseScreen.back")),

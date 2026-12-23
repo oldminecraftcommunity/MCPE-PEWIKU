@@ -10,7 +10,7 @@
 #include "../../../../world/level/LevelSettings.h"
 
 // The sky of "Always Day" stands at noon
-static const int AlwaysDayTime = 5000;
+constexpr int AlwaysDayTime = 5000;
 
 EditWorldScreen::EditWorldScreen(const LevelSummary& world)
 :	WorldFormScreen("createWorldScreen.header.editLocal", world.gameType),

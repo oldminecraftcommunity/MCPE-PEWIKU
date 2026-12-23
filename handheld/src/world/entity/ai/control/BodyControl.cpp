@@ -4,9 +4,9 @@
 #include "../../Mob.h"
 #include "../../../../util/Mth.h"
 
-static const float MaxBodyTurn = 25;
-static const float HeadMovedTurn = 15;
-static const int TicksBeforeTurn = 10;
+constexpr float MaxBodyTurn = 25;
+constexpr float HeadMovedTurn = 15;
+constexpr int TicksBeforeTurn = 10;
 
 BodyControl::BodyControl(Mob* mob)
 :	mob(mob),

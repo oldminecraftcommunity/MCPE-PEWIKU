@@ -4,7 +4,7 @@
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
-static const int Padding = 5, IconSize = 16, IconGap = 4;
+constexpr int Padding = 5, IconSize = 16, IconGap = 4;
 
 ChoiceButton::ChoiceButton(const std::string& msg, const ItemInstance& icon)
 :	TextButton(msg),

@@ -235,7 +235,7 @@ void SideLight::calculateShade(LevelSource* level, Tile* tile, const int cells[L
 
 	// The space as halves of cells: the outer ones belong to the cells next to this one
 	const int Halves = 4;
-	static const int cellOfHalf[Halves] = { 0, 1, 1, 2 };
+	constexpr int cellOfHalf[Halves] = { 0, 1, 1, 2 };
 	float filled[Halves][Halves] = {};
 	bool isGlass[Halves][Halves] = {};
 	bool isEmpty = true;

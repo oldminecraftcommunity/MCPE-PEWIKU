@@ -5,8 +5,8 @@
 #include "../../renderer/gles.h"
 #include "../../../util/Mth.h"
 
-static const int EdgeHeight = 20;
-static const float RestingBrightness = 0.4f;
+constexpr int EdgeHeight = 20;
+constexpr float RestingBrightness = 0.4f;
 
 static int getShade(float hiddenHeight) {
 	return (int)(0x99 * Mth::clamp(hiddenHeight / EdgeHeight, 0.0f, 1.0f)) << 24;

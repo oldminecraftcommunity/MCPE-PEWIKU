@@ -14,7 +14,7 @@
 #include "../../level/Level.h"
 #include "../../../util/Mth.h"
 
-static const float ExplosionRadius = 2.4f;
+constexpr float ExplosionRadius = 2.4f;
 
 Creeper::Creeper(Level* level)
 :	super(level),

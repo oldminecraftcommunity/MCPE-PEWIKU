@@ -10,13 +10,13 @@
 #include "../../../renderer/Textures.h"
 #include "../../../sound/SoundEngine.h"
 
-static const int AREA_DPAD_FIRST = 100;
-static const int AREA_DPAD_N = 100;
-static const int AREA_DPAD_S = 101;
-static const int AREA_DPAD_W = 102;
-static const int AREA_DPAD_E = 103;
-static const int AREA_DPAD_C = 104;
-static const int AREA_CHAT = 106;
+constexpr int AREA_DPAD_FIRST = 100;
+constexpr int AREA_DPAD_N = 100;
+constexpr int AREA_DPAD_S = 101;
+constexpr int AREA_DPAD_W = 102;
+constexpr int AREA_DPAD_E = 103;
+constexpr int AREA_DPAD_C = 104;
+constexpr int AREA_CHAT = 106;
 
 static int cPressed = 0;
 static int cReleased = 0;

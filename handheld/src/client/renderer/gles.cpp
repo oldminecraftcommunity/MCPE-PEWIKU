@@ -2,7 +2,7 @@
 #include <cmath>
 #include <cstdio>
 
-static const float __glPi = 3.14159265358979323846f;
+constexpr float __glPi = 3.14159265358979323846f;
 
 static void __gluMakeIdentityf(GLfloat m[16]);
 

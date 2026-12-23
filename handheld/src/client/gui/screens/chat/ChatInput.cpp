@@ -4,8 +4,8 @@
 #include "../../../../SharedConstants.h"
 #include <algorithm>
 
-static const int Padding = 2;
-static const int MinHeight = 20;
+constexpr int Padding = 2;
+constexpr int MinHeight = 20;
 
 ChatInput::ChatInput() : TextBox("", SharedConstants::MaxChatLength) {}
 

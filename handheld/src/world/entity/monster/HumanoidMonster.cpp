@@ -9,23 +9,23 @@
 #include "../../../util/Mth.h"
 
 // As in 0.12: the chance at a special multiplier of 1, and three chances to go up a tier
-static const float ArmorChance = 0.15f;
-static const float TierUpChance = 0.095f;
-static const int TierUpRolls = 3;
+constexpr float ArmorChance = 0.15f;
+constexpr float TierUpChance = 0.095f;
+constexpr int TierUpRolls = 3;
 // The chance to stop before each piece but the boots
-static const float StopChance = 0.25f;
-static const float HardStopChance = 0.1f;
+constexpr float StopChance = 0.25f;
+constexpr float HardStopChance = 0.1f;
 
 // Of the gear it spawned with; weapons that drop are always worn
-static const float WeaponDropChance = 0.1f;
-static const float ArmorDropChance = 0.8f;
-static const float IntactArmorShare = 0.5f;
+constexpr float WeaponDropChance = 0.1f;
+constexpr float ArmorDropChance = 0.8f;
+constexpr float IntactArmorShare = 0.5f;
 
-static const float ArrowSpeed = 1.6f;
+constexpr float ArrowSpeed = 1.6f;
 // Of a skeleton, as in 0.11; 0.12 spreads its arrows eight times less
-static const float BornArcherSpread = 32;
-static const float ArrowSpread = 8;
-static const int ArrowDamage = 4;
+constexpr float BornArcherSpread = 32;
+constexpr float ArrowSpread = 8;
+constexpr int ArrowDamage = 4;
 
 HumanoidMonster::HumanoidMonster(Level* level)
 :	super(level),

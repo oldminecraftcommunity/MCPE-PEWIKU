@@ -19,12 +19,12 @@
 #include "../../../world/level/Level.h"
 
 using HotbarLayout::SlotStep;
-static const int SlotBorder = 3; // the border is between the edge of the bar and an icon
-static const int IconSize = 16;
-static const int DropTicks = 40, DropDelayTicks = 3; // a click shows no progress
-static const int DropColor = 0xa06cc24a;
-static const float FlashSeconds = 0.2f;
-static const float NameSeconds = 1, NameFadeSeconds = 0.25f;
+constexpr int SlotBorder = 3; // the border is between the edge of the bar and an icon
+constexpr int IconSize = 16;
+constexpr int DropTicks = 40, DropDelayTicks = 3; // a click shows no progress
+constexpr int DropColor = 0xa06cc24a;
+constexpr float FlashSeconds = 0.2f;
+constexpr float NameSeconds = 1, NameFadeSeconds = 0.25f;
 
 // Our picture of a bar with one slot: the left edge, the slot and the right edge
 static const Sheet& SlotSheet = Sheets::Controls;

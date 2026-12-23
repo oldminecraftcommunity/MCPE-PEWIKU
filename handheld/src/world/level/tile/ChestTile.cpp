@@ -30,7 +30,7 @@ int ChestTile::getRenderShape()
 
 void ChestTile::setPlacedBy( Level* level, int x, int y, int z, Mob* by )
 {
-	static const int Facings[4] = { Facing::NORTH, Facing::EAST, Facing::SOUTH, Facing::WEST };
+	constexpr int Facings[4] = { Facing::NORTH, Facing::EAST, Facing::SOUTH, Facing::WEST };
 	level->setData(x, y, z, Facings[Mth::floor(by->yRot * 4 / 360 + 0.5f) & 3]);
 }
 

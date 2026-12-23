@@ -13,9 +13,9 @@
 #include "../../../network/packet/SetEntityMotionPacket.h"
 
 // Around an entity
-static const float HitMargin = 0.3f;
+constexpr float HitMargin = 0.3f;
 // As of any entity that has been in a fire
-static const int BurnSeconds = 15;
+constexpr int BurnSeconds = 15;
 
 Arrow::Arrow( Level* level )
 :   super(level),

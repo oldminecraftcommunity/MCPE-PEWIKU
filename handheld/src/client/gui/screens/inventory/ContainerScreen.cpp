@@ -9,7 +9,7 @@
 #include "../../../../world/inventory/BaseContainerMenu.h"
 #include "../../../../world/item/ItemInstance.h"
 
-static const int MinChargeMs = 200;
+constexpr int MinChargeMs = 200;
 
 ContainerScreen::ContainerScreen(BaseContainerMenu* menu)
 :	closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height),

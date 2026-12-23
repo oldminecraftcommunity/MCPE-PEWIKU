@@ -7,8 +7,8 @@
 #include "../../../level/tile/LevelEvent.h"
 #include "../../../../SharedConstants.h"
 
-static const int DoorBreakTime = 12 * SharedConstants::TicksPerSecond;
-static const int CrackTime = DoorBreakTime / 10;
+constexpr int DoorBreakTime = 12 * SharedConstants::TicksPerSecond;
+constexpr int CrackTime = DoorBreakTime / 10;
 
 BreakDoorGoal::BreakDoorGoal(Mob* mob)
 :	super(mob),

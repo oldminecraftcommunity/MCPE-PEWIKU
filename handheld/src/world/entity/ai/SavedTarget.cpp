@@ -7,7 +7,7 @@
 #include "../../../nbt/ListTag.h"
 
 // The target may have moved for a tick
-static const float SearchRange = 1;
+constexpr float SearchRange = 1;
 
 SavedTarget::SavedTarget()
 :	mobType(0)

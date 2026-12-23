@@ -5,9 +5,9 @@
 #include "../../../level/Level.h"
 
 // It follows from 3 blocks away, and gives up past 16
-static const float NearDistanceSqr = 3 * 3;
-static const float FarDistanceSqr = 16 * 16;
-static const int RecalcInterval = 10;
+constexpr float NearDistanceSqr = 3 * 3;
+constexpr float FarDistanceSqr = 16 * 16;
+constexpr int RecalcInterval = 10;
 
 FollowParentGoal::FollowParentGoal(Animal* animal, float speedModifier)
 :	animal(animal),

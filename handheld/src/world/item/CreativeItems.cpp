@@ -15,7 +15,7 @@
 
 using ItemList = std::vector<ListedItem>;
 
-static const int DyeColors[] = {
+constexpr int DyeColors[] = {
 	DyePowderItem::WHITE, DyePowderItem::SILVER, DyePowderItem::GRAY, DyePowderItem::BLACK,
 	DyePowderItem::BROWN, DyePowderItem::RED, DyePowderItem::ORANGE, DyePowderItem::YELLOW,
 	DyePowderItem::LIME, DyePowderItem::GREEN, DyePowderItem::CYAN, DyePowderItem::LIGHT_BLUE,

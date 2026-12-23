@@ -1,7 +1,7 @@
 #include "TextRow.h"
 #include "../Font.h"
 
-static const int Margin = 3; // above and under the text
+constexpr int Margin = 3; // above and under the text
 
 TextRow::TextRow(Font& font, const std::string& text, int color)
 :	font(font),

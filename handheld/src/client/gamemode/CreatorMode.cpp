@@ -9,7 +9,7 @@
 #include "../../network/packet/RemoveBlockPacket.h"
 #include "../../world/entity/player/Abilities.h"
 
-static const int DestructionTickDelay = 10;
+constexpr int DestructionTickDelay = 10;
 
 class Creator: public ICreator {
 	//virtual void getEvents();

@@ -11,8 +11,8 @@
 #include "../../../platform/time.h"
 #include "../../../util/StringUtils.h"
 
-static const int Padding = 6; // with the frame
-static const int PadlockColor = 0xff524a49;
+constexpr int Padding = 6; // with the frame
+constexpr int PadlockColor = 0xff524a49;
 
 const char* const TextBox::extendedASCII =
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890?^~'-_.,;<>!\"#&()=` []{}";

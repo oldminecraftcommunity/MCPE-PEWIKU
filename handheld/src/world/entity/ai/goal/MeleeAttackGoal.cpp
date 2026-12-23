@@ -7,7 +7,7 @@
 #include "../../../level/Level.h"
 #include "../../../../util/Mth.h"
 
-static const int AttackInterval = 20;
+constexpr int AttackInterval = 20;
 
 MeleeAttackGoal::MeleeAttackGoal(PathfinderMob* mob, float speedModifier, bool trackTarget)
 :	mob(mob),

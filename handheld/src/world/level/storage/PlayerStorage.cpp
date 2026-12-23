@@ -10,8 +10,8 @@
 #include "../../../nbt/NbtIo.h"
 #include "../../../util/RakDataIO.h"
 
-static const char Header[4] = {'P', 'L', 'R', '\0'};
-static const int Version = 1;
+constexpr char Header[4] = {'P', 'L', 'R', '\0'};
+constexpr int Version = 1;
 
 PlayerStorage::PlayerStorage(const std::string& levelPath)
 :	folder(levelPath + "/players")

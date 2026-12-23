@@ -5,7 +5,7 @@
 #include "../../../level/Level.h"
 #include "../../../../util/Mth.h"
 
-static const int Tries = 10;
+constexpr int Tries = 10;
 
 FleeSunGoal::FleeSunGoal(PathfinderMob* mob, float speedModifier)
 :	mob(mob),

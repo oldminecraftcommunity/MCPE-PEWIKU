@@ -18,10 +18,10 @@
 #include "../../../../world/level/Level.h"
 #include "../../../../world/level/tile/entity/FurnaceTileEntity.h"
 
-static const int Ingredient = FurnaceTileEntity::SLOT_INGREDIENT;
-static const int Fuel = FurnaceTileEntity::SLOT_FUEL;
-static const int Result = FurnaceTileEntity::SLOT_RESULT;
-static const int TextColor = 0xfff0f0f0;
+constexpr int Ingredient = FurnaceTileEntity::SLOT_INGREDIENT;
+constexpr int Fuel = FurnaceTileEntity::SLOT_FUEL;
+constexpr int Result = FurnaceTileEntity::SLOT_RESULT;
+constexpr int TextColor = 0xfff0f0f0;
 
 FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
 :	super(new FurnaceMenu(furnace)),

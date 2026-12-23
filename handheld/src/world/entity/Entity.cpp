@@ -12,10 +12,10 @@
 #include "../../util/PerfTimer.h"
 
 // How far from its mount a rider gets off, and how many tiles up it may look for room
-static const float StepOffDistance = 1.6f;
-static const int StepOffHeight = 2;
+constexpr float StepOffDistance = 1.6f;
+constexpr int StepOffHeight = 2;
 // Of the box: a tile that only borders on it is not touched
-static const float TouchDepth = 0.001f;
+constexpr float TouchDepth = 0.001f;
 
 int
 	Entity::entityCounter = 0;

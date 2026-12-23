@@ -387,10 +387,10 @@ void Player::resetPos(bool clearMore) {
 	}
 }
 
-static const int MaxStepAside = 3;
-static const int MaxStepDown = 3;
+constexpr int MaxStepAside = 3;
+constexpr int MaxStepDown = 3;
 // Feet a rounding error below the floor would fall through it
-static const float FloorGap = 0.1f;
+constexpr float FloorGap = 0.1f;
 
 static bool isTaken(const AABB& box, const Player* self, const std::vector<Player*>& players) {
 	for (unsigned int i = 0; i < players.size(); ++i)
