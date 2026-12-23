@@ -81,24 +81,7 @@ void Gui::render(float a) {
 
 void Gui::handleKeyPressed(int key)
 {
-	if (key == 99)
-	{
-		if (minecraft->player->inventory->selected > 0)
-		{
-			minecraft->player->inventory->selected--;
-		}
-	}
-	else if (key == 4)
-	{
-		if (minecraft->player->inventory->selected < hotbar.getItemSlots() - 1)
-		{
-			minecraft->player->inventory->selected++;
-		}
-	}
-	else if (key == minecraft->options.keyDrop.key) 
-	{
-		hotbar.drop(minecraft->player->inventory->selected);
-	}
+	if (key == minecraft->options.keyDrop.key) hotbar.drop(minecraft->player->inventory->selected);
 }
 
 void Gui::tick() {
