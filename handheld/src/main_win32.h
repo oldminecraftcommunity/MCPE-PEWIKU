@@ -267,7 +267,8 @@ static WindowState getWindowState(HWND hwnd) {
 	return state;
 }
 
-void resizeWindow(HWND hWnd, int nWidth, int nHeight) {
+#ifdef DEBUG
+static void resizeWindow(HWND hWnd, int nWidth, int nHeight) {
 	RECT rcClient, rcWindow;
 	POINT ptDiff;
 	GetClientRect(hWnd, &rcClient);
@@ -277,7 +278,7 @@ void resizeWindow(HWND hWnd, int nWidth, int nHeight) {
 	MoveWindow(hWnd, rcWindow.left, rcWindow.top, nWidth + ptDiff.x, nHeight + ptDiff.y, TRUE);
 }
 
-void toggleResolutions(HWND hwnd, int direction) {
+static void toggleResolutions(HWND hwnd, int direction) {
 	static int n = 0;
 	static int sizes[][3] = {
 		{854, 480, 1},
@@ -295,6 +296,7 @@ void toggleResolutions(HWND hwnd, int direction) {
 
 	resizeWindow(hwnd, k * size[0], k * size[1]);
 }
+#endif
 
 static const UINT_PTR MODAL_FRAME_TIMER = 1;
 
@@ -391,8 +393,10 @@ LRESULT WINAPI windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 			if (!(lParam & (1L << 30))) toggleFullscreen(hWnd);
 			return 0;
 		}
-		if (wParam == 33) toggleResolutions(hWnd, -1);
-		if (wParam == 34) toggleResolutions(hWnd, +1);
+#ifdef DEBUG
+		if (wParam == VK_PRIOR) toggleResolutions(hWnd, -1);
+		if (wParam == VK_NEXT) toggleResolutions(hWnd, +1);
+#endif
 		unsigned char key = (unsigned char)wParam;
 		if (wParam >= VK_F1 && wParam <= VK_F12)
 			key = static_cast<unsigned char>(Keyboard::KEY_F1 + (wParam - VK_F1));
