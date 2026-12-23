@@ -54,6 +54,14 @@ float AppPlatform_win32::getPixelsPerMillimeter() {
     return pixels / mm;
 }
 
+std::string AppPlatform_win32::getSystemLanguage() {
+    const LCID locale = MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT);
+    char language[9] = "", region[9] = "";
+    GetLocaleInfoA(locale, LOCALE_SISO639LANGNAME, language, sizeof(language));
+    GetLocaleInfoA(locale, LOCALE_SISO3166CTRYNAME, region, sizeof(region));
+    return std::string(language) + '_' + region;
+}
+
 bool AppPlatform_win32::supportsTouchscreen() {
     return false;
 }

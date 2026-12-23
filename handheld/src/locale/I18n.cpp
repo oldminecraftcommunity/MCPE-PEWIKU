@@ -30,6 +30,24 @@ std::string readText(AppPlatform* platform, const std::string& path) {
 Localization readLanguage(AppPlatform* platform, const std::string& code) {
     return Localization(code, readText(platform, "lang/" + code + ".lang"));
 }
+
+// Regions that are nearer to this translation than to the first one of their language
+const std::pair<const char*, const char*> NearTranslations[] = {
+    {"es_", "es_419"}, {"pt_", "pt_PT"}, {"zh_HK", "zh_TW"}, {"zh_MO", "zh_TW"}
+};
+
+// The index of the language, English when there is no translation
+size_t findNearest(const std::vector<Localization>& languages, const std::string& code) {
+    std::vector<std::string> beginnings = {code};
+    for (const auto& [regions, translation] : NearTranslations)
+        if (Util::startsWith(code, regions)) beginnings.push_back(translation);
+    beginnings.push_back(code.substr(0, code.find('_')) + '_');
+
+    for (const std::string& beginning : beginnings)
+        for (size_t i = 0; i < languages.size(); ++i)
+            if (Util::startsWith(languages[i].code, beginning)) return i;
+    return 0;
+}
 } // namespace
 
 void I18n::loadLanguage(AppPlatform* platform, const std::string& languageCode) {
@@ -44,8 +62,8 @@ void I18n::loadLanguage(AppPlatform* platform, const std::string& languageCode) 
         if (!language.name.empty() && !language.region.empty()) next.languages.push_back(std::move(language));
     }
 
+    next.selected = findNearest(next.languages, languageCode);
     catalog() = std::move(next);
-    chooseLanguage(languageCode);
 }
 
 const std::vector<Localization>& I18n::getLanguages() {

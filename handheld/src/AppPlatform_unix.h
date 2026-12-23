@@ -17,6 +17,7 @@ public:
     int getScreenWidth() override;
     int getScreenHeight() override;
     float getPixelsPerMillimeter() override;
+    std::string getSystemLanguage() override;
     void saveScreenshot(const std::string& filename, int width, int height) override;
     void finish() override;
 

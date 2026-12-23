@@ -68,7 +68,7 @@ void Options::initDefaultValues() {
 
     //skin     = "Default";
     username = PlayerName::random();
-    language = "en_US";
+    language = minecraft->platform()->getSystemLanguage();
     serverVisible = true;
 
     // comment = in 0.8.1

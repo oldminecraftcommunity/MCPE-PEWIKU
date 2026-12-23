@@ -52,6 +52,36 @@ TEST_CASE("I18n reads one file for each language and falls back to English") {
     CHECK_FALSE(I18n::get("menu.play", out));
 }
 
+TEST_CASE("The language of the system takes the nearest translation") {
+    LanguageAssets assets;
+    std::string manifest;
+    for (const std::string code : {"en_US", "es_ES", "es_419", "fr_FR", "fr_CA", "pt_BR", "pt_PT", "ru_RU", "zh_CN", "zh_TW"}) {
+        manifest += '"' + code + "\",\n";
+        assets.files["lang/" + code + ".lang"] = "language.name=Name\nlanguage.region=Region\n";
+    }
+    assets.files["lang/languages.json"] = "[" + manifest + "]";
+    const auto choose = [&](const std::string& code) {
+        I18n::loadLanguage(&assets, code);
+        return I18n::getCurrentLanguage().code;
+    };
+    CHECK(choose("ru_RU") == "ru_RU");
+    CHECK(choose("ru_KZ") == "ru_RU");
+    CHECK(choose("fr_CA") == "fr_CA");
+    CHECK(choose("fr_BE") == "fr_FR");
+    CHECK(choose("es_ES") == "es_ES");
+    CHECK(choose("es_MX") == "es_419");
+    CHECK(choose("pt_AO") == "pt_PT");
+    CHECK(choose("zh_SG") == "zh_CN");
+    CHECK(choose("zh_HK") == "zh_TW");
+    // Without a region
+    CHECK(choose("es") == "es_ES");
+    CHECK(choose("ru_") == "ru_RU");
+    for (const char* unknown : {"", "_", "C", "POSIX", "uk_UA", "fil_PH"}) {
+        CAPTURE(unknown);
+        CHECK(choose(unknown) == "en_US");
+    }
+}
+
 TEST_CASE("I18n puts arguments into a translation") {
     LanguageAssets assets;
     assets.files["lang/en_US.lang"] = "joined=%s joined the game\ndeath=%2$s was hit by %1$s\n";

@@ -14,6 +14,7 @@ class ItemInstance;
 class I18n
 {
 public:
+    /// Chooses the language, or the nearest one if there is no translation for its region
     static void loadLanguage(AppPlatform* platform, const std::string& languageCode);
     static const std::vector<Localization>& getLanguages();
     static const Localization& getCurrentLanguage();

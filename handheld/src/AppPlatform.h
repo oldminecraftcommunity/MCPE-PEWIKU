@@ -31,6 +31,8 @@ public:
     virtual int getScreenWidth() { return 854; }
     virtual int getScreenHeight() { return 480; }
     virtual float getPixelsPerMillimeter() { return 10; }
+    // Such as ru_RU, may be a language that the game does not have
+    virtual std::string getSystemLanguage() { return "en_US"; }
 
     virtual void finish() {}
 

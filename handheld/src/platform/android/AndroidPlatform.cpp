@@ -5,6 +5,7 @@
 #include "../../util/StringUtils.h"
 
 #include <android/asset_manager.h>
+#include <android/configuration.h>
 #include <game-activity/native_app_glue/android_native_app_glue.h>
 #include <png.h>
 
@@ -78,6 +79,13 @@ float AndroidPlatform::getPixelsPerMillimeter() {
     const int dpi = GameActivity_getDensityDpi(app.activity);
     // 160 is the medium density of Android
     return (dpi > 0 && dpi < 1000 ? dpi : 160) / 25.4f;
+}
+
+std::string AndroidPlatform::getSystemLanguage() {
+    char language[3] = "", region[3] = "";
+    AConfiguration_getLanguage(app.config, language);
+    AConfiguration_getCountry(app.config, region);
+    return std::string(language) + '_' + region;
 }
 
 void AndroidPlatform::showKeyboard(const std::string& text) {

@@ -4,6 +4,8 @@
 #include <SDL2/SDL.h>
 #include <png.h>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 
 // Declare globals defined in main_unix.h
@@ -116,6 +118,15 @@ int AppPlatform_unix::getScreenHeight() {
 
 float AppPlatform_unix::getPixelsPerMillimeter() {
     return 4.0f;
+}
+
+std::string AppPlatform_unix::getSystemLanguage() {
+    for (const char* name : {"LC_ALL", "LC_MESSAGES", "LANG"}) {
+        const char* value = std::getenv(name);
+        // ru_RU.UTF-8
+        if (value && *value) return std::string(value, std::strcspn(value, ".@"));
+    }
+    return {};
 }
 
 void AppPlatform_unix::saveScreenshot(const std::string&, int, int) {}

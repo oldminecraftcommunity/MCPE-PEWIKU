@@ -129,6 +129,7 @@ public:
     bool hasFixedWindowSize() const;
 
     float getPixelsPerMillimeter() override;
+    std::string getSystemLanguage() override;
 
     bool supportsTouchscreen() override;
     bool supportsVibration() override;

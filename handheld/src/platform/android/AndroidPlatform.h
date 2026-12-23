@@ -15,6 +15,7 @@ public:
     int getScreenWidth() override;
     int getScreenHeight() override;
     float getPixelsPerMillimeter() override;
+    std::string getSystemLanguage() override;
 
     void showKeyboard(const std::string& text) override;
     void hideKeyboard() override;
