@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <string>
 
@@ -23,6 +24,7 @@
 #include "world/level/LevelConstants.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/chunk/ChunkSource.h"
+#include "world/level/chunk/LevelChunk.h"
 #include "world/level/storage/ExternalFileLevelStorage.h"
 #include "world/level/storage/LevelData.h"
 #include "world/level/tile/Tile.h"
@@ -198,4 +200,34 @@ TEST_CASE("A saved world matches its golden file and loads back the same") {
 
     // The files of a failed test stay for a look
     if (same && filesAgain == files) removeFiles();
+}
+
+TEST_CASE("A world whose chunks cannot be read keeps its files") {
+    initWorldStatics();
+    removeFiles();
+    {
+        World world(LevelSettings(Seed, GameType::Survival));
+        addTileEntities(world.level);
+        world.storage.save(&world.level, world.level.getChunkAt(X, Z));
+        world.level.saveGame();
+    }
+    const std::string files = savedFiles();
+
+    // A folder cannot be opened, like a file that another program keeps to itself
+    const std::string chunks = pathOf("chunks.dat"), hidden = pathOf("chunks.tmp");
+    std::filesystem::rename(chunks, hidden);
+    std::filesystem::create_directory(chunks);
+    {
+        World world(LevelSettings(1, GameType::Creative));
+        REQUIRE_FALSE(world.level.isNew());
+        LevelChunk* chunk = world.level.getChunkAt(X, Z);
+        REQUIRE_FALSE(chunk->createdFromSave);
+
+        std::filesystem::remove(chunks);
+        std::filesystem::rename(hidden, chunks);
+        world.storage.save(&world.level, chunk);
+        world.level.saveGame();
+    }
+    CHECK(savedFiles() == files);
+    removeFiles();
 }

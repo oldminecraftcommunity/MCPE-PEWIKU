@@ -13,6 +13,7 @@ public:
     RegionFile(const std::string& basePath);
     virtual ~RegionFile();
 
+    // Makes the file if there is none
     bool open();
     bool readChunk(int x, int z, RakNet::BitStream** destChunkData);
     bool writeChunk(int x, int z, RakNet::BitStream& chunkData);

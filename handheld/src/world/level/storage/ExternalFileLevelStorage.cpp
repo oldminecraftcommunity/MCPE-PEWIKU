@@ -87,11 +87,21 @@ ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, c
 }
 
 ExternalFileLevelStorage::~ExternalFileLevelStorage() {
-    delete regionFile;
     delete loadedLevelData;
 }
 
+bool ExternalFileLevelStorage::openRegionFile() {
+    if (regionFile) return true;
+
+    std::unique_ptr<RegionFile> opened = std::make_unique<RegionFile>(levelPath);
+    if (!opened->open()) return false;
+    regionFile = std::move(opened);
+    return true;
+}
+
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {
+    if (isReadOnly) return;
+
     levelData.setLastPlayed(getEpochTimeS());
     ExternalFileLevelStorage::saveLevelData(levelPath, levelData, players);
 
@@ -282,14 +292,7 @@ void ExternalFileLevelStorage::tick() {
 }
 
 void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk) {
-    if (!regionFile) {
-        regionFile = new RegionFile(levelPath);
-        if (!regionFile->open()) {
-            delete regionFile;
-            regionFile = nullptr;
-            return;
-        }
-    }
+    if (isReadOnly || !openRegionFile()) return;
 
     // Write chunk
     RakNet::BitStream chunkData;
@@ -309,13 +312,11 @@ void ExternalFileLevelStorage::save(Level* level, LevelChunk* levelChunk) {
 }
 
 LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
-    if (!regionFile) {
-        regionFile = new RegionFile(levelPath);
-        if (!regionFile->open()) {
-            delete regionFile;
-            regionFile = nullptr;
-            return nullptr;
-        }
+    if (isReadOnly) return nullptr;
+    if (!openRegionFile()) {
+        isReadOnly = loadedLevelData != nullptr;
+        if (isReadOnly) LOGE("The chunks of {} could not be read, so it is not saved this time\n", levelId);
+        return nullptr;
     }
 
     RakNet::BitStream* chunkData = nullptr;
@@ -379,6 +380,7 @@ LevelChunk* ExternalFileLevelStorage::load(Level* level, int x, int z) {
 
 void ExternalFileLevelStorage::saveEntities(Level* level, LevelChunk* levelChunk) {
     lastSavedEntitiesTick = tickCount;
+    if (isReadOnly) return;
 
     ListTag entityTags;
     for (Entity* e : level->entities) {

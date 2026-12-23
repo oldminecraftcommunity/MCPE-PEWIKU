@@ -5,6 +5,7 @@
 
 #include <vector>
 #include <list>
+#include <memory>
 
 #include "LevelStorage.h"
 #include "PlayerStorage.h"
@@ -39,7 +40,9 @@ public:
     ChunkStorage* createChunkStorage(Dimension* dimension) override { return this; }
 
     void saveLevelData(LevelData& levelData, std::vector<Player*>* players) override;
-    void savePlayer(Player& player) override { guests.save(player); }
+    void savePlayer(Player& player) override {
+        if (!isReadOnly) guests.save(player);
+    }
     bool loadPlayer(Player& player) override { return guests.load(player); }
 
     void closeAll() override {}
@@ -66,11 +69,15 @@ public:
     void flush() override {}
 
 private:
+    bool openRegionFile();
+
     std::string levelId;
     std::string levelPath;
     PlayerStorage guests;
     LevelData* loadedLevelData = nullptr;
-    RegionFile* regionFile = nullptr;
+    std::unique_ptr<RegionFile> regionFile;
+    // The chunks of a saved world could not be read, and those of the generator must not replace them
+    bool isReadOnly = false;
     RegionFile* entitiesFile = nullptr;
 
     Level* level = nullptr;

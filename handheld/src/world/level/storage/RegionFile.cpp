@@ -1,6 +1,8 @@
 #include "RegionFile.h"
 #include "../../../platform/log.h"
 
+#include <cerrno>
+
 const int SECTOR_BYTES = 4096;
 const int SECTOR_INTS = SECTOR_BYTES / 4;
 const int SECTOR_COLS = 32;
@@ -34,15 +36,14 @@ bool RegionFile::open() {
     close();
 
     memset(offsets, 0, SECTOR_INTS * sizeof(int));
+    // mark initial sector as blocked
+    sectorFree[0] = false;
 
     // attempt to open file
     file = fopen(filename.c_str(), "r+b");
     if (file) {
         // read offset table
         logAssert(fread(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
-
-        // mark initial sector as blocked
-        sectorFree[0] = false;
 
         // setup blocked sectors
         for (int sector = 0; sector < SECTOR_INTS; sector++) {
@@ -56,22 +57,19 @@ bool RegionFile::open() {
                 }
             }
         }
-    } else {
-        // new world
-        file = fopen(filename.c_str(), "w+b");
-        if (!file) {
-            LOGI("Failed to create chunk file {}\n", filename);
-            return false;
-        }
-
-        // write sector header (all zeroes)
-        logAssert(fwrite(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
-
-        // mark initial sector as blocked
-        sectorFree[0] = false;
+        return true;
     }
 
-    return file != nullptr;
+    // new world, and not a file that is only in use by another program
+    if (errno == ENOENT) file = fopen(filename.c_str(), "w+b");
+    if (!file) {
+        LOGE("Can't open {}\n", filename);
+        return false;
+    }
+
+    // write sector header (all zeroes)
+    logAssert(fwrite(offsets, sizeof(int), SECTOR_INTS, file), SECTOR_INTS);
+    return true;
 }
 
 void RegionFile::close() {
