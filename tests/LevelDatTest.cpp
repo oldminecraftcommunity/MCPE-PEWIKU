@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "Damage.h"
@@ -71,6 +72,23 @@ TEST_CASE("A damaged level.dat does not become the backup") {
         std::filesystem::remove(LevelDat);
         CHECK(seedOfWorld() == 1);
     }
+    std::filesystem::remove_all(Folder);
+}
+
+TEST_CASE("A level.dat of version 1 is read and becomes the backup") {
+    makeFolder();
+    LevelData level(LevelSettings(1, GameType::Survival), "world");
+    RakNet::BitStream data;
+    level.v1_write(data);
+    const int header[] = {1, static_cast<int>(data.GetNumberOfBytesUsed())};
+    std::ofstream(LevelDat, std::ios::binary)
+        .write(reinterpret_cast<const char*>(header), sizeof(header))
+        .write(reinterpret_cast<const char*>(data.GetData()), header[1]);
+    CHECK(seedOfWorld() == 1);
+    save(2);
+    CHECK(seedOfWorld() == 2);
+    std::filesystem::remove(LevelDat);
+    CHECK(seedOfWorld() == 1);
     std::filesystem::remove_all(Folder);
 }
 
