@@ -16,7 +16,7 @@ class Chunk
 {
     static const int NumLayers = 3;
 public:
-    Chunk(Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf = nullptr);
+    Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf);
 
     void setPos(int x, int y, int z);
 
@@ -29,21 +29,13 @@ public:
     float distanceToSqr(const Entity* player) const;
     float squishedDistanceToSqr(const Entity* player) const;
 
-	//@todo @fix
-    int getAllLists(int displayLists[], int p, int layer);
-	int getList(int layer);
-
 	RenderChunk& getRenderChunk(int layer);
 
 	bool isEmpty();
     void cull(Culler* culler);
 
-    void renderBB();
 	static void resetUpdates();
 
-private:
-	void translateToPos();
-public:
 	Level* level;
 
 	static int updates;// = 0;
@@ -60,7 +52,6 @@ public:
 	RenderChunk renderChunk[NumLayers];
 private:
 	Tesselator& t;
-	int lists;
 	GLuint* vboBuffers;
 	bool compiled = false;
 	bool dirty = false;

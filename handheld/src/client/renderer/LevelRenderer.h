@@ -118,7 +118,6 @@ public:
 
 private:
 	int xChunks = 0, yChunks = 0, zChunks = 0;
-	int chunkLists = 0;
 	Minecraft* mc;
 
 	int lastViewDistance = -1;
@@ -127,7 +126,7 @@ private:
 	// Moves the clouds; stands still while textures don't animate
 	int cloudTicks = 0;
 
-	int numListsOrBuffers;
+	int numBuffers;
 	GLuint* chunkBuffers;
 	GLuint skyBuffer;
 	int skyVertexCount;

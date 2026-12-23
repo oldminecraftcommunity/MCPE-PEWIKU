@@ -47,7 +47,7 @@ find_package(Threads REQUIRED)
 
 # Code that the client and the dedicated server share, compiled once. A file belongs here only if neither
 # it nor the headers it includes test STANDALONE_SERVER or the client's defines (PLATFORM_DESKTOP, DEBUG,
-# GLDEBUG, NO_EGL, USE_VBO, LOCAL): this library is compiled without them.
+# GLDEBUG, NO_EGL, LOCAL): this library is compiled without them.
 file(GLOB_RECURSE PEWIKU_COMMON_SOURCES CONFIGURE_DEPENDS
     "${SRC_DIR}/locale/*.cpp"
     "${SRC_DIR}/nbt/*.cpp"
@@ -188,7 +188,7 @@ if(WIN32)
         $<$<CONFIG:Debug>:GLDEBUG>
     )
 else()
-    target_compile_definitions(pewiku PRIVATE NO_EGL USE_VBO)
+    target_compile_definitions(pewiku PRIVATE NO_EGL)
 endif()
 if(LOCAL)
     target_compile_definitions(pewiku PRIVATE LOCAL)

@@ -10,7 +10,6 @@ RenderList::RenderList()
 	:	inited(false),
 	rendered(false)
 {
-	lists = new int[MAX_NUM_OBJECTS];
 	rlists = new RenderChunk[MAX_NUM_OBJECTS];
 
 	for (int i = 0; i < MAX_NUM_OBJECTS; ++i)
@@ -18,7 +17,6 @@ RenderList::RenderList()
 }
 
 RenderList::~RenderList() {
-	delete[] lists;
 	delete[] rlists;
 }
 
@@ -29,11 +27,6 @@ void RenderList::init(float xOff, float yOff, float zOff) {
 	this->xOff = (float) xOff;
 	this->yOff = (float) yOff;
 	this->zOff = (float) zOff;
-}
-
-void RenderList::add(int list) {
-	lists[listIndex] = list;
-	if (listIndex == MAX_NUM_OBJECTS) /*lists.remaining() == 0)*/ render();
 }
 
 void RenderList::addR(const RenderChunk& chunk) {
@@ -52,12 +45,7 @@ void RenderList::render() {
 		glPushMatrix2();
 		glTranslatef2(-xOff, -yOff, -zOff);
 
-		#ifndef USE_VBO
-			glCallLists(bufferLimit, GL_UNSIGNED_INT, lists);
-		#else
-			renderChunks();
-		#endif/*!USE_VBO*/
-
+		renderChunks();
 		glPopMatrix2();
 	}
 }

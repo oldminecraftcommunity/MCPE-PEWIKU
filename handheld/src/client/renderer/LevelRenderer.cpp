@@ -38,19 +38,18 @@ LevelRenderer::LevelRenderer(Minecraft* mc)
 	  textures(mc->textures) {
 #ifdef OPENGL_ES
 	int maxChunksWidth = 2 * LEVEL_WIDTH / CHUNK_SIZE + 1;
-	numListsOrBuffers = maxChunksWidth * maxChunksWidth * (128/CHUNK_SIZE) * 3;
-	chunkBuffers = new GLuint[numListsOrBuffers];
-	glGenBuffers2(numListsOrBuffers, chunkBuffers);
-	LOGI("numBuffers: {}\n", numListsOrBuffers);
-	//for (int i = 0; i < numListsOrBuffers; ++i) printf("bufId %d: %d\t", i, chunkBuffers[i]);
+	numBuffers = maxChunksWidth * maxChunksWidth * (128/CHUNK_SIZE) * 3;
+	chunkBuffers = new GLuint[numBuffers];
+	glGenBuffers2(numBuffers, chunkBuffers);
+	LOGI("numBuffers: {}\n", numBuffers);
 
 	glGenBuffers2(1, &skyBuffer);
 	generateSky();
 #else
 	int maxChunksWidth = 1024 / CHUNK_SIZE;
-	numListsOrBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
-	chunkBuffers = new GLuint[numListsOrBuffers];
-	glGenBuffers(numListsOrBuffers, chunkBuffers);
+	numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
+	chunkBuffers = new GLuint[numBuffers];
+	glGenBuffers(numBuffers, chunkBuffers);
 	glGenBuffers(1, &skyBuffer);
 	generateSky();
 #endif
@@ -64,7 +63,7 @@ LevelRenderer::~LevelRenderer()
 	deleteChunks();
 
 	if (chunkBuffers != nullptr) {
-		glDeleteBuffers(numListsOrBuffers, chunkBuffers);
+		glDeleteBuffers(numBuffers, chunkBuffers);
 		delete[] chunkBuffers;
 		chunkBuffers = nullptr;
 	}
@@ -73,11 +72,6 @@ LevelRenderer::~LevelRenderer()
 		glDeleteBuffers(1, &skyBuffer);
 	}
 
-#ifndef USE_VBO
-	if (chunkLists != 0) {
-		glDeleteLists(numListsOrBuffers, chunkLists);
-	}
-#endif
 }
 
 void LevelRenderer::generateSky() {
@@ -171,7 +165,7 @@ void LevelRenderer::allChanged()
 		for (int y = 0; y < yChunks; y++) {
 			for (int z = 0; z < zChunks; z++) {
 				const int c = getLinearCoord(x, y, z);
-				Chunk* chunk = new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, chunkLists + id, &chunkBuffers[id]);
+				Chunk* chunk = new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, &chunkBuffers[id]);
 
 				chunk->visible = true;
 				chunk->id = count++;
@@ -430,11 +424,7 @@ int LevelRenderer::renderChunks( int from, int to, int layer, float alpha )
 			if (layer == 0) ++offscreenChunks;
 			continue;
 		}
-		#ifdef USE_VBO
-			renderList.addR(chunk->getRenderChunk(layer));
-		#else
-			renderList.add(chunk->getList(layer));
-		#endif
+		renderList.addR(chunk->getRenderChunk(layer));
 		renderList.next();
 		++count;
 	}
@@ -1184,12 +1174,8 @@ void LevelRenderer::onGraphicsReset()
 	shadows.onGraphicsReset();
 
 	// Get new buffers
-#ifdef OPENGL_ES
-	glGenBuffers2(numListsOrBuffers, chunkBuffers);
+	glGenBuffers2(numBuffers, chunkBuffers);
 	glGenBuffers2(1, &skyBuffer);
-#else
-	chunkLists = glGenLists(numListsOrBuffers);
-#endif
 	generateSky();
 
 	// Rebuild

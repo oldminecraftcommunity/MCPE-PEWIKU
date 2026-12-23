@@ -15,14 +15,13 @@
 //int* _layerChunks[3] = {0, 0, 0}; //Chunk::NumLayers];
 //int _layerChunkCount[3] = {0, 0, 0};
 
-Chunk::Chunk(Level* level_, int x, int y, int z, int size, int lists_, GLuint* ptrBuf /*= nullptr*/)
+Chunk::Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf)
 	: level(level_),
 	  xs(size),
 	  ys(size),
 	  zs(size),
 	  bb(0, 0, 0, 1, 1, 1),
 	  t(Tesselator::instance),
-	  lists(lists_),
 	  vboBuffers(ptrBuf) {
 	for (int l = 0; l < NumLayers; l++) {
 		empty[l] = false;
@@ -51,15 +50,7 @@ void Chunk::setPos( int x, int y, int z )
 	const float yn = 0.0f;
 	bb.set(x-xzg, y-yn, z-xzg, x + xs+xzg, y + ys+yp, z + zs+xzg);
 
-	//glNewList(lists + 2, GL_COMPILE);
-	//ItemRenderer.renderFlat(AABB.newTemp(xRenderOffs - g, yRenderOffs - g, zRenderOffs - g, xRenderOffs + xs + g, yRenderOffs + ys + g, zRenderOffs + zs + g));
-	//glEndList();
 	setDirty();
-}
-
-void Chunk::translateToPos()
-{
-	glTranslatef2((float)x, (float)y, (float)z);
 }
 
 void Chunk::rebuild()
@@ -112,16 +103,6 @@ void Chunk::rebuild()
 						if (!started) {
 							started = true;
 
-#ifndef USE_VBO
-							glNewList(lists + l, GL_COMPILE);
-							glPushMatrix2();
-							translateToPos();
-							float ss = 1.000001f;
-							glTranslatef2(-zs / 2.0f, -ys / 2.0f, -zs / 2.0f);
-							glScalef2(ss, ss, ss);
-							glTranslatef2(zs / 2.0f, ys / 2.0f, zs / 2.0f);
-							t.offset((float)(-this->x), (float)(-this->y), (float)(-this->z));
-#endif
 							t.begin();
 						}
 
@@ -146,15 +127,7 @@ void Chunk::rebuild()
 		}
 
 		if (started) {
-
-#ifdef USE_VBO
 			renderChunk[l] = t.end(true, vboBuffers[l]);
-#else
-			t.end(false, -1);
-			t.offset(0, 0, 0);
-			glPopMatrix2();
-			glEndList();
-#endif
 		} else {
 			rendered = false;
 		}
@@ -197,33 +170,14 @@ void Chunk::reset()
     _empty = true;
 }
 
-int Chunk::getList( int layer )
-{
-	if (!visible) return -1;
-	if (!empty[layer]) return lists + layer;
-	return -1;
-}
-
 RenderChunk& Chunk::getRenderChunk( int layer )
 {
 	return renderChunk[layer];
 }
 
-int Chunk::getAllLists( int displayLists[], int p, int layer )
-{
-	if (!visible) return p;
-	if (!empty[layer]) displayLists[p++] = (lists + layer);
-	return p;
-}
-
 void Chunk::cull( Culler* culler )
 {
 	visible = culler->isVisible(bb);
-}
-
-void Chunk::renderBB()
-{
-	//glCallList(lists + 2);
 }
 
 bool Chunk::isEmpty()

@@ -4,16 +4,11 @@
 #include "../../platform/log.h"
 #include "../Options.h"
 
-#ifdef _WIN32
-	#define USE_VBO
-#endif
-
 #ifdef ANDROID
 	#define OPENGL_ES
 #endif
 
 #if defined(OPENGL_ES)
-	#define USE_VBO
 	#define GL_QUADS 0x0007
 	#include "FixedFunction.h"
 #else
@@ -42,7 +37,6 @@
 
 void anGenBuffers(GLsizei n, GLuint* buffer);
 
-#ifdef USE_VBO
 // Of the vertices of the Tesselator
 extern const int VertexSizeBytes;
 #define drawArrayVT_NoState drawArrayVT
@@ -54,7 +48,6 @@ void drawArrayVT(int bufferId, int vertices, int vertexSize = VertexSizeBytes, u
 void drawArrayVTC(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
 #ifndef drawArrayVTC_NoState
 void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize = VertexSizeBytes);
-#endif
 #endif
 
 void glInit();

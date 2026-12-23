@@ -15,7 +15,6 @@ public:
 
     void init(float xOff, float yOff, float zOff);
 
-	void add(int list);
 	void addR(const RenderChunk& chunk);
 
 	__inline void next() { ++listIndex; }
@@ -27,7 +26,6 @@ public:
 
 
 	float xOff, yOff, zOff;
-	int* lists;
 	RenderChunk* rlists;
 
 	int listIndex;

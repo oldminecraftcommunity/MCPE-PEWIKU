@@ -49,7 +49,6 @@ void anGenBuffers(GLsizei n, GLuint* buffers) {
 	glGenBuffers(n, buffers);
 }
 
-#ifdef USE_VBO
 void drawArrayVT(int bufferId, int vertices, int vertexSize /* = VertexSizeBytes */, unsigned int mode /* = GL_TRIANGLES */) {
 	//if (Options::debugGl) LOGI("drawArray\n");
 	glBindBuffer2(GL_ARRAY_BUFFER, bufferId);
@@ -108,7 +107,6 @@ void drawArrayVTC_NoState(int bufferId, int vertices, int vertexSize /* = Vertex
 }
 #endif
 
-#endif
 
 
 //
