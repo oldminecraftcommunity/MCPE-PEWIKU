@@ -431,7 +431,7 @@ std::string CommandServer::parse(const std::string& s) {
             int cx = (int)e->x / CSize;
             int cz = (int)e->z / CSize;
 
-            restorePos = Pos(cx, (int)e->y - 8, cz);
+            restorePos = Pos(cx, Mth::clamp((int)e->y - 8, 0, LEVEL_HEIGHT - RestoreHeight), cz);
             handleCheckpoint(false);
 
             sw.stop();
