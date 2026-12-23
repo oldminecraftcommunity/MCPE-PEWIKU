@@ -18,7 +18,4 @@ public:
         std::memcpy(bytes, text.data(), text.size());
         return BinaryBlob(bytes, static_cast<unsigned int>(text.size()));
     }
-#ifdef __APPLE__
-    bool isSuperFast() override { return true; }
-#endif
 };

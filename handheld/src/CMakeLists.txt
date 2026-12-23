@@ -177,7 +177,7 @@ target_link_libraries(pewiku PRIVATE pewiku_common raknet)
 add_dependencies(pewiku pewiku_data)
 pewiku_set_warnings(pewiku)
 
-if(WIN32 OR (UNIX AND NOT APPLE AND NOT ANDROID))
+if(NOT ANDROID)
     target_compile_definitions(pewiku PRIVATE PLATFORM_DESKTOP)
 endif()
 if(WIN32)

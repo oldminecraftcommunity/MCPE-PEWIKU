@@ -3,25 +3,18 @@
 
 //package net.minecraft.world.level.levelgen;
 
-class Biome;
-class Level;
-class LevelChunk;
-
-#if 1 || USE_MAP
 #include <map>
-
-using ChunkMap = std::map<int, LevelChunk*>;
-
-#else
-		#include <hash_map>
-	using ChunkMap = std::hash_map<int, LevelChunk*>;
-#endif
-
 
 #include "../chunk/ChunkSource.h"
 #include "LargeCaveFeature.h"
 #include "synth/PerlinNoise.h"
 #include "../../../SharedConstants.h"
+
+class Biome;
+class Level;
+class LevelChunk;
+
+using ChunkMap = std::map<int, LevelChunk*>;
 
 class RandomLevelSource: public ChunkSource
 {
