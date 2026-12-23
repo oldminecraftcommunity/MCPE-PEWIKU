@@ -697,10 +697,6 @@ int main(void) {
 	wglMakeCurrent(hdc, hglrc);
 
 	glewExperimental = GL_TRUE;
-	if (glewInit() != GLEW_OK) {
-		printf("Failed to initialize GLEW\n");
-	}
-
 	glInit();
 
 #endif
