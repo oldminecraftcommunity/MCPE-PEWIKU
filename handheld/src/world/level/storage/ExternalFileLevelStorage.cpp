@@ -98,6 +98,31 @@ bool ExternalFileLevelStorage::openRegionFile() {
     return true;
 }
 
+// False if the file is missing or damaged. Then levelData gets what could be read
+static bool readLevelFile(const std::string& path, LevelData& levelData) {
+    FILE* file = fopen(path.c_str(), "rb");
+    if (!file) return false;
+
+    int version = 0, size = 0;
+    const bool known = fread(&version, sizeof(version), 1, file) == 1 && fread(&size, sizeof(size), 1, file) == 1 &&
+                       size > 0 && size <= getRemainingFileSize(file);
+    std::vector<unsigned char> data(known ? size : 0);
+    const bool complete = known && fread(data.data(), size, 1, file) == 1;
+    fclose(file);
+    if (!complete) return false;
+
+    if (version == 1) {
+        RakNet::BitStream bitStream(data.data(), size, false);
+        levelData.v1_read(bitStream, version);
+        return true;
+    }
+    const std::optional<CompoundTag> tag = version >= 2 ? NbtIo::read(data) : std::nullopt;
+    if (!tag) return false;
+    levelData.getTagData(*tag);
+    // Broken tags end before this one, the last by name
+    return tag->contains("Time");
+}
+
 void ExternalFileLevelStorage::saveLevelData(LevelData& levelData, std::vector<Player*>* players) {
     if (isReadOnly) return;
 
@@ -147,51 +172,20 @@ LevelData* ExternalFileLevelStorage::prepareLevel(Level* _level) {
 }
 
 bool ExternalFileLevelStorage::readLevelData(const std::string& directory, LevelData& levelData) {
-    // Try to load level.dat
-    std::string datFilename = directory + "/" + fnLevelDat;
-    FILE* file = fopen(datFilename.c_str(), "rb");
+    const std::string datFile = directory + "/" + fnLevelDat, oldFile = directory + "/" + fnLevelDatOld;
+    if (readLevelFile(datFile, levelData)) return true;
 
-    // If that fails, try to load level.dat_old
-    if (!file) {
-        datFilename = directory + "/" + fnLevelDatOld;
-        file = fopen(datFilename.c_str(), "rb");
+    LevelData backup;
+    if (readLevelFile(oldFile, backup)) {
+        LOGW("{} is damaged or missing, its backup is used\n", datFile);
+        levelData = std::move(backup);
+        return true;
     }
 
-    if (!file) return false;
-
-    int version = 0;
-    int size = 0;
-    unsigned char* data = nullptr;
-
-    do {
-        if (fread(&version, sizeof(version), 1, file) != 1) {
-            break;
-        }
-        if (fread(&size, sizeof(size), 1, file) != 1) {
-            break;
-        }
-
-        int left = getRemainingFileSize(file);
-        if (size > left || size <= 0) break;
-
-        data = new unsigned char[size];
-        if (fread(data, 1, size, file) != static_cast<size_t>(size)) {
-            break;
-        }
-
-        if (version == 1) {
-            RakNet::BitStream bitStream(data, size, false);
-            levelData.v1_read(bitStream, version);
-        } else if (version >= 2) {
-            const std::optional<CompoundTag> tag = NbtIo::read({data, static_cast<size_t>(size)});
-            if (tag) levelData.getTagData(*tag);
-        }
-    } while (false);
-
-    fclose(file);
-    delete[] data;
-
-    return true;
+    // The chunks of such a world can still be whole
+    const bool isWorld = exists(datFile.c_str()) || exists(oldFile.c_str());
+    if (isWorld) LOGE("{} and its backup are damaged, the seed and the player are lost\n", datFile);
+    return isWorld;
 }
 
 bool ExternalFileLevelStorage::writeLevelData(
