@@ -95,6 +95,7 @@ void MobRenderer::render(Entity* e, float x, float y, float z, float rot, float 
     const EntityTint tint = getTint(mob, a);
     if (tint.isVisible()) {
         EntityTintPass pass(tint);
+        bindTexture(mob->getTexture());
         model->render(e, wp, ws, bob, headRot - bodyRot, headRotx, ascale);
         for (int i = 0; i < MAX_ARMOR_LAYERS; i++) {
             if (prepareArmor(mob, i, a) < 0) continue;

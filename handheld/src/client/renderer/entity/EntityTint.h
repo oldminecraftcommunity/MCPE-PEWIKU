@@ -14,7 +14,7 @@ struct EntityTint {
     float a;
 };
 
-// While it exists, an entity drawn again gets the tint
+// While it exists, an entity drawn again with its texture gets the tint
 class EntityTintPass
 {
 public:
