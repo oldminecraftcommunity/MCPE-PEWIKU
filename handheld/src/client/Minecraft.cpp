@@ -65,13 +65,9 @@
 #endif
 #include "../world/Difficulty.h"
 #include "../server/ServerLevel.h"
-#ifdef CREATORMODE
-#include "../server/CreatorLevel.h"
-#endif
 #include "../network/packet/AdventureSettingsPacket.h"
 #include "../network/packet/SetSpawnPositionPacket.h"
 #include "../network/command/CommandServer.h"
-#include "gamemode/CreatorMode.h"
 #ifndef STANDALONE_SERVER
 #include "renderer/tileentity/TileEntityRenderDispatcher.h"
 #endif
@@ -170,11 +166,7 @@ Minecraft::~Minecraft() {
 
 // Only called by server
 void Minecraft::selectLevel(const std::string& levelId, const std::string& levelName, const LevelSettings& settings) {
-#if defined(CREATORMODE)
-    level = new CreatorLevel(
-#else
     level = new ServerLevel(
-#endif
         storageSource->selectLevel(levelId, false), levelName, settings, SharedConstants::GeneratorVersion
     );
 
@@ -1343,11 +1335,6 @@ void Minecraft::audioEngineOff() {
 }
 
 void Minecraft::setIsCreativeMode(bool isCreative) {
-#ifdef CREATORMODE
-    delete gameMode;
-    gameMode = new CreatorMode(this);
-    _isCreativeMode = true;
-#else
     if (!gameMode || isCreative != _isCreativeMode) {
         delete gameMode;
         if (isCreative)
@@ -1356,20 +1343,11 @@ void Minecraft::setIsCreativeMode(bool isCreative) {
             gameMode = new SurvivalMode(this);
         _isCreativeMode = isCreative;
     }
-#endif
     if (player) gameMode->initAbilities(player->abilities);
 }
 
 bool Minecraft::isCreativeMode() {
     return _isCreativeMode;
-}
-
-ICreator* Minecraft::getCreator() {
-#ifdef CREATORMODE
-    return ((CreatorMode*)gameMode)->getCreator();
-#else
-    return nullptr;
-#endif
 }
 
 void Minecraft::optionUpdated(const Options::Option* option, bool value) {

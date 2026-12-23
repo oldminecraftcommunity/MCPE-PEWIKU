@@ -17,7 +17,6 @@
 #include "../packet/AdventureSettingsPacket.h"
 #include "../../world/level/LevelSettings.h"
 #include "../../world/entity/player/Player.h"
-#include "../../client/gamemode/CreatorMode.h"
 #include "../../client/player/LocalPlayer.h"
 #include "../RakNetInstance.h"
 
@@ -154,7 +153,7 @@ bool CommandServer::init(short port) {
     return true;
 }
 
-std::string CommandServer::parse(ConnectedClient& client, const std::string& s) {
+std::string CommandServer::parse(const std::string& s) {
     const std::optional<Command> command = Command::parse(s);
     if (!command) return Fail;
 
@@ -451,11 +450,9 @@ std::string CommandServer::parse(ConnectedClient& client, const std::string& s) 
     }
 
     //
-    // Event queries
+    // Event queries. The game does not record events
     //
-    if (cmd.find("events.") == 0) {
-        return handleEventPollMessage(client, cmd);
-    }
+    if (cmd.find("events.") == 0) return Fail;
 
     // Settings
     if (cmd.find("player.setting") == 0 || cmd.find("world.setting") == 0) {
@@ -522,9 +519,6 @@ void CommandServer::_updateAccept() {
     }
     setSocketBlocking(fd, false);
     clients.push_back(ConnectedClient(fd));
-
-    ConnectedClient& c = clients[clients.size() - 1];
-    c.lastPoll_blockHit = mc->level->getTime();
 }
 
 void CommandServer::_updateClients() {
@@ -544,7 +538,7 @@ bool CommandServer::_updateClient(ConnectedClient& client) {
         int ret = Readline(&client, line, 1024);
         if (ret) return ret > 0;
 
-        std::string response = parse(client, line);
+        std::string response = parse(line);
         if (NullString != response)
             if (Writeline(&client, response, 1024) < 0) return false;
     }
@@ -555,32 +549,6 @@ void CommandServer::dispatchPacket(Packet& p) {
     if (!mc->netCallback || !mc->player) return;
     mc->raknetInstance->send(p);
     //p.handle(guid, mc->netCallback);
-}
-
-std::string CommandServer::handleEventPollMessage(ConnectedClient& client, const std::string& cmd) {
-    ICreator* c = mc->getCreator();
-    if (!c) {
-        return Fail;
-    }
-
-    if (cmd == "events.clear") {
-        long t = mc->level->getTime();
-        client.lastPoll_blockHit = t;
-        return NullString;
-    }
-
-    if (cmd == "events.block.hits") {
-        ICreator::EventList<ICreator::TileEvent>& events = c->getTileEvents();
-        std::stringstream ss;
-
-        events.write(ss, apiPosTranslate, client.lastPoll_blockHit);
-        client.lastPoll_blockHit = mc->level->getTime();
-
-        ss << "\n";
-        return ss.str();
-    }
-
-    return Fail;
 }
 
 void updateAdventureSettingFlag(Minecraft* mc, AdventureSettingsPacket::Flags flag, bool status) {

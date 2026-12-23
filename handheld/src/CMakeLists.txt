@@ -20,7 +20,6 @@ if(ANDROID)
 elseif(WIN32)
     set(PEWIKU_EXCLUDED_SOURCES
         "${SRC_DIR}/AppPlatform_unix.cpp"
-        "${SRC_DIR}/server/CreatorLevel.cpp"
     )
 else()
     set(PEWIKU_EXCLUDED_SOURCES
@@ -129,7 +128,6 @@ list(REMOVE_ITEM PEWIKU_CLIENT_SOURCES ${PEWIKU_COMMON_SOURCES} ${PEWIKU_SERVER_
 # them, or a `using namespace` in one of them, breaks the batch. These files do that and stay on their own.
 set_source_files_properties(
     # File-local constants and functions with names that a neighbour also uses.
-    "${SRC_DIR}/client/gamemode/CreatorMode.cpp"
     "${SRC_DIR}/client/gui/components/buttons/ChoiceButton.cpp"
     "${SRC_DIR}/client/gui/hud/PlayerStatus.cpp"
     "${SRC_DIR}/client/gui/screens/InBedScreen.cpp"

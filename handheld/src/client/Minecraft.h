@@ -25,7 +25,6 @@ class LevelRenderer;
 class GameRenderer;
 class ParticleEngine;
 class Entity;
-class ICreator;
 class GameMode;
 class Textures;
 class CThread;
@@ -118,8 +117,6 @@ public:
     const ClientId& getClientId();
 
     int getProgressStatusId();
-
-    ICreator* getCreator();
 
     // void onGraphicsLost() {}
     void onGraphicsReset() override;

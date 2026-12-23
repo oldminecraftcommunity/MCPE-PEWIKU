@@ -26,12 +26,10 @@ class CameraEntity;
 class ConnectedClient
 {
 public:
-    ConnectedClient(SocketHandle socketFd) : socket(socketFd), lastPoll_blockHit(0) {}
+    ConnectedClient(SocketHandle socketFd) : socket(socketFd) {}
 
     SocketHandle socket;
     LineBuffer input;
-
-    int lastPoll_blockHit;
 };
 
 class CommandServer
@@ -44,7 +42,7 @@ public:
     void tick();
     //void update();
 private:
-    std::string parse(ConnectedClient& client, const std::string& s);
+    std::string parse(const std::string& s);
     void _close();
 
     void _updateAccept();
@@ -55,7 +53,6 @@ private:
     bool handleCheckpoint(bool doRestore);
 
     void dispatchPacket(Packet& p);
-    std::string handleEventPollMessage(ConnectedClient& client, const std::string& cmd);
     std::string handleSetSetting(const std::string& setting, int value);
 
     bool inited = false;
