@@ -18,7 +18,6 @@ public:
 
     void add(int id, int count = 1);
     int getCount(int id) const;
-    void print() const;
 
     int getMaxMultipliesOf(ItemPack& v) const;
     std::vector<ItemInstance> getItemInstances() const;

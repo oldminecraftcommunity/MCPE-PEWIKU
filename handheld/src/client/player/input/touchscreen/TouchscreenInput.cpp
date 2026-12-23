@@ -30,34 +30,6 @@ static int cUnreadChat = 0;
 // TouchscreenInput_TestFps
 //
 
-static void Copy(int n, float* x, float* y, float* dx, float* dy) {
-    for (int i = 0; i < n; ++i) {
-        dx[i] = x[i];
-        dy[i] = y[i];
-    }
-}
-
-static void Translate(int n, float* x, float* y, float xt, float yt) {
-    for (int i = 0; i < n; ++i) {
-        x[i] += xt;
-        y[i] += yt;
-    }
-}
-
-static void Scale(int n, float* x, float* y, float xt, float yt) {
-    for (int i = 0; i < n; ++i) {
-        x[i] *= xt;
-        y[i] *= yt;
-    }
-}
-
-static void
-Transformed(int n, float* x, float* y, float* dx, float* dy, float xt, float yt, float sx = 1.0f, float sy = 1.0f) {
-    Copy(n, x, y, dx, dy);
-    Scale(n, dx, dy, sx, sy);
-    Translate(n, dx, dy, xt, yt);
-}
-
 TouchscreenInput_TestFps::TouchscreenInput_TestFps(Minecraft* mc, Options* options)
     : _boundingRectangle(0, 0, 1, 1), _options(options), _minecraft(mc) {
     releaseAllKeys();
@@ -330,22 +302,6 @@ static void drawRectangleArea(Tesselator& t, RectangleArea* a, int ux, int vy, f
     t.vertexUV(x1, y1, 0, uu + sz, vv + sz);
     t.vertexUV(x1, y0, 0, uu + sz, vv);
     t.vertexUV(x0, y0, 0, uu, vv);
-}
-
-static void drawPolygonArea(Tesselator& t, PolygonArea* a, int x, int y) {
-    float pm = 1.0f / 256.0f;
-    float sz = 64.0f * pm;
-    float uu = (float)(x)*pm;
-    float vv = (float)(y)*pm;
-
-    float uvs[] = {uu, vv, uu + sz, vv, uu + sz, vv + sz, uu, vv + sz};
-    const int o = 0;
-
-    for (int j = 0; j < a->_numPoints; ++j) {
-        t.vertexUV(
-            Gui::scale.toGui(a->_x[j]), Gui::scale.toGui(a->_y[j]), 0, uvs[(o + j + j) & 7], uvs[(o + j + j + 1) & 7]
-        );
-    }
 }
 
 void TouchscreenInput_TestFps::render(float a) {

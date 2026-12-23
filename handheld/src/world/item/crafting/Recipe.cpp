@@ -11,15 +11,6 @@ void ItemPack::add(int id, int count /* = 1 */) {
     }
 }
 
-void ItemPack::print() const {
-    Map::const_iterator it = items.begin();
-    while (it != items.end()) {
-        ItemInstance item = getItemInstanceForId(it->first);
-        //LOGI("> {} - {}, {}\n", it->first, item.id, item.getAuxValue());
-        ++it;
-    }
-}
-
 int ItemPack::getMaxMultipliesOf(ItemPack& v) const {
     if (v.items.empty()) return 0;
     int minCount = 99;
