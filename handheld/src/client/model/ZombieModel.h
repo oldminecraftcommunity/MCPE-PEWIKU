@@ -46,7 +46,7 @@ public:
         }
     }
 
-private:
+protected:
     // Both arms aim it
     bool holdsBow;
 };

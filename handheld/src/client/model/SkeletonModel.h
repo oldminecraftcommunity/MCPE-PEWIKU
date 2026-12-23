@@ -39,6 +39,12 @@ public:
         leg1.addBox(-1, 0, -1, 2, 12, 2, g); // Leg1
         leg1.setPos(2, 12, 0);
     }
+
+    // Without a bow its arms hang and swing as those of a player
+    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) override {
+        bowAndArrow = holdsBow;
+        HumanoidModel::setupAnim(time, r, bob, yRot, xRot, scale);
+    }
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__SkeletonModel_H__*/
