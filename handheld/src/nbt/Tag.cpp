@@ -17,8 +17,7 @@ template <class T> const T& emptyTag() {
 //
 ListTag ListTag::floats(std::initializer_list<float> values) {
     ListTag list;
-    for (float value : values)
-        list.add(value);
+    list.items.assign(values.begin(), values.end());
     return list;
 }
 
