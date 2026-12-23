@@ -37,10 +37,6 @@
 #include "../world/level/tile/LevelEvent.h"
 #include "../world/entity/item/FallingTile.h"
 
-static MultiPlayerLevel* mpcast(Level* l) {
-    return (MultiPlayerLevel*)l;
-}
-
 ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
     : minecraft(minecraft), raknetInstance(raknetInstance) {
     rakPeer = raknetInstance->getPeer();
@@ -200,13 +196,14 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntit
         e->lerpMotion(packet->xd, packet->yd, packet->zd);
     }
 
-    mpcast(level)->putEntity(packet->entityId, e);
+    level->addEntity(e);
 }
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPaintingPacket* packet) {
     if (!level) return;
 
     Painting* painting = new Painting(level, packet->xTile, packet->yTile, packet->zTile, packet->dir, packet->motive);
-    mpcast(level)->putEntity(packet->entityId, painting);
+    painting->entityId = packet->entityId;
+    level->addEntity(painting);
 }
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPacket* packet) {
     LOGV("AddMobPacket ({})\n", static_cast<const void*>(level));
@@ -304,11 +301,12 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddItemE
     ItemEntity* entity = new ItemEntity(
         level, packet->x, packet->y, packet->z, ItemInstance(packet->itemId, packet->itemCount, packet->auxValue)
     );
+    entity->entityId = packet->id;
     entity->xd = packet->xa();
     entity->yd = packet->ya();
     entity->zd = packet->za();
 
-    mpcast(level)->putEntity(packet->id, entity);
+    level->addEntity(entity);
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, TakeItemEntityPacket* packet) {

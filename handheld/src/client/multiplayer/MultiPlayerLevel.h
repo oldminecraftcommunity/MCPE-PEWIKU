@@ -5,20 +5,15 @@
 #include "../../world/Pos.h"
 #include "../../world/level/Level.h"
 //#include "../../network/packet/DisconnectPacket.h"
-#include "../../world/entity/Entity.h"
 #include "../../world/level/chunk/ChunkSource.h"
 #include "../../world/level/dimension/Dimension.h"
 //#include "../../world/level/storage/MockedLevelStorage.h"
 
-#include <set>
-#include <map>
 #include <list>
 
 class MultiPlayerLevel : public Level
 {
     using super = Level;
-    using EntityIdMap = std::map<int, Entity*>;
-    using EntitySet = std::set<Entity*>;
 
     static constexpr int TICKS_BEFORE_RESET = SharedConstants::TicksPerSecond * 4;
 
@@ -44,23 +39,11 @@ public:
         //this.savedDataStorage = connection.savedDataStorage;
     }
 
-    //@todo: destructor (to <delete> Entities)
-
     void tick() override {
         if (adventureSettings.doTickTime) {
             setTime(getTime() + 1);
         }
         updateSkyDarken();
-
-        for (int i = 0; i < 10 && !reEntries.empty(); i++) {
-            EntitySet::iterator it = reEntries.begin();
-            Entity* e = *it; //reEntries.iterator().next();
-            reEntries.erase(it);
-
-            //if (!entities.contains(e)) addEntity(e);
-            EntityList::iterator jt = std::find(entities.begin(), entities.end(), e);
-            if (jt == entities.end()) addEntity(e);
-        }
 
         for (ResetInfoList::iterator it = updatesToReset.begin(); it != updatesToReset.end();) {
             ResetInfo& r = *it;
@@ -97,52 +80,6 @@ public:
     //        this->setTilesDirty(x * 16, 0, z * 16, x * 16 + 15, depth, z * 16 + 15);
     //    }
     //}
-
-    bool addEntity(Entity* e) {
-        bool ok = super::addEntity(e);
-        forced.insert(e);
-
-        if (!ok) {
-            reEntries.insert(e);
-        }
-
-        return ok;
-    }
-
-    void removeEntity(Entity* e) {
-        super::removeEntity(e);
-        forced.erase(e);
-    }
-
-    void putEntity(int id, Entity* e) {
-        Entity* old = getEntity(id);
-        if (old != nullptr) {
-            removeEntity(old);
-        }
-
-        forced.insert(e);
-        e->entityId = id;
-        if (!addEntity(e)) {
-            reEntries.insert(e);
-        }
-        entitiesById.insert(std::make_pair(id, e));
-    }
-
-    Entity* getEntity(int id) {
-        EntityIdMap::const_iterator cit = entitiesById.find(id);
-        return cit != entitiesById.end() ? cit->second : nullptr;
-    }
-
-    Entity* removeEntity(int id) {
-        EntityIdMap::iterator it = entitiesById.find(id);
-        if (it != entitiesById.end()) {
-            Entity* e = it->second;
-            entitiesById.erase(it);
-            removeEntity(e);
-            return it->second;
-        }
-        return nullptr;
-    }
 
     bool setDataNoUpdate(int x, int y, int z, int data) {
         int t = getTile(x, y, z);
@@ -198,26 +135,6 @@ protected:
         return nullptr;
     }
 
-    void entityAdded(Entity* e) {
-        super::entityAdded(e);
-        EntitySet::iterator it = reEntries.find(e);
-        if (it != reEntries.end()) {
-            reEntries.erase(it);
-        }
-    }
-
-    void entityRemoved(Entity* e) {
-        super::entityRemoved(e);
-        EntitySet::iterator it = forced.find(e);
-        if (it != forced.end()) {
-            if (e->isAlive()) {
-                reEntries.insert(e);
-            } else {
-                forced.erase(it);
-            }
-        }
-    }
-
     //     void tickWeather() {
     //         if (dimension.hasCeiling) return;
     //
@@ -247,10 +164,6 @@ private:
     ResetInfoList updatesToReset;
     //ClientConnection connection;
     //MultiPlayerChunkCache chunkCache;
-
-    EntityIdMap entitiesById;
-    EntitySet forced;
-    EntitySet reEntries;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_MULTIPLAYER__MultiPlayerLevel_H__*/
