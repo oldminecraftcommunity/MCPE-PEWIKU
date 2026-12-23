@@ -173,7 +173,7 @@ void NinecraftApp::update()
         restartServer();
     }
 
-#if !defined(WIN32) && !(defined(ANDROID) && defined(NDEBUG))
+#ifndef NDEBUG
 	updateStats();
 #endif
 }
