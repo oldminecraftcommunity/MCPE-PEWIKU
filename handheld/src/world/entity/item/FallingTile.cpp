@@ -1,5 +1,6 @@
 #include "FallingTile.h"
 #include "../../level/Level.h"
+#include "../../level/tile/Tile.h"
 #include "../../../util/Random.h"
 #include "../../../nbt/Tag.h"
 
@@ -99,7 +100,9 @@ void FallingTile::addAdditonalSaveData(CompoundTag& tag) {
 }
 
 void FallingTile::readAdditionalSaveData(const CompoundTag& tag) {
-    tile = tag.getByte("Tile");
+    tile = static_cast<unsigned char>(tag.getByte("Tile"));
+    // It vanishes on the first tick
+    if (!Tile::tiles[tile]) tile = 0;
     data = tag.getByte("Data");
     time = tag.getByte("Time");
 }
