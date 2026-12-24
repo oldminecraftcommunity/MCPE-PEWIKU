@@ -38,16 +38,11 @@ LevelRenderer::LevelRenderer(Minecraft* mc) : mc(mc), textures(mc->textures) {
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers2(numBuffers, chunkBuffers);
     LOGV("numBuffers: {}\n", numBuffers);
-
-    glGenBuffers2(1, &sky.vboId);
-    generateSky();
 #else
     int maxChunksWidth = 1024 / CHUNK_SIZE;
     numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers(numBuffers, chunkBuffers);
-    glGenBuffers(1, &sky.vboId);
-    generateSky();
 #endif
 }
 
@@ -62,29 +57,6 @@ LevelRenderer::~LevelRenderer() {
         delete[] chunkBuffers;
         chunkBuffers = nullptr;
     }
-
-    glDeleteBuffers(1, &sky.vboId);
-}
-
-void LevelRenderer::generateSky() {
-    Tesselator& t = Tesselator::instance;
-    float yy;
-    int s = 128;
-    int d = (256 / s) + 2;
-    yy = (float)(16);
-    t.begin();
-
-    for (int xx = -s * d; xx <= s * d; xx += s) {
-        for (int zz = -s * d; zz <= s * d; zz += s) {
-            t.vertex((float)xx + 0, yy, (float)zz + 0);
-            t.vertex((float)(xx + s), yy, (float)zz + 0);
-            t.vertex((float)(xx + s), yy, (float)(zz + s));
-            t.vertex((float)xx + 0, yy, (float)(zz + s));
-        }
-    }
-
-    sky = t.end(true, sky.vboId);
-    //glEndList();
 }
 
 void LevelRenderer::setLevel(Level* level) {
@@ -395,7 +367,6 @@ void LevelRenderer::renderSameAsLast(int layer, float alpha) {
 
 void LevelRenderer::tick() {
     ticks++;
-    if (mc->options.animateTextures) cloudTicks++;
     mobCracks.tick();
 }
 
@@ -570,7 +541,7 @@ void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
     }
 
     // The colour and strength of MCPE 0.11, from the colour of the sky
-    const Vec3 sky = level->getSkyColor(mc->cameraTargetPlayer, a);
+    const Vec3& sky = mc->gameRenderer->getSkyColors().getZenith();
     const float* sunrise = level->dimension->getSunriseColor(level->getTimeOfDay(a), a);
     float color[3] = {sky.x, sky.y, sky.z};
     float alpha = 0.1f;
@@ -670,85 +641,6 @@ std::string LevelRenderer::gatherStats1() {
 //
 //    int[] toRender = new int[50000];
 //    IntBuffer resultBuffer = MemoryTracker.createIntBuffer(64);
-
-void LevelRenderer::renderSky(float alpha) {
-    if (mc->level->dimension->foggy) return;
-
-    glDisable2(GL_TEXTURE_2D);
-    Vec3 sc = level->getSkyColor(mc->cameraTargetPlayer, alpha);
-    float sr = (float)sc.x;
-    float sg = (float)sc.y;
-    float sb = (float)sc.z; // + 0.5f;
-
-    if (mc->options.anaglyph3d) {
-        float srr = (sr * 30.0f + sg * 59.0f + sb * 11.0f) / 100.0f;
-        float sgg = (sr * 30.0f + sg * 70.0f) / (100.0f);
-        float sbb = (sr * 30.0f + sb * 70.0f) / (100.0f);
-
-        sr = srr;
-        sg = sgg;
-        sb = sbb;
-    }
-    glColor4f2(sr, sg, Mth::Min(1.0f, sb), 1);
-
-    //Tesselator& t = Tesselator::instance;
-
-    glColor4f2(sr, sg, sb, 1.0f);
-
-    VertexArrays().draw(sky);
-
-    glEnable2(GL_TEXTURE_2D);
-}
-
-void LevelRenderer::renderClouds(float alpha, float radius, float squareSize) {
-    //if (!mc->level->dimension->isNaturalDimension()) return;
-    glEnable2(GL_TEXTURE_2D);
-    glDisable(GL_CULL_FACE);
-    float yOffs = (float)(mc->player->yOld + (mc->player->y - mc->player->yOld) * alpha);
-    Tesselator& t = Tesselator::instance;
-
-    //glBindTexture(GL_TEXTURE_2D, texturesloadTexture("/environment/clouds.png"));
-    textures->loadAndBindTexture("environment/clouds.png");
-
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    Vec3 cc = level->getCloudColor(alpha);
-    float cr = (float)cc.x;
-    float cg = (float)cc.y;
-    float cb = (float)cc.z;
-
-    float scale = 1 / 2048.0f;
-
-    const float time = mc->options.animateTextures ? cloudTicks + alpha : (float)cloudTicks;
-    float xo = mc->player->xo + (mc->player->x - mc->player->xo) * alpha + time * 0.03f;
-    float zo = mc->player->zo + (mc->player->z - mc->player->zo) * alpha;
-    int xOffs = Mth::floor(xo / 2048);
-    int zOffs = Mth::floor(zo / 2048);
-    xo -= xOffs * 2048;
-    zo -= zOffs * 2048;
-
-    float yy = /*level.dimension.getCloudHeight()*/ 128 - yOffs + 0.33f; //mc->player->y + 1;
-    float uo = (float)(xo * scale);
-    float vo = (float)(zo * scale);
-    t.begin();
-
-    t.color(cr, cg, cb, 0.8f);
-    for (float x0 = -radius; x0 < radius; x0 += squareSize) {
-        const float x1 = x0 + squareSize;
-        for (float z0 = -radius; z0 < radius; z0 += squareSize) {
-            const float z1 = z0 + squareSize;
-            t.vertexUV(x0, yy, z1, x0 * scale + uo, z1 * scale + vo);
-            t.vertexUV(x1, yy, z1, x1 * scale + uo, z1 * scale + vo);
-            t.vertexUV(x1, yy, z0, x1 * scale + uo, z0 * scale + vo);
-            t.vertexUV(x0, yy, z0, x0 * scale + uo, z0 * scale + vo);
-        }
-    }
-    t.draw();
-    glColor4f(1, 1, 1, 1.0f);
-    glDisable(GL_BLEND);
-    glEnable(GL_CULL_FACE);
-}
 
 void LevelRenderer::playSound(const std::string& name, float x, float y, float z, float volume, float pitch) {
     // @todo: deny sounds here if sound is off (rather than waiting 'til SoundEngine)
@@ -967,8 +859,6 @@ void LevelRenderer::onGraphicsReset() {
 
     // Get new buffers
     glGenBuffers2(numBuffers, chunkBuffers);
-    glGenBuffers2(1, &sky.vboId);
-    generateSky();
 
     // Rebuild
     if (level) allChanged();

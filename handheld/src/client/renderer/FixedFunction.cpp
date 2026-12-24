@@ -94,7 +94,8 @@ VARYING vec2 fogPoint; // its length is the distance
 uniform sampler2D atlas, lightMap;
 uniform bool textured, lightMapped, flatColor, fogFadesAlpha;
 uniform float alphaCutoff;
-uniform vec3 fogColor;
+uniform vec3 fogColor, sunFogColor; // away from the sun and at its side
+uniform float sunSide;
 uniform vec3 fog; // start, 1 / length, density of the exponential fog
 
 void main() {
@@ -108,7 +109,10 @@ void main() {
     if (lightMapped) color.rgb *= SAMPLE(lightMap, lightPoint).rgb;
     float far = length(fogPoint);
     float fade = fog.z > 0.0 ? 1.0 - exp(-far * fog.z) : clamp((far - fog.x) * fog.y, 0.0, 1.0);
-    pixel = vec4(mix(color.rgb, fogColor, fade), fogFadesAlpha ? color.a * (1.0 - fade) : color.a);
+    // As in SkyColors
+    float glow = 0.5 + 0.5 * sunSide * fogPoint.x / max(far, 0.0001);
+    vec3 haze = mix(fogColor, sunFogColor, glow * glow);
+    pixel = vec4(mix(color.rgb, haze, fade), fogFadesAlpha ? color.a * (1.0 - fade) : color.a);
 }
 )";
 
@@ -134,7 +138,7 @@ struct Pipeline {
     MatrixStack* matrix = &modelView;
 
     GLint textured = -1, lightMapped = -1, flatColor = -1, alphaCutoff = -1;
-    GLint fog = -1, fogColor = -1, fogPlanes = -1, fogFadesAlpha = -1;
+    GLint fog = -1, fogColor = -1, sunFogColor = -1, sunSide = -1, fogPlanes = -1, fogFadesAlpha = -1;
     GLint lighting = -1, ambientLight = -1, lightDirections = -1, lightStrengths = -1;
 
     GLenum textureUnit = GL_TEXTURE0;
@@ -143,6 +147,7 @@ struct Pipeline {
     float alphaReference = 0;
     bool isFogExponential = false, isFogRadial = false;
     float fogStart = 0, fogEnd = 1, fogDensity = 1;
+    float evenFogColor[3] = {};
     float color[4] = {1, 1, 1, 1};
 
     GLfloat directions[NumLights][3] = {};
@@ -153,6 +158,12 @@ struct Pipeline {
         if (isFogRadial) return;
         const bool isLinear = hasFog && !isFogExponential && fogEnd != fogStart;
         glUniform3f(fog, fogStart, isLinear ? 1 / (fogEnd - fogStart) : 0, hasFog && isFogExponential ? fogDensity : 0);
+    }
+
+    void uploadFogColor() const {
+        if (isFogRadial) return;
+        glUniform3fv(fogColor, 1, evenFogColor);
+        glUniform3fv(sunFogColor, 1, evenFogColor);
     }
 
     void uploadLights() {
@@ -277,6 +288,8 @@ bool FixedFunction::initialize() {
     state.alphaCutoff = find("alphaCutoff");
     state.fog = find("fog");
     state.fogColor = find("fogColor");
+    state.sunFogColor = find("sunFogColor");
+    state.sunSide = find("sunSide");
     state.fogPlanes = find("fogPlanes");
     state.fogFadesAlpha = find("fogFadesAlpha");
     state.lighting = find("lighting");
@@ -331,7 +344,9 @@ void FixedFunction::drawElements(GLenum mode, GLsizei count, GLenum type, const 
     glDrawElements(mode, count, type, indices);
 }
 
-void FixedFunction::beginRadialFog(float start, float end, bool fadeAlpha) {
+void FixedFunction::beginRadialFog(
+    float start, float end, const GLfloat* haze, const GLfloat* sunHaze, float sunSide, bool fadeAlpha
+) {
     // The x and z that the matrix turns and moves into eye space, in shares of the end distance
     const float* m = state.modelView.current.data;
     GLfloat planes[2][4];
@@ -344,6 +359,9 @@ void FixedFunction::beginRadialFog(float start, float end, bool fadeAlpha) {
     glUniform4fv(state.fogPlanes, 2, planes[0]);
     glUniform3f(state.fog, start / end, end / (end - start), 0);
     glUniform1i(state.fogFadesAlpha, fadeAlpha);
+    glUniform3fv(state.fogColor, 1, haze);
+    glUniform3fv(state.sunFogColor, 1, sunHaze);
+    glUniform1f(state.sunSide, sunSide);
     state.isFogRadial = true;
 }
 
@@ -353,6 +371,7 @@ void FixedFunction::endRadialFog() {
     glUniform1i(state.fogFadesAlpha, false);
     state.isFogRadial = false;
     state.uploadFog();
+    state.uploadFogColor();
 }
 
 void glMatrixMode(GLenum mode) {
@@ -471,7 +490,9 @@ void glFogx(GLenum parameter, GLint value) {
 }
 
 void glFogfv(GLenum parameter, const GLfloat* values) {
-    if (parameter == GL_FOG_COLOR) glUniform3fv(state.fogColor, 1, values);
+    if (parameter != GL_FOG_COLOR) return;
+    std::copy_n(values, 3, state.evenFogColor);
+    state.uploadFogColor();
 }
 
 void glLightfv(GLenum light, GLenum parameter, const GLfloat* values) {

@@ -2,7 +2,6 @@
 #include "gles.h"
 
 #include <cmath>
-#include <vector>
 
 #include "../../util/Mth.h"
 #include "../../util/Profiler.h"
@@ -33,49 +32,14 @@
 
 static int _shTicks = -1;
 
+constexpr float NearDistance = 0.05f;
+// Blocks to the far end of the sky and the clouds
+constexpr float SkyDistance = 1024;
+
 // Narrow enough for things to be seen in a small picture
 constexpr float PictureFov = 45;
 
-// Share of the render distance where the fog begins
-constexpr float FogStart = 0.3f;
-// Blocks from the camera to the edge of the clouds, where they have faded out, at any render distance
-constexpr float CloudRadius = 512;
-
-// The fog over the world, the sky and the clouds goes by horizontal distance from the camera, not by
-// depth as GL fog does. OpenGL ES counts it in the shader, see FixedFunction.
-// On the desktop texture unit 2 holds the density as a radial gradient, texgen maps the camera-relative
-// x and z onto it, and the combiner mixes in the fog colour by that density.
-constexpr int RadialFogSize = 256;
-// The share of the radius where the fog is full: one texel inside the edge of the texture, so that the
-// clamped edge beyond is full too
-constexpr float RadialFogEnd = 1 - 2.0f / RadialFogSize;
-
-#ifndef OPENGL_ES
-static GLuint createRadialFogTexture() {
-    // The middle is the camera, the edges are the fog radius away
-    std::vector<unsigned char> density(RadialFogSize * RadialFogSize);
-    for (int y = 0; y < RadialFogSize; ++y) {
-        for (int x = 0; x < RadialFogSize; ++x) {
-            const float dx = (x + 0.5f) * 2 / RadialFogSize - 1;
-            const float dy = (y + 0.5f) * 2 / RadialFogSize - 1;
-            const float f = (std::sqrt(dx * dx + dy * dy) - FogStart) / (RadialFogEnd - FogStart);
-            density[y * RadialFogSize + x] = (unsigned char)(Mth::clamp(f, 0.0f, 1.0f) * 255 + 0.5f);
-        }
-    }
-
-    GLuint id;
-    glGenTextures(1, &id);
-    glBindTexture(GL_TEXTURE_2D, id);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, RadialFogSize, RadialFogSize, 0, GL_ALPHA, GL_UNSIGNED_BYTE, &density[0]);
-    return id;
-}
-#endif
-
-GameRenderer::GameRenderer(Minecraft* mc) : mc(mc), pickDirection(1, 0, 0) {
+GameRenderer::GameRenderer(Minecraft* mc) : mc(mc), pickDirection(1, 0, 0), sky(mc->textures) {
     itemInHandRenderer = new ItemInHandRenderer(mc);
 
     EntityRenderDispatcher* e = EntityRenderDispatcher::getInstance();
@@ -93,10 +57,14 @@ void GameRenderer::setupCamera(float a, int eye) {
 
     const float eyeOffset = mc->options.anaglyph3d ? float(eye * 2 - 1) : 0;
     _setupCameraFov = getFov(a, true);
-    projection = CameraMatrix::perspective(
-        _setupCameraFov, viewWidth / (float)viewHeight, 0.05f, renderDistance, zoom,
-        (zoom != 1 ? zoom_x : 0) - eyeOffset * 0.07f, zoom != 1 ? -zoom_y : 0
-    );
+    const auto getProjection = [&](float farDistance) {
+        return CameraMatrix::perspective(
+            _setupCameraFov, viewWidth / (float)viewHeight, NearDistance, farDistance, zoom,
+            (zoom != 1 ? zoom_x : 0) - eyeOffset * 0.07f, zoom != 1 ? -zoom_y : 0
+        );
+    };
+    projection = getProjection(renderDistance);
+    skyProjection = getProjection(SkyDistance);
 
     modelView = CameraMatrix{};
     modelView.translate(eyeOffset * 0.1f, 0, 0);
@@ -243,22 +211,29 @@ void GameRenderer::renderLevel(float a) {
         glEnable2(GL_FOG);
         setupFog(1);
 
-        if (mc->options.ambientOcclusion) {
-            glShadeModel2(GL_SMOOTH);
-        }
-
         FrustumCuller frustum(projection.data, modelView.data);
         frustum.prepare(xOff, yOff, zOff);
 
         mc->levelRenderer->cull(&frustum, a);
         mc->levelRenderer->updateDirtyChunks(*cameraEntity);
 
+        const Vec3 camera(xOff, yOff, zOff);
+        // Clouds over the camera are behind the world, those under it are in front
+        const bool areCloudsUnder = getCameraHeight(yOff) > CloudRenderer::Height;
         if (mc->options.fancySkies) {
-            prepareAndRenderClouds(levelRenderer, a);
+            renderSky(a);
+            if (!areCloudsUnder) {
+                renderClouds(camera, i, a);
+                // They would cut off a head that is up in a cloud
+                glClear(GL_DEPTH_BUFFER_BIT);
+            }
         }
 
         setupFog(0);
         beginWorldFog();
+        if (mc->options.ambientOcclusion) glShadeModel2(GL_SMOOTH);
+        // Its projection ends nearer than that of the clouds. With this the same distance has the same depth
+        glDepthRangef(0, (1 - NearDistance / renderDistance) / (1 - NearDistance / SkyDistance));
 
         mc->textures->loadAndBindTexture("terrain.png");
         glDisable2(GL_ALPHA_TEST);
@@ -309,11 +284,8 @@ void GameRenderer::renderLevel(float a) {
         if (hasSelection) renderSelection(cameraEntity, a);
 
         endWorldFog();
-        //
-        //        setupFog(0);
-        //        glEnable2(GL_FOG);
-        ////        levelRenderer->renderClouds(a);
-        //        glDisable2(GL_FOG);
+        glDepthRangef(0, 1);
+        if (mc->options.fancySkies && areCloudsUnder) renderClouds(camera, i, a);
         setupFog(1);
 
         if (zoom == 1 && !isPicture) {
@@ -517,7 +489,7 @@ void GameRenderer::setupFog(int i) {
                                      //        }
     } else {
         glFogx(GL_FOG_MODE, GL_LINEAR);
-        glFogf(GL_FOG_START, renderDistance * FogStart);
+        glFogf(GL_FOG_START, renderDistance * RadialFog::Start);
         glFogf(GL_FOG_END, renderDistance);
         if (i < 0) {
             glFogf(GL_FOG_START, 0);
@@ -537,83 +509,15 @@ void GameRenderer::setupFog(int i) {
 
 // Call after setupFog(0), with the camera's matrix as the modelview
 void GameRenderer::beginWorldFog() {
-    if (!beginRadialFog(renderDistance, false)) glEnable2(GL_FOG);
+    isWorldFogRadial = linearFog && radialFog.begin(renderDistance, skyColors, false);
+    if (!isWorldFogRadial) glEnable2(GL_FOG);
 }
 
 void GameRenderer::endWorldFog() {
-    glDisable2(GL_FOG);
-    endRadialFog();
-}
-
-bool GameRenderer::beginRadialFog(float radius, bool fadeAlpha) {
-    radialFogOn = false;
-#ifdef OPENGL_ES
-    radialFogOn = linearFog;
-    if (radialFogOn) FixedFunction::beginRadialFog(radius * FogStart, radius * RadialFogEnd, fadeAlpha);
-#else
-    radialFogOn = linearFog && GLEW_VERSION_1_3;
-    if (!radialFogOn) return false;
-    glDisable2(GL_FOG);
-
-    // After the light, see LightTexture
-    glActiveTexture(GL_TEXTURE2);
-    if (!radialFogTexture) radialFogTexture = createRadialFogTexture();
-    glBindTexture(GL_TEXTURE_2D, radialFogTexture);
-    glEnable(GL_TEXTURE_2D);
-
-    // GL takes eye planes through the inverse of the current modelview: s and t follow the
-    // camera-relative x and z that chunks, entities, particles, the sky and the clouds are drawn in
-    const GLfloat scale = 0.5f / radius;
-    const GLfloat planeS[4] = {scale, 0, 0, 0.5f};
-    const GLfloat planeT[4] = {0, 0, scale, 0.5f};
-    glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
-    glTexGenfv(GL_S, GL_EYE_PLANE, planeS);
-    glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
-    glTexGenfv(GL_T, GL_EYE_PLANE, planeT);
-    glEnable(GL_TEXTURE_GEN_S);
-    glEnable(GL_TEXTURE_GEN_T);
-
-    // rgb = fog colour * density + previous * (1 - density)
-    const GLfloat fogColor[4] = {fr, fg, fb, 1};
-    glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, fogColor);
-    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
-    glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_INTERPOLATE);
-    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_CONSTANT);
-    glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB, GL_SRC_COLOR);
-    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB, GL_PREVIOUS);
-    glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB, GL_SRC_COLOR);
-    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB, GL_TEXTURE);
-    glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND2_RGB, GL_SRC_ALPHA);
-    if (fadeAlpha) {
-        // alpha = previous * (1 - density)
-        glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_MODULATE);
-        glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
-        glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
-        glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_ALPHA, GL_TEXTURE);
-        glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    } else {
-        glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA, GL_REPLACE);
-        glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA, GL_PREVIOUS);
-        glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
-    }
-
-    glActiveTexture(GL_TEXTURE0);
-#endif
-    return radialFogOn;
-}
-
-void GameRenderer::endRadialFog() {
-    if (!radialFogOn) return;
-#ifdef OPENGL_ES
-    FixedFunction::endRadialFog();
-#else
-    glActiveTexture(GL_TEXTURE2);
-    glDisable(GL_TEXTURE_GEN_S);
-    glDisable(GL_TEXTURE_GEN_T);
-    glDisable(GL_TEXTURE_2D);
-    glActiveTexture(GL_TEXTURE0);
-#endif
-    radialFogOn = false;
+    if (isWorldFogRadial)
+        radialFog.end();
+    else
+        glDisable2(GL_FOG);
 }
 
 // In anaglyph 3D each eye has its own colours
@@ -692,10 +596,13 @@ void GameRenderer::settleFog() {
 }
 
 float GameRenderer::fogBrightnessTarget() {
-    const CellLight light = mc->level->getLight(
+    return getFogBrightness(mc->level->getLight(
         Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
         Mth::floor(mc->cameraTargetPlayer->z)
-    );
+    ));
+}
+
+float GameRenderer::getFogBrightness(const CellLight& light) const {
     const float brr = LightTexture::getColor(light).brightness();
 
     float whiteness = (3 - mc->options.viewDistance) / 3.0f;
@@ -854,6 +761,10 @@ void GameRenderer::tick(int nTick, int maxTick) {
         _rotY = 0;
     }
 
+    cloudTimeO = cloudTime;
+    // Players of a world see the same clouds. Where the day is stopped, guests get the same time again and again
+    if (mc->options.animateTextures)
+        cloudTime = mc->level->getLevelData()->getStopTime() < 0 ? mc->level->getTime() : cloudTime + 1;
     fogBrO = fogBr;
     thirdDistanceO = thirdDistance;
     thirdRotationO = thirdRotation;
@@ -883,34 +794,23 @@ void GameRenderer::setupClearColor(float a) {
     float whiteness = 1.0f / (4 - mc->options.viewDistance);
     whiteness = 1 - (float)pow(whiteness, 0.25f);
 
-    Vec3 skyColor = level->getSkyColor(mc->cameraTargetPlayer, a);
-    float sr = (float)skyColor.x;
-    float sg = (float)skyColor.y;
-    float sb = (float)skyColor.z;
+    skyColors = SkyColors(level->getTimeOfDay(a), whiteness);
+    // Without the sky the background has one colour, and the fog goes into it
+    if (!mc->options.fancySkies) skyColors.evenOut();
 
-    Vec3 fogColor = level->getFogColor(a);
-    fr = (float)fogColor.x;
-    fg = (float)fogColor.y;
-    fb = (float)fogColor.z;
+    const float brr = fogBrO + (fogBr - fogBrO) * a;
+    // They already are those of the time of day, only a dark place makes them darker
+    const CellLight openSky(0, Level::MAX_BRIGHTNESS);
+    skyColors.dim(Mth::Min(brr / getFogBrightness(openSky), 1.0f));
 
-    fr += (sr - fr) * whiteness;
-    fg += (sg - fg) * whiteness;
-    fb += (sb - fb) * whiteness;
-
-    if (player->isUnderLiquid(Material::water)) {
-        fr = 0.02f;
-        fg = 0.02f;
-        fb = 0.2f;
-    } else if (player->isUnderLiquid(Material::lava)) {
-        fr = 0.6f;
-        fg = 0.1f;
-        fb = 0.00f;
-    }
-
-    float brr = fogBrO + (fogBr - fogBrO) * a;
-    fr *= brr;
-    fg *= brr;
-    fb *= brr;
+    Vec3 color = skyColors.getHaze(0);
+    if (player->isUnderLiquid(Material::water))
+        color = Vec3(0.02f, 0.02f, 0.2f) * brr;
+    else if (player->isUnderLiquid(Material::lava))
+        color = Vec3(0.6f, 0.1f, 0) * brr;
+    fr = color.x;
+    fg = color.y;
+    fb = color.z;
 
     if (mc->options.anaglyph3d) {
         float frr = (fr * 30 + fg * 59 + fb * 11) / 100;
@@ -920,6 +820,7 @@ void GameRenderer::setupClearColor(float a) {
         fr = frr;
         fg = fgg;
         fb = fbb;
+        skyColors.toAnaglyph();
     }
 
     glClearColor(fr, fg, fb, 1.0f);
@@ -982,50 +883,90 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 
 void GameRenderer::onGraphicsReset() {
     if (itemInHandRenderer) itemInHandRenderer->onGraphicsReset();
-    radialFogTexture = 0;
+    radialFog.onGraphicsReset();
+    sky.onGraphicsReset();
+    clouds.onGraphicsReset();
 }
 
-void GameRenderer::prepareAndRenderClouds(LevelRenderer* levelRenderer, float a) {
-    // if(mc->options.isCloudsOn()) {
+void GameRenderer::beginSky() {
     glMatrixMode(GL_PROJECTION);
-    glPushMatrix2();
-    glLoadIdentity2();
-    gluPerspective(_setupCameraFov = getFov(a, true), viewWidth / (float)viewHeight, 2, renderDistance * 512);
+    glLoadMatrixf(skyProjection.data);
     glMatrixMode(GL_MODELVIEW);
-    glPushMatrix2();
     setupFog(0);
+    glDisable2(GL_FOG);
+    glDepthMask(false);
+    // It would cut off what has almost faded out
+    glDisable2(GL_ALPHA_TEST);
+    glShadeModel2(GL_SMOOTH);
+}
+
+void GameRenderer::endSky() {
+    glShadeModel2(GL_FLAT);
+    glEnable2(GL_ALPHA_TEST);
+    glDepthMask(true);
+    glColor4f2(1, 1, 1, 1);
+    glMatrixMode(GL_PROJECTION);
+    glLoadMatrixf(projection.data);
+    glMatrixMode(GL_MODELVIEW);
+}
+
+void GameRenderer::renderSky(float a) {
+    if (mc->level->dimension->foggy) return;
+    PROFILE_ZONE("sky");
+
+    beginSky();
+    const float hazeRadius = renderDistance * 0.75f;
+    if (linearFog) {
+        sky.renderColors(skyColors, hazeRadius);
+        const float sunAngle = mc->level->getSunAngle(a);
+        sky.renderBodies(
+            {sunAngle, getSunGlare(sunAngle, a), mc->level->getMoonPhase(), mc->level->getStarBrightness(a)}
+        );
+    } else {
+        // Seen through water or lava
+        glEnable2(GL_FOG);
+        sky.renderColors(skyColors, hazeRadius);
+        glDisable2(GL_FOG);
+    }
+    endSky();
+}
+
+void GameRenderer::renderClouds(const Vec3& camera, int eye, float a) {
+    if (!linearFog) return;
+    PROFILE_ZONE("clouds");
+
+    beginSky();
+    clouds.setSeed(static_cast<int>(mc->level->getSeed()));
+    clouds.update(camera, cloudTimeO + static_cast<double>(cloudTime - cloudTimeO) * a, skyColors);
+
+    glDisable2(GL_TEXTURE_2D);
+    // As with the water, only the nearest faces show
+    glDepthMask(true);
+    glColorMask(false, false, false, false);
+    clouds.draw();
+    setEyeColorMask(eye);
     glDepthMask(false);
 
-    if (beginRadialFog(renderDistance * 0.75f, false)) {
-        levelRenderer->renderSky(a);
-        endRadialFog();
-    } else {
-        glEnable2(GL_FOG);
-        glFogf(GL_FOG_START, renderDistance * 0.2f);
-        glFogf(GL_FOG_END, renderDistance * 0.75f);
-        levelRenderer->renderSky(a);
-        glDisable2(GL_FOG);
-    }
+    const bool isFogOn = radialFog.begin(CloudRenderer::Radius, skyColors, true);
+    glEnable2(GL_BLEND);
+    glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    clouds.draw();
+    glDisable2(GL_BLEND);
+    if (isFogOn) radialFog.end();
+    glEnable2(GL_TEXTURE_2D);
+    endSky();
+}
 
-    if (beginRadialFog(CloudRadius, true)) {
-        // The alpha test would cut the fading clouds off where their alpha drops to 0.1
-        const bool alphaTest = glIsEnabled(GL_ALPHA_TEST) != 0;
-        glDisable2(GL_ALPHA_TEST);
-        levelRenderer->renderClouds(a, CloudRadius, 2 * CloudRadius);
-        if (alphaTest) glEnable2(GL_ALPHA_TEST);
-        endRadialFog();
-    } else {
-        glEnable2(GL_FOG);
-        glFogf(GL_FOG_START, renderDistance * 4.2f * 0.6f);
-        glFogf(GL_FOG_END, renderDistance * 4.2f);
-        levelRenderer->renderClouds(a, 256, 32);
-        glDisable2(GL_FOG);
-    }
-    glDepthMask(true);
-    setupFog(1);
-    glPopMatrix2();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix2();
-    glMatrixMode(GL_MODELVIEW);
-    //}
+// As in MCPE 0.11: from 0, when the sun is aside, to 1, when the player looks right at it
+float GameRenderer::getSunGlare(float sunAngle, float a) const {
+    const Vec3 sun(-std::sin(sunAngle), std::cos(sunAngle), 0);
+    const float height = Mth::clamp(1 + 10 * sun.y, 0.0f, 1.0f);
+    const float nearness = (mc->cameraTargetPlayer->getViewVector(a).dot(sun) + 1) / 2 * height;
+    return Mth::clamp((nearness - 0.9f) / 0.1f, 0.0f, 1.0f);
+}
+
+// The camera of the third person view is away from the player
+float GameRenderer::getCameraHeight(float playerHeight) const {
+    const float* m = modelView.data;
+    return playerHeight - (m[4] * m[12] + m[5] * m[13] + m[6] * m[14]);
 }

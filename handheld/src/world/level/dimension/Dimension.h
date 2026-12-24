@@ -27,7 +27,6 @@ public:
 
     virtual float getTimeOfDay(long time, float a);
     virtual float* getSunriseColor(float td, float a);
-    virtual Vec3 getFogColor(float td, float a);
 
     virtual bool mayRespawn();
 
@@ -49,16 +48,13 @@ public:
     int id = 0;
 
 protected:
-    // Mixed with the sky colour in GameRenderer::setupClearColor
-    static constexpr long fogColor = 0xb0d2fc; //0x406fe5;//0xc0d8ff;
     float sunriseCol[4];
 };
 
-class LevelData;
 class DimensionFactory
 {
 public:
-    static Dimension* createDefaultDimension(LevelData* data);
+    static Dimension* createDefaultDimension();
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_DIMENSION__Dimension_H__*/

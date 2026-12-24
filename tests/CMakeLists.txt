@@ -49,6 +49,7 @@ add_executable(pewiku_tests
     LightTest.cpp
     LoadingScreenTest.cpp
     SideLightTest.cpp
+    SkyTest.cpp
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
     SurfaceTest.cpp
@@ -84,6 +85,8 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/culling/Frustum.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/CloudPattern.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/SkyColors.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/server/PropertiesFile.cpp"

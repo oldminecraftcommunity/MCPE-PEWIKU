@@ -75,21 +75,6 @@ float* Dimension::getSunriseColor(float td, float a) {
     return nullptr;
 }
 
-Vec3 Dimension::getFogColor(float td, float a) {
-    float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
-    if (br < 0.0f) br = 0.0f;
-    if (br > 1.0f) br = 1.0f;
-
-    float r = ((fogColor >> 16) & 0xff) / 255.0f;
-    float g = ((fogColor >> 8) & 0xff) / 255.0f;
-    float b = ((fogColor) & 0xff) / 255.0f;
-    r *= br * 0.94f + 0.06f;
-    g *= br * 0.94f + 0.06f;
-    b *= br * 0.91f + 0.09f;
-    return Vec3(r, g, b);
-    //return Vec3(0.752941f, 0.847059f, 1);
-}
-
 bool Dimension::mayRespawn() {
     return true;
 }
@@ -103,15 +88,6 @@ Dimension* Dimension::getNew(int id) {
 //
 // DimensionFactory
 //
-#include "../storage/LevelData.h"
-Dimension* DimensionFactory::createDefaultDimension(LevelData* data) {
-    int dimensionId = Dimension::NORMAL;
-
-    switch (data->getGameType()) {
-    case GameType::Survival: dimensionId = Dimension::NORMAL_DAYCYCLE; break;
-    case GameType::Creative:
-    default: dimensionId = Dimension::NORMAL; break;
-    }
-
-    return Dimension::getNew(dimensionId);
+Dimension* DimensionFactory::createDefaultDimension() {
+    return Dimension::getNew(Dimension::NORMAL_DAYCYCLE);
 }

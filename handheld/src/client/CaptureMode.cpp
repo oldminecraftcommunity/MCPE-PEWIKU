@@ -36,6 +36,7 @@ const int FreezeFrames = 2;
 const float EyeHeight = 1.62f;
 // Three ticks: a screen reacts to the click, then replaces itself
 const int ActionMs = 150;
+const int NoonTime = Level::TICKS_PER_DAY / 4;
 } // namespace
 
 CaptureMode::CaptureMode()
@@ -231,12 +232,12 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
         // ProgressScreen closes itself in a tick after the level is ready and the player is there
         if (mc.isLevelGenerated() && mc.player && mc.cameraTargetPlayer == mc.player && !mc.screen) {
             log("world ready, the player is at %.1f %.1f %.1f", mc.player->x, mc.player->y, mc.player->z);
+            stopDay(*mc.level);
             applyFills(mc);
             if (_uiInWorld) {
                 _state = Ui;
                 break;
             }
-            if (_time >= 0) mc.level->getLevelData()->setStopTime(_time);
             if (_untextured) whitenTerrain(mc);
             if (_survey) writeSurvey(mc);
             if (_shots.empty())
@@ -322,6 +323,13 @@ void CaptureMode::setShotOptions(Options& options) {
     options.ambientOcclusion = true;
     Minecraft::useAmbientOcclusion = true;
     options.brightness = 0;
+}
+
+// The sun goes by the stopped time, the phase of the moon by the running one
+void CaptureMode::stopDay(Level& level) {
+    const int time = _time < 0 ? NoonTime : _time;
+    level.setTime(time);
+    level.getLevelData()->setStopTime(time);
 }
 
 void CaptureMode::applyFills(Minecraft& mc) {

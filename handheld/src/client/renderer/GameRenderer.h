@@ -5,12 +5,17 @@
 
 #include "gles.h"
 #include "CameraMatrix.h"
+#include "sky/CloudRenderer.h"
+#include "sky/RadialFog.h"
+#include "sky/SkyColors.h"
+#include "sky/SkyRenderer.h"
 #include <cstddef>
 #include "../../util/SmoothFloat.h"
 #include "../../world/phys/Vec3.h"
 
 class Minecraft;
 class Entity;
+struct CellLight;
 class Mob;
 class Player;
 class ItemInHandRenderer;
@@ -46,31 +51,37 @@ public:
     void setupClearColor(float a);
     float getFov(float a, bool applyEffects);
 
+    // Of the last frame
+    const SkyColors& getSkyColors() const { return skyColors; }
+
 private:
     void setupFog(int i);
     void beginWorldFog();
     void endWorldFog();
-    // Fog by horizontal distance from the camera: none up to FogStart of the radius, full from the
-    // radius on. Needs the linear fog of setupFog and the camera's matrix as the modelview; false
-    // where it can't be done, and the GL fog is the fallback. With fadeAlpha, alpha goes to zero
-    // by the density too.
-    bool beginRadialFog(float radius, bool fadeAlpha);
     void setEyeColorMask(int eye);
     // The outline and the cracks of the block that the player looks at, as bright behind water as without
     // it. First its pixels are marked in the stencil buffer, before there is water in the depth buffer.
     void markSelection(Mob* cameraEntity, float a);
     void renderSelection(Mob* cameraEntity, float a);
     void drawSelection(Player* player, float a);
-    void endRadialFog();
 
     void tickFov();
     float fogBrightnessTarget();
+    float getFogBrightness(const CellLight& light) const;
 
     void bobHurt(float a, CameraMatrix& transform);
     void bobView(float a, CameraMatrix& transform);
 
     bool updateFreeformPickDirection(float a, Vec3& outDir);
-    void prepareAndRenderClouds(LevelRenderer* levelRenderer, float a);
+
+    // Around the drawing of the sky and of the clouds
+    void beginSky();
+    void endSky();
+    void renderSky(float a);
+    // camera: the eyes of the player
+    void renderClouds(const Vec3& camera, int eye, float a);
+    float getSunGlare(float sunAngle, float a) const;
+    float getCameraHeight(float playerHeight) const;
 
 public:
     ItemInHandRenderer* itemInHandRenderer;
@@ -122,8 +133,14 @@ private:
 
     // Set by setupFog when the fog is linear: not under water or lava, not a foggy dimension
     bool linearFog = false;
-    bool radialFogOn = false;
-    GLuint radialFogTexture = 0;
+    bool isWorldFogRadial = false;
+    RadialFog radialFog;
+
+    SkyColors skyColors;
+    SkyRenderer sky;
+    CloudRenderer clouds;
+    // In ticks, moves the clouds; stands still while textures don't animate
+    long cloudTime = 0, cloudTimeO = 0;
 
     float _rotX = 0;
     float _rotY = 0;
@@ -132,6 +149,7 @@ private:
     float _lastTickT = 0;
 
     CameraMatrix projection;
+    CameraMatrix skyProjection; // the same, but it reaches farther
     CameraMatrix modelView;
 
     int viewWidth = 1, viewHeight = 1; // in pixels of what is drawn to

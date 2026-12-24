@@ -8,6 +8,7 @@
 #include <vector>
 
 class Entity;
+class Level;
 class Minecraft;
 class Options;
 
@@ -32,8 +33,9 @@ class Options;
 //   fill X1 Y1 Z1 X2 Y2 Z2 TILE [DATA]
 //                               set every block of the box between the two corners to tile id TILE
 //                               (0 is air) once the world is ready, before the survey and the shots
-//   time TICKS                  stop the day at this time, with midnight at 14400 of 19200. The world is
-//                               a survival one then: only these have nights
+//   time TICKS                  make the world a survival one and stop its day at this time: noon is at 4800 of
+//                               19200, midnight at 14400, and each 19200 more turn the phase of the moon.
+//                               Without this line the world is creative, and it is noon there
 //   mob TYPE X Y Z YAW          a mob (see MobTypes) that stands there in every shot
 //   drop ID X Y Z               an item or a block that lies there in every shot
 //   shot NAME X Y Z YAW PITCH   eye position and view angles in degrees; Y written as +N means
@@ -76,6 +78,7 @@ private:
 
     void startWorld(Minecraft& mc);
     void setShotOptions(Options& options);
+    void stopDay(Level& level);
     void applyFills(Minecraft& mc);
     void whitenTerrain(Minecraft& mc);
     void writeSurvey(Minecraft& mc);

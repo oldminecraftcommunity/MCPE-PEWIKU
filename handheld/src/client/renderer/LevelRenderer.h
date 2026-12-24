@@ -45,10 +45,6 @@ public:
     int render(Mob* player, int layer, float alpha);
     void renderDebug(const AABB& b, float a) const;
 
-    void renderSky(float alpha);
-    // Clouds are a plane over the camera reaching radius blocks from it to every side. It is made of squares,
-    // because GL fog can be counted only at their corners.
-    void renderClouds(float alpha, float radius, float squareSize);
     void renderEntities(Vec3 cam, Culler* culler, float a);
     void renderSameAsLast(int layer, float alpha);
     void renderHit(Player* player, const HitResult& h, int mode, /*ItemInstance*/ void* inventoryItem, float a);
@@ -88,7 +84,6 @@ public:
     void onGraphicsReset();
 
 private:
-    void generateSky();
     void destroyTileEffect(int x, int y, int z, int data);
     void renderShadows(Entity* const* entities, int count, float a);
     // stage: from 0 to 9
@@ -129,12 +124,9 @@ private:
     int lastViewDistance = -1;
 
     int ticks = 0;
-    // Moves the clouds; stands still while textures don't animate
-    int cloudTicks = 0;
 
     int numBuffers;
     GLuint* chunkBuffers;
-    RenderChunk sky;
     EntityShadows shadows;
     TileCracks mobCracks;
 

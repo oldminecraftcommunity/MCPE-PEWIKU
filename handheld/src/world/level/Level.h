@@ -174,17 +174,15 @@ public:
 
     bool isDay();
     float getTimeOfDay(float a);
-    // 1 at full moon down to 0 at new moon; the phase turns each day
+    // From 0, the full moon, to 7; turns each day
+    int getMoonPhase();
+    // 1 at full moon down to 0 at new moon
     float getMoonBrightness();
     // From 0 on easy to 1 on hard: how often monsters spawn with armour, the "special multiplier" of 0.12
     float getSpecialMultiplier();
 
     float getSunAngle(float a);
     int getSkyDarken(float a);
-
-    Vec3 getFogColor(float a);
-    Vec3 getCloudColor(float a);
-    Vec3 getSkyColor(Entity* source, float a);
 
     bool canSeeSky(int x, int y, int z);
     int getLightDepth(int x, int z);

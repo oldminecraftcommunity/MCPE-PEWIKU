@@ -19,21 +19,6 @@ public:
         td = 1 - (cos(td * Mth::PI) + 1) * 0.5f;
         return tdo + (td - tdo) / 3.0f;
     }
-
-    Vec3 getFogColor(float td, float a) override {
-        float br = cos(td * Mth::PI * 2) * 2 + 0.5f;
-        if (br < 0) br = 0;
-        if (br > 1.f) br = 1.f;
-
-        float r = ((fogColor >> 16) & 0xff) / 255.0f;
-        float g = ((fogColor >> 8) & 0xff) / 255.0f;
-        float b = ((fogColor) & 0xff) / 255.0f;
-        r *= br * 0.94f + 0.06f;
-        g *= br * 0.94f + 0.06f;
-        b *= br * 0.91f + 0.09f;
-
-        return Vec3(r, g, b);
-    }
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL_DIMENSION__NormalDayCycleDimension_H__*/

@@ -89,7 +89,7 @@ void Level::_init(
     if (fixedDimension != nullptr) {
         dimension = fixedDimension;
     } else {
-        dimension = DimensionFactory::createDefaultDimension(&levelData);
+        dimension = DimensionFactory::createDefaultDimension();
     }
 
     dimension->init(this);
@@ -794,7 +794,11 @@ bool Level::isDay() {
 
 float Level::getMoonBrightness() {
     constexpr float BrightnessPerPhase[8] = {1, 0.75f, 0.5f, 0.25f, 0, 0.25f, 0.5f, 0.75f};
-    return BrightnessPerPhase[(getTime() / TICKS_PER_DAY) % 8];
+    return BrightnessPerPhase[getMoonPhase()];
+}
+
+int Level::getMoonPhase() {
+    return static_cast<int>(getTime() / TICKS_PER_DAY % 8);
 }
 
 float Level::getSpecialMultiplier() {
@@ -1132,66 +1136,6 @@ int Level::getSkyDarken(float a) {
     return ((int)(br * 11));
 }
 
-Vec3 Level::getSkyColor(Entity* source, float a) {
-    float td = getTimeOfDay(a);
-
-    float br = Mth::cos(td * Mth::PI * 2) * 2 + 0.5f;
-    if (br < 0.0f) br = 0.0f;
-    if (br > 1.0f) br = 1.0f;
-
-    //    int xx = Mth::floor(source->x);
-    //    int zz = Mth::floor(source->z);
-    //    float temp = 0.5;//(float) getBiomeSource().getTemperature(xx, zz);
-    int skyColor = 0x6a9ee0; //getBiomeSource().getBiome(xx, zz).getSkyColor(temp);
-
-    float r = ((skyColor >> 16) & 0xff) / 255.0f;
-    float g = ((skyColor >> 8) & 0xff) / 255.0f;
-    float b = ((skyColor) & 0xff) / 255.0f;
-    r *= br;
-    g *= br;
-    b *= br;
-
-    return Vec3(r, g, b);
-}
-
-Vec3 Level::getCloudColor(float a) {
-    float td = getTimeOfDay(a);
-
-    float br = Mth::cos(td * Mth::PI * 2) * 2.0f + 0.5f;
-    if (br < 0.0f) br = 0.0f;
-    if (br > 1.0f) br = 1.0f;
-    long cloudColor = 0xffffff;
-    float r = ((cloudColor >> 16) & 0xff) / 255.0f;
-    float g = ((cloudColor >> 8) & 0xff) / 255.0f;
-    float b = ((cloudColor) & 0xff) / 255.0f;
-
-    float rainLevel = 0; //getRainLevel(a);
-    if (rainLevel > 0) {
-        float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.6f;
-
-        float ba = 1 - rainLevel * 0.95f;
-        r = r * ba + mid * (1 - ba);
-        g = g * ba + mid * (1 - ba);
-        b = b * ba + mid * (1 - ba);
-    }
-
-    r *= br * 0.90f + 0.10f;
-    g *= br * 0.90f + 0.10f;
-    b *= br * 0.85f + 0.15f;
-
-    float thunderLevel = 0; //getThunderLevel(a);
-    if (thunderLevel > 0) {
-        float mid = (r * 0.30f + g * 0.59f + b * 0.11f) * 0.2f;
-
-        float ba = 1 - thunderLevel * 0.95f;
-        r = r * ba + mid * (1 - ba);
-        g = g * ba + mid * (1 - ba);
-        b = b * ba + mid * (1 - ba);
-    }
-
-    return Vec3(r, g, b);
-}
-
 float Level::getTimeOfDay(float a) {
     if (levelData.getStopTime() >= 0) return dimension->getTimeOfDay(levelData.getStopTime(), 0);
     return dimension->getTimeOfDay(levelData.getTime(), a * getTimeStep());
@@ -1208,29 +1152,6 @@ long Level::getTimeStep() const {
 float Level::getSunAngle(float a) {
     float td = getTimeOfDay(a);
     return td * Mth::PI * 2;
-}
-
-//Vec3 Level::getCloudColor(float a) {
-//    float td = getTimeOfDay(a);
-//
-//    float br = Mth::cos(td * Mth::PI * 2) * 2.0f + 0.5f;
-//    if (br < 0.f) br = 0;
-//    if (br > 1.f) br = 1;
-//
-//    float r = ((cloudColor >> 16) & 0xff) / 255.0f;
-//    float g = ((cloudColor >> 8) & 0xff) / 255.0f;
-//    float b = ((cloudColor) & 0xff) / 255.0f;
-//
-//    r *= br * 0.90f + 0.10f;
-//    g *= br * 0.90f + 0.10f;
-//    b *= br * 0.85f + 0.15f;
-//
-//    return Vec3(r, g, b);
-//}
-
-Vec3 Level::getFogColor(float a) {
-    float td = getTimeOfDay(a);
-    return dimension->getFogColor(td, a);
 }
 
 bool Level::findNextTopSolidTileUnder(TilePos& pos) {

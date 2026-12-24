@@ -53,9 +53,9 @@ void hint(GLenum target, GLenum mode);
 void drawArrays(GLenum mode, GLint first, GLsizei count);
 void drawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid* indices);
 
-// Fog by horizontal distance from the camera in place of GL_FOG, in GL_FOG_COLOR. Call with the camera's matrix
-// as the modelview. With fadeAlpha, alpha goes to zero by the density too.
-void beginRadialFog(float start, float end, bool fadeAlpha);
+// Fog by horizontal distance from the camera in place of GL_FOG. Call with the camera's matrix as the modelview.
+// The colours are those of SkyColors. With fadeAlpha, alpha goes to zero by the density too.
+void beginRadialFog(float start, float end, const GLfloat* haze, const GLfloat* sunHaze, float sunSide, bool fadeAlpha);
 void endRadialFog();
 } // namespace FixedFunction
 
