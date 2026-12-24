@@ -90,8 +90,13 @@ bool GameMode::useItemOn(
     int t = level->getTile(x, y, z);
     if (t == Tile::invisible_bedrock->id) return false;
     if (t > 0 && Tile::tiles[t]->use(level, x, y, z, player)) return true;
+    return useSelectedItemOn(player, level, x, y, z, face, hit);
+}
 
+bool GameMode::useSelectedItemOn(Player* player, Level* level, int x, int y, int z, int face, const Vec3& hit) {
+    ItemInstance* item = player->inventory->getSelected();
     if (item == nullptr) return false;
+    const float clickX = hit.x - x, clickY = hit.y - y, clickZ = hit.z - z;
     if (isCreativeType()) {
         int aux = item->getAuxValue();
         int count = item->count;

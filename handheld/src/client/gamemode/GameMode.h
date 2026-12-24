@@ -36,6 +36,8 @@ public:
     virtual bool useItem(Player* player, Level* level, ItemInstance* item);
     virtual bool
     useItemOn(Player* player, Level* level, ItemInstance* item, int x, int y, int z, int face, const Vec3& hit);
+    // Only the item in the hand, when the block itself has no use
+    bool useSelectedItemOn(Player* player, Level* level, int x, int y, int z, int face, const Vec3& hit);
 
     virtual Player* createPlayer(Level* level);
     virtual void initPlayer(Player* player);

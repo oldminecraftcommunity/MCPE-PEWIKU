@@ -500,8 +500,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
     // The host moves the guest smoothly, so here the guest may still be behind
     const float oldX = player->x, oldY = player->y, oldZ = player->z;
     player->setPos(packet->playerX, packet->playerY, packet->playerZ);
-    const bool isUsed = minecraft->gameMode->useItemOn(
-        player, level, item, x, y, z, packet->face, Vec3(packet->clickX + x, packet->clickY + y, packet->clickZ + z)
+    const bool isUsed = minecraft->gameMode->useSelectedItemOn(
+        player, level, x, y, z, packet->face, Vec3(packet->clickX + x, packet->clickY + y, packet->clickZ + z)
     );
     player->setPos(oldX, oldY, oldZ);
     if (!isUsed) RefusedUse::takeBack(*raknetInstance, *player, *packet);

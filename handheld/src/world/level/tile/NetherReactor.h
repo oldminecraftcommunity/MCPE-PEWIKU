@@ -14,8 +14,11 @@ public:
     bool use(Level* level, int x, int y, int z, Player* player) override;
     static void setPhase(Level* level, int x, int y, int z, int phase);
     TileEntity* newTileEntity() override;
-    bool canSpawnStartNetherReactor(Level* level, int x, int y, int z, Player* player);
-    bool allPlayersCloseToReactor(Level* level, int x, int y, int z);
+
+private:
+    // The message about what keeps it from starting, or null
+    static const char* findProblem(Level* level, int x, int y, int z);
+    static bool allPlayersCloseToReactor(Level* level, int x, int y, int z);
 };
 
 #endif /* NET_MINECRAFT_WORLD_LEVEL_TILE__NetherReactor_H__ */

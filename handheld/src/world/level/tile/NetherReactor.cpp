@@ -8,26 +8,32 @@ NetherReactor::NetherReactor(int id, int tex, const Material* material) : super(
 bool NetherReactor::use(Level* level, int x, int y, int z, Player* player) {
     if (level->getLevelData()->getGameType() != GameType::Survival) return false;
 
+    const char* problem = findProblem(level, x, y, z);
+    // Guests get the message and the changed blocks from their host
+    if (!level->isClientSide) {
+        player->displayClientMessage(problem ? problem : "tile.netherreactor.active");
+        auto* reactor = static_cast<NetherReactorTileEntity*>(level->getTileEntity(x, y, z));
+        if (!problem && reactor) reactor->lightItUp(x, y, z);
+    }
+    return !problem;
+}
+
+const char* NetherReactor::findProblem(Level* level, int x, int y, int z) {
     // Level, X, Z
     NetherReactorPattern pattern;
     for (int checkLevel = 0; checkLevel <= 2; ++checkLevel) {
         for (int checkX = -1; checkX <= 1; ++checkX) {
             for (int checkZ = -1; checkZ <= 1; ++checkZ) {
                 if (level->getTile(x + checkX, y + checkLevel - 1, z + checkZ) !=
-                    pattern.getTileAt(checkLevel, checkX + 1, checkZ + 1)) {
-                    player->displayClientMessage("tile.netherreactor.wrongPattern");
-                    return false;
-                }
+                    pattern.getTileAt(checkLevel, checkX + 1, checkZ + 1))
+                    return "tile.netherreactor.wrongPattern";
             }
         }
     }
-    if (!canSpawnStartNetherReactor(level, x, y, z, player)) return false;
-    player->displayClientMessage("tile.netherreactor.active");
-    NetherReactorTileEntity* reactor = static_cast<NetherReactorTileEntity*>(level->getTileEntity(x, y, z));
-    if (reactor != nullptr) {
-        reactor->lightItUp(x, y, z);
-    }
-    return true;
+    if (!allPlayersCloseToReactor(level, x, y, z)) return "tile.netherreactor.playersTooFar";
+    if (y > LEVEL_HEIGHT - 28) return "tile.netherreactor.builtTooHigh";
+    if (y < 2) return "tile.netherreactor.builtTooLow";
+    return nullptr;
 }
 
 TileEntity* NetherReactor::newTileEntity() {
@@ -47,20 +53,6 @@ int NetherReactor::getTexture(int face, int data) {
     case 2: return tex - 2;
     default: return tex;
     }
-}
-
-bool NetherReactor::canSpawnStartNetherReactor(Level* level, int x, int y, int z, Player* player) {
-    if (!allPlayersCloseToReactor(level, x, y, z)) {
-        player->displayClientMessage("tile.netherreactor.playersTooFar");
-        return false;
-    } else if (y > LEVEL_HEIGHT - 28) {
-        player->displayClientMessage("tile.netherreactor.builtTooHigh");
-        return false;
-    } else if (y < 2) {
-        player->displayClientMessage("tile.netherreactor.builtTooLow");
-        return false;
-    }
-    return true;
 }
 
 bool NetherReactor::allPlayersCloseToReactor(Level* level, int x, int y, int z) {

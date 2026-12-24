@@ -352,6 +352,9 @@ protected:
     unsigned int _addend = 1013904223;
 
 private:
+    // By how many ticks the next tick moves the time
+    long getTimeStep() const;
+
     EntityList _es;
     //EntityList  _entitiesToRemove;
     TickDataSet _tickNextTickSet;

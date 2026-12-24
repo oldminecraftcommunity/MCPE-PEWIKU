@@ -1,5 +1,6 @@
 #include "Level.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "LevelListener.h"
@@ -198,33 +199,20 @@ void Level::tick() {
     _chunkSource->tick();
 
     updateSkyDarken();
-    if (_nightMode) {
-        long curTime = levelData.getTime();
-        if (curTime % TICKS_PER_DAY != MIDDLE_OF_NIGHT_TIME) {
-            if (curTime % TICKS_PER_DAY < MIDDLE_OF_NIGHT_TIME &&
-                (curTime + 20) % TICKS_PER_DAY > MIDDLE_OF_NIGHT_TIME) {
-                curTime = MIDDLE_OF_NIGHT_TIME;
-                SetTimePacket packet(levelData, curTime);
-                raknetInstance->send(packet);
-            } else {
-                curTime += 20;
-                if (curTime % 20 == 0) {
-                    SetTimePacket packet(levelData, curTime);
-                    raknetInstance->send(packet);
-                }
-            }
-            setTime(curTime % TICKS_PER_DAY);
+    const long timeStep = getTimeStep(), time = levelData.getTime() + timeStep;
+    //if (time % (saveInterval) == 0) {
+    //    save(false, NULL);
+    //}
+    levelData.setTime(time);
+    // The clocks of guests make steps of one by themselves
+    if (timeStep != 1 || time % 256 == 0) {
+        SetTimePacket packet(levelData, time);
+        if (timeStep != 1) {
+            // The next tick sends a newer one
+            packet.reliability = UNRELIABLE_SEQUENCED;
+            packet.channel = Packet::MovementChannel;
         }
-    } else {
-        long time = levelData.getTime() + 1;
-        //if (time % (saveInterval) == 0) {
-        //    save(false, NULL);
-        //}
-        levelData.setTime(time);
-        if ((time & 255) == 0) {
-            SetTimePacket packet(levelData, time);
-            raknetInstance->send(packet);
-        }
+        raknetInstance->send(packet);
     }
     tickPendingTicks(false);
 
@@ -1206,7 +1194,15 @@ Vec3 Level::getCloudColor(float a) {
 
 float Level::getTimeOfDay(float a) {
     if (levelData.getStopTime() >= 0) return dimension->getTimeOfDay(levelData.getStopTime(), 0);
-    return dimension->getTimeOfDay(levelData.getTime(), a);
+    return dimension->getTimeOfDay(levelData.getTime(), a * getTimeStep());
+}
+
+long Level::getTimeStep() const {
+    if (!_nightMode) return 1;
+    // A nether reactor hurries the day to the middle of the night and holds it there
+    constexpr long NightStep = 20;
+    const long left = (MIDDLE_OF_NIGHT_TIME - levelData.getTime() % TICKS_PER_DAY + TICKS_PER_DAY) % TICKS_PER_DAY;
+    return (std::min)(left, NightStep);
 }
 
 float Level::getSunAngle(float a) {

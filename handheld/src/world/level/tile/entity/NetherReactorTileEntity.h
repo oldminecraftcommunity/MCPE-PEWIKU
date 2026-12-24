@@ -10,6 +10,7 @@ class NetherReactorTileEntity : public TileEntity
 public:
     NetherReactorTileEntity();
     bool shouldSave() override;
+    void setRemoved() override;
     void lightItUp(int x, int y, int z);
 
     void buildDome(int x, int y, int z);
@@ -50,6 +51,9 @@ public:
     void killPigZombies();
 
 private:
+    bool isRunning() const;
+    void endNight();
+
     bool isInitialized = false;
     bool hasFinished = false;
     int curLevel = 0;

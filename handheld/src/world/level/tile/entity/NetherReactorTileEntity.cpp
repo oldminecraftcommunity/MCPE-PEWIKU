@@ -1,4 +1,7 @@
 #include "NetherReactorTileEntity.h"
+
+#include <algorithm>
+
 #include "../../../../nbt/Tag.h"
 #include "../../../../SharedConstants.h"
 #include "../../../phys/Vec3.h"
@@ -23,9 +26,25 @@ void NetherReactorTileEntity::lightItUp(int x, int y, int z) {
     isInitialized = true;
     //clearDomeSpace(x, y, z);
     buildDome(x, y, z);
-
-    level->setNightMode(true);
     //}
+}
+
+bool NetherReactorTileEntity::isRunning() const {
+    return isInitialized && !hasFinished && !isRemoved();
+}
+
+void NetherReactorTileEntity::setRemoved() {
+    const bool wasRunning = isRunning();
+    super::setRemoved();
+    if (wasRunning) endNight();
+}
+
+// Another reactor may still need it
+void NetherReactorTileEntity::endNight() {
+    level->setNightMode(std::any_of(level->tileEntities.begin(), level->tileEntities.end(), [](const TileEntity* te) {
+        return te->type == TileEntityType::NetherReactor &&
+               static_cast<const NetherReactorTileEntity*>(te)->isRunning();
+    }));
 }
 
 void NetherReactorTileEntity::tick() {
@@ -33,7 +52,8 @@ void NetherReactorTileEntity::tick() {
     if (progress < 0) {
         remove = true;
     }
-    if (isInitialized && !hasFinished) {
+    if (isRunning()) {
+        level->setNightMode(true);
         progress++;
         if (progress % SharedConstants::TicksPerSecond == 0) {
             int currentTime = progress / SharedConstants::TicksPerSecond;
@@ -79,7 +99,6 @@ bool NetherReactorTileEntity::save(CompoundTag& tag) {
     tag.putBoolean("IsInitialized", isInitialized);
     tag.putShort("Progress", progress);
     tag.putBoolean("HasFinished", hasFinished);
-    if (isInitialized && !hasFinished) level->setNightMode(true);
     return true;
 }
 
@@ -194,8 +213,8 @@ void NetherReactorTileEntity::clearDomeSpace(int x, int y, int z) {
 
 void NetherReactorTileEntity::finishReactorRun() {
     NetherReactor::setPhase(level, x, y, z, 2);
-    level->setNightMode(false);
     hasFinished = true;
+    endNight();
     deterioateDome(x, y, z);
     for (int curX = x - 1; curX <= x + 1; ++curX) {
         for (int curY = y - 1; curY <= y + 1; ++curY) {
