@@ -237,7 +237,15 @@ void HumanoidMonster::shootAt(Mob* target) {
     const float zd = target->z - z;
     const float yd = target->y + target->getHeadHeight() - 0.7f - arrow->y;
     const float lift = Mth::sqrt(xd * xd + zd * zd) * 0.2f;
-    arrow->shoot(xd, yd + lift, zd, ArrowSpeed, isBornArcher() ? BornArcherSpread : ArrowSpread);
+    float spread = ArrowSpread;
+    if (isBornArcher()) {
+        if (level->difficulty >= Difficulty::NIGHTMARE)      spread = 2;
+        else if (level->difficulty == Difficulty::HARD)       spread = 4;
+        else if (level->difficulty == Difficulty::NORMAL)     spread = 8;
+        else if (level->difficulty == Difficulty::EASY)       spread = 16;
+        else                                                  spread = BornArcherSpread;
+    }
+    arrow->shoot(xd, yd + lift, zd, ArrowSpeed, spread);
     // Out of the pack, so a player can pick it up
     arrow->playerArrow = !isBornArcher();
 
