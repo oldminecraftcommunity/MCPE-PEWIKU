@@ -61,16 +61,18 @@ public:
     }
 
     void onPlace(Level* level, int x, int y, int z) override {
-        if (level->isSolidBlockingTile(x - 1, y, z)) {
-            level->setData(x, y, z, 1);
-        } else if (level->isSolidBlockingTile(x + 1, y, z)) {
-            level->setData(x, y, z, 2);
-        } else if (level->isSolidBlockingTile(x, y, z - 1)) {
-            level->setData(x, y, z, 3);
-        } else if (level->isSolidBlockingTile(x, y, z + 1)) {
-            level->setData(x, y, z, 4);
-        } else if (isConnection(level, x, y - 1, z)) {
-            level->setData(x, y, z, 5);
+        if (level->getData(x, y, z) == 0) {
+            if (level->isSolidBlockingTile(x - 1, y, z)) {
+                level->setData(x, y, z, 1);
+            } else if (level->isSolidBlockingTile(x + 1, y, z)) {
+                level->setData(x, y, z, 2);
+            } else if (level->isSolidBlockingTile(x, y, z - 1)) {
+                level->setData(x, y, z, 3);
+            } else if (level->isSolidBlockingTile(x, y, z + 1)) {
+                level->setData(x, y, z, 4);
+            } else if (isConnection(level, x, y - 1, z)) {
+                level->setData(x, y, z, 5);
+            }
         }
         checkCanSurvive(level, x, y, z);
     }
