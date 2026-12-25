@@ -25,8 +25,8 @@ struct DoorWorld : public MobArena {
     int takeDroppedDoors() { return countOf(takeDrops(), Item::door_wood); }
     bool hasDoor() { return level.getTile(X, Floor, Z) == Tile::door_wood->id; }
 
-    static const int X = 128;
-    static const int Z = 128;
+    static constexpr int X = 128;
+    static constexpr int Z = 128;
 };
 
 struct CrackListener : public LevelListener {
@@ -65,6 +65,20 @@ struct SiegeWorld : public DoorWorld {
 };
 
 } // namespace
+
+TEST_CASE("The block behind a door is not picked through it when the eye is in the door block") {
+    DoorWorld world;
+    world.level.setTileNoUpdate(DoorWorld::X - 1, Floor + 1, DoorWorld::Z, Tile::rock->id);
+
+    // Standing against the east face of the closed door, the eye is inside its block, past the thin shape
+    Vec3 eye(DoorWorld::X + 0.4875f, Floor + 1.62f, DoorWorld::Z + 0.5f);
+    HitResult hit = world.level.clip(eye, eye.add(-5, 0, 0));
+
+    REQUIRE(hit.isHit());
+    CHECK(hit.x == DoorWorld::X);
+    CHECK(hit.y == Floor + 1);
+    CHECK(hit.z == DoorWorld::Z);
+}
 
 TEST_CASE("A door drops once whichever half breaks") {
     DoorWorld world;

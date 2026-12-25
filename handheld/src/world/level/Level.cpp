@@ -832,6 +832,19 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
     int yTile0 = Mth::floor(a.y);
     int zTile0 = Mth::floor(a.z);
 
+    auto clipTile = [&](int x, int y, int z, const Vec3& from) -> HitResult {
+        if (x < 0 || z < 0 || x >= LEVEL_WIDTH || z >= LEVEL_WIDTH) return HitResult();
+        int t = getTile(x, y, z);
+        int data = getData(x, y, z);
+        Tile* tile = Tile::tiles[t];
+        if (solidOnly && tile != nullptr && tile->getAABB(this, x, y, z) == nullptr) return HitResult();
+        if (t > 0 && tile != nullptr && tile->mayPick(data, liquid)) return tile->clip(this, x, y, z, from, b);
+        return HitResult();
+    };
+
+    // The eye can be in the cell of a thin tile, such as a door, without being inside the tile's shape
+    if (HitResult r = clipTile(xTile0, yTile0, zTile0, a); r.isHit()) return r;
+
     int maxIterations = 200;
     while (maxIterations-- >= 0) {
         if (a.x != a.x || a.y != a.y || a.z != a.z) return HitResult();
@@ -909,18 +922,7 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
             tPos.z++;
         }
 
-        int t = getTile(xTile0, yTile0, zTile0);
-        int data = getData(xTile0, yTile0, zTile0);
-        Tile* tile = Tile::tiles[t];
-
-        if (solidOnly && tile != nullptr && tile->getAABB(this, xTile0, yTile0, zTile0) == nullptr) {
-            // No collision
-        } else if (t > 0 && tile->mayPick(data, liquid)) {
-            if (xTile0 >= 0 && zTile0 >= 0 && xTile0 < LEVEL_WIDTH && zTile0 < LEVEL_WIDTH) {
-                HitResult r = tile->clip(this, xTile0, yTile0, zTile0, a, b);
-                if (r.isHit()) return r;
-            }
-        }
+        if (HitResult r = clipTile(xTile0, yTile0, zTile0, a); r.isHit()) return r;
     }
     return HitResult();
 }
