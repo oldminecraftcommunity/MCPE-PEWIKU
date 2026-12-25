@@ -104,9 +104,9 @@ void ItemInHandRenderer::renderItem(Mob* mob, ItemInstance* item, const LightTex
             const int up = itemIcon & 15;
             const int vp = itemIcon >> 4;
             float u1 = (up * 16 + 0.00f) / 256.0f;
-            float u0 = (up * 16 + 15.99f) / 256.0f;
+            float u0 = (up * 16 + 16.0f) / 256.0f;
             float v0 = (vp * 16 + 0.00f) / 256.0f;
-            float v1 = (vp * 16 + 15.99f) / 256.0f;
+            float v1 = (vp * 16 + 16.0f) / 256.0f;
 
             float r = 1.0f;
             //          float xo = 0.0f;
