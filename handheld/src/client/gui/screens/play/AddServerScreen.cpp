@@ -1,40 +1,43 @@
 #include "AddServerScreen.h"
-#include "../../components/TextBox.h"
+#include "PlayScreen.h"
+#include "../../components/TextField.h"
 #include "../../../Minecraft.h"
 #include "../../../../network/ExternalServerFile.h"
 #include "../../../../util/StringUtils.h"
 #include <cstdlib>
 
-AddServerScreen::AddServerScreen()
-    : FormScreen("externalServerScreen.addServer"), action("playscreen.add", ButtonColor::Green) {
-    action.onClick = [this] { add(); };
-}
+AddServerScreen::AddServerScreen() : PageScreen("externalServerScreen.addServer", PageLayout::Form) {}
 
 void AddServerScreen::init() {
-    nameBox = &addTextBox("externalServerScreen.serverName", "", 16, "externalServerScreen.serverNameInput");
-    addressBox = &addTextBox("externalServerScreen.serverAddress", "", 64, "externalServerScreen.serverAddressInput");
-    portBox = &addTextBox("externalServerScreen.serverPort", "19132", 5, "externalServerScreen.serverPortInput");
-    portBox->setValidChars("0123456789");
-    setAction(action);
-    addBackToKeys();
-    tabIndex = 0;
+    auto page = std::make_shared<Page>(*this, "externalServerScreen.addServer");
+    nameField = new TextField("", 16);
+    addressField = new TextField("", 64);
+    portField = new TextField("19132", 5);
+    portField->setValidChars("0123456789");
+    page->addSpace(3);
+    page->addField("externalServerScreen.serverName", nameField, "externalServerScreen.serverNameInput");
+    page->addField("externalServerScreen.serverAddress", addressField, "externalServerScreen.serverAddressInput");
+    page->addField("externalServerScreen.serverPort", portField, "externalServerScreen.serverPortInput");
+    HeaderButton& action = page->setAction(new HeaderButton("playscreen.add", ButtonColor::Green));
+    action.onClick = [this] { add(); };
     action.active = false;
+    open(page);
 }
 
 void AddServerScreen::tick() {
-    FormScreen::tick();
-    action.active = ExternalServerFile::isValid(
-        Util::stringTrim(nameBox->text), Util::stringTrim(addressBox->text), atoi(portBox->text.c_str())
+    PageScreen::tick();
+    getPage().action->active = ExternalServerFile::isValid(
+        Util::stringTrim(nameField->text), Util::stringTrim(addressField->text), atoi(portField->text.c_str())
     );
 }
 
 void AddServerScreen::add() {
     minecraft->externalServers.add(
-        Util::stringTrim(nameBox->text), Util::stringTrim(addressBox->text), atoi(portBox->text.c_str())
+        Util::stringTrim(nameField->text), Util::stringTrim(addressField->text), atoi(portField->text.c_str())
     );
     close();
 }
 
 void AddServerScreen::close() {
-    minecraft->screenChooser.setScreen(SCREEN_PLAY);
+    minecraft->setScreen(new PlayScreen(PlayScreen::Servers));
 }

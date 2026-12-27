@@ -1,8 +1,10 @@
 #pragma once
 
-#include "../FormScreen.h"
+#include "../PageScreen.h"
 
-class AddServerScreen : public FormScreen
+class TextField;
+
+class AddServerScreen : public PageScreen
 {
 public:
     AddServerScreen();
@@ -15,8 +17,7 @@ protected:
 private:
     void add();
 
-    TextBox* nameBox = nullptr;
-    TextBox* addressBox = nullptr;
-    TextBox* portBox = nullptr;
-    HeaderButton action; // works when the fields are right
+    TextField* nameField = nullptr;
+    TextField* addressField = nullptr;
+    TextField* portField = nullptr;
 };

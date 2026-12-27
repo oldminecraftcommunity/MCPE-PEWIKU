@@ -1,31 +1,23 @@
 #pragma once
 
-#include "WorldFormScreen.h"
-#include "../../components/buttons/TextButton.h"
-#include "../../../../world/level/storage/LevelData.h"
+#include "../PageScreen.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
-
-class LabeledRow;
-class ToggleButton;
+#include "../../../../world/settings/SavedWorld.h"
+#include <memory>
 
 // Saves every change at once
-class EditWorldScreen : public WorldFormScreen
+class EditWorldScreen : public PageScreen
 {
 public:
     explicit EditWorldScreen(const LevelSummary& world);
     void init() override;
 
+protected:
+    void close() override;
+
 private:
-    void gameTypeChanged() override;
-    void setAlwaysDay(bool isOn);
-    void rename();
-    void save();
+    void askToDelete();
 
-    const LevelSummary world;
-    LevelData levelData;
-    bool isLoaded = false;
-
-    TextBox* nameBox = nullptr;
-    LabeledRow* alwaysDayRow = nullptr; // only for the creative mode
-    ToggleButton* alwaysDay = nullptr;
+    const LevelSummary summary;
+    std::unique_ptr<SavedWorld> world;
 };

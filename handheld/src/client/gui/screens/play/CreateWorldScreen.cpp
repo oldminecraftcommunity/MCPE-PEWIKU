@@ -1,7 +1,11 @@
 #include "CreateWorldScreen.h"
+#include "WorldForm.h"
 #include "../ProgressScreen.h"
-#include "../../components/TextBox.h"
-#include "../../components/buttons/ChoiceButton.h"
+#include "../world/WorldRows.h"
+#include "../../components/ChoiceStrip.h"
+#include "../../components/TextField.h"
+#include "../../components/rows/CaptionedRow.h"
+#include "../../components/rows/LinkRow.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../util/StringUtils.h"
@@ -9,45 +13,94 @@
 #include "../../../../world/level/storage/LevelStorageSource.h"
 
 constexpr int MaxSeedLength = 32;
+constexpr int PartsInLine = 3;
 
-CreateWorldScreen::CreateWorldScreen()
-    : WorldFormScreen("createWorldScreen.header.local", GameType::Survival),
-      action("playscreen.create", ButtonColor::Green) {
-    action.onClick = [this] { create(); };
-}
+class CreateWorldForm : public WorldForm
+{
+public:
+    CreateWorldForm(CreateWorldScreen& screen, NewWorld& world)
+        : WorldForm(screen, "createWorldScreen.header.local", world),
+          world(world),
+          nameField(addNameField(I18n::get("selectWorld.newWorld"))),
+          gameTypes(addGameTypes()) {
+        addDifficulty();
+        addSizes();
+        addGenerators();
+        seedField = new TextField("", MaxSeedLength);
+        addField("createWorldScreen.levelSeed", seedField, "createWorldScreen.seedHint");
+        rules = &addRules();
+        setAction(new HeaderButton("playscreen.create", ButtonColor::Green)).onClick = [this, &screen] {
+            screen.create(nameField.text, seedField->text);
+        };
+        startsAtAction = true;
+        update();
+    }
+
+    void tick() override {
+        if (update()) screen.pageChanged();
+    }
+
+private:
+    // The game cannot make the other ones yet
+    void addSizes() {
+        auto* sizes = new ChoiceStrip(font, PartsInLine);
+        sizes->add({"256 \xc3\x97 256"});
+        for (const char* size : {"512 \xc3\x97 512", "1k \xc3\x97 1k", "5k \xc3\x97 5k"})
+            sizes->add({size, ItemInstance(), true});
+        sizes->add({I18n::get("generator.infinite"), ItemInstance(), true, 2});
+        sizes->choose(0);
+        rows.addChild(new CaptionedRow(font, I18n::get("createWorldScreen.worldSize"), sizes, CaptionedRow::InForm));
+    }
+
+    void addGenerators() {
+        auto* generators = new ChoiceStrip(font, PartsInLine);
+        generators->add({I18n::get("generator.nostalgia")});
+        generators->choose(0);
+        const std::string caption = I18n::get("createWorldScreen.generator");
+        rows.addChild(new CaptionedRow(font, caption, generators, CaptionedRow::InForm));
+    }
+
+    // True when the rows can have other heights now
+    bool update() {
+        const std::string changed = WorldText::describeRules(world);
+        rules->value = changed.empty() ? I18n::get("gamerules.usual") : changed;
+        if (!gameType.update(world.getGameType())) return false;
+        gameTypes.setNote(
+            I18n::get(
+                world.getGameType() == GameType::Survival ? "createWorldScreen.gameMode.survival.desc"
+                                                          : "createWorldScreen.gameMode.creative.desc"
+            )
+        );
+        return true;
+    }
+
+    NewWorld& world;
+    TextField& nameField;
+    CaptionedRow& gameTypes;
+    TextField* seedField = nullptr;
+    LinkRow* rules = nullptr;
+    FollowedValue<int> gameType;
+};
+
+CreateWorldScreen::CreateWorldScreen() : PageScreen("createWorldScreen.header.local", PageLayout::Form) {}
 
 void CreateWorldScreen::init() {
-    nameBox = &addTextBox("createWorldScreen.levelName", I18n::get("selectWorld.newWorld"), MaxNameLength);
-    addGameTypes();
-    addWorldTypes();
-    seedBox = &addTextBox("createWorldScreen.levelSeed", "", MaxSeedLength, "createWorldScreen.seedHint");
-    setAction(action);
-    addBackToKeys();
-    gameTypeChanged();
+    open(std::make_shared<CreateWorldForm>(*this, world));
 }
 
-void CreateWorldScreen::addWorldTypes() {
-    FieldRow& types = addField("createWorldScreen.worldType");
-    types.add(new ChoiceButton(I18n::get("generator.old"))).chosen = true;
-    // The game cannot make these yet
-    types.add(new ChoiceButton(I18n::get("generator.infinite"))).lock();
-    types.add(new ChoiceButton(I18n::get("generator.flat"))).lock();
-}
-
-void CreateWorldScreen::gameTypeChanged() {
-    gameTypes->setNote(
-        I18n::get(
-            gameType == GameType::Survival ? "createWorldScreen.gameMode.survival.desc"
-                                           : "createWorldScreen.gameMode.creative.desc"
-        )
-    );
-}
-
-void CreateWorldScreen::create() {
-    std::string name = Util::stringTrim(nameBox->text);
+void CreateWorldScreen::create(const std::string& typedName, const std::string& seed) {
+    std::string name = Util::stringTrim(typedName);
     if (name.empty()) name = I18n::get("selectWorld.newWorld");
-    const std::string id = minecraft->getLevelSource()->createUniqueLevelId(name);
-    minecraft->selectLevel(id, name, LevelSettings(LevelSettings::parseSeed(seedBox->text), gameType));
+    world.seed = seed;
+    LevelStorageSource& worlds = *minecraft->getLevelSource();
+    const std::string id = worlds.createUniqueLevelId(name);
+    minecraft->selectLevel(id, name, world.getLevelSettings());
+    // The folder is there now, and the host reads the passwords from it
+    world.savePasswords(worlds.getLevelFolder(id));
     minecraft->hostMultiplayer();
     minecraft->setScreen(new ProgressScreen(Loading::Purpose::NewWorld, name));
+}
+
+void CreateWorldScreen::close() {
+    minecraft->screenChooser.setScreen(SCREEN_PLAY);
 }

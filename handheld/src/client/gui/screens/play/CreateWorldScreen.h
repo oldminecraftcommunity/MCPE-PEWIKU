@@ -1,19 +1,19 @@
 #pragma once
 
-#include "WorldFormScreen.h"
+#include "../PageScreen.h"
+#include "../../../../world/settings/NewWorld.h"
 
-class CreateWorldScreen : public WorldFormScreen
+class CreateWorldScreen : public PageScreen
 {
 public:
     CreateWorldScreen();
     void init() override;
 
-private:
-    void gameTypeChanged() override;
-    void addWorldTypes();
-    void create();
+    void create(const std::string& name, const std::string& seed);
 
-    TextBox* nameBox = nullptr;
-    TextBox* seedBox = nullptr;
-    HeaderButton action;
+protected:
+    void close() override;
+
+private:
+    NewWorld world;
 };

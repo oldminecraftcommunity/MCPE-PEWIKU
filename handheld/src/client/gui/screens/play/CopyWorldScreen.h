@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../FormScreen.h"
+#include "../PageScreen.h"
 
 class TextField;
 
 // Asks for the name of the copy of the host's world
-class CopyWorldScreen : public FormScreen
+class CopyWorldScreen : public PageScreen
 {
 public:
     explicit CopyWorldScreen(const std::string& levelId);
@@ -20,5 +20,4 @@ private:
 
     const std::string levelId;
     TextField* nameField = nullptr;
-    HeaderButton action;
 };

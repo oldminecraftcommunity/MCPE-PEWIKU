@@ -4,9 +4,7 @@
 #include "client/gui/components/HeaderBarLayout.h"
 #include "client/gui/components/PageLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
-#include "client/gui/components/form/FormLayout.h"
 #include "client/gui/screens/MessageScreenLayout.h"
-#include "client/gui/screens/SidebarLayout.h"
 #include "client/gui/screens/inventory/ArmorPageLayout.h"
 #include "client/gui/screens/inventory/ContainerLayouts.h"
 #include "client/gui/screens/inventory/InventoryScreenLayout.h"
@@ -177,31 +175,6 @@ TEST_CASE("The furnace fits every window") {
             );
             // The text under the result has the same middle
             CHECK(layout.description.x + layout.description.w / 2 == layout.result.x + layout.result.w / 2);
-        }
-    });
-}
-
-TEST_CASE("The categories at the side fit every window") {
-    forEachSize([](int width, int height) {
-        const auto layout = SidebarLayout::calculate(width, height, HeaderHeight, 3);
-        const IntRectangle body(0, HeaderHeight, width, height - HeaderHeight);
-        checkParts(body, {layout.button(0), layout.button(1), layout.button(2), layout.list});
-    });
-    // 1280x720 at scale 4, as in 0.11
-    const auto layout = SidebarLayout::calculate(320, 180, HeaderHeight, 3);
-    CHECK(name(layout.button(0)) == "5,61 28x28");
-    CHECK(name(layout.list) == "48,30 272x150");
-}
-
-TEST_CASE("Forms are centred columns that are not too wide") {
-    forEachSize([](int width, int height) {
-        for (int left : {0, SidebarLayout::Width}) {
-            const auto list = FormLayout::placeList(left, width - left, HeaderHeight, height, 300, 10);
-            checkParts(IntRectangle(left, HeaderHeight, width - left, height - HeaderHeight), {list});
-            const int column = list.w - ScrollListLayout::BarSpace;
-            CHECK(column <= 300);
-            CHECK(column >= 180);
-            CHECK(list.x - left == (width - left - column) / 2);
         }
     });
 }
