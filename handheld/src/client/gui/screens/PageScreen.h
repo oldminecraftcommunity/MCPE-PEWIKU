@@ -29,7 +29,6 @@ protected:
     // Instead of all the pages
     void replace(std::shared_ptr<Page> page);
     Page& getPage() const { return *pages.back(); }
-    bool hasOnePage() const { return pages.size() == 1; }
 
     // At the side, for a screen that has one
     virtual GuiElement* getColumn() { return nullptr; }

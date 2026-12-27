@@ -20,7 +20,7 @@ namespace Colors {
 // When the game starts and after the textures are loaded again
 void load(AppPlatform& platform);
 
-constexpr int White = 0xffffffff, Black = 0xff000000;
+constexpr int White = 0xffffffff;
 
 constexpr ColorSquare square(int column, int row) {
     return {ColorFile::Common, column, row};
@@ -34,8 +34,7 @@ constexpr ColorSquare Hint = square(0, 1), Version = square(1, 1), Count = squar
 constexpr ColorSquare ItemName = square(3, 1), Splash = square(4, 1);
 // Surfaces
 constexpr ColorSquare Header = square(0, 2), HeaderTop = square(1, 2), HeaderBottom = square(2, 2);
-constexpr ColorSquare Ground = square(3, 2), ListBottom = square(4, 2), CellInside = square(5, 2);
-constexpr ColorSquare RowHover = square(6, 2);
+constexpr ColorSquare Ground = square(3, 2), ListBottom = square(4, 2), RowHover = square(6, 2);
 // Lines
 constexpr ColorSquare Line = square(0, 3), Section = square(1, 3);
 constexpr ColorSquare GroupDark = square(2, 3), GroupLight = square(3, 3), GroupSide = square(4, 3);

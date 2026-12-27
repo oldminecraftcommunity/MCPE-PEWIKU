@@ -11,7 +11,6 @@ public:
 
     explicit ProgressBar(int steps = 1);
 
-    void setSteps(int count) { steps = count > 0 ? count : 1; }
     // A negative fraction is not known
     void setProgress(int step, float newFraction);
 
