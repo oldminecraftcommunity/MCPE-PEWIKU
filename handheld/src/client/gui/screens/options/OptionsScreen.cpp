@@ -15,16 +15,16 @@ void OptionsScreen::init() {
     WorldSettings* world = fromPause ? minecraft->getWorldSettings() : nullptr;
     WorldPlayers* players = fromPause ? minecraft->getWorldPlayers() : nullptr;
     if (world && players)
-        addCategory(NewIcons::World, [=, this] { return std::make_shared<WorldPage>(*this, *world, *players); });
-    addCategory(NewIcons::Graphics, [this] { return std::make_shared<GraphicsPage>(*this); });
-    addCategory(NewIcons::Controls, [this] { return std::make_shared<ControlsPage>(*this); });
-    addCategory(NewIcons::Sound, [this] {
+        addCategory(Icons::World, [=, this] { return std::make_shared<WorldPage>(*this, *world, *players); });
+    addCategory(Icons::Graphics, [this] { return std::make_shared<GraphicsPage>(*this); });
+    addCategory(Icons::Controls, [this] { return std::make_shared<ControlsPage>(*this); });
+    addCategory(Icons::Sound, [this] {
         auto page = std::make_shared<OptionsPage>(*this, "options.category.audio");
         page->add(Option::SOUND);
         page->add(Option::MUSIC);
         return page;
     });
-    addCategory(NewIcons::Network, [this] {
+    addCategory(Icons::Network, [this] {
         auto page = std::make_shared<OptionsPage>(*this, "options.category.network");
         // In a game the other players already know the name
         if (!fromPause) page->add(Option::NAME);

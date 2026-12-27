@@ -25,7 +25,7 @@ public:
         };
         addGameTypes();
         addDifficulty();
-        players = &rows.addChild(new LinkRow(NewIcons::Players, I18n::get("players.header")));
+        players = &rows.addChild(new LinkRow(Icons::Players, I18n::get("players.header")));
         players->onClick = [this] {
             this->screen.open(std::make_shared<PlayersPage>(this->screen, this->world, this->world));
         };

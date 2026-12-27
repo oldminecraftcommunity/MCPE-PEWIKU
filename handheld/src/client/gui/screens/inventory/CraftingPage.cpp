@@ -42,10 +42,10 @@ void CraftingPage::createCategories() {
         int category;
         Icon icon;
     } All[] = {
-        {ItemCategory::Structures, NewIcons::Structures},
-        {ItemCategory::Tools, NewIcons::Tools},
-        {ItemCategory::FoodArmor, NewIcons::FoodArmor},
-        {ItemCategory::Decorations, NewIcons::Decorations},
+        {ItemCategory::Structures, Icons::Structures},
+        {ItemCategory::Tools, Icons::Tools},
+        {ItemCategory::FoodArmor, Icons::FoodArmor},
+        {ItemCategory::Decorations, Icons::Decorations},
     };
     for (const auto& definition : All) {
         Category category;
@@ -151,7 +151,7 @@ void CraftingPage::countOwned() {
 }
 
 void CraftingPage::render(int xm, int ym, float a) {
-    Frames::draw(minecraft, NewFrames::List, listWell);
+    Frames::draw(minecraft, Frames::List, listWell);
     fill(recipes.x, recipes.y, recipes.x + recipes.width, recipes.y + recipes.height, Colors::ListBottom);
     recipes.render(minecraft, xm, ym);
 
@@ -172,7 +172,7 @@ IntRectangle CraftingPage::getIngredientRect(int index) const {
 }
 
 void CraftingPage::renderIngredients(int xm, int ym) {
-    Frames::draw(minecraft, NewFrames::List, ingredientsWell);
+    Frames::draw(minecraft, Frames::List, ingredientsWell);
 
     hoveredIngredient = HoveredItem();
     for (size_t i = 0; i < chosenItem->ingredients.size(); ++i) {

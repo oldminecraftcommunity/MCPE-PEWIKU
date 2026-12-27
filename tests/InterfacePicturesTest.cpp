@@ -130,49 +130,48 @@ TEST_CASE("Every colour of the interface has its square") {
 
 TEST_CASE("Every frame and icon of the interface has its drawing") {
     {
-        using namespace NewFrames;
+        using namespace Frames;
         checkPlaces(
-            NewSheets::Controls, 16,
+            Sheets::Controls, 16,
             placesOn<FrameSprite>(
-                NewSheets::Controls, {Button, ButtonDown, Green, GreenDown, Red, RedDown, Row, RowChosen, Field, List,
-                                      Cell, Slot, Panel, PanelTab, PanelTabRight, Chosen}
+                Sheets::Controls, {Button, ButtonDown, Green, GreenDown, Red, RedDown, Row, RowChosen, Field, List,
+                                   Cell, Slot, Panel, PanelTab, PanelTabRight, Chosen}
             )
         );
     }
-    using namespace NewIcons;
+    using namespace Icons;
     checkPlaces(
-        NewSheets::WhiteIcons, 16,
-        placesOn<Icon>(NewSheets::WhiteIcons, {Close,       Reset,   NewIcons::List, Tabs,    Controls, Sound,
-                                               Network,     Players, Rules,          Message, Key,      Pause,
-                                               Chat,        Send,    Camera,         Next,    Down,     Lock,
-                                               PasswordDot, Eye,     EyeClosed,      EyeLine})
+        Sheets::WhiteIcons, 16,
+        placesOn<Icon>(Sheets::WhiteIcons, {Close, Reset,   Icons::List, Tabs,  Controls,  Sound,  Network, Players,
+                                            Rules, Message, Key,         Pause, Chat,      Send,   Camera,  Next,
+                                            Down,  Lock,    PasswordDot, Eye,   EyeClosed, EyeLine})
     );
     checkPlaces(
-        NewSheets::ColorIcons, 20,
-        placesOn<Icon>(NewSheets::ColorIcons, {World, Graphics, Structures, Tools, FoodArmor, Decorations})
+        Sheets::ColorIcons, 20,
+        placesOn<Icon>(Sheets::ColorIcons, {World, Graphics, Structures, Tools, FoodArmor, Decorations})
     );
     std::vector<Icon> containers(std::begin(EmptyArmor), std::end(EmptyArmor));
     containers.insert(containers.end(), {Flames, FlamesOut, Arrow, ArrowEmpty});
-    checkPlaces(NewSheets::Containers, 24, placesOn(NewSheets::Containers, containers));
+    checkPlaces(Sheets::Containers, 24, placesOn(Sheets::Containers, containers));
 }
 
 TEST_CASE("The other pictures of the interface have their sizes") {
-    using namespace NewIcons;
+    using namespace Icons;
     checkPlaces(
-        NewSheets::Status, 16,
+        Sheets::Status, 16,
         placesOn<Icon>(
-            NewSheets::Status, {Heart, HeartHalf, HeartEmpty, HeartEmptyBright, HeartLost, HeartLostHalf, Armor,
-                                ArmorHalf, ArmorEmpty, Air, AirBurst}
+            Sheets::Status, {Heart, HeartHalf, HeartEmpty, HeartEmptyBright, HeartLost, HeartLostHalf, Armor, ArmorHalf,
+                             ArmorEmpty, Air, AirBurst}
         )
     );
-    checkPlaces(NewSheets::Hotbar, 32, {{0, 0, 22, 22}});
-    checkPlaces(NewSheets::Logo, 256, {{0, 0, 174, 43}});
+    checkPlaces(Sheets::Hotbar, 32, {{0, 0, 22, 22}});
+    checkPlaces(Sheets::Logo, 256, {{0, 0, 174, 43}});
 }
 
 TEST_CASE("Every key on the screen has its pictures") {
-    const Picture touch = read(NewSheets::Touch.name);
-    CHECK(touch.width == NewSheets::Touch.width);
-    CHECK(touch.height == NewSheets::Touch.height);
+    const Picture touch = read(Sheets::Touch.name);
+    CHECK(touch.width == Sheets::Touch.width);
+    CHECK(touch.height == Sheets::Touch.height);
     // The six ways, the other keys, the pressed ones under both, and the sneaking that is turned on
     constexpr int KeysInRow[] = {6, 6, 5, 5, 1};
     for (int row = 0; row < 5; ++row) {

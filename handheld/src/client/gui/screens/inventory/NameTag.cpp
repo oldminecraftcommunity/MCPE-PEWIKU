@@ -26,7 +26,7 @@ void NameTag::render(Minecraft* minecraft, const std::string& name) {
 
     const float toGui = Gui::scale.toGui(1);
     drawShaded(PlateShade, false, [&] {
-        Frames::draw(minecraft, NewFrames::Button, x * toGui, y * toGui, width * toGui, height * toGui);
+        Frames::draw(minecraft, Frames::Button, x * toGui, y * toGui, width * toGui, height * toGui);
     });
 
     Tesselator& t = Tesselator::instance;

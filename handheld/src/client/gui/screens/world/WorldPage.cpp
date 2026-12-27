@@ -58,14 +58,14 @@ void WorldPage::build() {
     if (isGuest)
         action.reset();
     else
-        setAction(new HeaderButton(NewIcons::Message, "worldScreen.message", MessageIconWidth)).onClick = [this] {
+        setAction(new HeaderButton(Icons::Message, "worldScreen.message", MessageIconWidth)).onClick = [this] {
             minecraft.setScreen(new ChatScreen(true));
         };
 
     addSpace(3);
-    playersLink = &rows.addChild(new LinkRow(NewIcons::Players, I18n::get("players.header")));
+    playersLink = &rows.addChild(new LinkRow(Icons::Players, I18n::get("players.header")));
     playersLink->onClick = [this] { screen.open(std::make_shared<PlayersPage>(screen, world, players)); };
-    rulesLink = &rows.addChild(new LinkRow(NewIcons::Rules, I18n::get("gamerules.header")));
+    rulesLink = &rows.addChild(new LinkRow(Icons::Rules, I18n::get("gamerules.header")));
     rulesLink->onClick = [this] { screen.open(std::make_shared<RulesPage>(screen, world)); };
     playersLink->inset = rulesLink->inset = PageLayout::OptionInset;
     playersLink->value = WorldText::countPlayers(players);

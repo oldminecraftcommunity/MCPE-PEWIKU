@@ -18,7 +18,7 @@ void OptionsPage::add(const Options::Option& option) {
 
 void OptionsPage::addReset(OptionsReset::Page page, const std::string& questionId) {
     reset.emplace(minecraft.options, page);
-    setAction(new HeaderButton(NewIcons::Reset, "options.reset")).onClick = [this, questionId] {
+    setAction(new HeaderButton(Icons::Reset, "options.reset")).onClick = [this, questionId] {
         std::vector<std::string> names;
         for (const Options::Option* option : reset->getChanges())
             names.push_back(I18n::get(option->getCaptionId()));

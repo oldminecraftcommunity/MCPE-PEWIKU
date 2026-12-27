@@ -62,7 +62,7 @@ void QuestionWindow::layout(Font& font, int screenWidth, int screenHeight, int v
 void QuestionWindow::render(Minecraft* minecraft, int xm, int ym) {
     if (isShaded) fill(screen, Colors::QuestionShade);
     glColor4f2(1, 1, 1, 1);
-    Frames::draw(minecraft, NewFrames::Panel, getArea());
+    Frames::draw(minecraft, Frames::Panel, getArea());
 
     Font* font = minecraft->font;
     const int middle = x + width / 2;

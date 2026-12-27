@@ -29,7 +29,7 @@ protected:
         if (state == ControlState::Hovered) fill(inside, Colors::RowHover);
         if (!isDown(state)) return;
         glColor4f2(1, 1, 1, 1);
-        Frames::draw(minecraft, NewFrames::RowChosen, inside);
+        Frames::draw(minecraft, Frames::RowChosen, inside);
     }
 
     void renderFace(Minecraft* minecraft, ControlState state) override {
@@ -51,8 +51,8 @@ protected:
         }
         drawString(&font, text, left, textY, color);
         if (choice.isLocked) {
-            const int padlockX = left + font.width(text) + PadlockSpace - NewIcons::Lock.rect.w;
-            Icons::drawWithShadow(minecraft, NewIcons::Lock, (float)padlockX, (float)textY, color);
+            const int padlockX = left + font.width(text) + PadlockSpace - Icons::Lock.rect.w;
+            Icons::drawWithShadow(minecraft, Icons::Lock, (float)padlockX, (float)textY, color);
         }
     }
 };

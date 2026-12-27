@@ -36,8 +36,8 @@ protected:
         drawString(font, font->cutToWidth(name, (float)(right - 6 - left)), left, textY, Colors::White);
 
         // Both arrows have the same middle
-        const Icon& arrow = isOpen ? NewIcons::Down : NewIcons::Next;
-        const int arrowX = x + width - ArrowMargin - (arrow.rect.w - NewIcons::Next.rect.w) / 2;
+        const Icon& arrow = isOpen ? Icons::Down : Icons::Next;
+        const int arrowX = x + width - ArrowMargin - (arrow.rect.w - Icons::Next.rect.w) / 2;
         const int arrowY = y + (height - arrow.rect.h) / 2;
         Icons::drawWithShadow(minecraft, arrow, (float)arrowX, (float)arrowY, isOpen ? Colors::White : Colors::Soft);
     }

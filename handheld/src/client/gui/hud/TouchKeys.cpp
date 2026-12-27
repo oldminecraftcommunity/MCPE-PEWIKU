@@ -52,16 +52,16 @@ void TouchKeys::render(Minecraft* minecraft, const TouchControls& controls, bool
     glEnable2(GL_ALPHA_TEST);
     // These two have the scale of the interface
     const IntRectangle chat = toGui(layout.get(TouchButton::Chat));
-    drawCornerButton(minecraft, chat, NewIcons::Chat, controls.getLook(TouchButton::Chat));
+    drawCornerButton(minecraft, chat, Icons::Chat, controls.getLook(TouchButton::Chat));
     if (hasUnreadMessages) drawUnreadMark(chat);
     const IntRectangle pause = toGui(layout.get(TouchButton::Pause));
-    drawCornerButton(minecraft, pause, NewIcons::Pause, controls.getLook(TouchButton::Pause));
+    drawCornerButton(minecraft, pause, Icons::Pause, controls.getLook(TouchButton::Pause));
     glDisable2(GL_BLEND);
 }
 
 void TouchKeys::drawKey(Minecraft* minecraft, const IntRectangle& place, TouchButton button, Look look) {
     constexpr float FaintOpacity = 0.3f;
-    const Sheet& sheet = NewSheets::Touch;
+    const Sheet& sheet = Sheets::Touch;
     const IntRectangle picture = getPicture(button, look);
     const float left = Gui::scale.toGui((float)place.x), right = Gui::scale.toGui((float)place.right());
     const float top = Gui::scale.toGui((float)place.y), bottom = Gui::scale.toGui((float)place.bottom());
@@ -86,7 +86,7 @@ void TouchKeys::drawCornerButton(
     constexpr float PlateOpacity = 0.65f;
     const bool isPressed = look == Look::Down;
     glColor4f2(1, 1, 1, PlateOpacity);
-    Frames::draw(minecraft, isPressed ? NewFrames::ButtonDown : NewFrames::Button, place);
+    Frames::draw(minecraft, isPressed ? Frames::ButtonDown : Frames::Button, place);
     Icons::draw(minecraft, icon, place, isPressed ? ControlState::Pressed : ControlState::Normal);
 }
 

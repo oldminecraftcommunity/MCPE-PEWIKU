@@ -18,7 +18,7 @@ InventoryScreen::InventoryScreen() : InventoryScreen(CraftingPlace::Hands, false
 InventoryScreen::InventoryScreen(CraftingPlace place) : InventoryScreen(place, true) {}
 
 InventoryScreen::InventoryScreen(CraftingPlace place, bool startsWithCrafting)
-    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0), closeButton(NewIcons::Close) {
+    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0), closeButton(Icons::Close) {
     closeButton.onClick = [this] { minecraft->setScreen(nullptr); };
 }
 
@@ -110,7 +110,7 @@ void InventoryScreen::render(int xm, int ym, float a) {
     // The panel covers the edges of all tabs but the chosen one
     for (Tab& tab : tabs)
         if (!tab.button->chosen) tab.button->render(minecraft, xm, ym);
-    Frames::draw(minecraft, NewFrames::Panel, panel);
+    Frames::draw(minecraft, Frames::Panel, panel);
     tabs[chosenTab].button->render(minecraft, xm, ym);
     closeButton.render(minecraft, xm, ym);
 

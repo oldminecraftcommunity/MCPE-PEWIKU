@@ -12,7 +12,7 @@
 
 constexpr int MaxTextLength = 256;
 
-ChatScreen::ChatScreen(bool isFromServer) : close(NewIcons::Close), send(NewIcons::Send), input("", MaxTextLength) {
+ChatScreen::ChatScreen(bool isFromServer) : close(Icons::Close), send(Icons::Send), input("", MaxTextLength) {
     eye.onClick = [this] {
         chat().setHidden(!chat().isHidden());
         eye.isOpen = !chat().isHidden();

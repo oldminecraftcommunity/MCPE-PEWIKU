@@ -81,7 +81,7 @@ void ChatLines::renderLine(Minecraft* minecraft, const Line& line, int y) {
                               ? ChatColors::Server
                               : ChatColors::Names[ChatText::getColorIndex(line.name, std::size(ChatColors::Names))];
         if (isServer)
-            Icons::drawWithShadow(minecraft, NewIcons::Message, ServerIconX, y + ServerIconY, fade(color));
+            Icons::drawWithShadow(minecraft, Icons::Message, ServerIconX, y + ServerIconY, fade(color));
         else
             PlayerFace::draw(minecraft, ChatLayout::FaceX, y, PlayerFace::SizeInChat, line.opacity);
         drawString(font, line.name, ChatLayout::TextX, y + 1, fade(color));

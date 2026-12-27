@@ -15,7 +15,7 @@ void InventoryTab::renderBackground(Minecraft* minecraft, ControlState state) {
     }
     const float shade = chosen ? 1.0f : isPressed(state) ? 0.6f : 0.75f;
     drawShaded(shade, state == ControlState::Hovered, [&] {
-        Frames::draw(minecraft, isOnTheRight ? NewFrames::PanelTabRight : NewFrames::PanelTab, area);
+        Frames::draw(minecraft, isOnTheRight ? Frames::PanelTabRight : Frames::PanelTab, area);
     });
 }
 

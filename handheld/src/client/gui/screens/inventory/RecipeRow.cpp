@@ -14,7 +14,7 @@ RecipeRow::RecipeRow(const CraftableItem& item) : Button(0, 22), item(item) {}
 void RecipeRow::renderBackground(Minecraft* minecraft, ControlState state) {
     const IntRectangle area = getArea();
     if (chosen)
-        Frames::draw(minecraft, NewFrames::Row, area);
+        Frames::draw(minecraft, Frames::Row, area);
     else if (state == ControlState::Hovered)
         fill(area, Colors::RowHover);
     glEnable2(GL_BLEND);

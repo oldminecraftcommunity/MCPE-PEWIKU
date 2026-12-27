@@ -53,7 +53,7 @@ void RulesPage::build() {
         action.reset();
         return;
     }
-    setAction(new HeaderButton(NewIcons::Reset, "options.reset")).onClick = [this] {
+    setAction(new HeaderButton(Icons::Reset, "options.reset")).onClick = [this] {
         askQuestion(
             screen, I18n::get("gamerules.reset"), I18n::get("gamerules.reset.entry"),
             I18n::get("options.reset.restore"), ButtonColor::Green, [this] { world.resetRules(); }
@@ -93,7 +93,7 @@ void RulesPage::addToggle(WorldRule rule, const std::string& name) {
 void RulesPage::addPassword(HostPassword password) {
     const bool isServer = password == HostPassword::Server;
     const std::string name = I18n::get(isServer ? "password.server" : "password.operators");
-    LinkRow& link = rows.addChild(new LinkRow(NewIcons::Key, name));
+    LinkRow& link = rows.addChild(new LinkRow(Icons::Key, name));
     link.inset = PageLayout::OptionInset;
     link.onClick = [this, password] { askHostPassword(screen, world, password); };
     (isServer ? serverPassword : operatorPassword) = &link;

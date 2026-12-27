@@ -34,5 +34,5 @@ void ContinueButton::renderFace(Minecraft* minecraft, ControlState state) {
     const int arrowX = x + width - ArrowMargin, space = arrowX - 4 - (x + TextX);
     drawString(font, font->cutToWidth(msg, (float)space), x + TextX, y + 7 + down, Colors::White);
     drawString(font, font->cutToWidth(world, (float)space), x + TextX, y + 19 + down, Colors::OnGreen);
-    Icons::drawWithShadow(minecraft, NewIcons::Next, (float)arrowX, y + 13.0f + down, Colors::White);
+    Icons::drawWithShadow(minecraft, Icons::Next, (float)arrowX, y + 13.0f + down, Colors::White);
 }

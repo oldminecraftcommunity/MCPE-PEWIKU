@@ -4,9 +4,9 @@
 
 static const FrameSprite& getFrame(ButtonColor color, bool down) {
     switch (color) {
-    case ButtonColor::Green: return down ? NewFrames::GreenDown : NewFrames::Green;
-    case ButtonColor::Red: return down ? NewFrames::RedDown : NewFrames::Red;
-    default: return down ? NewFrames::ButtonDown : NewFrames::Button;
+    case ButtonColor::Green: return down ? Frames::GreenDown : Frames::Green;
+    case ButtonColor::Red: return down ? Frames::RedDown : Frames::Red;
+    default: return down ? Frames::ButtonDown : Frames::Button;
     }
 }
 

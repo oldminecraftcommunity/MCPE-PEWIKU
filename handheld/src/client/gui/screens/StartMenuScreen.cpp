@@ -387,7 +387,7 @@ void StartMenuScreen::render(int xm, int ym, float a) {
 }
 
 void StartMenuScreen::renderLogo() {
-    constexpr Sheet Logo = NewSheets::Logo;
+    constexpr Sheet Logo = Sheets::Logo;
     const IntRectangle& area = layout.logo;
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

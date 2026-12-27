@@ -94,7 +94,7 @@ void ArmorPage::render(int xm, int ym, float a) {
     for (int i = 0; i < BodySlots; ++i)
         renderWornItem(i);
 
-    Frames::draw(minecraft, NewFrames::List, layout.player);
+    Frames::draw(minecraft, Frames::List, layout.player);
     renderPlayer();
 }
 
@@ -102,7 +102,7 @@ void ArmorPage::renderWornItem(int bodySlot) {
     const Button& button = bodyButtons[bodySlot];
     const float x = button.x + (button.width - 16) / 2.0f, y = button.y + (button.height - 16) / 2.0f;
     drawInState(getControlState(true, button.held, button.selected && button.active), [&] {
-        Frames::draw(minecraft, NewFrames::Slot, button.getArea());
+        Frames::draw(minecraft, Frames::Slot, button.getArea());
     });
     glEnable2(GL_BLEND);
 
@@ -113,7 +113,7 @@ void ArmorPage::renderWornItem(int bodySlot) {
         ItemRenderer::renderGuiItemDecorations(item, x, y);
         glEnable2(GL_TEXTURE_2D);
     } else {
-        Icons::draw(minecraft, NewIcons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
+        Icons::draw(minecraft, Icons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
     }
 }
 

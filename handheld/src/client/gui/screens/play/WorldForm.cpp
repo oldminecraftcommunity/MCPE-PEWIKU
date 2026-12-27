@@ -31,7 +31,7 @@ void WorldForm::addDifficulty() {
 }
 
 LinkRow& WorldForm::addRules() {
-    LinkRow& rules = rows.addChild(new LinkRow(NewIcons::Rules, I18n::get("gamerules.header")));
+    LinkRow& rules = rows.addChild(new LinkRow(Icons::Rules, I18n::get("gamerules.header")));
     rules.onClick = [this] { screen.open(std::make_shared<RulesPage>(screen, world)); };
     return rules;
 }

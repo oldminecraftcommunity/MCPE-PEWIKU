@@ -71,6 +71,6 @@ void HeaderBar::render(Minecraft* minecraft, int, int) {
     drawString(font, note, noteX, y + TextTop, Colors::Dim);
     if (isNoteLocked)
         Icons::drawWithShadow(
-            minecraft, NewIcons::Lock, (float)(noteX - PadlockSpace), (float)(y + TextTop - 1), Colors::Dim
+            minecraft, Icons::Lock, (float)(noteX - PadlockSpace), (float)(y + TextTop - 1), Colors::Dim
         );
 }

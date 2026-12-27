@@ -17,7 +17,7 @@ PauseScreen::PauseScreen()
       options(I18n::get("pauseScreen.options")),
       quit(I18n::get("pauseScreen.quit")),
       quitAndCopy(I18n::get("pauseScreen.quitAndCopy")),
-      thirdPerson(NewIcons::Camera) {
+      thirdPerson(Icons::Camera) {
     back.onClick = [this] { minecraft->setScreen(nullptr); };
     options.onClick = [this] { minecraft->setScreen(new OptionsScreen(true)); };
     quit.onClick = [this] { minecraft->leaveGame(); };
@@ -95,7 +95,7 @@ void PauseScreen::render(int xm, int ym, float a) {
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor4f2(1, 1, 1, 0.75f);
-    Frames::draw(minecraft, NewFrames::Field, layout.players);
+    Frames::draw(minecraft, Frames::Field, layout.players);
     glColor4f2(1, 1, 1, 1);
     super::render(xm, ym, a);
 

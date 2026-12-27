@@ -12,9 +12,7 @@ void CraftingCategoryButton::renderBackground(Minecraft* minecraft, ControlState
     }
     // Without its right side the frame and the bottom of the list become one
     const int border = Frames::Border;
-    Frames::draw(
-        minecraft, NewFrames::List, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide
-    );
+    Frames::draw(minecraft, Frames::List, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide);
     fill(x + border, y + border, x + width + border, y + height - border, Colors::ListBottom);
 }
 

@@ -16,13 +16,13 @@ PlayScreen::PlayScreen(Tab tab)
     : MenuScreen("playscreen.header.local"),
       create("playscreen.create", ButtonColor::Green),
       addServer("playscreen.add", ButtonColor::Green),
-      viewButton(NewIcons::Tabs, HeaderButton::Height, HeaderButton::Height),
+      viewButton(Icons::Tabs, HeaderButton::Height, HeaderButton::Height),
       chosenTab(tab) {
     create.onClick = [this] { minecraft->setScreen(new CreateWorldScreen()); };
     addServer.onClick = [this] { minecraft->setScreen(new AddServerScreen()); };
     viewButton.onClick = [this] { switchView(); };
-    tabs.add(NewIcons::World, [this] { choose(Worlds); });
-    tabs.add(NewIcons::Network, [this] { choose(Servers); });
+    tabs.add(Icons::World, [this] { choose(Worlds); });
+    tabs.add(Icons::Network, [this] { choose(Servers); });
 
     header.right = {&create, &addServer, &viewButton};
     rows.gap = RowGap;
@@ -81,7 +81,7 @@ void PlayScreen::rebuild() {
     create.visible = showsWorlds;
     addServer.visible = !showsWorlds;
     // The button shows the view that it leads to
-    viewButton.icon = hasTabs() ? NewIcons::List : NewIcons::Tabs;
+    viewButton.icon = hasTabs() ? Icons::List : Icons::Tabs;
     tabs.choose(chosenTab);
     tabs.setBadge(Servers, (int)shownLanServers.size());
     buttons = {&back, &create, &addServer, &viewButton};

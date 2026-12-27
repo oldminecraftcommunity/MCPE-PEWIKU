@@ -21,5 +21,5 @@ void LinkRow::renderFace(Minecraft* minecraft, ControlState) {
     const int left = plate.x + TextX, right = plate.right() - ValueMargin - font->width(value);
     drawString(font, value, right, textY, Colors::Dim);
     drawString(font, font->cutToWidth(text, (float)(right - 6 - left)), left, textY, Colors::White);
-    Icons::drawWithShadow(minecraft, NewIcons::Next, (float)(plate.right() - ArrowMargin), (float)textY, Colors::Soft);
+    Icons::drawWithShadow(minecraft, Icons::Next, (float)(plate.right() - ArrowMargin), (float)textY, Colors::Soft);
 }

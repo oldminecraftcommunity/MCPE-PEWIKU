@@ -13,7 +13,7 @@ constexpr int Left = 4, Top = 4;
 constexpr int ArmorLeft = Left + IconCount * IconStep + 4, AirTop = Top + 10;
 
 static void draw(const Icon& icon, int x, int y) {
-    constexpr float Texel = 1.0f / NewSheets::Status.width;
+    constexpr float Texel = 1.0f / Sheets::Status.width;
     const IntRectangle& rect = icon.rect;
     const float left = (float)x, top = (float)y, right = left + rect.w, bottom = top + rect.h;
     Tesselator& t = Tesselator::instance;
@@ -24,7 +24,7 @@ static void draw(const Icon& icon, int x, int y) {
 }
 
 void PlayerStatus::render() {
-    minecraft->textures->loadAndBindTexture(NewSheets::Status.name);
+    minecraft->textures->loadAndBindTexture(Sheets::Status.name);
     Tesselator& t = Tesselator::instance;
     t.beginOverride();
     t.colorABGR(0xffffffff);
@@ -44,10 +44,9 @@ void PlayerStatus::renderHearts() {
     for (int i = 0; i < IconCount; ++i) {
         const int half = 2 * i + 1, x = Left + IconStep * i;
         const int y = isShaking ? Top - random.nextInt(2) : Top;
-        draw(isBlinking ? NewIcons::HeartEmptyBright : NewIcons::HeartEmpty, x, y);
-        if (isBlinking && lastHealth >= half)
-            draw(lastHealth > half ? NewIcons::HeartLost : NewIcons::HeartLostHalf, x, y);
-        if (health >= half) draw(health > half ? NewIcons::Heart : NewIcons::HeartHalf, x, y);
+        draw(isBlinking ? Icons::HeartEmptyBright : Icons::HeartEmpty, x, y);
+        if (isBlinking && lastHealth >= half) draw(lastHealth > half ? Icons::HeartLost : Icons::HeartLostHalf, x, y);
+        if (health >= half) draw(health > half ? Icons::Heart : Icons::HeartHalf, x, y);
     }
 }
 
@@ -56,9 +55,9 @@ void PlayerStatus::renderArmor() {
     for (int i = 0; i < IconCount; ++i) {
         const int half = 2 * i + 1;
         draw(
-            armor > half    ? NewIcons::Armor
-            : armor == half ? NewIcons::ArmorHalf
-                            : NewIcons::ArmorEmpty,
+            armor > half    ? Icons::Armor
+            : armor == half ? Icons::ArmorHalf
+                            : Icons::ArmorEmpty,
             ArmorLeft + IconStep * i, Top
         );
     }
@@ -69,5 +68,5 @@ void PlayerStatus::renderAir() {
     // The last bubble pops shortly before it disappears
     const int air = minecraft->player->airSupply, whole = countBubbles(air - 2), shown = countBubbles(air);
     for (int i = 0; i < shown; ++i)
-        draw(i < whole ? NewIcons::Air : NewIcons::AirBurst, Left + IconStep * i, AirTop);
+        draw(i < whole ? Icons::Air : Icons::AirBurst, Left + IconStep * i, AirTop);
 }

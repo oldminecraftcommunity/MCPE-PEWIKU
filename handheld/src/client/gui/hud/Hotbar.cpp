@@ -28,7 +28,7 @@ constexpr float FlashSeconds = 0.2f;
 constexpr float NameSeconds = 1, NameFadeSeconds = 0.25f;
 
 // Our picture of a bar with one slot: the left edge, the slot and the right edge
-static const Sheet& SlotSheet = NewSheets::Hotbar;
+static const Sheet& SlotSheet = Sheets::Hotbar;
 
 Hotbar::Hotbar(Minecraft* minecraft)
     : minecraft(minecraft), slots(Inventory::MAX_SELECTION_SIZE), nameSeconds(NameSeconds) {}
@@ -204,7 +204,7 @@ void Hotbar::renderChosenFrame() {
     const int color = isHeldToDrop() && slot == heldSlot ? ControlColors::DropSlot : Colors::White;
     const auto part = [color](int shift) { return (color >> shift & 0xff) / 255.0f; };
     glColor4f2(part(16), part(8), part(0), part(24));
-    Frames::draw(minecraft, NewFrames::Chosen, area.inset(-1));
+    Frames::draw(minecraft, Frames::Chosen, area.inset(-1));
     glColor4f2(1.f, 1.f, 1.f, 1.f);
 }
 

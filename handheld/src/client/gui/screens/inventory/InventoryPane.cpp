@@ -108,7 +108,7 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
     followPointer((float)xm, minecraft->gui.pointerY());
 
     const IntRectangle inside = frame.inset(Frames::Border);
-    Frames::draw(minecraft, NewFrames::List, frame);
+    Frames::draw(minecraft, Frames::List, frame);
     fill(inside.x, inside.y, inside.right(), inside.bottom(), Colors::ListBottom);
     if (count == 0 && !emptyText.empty()) renderEmptyText(*minecraft->font);
 
@@ -135,7 +135,7 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
 
 void InventoryPane::renderCells(Minecraft* minecraft, const Cells& cells) {
     const auto drawCell = [&](const Cell& cell) {
-        Frames::draw(minecraft, NewFrames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
+        Frames::draw(minecraft, Frames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
     };
     Tesselator& t = Tesselator::instance;
     glColor4f2(1.f, 1.f, 1.f, 1.f);

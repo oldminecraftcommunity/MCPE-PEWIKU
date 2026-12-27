@@ -10,7 +10,7 @@ void MarkRow::renderBackground(Minecraft* minecraft, ControlState state) {
     if (state == ControlState::Hovered) fill(getArea(), Colors::RowHover);
     if (!chosen) return;
     glColor4f2(1, 1, 1, 1);
-    Frames::draw(minecraft, NewFrames::RowChosen, getArea());
+    Frames::draw(minecraft, Frames::RowChosen, getArea());
 }
 
 void MarkRow::renderFace(Minecraft* minecraft, ControlState state) {

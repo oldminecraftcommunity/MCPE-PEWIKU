@@ -49,14 +49,14 @@ void TextField::setupPositions() {
 void TextField::render(Minecraft* minecraft, int xm, int ym) {
     const ControlState state = getControlState(canFocus(), held && pointInside(xm, ym), selected && !focused);
     drawShaded(state == ControlState::Pressed ? 0.8f : 1.0f, state == ControlState::Hovered, [&] {
-        Frames::draw(minecraft, NewFrames::Field, getArea());
+        Frames::draw(minecraft, Frames::Field, getArea());
     });
 
     const int left = x + TextInset, right = x + width, top = y + TextTop;
     int space = width - 2 * TextInset;
     if (isReadOnly()) {
         const int padlockX = right - PadlockMargin;
-        Icons::drawWithShadow(minecraft, NewIcons::Lock, (float)padlockX, (float)top, Colors::Dim);
+        Icons::drawWithShadow(minecraft, Icons::Lock, (float)padlockX, (float)top, Colors::Dim);
         space = padlockX - 4 - left;
     }
     if (isSecret) {
@@ -98,7 +98,7 @@ int TextField::renderDots(Minecraft* minecraft, int left, int space) {
     const int count = length < fitting ? length : fitting;
     for (int i = 0; i < count; ++i)
         Icons::drawWithShadow(
-            minecraft, NewIcons::PasswordDot, (float)(left + DotStep * i), (float)(y + TextTop + 2), Colors::White
+            minecraft, Icons::PasswordDot, (float)(left + DotStep * i), (float)(y + TextTop + 2), Colors::White
         );
     return left + DotStep * count + 1;
 }

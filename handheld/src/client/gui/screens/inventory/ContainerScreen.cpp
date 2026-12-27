@@ -13,7 +13,7 @@ constexpr int MinChargeMs = 200;
 
 ContainerScreen::ContainerScreen(BaseContainerMenu* menu, const std::string& titleId, const std::string& secondTitleId)
     : header(titleId, secondTitleId),
-      closeButton(NewIcons::Close, HeaderButton::Height, HeaderButton::Height),
+      closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height),
       menu(menu) {
     header.left = {&closeButton};
     closeButton.onClick = [this] { minecraft->player->closeContainer(); };

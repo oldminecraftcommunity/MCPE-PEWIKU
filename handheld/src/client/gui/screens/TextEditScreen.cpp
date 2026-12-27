@@ -16,8 +16,7 @@ constexpr int SignWidth = 64, SignHeight = 32;
 // Pixels of the sign for one pixel of the text
 constexpr float TextScale = 8 / 11.0f;
 
-TextEditScreen::TextEditScreen(SignTileEntity* sign)
-    : x(sign->x), y(sign->y), z(sign->z), close(NewIcons::Close, 20, 20) {
+TextEditScreen::TextEditScreen(SignTileEntity* sign) : x(sign->x), y(sign->y), z(sign->z), close(Icons::Close, 20, 20) {
     close.onClick = [this] { handleBackEvent(true); };
     buttons = {&close};
 }

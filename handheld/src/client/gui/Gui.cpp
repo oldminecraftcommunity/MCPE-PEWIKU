@@ -174,7 +174,7 @@ void Gui::renderProgressIndicator(float a) {
     bool itemInUse =
         currentItem != nullptr ? currentItem->getItem() == minecraft->player->getUseItem()->getItem() : false;
     if (!minecraft->useTouchscreen() || minecraft->options.isJoyTouchArea || (bowEquipped && itemInUse)) {
-        minecraft->textures->loadAndBindTexture(Sheets::Status.name);
+        minecraft->textures->loadAndBindTexture(Sheets::Crosshair.name);
         glEnable(GL_BLEND);
         glBlendFunc2(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
         // The cross is in the middle of the first 15 pixels of the picture

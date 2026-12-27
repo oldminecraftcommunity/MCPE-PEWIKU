@@ -11,7 +11,7 @@ Page::~Page() = default;
 
 CaptionedRow& Page::addField(const std::string& captionId, TextField* field, const std::string& hintId) {
     if (!hintId.empty()) field->hint = I18n::get(hintId);
-    return rows.addChild(new CaptionedRow(font, field->name, field, CaptionedRow::InForm));
+    return rows.addChild(new CaptionedRow(font, I18n::get(captionId), field, CaptionedRow::InForm));
 }
 
 void Page::addSpace(int height) {

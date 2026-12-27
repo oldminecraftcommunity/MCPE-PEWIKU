@@ -34,8 +34,8 @@ void Icons::drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, floa
 }
 
 void Icons::drawEye(Minecraft* minecraft, float x, float y, bool isOpen, int color) {
-    drawWithShadow(minecraft, isOpen ? NewIcons::Eye : NewIcons::EyeClosed, x, y, isOpen ? color : Colors::Dim);
-    if (!isOpen) draw(minecraft, NewIcons::EyeLine, x + 1, y - 1, color);
+    drawWithShadow(minecraft, isOpen ? Icons::Eye : Icons::EyeClosed, x, y, isOpen ? color : Colors::Dim);
+    if (!isOpen) draw(minecraft, Icons::EyeLine, x + 1, y - 1, color);
 }
 
 void Icons::drawPart(Minecraft* minecraft, const Icon& icon, float x, float y, const IntRectangle& part) {

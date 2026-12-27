@@ -185,10 +185,10 @@ void FurnaceScreen::renderSlot(int slot) {
     const Button& button = slotButtons[slot];
     const float x = (float)button.x, y = (float)button.y;
     drawInState(getControlState(true, button.held, button.selected), [&] {
-        Frames::draw(minecraft, NewFrames::Slot, button.getArea());
+        Frames::draw(minecraft, Frames::Slot, button.getArea());
     });
     glEnable2(GL_BLEND);
-    if (slot == chosenSlot) Frames::draw(minecraft, NewFrames::Chosen, button.getArea().inset(-2));
+    if (slot == chosenSlot) Frames::draw(minecraft, Frames::Chosen, button.getArea().inset(-2));
 
     if (furnace->isSlotEmpty(slot)) return;
     const ItemInstance* item = furnace->getItem(slot);
@@ -197,16 +197,16 @@ void FurnaceScreen::renderSlot(int slot) {
 }
 
 void FurnaceScreen::renderProgress() {
-    const IntRectangle& flames = NewIcons::Flames.rect;
-    const IntRectangle& arrow = NewIcons::Arrow.rect;
+    const IntRectangle& flames = Icons::Flames.rect;
+    const IntRectangle& arrow = Icons::Arrow.rect;
     const float flamesX = layout.ingredient.x + (layout.ingredient.w - flames.w) / 2.0f;
     const float flamesY = (layout.ingredient.bottom() + layout.fuel.y - flames.h) / 2.0f;
     const float arrowX = (layout.ingredient.right() + layout.result.x - arrow.w) / 2.0f;
     const float arrowY = layout.result.y + (layout.result.h - arrow.h) / 2.0f;
 
     const int left = furnace->getLitProgress(flames.h), done = furnace->getBurnProgress(arrow.w);
-    Icons::draw(minecraft, NewIcons::FlamesOut, flamesX, flamesY);
-    Icons::drawPart(minecraft, NewIcons::Flames, flamesX, flamesY, IntRectangle(0, flames.h - left, flames.w, left));
-    Icons::draw(minecraft, NewIcons::ArrowEmpty, arrowX, arrowY);
-    Icons::drawPart(minecraft, NewIcons::Arrow, arrowX, arrowY, IntRectangle(0, 0, done, arrow.h));
+    Icons::draw(minecraft, Icons::FlamesOut, flamesX, flamesY);
+    Icons::drawPart(minecraft, Icons::Flames, flamesX, flamesY, IntRectangle(0, flames.h - left, flames.w, left));
+    Icons::draw(minecraft, Icons::ArrowEmpty, arrowX, arrowY);
+    Icons::drawPart(minecraft, Icons::Arrow, arrowX, arrowY, IntRectangle(0, 0, done, arrow.h));
 }
