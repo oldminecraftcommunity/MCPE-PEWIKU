@@ -17,11 +17,11 @@ void OperatorScreen::ask() {
 
 void OperatorScreen::tick() {
     Screen::tick();
-    if (isAsking()) return;
     const PasswordPrompt* prompt = minecraft->getPasswordPrompt();
     const WorldSettings* world = minecraft->getWorldSettings();
-    if (prompt && prompt->isOpen())
-        ask();
-    else if (!prompt || (world && world->canEdit()) || ++waitedTicks > AnswerTicks)
+    if (prompt && prompt->isOpen()) {
+        if (!isAsking()) ask();
+    } else if (isAsking() || (world && world->canEdit()) || ++waitedTicks > AnswerTicks) {
         minecraft->setScreen(nullptr);
+    }
 }

@@ -22,7 +22,11 @@ public:
 
     void ask(const PasswordQuestion& newQuestion);
 
+    /// The window has to be on the screen
     bool isOpen() const { return isShown; }
+    /// The host has no answer yet, also when the player has closed the window
+    bool isWaiting() const { return isUnanswered; }
+    void reopen() { isShown = isUnanswered; }
     const PasswordQuestion& getQuestion() const { return question; }
     /// What the player has typed and the host has not taken, to be corrected
     const std::string& getWrongPassword() const { return typed; }
@@ -30,6 +34,8 @@ public:
     void enter(const std::string& password);
     /// The host gets no answer: the player leaves the server, or plays on without the rights of an operator
     void cancel();
+    /// The host needs no answer any more
+    void withdraw();
 
 private:
     void loadKeys();
@@ -40,5 +46,5 @@ private:
     std::map<PasswordMark::Salt, PasswordMark::Key> keys;
     PasswordQuestion question;
     std::string typed;
-    bool isShown = false;
+    bool isShown = false, isUnanswered = false;
 };

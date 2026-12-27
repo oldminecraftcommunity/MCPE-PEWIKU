@@ -39,8 +39,6 @@ public:
 
     const int clientId;
     int windows = 0;
-
-private:
     std::optional<PasswordAnswer> answer;
     PasswordPrompt prompt;
 };
@@ -179,6 +177,65 @@ TEST_CASE("An operator gives the password in the game") {
     CHECK(phone.windows == 1);
     CHECK_FALSE(EntryCheck(world.access, {"Igor", 10, false}).isOperator());
     CHECK_FALSE(EntryCheck(world.access, {"Anya", 10, true}).isOperator());
+}
+
+TEST_CASE("An operator puts the password off and gives it later") {
+    World world;
+    world.access.passwords.set(HostPassword::Operator, "secret");
+    world.access.operators.add("Igor");
+    Device phone(world.folder, 10);
+    PasswordPrompt& prompt = phone.prompt;
+
+    EntryCheck check(world.access, {"Igor", 10, true});
+    prompt.ask(check.getQuestion());
+    REQUIRE(prompt.isOpen());
+    prompt.cancel();
+    CHECK_FALSE(prompt.isOpen());
+    CHECK(prompt.isWaiting());
+    prompt.enter("secret");
+    CHECK_FALSE(phone.answer);
+
+    SUBCASE("the same question") {
+        prompt.reopen();
+        REQUIRE(prompt.isOpen());
+        prompt.enter("secret");
+        CHECK_FALSE(prompt.isWaiting());
+        REQUIRE(phone.answer);
+        check.answer(*phone.answer);
+        CHECK(check.isOperator());
+        // Nothing is left to answer
+        prompt.reopen();
+        CHECK_FALSE(prompt.isOpen());
+    }
+    SUBCASE("a wrong password opens the window again") {
+        prompt.reopen();
+        prompt.enter("guess");
+        check.answer(*phone.answer);
+        prompt.ask(check.getQuestion());
+        CHECK(prompt.isOpen());
+        CHECK(prompt.getWrongPassword() == "guess");
+    }
+    SUBCASE("the password was changed") {
+        CHECK_FALSE(check.isOutdated());
+        world.access.passwords.set(HostPassword::Operator, "new");
+        CHECK(check.isOutdated());
+        EntryCheck next(world.access, {"Igor", 10, true});
+        prompt.ask(next.getQuestion());
+        CHECK_FALSE(prompt.isOpen());
+        prompt.reopen();
+        prompt.enter("new");
+        next.answer(*phone.answer);
+        CHECK(next.isOperator());
+    }
+    SUBCASE("the host has changed his mind") {
+        prompt.withdraw();
+        CHECK_FALSE(prompt.isWaiting());
+        prompt.reopen();
+        CHECK_FALSE(prompt.isOpen());
+        // And once more
+        prompt.ask(EntryCheck(world.access, {"Igor", 10, true}).getQuestion());
+        CHECK(prompt.isOpen());
+    }
 }
 
 TEST_CASE("An answer is good for one question") {

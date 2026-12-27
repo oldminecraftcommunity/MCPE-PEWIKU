@@ -49,7 +49,7 @@ bool HostWorld::hasPassword(HostPassword password) const {
 
 void HostWorld::setPassword(HostPassword password, const std::string& text) {
     access.passwords.set(password, text);
-    host.tellGuests();
+    accessChanged();
 }
 
 Player* HostWorld::find(int id) const {
@@ -113,9 +113,12 @@ void HostWorld::act(PlayerAction action, int id, const Actor& actor) {
         break;
     case PlayerAction::MakeOperator:
         access.operators.add(name);
-        host.askOperatorPassword(*player);
+        host.updateOperatorQuestion(*player);
         break;
-    case PlayerAction::TakeOperator: access.operators.remove(name); break;
+    case PlayerAction::TakeOperator:
+        access.operators.remove(name);
+        host.updateOperatorQuestion(*player);
+        break;
     case PlayerAction::ForgetPassword: access.passwords.forget(name); break;
     }
     host.tellGuests();
@@ -166,6 +169,8 @@ WorldInfo HostWorld::getInfoFor(const Player& guest) const {
     info.rules = getRules().getBits(info.gameType);
     info.maxPlayers = getMaxPlayers();
     info.players = getPlayers();
+    for (WorldPlayer& player : info.players)
+        if (player.id != guest.entityId) player.needsPassword = false;
     if (host.describe(guest).role == PlayerRole::Operator) info.bans = getBans();
     return info;
 }
@@ -201,9 +206,9 @@ void HostWorld::accessChanged() {
 }
 
 void HostWorld::checkAccess(Player& player) {
-    const WorldPlayer described = host.describe(player);
-    if (described.role != PlayerRole::Host && access.bans.has(player.name, player.clientId))
+    if (host.describe(player).role == PlayerRole::Host) return;
+    if (access.bans.has(player.name, player.clientId))
         host.disconnect(player, DisconnectReason::Banned);
-    else if (described.role == PlayerRole::Guest && access.isOperator(player.name))
-        host.askOperatorPassword(player);
+    else
+        host.updateOperatorQuestion(player);
 }

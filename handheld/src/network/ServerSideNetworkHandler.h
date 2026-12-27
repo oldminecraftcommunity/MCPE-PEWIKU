@@ -96,7 +96,7 @@ private:
     void updateGameType(Player& player) override;
     void sendInventory(Player& player) override;
     void disconnect(Player& player, DisconnectReason reason) override;
-    void askOperatorPassword(Player& player) override;
+    void updateOperatorQuestion(Player& player) override;
     void sayAsServer(const std::string& text) override;
     void tellGuests() override;
 

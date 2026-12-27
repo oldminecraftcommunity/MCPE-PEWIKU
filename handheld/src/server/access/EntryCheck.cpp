@@ -81,18 +81,21 @@ void EntryCheck::askNext() {
     }
 }
 
+bool EntryCheck::isOutdated() const {
+    const PasswordMark* mark = getMark(question.lock);
+    return question.isNew != (mark == nullptr) || (mark && mark->salt != question.salt);
+}
+
 void EntryCheck::answer(const PasswordAnswer& answer) {
     if (state != State::Asking || answer.lock != question.lock) return;
-
-    const PasswordMark* mark = getMark(question.lock);
-    // Somebody took the nick, or the password was changed in the meantime
-    if (question.isNew != (mark == nullptr) || (mark && mark->salt != question.salt)) return askNext();
+    // Somebody else can have taken the nick, too
+    if (isOutdated()) return askNext();
 
     if (question.isNew) {
         access.passwords.setNick(
             visitor.name, PasswordMark(question.salt, question.iterations, answer.key), chooseCharacter()
         );
-    } else if (!answer.fits(question, *mark)) {
+    } else if (!answer.fits(question, *getMark(question.lock))) {
         if (++wrongTries == MaxTries) return refuse(DisconnectReason::WrongPassword);
         askNext();
         question.isRepeated = true;

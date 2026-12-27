@@ -40,7 +40,7 @@ public:
     WorldInfo getInfoFor(const Player& guest) const;
     /// Does nothing if the guest is not an operator
     void carryOut(const WorldRequest& request, const Player& from);
-    /// The lists were changed by hand
+    /// The lists or the passwords are new
     void accessChanged();
     /// A guest may be banned or an operator since it began to enter
     void checkAccess(Player& player);

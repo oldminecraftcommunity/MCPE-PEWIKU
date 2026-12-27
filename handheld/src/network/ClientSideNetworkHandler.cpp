@@ -129,7 +129,7 @@ void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginStatusPacket* packet) {
     if (packet->status == LoginStatus::Success) {
         raknetInstance->setIsLoggedIn(true);
-        passwordPrompt.cancel();
+        passwordPrompt.withdraw();
         return;
     }
 
@@ -846,8 +846,11 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldInf
 
     world->receive(std::move(packet->info));
     LocalPlayer* player = minecraft->player;
-    for (const WorldPlayer& described : world->getPlayers())
-        if (described.isSelf) player->ownGameType = described.ownGameType;
+    for (const WorldPlayer& described : world->getPlayers()) {
+        if (!described.isSelf) continue;
+        player->ownGameType = described.ownGameType;
+        if (!described.needsPassword) passwordPrompt.withdraw();
+    }
     minecraft->setIsCreativeMode(player->getGameType() == GameType::Creative);
 }
 

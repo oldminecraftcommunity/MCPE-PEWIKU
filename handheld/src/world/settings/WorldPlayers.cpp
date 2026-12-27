@@ -12,8 +12,8 @@ bool WorldPlayers::isAllowed(PlayerAction action, PlayerRole actor, const WorldP
     case PlayerAction::Kick:
     case PlayerAction::Ban: return !target.isSelf;
     case PlayerAction::MakeOperator:
-        return actor == PlayerRole::Host && target.role == PlayerRole::Guest && !target.isOldClient;
-    case PlayerAction::TakeOperator: return actor == PlayerRole::Host && target.role == PlayerRole::Operator;
+        return actor == PlayerRole::Host && !target.isSelf && !target.isMadeOperator() && !target.isOldClient;
+    case PlayerAction::TakeOperator: return actor == PlayerRole::Host && target.isMadeOperator();
     case PlayerAction::ForgetPassword: return actor == PlayerRole::Host && !target.isSelf;
     }
     return false;

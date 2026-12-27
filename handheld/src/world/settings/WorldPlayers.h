@@ -20,6 +20,11 @@ struct WorldPlayer {
     bool isSelf = false;
     // MCPE 0.8.1 cannot switch the mode: the new one comes when this guest enters again
     bool isOldClient = false;
+    // The host has made this guest an operator, the rights come with the password. Only the host and this guest know
+    bool needsPassword = false;
+
+    /// By the will of the host, with the password or still without it
+    bool isMadeOperator() const { return role == PlayerRole::Operator || needsPassword; }
 
     bool operator==(const WorldPlayer&) const = default;
 };

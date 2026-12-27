@@ -23,8 +23,9 @@ public:
     virtual void updateGameType(Player& player) = 0;
     virtual void sendInventory(Player& player) = 0;
     virtual void disconnect(Player& player, DisconnectReason reason) = 0;
-    /// The player is in the list of operators now
-    virtual void askOperatorPassword(Player& player) = 0;
+    /// The list of operators or their password may have changed: asks the player for it, asks again, or takes the
+    /// question back
+    virtual void updateOperatorQuestion(Player& player) = 0;
     virtual void sayAsServer(const std::string& text) = 0;
     /// The world or its players have changed
     virtual void tellGuests() = 0;

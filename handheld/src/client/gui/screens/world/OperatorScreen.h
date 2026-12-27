@@ -2,7 +2,8 @@
 
 #include "../../Screen.h"
 
-// Over the game: the host asks an operator for the password. Closes when the host agrees, or on "Not now"
+// Over the game: the host asks an operator for the password. Closes when the host agrees or takes the question back, or
+// on "Not now"
 class OperatorScreen : public Screen
 {
 public:

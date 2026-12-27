@@ -24,7 +24,7 @@ namespace {
 class TestHost : public WorldHost
 {
 public:
-    explicit TestHost(MobArena& arena) : arena(arena) {}
+    TestHost(MobArena& arena, const WorldAccess& access) : arena(arena), access(access) {}
 
     Player* add(const std::string& name, PlayerRole role, int clientId = 0) {
         Player* player = arena.addPlayer(100.5f + 2 * static_cast<float>(roles.size()), 100.5f);
@@ -39,6 +39,7 @@ public:
     WorldPlayer describe(const Player& player) const override {
         WorldPlayer result{player.entityId, player.name, roles.at(&player), player.ownGameType};
         result.isSelf = result.role == PlayerRole::Host;
+        result.needsPassword = result.role == PlayerRole::Guest && access.isOperator(player.name);
         return result;
     }
     void updateGameType(Player& player) override { player.setCreative(player.getGameType() == GameType::Creative); }
@@ -47,7 +48,9 @@ public:
         events += (reason == DisconnectReason::Banned ? "banned " : "kicked ") + player.name + ';';
         arena.removePlayer(&player);
     }
-    void askOperatorPassword(Player& player) override { events += "ask " + player.name + ';'; }
+    void updateOperatorQuestion(Player& player) override {
+        if (describe(player).needsPassword) events += "ask " + player.name + ';';
+    }
     void sayAsServer(const std::string& text) override { events += "say " + text + ';'; }
     void tellGuests() override { isTold = true; }
 
@@ -58,6 +61,7 @@ public:
 
 private:
     MobArena& arena;
+    const WorldAccess& access;
     std::string events;
 };
 
@@ -65,7 +69,7 @@ struct Hosted {
     MobArena arena;
     TestFolder folder;
     WorldAccess access{folder.path, 10};
-    TestHost host{arena};
+    TestHost host{arena, access};
     HostWorld world{arena.level, access, host};
 };
 
@@ -139,6 +143,17 @@ TEST_CASE("The host changes the world that is being played") {
     CHECK(hosted.host.takeEvents() == "ask Igor;");
     CHECK_FALSE(world.can(PlayerAction::Kick, get(world, "Host")));
 
+    // Without the password this is a guest, but the host has already decided
+    CHECK(get(world, "Igor").role == PlayerRole::Guest);
+    CHECK_FALSE(world.can(PlayerAction::MakeOperator, get(world, "Igor")));
+    REQUIRE(world.can(PlayerAction::TakeOperator, get(world, "Igor")));
+    world.act(PlayerAction::TakeOperator, id);
+    CHECK_FALSE(hosted.access.isOperator("igor"));
+    CHECK_FALSE(get(world, "Igor").isMadeOperator());
+    world.act(PlayerAction::MakeOperator, id);
+    world.setPassword(HostPassword::Operator, "other");
+    CHECK(hosted.host.takeEvents() == "ask Igor;ask Igor;");
+
     // By the name, while the player is here
     world.ban("IGOR");
     CHECK(hosted.host.takeEvents() == "banned Igor;");
@@ -191,6 +206,16 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     REQUIRE(view.getBans().size() == 1);
     CHECK(view.getBans()[0].date == world.getBans()[0].date);
     CHECK(world.getInfoFor(*guest).bans.empty());
+
+    // Only the one who has to give the password hears about it
+    world.setPassword(HostPassword::Operator, "secret");
+    hosted.access.operators.add("Anya");
+    receive();
+    CHECK_FALSE(get(view, "Anya").needsPassword);
+    for (const WorldPlayer& player : world.getInfoFor(*guest).players)
+        CHECK(player.needsPassword == (player.name == "Anya"));
+    hosted.access.operators.remove("Anya");
+    hosted.host.takeEvents();
 
     view.setRule(WorldRule::MobLoot, false);
     CHECK_FALSE(world.getRule(WorldRule::MobLoot));

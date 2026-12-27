@@ -33,6 +33,8 @@ public:
     State getState() const { return state; }
     /// While asking
     const PasswordQuestion& getQuestion() const { return question; }
+    /// The password was changed or removed since then
+    bool isOutdated() const;
     void answer(const PasswordAnswer& answer);
     /// When refused
     DisconnectReason getReason() const { return reason; }

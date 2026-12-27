@@ -10,7 +10,7 @@ namespace {
 // Two empty strings and the numbers take at least so much
 constexpr int LeastPlayerBytes = 4 + 2 + 3;
 constexpr int LeastBanBytes = 2 + 4;
-constexpr unsigned char OldClient = 1;
+constexpr unsigned char OldClient = 1, NeedsPassword = 2;
 
 int toDays(const std::chrono::year_month_day& date) {
     return date.ok() ? std::chrono::sys_days(date).time_since_epoch().count() : 0;
@@ -36,7 +36,11 @@ void WorldInfoPacket::write(RakNet::BitStream* bitStream) {
         PacketUtil::writeText(player.name, bitStream);
         bitStream->Write(static_cast<unsigned char>(player.role));
         bitStream->Write(static_cast<signed char>(player.ownGameType));
-        bitStream->Write(static_cast<unsigned char>(player.isOldClient ? OldClient : 0));
+        bitStream->Write(
+            static_cast<unsigned char>(
+                (player.isOldClient ? OldClient : 0) | (player.needsPassword ? NeedsPassword : 0)
+            )
+        );
     }
     bitStream->Write(static_cast<unsigned short>(info.bans.size()));
     for (const BannedPlayer& ban : info.bans) {
@@ -70,6 +74,7 @@ void WorldInfoPacket::read(RakNet::BitStream* bitStream) {
         player.ownGameType =
             ownGameType == GameType::Undefined ? GameType::Undefined : LevelSettings::validateGameType(ownGameType);
         player.isOldClient = (flags & OldClient) != 0;
+        player.needsPassword = (flags & NeedsPassword) != 0;
         info.players.push_back(std::move(player));
     }
 

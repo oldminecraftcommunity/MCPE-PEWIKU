@@ -750,7 +750,12 @@ WorldPlayer ServerSideNetworkHandler::describe(const Player& player) const {
 
     const auto& guest = static_cast<const ServerPlayer&>(player);
     result.isOldClient = !guest.features.knowsWorldInfo;
-    if (guest.hasOperatorKey && access->isOperator(player.name)) result.role = PlayerRole::Operator;
+    if (access->isOperator(player.name)) {
+        if (guest.hasOperatorKey)
+            result.role = PlayerRole::Operator;
+        else
+            result.needsPassword = true;
+    }
     return result;
 }
 
@@ -779,10 +784,17 @@ void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reaso
     rakPeer->CloseConnection(guid, true);
 }
 
-void ServerSideNetworkHandler::askOperatorPassword(Player& player) {
+void ServerSideNetworkHandler::updateOperatorQuestion(Player& player) {
     const auto& guest = static_cast<const ServerPlayer&>(player);
-    const auto isPlayer = [&](const Visitor& visitor) { return visitor.guid == player.owner; };
-    if (guest.hasOperatorKey || std::any_of(visitors.begin(), visitors.end(), isPlayer)) return;
+    const bool isAsked = !guest.hasOperatorKey && access->isOperator(player.name);
+    const auto question = std::find_if(visitors.begin(), visitors.end(), [&](const Visitor& asked) {
+        return asked.guid == player.owner;
+    });
+    if (question != visitors.end()) {
+        if (isAsked && !question->check->isOutdated()) return;
+        visitors.erase(question);
+    }
+    if (!isAsked) return;
 
     Visitor visitor{player.owner, guest.features, player.name, player.clientId};
     visitor.check.reset(new EntryCheck(*access, {visitor.name, visitor.clientId, visitor.features.canAnswerPasswords}));
