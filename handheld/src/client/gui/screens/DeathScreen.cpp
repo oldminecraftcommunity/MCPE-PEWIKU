@@ -1,5 +1,5 @@
 #include "DeathScreen.h"
-#include "../style/GuiColors.h"
+#include "../style/Colors.h"
 #include "../../Minecraft.h"
 #include "../../player/LocalPlayer.h"
 #include "../../../locale/I18n.h"
@@ -32,10 +32,10 @@ void DeathScreen::tick() {
 }
 
 void DeathScreen::render(int xm, int ym, float a) {
-    fillGradient(0, 0, width, height, 0x60500000, 0xa0803030);
+    fillGradient(0, 0, width, height, Colors::DeathTop, Colors::DeathBottom);
     glPushMatrix2();
     glScalef2(2, 2, 2);
-    drawCenteredString(font, I18n::get("deathScreen.message"), width / 2 / 2, height / 8, GuiColors::White);
+    drawCenteredString(font, I18n::get("deathScreen.message"), width / 2 / 2, height / 8, Colors::White);
     glPopMatrix2();
     Screen::render(xm, ym, a);
 }

@@ -1,5 +1,5 @@
 #include "LoadingProgress.h"
-#include "../../style/GuiColors.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
 
@@ -11,6 +11,7 @@ static const char* getStageKey(Stage stage, Purpose purpose) {
     switch (stage) {
     case Stage::Connecting: return "loadingScreen.connecting";
     case Stage::LoggingIn: return "loadingScreen.loggingIn";
+    case Stage::CheckingPassword: return "loadingScreen.checkingPassword";
     case Stage::Terrain:
         return purpose == Purpose::SavedWorld ? "loadingScreen.loadingTerrain" : "loadingScreen.building";
     // A guest saves nothing of its own: for the player it is the same preparing
@@ -63,8 +64,8 @@ void LoadingProgress::place(Font& font) {
 void LoadingProgress::render(Minecraft* minecraft, int xm, int ym) {
     Font* font = minecraft->font;
     if (!isPlaced) place(*font);
-    drawString(font, shownStage, x, y, GuiColors::Label);
-    drawString(font, numbers, numbersX, y, GuiColors::Hint);
+    drawString(font, shownStage, x, y, Colors::White);
+    drawString(font, numbers, numbersX, y, Colors::Hint);
     bar.render(minecraft, xm, ym);
-    drawString(font, time, timeX, bar.y + bar.height + Gap, GuiColors::Hint);
+    drawString(font, time, timeX, bar.y + bar.height + Gap, Colors::Hint);
 }

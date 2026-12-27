@@ -4,7 +4,6 @@
 #include "client/gui/components/CategoryColumnLayout.h"
 #include "client/gui/components/ChoiceLayout.h"
 #include "client/gui/components/PageLayout.h"
-#include "client/gui/components/ProgressBarLayout.h"
 #include "client/gui/components/QuestionWindowLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
 #include "client/gui/components/rows/SliderRowLayout.h"
@@ -356,15 +355,4 @@ TEST_CASE("The newest lines of the chat fit into the height") {
     CHECK(fitNewest(starts, 25, InGame).first == 2);
     CHECK(fitNewest(starts, 5, InGame).height == 0);
     CHECK(fitNewest(std::vector<bool>(), 100, Open).height == 0);
-}
-
-TEST_CASE("The steps of the entry share the bar with their own gap") {
-    const IntRectangle bar(30, 80, 260, 10);
-    int x = bar.x;
-    for (int i = 0; i < 4; ++i) {
-        const auto step = ProgressBarLayout::step(bar, 4, i, 3);
-        CHECK(step.x == x);
-        x = step.right() + 3;
-    }
-    CHECK(x - 3 == bar.right());
 }

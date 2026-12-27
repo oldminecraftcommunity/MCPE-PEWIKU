@@ -1,12 +1,12 @@
 #include "MessageScreen.h"
 #include "MessageScreenLayout.h"
-#include "../style/GuiColors.h"
+#include "../style/Colors.h"
 #include "../../Minecraft.h"
 #include "../../../platform/input/Keyboard.h"
 
 MessageScreen::MessageScreen(const std::string& title, const std::string& text) {
-    message.add(title, GuiColors::Label);
-    message.add(text, GuiColors::Hint);
+    message.add(title, Colors::White);
+    message.add(text, Colors::Hint);
 }
 
 void MessageScreen::addText(const std::string& text, int color) {
@@ -42,9 +42,13 @@ void MessageScreen::setupPositions() {
         answers[i]->setArea(layout.answer((int)i));
 }
 
-void MessageScreen::render(int xm, int ym, float a) {
+void MessageScreen::renderBackdrop() {
     renderMenuBackground();
-    fill(0, 0, width, height, GuiColors::Dim);
+    fill(0, 0, width, height, Colors::MenuShade);
+}
+
+void MessageScreen::render(int xm, int ym, float a) {
+    renderBackdrop();
     message.render(minecraft, xm, ym);
     if (body) body->render(minecraft, xm, ym);
     Screen::render(xm, ym, a);

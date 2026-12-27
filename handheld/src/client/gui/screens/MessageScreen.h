@@ -27,6 +27,7 @@ protected:
 
     // Under the others
     void addText(const std::string& text, int color);
+    void renderBackdrop();
     // Keeps its height, gets the width of the text
     void setBody(GuiElement& element) { body = &element; }
 

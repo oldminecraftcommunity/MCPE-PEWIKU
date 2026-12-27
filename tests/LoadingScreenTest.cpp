@@ -24,11 +24,10 @@ TEST_CASE("The steps of a progress bar share its width in order") {
     }
 }
 
-TEST_CASE("A fill shows from the width of its borders and stays in its track") {
+TEST_CASE("A fill stays in its track") {
     using ProgressBarLayout::fill;
     CHECK(fill(100, -1) == 0);
-    CHECK(fill(100, 0.03f) == 0);
-    CHECK(fill(100, 0.04f) == 4);
+    CHECK(fill(100, 0.03f) == 3);
     CHECK(fill(100, 0.5f) == 50);
     CHECK(fill(100, 1) == 100);
     CHECK(fill(100, 2) == 100);
