@@ -10,6 +10,7 @@
 #include "../../inventory/ArmorMenu.h"
 #include "../../inventory/InventoryMenu.h"
 #include "../../item/crafting/Recipe.h"
+#include "../../level/LevelSettings.h"
 
 class Tile;
 class ItemEntity;
@@ -72,6 +73,15 @@ public:
     void stepAsideFrom(const std::vector<Player*>& others);
     Pos getRespawnPosition();
     void setRespawnPosition(const Pos& respawnPosition);
+
+    /// The mode that this player should have, GameType
+    int getGameType() const;
+    /// Plays creative right now
+    bool isCreative() const { return abilities.instabuild; }
+    /// The survival items stay aside while the player is creative
+    void setCreative(bool isCreative);
+    /// Takes away everything, the items that are kept aside too
+    void clearItems();
 
     bool isShootable() override;
     bool isCreativeModeAllowed() override;
@@ -188,6 +198,8 @@ public:
     RakNet::RakNetGUID owner;
     // The game that a guest joined from, 0 if it is not known
     int clientId = 0;
+    // What the host gave to this player alone, Undefined for the mode of the world
+    int ownGameType = GameType::Undefined;
     bool hasFakeInventory = false;
     Pos bedPosition;
     float bedOffsetX = 0;

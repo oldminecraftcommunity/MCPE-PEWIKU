@@ -971,7 +971,7 @@ void Tile::spawnResources(Level* level, int x, int y, int z, int data) {
 }
 
 void Tile::popResource(Level* level, int x, int y, int z, const ItemInstance& itemInstance) {
-    if (level->isClientSide || level->getLevelData()->getGameType() == GameType::Creative) return;
+    if (level->isClientSide || !level->leavesItems()) return;
 
     float s = 0.7f;
     float xo = level->random.nextFloat() * s + (1 - s) * 0.5f;

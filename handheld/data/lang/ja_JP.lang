@@ -786,6 +786,7 @@ menu.switchingLevel=ワールドの切り替え
 multiplayer.connect=接続
 multiplayer.downloadingStats=統計と実績の情報をダウンロード中...
 multiplayer.downloadingTerrain=地形情報をダウンロード中
+multiplayer.gameModeAfterEntry=次に参加したときにゲームモードが変わります
 multiplayer.info1=Minecraftのマルチプレイは未完成の状態ですが、
 multiplayer.info2=初期段階のテストが実施されています。
 multiplayer.ipinfo=接続先のサーバーIPアドレスを入力してください：

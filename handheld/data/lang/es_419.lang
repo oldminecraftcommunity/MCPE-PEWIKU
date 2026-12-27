@@ -786,6 +786,7 @@ menu.switchingLevel=Cambiando mundos
 multiplayer.connect=Conectar
 multiplayer.downloadingStats=Descargando estadísticas y logros...
 multiplayer.downloadingTerrain=Descargando terreno
+multiplayer.gameModeAfterEntry=Tu modo de juego cambiará cuando vuelvas a entrar
 multiplayer.info1=Minecraft Multijugador no está terminado, pero
 multiplayer.info2=se están llevando a cabo pruebas con algunos bugs.
 multiplayer.ipinfo=Reproduce la dirección IP de un servidor de la internet:

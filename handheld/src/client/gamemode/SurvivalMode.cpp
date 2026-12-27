@@ -80,10 +80,7 @@ void SurvivalMode::stopDestroyBlock() {
 }
 
 void SurvivalMode::initAbilities(Abilities& abilities) {
-    abilities.flying = false;
-    abilities.mayfly = false;
-    abilities.instabuild = false;
-    abilities.invulnerable = false;
+    abilities.setCreative(false);
 }
 
 void SurvivalMode::startDestroyBlock(int x, int y, int z, int face) {

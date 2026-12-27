@@ -1806,6 +1806,11 @@ void Level::setTime(long time) {
     this->levelData.setTime(time);
 }
 
+bool Level::leavesItems() const {
+    return levelData.getGameType() != GameType::Creative ||
+           std::any_of(players.begin(), players.end(), [](const Player* player) { return !player->isCreative(); });
+}
+
 void Level::updateAdventureSettings() {
     adventureSettings.noPvP = !getRule(WorldRule::PlayerCombat);
     adventureSettings.showNameTags = getRule(WorldRule::NameTags);

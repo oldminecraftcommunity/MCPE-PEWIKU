@@ -231,9 +231,8 @@ void ChestTileEntity::tickOpening() {
     if (openDelay == 0 || --openDelay > 0) return;
 
     // In the creative mode the lid only moves
-    Entity* opener = level->getEntity(openerId);
-    if (opener && opener->isPlayer() && opener->isAlive() && level->getLevelData()->getGameType() != GameType::Creative)
-        static_cast<Player*>(opener)->openContainer(this);
+    Player* opener = Player::asPlayer(level->getEntity(openerId));
+    if (opener && opener->isAlive() && !opener->isCreative()) opener->openContainer(this);
     stopOpen();
 }
 

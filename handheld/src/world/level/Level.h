@@ -261,6 +261,8 @@ public:
     void setTime(long time);
     /// Is it allowed here?
     bool getRule(WorldRule rule) const { return levelData.getRule(rule); }
+    /// A broken block leaves nothing where everyone is creative
+    bool leavesItems() const;
     /// Applies the rules that are kept in AdventureSettings
     void updateAdventureSettings();
     /// Stops the sky where it is, or lets it go on from there. Tells the guests

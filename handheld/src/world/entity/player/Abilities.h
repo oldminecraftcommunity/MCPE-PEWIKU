@@ -8,6 +8,11 @@ class Abilities
 public:
     Abilities() : invulnerable(false), flying(false), mayfly(false), instabuild(false) {}
 
+    void setCreative(bool isCreative) {
+        invulnerable = mayfly = instabuild = isCreative;
+        flying = flying && isCreative;
+    }
+
     bool invulnerable;
     bool flying;
     bool mayfly;

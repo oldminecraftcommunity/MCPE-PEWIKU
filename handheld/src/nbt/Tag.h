@@ -46,6 +46,7 @@ public:
 
     // Replaces a tag with the same name
     void put(std::string_view name, Tag tag);
+    void remove(std::string_view name);
     void putByte(std::string_view name, std::int8_t value);
     void putShort(std::string_view name, std::int16_t value);
     void putInt(std::string_view name, std::int32_t value);

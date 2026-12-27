@@ -17,6 +17,7 @@ class Inventory : public FillingContainer
     using super = FillingContainer;
 
 public:
+    static constexpr int SurvivalSize = 36;
     static constexpr int INVENTORY_SIZE_DEMO = 27;
     static constexpr int MAX_SELECTION_SIZE = 9; // Including "More..." right now for Android.
     static constexpr int POP_TIME_DURATION = 5;
@@ -26,6 +27,10 @@ public:
     ~Inventory() override;
 
     void clearInventoryWithDefault();
+    // The survival items stay aside while the inventory is creative
+    void setCreative(bool isCreative);
+    // The survival items, also when they are aside
+    void clearItems();
     //
     // Selection slots
     //

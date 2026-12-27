@@ -237,6 +237,7 @@ TEST_CASE("The lid opens before the items show up") {
 TEST_CASE("A creative player does not see the items") {
     World world(GameType::Creative);
     Visitor* player = new Visitor(&world.level);
+    player->setCreative(true);
     player->moveTo(X + 0.5f, Y + 1, Z + 0.5f, 0, 0);
     world.level.addEntity(player);
     ChestTileEntity* chest = world.place(X, Z, Facing::NORTH);

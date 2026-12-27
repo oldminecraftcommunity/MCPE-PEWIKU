@@ -1120,6 +1120,10 @@ WorldSettings* Minecraft::getWorldSettings() {
     return netCallback ? netCallback->getWorldSettings() : nullptr;
 }
 
+WorldPlayers* Minecraft::getWorldPlayers() {
+    return netCallback ? netCallback->getWorldPlayers() : nullptr;
+}
+
 void Minecraft::updatePortForwarding() {
     const RakNet::RakPeerInterface* peer = raknetInstance->getPeer();
     const bool isHosting = netCallback && raknetInstance->isServer() && peer && peer->IsActive();
@@ -1191,6 +1195,7 @@ void Minecraft::_levelGenerated() {
     // if we are client side, we trust the server to have given us a correct position
     if (player && !level->isClientSide) {
         player->resetPos(false);
+        setIsCreativeMode(player->getGameType() == GameType::Creative);
     }
 
     this->cameraTargetPlayer = player;
@@ -1237,7 +1242,7 @@ void Minecraft::resetPlayer(Player* player) {
     player->resetPos(true);
     player->stepAsideFrom(level->players);
 
-    if (isCreativeMode()) player->inventory->clearInventoryWithDefault();
+    if (player->isCreative()) player->inventory->clearInventoryWithDefault();
 }
 
 void Minecraft::respawnPlayer() {
@@ -1299,8 +1304,10 @@ void Minecraft::setIsCreativeMode(bool isCreative) {
         else
             gameMode = new SurvivalMode(this);
         _isCreativeMode = isCreative;
+        // The screen shows the items of the other mode
+        if (player) player->closeItems();
     }
-    if (player) gameMode->initAbilities(player->abilities);
+    if (player) player->setCreative(isCreative);
 }
 
 bool Minecraft::isCreativeMode() {

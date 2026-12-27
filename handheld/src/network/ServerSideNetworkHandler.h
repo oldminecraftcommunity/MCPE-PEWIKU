@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+class GameMode;
 class HostWorld;
 class Minecraft;
 class Level;
@@ -23,6 +24,7 @@ public:
 
     void levelGenerated(Level* level) override;
     WorldSettings* getWorldSettings() override;
+    WorldPlayers* getWorldPlayers() override;
 
     void tileChanged(int x, int y, int z) override;
     void tileBrightnessChanged(int x, int y, int z) override { /* do nothing */ }
@@ -69,6 +71,9 @@ public:
 
 private:
     // WorldHost
+    int getMaxPlayers() const override;
+    WorldPlayer describe(const Player& player) const override;
+    void updateGameType(Player& player) override;
     void sayAsServer(const std::string& text) override;
     void tellGuests() override;
 
@@ -82,7 +87,12 @@ private:
     Player* createPlayer(const RakNet::RakNetGUID& source, const LoginPacket& packet);
     // A game that joins again: the host may not know yet that its old connection is lost
     void disconnectClient(int clientId);
+    // The players may be in different modes
+    GameMode& getMode(const Player& player);
+    void sendWholeInventory(Player& player);
+    // The host has changed the items of a guest
     void sendInventory(Player& player);
+    bool takesItemsOf(const Player& player) const;
 
 private:
     Minecraft* minecraft;
@@ -95,6 +105,7 @@ private:
 
     // Once the world is there
     std::unique_ptr<HostWorld> world;
+    std::unique_ptr<GameMode> survivalMode, creativeMode;
 };
 
 #endif

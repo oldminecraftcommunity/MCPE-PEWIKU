@@ -21,7 +21,8 @@
 #include "../client/Minecraft.h"
 #include "../client/player/LocalPlayer.h"
 #include "../locale/I18n.h"
-#include "../client/gamemode/GameMode.h"
+#include "../client/gamemode/CreativeMode.h"
+#include "../client/gamemode/SurvivalMode.h"
 #include <raknet/RakPeerInterface.h>
 #include <raknet/PacketPriority.h>
 #ifndef STANDALONE_SERVER
@@ -38,7 +39,10 @@ constexpr float MaxPosition = 384.0f;
 constexpr float MaxHeight = 512.0f;
 
 ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
-    : minecraft(minecraft), raknetInstance(raknetInstance) {
+    : minecraft(minecraft),
+      raknetInstance(raknetInstance),
+      survivalMode(new SurvivalMode(minecraft)),
+      creativeMode(new CreativeMode(minecraft)) {
     rakPeer = raknetInstance->getPeer();
     allowIncomingConnections(false);
 }
@@ -154,6 +158,7 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     // The others may be asleep already
     level->updateSleepingPlayerList();
     announce();
+    tellGuests();
 }
 
 void ServerSideNetworkHandler::disconnectClient(int clientId) {
@@ -171,12 +176,13 @@ void ServerSideNetworkHandler::disconnectClient(int clientId) {
 
 Player* ServerSideNetworkHandler::createPlayer(const RakNet::RakNetGUID& source, const LoginPacket& packet) {
     Player* player = new ServerPlayer(minecraft, level);
-    minecraft->gameMode->initAbilities(player->abilities);
     player->owner = source;
     player->name = packet.clientName.C_String();
     player->clientId = packet.clientId;
 
-    if (level->getLevelStorage()->loadPlayer(*player) && !player->isAlive()) minecraft->resetPlayer(player);
+    const bool isKnown = level->getLevelStorage()->loadPlayer(*player);
+    player->setCreative(player->getGameType() == GameType::Creative);
+    if (isKnown && !player->isAlive()) minecraft->resetPlayer(player);
 
     // Not inside blocks or other players, the ones that are still joining included
     PlayerList others = level->players;
@@ -217,8 +223,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
     _pendingPlayers.push_back(newPlayer);
 
     // send world seed
-    // @todo: Read from LevelData?
-    int gameType = minecraft->isCreativeMode() ? GameType::Creative : GameType::Survival;
+    const int gameType = newPlayer->isCreative() ? GameType::Creative : GameType::Survival;
 
     StartGamePacket startGame(
         level->getSeed(), level->getLevelData()->getGeneratorVersion(), gameType, newPlayer->entityId, newPlayer->x,
@@ -251,10 +256,6 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
     SetTimePacket(*level->getLevelData(), level->getTime()).write(&bitStream);
     rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 
-    bitStream.Reset();
-    AdventureSettingsPacket(level->adventureSettings, level->difficulty).write(&bitStream);
-    rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
-
     // send all pre-existing players to the new player
     const PlayerList& players = level->players;
     for (unsigned int i = 0; i < players.size(); i++) {
@@ -273,6 +274,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 
     level->addEntity(newPlayer);
     announce();
+    tellGuests();
     minecraft->showMessage(I18n::format("multiplayer.player.joined", {newPlayer->name}));
 
     // Send all Entities to the new player
@@ -295,7 +297,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
         rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
     }
 
-    sendInventory(*newPlayer);
+    sendWholeInventory(*newPlayer);
     if (newPlayer->hasRespawnPosition()) {
         bitStream.Reset();
         SetSpawnPositionPacket(newPlayer->getRespawnPosition()).write(&bitStream);
@@ -308,13 +310,23 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
     rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, true);
 }
 
-void ServerSideNetworkHandler::sendInventory(Player& player) {
+void ServerSideNetworkHandler::sendWholeInventory(Player& player) {
     ContainerSetContentPacket armor(ArmorMenu::CONTAINER_ID, player.armorMenu.getItems());
     raknetInstance->send(player.owner, armor);
 
     ContainerSetContentPacket inventory(InventoryMenu::CONTAINER_ID, player.inventoryMenu.getItems());
     inventory.hotbar = player.inventory->getHotbar();
     raknetInstance->send(player.owner, inventory);
+}
+
+void ServerSideNetworkHandler::sendInventory(Player& player) {
+    if (&player == minecraft->player) return;
+    sendWholeInventory(player);
+    static_cast<ServerPlayer&>(player).skipOldItems(rakPeer->GetAveragePing(player.owner));
+}
+
+bool ServerSideNetworkHandler::takesItemsOf(const Player& player) const {
+    return &player != minecraft->player && static_cast<const ServerPlayer&>(player).takesItems();
 }
 
 //
@@ -374,7 +386,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveBl
             (oldTile->soundType->getVolume() + 1) / 2, oldTile->soundType->getPitch() * 0.8f
         );
 
-        if (minecraft->gameMode->isSurvivalType() && player->canDestroy(oldTile))
+        if (!player->isCreative() && player->canDestroy(oldTile))
             //oldTile->spawnResources(level, x, y, z, data, 1); //@todo
             oldTile->playerDestroy(level, player, x, y, z, data);
 
@@ -452,11 +464,11 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Interact
 
     if (InteractPacket::Attack == packet->action) {
         player->swing();
-        minecraft->gameMode->attack(player, entity);
+        getMode(*player).attack(player, entity);
     }
     if (InteractPacket::Interact == packet->action) {
         player->swing();
-        minecraft->gameMode->interact(player, entity);
+        getMode(*player).interact(player, entity);
     }
 
     packet->sourceId = player->entityId;
@@ -490,7 +502,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
     if (packet->face == UseItemPacket::NO_FACE) {
         if (item->isNull()) return;
         player->aimDirection.set(x / 32768.0f, y / 32768.0f, z / 32768.0f);
-        minecraft->gameMode->useItem(player, level, item);
+        getMode(*player).useItem(player, level, item);
         return;
     }
     // Items index tables by the face
@@ -504,7 +516,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, UseItemP
     // The host moves the guest smoothly, so here the guest may still be behind
     const float oldX = player->x, oldY = player->y, oldZ = player->z;
     player->setPos(packet->playerX, packet->playerY, packet->playerZ);
-    const bool isUsed = minecraft->gameMode->useSelectedItemOn(
+    const bool isUsed = getMode(*player).useSelectedItemOn(
         player, level, x, y, z, packet->face, Vec3(packet->clickX + x, packet->clickY + y, packet->clickZ + z)
     );
     player->setPos(oldX, oldY, oldZ);
@@ -529,7 +541,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PlayerAc
     if (packet->action == PlayerActionPacket::START_DESTROY_BLOCK)
         level->extinguishFire(packet->x, packet->y, packet->z, packet->face);
     else if (packet->action == PlayerActionPacket::RELEASE_USE_ITEM)
-        minecraft->gameMode->releaseUsingItem(player);
+        getMode(*player).releaseUsingItem(player);
     else if (packet->action == PlayerActionPacket::STOP_SLEEPING)
         player->stopSleepInBed(true, true, true);
 }
@@ -559,7 +571,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 
     // A guest sends its items one by one, only the hotbar comes as a whole
     Player* player = getPlayer(source);
-    if (player && packet->containerId == InventoryMenu::CONTAINER_ID) player->inventory->setHotbar(packet->hotbar);
+    if (player && packet->containerId == InventoryMenu::CONTAINER_ID && takesItemsOf(*player))
+        player->inventory->setHotbar(packet->hotbar);
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet) {
@@ -576,8 +589,11 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
     if (!level) return;
 
     Player* p = findPlayer(level, &source);
-    if (!p) return;
+    if (!p || p == minecraft->player) return;
 
+    const bool isOwn =
+        packet->containerId == InventoryMenu::CONTAINER_ID || packet->containerId == ArmorMenu::CONTAINER_ID;
+    if (isOwn && !takesItemsOf(*p)) return;
     if (BaseContainerMenu* menu = p->getMenu(packet->containerId))
         menu->setSlot(packet->slot, &packet->item);
     else
@@ -624,13 +640,43 @@ void ServerSideNetworkHandler::allowIncomingConnections(bool doAllow) {
 void ServerSideNetworkHandler::announce() {
     const int localPlayers = minecraft->player ? 1 : 0;
     raknetInstance->announceServer(
-        _allowIncoming ? minecraft->user->name : "", level ? (int)level->players.size() : localPlayers,
-        rakPeer->GetMaximumIncomingConnections() + localPlayers
+        _allowIncoming ? minecraft->user->name : "", level ? (int)level->players.size() : localPlayers, getMaxPlayers()
     );
 }
 
 WorldSettings* ServerSideNetworkHandler::getWorldSettings() {
     return world.get();
+}
+
+WorldPlayers* ServerSideNetworkHandler::getWorldPlayers() {
+    return world.get();
+}
+
+GameMode& ServerSideNetworkHandler::getMode(const Player& player) {
+    return player.isCreative() ? *creativeMode : *survivalMode;
+}
+
+int ServerSideNetworkHandler::getMaxPlayers() const {
+    return rakPeer->GetMaximumIncomingConnections() + (minecraft->player ? 1 : 0);
+}
+
+WorldPlayer ServerSideNetworkHandler::describe(const Player& player) const {
+    WorldPlayer result;
+    result.id = player.entityId;
+    result.name = player.name;
+    result.ownGameType = player.ownGameType;
+    result.isSelf = &player == minecraft->player;
+    return result;
+}
+
+void ServerSideNetworkHandler::updateGameType(Player& player) {
+    const bool isCreative = player.getGameType() == GameType::Creative;
+    if (player.isCreative() == isCreative) return;
+    if (&player == minecraft->player) return minecraft->setIsCreativeMode(isCreative);
+
+    // A guest switches only at the entry, and until then the host has to treat it as it plays
+    MessagePacket message("", I18n::get("multiplayer.gameModeAfterEntry"));
+    raknetInstance->send(player.owner, message);
 }
 
 void ServerSideNetworkHandler::sayAsServer(const std::string& text) {

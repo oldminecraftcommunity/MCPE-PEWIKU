@@ -1,5 +1,7 @@
 #include "ServerPlayer.h"
 
+#include <algorithm>
+
 #include "../network/RakNetInstance.h"
 #include "../network/packet/ContainerOpenPacket.h"
 #include "../network/packet/ContainerClosePacket.h"
@@ -12,6 +14,7 @@
 #include "../network/packet/SetEntityMotionPacket.h"
 #include "../network/packet/TakeItemEntityPacket.h"
 #include "../client/Minecraft.h"
+#include "../world/level/Level.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
 #include "../world/inventory/FurnaceMenu.h"
 #include "../world/inventory/FillingContainer.h"
@@ -23,7 +26,10 @@
 #include "../network/packet/HurtArmorPacket.h"
 
 ServerPlayer::ServerPlayer(Minecraft* minecraft, Level* level)
-    : super(level, minecraft->isCreativeMode()), _mc(minecraft), _sentHealth(-999), _containerCounter(0) {
+    : super(level, level->getLevelData()->getGameType() == GameType::Creative),
+      _mc(minecraft),
+      _sentHealth(-999),
+      _containerCounter(0) {
     hasFakeInventory = true;
     footSize = 0;
 }
@@ -45,8 +51,15 @@ void ServerPlayer::aiStep() {
     super::aiStep();
 }
 
+void ServerPlayer::skipOldItems(int pingMs) {
+    constexpr int MsPerTick = 1000 / SharedConstants::TicksPerSecond;
+    // A ping is -1 until it is measured
+    oldItemsTicks = (std::max)(pingMs, 0) / MsPerTick + 2;
+}
+
 void ServerPlayer::tick() {
     super::tick();
+    if (oldItemsTicks > 0) --oldItemsTicks;
 
     if (isUsingItem()) {
         ItemInstance* item = inventory->getSelected();

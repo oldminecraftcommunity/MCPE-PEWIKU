@@ -300,15 +300,18 @@ void LocalPlayer::hurtTo(int newHealth) {
 }
 
 void LocalPlayer::actuallyHurt(const DamageSource& source, int dmg) {
-#ifndef STANDALONE_SERVER
-    if (minecraft->screen && minecraft->screen->closeOnPlayerHurt()) {
-        if (containerMenu)
-            closeContainer();
-        else
-            minecraft->setScreen(nullptr);
-    }
-#endif
+    closeItems();
     super::actuallyHurt(source, dmg);
+}
+
+void LocalPlayer::closeItems() {
+#ifndef STANDALONE_SERVER
+    if (!minecraft->screen || !minecraft->screen->closeOnPlayerHurt()) return;
+    if (containerMenu)
+        closeContainer();
+    else
+        minecraft->setScreen(nullptr);
+#endif
 }
 
 void LocalPlayer::respawn() {

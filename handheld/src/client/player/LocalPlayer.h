@@ -60,6 +60,8 @@ public:
 
     void actuallyHurt(const DamageSource& source, int dmg) override;
     void hurtTo(int newHealth);
+    /// The inventory, a chest or a furnace, if one is open
+    void closeItems();
 
     bool isLocalPlayer() const override { return true; }
 

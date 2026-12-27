@@ -40,9 +40,7 @@ void CreativeMode::continueDestroyBlock(int x, int y, int z, int face) {
 void CreativeMode::stopDestroyBlock() {}
 
 void CreativeMode::initAbilities(Abilities& abilities) {
-    abilities.mayfly = true;
-    abilities.instabuild = true;
-    abilities.invulnerable = true;
+    abilities.setCreative(true);
 }
 
 bool CreativeMode::isCreativeType() {

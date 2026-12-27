@@ -786,6 +786,7 @@ menu.switchingLevel=Смена миров
 multiplayer.connect=Подключиться
 multiplayer.downloadingStats=Загрузка статистики и достижений...
 multiplayer.downloadingTerrain=Загрузка мира
+multiplayer.gameModeAfterEntry=Ваш режим игры сменится, когда вы войдёте снова
 multiplayer.info1=Сетевой режим Minecraft еще не доработан, но
 multiplayer.info2=мы работаем над этим.
 multiplayer.ipinfo=Введите IP-адрес сервера для подключения:

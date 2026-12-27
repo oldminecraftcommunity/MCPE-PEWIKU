@@ -3,7 +3,11 @@
 
 //package net.minecraft.world.level.storage;
 
+#include <optional>
 #include <string>
+#include <vector>
+
+#include "../../../nbt/Tag.h"
 
 class Player;
 class SaveFile;
@@ -19,8 +23,13 @@ public:
     // False if neither the file of the player nor its backup is whole
     bool load(Player& player) const;
 
+    // For a world that is not open
+    std::vector<int> getIds() const;
+    std::optional<CompoundTag> read(int clientId) const;
+    void write(int clientId, const CompoundTag& tag) const;
+
 private:
-    SaveFile getFile(const Player& player) const;
+    SaveFile getFile(int clientId) const;
 
     const std::string folder;
 };

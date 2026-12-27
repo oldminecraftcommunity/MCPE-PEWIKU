@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Inventory.h"
+#include "PlayerTags.h"
 #include "../item/ItemEntity.h"
 #include "../../level/Level.h"
 #include "../../item/ItemInstance.h"
@@ -478,7 +479,7 @@ void Player::die(Entity* source) {
     setPos(x, y, z);
     yd = 0.1f;
 
-    if (!level->getRule(WorldRule::KeepInventory)) {
+    if (!abilities.instabuild && !level->getRule(WorldRule::KeepInventory)) {
         // The host drops the items of the guests
         inventory->dropAll(level->isClientSide);
         for (int i = 0; i < NUM_ARMOR; ++i) {
@@ -516,6 +517,21 @@ float Player::getWalkingSpeedModifier() {
 
 void Player::awardKillScore(Entity* victim, int score) {
     this->score += score;
+}
+
+int Player::getGameType() const {
+    return ownGameType == GameType::Undefined ? level->getLevelData()->getGameType() : ownGameType;
+}
+
+void Player::setCreative(bool isCreative) {
+    abilities.setCreative(isCreative);
+    inventory->setCreative(isCreative);
+}
+
+void Player::clearItems() {
+    inventory->clearItems();
+    for (int i = 0; i < NUM_ARMOR; ++i)
+        setArmor(i, nullptr);
 }
 
 bool Player::isShootable() {
@@ -580,6 +596,7 @@ void Player::readAdditionalSaveData(const CompoundTag& entityTag) {
         respawnPosition.set(entityTag.getInt("SpawnX"), entityTag.getInt("SpawnY"), entityTag.getInt("SpawnZ"));
     }
     playerHasRespawnPosition = respawnPosition.y >= 0;
+    ownGameType = PlayerTags::getGameType(entityTag);
 }
 
 void Player::addAdditonalSaveData(CompoundTag& entityTag) {
@@ -598,6 +615,8 @@ void Player::addAdditonalSaveData(CompoundTag& entityTag) {
     entityTag.putInt("SpawnX", respawnPosition.x);
     entityTag.putInt("SpawnY", respawnPosition.y);
     entityTag.putInt("SpawnZ", respawnPosition.z);
+    PlayerTags::setGameType(entityTag, ownGameType);
+    if (!name.empty()) entityTag.putString(PlayerTags::Name, name);
 }
 
 //static Pos getRespawnPosition(Level level, CompoundTag entityTag) {

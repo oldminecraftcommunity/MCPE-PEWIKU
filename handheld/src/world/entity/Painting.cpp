@@ -40,7 +40,7 @@ int Painting::getHeight() {
 }
 
 void Painting::dropItem() {
-    if (level->getLevelData()->getGameType() != GameType::Creative) spawnAtLocation(Item::painting->id, 1);
+    if (level->leavesItems()) spawnAtLocation(Item::painting->id, 1);
 }
 
 int Painting::getEntityTypeId() const {

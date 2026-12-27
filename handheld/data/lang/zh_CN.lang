@@ -786,6 +786,7 @@ menu.switchingLevel=转接世界中
 multiplayer.connect=连接
 multiplayer.downloadingStats=正在下载统计和成就中…
 multiplayer.downloadingTerrain=下载地形中
+multiplayer.gameModeAfterEntry=您再次加入时游戏模式将会改变
 multiplayer.info1=Minecraft 多人模式还未完成，但我们
 multiplayer.info2=正在进行一些早期测试。
 multiplayer.ipinfo=输入服务器的IP来连接：

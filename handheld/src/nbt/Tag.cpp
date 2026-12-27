@@ -54,6 +54,9 @@ template <class T> const T* CompoundTag::find(std::string_view name) const {
 void CompoundTag::put(std::string_view name, Tag tag) {
     tags.insert_or_assign(std::string(name), std::move(tag));
 }
+void CompoundTag::remove(std::string_view name) {
+    if (const auto it = tags.find(name); it != tags.end()) tags.erase(it);
+}
 void CompoundTag::putByte(std::string_view name, std::int8_t value) {
     put(name, value);
 }

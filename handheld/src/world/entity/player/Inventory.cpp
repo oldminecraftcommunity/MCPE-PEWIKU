@@ -6,7 +6,7 @@
 #include "../../level/tile/Tile.h"
 
 Inventory::Inventory(Player* player, bool creativeMode)
-    : super(36 + Inventory::MAX_SELECTION_SIZE, MAX_SELECTION_SIZE, ContainerType::INVENTORY, creativeMode),
+    : super(SurvivalSize + MAX_SELECTION_SIZE, MAX_SELECTION_SIZE, ContainerType::INVENTORY, creativeMode),
       player(player) {
     setupDefault();
     compressLinkedSlotList(0);
@@ -77,6 +77,20 @@ void Inventory::addTestItems() {
 void Inventory::clearInventoryWithDefault() {
     clearInventory();
     setupDefault();
+}
+
+void Inventory::setCreative(bool isCreative) {
+    if (isCreative == _isCreative) return;
+
+    const ListTag survivalItems = save();
+    _isCreative = isCreative;
+    numTotalSlots = SurvivalSize + MAX_SELECTION_SIZE;
+    load(survivalItems);
+    if (isCreative) setupDefault();
+}
+
+void Inventory::clearItems() {
+    load(ListTag());
 }
 
 int Inventory::getAttackDamage(Entity* entity) {

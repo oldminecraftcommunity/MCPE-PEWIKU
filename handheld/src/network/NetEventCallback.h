@@ -52,6 +52,7 @@ class EntityDataPacket;
 class RotateHeadPacket;
 class SetEntityLinkPacket;
 class PlayerInputPacket;
+class WorldPlayers;
 class WorldSettings;
 class Minecraft;
 class Level;
@@ -71,6 +72,7 @@ public:
     virtual bool getNearChunkProgress(int& received, int& total) const { return false; }
     // The world that is being played, null until it is there
     virtual WorldSettings* getWorldSettings() { return nullptr; }
+    virtual WorldPlayers* getWorldPlayers() { return nullptr; }
     virtual ~NetEventCallback() = default;
 
     virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};

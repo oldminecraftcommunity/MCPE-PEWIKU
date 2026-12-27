@@ -786,6 +786,7 @@ menu.switchingLevel=Зміна світу
 multiplayer.connect=Підключитися
 multiplayer.downloadingStats=Завантаження статистики та досягнень...
 multiplayer.downloadingTerrain=Завантаження місцевості
+multiplayer.gameModeAfterEntry=Ваш режим гри зміниться, коли ви зайдете знову
 multiplayer.info1=Мережева гра Minecraft ще не завершена, але вже
 multiplayer.info2=триває раннє тестування з помилками.
 multiplayer.ipinfo=Введіть IP-адресу сервера, щоб підключитися:

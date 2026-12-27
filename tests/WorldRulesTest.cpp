@@ -2,6 +2,7 @@
 
 #include <set>
 #include <string>
+#include <vector>
 
 #include "MobArena.h"
 #include "nbt/Tag.h"
@@ -177,4 +178,47 @@ TEST_CASE("The sky stops where it is and goes on from there") {
     level.setDayCycle(true);
     CHECK(level.getRule(WorldRule::DayCycle));
     CHECK(level.getTime() == time + Level::TICKS_PER_DAY);
+}
+
+TEST_CASE("A player changes the mode and gets the survival items back") {
+    MobArena arena;
+    Player player(&arena.level, false);
+    player.clearItems();
+    ItemInstance coal(Item::coal, 3);
+    player.inventory->add(&coal);
+    const std::vector<int> hotbar = player.inventory->getHotbar();
+
+    player.setCreative(true);
+    CHECK(player.isCreative());
+    CHECK(player.inventory->getContainerSize() > Inventory::SurvivalSize + Inventory::MAX_SELECTION_SIZE);
+    player.ownGameType = GameType::Creative;
+    CompoundTag saved;
+    player.saveWithoutId(saved);
+    player.setCreative(false);
+    CHECK_FALSE(player.isCreative());
+    CHECK(player.inventory->getContainerSize() == Inventory::SurvivalSize + Inventory::MAX_SELECTION_SIZE);
+    REQUIRE(player.inventory->getItem(Inventory::MAX_SELECTION_SIZE));
+    CHECK(player.inventory->getItem(Inventory::MAX_SELECTION_SIZE)->count == 3);
+    CHECK(player.inventory->getHotbar() == hotbar);
+
+    // The own mode is saved, and so are the survival items of a creative player
+    Player loaded(&arena.level, false);
+    loaded.load(saved);
+    CHECK(loaded.getGameType() == GameType::Creative);
+    CHECK(loaded.inventory->getItem(Inventory::MAX_SELECTION_SIZE)->id == Item::coal->id);
+    CHECK(player.ownGameType == GameType::Creative);
+}
+
+TEST_CASE("Blocks of a creative world leave items only for a survival player") {
+    MobArena arena;
+    arena.level.getLevelData()->setGameType(GameType::Creative);
+    Player* player = arena.addPlayer(100.5f, 100.5f);
+    player->setCreative(true);
+    const auto pop = [&] {
+        Tile::torch->popResource(&arena.level, 102, Floor, 100, ItemInstance(Item::coal, 1));
+        return countOf(arena.takeDrops(), Item::coal);
+    };
+    CHECK(pop() == 0);
+    player->setCreative(false);
+    CHECK(pop() == 1);
 }

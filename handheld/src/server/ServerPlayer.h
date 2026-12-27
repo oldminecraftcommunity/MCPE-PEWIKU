@@ -45,6 +45,11 @@ public:
 
     void completeUsingItem() override;
 
+    /// The host has replaced the items: what the guest sends until it knows about that is of the old ones
+    void skipOldItems(int pingMs);
+    /// Also not from a dead guest, whose items are where the host left them
+    bool takesItems() const { return health > 0 && oldItemsTicks == 0; }
+
 private:
     void nextContainerCounter();
     void setContainerMenu(BaseContainerMenu* menu);
@@ -53,6 +58,7 @@ private:
     int _sentHealth;
     // The id of the open container
     int _containerCounter;
+    int oldItemsTicks = 0;
 };
 
 #endif /*ServerPlayer_H__*/
