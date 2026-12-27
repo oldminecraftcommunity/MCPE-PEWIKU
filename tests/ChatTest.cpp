@@ -61,6 +61,45 @@ TEST_CASE("a chat line starts with the name of the player") {
     CHECK(ChatText::format(repeat("я", 40), "hi") == '<' + repeat("я", 16) + "> hi");
 }
 
+TEST_CASE("a chat line knows who speaks") {
+    const ChatLine player = ChatText::read("Steve", "[server] hi");
+    CHECK(player.speaker == ChatSpeaker::Player);
+    CHECK(player.name == "Steve");
+    CHECK(ChatText::format(player) == "<Steve> [server] hi");
+    const ChatLine server = ChatText::read("", ChatText::fromServer("hi"));
+    CHECK(server.speaker == ChatSpeaker::Server);
+    CHECK(server.text == "hi");
+    CHECK(ChatText::format(server) == "[server] hi");
+    const ChatLine game = ChatText::read("", "Bob left the game");
+    CHECK(game.speaker == ChatSpeaker::Game);
+    CHECK(ChatText::format(game) == "Bob left the game");
+}
+
+TEST_CASE("a name has one color in every game") {
+    CHECK(ChatText::getColorIndex("", 8) == 5);
+    CHECK(ChatText::getColorIndex("a", 1000) == 220);
+    CHECK(ChatText::getColorIndex("Игорь", 8) == 2);
+}
+
+TEST_CASE("the chat counts what came while the list is scrolled up") {
+    Chat chat;
+    chat.setOpen(true);
+    chat.add("seen");
+    CHECK(chat.countNew() == 0);
+    chat.setAtEnd(false);
+    chat.add({ChatSpeaker::Player, "Steve", "one"});
+    chat.add("two");
+    CHECK(chat.countNew() == 2);
+    chat.setAtEnd(true);
+    CHECK(chat.countNew() == 0);
+    chat.setAtEnd(false);
+    chat.add("three");
+    // The list is at the end the next time
+    chat.setOpen(false);
+    chat.add("four");
+    CHECK(chat.countNew() == 0);
+}
+
 TEST_CASE("a chat packet keeps its text") {
     CHECK(sendThroughStream(ChatPacket("Привет, 100% %s %n")).message == "Привет, 100% %s %n");
     CHECK(ChatPacket(repeat("я", 500)).message == repeat("я", MaxLength));

@@ -125,7 +125,7 @@ void ServerSideNetworkHandler::redistributePacket(Packet* packet, const RakNet::
 }
 
 void ServerSideNetworkHandler::displayGameMessage(const std::string& source, const std::string& message) {
-    minecraft->showMessage(ChatText::format(source, message));
+    minecraft->showMessage(ChatText::read(source, message));
     MessagePacket packet(source, message);
     raknetInstance->send(packet);
 }

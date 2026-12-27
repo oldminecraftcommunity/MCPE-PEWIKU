@@ -1,6 +1,7 @@
 #include "Minecraft.h"
 
 #include "../network/RakNetInstance.h"
+#include "../network/ChatText.h"
 #include "../network/PortForwarding.h"
 #include "../network/UpnpRouter.h"
 #include <raknet/RakPeerInterface.h>
@@ -1129,12 +1130,16 @@ void Minecraft::updatePortForwarding() {
         portForwarding->close();
 }
 
-void Minecraft::showMessage(const std::string& text) {
+void Minecraft::showMessage(const ChatLine& line) {
 #ifndef STANDALONE_SERVER
-    gui.addMessage(text);
+    gui.chat.add(line);
 #else
-    LOGI("{}\n", text);
+    LOGI("{}\n", ChatText::format(line));
 #endif
+}
+
+void Minecraft::showMessage(const std::string& text) {
+    showMessage(ChatLine{ChatSpeaker::Game, "", text});
 }
 
 //

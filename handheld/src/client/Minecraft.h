@@ -39,6 +39,7 @@ class NetEventCallback;
 class CommandServer;
 class ClientId;
 class PortForwarding;
+struct ChatLine;
 struct PingedCompatibleServer;
 //class ExternalFileLevelStorageSource;
 
@@ -90,6 +91,7 @@ public:
     /// Opens or closes the router's port to match the options while this game hosts
     void updatePortForwarding();
     /// Shows the text in the chat, the dedicated server writes it to the console
+    void showMessage(const ChatLine& line);
     void showMessage(const std::string& text);
     Player* respawnPlayer(int playerId);
     void respawnPlayer();

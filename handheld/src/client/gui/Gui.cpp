@@ -280,7 +280,7 @@ void Gui::renderChatMessages(int screenWidth) {
     for (const ChatMessage& message : chat.getMessages()) {
         const int alpha = getChatAlpha(message.ticks);
         if (alpha == 0) continue;
-        for (const std::string& line : font->wrapWords(message.text, screenWidth - 2 * left))
+        for (const std::string& line : font->wrapWords(ChatText::format(message), screenWidth - 2 * left))
             lines.emplace_back(line, alpha);
     }
     if (lines.size() > maxLines) lines.erase(lines.begin(), lines.end() - maxLines);

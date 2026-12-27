@@ -1,12 +1,12 @@
 #pragma once
 
 #include "SentMessages.h"
+#include "../../../network/ChatText.h"
 #include <deque>
 #include <string>
 
-struct ChatMessage {
-    std::string text;
-    int ticks; // since it appeared
+struct ChatMessage : ChatLine {
+    int ticks = 0; // since it appeared
 };
 
 // The messages of the current world and everything about the chat that outlives its screen
@@ -15,7 +15,9 @@ class Chat
 public:
     static constexpr size_t MAX_MESSAGES = 30;
 
-    void add(const std::string& text);
+    void add(ChatLine line);
+    /// A message of the game
+    void add(const std::string& text) { add({ChatSpeaker::Game, "", text}); }
     void tick();
     // The player has left the world
     void clear();
@@ -36,6 +38,11 @@ public:
     // A message came while the player could not see it
     bool hasUnread() const { return unread; }
 
+    /// Whether the list of the chat screen shows the newest message, it does when the screen opens
+    void setAtEnd(bool isAtEnd);
+    /// The messages that came since the player scrolled up
+    int countNew() const { return newMessages; }
+
     SentMessages sent;
     std::string draft; // typed but not sent
 
@@ -45,4 +52,6 @@ private:
     bool hidden = false;
     bool open = false;
     bool unread = false;
+    bool atEnd = true;
+    int newMessages = 0;
 };

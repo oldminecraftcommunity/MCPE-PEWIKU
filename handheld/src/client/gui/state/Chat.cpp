@@ -1,10 +1,13 @@
 #include "Chat.h"
 
-void Chat::add(const std::string& text) {
-    messages.push_back({text, 0});
+#include <utility>
+
+void Chat::add(ChatLine line) {
+    messages.push_back({std::move(line)});
     if (messages.size() > MAX_MESSAGES) messages.pop_front();
     ++revision;
     if (hidden && !open) unread = true;
+    if (!atEnd) ++newMessages;
 }
 
 void Chat::tick() {
@@ -16,11 +19,18 @@ void Chat::clear() {
     messages.clear();
     ++revision;
     unread = false;
+    setAtEnd(true);
     draft.clear();
+}
+
+void Chat::setAtEnd(bool isAtEnd) {
+    atEnd = isAtEnd;
+    if (atEnd) newMessages = 0;
 }
 
 void Chat::setOpen(bool open) {
     this->open = open;
     if (open) unread = false;
+    setAtEnd(true);
     sent.rewind();
 }

@@ -161,7 +161,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet) {
     LOGV("MessagePacket\n");
-    minecraft->showMessage(ChatText::format(packet->source.C_String(), packet->message.C_String()));
+    minecraft->showMessage(ChatText::read(packet->source.C_String(), packet->message.C_String()));
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimePacket* packet) {
