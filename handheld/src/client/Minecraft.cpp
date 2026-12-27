@@ -27,6 +27,7 @@
 #include "particle/ParticleEngine.h"
 #include "gui/Screen.h"
 #include "gui/Font.h"
+#include "gui/style/Colors.h"
 #include "gui/screens/play/CopyWorldScreen.h"
 #include "sound/SoundEngine.h"
 #endif
@@ -994,6 +995,7 @@ void Minecraft::init() {
     LOGV("IS TOUCHSCREEN? {}\n", static_cast<int>(options.useTouchScreen));
 
     textures = new Textures(&options, platform());
+    Colors::load(*platform());
     textures->addDynamicTexture(new WaterTexture());
     textures->addDynamicTexture(new WaterSideTexture());
     textures->addDynamicTexture(new LavaTexture());
@@ -1261,6 +1263,7 @@ void Minecraft::respawnPlayer() {
 void Minecraft::onGraphicsReset() {
 #ifndef STANDALONE_SERVER
     textures->clear();
+    Colors::load(*platform());
 
     font->onGraphicsReset();
 
