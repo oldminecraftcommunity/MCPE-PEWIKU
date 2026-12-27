@@ -20,12 +20,16 @@ struct WorldPlayer {
     bool isSelf = false;
     // MCPE 0.8.1 cannot switch the mode: the new one comes when this guest enters again
     bool isOldClient = false;
+
+    bool operator==(const WorldPlayer&) const = default;
 };
 
 struct BannedPlayer {
     std::string name;
     // Not ok() when a line of bans.txt was written by hand
     std::chrono::year_month_day date = {};
+
+    bool operator==(const BannedPlayer&) const = default;
 };
 
 enum class PlayerAction : unsigned char {
