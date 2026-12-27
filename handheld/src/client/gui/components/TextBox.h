@@ -1,12 +1,10 @@
 #pragma once
 
 #include "GuiControl.h"
-#include "buttons/TextButton.h"
 #include <functional>
 #include <string>
 
-// One line of UTF-8 text. It is edited in place or, when the system keyboard covers a part of the
-// screen, on a black page with the text at the top. Screen::focusTextBox starts the input.
+// UTF-8 text that the player types, TextField draws it. Screen::focusTextBox starts the input.
 class TextBox : public GuiControl
 {
 public:
@@ -21,22 +19,14 @@ public:
     void loseFocus(Minecraft* minecraft);
     void setText(const std::string& text);
 
-    void render(Minecraft* minecraft, int xm, int ym) override;
     void click(Minecraft* minecraft) override;
 
     void keyPressed(int key);
     void keyboardNewChar(char c);
 
-    // The input on a page of its own
-    virtual bool isFullScreen() const { return focused && fullScreen; }
-    void renderFullScreen(Minecraft* minecraft, int xm, int ym);
-    void pressFullScreen(int xm, int ym);
-    void releaseFullScreen(Minecraft* minecraft, int xm, int ym);
-
     static const char* const extendedASCII;
 
     std::string text;
-    std::string name; // above the full-screen input
     std::string hint; // shown while the text is empty
     std::function<void()> onInputEnd;
     bool focused = false;
@@ -46,8 +36,6 @@ protected:
 
 private:
     bool readOnly = false;
-    bool fullScreen = false;
-    TextButton done;
     int maxLength;
     std::string validChars;
     std::string pending; // bytes of an unfinished character

@@ -16,7 +16,6 @@ public:
     /// The field shows its text in several lines and grows with it. Call after each change of the text
     /// @param maxLines The end of a longer text stays visible
     void wrap(Font& font, int maxLines);
-    bool isFullScreen() const override { return false; }
 
     GuiControl* controlAt(int x, int y) override;
     bool owns(const GuiControl& control) const override;

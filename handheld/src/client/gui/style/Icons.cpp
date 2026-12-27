@@ -1,7 +1,6 @@
 #include "Icons.h"
 #include "ButtonSkin.h"
 #include "Colors.h"
-#include "GuiColors.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Tesselator.h"
@@ -54,7 +53,7 @@ void Icons::draw(Minecraft* minecraft, const Icon& icon, const IntRectangle& con
         drawInState(state, [&] { drawRect(minecraft, icon.sheet, icon.rect, x, y, scale); });
         return;
     }
-    const int color = state == ControlState::Normal ? GuiColors::White : ButtonSkin::getTextColor(state);
+    const int color = state == ControlState::Normal ? Colors::White : ButtonSkin::getTextColor(state);
     if (icon.kind == Icon::White)
         drawWithShadow(minecraft, icon, x, y, color);
     else

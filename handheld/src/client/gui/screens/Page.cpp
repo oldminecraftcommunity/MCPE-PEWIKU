@@ -10,7 +10,6 @@ Page::Page(PageScreen& screen, const std::string& titleId)
 Page::~Page() = default;
 
 CaptionedRow& Page::addField(const std::string& captionId, TextField* field, const std::string& hintId) {
-    field->name = I18n::get(captionId);
     if (!hintId.empty()) field->hint = I18n::get(hintId);
     return rows.addChild(new CaptionedRow(font, field->name, field, CaptionedRow::InForm));
 }

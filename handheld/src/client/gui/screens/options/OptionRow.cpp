@@ -94,7 +94,7 @@ void OptionRow::addSlider(const std::string& name) {
 void OptionRow::addField(Font& font, const std::string& name) {
     auto* field = new TextField(options.getStringValue(option));
     field->setValidChars(TextBox::extendedASCII);
-    field->name = field->hint = name;
+    field->hint = name;
     field->onInputEnd = [this, field] {
         options.set(option, field->text);
         field->text = options.getStringValue(option);

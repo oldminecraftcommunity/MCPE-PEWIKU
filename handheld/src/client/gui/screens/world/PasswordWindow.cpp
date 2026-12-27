@@ -15,7 +15,6 @@ PasswordWindow::PasswordWindow(
     : QuestionWindow(title, text) {
     TextField& field = addField(new TextField("", MaxPasswordLength));
     field.setSecret(showsLetters);
-    field.name = title;
     field.hint = hint;
 }
 

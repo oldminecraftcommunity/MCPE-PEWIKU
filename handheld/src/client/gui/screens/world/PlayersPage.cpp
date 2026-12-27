@@ -121,7 +121,7 @@ void PlayersPage::addBans() {
     }
 
     bannedName = new TextField();
-    bannedName->name = bannedName->hint = I18n::get("players.name");
+    bannedName->hint = I18n::get("players.name");
     auto* button = new TextButton(ban, ButtonColor::Red);
     button->onClick = [this] {
         const std::string name = Util::stringTrim(bannedName->text);

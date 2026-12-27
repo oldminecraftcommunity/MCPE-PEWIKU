@@ -93,15 +93,6 @@ void Screen::mouseEvent() {
     const bool isDown = Mouse::getEventButtonState();
     if (hasHotbar()) minecraft->gui.hotbar.trackHold(e);
 
-    if (focusedTextBox && focusedTextBox->isFullScreen()) {
-        if (e.action != MouseAction::ACTION_LEFT) return;
-        if (isDown)
-            focusedTextBox->pressFullScreen(xm, ym);
-        else
-            focusedTextBox->releaseFullScreen(minecraft, xm, ym);
-        return;
-    }
-
     if (e.action == MouseAction::ACTION_MOVE) {
         // The system also reports a pointer that stands still
         if (e.x == pointerX && e.y == pointerY) return;
@@ -171,8 +162,7 @@ bool Screen::isTypingInQuestion() const {
 }
 
 const TextBox* Screen::getBoxOverKeyboard() const {
-    const bool hasBox = focusedTextBox && !focusedTextBox->isFullScreen() && !isTypingInQuestion();
-    return hasBox && hasScreenKeyboard() ? focusedTextBox : nullptr;
+    return focusedTextBox && !isTypingInQuestion() && hasScreenKeyboard() ? focusedTextBox : nullptr;
 }
 
 QuestionWindow& Screen::ask(std::unique_ptr<QuestionWindow> window) {
@@ -201,7 +191,6 @@ bool Screen::leaveInput() {
 
 void Screen::renderOver(int xm, int ym) {
     if (question) question->render(minecraft, xm, ym);
-    if (focusedTextBox && focusedTextBox->isFullScreen()) focusedTextBox->renderFullScreen(minecraft, xm, ym);
 }
 
 GuiControl* Screen::controlAt(int x, float y) {
