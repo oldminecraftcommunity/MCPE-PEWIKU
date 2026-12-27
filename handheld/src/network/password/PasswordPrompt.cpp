@@ -31,6 +31,7 @@ void PasswordPrompt::saveKeys() {
 
 void PasswordPrompt::ask(const PasswordQuestion& newQuestion) {
     question = newQuestion;
+    if (!question.isRepeated) typed.clear();
     loadKeys();
     // The kept key was wrong too
     if (question.isRepeated && keys.erase(question.salt) != 0) saveKeys();
@@ -43,10 +44,16 @@ void PasswordPrompt::ask(const PasswordQuestion& newQuestion) {
 void PasswordPrompt::enter(const std::string& password) {
     if (!isShown || password.empty()) return;
     isShown = false;
+    typed = password;
 
     const PasswordMark::Key key = PasswordMark::makeKey(password, question.salt, question.iterations);
     loadKeys();
     keys[question.salt] = key;
     saveKeys();
     send(PasswordAnswer::make(question, key));
+}
+
+void PasswordPrompt::cancel() {
+    isShown = false;
+    typed.clear();
 }

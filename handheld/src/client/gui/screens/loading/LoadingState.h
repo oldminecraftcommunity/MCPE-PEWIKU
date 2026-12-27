@@ -9,7 +9,7 @@ namespace Loading {
 enum class Purpose { NewWorld, SavedWorld, Server };
 
 // In the order they come
-enum class Stage { Connecting, LoggingIn, Terrain, Saving, Preparing, ReceivingWorld, Done };
+enum class Stage { Connecting, LoggingIn, CheckingPassword, Terrain, Saving, Preparing, ReceivingWorld, Done };
 
 struct State {
     Stage stage = Stage::Connecting;
@@ -40,7 +40,8 @@ inline int stepOf(Stage stage, Purpose purpose) {
     if (purpose != Purpose::Server) return stage <= Stage::Terrain ? 0 : stage == Stage::Saving ? 1 : 2;
     switch (stage) {
     case Stage::Connecting: return 0;
-    case Stage::LoggingIn: return 1;
+    case Stage::LoggingIn:
+    case Stage::CheckingPassword: return 1;
     case Stage::ReceivingWorld: return 3;
     default: return 2;
     }

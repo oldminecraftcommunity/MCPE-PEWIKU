@@ -2,8 +2,10 @@
 #include "DisconnectionScreen.h"
 #include "loading/LoadingProbe.h"
 #include "loading/ServerJoin.h"
+#include "world/PasswordWindow.h"
 #include "../../Minecraft.h"
 #include "../../../locale/I18n.h"
+#include "../../../network/password/PasswordPrompt.h"
 #include "../../../platform/time.h"
 
 using Loading::Purpose;
@@ -25,13 +27,15 @@ ProgressScreen::ProgressScreen(Purpose purpose, const std::string& subject)
 }
 
 void ProgressScreen::init() {
-    startTime = getTimeS();
+    startTime = waitTime = getTimeS();
     refresh();
 }
 
 void ProgressScreen::refresh() {
     if (isLeaving) return;
-    state = Loading::advance(state, LoadingProbe::read(*minecraft));
+    Loading::State read = LoadingProbe::read(*minecraft);
+    if (hasPassword && read.stage == Stage::LoggingIn) read.stage = Stage::CheckingPassword;
+    state = Loading::advance(state, read);
     progress.show(state, (int)(getTimeS() - startTime));
 }
 
@@ -40,12 +44,21 @@ void ProgressScreen::cancel() {
     cancelButton->active = false;
 }
 
+void ProgressScreen::askPassword() {
+    const PasswordPrompt* prompt = minecraft->getPasswordPrompt();
+    // The rights of an operator wait until the world is there
+    if (!prompt || !prompt->isOpen() || prompt->getQuestion().lock == PasswordLock::Operator) return;
+    hasPassword = true;
+    answerHost(*this, *minecraft, false, [this] { cancel(); });
+}
+
 void ProgressScreen::leaveFor(Screen* next) {
     isLeaving = true;
     minecraft->setScreen(next);
 }
 
 void ProgressScreen::tick() {
+    MessageScreen::tick();
     refresh();
     if (isLeaving) return;
     if (isCancelled) {
@@ -61,7 +74,12 @@ void ProgressScreen::tick() {
     }
     if (purpose != Purpose::Server) return;
 
-    if (state.stage <= Stage::LoggingIn && getTimeS() - startTime > Loading::ConnectTimeout) {
+    if (!isAsking()) askPassword();
+    if (isAsking()) {
+        waitTime = getTimeS();
+        return;
+    }
+    if (state.stage <= Stage::CheckingPassword && getTimeS() - waitTime > Loading::ConnectTimeout) {
         ServerJoin::leave(*minecraft);
         leaveFor(new DisconnectionScreen(I18n::get("disconnectionScreen.cantConnect")));
     } else if (state.stage == Stage::ReceivingWorld) {
@@ -81,7 +99,10 @@ void ProgressScreen::watchChunks() {
 
 void ProgressScreen::render(int xm, int ym, float a) {
     refresh();
-    MessageScreen::render(xm, ym, a);
+    if (isAsking())
+        renderBackdrop();
+    else
+        MessageScreen::render(xm, ym, a);
     // Nothing here needs more frames, and the world may be built in another thread
     sleepMs(30);
 }

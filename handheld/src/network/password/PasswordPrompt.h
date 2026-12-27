@@ -12,8 +12,8 @@
 class PasswordPrompt
 {
 public:
-    // Without a window the hosts must not ask, see GuestFeatures. The new interface brings one
-    static constexpr bool HasWindow = false;
+    // Without a window the hosts must not ask, see GuestFeatures
+    static constexpr bool HasWindow = true;
 
     using Send = std::function<void(const PasswordAnswer&)>;
 
@@ -24,10 +24,12 @@ public:
 
     bool isOpen() const { return isShown; }
     const PasswordQuestion& getQuestion() const { return question; }
+    /// What the player has typed and the host has not taken, to be corrected
+    const std::string& getWrongPassword() const { return typed; }
     /// Takes a moment: the key is slow to make on purpose
     void enter(const std::string& password);
     /// The host gets no answer: the player leaves the server, or plays on without the rights of an operator
-    void cancel() { isShown = false; }
+    void cancel();
 
 private:
     void loadKeys();
@@ -37,5 +39,6 @@ private:
     const Send send;
     std::map<PasswordMark::Salt, PasswordMark::Key> keys;
     PasswordQuestion question;
+    std::string typed;
     bool isShown = false;
 };

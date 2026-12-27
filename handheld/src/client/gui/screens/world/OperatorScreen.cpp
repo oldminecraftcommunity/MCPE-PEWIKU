@@ -1,0 +1,27 @@
+#include "OperatorScreen.h"
+#include "PasswordWindow.h"
+#include "../../../Minecraft.h"
+#include "../../../../network/password/PasswordPrompt.h"
+#include "../../../../world/settings/WorldSettings.h"
+
+constexpr int AnswerTicks = 40; // the host has two seconds to say that the password is wrong
+
+void OperatorScreen::init() {
+    ask();
+}
+
+void OperatorScreen::ask() {
+    waitedTicks = 0;
+    answerHost(*this, *minecraft, true, [this] { minecraft->setScreen(nullptr); });
+}
+
+void OperatorScreen::tick() {
+    Screen::tick();
+    if (isAsking()) return;
+    const PasswordPrompt* prompt = minecraft->getPasswordPrompt();
+    const WorldSettings* world = minecraft->getWorldSettings();
+    if (prompt && prompt->isOpen())
+        ask();
+    else if (!prompt || (world && world->canEdit()) || ++waitedTicks > AnswerTicks)
+        minecraft->setScreen(nullptr);
+}

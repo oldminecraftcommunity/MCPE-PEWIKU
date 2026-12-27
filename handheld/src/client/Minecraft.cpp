@@ -57,6 +57,7 @@
 #include "renderer/Textures.h"
 #include "gui/screens/DeathScreen.h"
 #include "gui/screens/DisconnectionScreen.h"
+#include "gui/screens/world/OperatorScreen.h"
 #endif
 
 #include "../network/packet/RespawnPacket.h"
@@ -70,6 +71,7 @@
 #include "../network/packet/AdventureSettingsPacket.h"
 #include "../network/packet/SetSpawnPositionPacket.h"
 #include "../network/command/CommandServer.h"
+#include "../network/password/PasswordPrompt.h"
 #ifndef STANDALONE_SERVER
 #include "renderer/tileentity/TileEntityRenderDispatcher.h"
 #endif
@@ -411,6 +413,8 @@ void Minecraft::tick(int nTick, int maxTick) {
     if (!screen && player) {
         if (player->health <= 0) {
             setScreen(new DeathScreen());
+        } else if (const PasswordPrompt* prompt = getPasswordPrompt(); prompt && prompt->isOpen()) {
+            setScreen(new OperatorScreen());
         }
     }
 #endif

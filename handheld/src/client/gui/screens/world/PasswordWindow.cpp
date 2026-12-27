@@ -2,7 +2,9 @@
 #include "../../Screen.h"
 #include "../../components/TextField.h"
 #include "../../components/buttons/TextButton.h"
+#include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
+#include "../../../../network/password/PasswordPrompt.h"
 #include <memory>
 
 constexpr int MaxPasswordLength = 32;
@@ -15,6 +17,10 @@ PasswordWindow::PasswordWindow(
     field.setSecret(showsLetters);
     field.name = title;
     field.hint = hint;
+}
+
+void PasswordWindow::setText(const std::string& typed) {
+    getField()->text = typed;
 }
 
 void PasswordWindow::addEnter(const std::string& text, const std::function<void(const std::string&)>& onEnter) {
@@ -60,5 +66,47 @@ void askHostPassword(
         screen.closeQuestion();
         if (onSaved) onSaved();
     });
+    screen.ask(std::move(window));
+}
+
+void answerHost(Screen& screen, Minecraft& minecraft, bool isShaded, const std::function<void()>& onCancel) {
+    const PasswordPrompt& prompt = *minecraft.getPasswordPrompt();
+    const PasswordQuestion& question = prompt.getQuestion();
+    const std::string nick = minecraft.options.username;
+    const bool isOperator = question.lock == PasswordLock::Operator;
+
+    std::string title, text;
+    if (isOperator) {
+        title = I18n::get("password.operator");
+        text = I18n::get("password.operator.about");
+    } else if (question.lock == PasswordLock::Server) {
+        title = I18n::get("password.server");
+        text = I18n::get("password.server.about");
+    } else if (question.isNew) {
+        title = I18n::get("password.nick.new");
+        text = I18n::format("password.nick.new.about", {nick});
+    } else {
+        title = I18n::format("password.nick", {nick});
+        text = I18n::get("password.nick.about");
+    }
+
+    // A password that the player makes up is seen, a known one is hidden
+    auto window = std::make_unique<PasswordWindow>(title, text, I18n::get("password.hint"), question.isNew);
+    window->setShade(isShaded);
+    if (question.isRepeated) {
+        window->setError(I18n::get("password.wrong"));
+        window->setText(prompt.getWrongPassword());
+    }
+    window->addButton(I18n::get(isOperator ? "password.notNow" : "password.leave"), [&screen, &minecraft, onCancel] {
+        if (PasswordPrompt* asked = minecraft.getPasswordPrompt()) asked->cancel();
+        screen.closeQuestion();
+        onCancel();
+    });
+    window->addEnter(
+        I18n::get(isOperator ? "gui.done" : "password.enter"), [&screen, &minecraft](const std::string& typed) {
+            if (PasswordPrompt* asked = minecraft.getPasswordPrompt()) asked->enter(typed);
+            screen.closeQuestion();
+        }
+    );
     screen.ask(std::move(window));
 }

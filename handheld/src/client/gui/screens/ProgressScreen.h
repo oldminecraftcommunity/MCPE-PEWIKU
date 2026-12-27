@@ -18,6 +18,8 @@ public:
 
 private:
     void refresh();
+    // The host waits for the password as long as the player needs
+    void askPassword();
     // The connection ends once the world is not being built
     void cancel();
     void watchChunks();
@@ -27,6 +29,8 @@ private:
     LoadingProgress progress;
     Loading::State state;
     double startTime = 0;
+    double waitTime = 0; // since when the server has been silent
+    bool hasPassword = false;
     TextButton* cancelButton = nullptr;
     bool isCancelled = false;
     bool isLeaving = false;
