@@ -110,7 +110,9 @@ endif()
 set(PEWIKU_SERVER_ONLY_SOURCES
     "${SRC_DIR}/main_dedicated.cpp"
     "${SRC_DIR}/server/ArgumentsSettings.cpp"
+    "${SRC_DIR}/server/GameRulesFile.cpp"
     "${SRC_DIR}/server/PropertiesFile.cpp"
+    "${SRC_DIR}/server/ServerFiles.cpp"
     "${SRC_DIR}/server/ServerPlatform.cpp"
     "${SRC_DIR}/server/ServerSettings.cpp"
 )

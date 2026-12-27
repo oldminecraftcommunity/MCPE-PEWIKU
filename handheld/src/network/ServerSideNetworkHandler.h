@@ -31,6 +31,8 @@ public:
     void levelGenerated(Level* level) override;
     WorldSettings* getWorldSettings() override;
     WorldPlayers* getWorldPlayers() override;
+    /// Takes the changes that were made in the files by hand
+    void reloadAccess();
 
     void tileChanged(int x, int y, int z) override;
     void tileBrightnessChanged(int x, int y, int z) override { /* do nothing */ }

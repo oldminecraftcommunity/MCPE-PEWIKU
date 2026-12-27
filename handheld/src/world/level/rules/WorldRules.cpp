@@ -24,6 +24,12 @@ const std::array<WorldRuleInfo, WorldRules::Count>& WorldRules::getAll() {
     return rules;
 }
 
+const WorldRuleInfo* WorldRules::find(std::string_view key) {
+    const auto& all = getAll();
+    const auto it = std::find_if(all.begin(), all.end(), [&](const WorldRuleInfo& info) { return info.key == key; });
+    return it == all.end() ? nullptr : &*it;
+}
+
 bool WorldRules::isUsuallyOn(WorldRule rule, int gameType) {
     switch (rule) {
     case WorldRule::MobSpawning: return gameType == GameType::Survival;

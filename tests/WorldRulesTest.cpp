@@ -37,8 +37,10 @@ TEST_CASE("Each rule has its own place, key and bit") {
     for (const WorldRuleInfo& info : WorldRules::getAll()) {
         keys.insert(info.key);
         CHECK(&WorldRules::getInfo(info.rule) == &info);
+        CHECK(WorldRules::find(info.key) == &info);
     }
     CHECK(keys.size() == WorldRules::Count);
+    CHECK(WorldRules::find("noSuchRule") == nullptr);
 }
 
 TEST_CASE("A world of an older version has the usual rules") {

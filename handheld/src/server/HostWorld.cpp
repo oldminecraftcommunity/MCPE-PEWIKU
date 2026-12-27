@@ -193,6 +193,13 @@ void HostWorld::carryOut(const WorldRequest& request, const Player& from) {
     }
 }
 
+void HostWorld::accessChanged() {
+    const PlayerList players = level.players;
+    for (Player* player : players)
+        checkAccess(*player);
+    host.tellGuests();
+}
+
 void HostWorld::checkAccess(Player& player) {
     const WorldPlayer described = host.describe(player);
     if (described.role != PlayerRole::Host && access.bans.has(player.name, player.clientId))

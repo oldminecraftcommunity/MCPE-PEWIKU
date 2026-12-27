@@ -67,6 +67,7 @@ add_executable(pewiku_tests
     RefusedUseTest.cpp
     RegionFileTest.cpp
     RenderRegionTest.cpp
+    ServerFilesTest.cpp
     ServerSettingsTest.cpp
     TestWorld.cpp
     TilesGoldenTest.cpp
@@ -96,7 +97,9 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/SkyColors.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/server/GameRulesFile.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/server/PropertiesFile.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/server/ServerFiles.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ServerSettings.cpp"
 )
 target_link_libraries(pewiku_tests PRIVATE pewiku_common doctest)

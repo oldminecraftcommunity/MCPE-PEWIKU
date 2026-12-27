@@ -237,3 +237,16 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     view.setDifficulty(Difficulty::PEACEFUL);
     CHECK(world.getDifficulty() != Difficulty::PEACEFUL);
 }
+
+TEST_CASE("The owner of a server changes the lists while it runs") {
+    Hosted hosted;
+    hosted.host.add("Igor", PlayerRole::Guest, 10);
+    hosted.host.add("Anya", PlayerRole::Guest, 11);
+    hosted.world.setPassword(HostPassword::Operator, "secret");
+    hosted.folder.write("bans.txt", "2026-12-27 11 Other name\n");
+    hosted.folder.write("operators.txt", "Igor\n");
+    REQUIRE(hosted.access.reload());
+    hosted.world.accessChanged();
+    CHECK(hosted.host.takeEvents() == "ask Igor;banned Anya;");
+    CHECK_FALSE(hosted.access.reload());
+}

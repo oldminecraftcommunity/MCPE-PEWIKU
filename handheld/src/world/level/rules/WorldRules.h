@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 class CompoundTag;
 
@@ -28,7 +29,7 @@ enum class WorldRuleGroup { Players, Mobs, World, Entry };
 struct WorldRuleInfo {
     WorldRule rule;
     WorldRuleGroup group;
-    // In level.dat; "gamerule." and the key is the name of the rule in the languages
+    // In level.dat and gamerules.properties; "gamerule." and the key is the name of the rule in the languages
     const char* key;
 };
 
@@ -41,6 +42,8 @@ public:
     /// All rules in the order of the pages
     static const std::array<WorldRuleInfo, Count>& getAll();
     static const WorldRuleInfo& getInfo(WorldRule rule) { return getAll()[getIndex(rule)]; }
+    /// Null when there is no rule with this key
+    static const WorldRuleInfo* find(std::string_view key);
     static bool isUsuallyOn(WorldRule rule, int gameType);
 
     bool get(WorldRule rule, int gameType) const;

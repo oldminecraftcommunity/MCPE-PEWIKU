@@ -722,6 +722,10 @@ WorldPlayers* ServerSideNetworkHandler::getWorldPlayers() {
     return world.get();
 }
 
+void ServerSideNetworkHandler::reloadAccess() {
+    if (world && access->reload()) world->accessChanged();
+}
+
 GameMode& ServerSideNetworkHandler::getMode(const Player& player) {
     return player.isCreative() ? *creativeMode : *survivalMode;
 }

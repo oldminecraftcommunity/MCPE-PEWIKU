@@ -48,6 +48,15 @@ build & run: `make run-server`
 The server needs `data/lang` next to it. On the first start it writes `server.properties` with its settings:
 the language, the name, the port, the game type and so on. `pewiku_server --help` lists them.  
 
+More files appear next to it. Each begins with a comment about its lines, and the server takes the changes while it runs:
+- `gamerules.properties`: the rules of the world, the password of the server and the password of the operators;
+- `operators.txt`: the players who may change the world from the game;
+- `bans.txt`: who may not enter;
+- `passwords.txt`: filled by the server itself, no password can be read from it.
+
+The rule `playerPasswords` is on for a new server: a player name that has a password cannot be taken by anyone else.
+MCPE 0.8.1 cannot ask for passwords. It enters under a free name, and never when `serverPassword` is on.  
+
 ### Windows
 Open the repository folder in Visual Studio 2026 with the C++ workload: it builds from `CMakePresets.json`
 (below) and takes the libraries from vcpkg.  

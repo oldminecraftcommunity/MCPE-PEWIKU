@@ -10,6 +10,10 @@ CMakeUserPresets.json
 /_LevelCache/
 /options.txt
 /server.properties
+/gamerules.properties
+/operators.txt
+/bans.txt
+/passwords.txt
 
 # IDEs: VS, VS Code, CLion.
 .vs/
