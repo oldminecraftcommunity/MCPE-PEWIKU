@@ -42,6 +42,9 @@ void Options::initDefaultValues() {
     isLeftHanded = false;
 
     isJoyTouchArea = false;
+    walkControl = 0;
+    touchButtonSize.reset();
+    isJumpSwapped = false;
 
     const GraphicsValues graphics = GraphicsSets::get(GraphicsSet::Usual);
     viewDistance = graphics.viewDistance;
@@ -125,6 +128,8 @@ std::vector<int> Options::DIFFICULTY_LEVELS = {
 };
 std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
 std::vector<int> Options::GUI_SIZE_LEVELS = {-1, 0, 1};
+std::vector<int> Options::WALK_CONTROLS = {0, 1};
+std::vector<int> Options::TOUCH_BUTTON_SIZES = {-1, 0, 1};
 
 // (ID, Option Name /i18n key/, IsFloat, IsBoolean)
 // clang-format off
@@ -156,7 +161,10 @@ const Options::Option
     Options::Option::DPAD_SCALE           (25, "options.dpadscale",          true,  false),
     Options::Option::OUTLINE_SELECTION    (26, "options.outlineselection",   false, true),
     Options::Option::UPNP                 (27, "options.upnp",               false, true),
-    Options::Option::HOTBAR_LINES         (28, "options.hotbarLines",        false, true);
+    Options::Option::HOTBAR_LINES         (28, "options.hotbarLines",        false, true),
+    Options::Option::WALK_CONTROL         (29, "options.walkControl",        false, false),
+    Options::Option::TOUCH_BUTTON_SIZE    (30, "options.touchButtonSize",    false, false),
+    Options::Option::SWAP_JUMP_SNEAK      (31, "options.swapJumpAndSneak",   false, true);
 // clang-format on
 
 /*private*/
@@ -173,6 +181,9 @@ const char* Options::DIFFICULTY_NAMES[] = {
 
 /*private*/
 const char* Options::GUI_SIZE_NAMES[] = {"options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"};
+
+/*private*/
+const char* Options::WALK_CONTROL_NAMES[] = {"options.walkControl.cross", "options.walkControl.stick"};
 
 void Options::update() {
     read(optionsFile.getOptionStrings());
@@ -226,6 +237,8 @@ void Options::toggle(const Option* option, int dir) {
         outlineSelection = !outlineSelection;
     } else if (option == &Option::HOTBAR_LINES) {
         hotbarLines = !hotbarLines;
+    } else if (option == &Option::SWAP_JUMP_SNEAK) {
+        isJumpSwapped = !isJumpSwapped;
     } else if (option == &Option::DIFFICULTY) {
         difficulty = (difficulty + dir + Difficulty::NIGHTMARE + 1) % (Difficulty::NIGHTMARE + 1);
     }
@@ -264,6 +277,10 @@ void Options::set(const Option* item, int value) {
         viewDistance = value;
     } else if (item == &Option::GUI_SIZE) {
         guiSize = value;
+    } else if (item == &Option::WALK_CONTROL) {
+        walkControl = value;
+    } else if (item == &Option::TOUCH_BUTTON_SIZE) {
+        touchButtonSize = value;
     }
     notifyOptionUpdate(item, value);
     save();
@@ -290,6 +307,8 @@ int Options::getIntValue(const Option* item) {
     if (item == &Option::DIFFICULTY) return minecraft->isOnlineClient() ? minecraft->level->difficulty : difficulty;
     if (item == &Option::RENDER_DISTANCE) return viewDistance;
     if (item == &Option::GUI_SIZE) return guiSize;
+    if (item == &Option::WALK_CONTROL) return walkControl;
+    if (item == &Option::TOUCH_BUTTON_SIZE) return getTouchButtonSize();
     return 0;
 }
 
@@ -319,6 +338,7 @@ bool Options::getBooleanValue(const Option* item) {
     if (item == &Option::ANIMATE_TEXTURES) return animateTextures;
     if (item == &Option::OUTLINE_SELECTION) return outlineSelection;
     if (item == &Option::HOTBAR_LINES) return hotbarLines;
+    if (item == &Option::SWAP_JUMP_SNEAK) return isJumpSwapped;
     if (item == &Option::GRAPHICS) return fancyGraphics;
     return false;
 }
@@ -352,6 +372,8 @@ std::string Options::getMessage(const Option* item) {
     if (item == &Option::FOV) return caption + ": " + std::to_string(fov);
     if (item == &Option::DIFFICULTY) return caption + ": " + I18n::get(DIFFICULTY_NAMES[getIntValue(item)]);
     if (item == &Option::GUI_SIZE) return caption + ": " + I18n::get(GUI_SIZE_NAMES[guiSize + 1]);
+    if (item == &Option::WALK_CONTROL) return caption + ": " + I18n::get(WALK_CONTROL_NAMES[walkControl]);
+    if (item == &Option::TOUCH_BUTTON_SIZE) return caption + ": " + I18n::get(GUI_SIZE_NAMES[getTouchButtonSize() + 1]);
     return caption;
 }
 
@@ -386,7 +408,8 @@ bool Options::canModify(const Option* option) {
     // The host decides for its guests
     if (option == &Option::SERVER_VISIBLE || option == &Option::DIFFICULTY) return !minecraft->isOnlineClient();
     if (option == &Option::LEFT_HANDED || option == &Option::USE_TOUCH_JOYPAD || option == &Option::DPAD_SCALE ||
-        option == &Option::PIXELS_PER_MILLIMETER)
+        option == &Option::PIXELS_PER_MILLIMETER || option == &Option::WALK_CONTROL ||
+        option == &Option::TOUCH_BUTTON_SIZE || option == &Option::SWAP_JUMP_SNEAK)
         return minecraft->useTouchscreen();
     return true;
 }
@@ -395,6 +418,8 @@ std::vector<int> Options::getValues(const Option* option) {
     if (option == &Option::DIFFICULTY) return DIFFICULTY_LEVELS;
     if (option == &Option::RENDER_DISTANCE) return RENDER_DISTANCE_LEVELS;
     if (option == &Option::GUI_SIZE) return GUI_SIZE_LEVELS;
+    if (option == &Option::WALK_CONTROL) return WALK_CONTROLS;
+    if (option == &Option::TOUCH_BUTTON_SIZE) return TOUCH_BUTTON_SIZES;
     return {};
 }
 

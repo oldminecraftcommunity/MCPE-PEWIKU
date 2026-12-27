@@ -59,6 +59,9 @@ public:
         static const Option DPAD_SCALE;
         static const Option OUTLINE_SELECTION;
         static const Option HOTBAR_LINES;
+        static const Option WALK_CONTROL;
+        static const Option TOUCH_BUTTON_SIZE;
+        static const Option SWAP_JUMP_SNEAK;
 
         /*
         static Option* getItem(int id) {
@@ -93,6 +96,7 @@ private:
     static const char* RENDER_DISTANCE_NAMES[];
     static const char* DIFFICULTY_NAMES[];
     static const char* GUI_SIZE_NAMES[];
+    static const char* WALK_CONTROL_NAMES[];
 
 public:
     static bool debugGl;
@@ -162,6 +166,10 @@ public:
     bool useTouchScreen = false;
     float pixelsPerMillimeter = 0;
     float dpadScale = 0;
+    int walkControl = 0; // WalkControl
+    // From -1 to 1. Until the player chooses, it is as near to dpadScale as it can be
+    std::optional<int> touchButtonSize;
+    bool isJumpSwapped = false; // the jump and sneaking change places
 
     bool fancySkies = false;
     bool animateTextures = false;
@@ -178,6 +186,8 @@ public:
     static std::vector<int> DIFFICULTY_LEVELS;
     static std::vector<int> RENDER_DISTANCE_LEVELS;
     static std::vector<int> GUI_SIZE_LEVELS;
+    static std::vector<int> WALK_CONTROLS;
+    static std::vector<int> TOUCH_BUTTON_SIZES;
 
     void init(Minecraft* minecraft, const std::string& workingDirectory);
     Options() : minecraft(nullptr) {}
@@ -211,6 +221,7 @@ public:
 
     std::string getMessage(const Option* item);
 
+    int getTouchButtonSize() const;
     /// Empty when the player has a set of his own
     std::optional<GraphicsSet> getGraphicsSet() const {
         return GraphicsSets::find({viewDistance, fancyGraphics, fancySkies, animateTextures});

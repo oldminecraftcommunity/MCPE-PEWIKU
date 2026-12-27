@@ -69,6 +69,7 @@ add_executable(pewiku_tests
     ServerSettingsTest.cpp
     TestWorld.cpp
     TilesGoldenTest.cpp
+    TouchControlsTest.cpp
     UnknownItemTest.cpp
     WindowStateTest.cpp
     WorldGenTest.cpp
@@ -79,6 +80,8 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
     # Only the client has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/hud/TouchControlsLayout.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/player/input/touchscreen/TouchControls.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldItemModels.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/RenderRegion.cpp"

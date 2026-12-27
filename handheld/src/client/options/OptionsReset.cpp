@@ -13,8 +13,9 @@ const std::vector<const Option*> GraphicsPage = {
     &Option::OUTLINE_SELECTION, &Option::THIRD_PERSON, &Option::HIDE_GUI,
 };
 const std::vector<const Option*> ControlsPage = {
-    &Option::LEFT_HANDED,     &Option::DESTROY_VIBRATION, &Option::SENSITIVITY,           &Option::INVERT_MOUSE,
-    &Option::USE_TOUCHSCREEN, &Option::USE_TOUCH_JOYPAD,  &Option::PIXELS_PER_MILLIMETER,
+    &Option::WALK_CONTROL,      &Option::TOUCH_BUTTON_SIZE,     &Option::SWAP_JUMP_SNEAK, &Option::LEFT_HANDED,
+    &Option::DESTROY_VIBRATION, &Option::SENSITIVITY,           &Option::INVERT_MOUSE,    &Option::USE_TOUCHSCREEN,
+    &Option::USE_TOUCH_JOYPAD,  &Option::PIXELS_PER_MILLIMETER,
 };
 
 } // namespace

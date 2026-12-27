@@ -16,6 +16,9 @@ public:
     void operator()(const char* key, std::string& value) { add(key, value); }
     void operator()(const char* key, int& value, int, int) { add(key, value); }
     void operator()(const char* key, float& value, float, float) { add(key, value); }
+    void operator()(const char* key, std::optional<int>& value, int, int) {
+        if (value) add(key, *value);
+    }
 
     StringVector lines;
 
@@ -46,6 +49,11 @@ public:
     void operator()(const char* name, int& value, int min, int max) {
         double number;
         if (key == name && parse(number)) value = (int)Mth::clamp((float)number, (float)min, (float)max);
+    }
+    void operator()(const char* name, std::optional<int>& value, int min, int max) {
+        int number = value.value_or(0);
+        (*this)(name, number, min, max);
+        if (key == name) value = number;
     }
     void operator()(const char* name, float& value, float min, float max) {
         double number;
@@ -107,6 +115,9 @@ template <class Visitor> void Options::visitSaved(Visitor& visit) {
     visit(OptionStrings::Controls_UseTouchScreen, useTouchScreen);
     visit(OptionStrings::Controls_UseTouchJoypad, isJoyTouchArea);
     visit(OptionStrings::Controls_FeedbackVibration, destroyVibration);
+    visit(OptionStrings::Controls_WalkControl, walkControl, 0, 1);
+    visit(OptionStrings::Controls_TouchButtonSize, touchButtonSize, -1, 1);
+    visit(OptionStrings::Controls_SwapJumpSneak, isJumpSwapped);
 
     visit(OptionStrings::Last_Game_Version_Major, major, 0, 1000);
     visit(OptionStrings::Last_Game_Version_Minor, minor, 0, 1000);
@@ -127,6 +138,12 @@ void Options::read(const StringVector& keysAndValues) {
     if (pixelsPerMillimeter == OldMaxPixelsPerMillimeter && realPixelsPerMillimeter > OldMaxPixelsPerMillimeter)
         pixelsPerMillimeter = realPixelsPerMillimeter;
     if (username.empty()) username = PlayerName::random();
+}
+
+int Options::getTouchButtonSize() const {
+    if (touchButtonSize) return *touchButtonSize;
+    if (dpadScale < 1 / 3.f) return -1;
+    return dpadScale > 2 / 3.f ? 1 : 0;
 }
 
 StringVector Options::write() {

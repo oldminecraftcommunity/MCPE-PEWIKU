@@ -4,6 +4,7 @@
 #include "client/gui/components/SliderLayout.h"
 
 #include <set>
+#include <utility>
 
 namespace {
 
@@ -48,6 +49,9 @@ void fill(Options& options, bool flag) {
     options.useTouchScreen = flag;
     options.isJoyTouchArea = flag;
     options.destroyVibration = flag;
+    options.walkControl = flag ? 1 : 0;
+    options.touchButtonSize = flag ? -1 : 1;
+    options.isJumpSwapped = flag;
     options.major = flag ? 1 : 0;
     options.minor = flag ? 9 : 8;
     options.patch = flag ? 2 : 1;
@@ -94,6 +98,26 @@ TEST_CASE("Broken options keep or limit the value") {
     CHECK(options.difficulty == 4);
     CHECK_FALSE(options.username.empty());
     CHECK(options.viewDistance == 3);
+}
+
+TEST_CASE("The buttons keep the size of the old slider until the player chooses another") {
+    const auto isWritten = [](Options& options) {
+        for (const std::string& line : options.write())
+            if (line.starts_with("ctrl_buttonsize:")) return true;
+        return false;
+    };
+    for (const auto& [slider, size] : {std::pair{"0", -1}, {"0.3", -1}, {"0.5", 0}, {"0.6", 0}, {"1", 1}}) {
+        CAPTURE(slider);
+        Options options;
+        options.read({"gfx_dpadscale", slider});
+        CHECK(options.getTouchButtonSize() == size);
+        CHECK_FALSE(isWritten(options));
+    }
+
+    Options chosen;
+    chosen.read({"gfx_dpadscale", "1", "ctrl_buttonsize", "0"});
+    CHECK(chosen.getTouchButtonSize() == 0);
+    CHECK(isWritten(chosen));
 }
 
 TEST_CASE("The density of the screen that did not fit the old limit comes back") {

@@ -32,6 +32,9 @@ public:
     static constexpr const char* Controls_UseTouchJoypad = "ctrl_usetouchjoypad";
     static constexpr const char* Controls_IsLefthanded = "ctrl_islefthanded";
     static constexpr const char* Controls_FeedbackVibration = "feedback_vibration";
+    static constexpr const char* Controls_WalkControl = "ctrl_walk";
+    static constexpr const char* Controls_TouchButtonSize = "ctrl_buttonsize";
+    static constexpr const char* Controls_SwapJumpSneak = "ctrl_swapjumpsneak";
 
     static constexpr const char* Game_DifficultyLevel = "game_difficulty";
     static constexpr const char* Game_Language = "game_language";

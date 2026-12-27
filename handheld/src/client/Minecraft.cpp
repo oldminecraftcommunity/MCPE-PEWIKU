@@ -1312,7 +1312,10 @@ void Minecraft::optionUpdated(const Options::Option* option, bool value) {
         _reloadInput();
         if (inGame) grabMouse();
         setSize(width, height);
-    } else if (option == &Options::Option::LEFT_HANDED || option == &Options::Option::USE_TOUCH_JOYPAD) {
+    } else if (
+        option == &Options::Option::LEFT_HANDED || option == &Options::Option::USE_TOUCH_JOYPAD ||
+        option == &Options::Option::SWAP_JUMP_SNEAK
+    ) {
         setSize(width, height);
     } else if (option == &Options::Option::GRAPHICS && level) {
         levelRenderer->allChanged();
@@ -1335,6 +1338,8 @@ void Minecraft::optionUpdated(const Options::Option* option, float value) {
 
 void Minecraft::optionUpdated(const Options::Option* option, int value) {
 #ifndef STANDALONE_SERVER
-    if (option == &Options::Option::GUI_SIZE) setSize(width, height);
+    if (option == &Options::Option::GUI_SIZE || option == &Options::Option::WALK_CONTROL ||
+        option == &Options::Option::TOUCH_BUTTON_SIZE)
+        setSize(width, height);
 #endif
 }
