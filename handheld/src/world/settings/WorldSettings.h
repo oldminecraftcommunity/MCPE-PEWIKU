@@ -19,6 +19,8 @@ public:
     /// Empty when the host does not tell it: MCPE 0.8.1
     virtual std::optional<int> getDifficulty() const = 0;
     virtual WorldRules getRules() const = 0;
+    /// A guest of MCPE 0.8.1 knows only some of the rules
+    virtual bool knows(WorldRule rule) const { return true; }
 
     /// The host and its operators may change the world, other guests only look. Without the right the calls that
     /// change something do nothing

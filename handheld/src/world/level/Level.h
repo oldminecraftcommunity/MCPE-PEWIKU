@@ -259,7 +259,7 @@ public:
     virtual void updateSleepingPlayerList() {}
     long getTime();
     void setTime(long time);
-    /// Is it allowed here?
+    /// Is it allowed here? A guest knows it from the host
     bool getRule(WorldRule rule) const { return levelData.getRule(rule); }
     /// A broken block leaves nothing where everyone is creative
     bool leavesItems() const;

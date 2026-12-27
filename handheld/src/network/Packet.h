@@ -4,6 +4,7 @@
 #include "NetEventCallback.h"
 
 #include <span>
+#include <string>
 
 #include <raknet/MessageIdentifiers.h>
 #include <raknet/RakNetTypes.h>
@@ -137,7 +138,9 @@ enum MinecraftPacketIds {
     PACKET_END_ID,
 
     // Only Pewiku has these, MCPE 0.8.1 skips them
-    PACKET_DISCONNECTREASON = 102,
+    PACKET_WORLDINFO = 100,
+    PACKET_WORLDREQUEST,
+    PACKET_DISCONNECTREASON,
     PACKET_PASSWORDREQUEST,
     PACKET_PASSWORDANSWER,
 };
@@ -183,6 +186,8 @@ float Rot_charToDegrees(signed char rot);
 void Rot_entityToChar(const Entity* e, signed char& yRot, signed char& xRot);
 void Rot_charToEntity(Entity* e, signed char yRot, signed char xRot);
 
+void writeText(const std::string& text, RakNet::BitStream* stream);
+std::string readText(RakNet::BitStream* stream);
 void writeBytes(std::span<const unsigned char> bytes, RakNet::BitStream* stream);
 // False when the stream is too short
 bool readBytes(std::span<unsigned char> bytes, RakNet::BitStream* stream);

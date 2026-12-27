@@ -1,11 +1,12 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <optional>
 
 class CompoundTag;
 
-// The numbers are the places in WorldRules::getAll()
+// The numbers are the bits of WorldInfoPacket and the places in WorldRules::getAll()
 enum class WorldRule {
     KeepInventory,
     NameTags,
@@ -47,6 +48,10 @@ public:
     bool isChanged(WorldRule rule, int gameType) const;
     /// How many rules of the game are changed. The rules of entry do not count
     int countChanged(int gameType) const;
+
+    /// A bit for each rule
+    std::uint32_t getBits(int gameType) const;
+    void setBits(std::uint32_t bits, int gameType);
 
     CompoundTag save() const;
     void load(const CompoundTag& tag);

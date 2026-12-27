@@ -58,6 +58,12 @@ Player* HostWorld::find(int id) const {
     return nullptr;
 }
 
+WorldPlayer HostWorld::describe(const Player& player, const Actor& actor) const {
+    WorldPlayer result = host.describe(player);
+    if (actor.role != PlayerRole::Host) result.isSelf = result.id == actor.id;
+    return result;
+}
+
 std::vector<WorldPlayer> HostWorld::getPlayers() const {
     std::vector<WorldPlayer> players;
     for (const Player* player : level.players)
@@ -74,15 +80,23 @@ std::vector<BannedPlayer> HostWorld::getBans() const {
 }
 
 bool HostWorld::can(PlayerAction action, const WorldPlayer& player) const {
-    if (!isAllowed(action, PlayerRole::Host, player)) return false;
+    return can(action, PlayerRole::Host, player);
+}
+
+bool HostWorld::can(PlayerAction action, PlayerRole actor, const WorldPlayer& player) const {
+    if (!isAllowed(action, actor, player)) return false;
     if (action == PlayerAction::MakeOperator) return hasPassword(HostPassword::Operator);
     if (action == PlayerAction::ForgetPassword) return access.passwords.hasNick(player.name);
     return true;
 }
 
 void HostWorld::act(PlayerAction action, int id) {
+    act(action, id, Actor());
+}
+
+void HostWorld::act(PlayerAction action, int id, const Actor& actor) {
     Player* player = find(id);
-    if (!player || !can(action, host.describe(*player))) return;
+    if (!player || !can(action, actor.role, describe(*player, actor))) return;
 
     // By value: the player is gone after a kick
     const std::string name = player->name;
@@ -112,20 +126,30 @@ bool HostWorld::canSetGameType(const WorldPlayer& player) const {
 }
 
 void HostWorld::setPlayerGameType(int id, int gameType) {
+    setPlayerGameType(id, gameType, Actor());
+}
+
+void HostWorld::setPlayerGameType(int id, int gameType, const Actor& actor) {
     Player* player = find(id);
-    if (!player) return;
+    if (!player || !manages(actor.role, describe(*player, actor))) return;
     player->ownGameType = gameType == GameType::Undefined ? gameType : LevelSettings::validateGameType(gameType);
     host.updateGameType(*player);
     host.tellGuests();
 }
 
 void HostWorld::ban(const std::string& name) {
+    ban(name, Actor());
+}
+
+void HostWorld::ban(const std::string& name, const Actor& actor) {
     const std::string nick = ChatText::cleanName(name);
     if (nick.empty()) return;
 
     const std::string folded = Util::foldCase(nick);
     for (const Player* player : level.players)
-        if (Util::foldCase(player->name) == folded) return act(PlayerAction::Ban, player->entityId);
+        if (Util::foldCase(player->name) == folded) return act(PlayerAction::Ban, player->entityId, actor);
+    // An operator cannot reach the others while they are away either
+    if (actor.role != PlayerRole::Host && access.operators.has(nick)) return;
     access.bans.add(nick);
     host.tellGuests();
 }
@@ -133,6 +157,40 @@ void HostWorld::ban(const std::string& name) {
 void HostWorld::unban(const std::string& name) {
     access.bans.remove(name);
     host.tellGuests();
+}
+
+WorldInfo HostWorld::getInfoFor(const Player& guest) const {
+    WorldInfo info;
+    info.name = host.getServerName();
+    info.gameType = getGameType();
+    info.rules = getRules().getBits(info.gameType);
+    info.maxPlayers = getMaxPlayers();
+    info.players = getPlayers();
+    if (host.describe(guest).role == PlayerRole::Operator) info.bans = getBans();
+    return info;
+}
+
+void HostWorld::carryOut(const WorldRequest& request, const Player& from) {
+    const Actor actor{host.describe(from).role, from.entityId};
+    if (actor.role != PlayerRole::Operator) return;
+
+    switch (request.kind) {
+    case WorldRequest::Kind::SetGameType: return setGameType(request.value);
+    case WorldRequest::Kind::SetDifficulty: return setDifficulty(request.value);
+    case WorldRequest::Kind::SetRule: {
+        if (request.id < 0 || request.id >= WorldRules::Count) return;
+        const auto rule = static_cast<WorldRule>(request.id);
+        // Who may enter is up to the host alone
+        if (WorldRules::getInfo(rule).group != WorldRuleGroup::Entry) setRule(rule, request.value != 0);
+        return;
+    }
+    case WorldRequest::Kind::ResetRules: return resetRules();
+    case WorldRequest::Kind::SetPlayerGameType: return setPlayerGameType(request.id, request.value, actor);
+    case WorldRequest::Kind::Act: return act(static_cast<PlayerAction>(request.value), request.id, actor);
+    case WorldRequest::Kind::Ban: return ban(request.text, actor);
+    case WorldRequest::Kind::Unban: return unban(request.text);
+    case WorldRequest::Kind::Say: return say(request.text);
+    }
 }
 
 void HostWorld::checkAccess(Player& player) {

@@ -13,6 +13,8 @@ class WorldHost
 public:
     virtual ~WorldHost() = default;
 
+    /// As the guests find it in their lists
+    virtual std::string getServerName() const = 0;
     virtual int getMaxPlayers() const = 0;
     /// The one of this game is isSelf
     virtual WorldPlayer describe(const Player& player) const = 0;

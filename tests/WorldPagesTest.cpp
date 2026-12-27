@@ -1,12 +1,15 @@
 #include <doctest/doctest.h>
 
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "MobArena.h"
 #include "TestFolder.h"
+#include "client/multiplayer/GuestWorld.h"
+#include "network/packet/PacketInclude.h"
 #include "server/HostWorld.h"
 #include "server/WorldHost.h"
 #include "server/access/WorldAccess.h"
@@ -14,7 +17,7 @@
 #include "world/entity/player/Player.h"
 #include "world/level/storage/LevelData.h"
 
-// The pages of a world that is being played
+// The pages of a world that is being played: the host's own ones and those of a guest
 
 namespace {
 
@@ -31,6 +34,7 @@ public:
         return player;
     }
 
+    std::string getServerName() const override { return "Server"; }
     int getMaxPlayers() const override { return 5; }
     WorldPlayer describe(const Player& player) const override {
         WorldPlayer result{player.entityId, player.name, roles.at(&player), player.ownGameType};
@@ -71,6 +75,30 @@ WorldPlayer get(const WorldPlayers& players, const std::string& name) {
     FAIL("no such player");
     return {};
 }
+
+// Brings the requests of a guest to the host through the bytes of the network
+class RequestLine : public IRakNetInstance
+{
+public:
+    RequestLine(HostWorld& world, const Player& from) : world(world), from(from) {}
+
+    void send(Packet& packet) override {
+        RakNet::BitStream stream;
+        packet.write(&stream);
+        RakNet::MessageID id;
+        stream.Read(id);
+        const std::unique_ptr<Packet> received(MinecraftPackets::createPacket(id));
+        received->read(&stream);
+        world.carryOut(dynamic_cast<WorldRequestPacket&>(*received).request, from);
+        ++requests;
+    }
+
+    int requests = 0;
+
+private:
+    HostWorld& world;
+    const Player& from;
+};
 
 } // namespace
 
@@ -118,4 +146,94 @@ TEST_CASE("The host changes the world that is being played") {
     CHECK(world.getPlayers().size() == 1);
     world.unban("Igor");
     CHECK(world.getBans().empty());
+}
+
+TEST_CASE("An operator changes the world through the host, another guest only looks") {
+    Hosted hosted;
+    HostWorld& world = hosted.world;
+    hosted.host.add("Host", PlayerRole::Host);
+    Player* self = hosted.host.add("Igor", PlayerRole::Operator, 10);
+    Player* guest = hosted.host.add("Anya", PlayerRole::Guest, 11);
+    hosted.host.add("Oleg", PlayerRole::Operator, 12);
+    hosted.access.operators.add("Away");
+    hosted.access.bans.add("Griefer");
+
+    MobArena guestArena;
+    RequestLine line(world, *self);
+    GuestWorld view(guestArena.level, *self, line, "From the list", 4);
+    const auto receive = [&] {
+        // Only what goes over the network
+        RakNet::BitStream stream;
+        WorldInfoPacket(world.getInfoFor(*self)).write(&stream);
+        RakNet::MessageID id;
+        stream.Read(id);
+        WorldInfoPacket packet;
+        packet.read(&stream);
+        view.receive(packet.info);
+    };
+
+    CHECK(view.getName() == "From the list");
+    CHECK(view.getMaxPlayers() == 4);
+    CHECK_FALSE(view.getDifficulty());
+    CHECK(view.knows(WorldRule::PlayerCombat));
+    CHECK_FALSE(view.knows(WorldRule::MobLoot));
+    CHECK_FALSE(view.canEdit());
+    view.setRule(WorldRule::MobLoot, false);
+    CHECK(line.requests == 0);
+
+    receive();
+    CHECK(view.getName() == "Server");
+    CHECK(view.getMaxPlayers() == 5);
+    CHECK(view.knows(WorldRule::MobLoot));
+    REQUIRE(view.canEdit());
+    CHECK(view.getPlayers().size() == 4);
+    CHECK(get(view, "Igor").isSelf);
+    REQUIRE(view.getBans().size() == 1);
+    CHECK(view.getBans()[0].date == world.getBans()[0].date);
+    CHECK(world.getInfoFor(*guest).bans.empty());
+
+    view.setRule(WorldRule::MobLoot, false);
+    CHECK_FALSE(world.getRule(WorldRule::MobLoot));
+    CHECK(view.getRule(WorldRule::MobLoot));
+    receive();
+    CHECK_FALSE(view.getRule(WorldRule::MobLoot));
+    view.setGameType(GameType::Creative);
+    CHECK(world.getGameType() == GameType::Creative);
+    view.say("hi");
+    CHECK(hosted.host.takeEvents() == "say hi;");
+
+    // Who may enter is up to the host
+    CHECK_FALSE(view.canEditRule(WorldRule::PlayerPasswords));
+    view.setRule(WorldRule::PlayerPasswords, true);
+    CHECK_FALSE(world.getRule(WorldRule::PlayerPasswords));
+
+    CHECK(view.can(PlayerAction::Kick, get(view, "Anya")));
+    CHECK_FALSE(view.can(PlayerAction::MakeOperator, get(view, "Anya")));
+    CHECK_FALSE(view.can(PlayerAction::Kill, get(view, "Host")));
+    CHECK_FALSE(view.can(PlayerAction::Kill, get(view, "Oleg")));
+    CHECK(view.can(PlayerAction::ClearInventory, get(view, "Igor")));
+    CHECK_FALSE(view.can(PlayerAction::Ban, get(view, "Igor")));
+    // A changed game may ask anyway
+    view.act(PlayerAction::Kick, get(view, "Oleg").id);
+    view.act(PlayerAction::Ban, get(view, "Host").id);
+    view.act(PlayerAction::MakeOperator, get(view, "Anya").id);
+    view.act(static_cast<PlayerAction>(200), get(view, "Anya").id);
+    view.setPlayerGameType(get(view, "Host").id, GameType::Survival);
+    view.ban("Oleg");
+    view.ban("away");
+    CHECK(hosted.host.takeEvents().empty());
+    CHECK(world.getBans().size() == 1);
+    CHECK(get(world, "Host").ownGameType == GameType::Undefined);
+
+    view.setPlayerGameType(get(view, "Anya").id, GameType::Survival);
+    CHECK_FALSE(guest->isCreative());
+    view.act(PlayerAction::Kick, get(view, "Anya").id);
+    CHECK(hosted.host.takeEvents() == "kicked Anya;");
+    view.unban("griefer");
+    CHECK(world.getBans().empty());
+
+    // The right is gone, but this guest does not know it yet
+    hosted.host.roles[self] = PlayerRole::Guest;
+    view.setDifficulty(Difficulty::PEACEFUL);
+    CHECK(world.getDifficulty() != Difficulty::PEACEFUL);
 }

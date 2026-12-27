@@ -56,6 +56,8 @@ class DisconnectReasonPacket;
 class PasswordAnswerPacket;
 class PasswordPrompt;
 class PasswordRequestPacket;
+class WorldInfoPacket;
+class WorldRequestPacket;
 class WorldPlayers;
 class WorldSettings;
 class Minecraft;
@@ -139,6 +141,8 @@ public:
     virtual void handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, PasswordAnswerPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, WorldInfoPacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, WorldRequestPacket* packet) {}
 
     //
     // Common implementation for Client and Server

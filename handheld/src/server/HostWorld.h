@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "../network/WorldInfo.h"
 #include "../world/settings/LevelDataSettings.h"
 #include "../world/settings/WorldPlayers.h"
 
@@ -11,7 +12,7 @@ class Player;
 class WorldAccess;
 class WorldHost;
 
-// The world that this game or a dedicated server runs, for its own pages
+// The world that this game or a dedicated server runs, for its own pages and for the requests of operators
 class HostWorld : public LevelDataSettings, public WorldPlayers
 {
 public:
@@ -36,6 +37,9 @@ public:
     void ban(const std::string& name) override;
     void unban(const std::string& name) override;
 
+    WorldInfo getInfoFor(const Player& guest) const;
+    /// Does nothing if the guest is not an operator
+    void carryOut(const WorldRequest& request, const Player& from);
     /// A guest may be banned or an operator since it began to enter
     void checkAccess(Player& player);
 
@@ -45,7 +49,18 @@ protected:
     void changed() override;
 
 private:
+    // The one who asks for a change
+    struct Actor {
+        PlayerRole role = PlayerRole::Host;
+        int id = 0;
+    };
+
     Player* find(int id) const;
+    WorldPlayer describe(const Player& player, const Actor& actor) const;
+    bool can(PlayerAction action, PlayerRole actor, const WorldPlayer& player) const;
+    void act(PlayerAction action, int id, const Actor& actor);
+    void setPlayerGameType(int id, int gameType, const Actor& actor);
+    void ban(const std::string& name, const Actor& actor);
 
     Level& level;
     WorldAccess& access;

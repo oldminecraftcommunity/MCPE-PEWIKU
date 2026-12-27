@@ -55,5 +55,7 @@
 #include "TileEventPacket.h"
 #include "UpdateBlockPacket.h"
 #include "UseItemPacket.h"
+#include "WorldInfoPacket.h"
+#include "WorldRequestPacket.h"
 
 #endif /*NET_MINECRAFT_NETWORK_PACKET__PacketInclude_H__*/

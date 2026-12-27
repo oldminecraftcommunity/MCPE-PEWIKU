@@ -66,6 +66,8 @@ Packet* MinecraftPackets::createPacket(int id) {
     case PACKET_PLAYERINPUT: packet = new PlayerInputPacket(); break;
     case PACKET_ADDPAINTING: packet = new AddPaintingPacket(); break;
     case PACKET_ADVENTURESETTINGS: packet = new AdventureSettingsPacket(); break;
+    case PACKET_WORLDINFO: packet = new WorldInfoPacket(); break;
+    case PACKET_WORLDREQUEST: packet = new WorldRequestPacket(); break;
     case PACKET_DISCONNECTREASON: packet = new DisconnectReasonPacket(); break;
     case PACKET_PASSWORDREQUEST: packet = new PasswordRequestPacket(); break;
     case PACKET_PASSWORDANSWER: packet = new PasswordAnswerPacket(); break;
@@ -95,6 +97,16 @@ void Rot_entityToChar(const Entity* e, signed char& yRot, signed char& xRot) {
 void Rot_charToEntity(Entity* e, signed char yRot, signed char xRot) {
     e->xRot = e->xRotO = Rot_charToDegrees(xRot);
     e->yRot = e->yRotO = Rot_charToDegrees(yRot);
+}
+
+void writeText(const std::string& text, RakNet::BitStream* stream) {
+    stream->Write(RakNet::RakString::NonVariadic(text.c_str()));
+}
+
+std::string readText(RakNet::BitStream* stream) {
+    RakNet::RakString text;
+    stream->Read(text);
+    return text.C_String();
 }
 
 void writeBytes(std::span<const unsigned char> bytes, RakNet::BitStream* stream) {

@@ -18,7 +18,7 @@ struct WorldPlayer {
     int ownGameType = GameType::Undefined;
     // The one who looks at the list
     bool isSelf = false;
-    // MCPE 0.8.1 cannot be asked for the password of operators
+    // MCPE 0.8.1 cannot switch the mode: the new one comes when this guest enters again
     bool isOldClient = false;
 };
 

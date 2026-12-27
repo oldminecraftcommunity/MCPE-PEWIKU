@@ -1,5 +1,9 @@
 
 #include "ClientSideNetworkHandler.h"
+
+#include <algorithm>
+#include <utility>
+
 #include "NearChunks.h"
 #include "packet/PacketInclude.h"
 #include "RakNetInstance.h"
@@ -612,6 +616,12 @@ void ClientSideNetworkHandler::arrangeRequestChunkOrder() {
 
 void ClientSideNetworkHandler::levelGenerated(Level* level) {
     this->level = level;
+    const PingedCompatibleServer* server = minecraft->getJoinedServer();
+    world.reset(new GuestWorld(
+        *level, *minecraft->player, *raknetInstance, server ? server->name.C_String() : "",
+        server ? (std::max)(server->maxPlayers, 0) : 0
+    ));
+
     ReadyPacket packet(ReadyPacket::READY_CLIENTGENERATION);
     raknetInstance->send(packet);
 
@@ -815,7 +825,10 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Adventur
     //assert(level != NULL && "level is NULL @ handle(AdventureSettingsPacket*)");
 
     packet->fillIn(level->adventureSettings);
-    if (packet->hasDifficulty()) level->difficulty = packet->getDifficulty();
+    if (packet->hasDifficulty()) {
+        level->difficulty = packet->getDifficulty();
+        world->receiveDifficulty();
+    }
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) {
@@ -826,6 +839,16 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Disconne
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) {
     passwordPrompt.ask(packet->question);
+}
+
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldInfoPacket* packet) {
+    if (!world) return;
+
+    world->receive(std::move(packet->info));
+    LocalPlayer* player = minecraft->player;
+    for (const WorldPlayer& described : world->getPlayers())
+        if (described.isSelf) player->ownGameType = described.ownGameType;
+    minecraft->setIsCreativeMode(player->getGameType() == GameType::Creative);
 }
 
 void ClientSideNetworkHandler::clearChunksLoaded() {

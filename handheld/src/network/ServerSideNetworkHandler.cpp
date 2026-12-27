@@ -726,6 +726,10 @@ GameMode& ServerSideNetworkHandler::getMode(const Player& player) {
     return player.isCreative() ? *creativeMode : *survivalMode;
 }
 
+std::string ServerSideNetworkHandler::getServerName() const {
+    return minecraft->user->name;
+}
+
 int ServerSideNetworkHandler::getMaxPlayers() const {
     return rakPeer->GetMaximumIncomingConnections() + (minecraft->player ? 1 : 0);
 }
@@ -752,9 +756,14 @@ void ServerSideNetworkHandler::updateGameType(Player& player) {
     if (player.isCreative() == isCreative) return;
     if (&player == minecraft->player) return minecraft->setIsCreativeMode(isCreative);
 
-    // A guest switches only at the entry, and until then the host has to treat it as it plays
-    MessagePacket message("", I18n::get("multiplayer.gameModeAfterEntry"));
-    raknetInstance->send(player.owner, message);
+    if (!static_cast<ServerPlayer&>(player).features.knowsWorldInfo) {
+        // It switches only at the entry, and until then the host has to treat it as it plays
+        MessagePacket message("", I18n::get("multiplayer.gameModeAfterEntry"));
+        return raknetInstance->send(player.owner, message);
+    }
+    player.setCreative(isCreative);
+    sendWorldInfo(static_cast<ServerPlayer&>(player));
+    sendInventory(player);
 }
 
 void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reason) {
@@ -785,6 +794,19 @@ void ServerSideNetworkHandler::sayAsServer(const std::string& text) {
 void ServerSideNetworkHandler::tellGuests() {
     AdventureSettingsPacket settings(level->adventureSettings, level->difficulty);
     raknetInstance->send(settings);
+    for (const Player* player : level->players)
+        if (player != minecraft->player) sendWorldInfo(*static_cast<const ServerPlayer*>(player));
+}
+
+void ServerSideNetworkHandler::sendWorldInfo(const ServerPlayer& guest) {
+    if (!guest.features.knowsWorldInfo) return;
+    WorldInfoPacket packet(world->getInfoFor(guest));
+    raknetInstance->send(guest.owner, packet);
+}
+
+void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldRequestPacket* packet) {
+    if (!level) return;
+    if (const Player* player = getPlayer(source)) world->carryOut(packet->request, *player);
 }
 
 void ServerSideNetworkHandler::playerDied(Player& player, const DamageSource& source) {

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <memory>
 #include <set>
@@ -349,10 +350,23 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
 }
 
 TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
-    CHECK(packetId(PACKET_DISCONNECTREASON) == 0xe7);
+    CHECK(packetId(PACKET_WORLDINFO) == 0xe5);
     CHECK(packetId(PACKET_PASSWORDANSWER) == 0xe9);
 
     PacketBytes bytes;
+    WorldInfo info;
+    info.name = "A";
+    info.gameType = GameType::Creative;
+    info.rules = 0x100f;
+    info.maxPlayers = 5;
+    info.players.push_back({7, "B", PlayerRole::Operator, GameType::Undefined, false, true});
+    info.bans.push_back({"C", std::chrono::year(1970) / 1 / 2});
+    info.bans.push_back({"D"});
+    bytes.check(
+        WorldInfoPacket(info),
+        "e5 000141 01 0000100f 0005 0001 00000007 000142 01 ff 01 0002 000143 00000001 000144 00000000"
+    );
+    bytes.check(WorldRequestPacket({WorldRequest::Kind::SetRule, 2, 1, "hi"}), "e6 02 00000002 00000001 00026869");
     bytes.check(DisconnectReasonPacket(DisconnectReason::Banned), "e7 02");
 
     PasswordQuestion question{PasswordLock::Nick, true, true};
@@ -388,6 +402,18 @@ TEST_CASE("a cut packet of Pewiku does no harm") {
     read(answer, std::string(64, 'z'));
     answer.handle(RakNet::RakNetGUID(), &receiver);
     CHECK(receiver.handled == 0);
+
+    WorldInfoPacket info;
+    read(
+        info, std::string(
+                  "\x00\x01"
+                  "A"
+                  "\x01\x00\x00\x00\x00\x00\x05\xff\xff\x00",
+                  13
+              )
+    );
+    CHECK(info.info.players.empty());
+    CHECK(info.info.bans.empty());
 }
 
 TEST_CASE("the seed has 4 bytes on every system") {

@@ -57,6 +57,18 @@ int WorldRules::countChanged(int gameType) const {
     }));
 }
 
+std::uint32_t WorldRules::getBits(int gameType) const {
+    std::uint32_t bits = 0;
+    for (const WorldRuleInfo& info : getAll())
+        if (get(info.rule, gameType)) bits |= 1u << getIndex(info.rule);
+    return bits;
+}
+
+void WorldRules::setBits(std::uint32_t bits, int gameType) {
+    for (const WorldRuleInfo& info : getAll())
+        set(info.rule, (bits >> getIndex(info.rule) & 1) != 0, gameType);
+}
+
 CompoundTag WorldRules::save() const {
     CompoundTag tag;
     for (const WorldRuleInfo& info : getAll())

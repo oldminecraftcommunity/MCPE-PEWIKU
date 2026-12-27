@@ -19,6 +19,7 @@ class Level;
 class IRakNetInstance;
 class Packet;
 class Player;
+class ServerPlayer;
 
 class ServerSideNetworkHandler : public NetEventCallback, public LevelListener, private WorldHost
 {
@@ -69,6 +70,7 @@ public:
     void handle(const RakNet::RakNetGUID& source, MessagePacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, PasswordAnswerPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, WorldRequestPacket* packet) override;
 
     bool allowsIncomingConnections() { return _allowIncoming; }
     void allowIncomingConnections(bool doAllow);
@@ -86,6 +88,7 @@ private:
     };
 
     // WorldHost
+    std::string getServerName() const override;
     int getMaxPlayers() const override;
     WorldPlayer describe(const Player& player) const override;
     void updateGameType(Player& player) override;
@@ -99,6 +102,7 @@ private:
     void letIn(const Visitor& visitor, const EntryCheck& check);
     void refuse(const RakNet::RakNetGUID& guid, const GuestFeatures& features, DisconnectReason reason);
     void sendLoginStatus(const RakNet::RakNetGUID& guid, int status);
+    void sendWorldInfo(const ServerPlayer& guest);
 
     void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
     /// @param source The player who says it, empty for a message of the game

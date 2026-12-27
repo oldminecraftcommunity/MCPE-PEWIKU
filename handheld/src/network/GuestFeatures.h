@@ -5,7 +5,7 @@
 // How a guest tells the host that it is Pewiku and not MCPE 0.8.1: `Pewiku:3` in LoginPacket::realmsData, which
 // 0.8.1 leaves empty and does not read. The number is the sum of what the guest can do
 struct GuestFeatures {
-    // Understands DisconnectReasonPacket
+    // Understands WorldInfoPacket and DisconnectReasonPacket
     bool knowsWorldInfo = false;
     // Has a window for PasswordRequestPacket
     bool canAnswerPasswords = false;

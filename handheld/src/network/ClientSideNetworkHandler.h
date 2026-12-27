@@ -5,8 +5,10 @@
 #include "NetEventCallback.h"
 #include "password/PasswordPrompt.h"
 #include <raknet/RakNetTypes.h>
+#include "../client/multiplayer/GuestWorld.h"
 #include "../world/level/LevelConstants.h"
 
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -81,8 +83,11 @@ public:
     void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, WorldInfoPacket* packet) override;
 
     bool getNearChunkProgress(int& received, int& total) const override;
+    WorldSettings* getWorldSettings() override { return world.get(); }
+    WorldPlayers* getWorldPlayers() override { return world.get(); }
     PasswordPrompt* getPasswordPrompt() override { return &passwordPrompt; }
 
 private:
@@ -115,6 +120,8 @@ private:
 
     bool isHealthReceived = false;
 
+    // Once the level is there
+    std::unique_ptr<GuestWorld> world;
     PasswordPrompt passwordPrompt;
     // From the host, before it closes the connection
     std::optional<DisconnectReason> disconnectReason;
