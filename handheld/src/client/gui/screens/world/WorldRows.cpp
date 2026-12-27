@@ -55,7 +55,8 @@ std::string WorldText::describe(const WorldPlayer& player) {
     if (player.role == PlayerRole::Host) return I18n::get("players.role.host");
     if (player.role == PlayerRole::Operator) return I18n::get("players.role.operator");
     const std::string gameType = getOwnGameType(player.ownGameType);
-    return player.isOldClient ? "0.8.1, " + gameType : gameType;
+    if (player.isOldClient) return "0.8.1, " + gameType;
+    return player.needsPassword ? I18n::get("players.role.needsPassword") : gameType;
 }
 
 std::string WorldText::getName(const WorldPlayer& player) {

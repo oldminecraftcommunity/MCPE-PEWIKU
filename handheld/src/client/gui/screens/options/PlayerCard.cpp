@@ -70,7 +70,7 @@ void PlayerCard::addActions(const WorldPlayers& players, const WorldPlayer& play
 }
 
 void PlayerCard::addOperator(const WorldPlayers& players, const WorldPlayer& player) {
-    const bool isOperator = player.role == PlayerRole::Operator;
+    const bool isOperator = player.isMadeOperator();
     const PlayerAction change = isOperator ? PlayerAction::TakeOperator : PlayerAction::MakeOperator;
     bottom = Bottom::Operator;
     operatorSwitch = &addChild(new ToggleRow(I18n::get("players.operator"), isOperator));
