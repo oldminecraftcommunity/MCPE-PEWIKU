@@ -1,13 +1,13 @@
-#ifndef NET_MINECRAFT_CLIENT_GUI_SCREENS__ChatScreen_H__
-#define NET_MINECRAFT_CLIENT_GUI_SCREENS__ChatScreen_H__
+#pragma once
 
-#include "../../Screen.h"
-#include "ChatInput.h"
+#include "ChatButtons.h"
+#include "ChatLayout.h"
 #include "ChatMessageList.h"
-#include "../../components/buttons/HeaderButton.h"
-#include "../../components/buttons/IconButton.h"
+#include "../../Screen.h"
+#include "../../components/TextField.h"
 
 class Chat;
+class WorldSettings;
 
 // The messages of the world and the line where the player types
 class ChatScreen : public Screen
@@ -15,7 +15,8 @@ class ChatScreen : public Screen
     using super = Screen;
 
 public:
-    ChatScreen();
+    /// @param isFromServer The message starts as one of the server, for those who manage the world
+    explicit ChatScreen(bool isFromServer = false);
 
     void init() override;
     void setupPositions() override;
@@ -29,29 +30,34 @@ public:
     bool closeOnPlayerHurt() override { return true; }
 
 protected:
+    void mouseClicked(const MouseAction& event) override;
     void keyPressed(int key) override;
     void keyboardNewChar(char c) override;
 
 private:
     Chat& chat();
+    // Null when the player cannot write from the server
+    WorldSettings* getManagedWorld();
     void sendMessage();
     // Closes the screen and forgets the text
     void cancel();
     // The system keyboard covers the lower half of a phone's screen
     void setKeyboardOpen(bool open);
+    int getBottom() const;
     void inputChanged();
-    void layoutInput();
     void showMessages();
+    void showNewCount();
 
-    HeaderButton back, hide;
-    IconButton action; // opens the system keyboard or sends the text
-    Button inputArea;
-    ChatInput input;
+    ChatEyeButton eye;
+    IconButton close, send;
+    ServerSwitch server;
+    NewMessagesButton newMessages;
+    TextField input;
+    Button inputArea; // opens the system keyboard
     ChatMessageList messages;
+    ChatLayout::Layout layout;
 
     bool hasSystemKeyboard = false;
     bool isSendRequested = false;
     int shownRevision = 0;
 };
-
-#endif /*NET_MINECRAFT_CLIENT_GUI_SCREENS__ChatScreen_H__*/

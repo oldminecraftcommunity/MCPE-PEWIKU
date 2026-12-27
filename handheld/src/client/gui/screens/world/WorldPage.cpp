@@ -2,11 +2,15 @@
 #include "PlayersPage.h"
 #include "RulesPage.h"
 #include "../PageScreen.h"
+#include "../chat/ChatScreen.h"
 #include "../../components/rows/CaptionedRow.h"
 #include "../../components/rows/LinkRow.h"
 #include "../../components/rows/SectionTitle.h"
 #include "../../components/rows/ValueRow.h"
+#include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
+
+constexpr int MessageIconWidth = 11;
 
 WorldPage::WorldPage(PageScreen& screen, WorldSettings& world, WorldPlayers& players)
     : Page(screen, "worldScreen.header"), world(world), players(players) {
@@ -51,6 +55,12 @@ void WorldPage::build() {
     }
     note = isGuest ? I18n::get("gui.readOnly") : "";
     isReadOnly = isGuest;
+    if (isGuest)
+        action.reset();
+    else
+        setAction(new HeaderButton(NewIcons::Message, "worldScreen.message", MessageIconWidth)).onClick = [this] {
+            minecraft.setScreen(new ChatScreen(true));
+        };
 
     addSpace(3);
     playersLink = &rows.addChild(new LinkRow(NewIcons::Players, I18n::get("players.header")));

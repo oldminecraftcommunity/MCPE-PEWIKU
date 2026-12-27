@@ -1,52 +1,25 @@
 #include "ChatMessageList.h"
-#include "../../Font.h"
-#include "../../components/ScrollListLayout.h"
-#include "../../../Minecraft.h"
+#include "../../components/ScrollDecor.h"
 #include "../../state/Chat.h"
 #include <algorithm>
 
-namespace {
+ChatMessageList::ChatMessageList() : content(addChild(new Content())) {}
 
-const int Padding = 2;
+void ChatMessageList::show(Font& font, const std::deque<ChatMessage>& messages, const ChatLayout::Layout& layout) {
+    const bool wasAtEnd = isAtEnd();
+    const IntRectangle& area = layout.messages;
+    content.lines.set(font, messages, ChatLayout::textWidth(area.w));
+    content.height = content.lines.getHeight();
+    barWay = layout.barWay;
 
-class ChatMessageItem : public GuiElement
-{
-public:
-    ChatMessageItem(Font* font, const std::string& text, int width)
-        : GuiElement(width), lines(font->wrapWords(text, float(width - 2 * Padding))) {
-        height = (int)lines.size() * font->lineHeight;
-    }
-
-    void render(Minecraft* mc, int, int) override {
-        float top = float(y);
-        for (const std::string& line : lines) {
-            mc->font->drawShadow(line, float(x + Padding), top, 0xffffffff);
-            top += mc->font->lineHeight;
-        }
-    }
-
-private:
-    std::vector<std::string> lines;
-};
-
-} // namespace
-
-void ChatMessageList::show(Font* font, const std::deque<ChatMessage>& messages, const IntRectangle& area) {
-    const bool isAtEnd = getHiddenHeightBelow() <= 0;
-    clearAll();
-    int total = 0;
-    for (const ChatMessage& message : messages)
-        total +=
-            addChild(new ChatMessageItem(font, ChatText::format(message), area.w - ScrollListLayout::BarSpace)).height;
-    height = (std::min)(total, area.h);
-    width = area.w;
-    x = area.x;
-    y = area.y + area.h - height;
+    const int shown = (std::min)(content.height, area.h);
+    setArea({area.x, area.bottom() - shown, area.w, shown});
     setupPositions();
-    if (isAtEnd) scrollBy(-getHiddenHeightBelow());
+    if (wasAtEnd) scrollToEnd();
 }
 
-int ChatMessageList::getHiddenHeightBelow() const {
-    if (children.empty()) return 0;
-    return children.back()->getArea().bottom() - getArea().bottom();
+void ChatMessageList::renderDecor(float hiddenAbove, float hiddenBelow, float) {
+    ScrollDecor decor;
+    decor.drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
+    decor.drawChatBar(barWay, height, content.height, hiddenAbove);
 }

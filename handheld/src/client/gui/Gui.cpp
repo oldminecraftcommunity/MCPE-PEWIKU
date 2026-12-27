@@ -2,6 +2,7 @@
 #include "Font.h"
 #include "IntRectangle.h"
 #include "Screen.h"
+#include "style/Colors.h"
 #include "style/Sheet.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
@@ -61,7 +62,7 @@ void Gui::render(float a) {
 
     glEnable(GL_BLEND);
     // The messages would mix with the text of most screens
-    if (!minecraft->screen || minecraft->screen->showsMessages()) renderChatMessages(screenWidth);
+    if (!minecraft->screen || minecraft->screen->showsMessages()) renderChatMessages();
     if (!minecraft->screen) hotbar.renderItemName();
 #if defined(DEBUG)
     renderDebugInfo();
@@ -78,6 +79,7 @@ void Gui::handleKeyPressed(int key) {
 void Gui::tick() {
     status.tick();
     chat.tick();
+    chatLines.set(*minecraft->font, chat.getMessages(), ChatLayout::textWidth(scale.lengthOf(minecraft->width)));
     hotbar.tick();
 }
 
@@ -258,33 +260,13 @@ void Gui::renderSleepAnimation(const int screenWidth, const int screenHeight) {
         amount = 1.0f - ((float)(timer - Player::SLEEP_DURATION) / (float)Player::WAKE_UP_DURATION);
     }
 
-    int color = (int)(220.0f * amount) << 24 | (0x101020);
-    fill(0, 0, screenWidth, screenHeight, color);
+    fill(0, 0, screenWidth, screenHeight, Colors::withOpacity(Colors::Sleep, amount));
 }
 
-void Gui::renderChatMessages(int screenWidth) {
+void Gui::renderChatMessages() {
     if (chat.isHidden() || chat.isOpen()) return;
-
-    const size_t maxLines = 10;
-    const float left = 2, top = 27, lineHeight = 9;
-    Font* font = minecraft->font;
-
-    std::vector<std::pair<std::string, int>> lines;
-    for (const ChatMessage& message : chat.getMessages()) {
-        const int alpha = (int)(255 * message.getOpacity());
-        if (alpha == 0) continue;
-        for (const std::string& line : font->wrapWords(ChatText::format(message), screenWidth - 2 * left))
-            lines.emplace_back(line, alpha);
-    }
-    if (lines.size() > maxLines) lines.erase(lines.begin(), lines.end() - maxLines);
-
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    float y = top;
-    for (const auto& line : lines) {
-        const int alpha = line.second;
-        fill(left, y - 1, left + screenWidth, y + 8, (alpha / 2) << 24);
-        glEnable(GL_BLEND);
-        font->drawShadow(line.first, left, y, 0xffffff + (alpha << 24));
-        y += lineHeight;
-    }
+    constexpr int MostLines = 10, Margin = 3;
+    const int bottom = scale.lengthOf(minecraft->height) - Hotbar::Height - Margin;
+    const int space = Mth::Min(bottom - ChatLayout::GameTop, MostLines * ChatLayout::InGame.line);
+    chatLines.render(minecraft, chatLines.fitNewest(space).first, ChatLayout::GameTop);
 }

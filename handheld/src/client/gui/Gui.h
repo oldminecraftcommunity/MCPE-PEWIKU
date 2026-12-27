@@ -6,6 +6,7 @@
 #include "GuiScale.h"
 #include "hud/Hotbar.h"
 #include "hud/PlayerStatus.h"
+#include "screens/chat/ChatLines.h"
 #include "state/Chat.h"
 #include "../renderer/RenderChunk.h"
 #include "../IConfigListener.h"
@@ -43,13 +44,14 @@ public:
 
 private:
     // The latest messages in the corner of the game
-    void renderChatMessages(int screenWidth);
+    void renderChatMessages();
     void renderSleepAnimation(int screenWidth, int screenHeight);
     void renderProgressIndicator(float a);
     void renderDebugInfo();
 
     Minecraft* minecraft;
     PlayerStatus status;
+    ChatLines chatLines{true};
 
     RenderChunk rcFeedbackOuter;
     RenderChunk rcFeedbackInner;
