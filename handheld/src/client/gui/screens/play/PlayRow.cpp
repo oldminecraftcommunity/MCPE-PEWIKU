@@ -1,6 +1,7 @@
 #include "PlayRow.h"
 #include "../../Font.h"
-#include "../../style/GuiColors.h"
+#include "../../components/rows/PlateSkin.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 
 constexpr int DetailSize = 24, DetailMargin = (PlayRow::Height - DetailSize) / 2;
@@ -31,9 +32,7 @@ void PlayRow::setupPositions() {
 }
 
 void PlayRow::render(Minecraft* minecraft, int xm, int ym) {
-    const bool isPressed = getState(xm, ym) == ControlState::Pressed;
-    fill(x, y, x + width, y + height, isPressed ? GuiColors::PressedRow : GuiColors::Row);
-    if (selected) outline(getArea(), GuiColors::White);
+    PlateSkin::draw(minecraft, getArea(), getState(xm, ym));
     Button::render(minecraft, xm, ym);
     detail.render(minecraft, xm, ym);
 }
@@ -42,7 +41,7 @@ void PlayRow::drawLine(Font* font, int line, const std::string& left, int color,
     const int textY = y + 7 + 12 * line;
     const int end = detail.visible ? detail.x - TextMargin : x + width - TextMargin;
     const int rightX = end - font->width(right);
-    if (!right.empty()) drawString(font, right, rightX, textY, GuiColors::Hint);
+    if (!right.empty()) drawString(font, right, rightX, textY, Colors::Dim);
     const int space = (right.empty() ? end : rightX - TextMargin) - (x + TextLeft);
     drawString(font, font->cutToWidth(left, (float)space), x + TextLeft, textY, color);
 }

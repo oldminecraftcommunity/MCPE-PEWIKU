@@ -1,7 +1,7 @@
 #include "WorldRow.h"
 #include "EditWorldScreen.h"
 #include "PlayListText.h"
-#include "../../style/GuiColors.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 #include "../../../../platform/time.h"
@@ -26,14 +26,13 @@ WorldRow::WorldRow(Minecraft* minecraft, const LevelSummary& world)
     addDetail(Icons::Edit, [this, minecraft] { minecraft->setScreen(new EditWorldScreen(this->world)); });
 }
 
-void WorldRow::renderFace(Minecraft* minecraft, ControlState state) {
+void WorldRow::renderFace(Minecraft* minecraft, ControlState) {
     const IntRectangle area = getPictureArea();
     if (snapshot.isLoaded()) {
         snapshot.draw(area);
     } else {
         ItemRenderer::renderGuiItem(minecraft->textures, &icon, area.x + 1.0f, area.y + 1.0f, area.w - 2.0f, 1);
     }
-    const bool isHighlighted = state == ControlState::Hovered;
-    drawLine(minecraft->font, 0, world.name, isHighlighted ? GuiColors::HoveredText : GuiColors::White);
-    drawLine(minecraft->font, 1, description, GuiColors::Hint, size);
+    drawLine(minecraft->font, 0, world.name, Colors::White);
+    drawLine(minecraft->font, 1, description, Colors::Dim, size);
 }

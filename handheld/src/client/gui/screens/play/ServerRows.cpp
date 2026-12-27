@@ -1,8 +1,9 @@
 #include "ServerRows.h"
-#include "DeleteScreens.h"
 #include "PlayListText.h"
+#include "PlayScreen.h"
 #include "../loading/ServerJoin.h"
-#include "../../style/GuiColors.h"
+#include "../../components/QuestionWindow.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/Textures.h"
 
@@ -27,16 +28,11 @@ LanServerRow::LanServerRow(Minecraft* minecraft, const PingedCompatibleServer& s
     onClick = [this, minecraft] { ServerJoin::start(*minecraft, this->server); };
 }
 
-void LanServerRow::renderFace(Minecraft* minecraft, ControlState state) {
+void LanServerRow::renderFace(Minecraft* minecraft, ControlState) {
     renderAntenna(minecraft, true);
-    const bool isHighlighted = state == ControlState::Hovered;
+    drawLine(minecraft->font, 0, server.name.C_String(), Colors::White, getStatus(server));
     drawLine(
-        minecraft->font, 0, server.name.C_String(), isHighlighted ? GuiColors::HoveredText : GuiColors::White,
-        getStatus(server)
-    );
-    drawLine(
-        minecraft->font, 1, I18n::get("playscreen.localNetwork") + "  " + server.address.ToString(false),
-        GuiColors::Hint
+        minecraft->font, 1, I18n::get("playscreen.localNetwork") + "  " + server.address.ToString(false), Colors::Dim
     );
 }
 
@@ -52,25 +48,28 @@ SavedServerRow::SavedServerRow(
         server.address = *address;
         ServerJoin::start(*minecraft, server);
     };
-    addDetail(Icons::Delete, [this, minecraft] { minecraft->setScreen(new DeleteServerScreen(this->saved.server)); });
+    addDetail(Icons::Delete, [this, minecraft] {
+        const ExternalServer& server = this->saved.server;
+        askQuestion(
+            *minecraft->screen, I18n::get("selectServer.deleteQuestion"), "'" + server.name + "'",
+            I18n::get("createWorldScreen.delete"), ButtonColor::Red, [minecraft, id = server.id] {
+                minecraft->externalServers.remove(id);
+                minecraft->setScreen(new PlayScreen(PlayScreen::Servers));
+            }
+        );
+    });
 }
 
-void SavedServerRow::renderFace(Minecraft* minecraft, ControlState state) {
+void SavedServerRow::renderFace(Minecraft* minecraft, ControlState) {
     static const char* const searching[] = {"O o o", "o O o", "o o O", "o O o"};
     const PingedCompatibleServer* answer = browser.getAnswer(saved);
     const ExternalServer& server = saved.server;
-    const bool isHighlighted = state == ControlState::Hovered;
 
     renderAntenna(minecraft, answer != nullptr);
     drawLine(
-        minecraft->font, 0, server.name,
-        isHighlighted ? GuiColors::HoveredText
-        : answer      ? GuiColors::White
-                      : GuiColors::Hint,
+        minecraft->font, 0, server.name, answer ? (int)Colors::White : (int)Colors::Dim,
         answer ? getStatus(*answer) : searching[ticks / 2 % 4]
     );
     const std::string address = server.address + ':' + std::to_string(server.port);
-    drawLine(
-        minecraft->font, 1, answer ? answer->name.C_String() + std::string("  ") + address : address, GuiColors::Hint
-    );
+    drawLine(minecraft->font, 1, answer ? answer->name.C_String() + std::string("  ") + address : address, Colors::Dim);
 }

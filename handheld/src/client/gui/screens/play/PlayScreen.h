@@ -1,8 +1,8 @@
 #pragma once
 
-#include "PlayTabButton.h"
 #include "../MenuScreen.h"
-#include "../../components/ScrollList.h"
+#include "../../components/CategoryColumn.h"
+#include "../../components/PageList.h"
 #include "../../../../network/ServerBrowser.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
 #include <memory>
@@ -26,7 +26,6 @@ public:
 
 protected:
     void close() override;
-    void renderBackdrop() override;
 
 private:
     bool hasTabs() const;
@@ -42,13 +41,13 @@ private:
 
     HeaderButton create, addServer;
     IconButton viewButton;
-    PlayTabButton worldsTab, serversTab;
+    CategoryColumn tabs;
     Tab chosenTab;
 
     LevelSummaryList worlds;
     int firstWorldIndex = 0; // in the order of the keys
     std::unique_ptr<ServerBrowser> servers;
-    ScrollList rows;
+    PageList rows;
     std::vector<LanServerRow*> lanRows; // owned by the list
     ServerList shownLanServers;
 };

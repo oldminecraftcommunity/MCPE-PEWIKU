@@ -3,38 +3,28 @@
 #include "CreateWorldScreen.h"
 #include "ServerRows.h"
 #include "WorldRow.h"
-#include "../SidebarLayout.h"
-#include "../../components/LabeledRow.h"
 #include "../../components/TextRow.h"
-#include "../../components/form/FormLayout.h"
-#include "../../style/GuiColors.h"
+#include "../../components/rows/SectionTitle.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
 #include <algorithm>
 
-constexpr int ColumnWidth = 340, SideMargin = 8, RowGap = 3;
+constexpr int RowGap = 3;
 
 PlayScreen::PlayScreen(Tab tab)
     : MenuScreen("playscreen.header.local"),
       create("playscreen.create", ButtonColor::Green),
       addServer("playscreen.add", ButtonColor::Green),
-      viewButton(Icons::Tabs, HeaderButton::Height, HeaderButton::Height),
-      worldsTab(Icons::Worlds),
-      serversTab(Icons::Antenna),
+      viewButton(NewIcons::Tabs, HeaderButton::Height, HeaderButton::Height),
       chosenTab(tab) {
     create.onClick = [this] { minecraft->setScreen(new CreateWorldScreen()); };
     addServer.onClick = [this] { minecraft->setScreen(new AddServerScreen()); };
     viewButton.onClick = [this] { switchView(); };
-    worldsTab.onClick = [this] { choose(Worlds); };
-    serversTab.onClick = [this] { choose(Servers); };
+    tabs.add(NewIcons::World, [this] { choose(Worlds); });
+    tabs.add(NewIcons::Network, [this] { choose(Servers); });
 
-    addHeaderButton(create);
-    addHeaderButton(addServer);
-    addHeaderButton(viewButton);
-    buttons.push_back(&worldsTab);
-    buttons.push_back(&serversTab);
-
-    rows.endSpace = FormLayout::EndSpace;
+    header.right = {&create, &addServer, &viewButton};
     rows.gap = RowGap;
     list = &rows;
 }
@@ -91,15 +81,15 @@ void PlayScreen::rebuild() {
     create.visible = showsWorlds;
     addServer.visible = !showsWorlds;
     // The button shows the view that it leads to
-    viewButton.icon = hasTabs() ? Icons::Sections : Icons::Tabs;
-    worldsTab.visible = serversTab.visible = hasTabs();
-    worldsTab.chosen = showsWorlds;
-    serversTab.chosen = showsServers;
-    serversTab.count = (int)shownLanServers.size();
+    viewButton.icon = hasTabs() ? NewIcons::List : NewIcons::Tabs;
+    tabs.choose(chosenTab);
+    tabs.setBadge(Servers, (int)shownLanServers.size());
+    buttons = {&back, &create, &addServer, &viewButton};
+    if (hasTabs()) buttons.push_back(&tabs);
 
     tabOrder.push_back(showsWorlds ? &create : &addServer);
     tabOrder.push_back(&viewButton);
-    if (hasTabs()) tabOrder.insert(tabOrder.end(), {&worldsTab, &serversTab});
+    if (hasTabs()) tabs.collectControls(tabOrder);
     tabOrder.push_back(&back);
     setupPositions();
     if (isWalking) selectFirstControl();
@@ -108,9 +98,8 @@ void PlayScreen::rebuild() {
 void PlayScreen::addServers() {
     if (!hasTabs()) {
         auto* add = new HeaderButton("playscreen.add");
-        add->translate(*font);
         add->onClick = addServer.onClick;
-        rows.addChild(new LabeledRow(I18n::get("playscreen.servers"), GuiColors::Label, add));
+        rows.addChild(new SectionTitle(I18n::get("playscreen.servers"))).setButton(*font, add);
         tabOrder.push_back(add);
     }
     for (const ServerBrowser::SavedServer& saved : servers->getSavedServers())
@@ -120,15 +109,15 @@ void PlayScreen::addServers() {
         addRow(lanRows.back());
     }
     if (hasTabs() && servers->getSavedServers().empty() && shownLanServers.empty())
-        rows.addChild(new TextRow(*font, I18n::get("playscreen.noServers"), GuiColors::Hint));
+        rows.addChild(new TextRow(*font, I18n::get("playscreen.noServers"), Colors::Hint));
 }
 
 void PlayScreen::addWorlds() {
-    if (!hasTabs()) rows.addChild(new TextRow(*font, I18n::get("playscreen.worlds"), GuiColors::Label));
+    if (!hasTabs()) rows.addChild(new SectionTitle(I18n::get("playscreen.worlds"), SectionTitle::AfterPlates));
     firstWorldIndex = (int)tabOrder.size();
     for (const LevelSummary& world : worlds)
         addRow(new WorldRow(minecraft, world));
-    if (worlds.empty()) rows.addChild(new TextRow(*font, I18n::get("playscreen.noWorlds"), GuiColors::Hint));
+    if (worlds.empty()) rows.addChild(new TextRow(*font, I18n::get("playscreen.noWorlds"), Colors::Hint));
 }
 
 void PlayScreen::addRow(PlayRow* row) {
@@ -139,12 +128,11 @@ void PlayScreen::addRow(PlayRow* row) {
 
 void PlayScreen::setupPositions() {
     MenuScreen::setupPositions();
-    const int left = hasTabs() ? SidebarLayout::Width : 0;
-    const auto sidebar = SidebarLayout::calculate(width, height, HeaderBar::Height, TabCount);
-    worldsTab.setArea(sidebar.button(Worlds));
-    serversTab.setArea(sidebar.button(Servers));
-    rows.setArea(FormLayout::placeList(left, width - left, HeaderBar::Height, height, ColumnWidth, SideMargin));
-    rows.setupPositions();
+    const auto page =
+        PageLayout::calculate(width, height, hasTabs(), hasTabs() ? PageLayout::BesideColumn : PageLayout::Worlds);
+    tabs.setArea(page.column);
+    tabs.setupPositions();
+    rows.place(page);
 }
 
 void PlayScreen::tick() {
@@ -167,9 +155,4 @@ void PlayScreen::updateLanServers() {
     }
     for (size_t i = 0; i < lanRows.size(); ++i)
         lanRows[i]->server = found[i];
-}
-
-void PlayScreen::renderBackdrop() {
-    MenuScreen::renderBackdrop();
-    if (hasTabs()) fill(0, 0, SidebarLayout::Width, height, GuiColors::Sidebar);
 }
