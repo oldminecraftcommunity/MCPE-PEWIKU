@@ -8,6 +8,7 @@ namespace ChoiceLayout {
 
 constexpr int LineHeight = 22, LineWithItems = 26;
 constexpr int TextMargin = 3; // at both sides of a text, the least
+constexpr int LineMargin = 5; // the same, a strip with less than that gets another line
 
 struct Span {
     int x, width;
@@ -41,12 +42,45 @@ inline std::vector<Span> split(int x, int width, const std::vector<int>& textWid
     return parts;
 }
 
-// Lines of equal places. A part takes one or more of them and goes to the next line when they are not left there.
+// The parts of several lines
 struct Places {
     std::vector<IntRectangle> parts;
     IntRectangle whole; // up to the last used place
 };
 
+// All in one line, or in the fewest lines where each text has its margins. Only the last line can have fewer parts, and
+// they fill it too.
+inline Places wrap(int x, int y, int width, int lineHeight, const std::vector<int>& textWidths) {
+    const int count = (int)textWidths.size();
+    const auto getLine = [&](int first, int inLine) {
+        const int end = first + inLine < count ? first + inLine : count;
+        return std::vector<int>(textWidths.begin() + first, textWidths.begin() + end);
+    };
+    const auto fits = [&](int inLine) {
+        for (int first = 0; first < count; first += inLine) {
+            int needed = 0;
+            for (int text : getLine(first, inLine))
+                needed += text + 2 * LineMargin;
+            if (needed > width) return false;
+        }
+        return true;
+    };
+    int inLine = count;
+    while (inLine > 1 && !fits(inLine))
+        inLine = (inLine + 1) / 2;
+
+    Places result;
+    int bottom = y;
+    for (int first = 0; first < count; first += inLine) {
+        for (const Span& part : split(x, width, getLine(first, inLine)))
+            result.parts.push_back({part.x, bottom, part.width, lineHeight});
+        bottom += lineHeight;
+    }
+    result.whole = {x, y, width, bottom - y};
+    return result;
+}
+
+// Lines of equal places. A part takes one or more of them and goes to the next line when they are not left there.
 inline Places place(int x, int y, int width, int lineHeight, int columns, const std::vector<int>& spans) {
     Places result;
     int line = 0, column = 0, widest = 0;

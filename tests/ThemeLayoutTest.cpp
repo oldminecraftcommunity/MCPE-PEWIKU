@@ -119,6 +119,23 @@ TEST_CASE("One of several shares the strip equally until a text needs more") {
     }
 }
 
+TEST_CASE("Choices that are too long for one line go to the next one") {
+    using ChoiceLayout::wrap;
+    // The Spanish sets of graphics in windows of 1280x720 and 1024x768
+    const std::vector<int> sets = {38, 45, 52, 42};
+    CHECK(name(wrap(44, 28, 265, 22, sets).whole) == "44,28 265x22");
+    const auto narrow = wrap(44, 28, 201, 22, sets);
+    CHECK(name(narrow.whole) == "44,28 201x44");
+    CHECK(name(narrow.parts[1]) == "144,28 101x22");
+    CHECK(name(narrow.parts[2]) == "44,50 100x22");
+
+    const auto three = wrap(10, 0, 100, 22, {40, 40, 40});
+    CHECK(name(three.parts[1]) == "60,0 50x22");
+    CHECK(name(three.parts[2]) == "10,22 100x22");
+    // A text that is too long for a whole line stands there alone
+    CHECK(name(wrap(10, 0, 100, 22, {120, 20}).whole) == "10,0 100x44");
+}
+
 TEST_CASE("The sizes of a world stand in two lines") {
     // Three sizes, then one more and the infinite world, which takes two places
     const auto sizes = ChoiceLayout::place(10, 50, 300, 22, 3, {1, 1, 1, 1, 2});
@@ -255,6 +272,10 @@ TEST_CASE("The players of the pause are level with the buttons") {
     CHECK(name(pause.thirdPerson) == "118,86 26x26");
     CHECK(name(pause.players) == "176,56 128x86");
     CHECK(pause.titleY == 42);
+
+    const auto narrow = calculate(256, 192, 3, 1, 3, 0);
+    CHECK(name(narrow.column) == "8,62 116x86");
+    CHECK(name(narrow.players) == "132,62 116x86");
     // Five players fit, the sixth one makes the list higher
     CHECK(calculate(320, 180, 3, 1, 5, 0).players.h == 86);
     CHECK(calculate(320, 180, 3, 1, 6, 0).players.h == 102);

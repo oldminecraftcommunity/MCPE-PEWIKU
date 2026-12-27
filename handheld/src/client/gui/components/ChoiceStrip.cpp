@@ -92,17 +92,11 @@ void ChoiceStrip::setupPositions() {
         spans.push_back(at(i).choice.places);
         if (!at(i).choice.item.isNull()) lineHeight = ChoiceLayout::LineWithItems;
     }
-    if (columns > 0) {
-        const auto places = ChoiceLayout::place(x, y, width, lineHeight, columns, spans);
-        for (int i = 0; i < count; ++i)
-            at(i).setArea(places.parts[i]);
-        plate = places.whole;
-    } else {
-        const auto parts = ChoiceLayout::split(x, width, widths);
-        for (int i = 0; i < count; ++i)
-            at(i).setArea(IntRectangle(parts[i].x, y, parts[i].width, lineHeight));
-        plate = IntRectangle(x, y, width, lineHeight);
-    }
+    const auto places = columns > 0 ? ChoiceLayout::place(x, y, width, lineHeight, columns, spans)
+                                    : ChoiceLayout::wrap(x, y, width, lineHeight, widths);
+    for (int i = 0; i < count; ++i)
+        at(i).setArea(places.parts[i]);
+    plate = places.whole;
     height = plate.h;
 }
 

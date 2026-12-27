@@ -19,7 +19,8 @@ public:
         int places = 1;                     // in a strip with columns
     };
 
-    // With columns the parts stand in lines of so many equal places, else all of them share the width
+    // With columns the parts stand in lines of so many equal places, else they share the width, in several lines when
+    // the texts are too long for one
     explicit ChoiceStrip(Font& font, int columns = 0);
 
     void add(const Choice& choice);

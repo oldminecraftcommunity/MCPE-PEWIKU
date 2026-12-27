@@ -27,27 +27,31 @@ struct Layout {
 };
 
 inline Layout calculate(int width, int height, int rows, int settingsRow, int players, int notesHeight) {
-    const int unit = width / 20, widest = 190, margin = 8;
-    const int columnWidth = 8 * unit < widest ? 8 * unit : widest;
+    constexpr int Widest = 190, Margin = 8, NarrowWindow = 280;
+    // The texts of the buttons need the space of the margins in a narrow window
+    const bool isNarrow = width < NarrowWindow;
+    const int side = isNarrow ? Margin : width / 20;
+    const int wanted = isNarrow ? (width - 3 * Margin) / 2 : 8 * side;
+    const int columnWidth = wanted < Widest ? wanted : Widest;
     const int step = height >= 200 ? 32 : 30;
     const int columnHeight = step * rows - (step - ButtonHeight);
     const int top = (height - TitleSpace - columnHeight) / 2;
 
     Layout layout;
     layout.titleY = top + TitleY;
-    layout.column = {unit, top + TitleSpace, columnWidth, columnHeight};
+    layout.column = {side, top + TitleSpace, columnWidth, columnHeight};
     layout.step = step;
     layout.thirdPerson = {
         layout.column.right() - ButtonHeight, layout.column.y + step * settingsRow, ButtonHeight, ButtonHeight
     };
 
     const int noteSpace = notesHeight > 0 ? NoteGap + notesHeight : 0;
-    const int highest = height - margin - noteSpace - layout.column.y;
+    const int highest = height - Margin - noteSpace - layout.column.y;
     int listHeight = PlayerHeight * players + 2 * ListPadding;
     if (listHeight < columnHeight) listHeight = columnHeight;
     if (listHeight > highest) listHeight = highest;
-    layout.players = {width - 9 * unit, layout.column.y, 8 * unit, listHeight};
-    layout.notes = {layout.players.x, layout.players.bottom() + (notesHeight > 0 ? NoteGap : 0), 8 * unit, notesHeight};
+    layout.players = {width - side - wanted, layout.column.y, wanted, listHeight};
+    layout.notes = {layout.players.x, layout.players.bottom() + (notesHeight > 0 ? NoteGap : 0), wanted, notesHeight};
     return layout;
 }
 
