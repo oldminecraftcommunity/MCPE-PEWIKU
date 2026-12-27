@@ -95,6 +95,19 @@ TEST_CASE("Broken options keep or limit the value") {
     CHECK(options.viewDistance == 3);
 }
 
+TEST_CASE("The density of the screen that did not fit the old limit comes back") {
+    const auto read = [](float real, const char* saved) {
+        Options options;
+        options.pixelsPerMillimeter = real;
+        options.read({"gfx_pixelspermm", saved});
+        return options.pixelsPerMillimeter;
+    };
+    CHECK(read(17.4f, "12") == 17.4f);
+    CHECK(read(17.4f, "11.5") == 11.5f);
+    CHECK(read(17.4f, "20") == 20.f);
+    CHECK(read(10.f, "12") == 12.f);
+}
+
 TEST_CASE("Slider maps the pointer to values and steps") {
     CHECK(SliderLayout::percentage(50, 100, 20) == 0.f);
     CHECK(SliderLayout::percentage(50, 100, 100) == 0.5f);

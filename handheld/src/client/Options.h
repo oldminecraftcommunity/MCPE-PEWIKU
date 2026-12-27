@@ -84,7 +84,7 @@ public:
 
 private:
     static constexpr float PIXELS_PER_MILLIMETER_MIN_VALUE = 3.0f;
-    static constexpr float PIXELS_PER_MILLIMETER_MAX_VALUE = 12.0f;
+    static constexpr float PIXELS_PER_MILLIMETER_MAX_VALUE = 24.0f;
     static constexpr int FOV_MIN_VALUE = 30;
     static constexpr int FOV_MAX_VALUE = 110;
     static const char* RENDER_DISTANCE_NAMES[];

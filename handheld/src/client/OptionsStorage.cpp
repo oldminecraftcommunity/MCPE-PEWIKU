@@ -114,11 +114,17 @@ template <class Visitor> void Options::visitSaved(Visitor& visit) {
 }
 
 void Options::read(const StringVector& keysAndValues) {
+    // Older versions had a lower limit, and the density of many phones did not fit
+    constexpr float OldMaxPixelsPerMillimeter = 12;
+    const float realPixelsPerMillimeter = pixelsPerMillimeter;
+
     for (size_t i = 0; i + 1 < keysAndValues.size(); i += 2) {
         Reader reader(keysAndValues[i], keysAndValues[i + 1]);
         visitSaved(reader);
     }
 
+    if (pixelsPerMillimeter == OldMaxPixelsPerMillimeter && realPixelsPerMillimeter > OldMaxPixelsPerMillimeter)
+        pixelsPerMillimeter = realPixelsPerMillimeter;
     if (username.empty()) username = PlayerName::random();
 }
 
