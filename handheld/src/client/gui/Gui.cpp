@@ -9,6 +9,7 @@
 #include "../renderer/Tesselator.h"
 #include "../renderer/VertexArrays.h"
 #include "../player/input/IInputHolder.h"
+#include "../player/input/touchscreen/TouchControlsInput.h"
 #include "../gamemode/GameMode.h"
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
@@ -266,7 +267,9 @@ void Gui::renderSleepAnimation(const int screenWidth, const int screenHeight) {
 void Gui::renderChatMessages() {
     if (chat.isHidden() || chat.isOpen()) return;
     constexpr int MostLines = 10, Margin = 3;
-    const int bottom = scale.lengthOf(minecraft->height) - Hotbar::Height - Margin;
-    const int space = Mth::Min(bottom - ChatLayout::GameTop, MostLines * ChatLayout::InGame.line);
+    int bottom = scale.lengthOf(minecraft->height) - Hotbar::Height;
+    if (minecraft->useTouchscreen())
+        bottom = Mth::Min(bottom, scale.pixelAt(TouchControlsInput::makeLayout(*minecraft).getWalkArea().y));
+    const int space = Mth::Min(bottom - Margin - ChatLayout::GameTop, MostLines * ChatLayout::InGame.line);
     chatLines.render(minecraft, chatLines.fitNewest(space).first, ChatLayout::GameTop);
 }
