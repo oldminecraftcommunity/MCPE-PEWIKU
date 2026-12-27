@@ -12,6 +12,7 @@
 #include "util/StringUtils.h"
 #include "world/Difficulty.h"
 #include "world/entity/player/PlayerTags.h"
+#include "world/settings/NewWorld.h"
 #include "world/settings/SavedWorld.h"
 
 namespace {
@@ -155,6 +156,22 @@ TEST_CASE("The book keeps marks of passwords and the characters of nicks") {
     const PasswordBook forgotten(folder.path);
     CHECK_FALSE(forgotten.hasNick("Igor Two"));
     CHECK(forgotten.getCharacterId("Igor Two") == -77);
+}
+
+TEST_CASE("The passwords of a new world wait for its folder") {
+    NewWorld form;
+    form.setPassword(HostPassword::Operator, "a mistake");
+    form.setPassword(HostPassword::Operator, "");
+    form.setPassword(HostPassword::Server, "secret");
+    CHECK(form.hasPassword(HostPassword::Server));
+    CHECK_FALSE(form.hasPassword(HostPassword::Operator));
+
+    const TestFolder folder;
+    form.savePasswords(folder.path);
+    const PasswordBook book(folder.path);
+    REQUIRE(book.has(HostPassword::Server));
+    CHECK(book.get(HostPassword::Server)->isOf("secret"));
+    CHECK_FALSE(book.has(HostPassword::Operator));
 }
 
 TEST_CASE("The pages of a closed world change its files") {

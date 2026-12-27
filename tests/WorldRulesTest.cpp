@@ -99,7 +99,7 @@ TEST_CASE("A new world starts with the rules of its form, the reset leaves those
     form.setRule(WorldRule::PlayerPasswords, true);
     CHECK(form.countChangedRules() == 1);
     CHECK(form.isRuleChanged(WorldRule::DayCycle));
-    CHECK_FALSE(form.canEditRule(WorldRule::PlayerPasswords));
+    CHECK(form.canEditRule(WorldRule::PlayerPasswords));
 
     const LevelSettings settings = form.getLevelSettings();
     const LevelData world(settings, form.getName());
