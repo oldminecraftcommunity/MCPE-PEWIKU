@@ -9,6 +9,7 @@
 #include "PlayerData.h"
 #include "../LevelSettings.h"
 #include "../dimension/Dimension.h"
+#include "../rules/WorldRules.h"
 
 // sorry for RakNet dependency, but I really like using BitStream
 #include <raknet/BitStream.h>
@@ -18,6 +19,9 @@
 class LevelData
 {
 public:
+    // The sky of a world without days stands at noon, unless it was stopped at another time
+    static constexpr int AlwaysDayTime = 5000;
+
     LevelData() = default;
     LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion = -1);
     explicit LevelData(const CompoundTag& tag);
@@ -53,7 +57,7 @@ public:
     void setLoadedPlayerTag(std::optional<CompoundTag> playerTag);
     void setDimension(int dimension);
 
-    std::string getLevelName();
+    std::string getLevelName() const;
     void setLevelName(const std::string& levelName);
 
     int getGeneratorVersion() const;
@@ -66,6 +70,15 @@ public:
     void setStorageVersion(int version);
     int getGameType() const;
     void setGameType(int type);
+    // Worlds of older versions have none
+    bool hasDifficulty() const { return difficulty.has_value(); }
+    int getDifficulty() const;
+    void setDifficulty(int difficulty);
+    // DayCycle is the stop time, the other rules are kept apart
+    bool getRule(WorldRule rule) const;
+    void setRule(WorldRule rule, bool isOn);
+    WorldRules getRules() const;
+    void setRules(const WorldRules& rules);
     bool getSpawnMobs() const;
     void setSpawnMobs(bool doSpawn);
     // The time of the day at which the sky stands still, -1 when it moves
@@ -90,9 +103,10 @@ private:
     std::optional<CompoundTag> loadedPlayerTag;
     int dimension = Dimension::NORMAL;
     int gameType = GameType::Default;
+    std::optional<int> difficulty;
+    WorldRules rules;
     int storageVersion = 0;
     int stopTime = -1;
-    bool spawnMobs = gameType == GameType::Survival;
     //@note: This version is never written or loaded to disk. The only purpose
     //       is to use it in the level generator on server and clients.
     int generatorVersion = SharedConstants::GeneratorVersion;

@@ -288,6 +288,18 @@ gameMode.hardcore=Hardcore Mode!
 gameMode.spectator=Spectator Mode
 gameMode.survival=Survival Mode
 
+gamerule.dayCycle=Day and night change
+gamerule.deathMessages=Show deaths in chat
+gamerule.fallDamage=Fall damage
+gamerule.fireSpread=Fire spreads
+gamerule.keepInventory=Keep items after death
+gamerule.mobGriefing=Mobs break blocks
+gamerule.mobLoot=Mobs drop loot
+gamerule.mobPickup=Mobs pick up items
+gamerule.mobSpawning=Mobs spawn
+gamerule.nameTags=Names above players
+gamerule.pvp=Players can hurt each other
+
 generator.amplified=AMPLIFIED
 generator.amplified.info=Notice: Just for fun, requires beefy computer
 generator.customized=Customized

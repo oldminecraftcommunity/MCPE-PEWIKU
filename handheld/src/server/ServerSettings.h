@@ -17,7 +17,8 @@ public:
         std::string description;
     };
 
-    /// The settings before the owner chooses any. The world in the folder, if there is one, keeps its game type
+    /// The settings before the owner chooses any. The world in the folder, if there is one, keeps its game type and
+    /// difficulty
     static ServerSettings getDefaults(const std::string& worldFolder);
 
     /// @return The properties that are not settings or have a value that does not fit

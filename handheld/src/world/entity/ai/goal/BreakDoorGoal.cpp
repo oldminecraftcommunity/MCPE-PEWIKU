@@ -13,7 +13,7 @@ constexpr int CrackTime = DoorBreakTime / 10;
 BreakDoorGoal::BreakDoorGoal(Mob* mob) : super(mob), breakTime(0) {}
 
 bool BreakDoorGoal::canUse() {
-    if (!super::canUse()) return false;
+    if (!mob->level->getRule(WorldRule::MobGriefing) || !super::canUse()) return false;
     return !doorTile->isOpen(mob->level, doorX, doorY, doorZ);
 }
 

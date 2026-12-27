@@ -19,6 +19,8 @@ public:
     Explosion(Level* level, Entity* source, float x, float y, float z, float r);
 
     void explode();
+    // Hurts and pushes, but breaks nothing
+    void keepBlocks();
     void finalizeExplosion();
 
     float x, y, z;

@@ -52,6 +52,7 @@ class EntityDataPacket;
 class RotateHeadPacket;
 class SetEntityLinkPacket;
 class PlayerInputPacket;
+class WorldSettings;
 class Minecraft;
 class Level;
 
@@ -68,6 +69,8 @@ public:
     // The chunks around the player that a guest waits for (NearChunks), and how many have come; false where the
     // world is not loaded from a host
     virtual bool getNearChunkProgress(int& received, int& total) const { return false; }
+    // The world that is being played, null until it is there
+    virtual WorldSettings* getWorldSettings() { return nullptr; }
     virtual ~NetEventCallback() = default;
 
     virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};

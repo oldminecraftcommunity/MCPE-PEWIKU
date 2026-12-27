@@ -6,6 +6,7 @@
 #include <string>
 #include "../entity/EntityTypes.h"
 
+class DamageSource;
 class Entity;
 class TripodCamera;
 class Player;
@@ -39,6 +40,8 @@ public:
     virtual void levelEvent(Player* source, int type, int x, int y, int z, int data) {}
     virtual void tileEvent(int x, int y, int z, int b0, int b1) {}
     virtual void tileEntityChanged(int x, int y, int z, TileEntity* te) {}
+    // Only the host tells it
+    virtual void playerDied(Player& player, const DamageSource& source) {}
 };
 
 #endif /*NET_MINECRAFT_WORLD_LEVEL__LevelListener_H__*/

@@ -116,6 +116,10 @@ void Explosion::explode() {
     }
 }
 
+void Explosion::keepBlocks() {
+    std::erase_if(toBlow, [this](const TilePos& pos) { return level->getTile(pos.x, pos.y, pos.z) != 0; });
+}
+
 void Explosion::finalizeExplosion() {
     level->playSound(
         x, y, z, "random.explode", 4, (1 + (level->random.nextFloat() - level->random.nextFloat()) * 0.2f) * 0.7f

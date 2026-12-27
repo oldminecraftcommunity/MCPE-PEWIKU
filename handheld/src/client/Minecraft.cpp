@@ -13,6 +13,7 @@
 #include "../world/level/tile/Tile.h"
 #include "../world/level/storage/LevelStorageSource.h"
 #include "../world/level/storage/LevelStorage.h"
+#include "../world/settings/WorldSettings.h"
 #include "player/input/KeyboardInput.h"
 #ifndef STANDALONE_SERVER
 #include "player/input/touchscreen/TouchInputHolder.h"
@@ -168,6 +169,8 @@ void Minecraft::selectLevel(const std::string& levelId, const std::string& level
     level = new ServerLevel(
         storageSource->selectLevel(levelId, false), levelName, settings, SharedConstants::GeneratorVersion
     );
+    // Before the worlds got their own there was one for all of them
+    if (!level->getLevelData()->hasDifficulty()) level->setDifficulty(options.difficulty);
 
     // note: settings is useless beyond this point, since it's
     //       either copied to LevelData (or LevelData read from file)
@@ -454,11 +457,6 @@ void Minecraft::tick(int nTick, int maxTick) {
 
             levelRenderer->tick();
 #endif
-            if (!level->isClientSide && level->difficulty != options.difficulty) {
-                level->difficulty = options.difficulty;
-                raknetInstance->send(new AdventureSettingsPacket(level->adventureSettings, level->difficulty));
-            }
-
             level->tickEntities();
             level->tick();
 #ifndef STANDALONE_SERVER
@@ -703,8 +701,10 @@ void Minecraft::tickInput() {
                     if (player->inventory->getItem(i)) player->inventory->dropSlot(i, false);
             }
             if (key == Keyboard::KEY_M) {
-                options.difficulty =
-                    (options.difficulty == Difficulty::PEACEFUL) ? Difficulty::NORMAL : Difficulty::PEACEFUL;
+                if (WorldSettings* world = getWorldSettings())
+                    world->setDifficulty(
+                        level->difficulty == Difficulty::PEACEFUL ? Difficulty::NORMAL : Difficulty::PEACEFUL
+                    );
                 //setIsCreativeMode( !isCreativeMode() );
             }
 
@@ -1116,6 +1116,10 @@ bool Minecraft::hostMultiplayer(int port, int maxGuests) {
     return isHosting;
 }
 
+WorldSettings* Minecraft::getWorldSettings() {
+    return netCallback ? netCallback->getWorldSettings() : nullptr;
+}
+
 void Minecraft::updatePortForwarding() {
     const RakNet::RakPeerInterface* peer = raknetInstance->getPeer();
     const bool isHosting = netCallback && raknetInstance->isServer() && peer && peer->IsActive();
@@ -1342,4 +1346,6 @@ void Minecraft::optionUpdated(const Options::Option* option, int value) {
         option == &Options::Option::TOUCH_BUTTON_SIZE)
         setSize(width, height);
 #endif
+    WorldSettings* world = option == &Options::Option::DIFFICULTY ? getWorldSettings() : nullptr;
+    if (world) world->setDifficulty(value);
 }

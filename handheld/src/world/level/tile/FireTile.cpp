@@ -93,6 +93,8 @@ void FireTile::tick(Level* level, int x, int y, int z, Random* random) {
         }
     }
 
+    if (!level->getRule(WorldRule::FireSpread)) return;
+
     const bool humid = level->getBiome(x, z)->isHumid();
     const int sideChance = humid ? 250 : 300;
     const int verticalChance = humid ? 200 : 250;

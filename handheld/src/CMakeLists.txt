@@ -81,6 +81,8 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/platform/input/Multitouch.cpp"
     "${SRC_DIR}/platform/log.cpp"
     "${SRC_DIR}/platform/time.cpp"
+    "${SRC_DIR}/server/DeathMessage.cpp"
+    "${SRC_DIR}/server/HostWorld.cpp"
     "${SRC_DIR}/server/ServerLevel.cpp"
 )
 add_library(pewiku_common STATIC ${PEWIKU_COMMON_SOURCES})

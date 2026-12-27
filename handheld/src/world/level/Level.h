@@ -23,6 +23,7 @@
 #include "biome/Biome.h"
 
 class BiomeSource;
+class DamageSource;
 class Dimension;
 class ChunkSource;
 class LevelStorage;
@@ -258,6 +259,13 @@ public:
     virtual void updateSleepingPlayerList() {}
     long getTime();
     void setTime(long time);
+    /// Is it allowed here?
+    bool getRule(WorldRule rule) const { return levelData.getRule(rule); }
+    /// Applies the rules that are kept in AdventureSettings
+    void updateAdventureSettings();
+    /// Stops the sky where it is, or lets it go on from there. Tells the guests
+    void setDayCycle(bool isMoving);
+    void setDifficulty(int difficulty);
     long getSeed();
     Pos getSharedSpawnPos();
     void setSpawnPos(Pos spawnPos);
@@ -278,6 +286,7 @@ public:
     void playSound(float x, float y, float z, const std::string& name, float volume, float pitch);
     void levelEvent(Player* source, int type, int x, int y, int z, int data);
     void tileEvent(int x, int y, int z, int b0, int b1);
+    void playerDied(Player& player, const DamageSource& source);
     void broadcastEntityEvent(Entity* e, char eventId);
     // Shows the guests a blow of the mob
     void broadcastSwing(Mob& mob);

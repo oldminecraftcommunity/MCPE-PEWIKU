@@ -3,22 +3,26 @@
 
 #include "NetEventCallback.h"
 #include <raknet/RakNetTypes.h>
+#include "../server/WorldHost.h"
 #include "../world/level/LevelListener.h"
+#include <memory>
 #include <vector>
 
+class HostWorld;
 class Minecraft;
 class Level;
 class IRakNetInstance;
 class Packet;
 class Player;
 
-class ServerSideNetworkHandler : public NetEventCallback, public LevelListener
+class ServerSideNetworkHandler : public NetEventCallback, public LevelListener, private WorldHost
 {
 public:
     ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance);
     ~ServerSideNetworkHandler() override;
 
     void levelGenerated(Level* level) override;
+    WorldSettings* getWorldSettings() override;
 
     void tileChanged(int x, int y, int z) override;
     void tileBrightnessChanged(int x, int y, int z) override { /* do nothing */ }
@@ -27,6 +31,7 @@ public:
     void entityRemoved(Entity* e) override;
     void levelEvent(Player* source, int type, int x, int y, int z, int data) override;
     void tileEvent(int x, int y, int z, int b0, int b1) override;
+    void playerDied(Player& player, const DamageSource& source) override;
 
     void onNewClient(const RakNet::RakNetGUID& clientGuid) override;
     void onDisconnect(const RakNet::RakNetGUID& guid) override;
@@ -63,6 +68,10 @@ public:
     Player* popPendingPlayer(const RakNet::RakNetGUID& source);
 
 private:
+    // WorldHost
+    void sayAsServer(const std::string& text) override;
+    void tellGuests() override;
+
     void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
     /// @param source The player who says it, empty for a message of the game
     void displayGameMessage(const std::string& source, const std::string& message);
@@ -83,6 +92,9 @@ private:
 
     std::vector<Player*> _pendingPlayers;
     bool _allowIncoming;
+
+    // Once the world is there
+    std::unique_ptr<HostWorld> world;
 };
 
 #endif

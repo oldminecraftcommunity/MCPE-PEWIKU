@@ -165,6 +165,8 @@ protected:
 
 private:
     void touch(Entity* entity);
+    // The rules of the world forbid this damage
+    bool isSparedFrom(const DamageSource& source);
 
     //void eat( ItemInstance* instance );
 

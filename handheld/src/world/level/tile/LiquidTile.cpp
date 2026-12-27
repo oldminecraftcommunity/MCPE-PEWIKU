@@ -169,7 +169,7 @@ void LiquidTile::fizz(Level* level, int x, int y, int z) {
 }
 
 void LiquidTile::trySpreadFire(Level* level, int x, int y, int z, Random* random) {
-    if (level->instaTick) return;
+    if (level->instaTick || !level->getRule(WorldRule::FireSpread)) return;
 
     constexpr int sides[6][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
     for (int i = 0; i < 10; i++) {

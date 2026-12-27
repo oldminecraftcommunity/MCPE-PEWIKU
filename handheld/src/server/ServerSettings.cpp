@@ -99,8 +99,9 @@ template <class Settings, class Visitor> void ServerSettings::visit(Settings& se
 ServerSettings ServerSettings::getDefaults(const std::string& worldFolder) {
     ServerSettings defaults;
     LevelData world;
-    if (ExternalFileLevelStorage::readLevelData(worldFolder, world))
-        defaults.gameType = LevelSettings::validateGameType(world.getGameType());
+    if (!ExternalFileLevelStorage::readLevelData(worldFolder, world)) return defaults;
+    defaults.gameType = LevelSettings::validateGameType(world.getGameType());
+    if (world.hasDifficulty()) defaults.difficulty = world.getDifficulty();
     return defaults;
 }
 

@@ -288,6 +288,18 @@ gameMode.hardcore=极限模式！
 gameMode.spectator=旁观模式
 gameMode.survival=生存模式
 
+gamerule.dayCycle=昼夜更替
+gamerule.deathMessages=在聊天中显示死亡
+gamerule.fallDamage=摔落伤害
+gamerule.fireSpread=火会蔓延
+gamerule.keepInventory=死亡后保留物品
+gamerule.mobGriefing=生物破坏方块
+gamerule.mobLoot=生物掉落战利品
+gamerule.mobPickup=生物捡起物品
+gamerule.mobSpawning=生成生物
+gamerule.nameTags=玩家头顶的名称
+gamerule.pvp=玩家之间的战斗
+
 generator.amplified=放大化
 generator.amplified.info=注意：只是为了好玩，需要强劲的电脑
 generator.customized=自定义

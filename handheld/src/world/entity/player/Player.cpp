@@ -478,13 +478,15 @@ void Player::die(Entity* source) {
     setPos(x, y, z);
     yd = 0.1f;
 
-    // The host drops the items of the guests
-    inventory->dropAll(level->isClientSide);
-    for (int i = 0; i < NUM_ARMOR; ++i) {
-        const ItemInstance* item = getArmor(i);
-        if (!item) continue;
-        if (!level->isClientSide) drop(new ItemInstance(*item), true);
-        setArmor(i, nullptr);
+    if (!level->getRule(WorldRule::KeepInventory)) {
+        // The host drops the items of the guests
+        inventory->dropAll(level->isClientSide);
+        for (int i = 0; i < NUM_ARMOR; ++i) {
+            const ItemInstance* item = getArmor(i);
+            if (!item) continue;
+            if (!level->isClientSide) drop(new ItemInstance(*item), true);
+            setArmor(i, nullptr);
+        }
     }
 
     if (source != nullptr) {
@@ -626,8 +628,14 @@ bool Player::isHurt() {
     return health > 0 && health < getMaxHealth();
 }
 
+bool Player::isSparedFrom(const DamageSource& source) {
+    if (source.getCause() == DamageCause::Fall) return !level->getRule(WorldRule::FallDamage);
+    Entity* attacker = source.getAttacker();
+    return level->adventureSettings.noPvP && attacker && attacker != this && attacker->isPlayer();
+}
+
 bool Player::hurt(const DamageSource& source, int dmg) {
-    if (abilities.invulnerable) return false;
+    if (abilities.invulnerable || isSparedFrom(source)) return false;
 
     noActionTime = 0;
     if (health <= 0) return false;
@@ -659,7 +667,9 @@ bool Player::hurt(const DamageSource& source, int dmg) {
     //   //        attacker = ((Arrow) attacker).owner;
     //   //    }
     //   //}
-    return super::hurt(source, dmg);
+    const bool isHurt = super::hurt(source, dmg);
+    if (health <= 0) level->playerDied(*this, source);
+    return isHurt;
 }
 
 void Player::interact(Entity* entity) {

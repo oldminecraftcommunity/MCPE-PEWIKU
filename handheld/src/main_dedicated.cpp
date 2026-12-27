@@ -17,8 +17,8 @@
 #include "util/Common.h"
 #include "world/level/Level.h"
 #include "world/level/LevelSettings.h"
-#include "world/level/storage/LevelData.h"
 #include "world/level/storage/LevelStorageSource.h"
+#include "world/settings/SavedWorld.h"
 
 namespace {
 
@@ -65,12 +65,11 @@ ServerSettings getDefaults(const PropertiesFile& file, const ArgumentsSettings& 
     return ServerSettings::getDefaults(arguments.getExternalPath() + '/' + chosen.levelDir);
 }
 
-// The world may be older than the setting
-void applyGameType(LevelStorageSource& worlds, const ServerSettings& settings) {
-    LevelData world;
-    if (!worlds.getLevelData(settings.levelDir, world) || world.getGameType() == settings.gameType) return;
-    world.setGameType(settings.gameType);
-    worlds.setLevelData(settings.levelDir, world);
+// The world may be older than the settings
+void applySettings(LevelStorageSource& worlds, const ServerSettings& settings) {
+    SavedWorld world(worlds, settings.levelDir, settings.difficulty);
+    if (world.getGameType() != settings.gameType) world.setGameType(settings.gameType);
+    if (world.getDifficulty() != settings.difficulty) world.setDifficulty(settings.difficulty);
 }
 
 // Runs until Ctrl+C
@@ -89,7 +88,7 @@ bool runServer(const ArgumentsSettings& arguments, const ServerSettings& setting
     // The server lists show this name
     server->user->name = settings.levelName;
 
-    applyGameType(*server->getLevelSource(), settings);
+    applySettings(*server->getLevelSource(), settings);
     const double startTime = getTimeS();
     server->selectLevel(
         settings.levelDir, settings.levelName, LevelSettings(LevelSettings::parseSeed(settings.seed), settings.gameType)

@@ -19,7 +19,7 @@ public:
 
     AdventureSettingsPacket() = default;
 
-    AdventureSettingsPacket(const AdventureSettings& settings) : flags(0) {
+    AdventureSettingsPacket(const AdventureSettings& settings) : Packet(RELIABLE_ORDERED), flags(0) {
         set(WorldImmutable, settings.immutableWorld);
         set(NoPvP, settings.noPvP);
         set(NoPvM, settings.noPvM);

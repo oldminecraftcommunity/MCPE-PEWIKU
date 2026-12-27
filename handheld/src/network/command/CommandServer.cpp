@@ -16,6 +16,7 @@
 #include "../packet/ChatPacket.h"
 #include "../packet/AdventureSettingsPacket.h"
 #include "../../world/level/LevelSettings.h"
+#include "../../world/settings/WorldSettings.h"
 #include "../../world/entity/player/Player.h"
 #include "../../client/player/LocalPlayer.h"
 #include "../RakNetInstance.h"
@@ -563,11 +564,9 @@ std::string CommandServer::handleSetSetting(const std::string& setting, int valu
 
     if (setting == "autojump") mc->player->autoJumpEnabled = status;
 
-    AdventureSettingsPacket::Flags flag = (AdventureSettingsPacket::Flags)0;
-    if (setting == "nametags_visible") flag = AdventureSettingsPacket::ShowNameTags;
-    if (setting == "world_immutable") flag = AdventureSettingsPacket::WorldImmutable;
-
-    if (flag != 0) updateAdventureSettingFlag(mc, flag, status);
+    WorldSettings* world = setting == "nametags_visible" ? mc->getWorldSettings() : nullptr;
+    if (world) world->setRule(WorldRule::NameTags, status);
+    if (setting == "world_immutable") updateAdventureSettingFlag(mc, AdventureSettingsPacket::WorldImmutable, status);
 
     return NullString;
 }

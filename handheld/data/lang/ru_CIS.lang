@@ -288,6 +288,18 @@ gameMode.hardcore=Хардкор!
 gameMode.spectator=Режим зрителя
 gameMode.survival=Выживание
 
+gamerule.dayCycle=Смена дня и ночи
+gamerule.deathMessages=Смерти видны в чате
+gamerule.fallDamage=Урон от падения
+gamerule.fireSpread=Огонь распространяется
+gamerule.keepInventory=Вещи остаются после смерти
+gamerule.mobGriefing=Мобы ломают блоки
+gamerule.mobLoot=Добыча с мобов
+gamerule.mobPickup=Мобы подбирают вещи
+gamerule.mobSpawning=Мобы появляются
+gamerule.nameTags=Имена над игроками
+gamerule.pvp=Бой между игроками
+
 generator.amplified=РАСШИРЕННЫЙ
 generator.amplified.info=На заметку: режим просто для развлечения, требуется мощный компьютер
 generator.customized=Персонализирован

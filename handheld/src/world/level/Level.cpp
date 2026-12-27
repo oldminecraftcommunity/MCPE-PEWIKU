@@ -85,6 +85,8 @@ void Level::_init(
         levelData = *preparedData;
         levelData.setLevelName(levelName);
     }
+    difficulty = levelData.getDifficulty();
+    updateAdventureSettings();
 
     if (fixedDimension != nullptr) {
         dimension = fixedDimension;
@@ -952,6 +954,11 @@ void Level::tileEvent(int x, int y, int z, int b0, int b1) {
     }
 }
 
+void Level::playerDied(Player& player, const DamageSource& source) {
+    for (LevelListener* listener : _listeners)
+        listener->playerDied(player, source);
+}
+
 //
 //    void playStreamingMusic(String name, int x, int y, int z) {
 //        for (unsigned int i = 0; i < listeners.size(); i++) {
@@ -1522,6 +1529,7 @@ void Level::explode(Entity* source, float x, float y, float z, float r, bool fir
         Explosion explosion(this, source, x, y, z, r);
         explosion.fire = fire;
         explosion.explode();
+        if (source && source->isMob() && !getRule(WorldRule::MobGriefing)) explosion.keepBlocks();
         explosion.finalizeExplosion();
         ExplodePacket packet(x, y, z, r, explosion.toBlow);
         raknetInstance->send(packet);
@@ -1796,6 +1804,31 @@ bool Level::hasNeighborSignal(int x, int y, int z) {
 //
 void Level::setTime(long time) {
     this->levelData.setTime(time);
+}
+
+void Level::updateAdventureSettings() {
+    adventureSettings.noPvP = !getRule(WorldRule::PlayerCombat);
+    adventureSettings.showNameTags = getRule(WorldRule::NameTags);
+}
+
+void Level::setDayCycle(bool isMoving) {
+    if (isMoving == getRule(WorldRule::DayCycle)) return;
+    const long time = levelData.getTime();
+    if (isMoving) {
+        // Not back: the blocks that wait for their tick would wait for all that time once more
+        const long step = (levelData.getStopTime() - time) % TICKS_PER_DAY;
+        levelData.setTime(time + (step + TICKS_PER_DAY) % TICKS_PER_DAY);
+        levelData.setStopTime(-1);
+    } else {
+        levelData.setStopTime(static_cast<int>(time));
+    }
+    SetTimePacket packet(levelData, levelData.getTime());
+    raknetInstance->send(packet);
+}
+
+void Level::setDifficulty(int difficulty) {
+    levelData.setDifficulty(difficulty);
+    this->difficulty = levelData.getDifficulty();
 }
 
 long Level::getSeed() {

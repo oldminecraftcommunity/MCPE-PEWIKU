@@ -288,6 +288,18 @@ gameMode.hardcore=ハードコアモード！
 gameMode.spectator=スペクテイターモード
 gameMode.survival=サバイバルモード
 
+gamerule.dayCycle=昼と夜の移り変わり
+gamerule.deathMessages=死亡をチャットに表示
+gamerule.fallDamage=落下ダメージ
+gamerule.fireSpread=火が燃え広がる
+gamerule.keepInventory=死んでもアイテムを失わない
+gamerule.mobGriefing=Mobがブロックを壊す
+gamerule.mobLoot=Mobの戦利品
+gamerule.mobPickup=Mobがアイテムを拾う
+gamerule.mobSpawning=Mobが出現する
+gamerule.nameTags=プレイヤーの頭上の名前
+gamerule.pvp=プレイヤー同士の戦闘
+
 generator.amplified=アンプリファイド
 generator.amplified.info=注意：このオプションを楽しむためには、高性能のコンピュータ－が必要です
 generator.customized=カスタマイズ

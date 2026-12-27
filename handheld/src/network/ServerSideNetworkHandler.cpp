@@ -27,6 +27,8 @@
 #ifndef STANDALONE_SERVER
 #include "../client/sound/SoundEngine.h"
 #endif
+#include "../server/DeathMessage.h"
+#include "../server/HostWorld.h"
 #include "../server/ServerPlayer.h"
 #include "../world/entity/item/FallingTile.h"
 
@@ -407,6 +409,8 @@ void ServerSideNetworkHandler::levelGenerated(Level* level) {
         minecraft->player->owner = rakPeer->GetMyGUID();
     }
 
+    world.reset(new HostWorld(*level, *this));
+
     level->addListener(this);
 #ifndef STANDALONE_SERVER
     allowIncomingConnections(minecraft->options.serverVisible);
@@ -539,6 +543,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RespawnP
     packet->entityId = player->entityId;
     NetEventCallback::handle(level, source, packet);
     redistributePacket(packet, source);
+    // MCPE 0.8.1 empties its inventory on death
+    if (level->getRule(WorldRule::KeepInventory)) sendInventory(*player);
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, DropItemPacket* packet) {
@@ -621,6 +627,23 @@ void ServerSideNetworkHandler::announce() {
         _allowIncoming ? minecraft->user->name : "", level ? (int)level->players.size() : localPlayers,
         rakPeer->GetMaximumIncomingConnections() + localPlayers
     );
+}
+
+WorldSettings* ServerSideNetworkHandler::getWorldSettings() {
+    return world.get();
+}
+
+void ServerSideNetworkHandler::sayAsServer(const std::string& text) {
+    displayGameMessage("", ChatText::fromServer(text));
+}
+
+void ServerSideNetworkHandler::tellGuests() {
+    AdventureSettingsPacket settings(level->adventureSettings, level->difficulty);
+    raknetInstance->send(settings);
+}
+
+void ServerSideNetworkHandler::playerDied(Player& player, const DamageSource& source) {
+    if (level->getRule(WorldRule::DeathMessages)) displayGameMessage("", describeDeath(player, source));
 }
 
 Player* ServerSideNetworkHandler::popPendingPlayer(const RakNet::RakNetGUID& source) {

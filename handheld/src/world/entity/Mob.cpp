@@ -564,7 +564,7 @@ void Mob::die(Entity* source) {
     if (deathScore > 0 && source != nullptr) source->awardKillScore(this, deathScore);
 
     if (!level->isClientSide) {
-        if (givesLoot()) dropDeathLoot();
+        if (level->getRule(WorldRule::MobLoot) && givesLoot()) dropDeathLoot();
         level->broadcastEntityEvent(this, EntityEvent::DEATH);
     }
 }

@@ -43,12 +43,13 @@ void HumanoidMonster::tick() {
 
 void HumanoidMonster::aiStep() {
     super::aiStep();
-    if (!level->isClientSide && isAlive()) pickUpLoot();
+    if (!level->isClientSide && isAlive() && level->getRule(WorldRule::MobPickup)) pickUpLoot();
 }
 
 void HumanoidMonster::die(Entity* source) {
     super::die(source);
-    if (!level->isClientSide) dropGear(true);
+    // What it took from the ground falls in any case
+    if (!level->isClientSide) dropGear(level->getRule(WorldRule::MobLoot));
 }
 
 void HumanoidMonster::leavePeacefulLevel() {

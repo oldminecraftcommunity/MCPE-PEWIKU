@@ -288,6 +288,18 @@ gameMode.hardcore=하드코어 모드!
 gameMode.spectator=관람자 모드
 gameMode.survival=서바이벌 모드
 
+gamerule.dayCycle=낮과 밤의 변화
+gamerule.deathMessages=채팅에 사망 표시
+gamerule.fallDamage=낙하 피해
+gamerule.fireSpread=불이 번짐
+gamerule.keepInventory=죽어도 아이템 유지
+gamerule.mobGriefing=몹이 블록을 부숨
+gamerule.mobLoot=몹의 전리품
+gamerule.mobPickup=몹이 아이템을 주움
+gamerule.mobSpawning=몹 생성
+gamerule.nameTags=플레이어 위의 이름
+gamerule.pvp=플레이어 간 전투
+
 generator.amplified=증폭
 generator.amplified.info=알림: 단순한 재미를 위함이며, 고사양의 컴퓨터가 필요합니다
 generator.customized=사용자 지정

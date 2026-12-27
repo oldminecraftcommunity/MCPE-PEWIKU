@@ -288,6 +288,18 @@ gameMode.hardcore=Modo Hardcore!
 gameMode.spectator=Modo Espectador
 gameMode.survival=Modo Sobrevivência
 
+gamerule.dayCycle=Mudança de dia e noite
+gamerule.deathMessages=Mostrar mortes no chat
+gamerule.fallDamage=Dano de queda
+gamerule.fireSpread=O fogo se espalha
+gamerule.keepInventory=Manter itens após a morte
+gamerule.mobGriefing=Criaturas quebram blocos
+gamerule.mobLoot=Itens de criaturas
+gamerule.mobPickup=Criaturas pegam itens
+gamerule.mobSpawning=Criaturas aparecem
+gamerule.nameTags=Nomes acima dos jogadores
+gamerule.pvp=Combate entre jogadores
+
 generator.amplified=AMPLIFICADO
 generator.amplified.info=Aviso: Só por diversão, requer um computador muito bom
 generator.customized=Customizado

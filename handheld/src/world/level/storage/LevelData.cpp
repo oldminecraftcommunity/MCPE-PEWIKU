@@ -1,8 +1,14 @@
 #include "LevelData.h"
 
+#include <utility>
+
+#include "../../Difficulty.h"
+#include "../../../util/Mth.h"
+
 LevelData::LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion /*= -1*/)
-    : levelName(levelName), seed(settings.getSeed()) {
-    setGameType(settings.getGameType());
+    : levelName(levelName), seed(settings.getSeed()), gameType(settings.getGameType()) {
+    if (settings.getDifficulty()) setDifficulty(*settings.getDifficulty());
+    setRules(settings.getRules());
     if (generatorVersion >= 0) this->generatorVersion = generatorVersion;
 }
 
@@ -67,6 +73,8 @@ CompoundTag LevelData::createTagWith(std::optional<CompoundTag> playerTag) const
     tag.putInt("SpawnZ", zSpawn);
     tag.putLong("Time", time);
     tag.putInt("DayCycleStopTime", stopTime);
+    if (difficulty) tag.putInt("Difficulty", *difficulty);
+    if (CompoundTag ruleTags = rules.save(); !ruleTags.isEmpty()) tag.put("Rules", std::move(ruleTags));
     tag.putLong("SizeOnDisk", sizeOnDisk);
     tag.putLong("LastPlayed", lastPlayed);
     tag.putString("LevelName", levelName);
@@ -84,6 +92,8 @@ void LevelData::getTagData(const CompoundTag& tag) {
     zSpawn = tag.getInt("SpawnZ");
     time = (long)tag.getLong("Time");
     stopTime = tag.contains("DayCycleStopTime") ? tag.getInt("DayCycleStopTime") : -1;
+    if (tag.contains("Difficulty", TagType::Int)) setDifficulty(tag.getInt("Difficulty"));
+    rules.load(tag.getCompound("Rules"));
     lastPlayed = tag.getLong("LastPlayed");
     sizeOnDisk = (int)tag.getLong("SizeOnDisk");
     levelName = tag.getString("LevelName");
@@ -165,7 +175,7 @@ void LevelData::setSpawn(int xSpawn, int ySpawn, int zSpawn) {
     this->zSpawn = zSpawn;
 }
 
-std::string LevelData::getLevelName() {
+std::string LevelData::getLevelName() const {
     return levelName;
 }
 
@@ -203,15 +213,46 @@ int LevelData::getGameType() const {
 
 void LevelData::setGameType(int type) {
     gameType = type;
-    spawnMobs = (gameType == GameType::Survival);
+}
+
+int LevelData::getDifficulty() const {
+    return difficulty.value_or(Difficulty::NORMAL);
+}
+
+void LevelData::setDifficulty(int difficulty) {
+    this->difficulty = Mth::clamp(difficulty, Difficulty::PEACEFUL, Difficulty::NIGHTMARE);
+}
+
+bool LevelData::getRule(WorldRule rule) const {
+    return rule == WorldRule::DayCycle ? stopTime < 0 : rules.get(rule, gameType);
+}
+
+void LevelData::setRule(WorldRule rule, bool isOn) {
+    if (rule != WorldRule::DayCycle)
+        rules.set(rule, isOn, gameType);
+    else if (isOn)
+        stopTime = -1;
+    else if (stopTime < 0)
+        stopTime = AlwaysDayTime;
+}
+
+WorldRules LevelData::getRules() const {
+    WorldRules all = rules;
+    all.set(WorldRule::DayCycle, getRule(WorldRule::DayCycle), gameType);
+    return all;
+}
+
+void LevelData::setRules(const WorldRules& rules) {
+    for (const WorldRuleInfo& info : WorldRules::getAll())
+        setRule(info.rule, rules.get(info.rule, gameType));
 }
 
 bool LevelData::getSpawnMobs() const {
-    return spawnMobs;
+    return getRule(WorldRule::MobSpawning);
 }
 
 void LevelData::setSpawnMobs(bool doSpawn) {
-    spawnMobs = doSpawn;
+    setRule(WorldRule::MobSpawning, doSpawn);
 }
 
 int LevelData::getStopTime() const {

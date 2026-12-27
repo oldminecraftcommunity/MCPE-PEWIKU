@@ -39,6 +39,7 @@ class NetEventCallback;
 class CommandServer;
 class ClientId;
 class PortForwarding;
+class WorldSettings;
 struct ChatLine;
 struct PingedCompatibleServer;
 //class ExternalFileLevelStorageSource;
@@ -88,6 +89,8 @@ public:
     const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
     /// @return False when the port is busy
     bool hostMultiplayer(int port = 19132, int maxGuests = 4);
+    /// The world that is being played, for the host and for a guest. Null while there is none
+    WorldSettings* getWorldSettings();
     /// Opens or closes the router's port to match the options while this game hosts
     void updatePortForwarding();
     /// Shows the text in the chat, the dedicated server writes it to the console

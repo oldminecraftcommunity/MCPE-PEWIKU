@@ -1,0 +1,69 @@
+#include "WorldRules.h"
+
+#include <algorithm>
+
+#include "../LevelSettings.h"
+#include "../../../nbt/Tag.h"
+
+const std::array<WorldRuleInfo, WorldRules::Count>& WorldRules::getAll() {
+    static constexpr std::array<WorldRuleInfo, Count> rules = {{
+        {WorldRule::KeepInventory, WorldRuleGroup::Players, "keepInventory"},
+        {WorldRule::NameTags, WorldRuleGroup::Players, "nameTags"},
+        {WorldRule::PlayerCombat, WorldRuleGroup::Players, "pvp"},
+        {WorldRule::FallDamage, WorldRuleGroup::Players, "fallDamage"},
+        {WorldRule::DeathMessages, WorldRuleGroup::Players, "deathMessages"},
+        {WorldRule::MobSpawning, WorldRuleGroup::Mobs, "mobSpawning"},
+        {WorldRule::MobPickup, WorldRuleGroup::Mobs, "mobPickup"},
+        {WorldRule::MobGriefing, WorldRuleGroup::Mobs, "mobGriefing"},
+        {WorldRule::MobLoot, WorldRuleGroup::Mobs, "mobLoot"},
+        {WorldRule::DayCycle, WorldRuleGroup::World, "dayCycle"},
+        {WorldRule::FireSpread, WorldRuleGroup::World, "fireSpread"},
+    }};
+    return rules;
+}
+
+bool WorldRules::isUsuallyOn(WorldRule rule, int gameType) {
+    switch (rule) {
+    case WorldRule::MobSpawning: return gameType == GameType::Survival;
+    case WorldRule::KeepInventory: return false;
+    default: return true;
+    }
+}
+
+bool WorldRules::get(WorldRule rule, int gameType) const {
+    return values[getIndex(rule)].value_or(isUsuallyOn(rule, gameType));
+}
+
+void WorldRules::set(WorldRule rule, bool isOn, int gameType) {
+    std::optional<bool>& value = values[getIndex(rule)];
+    if (isOn == isUsuallyOn(rule, gameType))
+        value.reset();
+    else
+        value = isOn;
+}
+
+bool WorldRules::isChanged(WorldRule rule, int gameType) const {
+    return get(rule, gameType) != isUsuallyOn(rule, gameType);
+}
+
+int WorldRules::countChanged(int gameType) const {
+    const auto& all = getAll();
+    return static_cast<int>(std::count_if(all.begin(), all.end(), [&](const WorldRuleInfo& info) {
+        return isChanged(info.rule, gameType);
+    }));
+}
+
+CompoundTag WorldRules::save() const {
+    CompoundTag tag;
+    for (const WorldRuleInfo& info : getAll())
+        if (const std::optional<bool>& value = values[getIndex(info.rule)]) tag.putBoolean(info.key, *value);
+    return tag;
+}
+
+void WorldRules::load(const CompoundTag& tag) {
+    for (const WorldRuleInfo& info : getAll()) {
+        std::optional<bool>& value = values[getIndex(info.rule)];
+        value.reset();
+        if (tag.contains(info.key, TagType::Byte)) value = tag.getBoolean(info.key);
+    }
+}

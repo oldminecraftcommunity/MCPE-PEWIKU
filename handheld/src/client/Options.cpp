@@ -303,8 +303,8 @@ void Options::set(const Option* item, const std::string& value) {
 }
 
 int Options::getIntValue(const Option* item) {
-    // A guest plays with the difficulty of the host
-    if (item == &Option::DIFFICULTY) return minecraft->isOnlineClient() ? minecraft->level->difficulty : difficulty;
+    // A world has its own, this one is for the worlds that never got any
+    if (item == &Option::DIFFICULTY) return minecraft->level ? minecraft->level->difficulty : difficulty;
     if (item == &Option::RENDER_DISTANCE) return viewDistance;
     if (item == &Option::GUI_SIZE) return guiSize;
     if (item == &Option::WALK_CONTROL) return walkControl;

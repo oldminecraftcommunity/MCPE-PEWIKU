@@ -72,9 +72,12 @@ add_executable(pewiku_tests
     TouchControlsTest.cpp
     UnknownItemTest.cpp
     WindowStateTest.cpp
+    WorldAccessTest.cpp
     WorldGenTest.cpp
     WorldListTest.cpp
     WorldPacketsTest.cpp
+    WorldPagesTest.cpp
+    WorldRulesTest.cpp
     WorldSaveTest.cpp
     # pewiku_common calls Inventory (LeafTile, Player), and each program compiles its own copy of it.
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
