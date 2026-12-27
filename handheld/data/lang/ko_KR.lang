@@ -1080,6 +1080,7 @@ players.name=플레이어 이름
 players.oldClient=0.8.1 클라이언트: 다시 들어오면 모드가 바뀝니다
 players.operator=관리자
 players.role.host=호스트
+players.role.needsPassword=비밀번호 대기 중
 players.role.operator=관리자
 players.self=%1 (나)
 players.total=총 %1명
@@ -1718,6 +1719,7 @@ worldError.notFound=을(를) 찾을 수 없습니다.
 worldError.notSupported=은(는) 지원하지 않는 포맷입니다.
 worldError.unknown=에 알 수 없는 문제가 발생했습니다.
 
+worldScreen.enterPassword=비밀번호 입력
 worldScreen.header=이 세계
 worldScreen.message=메시지
 worldScreen.ownGameMode=내 게임 모드

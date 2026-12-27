@@ -1081,6 +1081,7 @@ players.name=Player name
 players.oldClient=0.8.1 client: the mode changes at the next entry
 players.operator=Operator
 players.role.host=host
+players.role.needsPassword=password needed
 players.role.operator=operator
 players.self=%1 (you)
 players.total=%1 in total
@@ -1713,6 +1714,7 @@ worldError.notFound=can't be found.
 worldError.notSupported=has an unsupported format.
 worldError.unknown=has an unknown problem.
 
+worldScreen.enterPassword=Enter password
 worldScreen.header=This world
 worldScreen.message=Message
 worldScreen.ownGameMode=Your game mode

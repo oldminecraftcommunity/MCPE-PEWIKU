@@ -1080,6 +1080,7 @@ players.name=Имя игрока
 players.oldClient=Клиент 0.8.1: режим сменится при новом входе
 players.operator=Оператор
 players.role.host=хозяин
+players.role.needsPassword=ждёт пароль
 players.role.operator=оператор
 players.self=%1 (вы)
 players.total=всего %1
@@ -1718,6 +1719,7 @@ worldError.notFound=не может быть найден.
 worldError.notSupported=использует неподдерживаемый формат.
 worldError.unknown=не работает в связи с неизвестной проблемой.
 
+worldScreen.enterPassword=Ввести пароль
 worldScreen.header=Этот мир
 worldScreen.message=Сообщение
 worldScreen.ownGameMode=Ваш режим

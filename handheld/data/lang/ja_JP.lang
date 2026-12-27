@@ -1080,6 +1080,7 @@ players.name=プレイヤー名
 players.oldClient=0.8.1のクライアント: 次の参加時にモードが変わります
 players.operator=オペレーター
 players.role.host=ホスト
+players.role.needsPassword=パスワード待ち
 players.role.operator=オペレーター
 players.self=%1（あなた）
 players.total=全%1人
@@ -1718,6 +1719,7 @@ worldError.notFound=が見つかりません
 worldError.notSupported=の形式には対応していません
 worldError.unknown=には不明の問題があります
 
+worldScreen.enterPassword=パスワードを入力
 worldScreen.header=このワールド
 worldScreen.message=メッセージ
 worldScreen.ownGameMode=あなたのゲームモード

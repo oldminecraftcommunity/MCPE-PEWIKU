@@ -1080,6 +1080,7 @@ players.name=玩家名称
 players.oldClient=0.8.1客户端：再次加入时模式才会改变
 players.operator=管理员
 players.role.host=房主
+players.role.needsPassword=等待输入密码
 players.role.operator=管理员
 players.self=%1（您）
 players.total=共%1人
@@ -1718,6 +1719,7 @@ worldError.notFound=无法找到。
 worldError.notSupported=不支持该格式。
 worldError.unknown=出现了未知问题。
 
+worldScreen.enterPassword=输入密码
 worldScreen.header=这个世界
 worldScreen.message=消息
 worldScreen.ownGameMode=您的游戏模式

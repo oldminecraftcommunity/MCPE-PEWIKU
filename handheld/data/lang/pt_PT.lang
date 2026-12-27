@@ -1080,6 +1080,7 @@ players.name=Nome de jogador
 players.oldClient=Cliente 0.8.1: o modo muda ao voltar a entrar
 players.operator=Operador
 players.role.host=anfitrião
+players.role.needsPassword=falta a palavra-passe
 players.role.operator=operador
 players.self=%1 (tu)
 players.total=%1 no total
@@ -1718,6 +1719,7 @@ worldError.notFound=não encontrado.
 worldError.notSupported=tem um formato não suportado.
 worldError.unknown=tem um problema desconhecido.
 
+worldScreen.enterPassword=Palavra-passe
 worldScreen.header=Este mundo
 worldScreen.message=Mensagem
 worldScreen.ownGameMode=O teu modo de jogo

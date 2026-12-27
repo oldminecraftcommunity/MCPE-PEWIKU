@@ -1080,6 +1080,7 @@ players.name=Spielername
 players.oldClient=Client 0.8.1: neuer Modus beim nächsten Beitritt
 players.operator=Operator
 players.role.host=Gastgeber
+players.role.needsPassword=Passwort fehlt
 players.role.operator=Operator
 players.self=%1 (du)
 players.total=insgesamt %1
@@ -1718,6 +1719,7 @@ worldError.notFound=wurde nicht gefunden.
 worldError.notSupported=liegt in einem nicht unterstützten Format vor.
 worldError.unknown=ist von einem unbekannten Problem betroffen.
 
+worldScreen.enterPassword=Passwort eingeben
 worldScreen.header=Diese Welt
 worldScreen.message=Nachricht
 worldScreen.ownGameMode=Dein Spielmodus

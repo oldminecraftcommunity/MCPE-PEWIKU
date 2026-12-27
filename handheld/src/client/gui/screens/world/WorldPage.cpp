@@ -1,4 +1,5 @@
 #include "WorldPage.h"
+#include "PasswordWindow.h"
 #include "PlayersPage.h"
 #include "RulesPage.h"
 #include "../PageScreen.h"
@@ -9,6 +10,7 @@
 #include "../../components/rows/ValueRow.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
+#include "../../../../network/password/PasswordPrompt.h"
 
 constexpr int MessageIconWidth = 11;
 
@@ -26,8 +28,12 @@ WorldPage::State WorldPage::getState() const {
     now.gameType = world.getGameType();
     now.difficulty = world.getDifficulty();
     now.ownGameType = GameType::Undefined;
-    for (const WorldPlayer& player : players.getPlayers())
-        if (player.isSelf) now.ownGameType = player.ownGameType;
+    const PasswordPrompt* prompt = minecraft.getPasswordPrompt();
+    for (const WorldPlayer& player : players.getPlayers()) {
+        if (!player.isSelf) continue;
+        now.ownGameType = player.ownGameType;
+        now.canGivePassword = player.needsPassword && prompt && prompt->isWaiting();
+    }
     return now;
 }
 
@@ -53,10 +59,14 @@ void WorldPage::build() {
         rows.addChild(new CaptionedRow(font, caption, gameTypes, CaptionedRow::InSettings));
         rows.addChild(new DifficultyRow(world)).inset = PageLayout::OptionInset;
     }
-    note = isGuest ? I18n::get("gui.readOnly") : "";
-    isReadOnly = isGuest;
-    if (isGuest)
+    isReadOnly = isGuest && !state.canGivePassword;
+    note = isReadOnly ? I18n::get("gui.readOnly") : "";
+    if (isReadOnly)
         action.reset();
+    else if (isGuest)
+        setAction(new HeaderButton(Icons::Key, "worldScreen.enterPassword")).onClick = [this] {
+            if (PasswordPrompt* prompt = minecraft.getPasswordPrompt()) prompt->reopen();
+        };
     else
         setAction(new HeaderButton(Icons::Message, "worldScreen.message", MessageIconWidth)).onClick = [this] {
             minecraft.setScreen(new ChatScreen(true));
@@ -72,7 +82,17 @@ void WorldPage::build() {
     rulesLink->value = WorldText::describeRules(world);
 }
 
+void WorldPage::updateQuestion() {
+    const PasswordPrompt* prompt = minecraft.getPasswordPrompt();
+    if (!prompt || prompt->isOpen() == screen.isAsking()) return;
+    if (prompt->isOpen())
+        answerHost(screen, minecraft, true, [] {});
+    else
+        screen.closeQuestion();
+}
+
 void WorldPage::tick() {
+    updateQuestion();
     const State now = getState();
     if (now != state) {
         state = now;

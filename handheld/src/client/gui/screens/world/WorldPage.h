@@ -20,11 +20,14 @@ private:
         // For those who only look
         int gameType = 0, ownGameType = 0;
         std::optional<int> difficulty;
+        bool canGivePassword = false;
 
         bool operator==(const State&) const = default;
     };
     State getState() const;
     void build();
+    // The host asks an operator for the password: over this page as well as over the game
+    void updateQuestion();
     void addValue(const std::string& nameId, const std::string& value);
 
     WorldSettings& world;
