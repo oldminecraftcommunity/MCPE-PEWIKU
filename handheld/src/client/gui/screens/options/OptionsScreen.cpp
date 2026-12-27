@@ -26,8 +26,7 @@ void OptionsScreen::init() {
     });
     addCategory(Icons::Network, [this] {
         auto page = std::make_shared<OptionsPage>(*this, "options.category.network");
-        // In a game the other players already know the name
-        if (!fromPause) page->add(Option::NAME);
+        page->add(Option::NAME);
         page->add(Option::SERVER_VISIBLE);
         page->add(Option::UPNP);
         return page;

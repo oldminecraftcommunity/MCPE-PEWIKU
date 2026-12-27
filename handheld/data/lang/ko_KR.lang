@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=오른쪽 소매
 options.multiplayer.title=멀티플레이 설정...
 options.music=배경음악
 options.name=이름
+options.name.inGame=게임 중에는 바꿀 수 없습니다
 options.off=꺼짐
 options.on=켜짐
 options.ordercraftable=제작 가능한 조합법 먼저 표시

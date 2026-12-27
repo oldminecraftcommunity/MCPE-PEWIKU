@@ -938,6 +938,7 @@ options.modelPart.right_sleeve=Right Sleeve
 options.multiplayer.title=Multiplayer Settings...
 options.music=Music
 options.name=Name
+options.name.inGame=Can't be changed in the game
 options.off=OFF
 options.on=ON
 options.ordercraftable=Show craftable recipes first

@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Manica destra
 options.multiplayer.title=Multigiocatore...
 options.music=Musica
 options.name=Nome
+options.name.inGame=Non si può cambiare durante il gioco
 options.off=No
 options.on=Sì
 options.ordercraftable=Prima le ricette disponibili

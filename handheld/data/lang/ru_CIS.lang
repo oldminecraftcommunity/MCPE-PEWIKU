@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Правая рука
 options.multiplayer.title=Настройки сетевой игры...
 options.music=Музыка
 options.name=Имя
+options.name.inGame=Нельзя менять в игре
 options.off=ВЫКЛ
 options.on=ВКЛ
 options.ordercraftable=Сначала доступные рецепты

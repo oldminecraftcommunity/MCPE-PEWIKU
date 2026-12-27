@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Manga Direita
 options.multiplayer.title=Configurações Multijogador...
 options.music=Música
 options.name=Nome
+options.name.inGame=Não pode ser alterado durante o jogo
 options.off=Desligado
 options.on=Ligado
 options.ordercraftable=Receitas possíveis primeiro

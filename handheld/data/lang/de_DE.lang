@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Rechter Ärmel
 options.multiplayer.title=Mehrspielereinstellungen ...
 options.music=Musik
 options.name=Name
+options.name.inGame=Im Spiel nicht änderbar
 options.off=Aus
 options.on=An
 options.ordercraftable=Herstellbare Rezepte zuerst

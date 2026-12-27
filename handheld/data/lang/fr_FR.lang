@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Manche droite
 options.multiplayer.title=Paramètres multijoueur...
 options.music=Musique
 options.name=Nom
+options.name.inGame=Non modifiable en cours de partie
 options.off=Non
 options.on=Oui
 options.ordercraftable=Recettes réalisables d'abord

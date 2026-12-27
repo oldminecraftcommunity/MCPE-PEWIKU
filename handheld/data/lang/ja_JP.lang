@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=右袖
 options.multiplayer.title=マルチプレイ設定...
 options.music=BGM
 options.name=名前
+options.name.inGame=ゲーム中は変更できません
 options.off=オフ
 options.on=オン
 options.ordercraftable=作れるレシピを先に表示

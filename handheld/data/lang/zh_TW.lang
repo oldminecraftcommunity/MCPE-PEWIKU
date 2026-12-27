@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=右衣袖
 options.multiplayer.title=多人遊戲設定...
 options.music=音樂
 options.name=名稱
+options.name.inGame=遊戲中無法更改
 options.off=關閉
 options.on=開啟
 options.ordercraftable=優先顯示可合成的配方

@@ -400,6 +400,8 @@ bool Options::hideOption(const Option* option) {
 }
 
 bool Options::canModify(const Option* option) {
+    // The other players already know the name
+    if (option == &Option::NAME) return !minecraft->level;
     // The host decides for its guests
     if (option == &Option::SERVER_VISIBLE || option == &Option::DIFFICULTY) return !minecraft->isOnlineClient();
     if (option == &Option::LEFT_HANDED || option == &Option::USE_TOUCH_JOYPAD ||

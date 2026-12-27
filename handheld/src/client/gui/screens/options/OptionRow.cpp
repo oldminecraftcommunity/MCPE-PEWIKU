@@ -100,7 +100,8 @@ void OptionRow::addField(Font& font, const std::string& name) {
         field->text = options.getStringValue(option);
     };
     addChild(new CaptionedRow(font, name, field, CaptionedRow::InSettings));
-    refresh = [] {};
+    if (!options.canModify(option)) addNote(font, I18n::get("options.name.inGame"));
+    refresh = [this, field] { field->setReadOnly(!options.canModify(option)); };
 }
 
 void OptionRow::addNote(Font& font, const std::string& text) {

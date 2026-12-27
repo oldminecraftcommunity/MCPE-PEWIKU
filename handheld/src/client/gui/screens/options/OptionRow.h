@@ -7,7 +7,7 @@
 class ToggleRow;
 
 // An option with the control that fits its type: a switch, a choice, a slider or a field. Another control can change
-// the option too, the row follows it. Splitting the controls has a note under its switch.
+// the option too, the row follows it. Some have a note under their control.
 class OptionRow : public GuiElementContainer
 {
 public:

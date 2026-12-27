@@ -937,6 +937,7 @@ options.modelPart.right_sleeve=Правий рукав
 options.multiplayer.title=Налаштування мережевої гри...
 options.music=Музика
 options.name=Ім'я
+options.name.inGame=Не можна змінювати у грі
 options.off=ВИМК.
 options.on=УВІМК.
 options.ordercraftable=Спершу доступні рецепти
