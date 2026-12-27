@@ -1,10 +1,13 @@
 #ifndef _MINECRAFT_NETWORK_CLIENTSIDENETWORKHANDLER_H_
 #define _MINECRAFT_NETWORK_CLIENTSIDENETWORKHANDLER_H_
 
+#include "DisconnectReason.h"
 #include "NetEventCallback.h"
+#include "password/PasswordPrompt.h"
 #include <raknet/RakNetTypes.h>
 #include "../world/level/LevelConstants.h"
 
+#include <optional>
 #include <vector>
 
 class Minecraft;
@@ -76,8 +79,11 @@ public:
     void handle(const RakNet::RakNetGUID& source, ChatPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) override;
 
     bool getNearChunkProgress(int& received, int& total) const override;
+    PasswordPrompt* getPasswordPrompt() override { return &passwordPrompt; }
 
 private:
     void requestChunks();
@@ -108,6 +114,10 @@ private:
     bool chunksLoaded[NumRequestChunks];
 
     bool isHealthReceived = false;
+
+    PasswordPrompt passwordPrompt;
+    // From the host, before it closes the connection
+    std::optional<DisconnectReason> disconnectReason;
 };
 
 #endif

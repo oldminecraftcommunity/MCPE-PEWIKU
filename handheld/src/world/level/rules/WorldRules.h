@@ -18,9 +18,11 @@ enum class WorldRule {
     MobLoot,
     DayCycle,
     FireSpread,
+    ServerPassword,
+    PlayerPasswords,
 };
 
-enum class WorldRuleGroup { Players, Mobs, World };
+enum class WorldRuleGroup { Players, Mobs, World, Entry };
 
 struct WorldRuleInfo {
     WorldRule rule;
@@ -34,7 +36,7 @@ struct WorldRuleInfo {
 class WorldRules
 {
 public:
-    static constexpr int Count = 11;
+    static constexpr int Count = 13;
     /// All rules in the order of the pages
     static const std::array<WorldRuleInfo, Count>& getAll();
     static const WorldRuleInfo& getInfo(WorldRule rule) { return getAll()[getIndex(rule)]; }
@@ -43,6 +45,7 @@ public:
     bool get(WorldRule rule, int gameType) const;
     void set(WorldRule rule, bool isOn, int gameType);
     bool isChanged(WorldRule rule, int gameType) const;
+    /// How many rules of the game are changed. The rules of entry do not count
     int countChanged(int gameType) const;
 
     CompoundTag save() const;

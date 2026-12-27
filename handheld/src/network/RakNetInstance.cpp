@@ -1,4 +1,7 @@
 #include "RakNetInstance.h"
+
+#include <algorithm>
+
 #include "Packet.h"
 #include "NetEventCallback.h"
 #include <raknet/RakPeerInterface.h>
@@ -31,6 +34,7 @@ bool RakNetInstance::host(const std::string& localName, int port, int maxConnect
     if (rakPeer->IsActive()) {
         rakPeer->Shutdown(500);
     }
+    heldBack.clear();
 
     RakNet::SocketDescriptor socket(static_cast<unsigned short>(port), nullptr);
     socket.socketFamily = AF_INET;
@@ -199,10 +203,7 @@ void RakNetInstance::runEvents(NetEventCallback* callback) {
                 } break;
                 }
             } else {
-                int userPacketId = packetId - ID_USER_PACKET_ENUM;
-                bool isStatusPacket = userPacketId <= PACKET_READY;
-
-                if (isStatusPacket || _isServer || _isLoggedIn) {
+                if (_isServer || _isLoggedIn || MinecraftPackets::isForEntry(packetId)) {
 
                     if (Packet* packet = MinecraftPackets::createPacket(packetId)) {
                         packet->read(&activeBitStream);
@@ -235,17 +236,36 @@ void RakNetInstance::runEvents(NetEventCallback* callback) {
 }
 
 void RakNetInstance::send(Packet& packet) {
+    if (_isServer)
+        sendToOthers(RakNet::UNASSIGNED_RAKNET_GUID, packet);
+    else
+        send(serverGuid, packet);
+}
+
+void RakNetInstance::sendToOthers(const RakNet::RakNetGUID& guid, Packet& packet) {
     RakNet::BitStream bitStream;
     packet.write(&bitStream);
-    if (_isServer) {
-        // broadcast to all connected clients
-        rakPeer->Send(
-            &bitStream, packet.priority, packet.reliability, packet.channel, RakNet::UNASSIGNED_SYSTEM_ADDRESS, true
-        );
-    } else {
-        // send to server
-        rakPeer->Send(&bitStream, packet.priority, packet.reliability, packet.channel, serverGuid, false);
+    if (heldBack.empty()) {
+        rakPeer->Send(&bitStream, packet.priority, packet.reliability, packet.channel, guid, true);
+        return;
     }
+
+    DataStructures::List<RakNet::SystemAddress> addresses;
+    DataStructures::List<RakNet::RakNetGUID> guests;
+    rakPeer->GetSystemList(addresses, guests);
+    for (unsigned int i = 0; i < guests.Size(); ++i) {
+        const RakNet::RakNetGUID& guest = guests[i];
+        if (guest != guid && std::find(heldBack.begin(), heldBack.end(), guest) == heldBack.end())
+            rakPeer->Send(&bitStream, packet.priority, packet.reliability, packet.channel, guest, false);
+    }
+}
+
+void RakNetInstance::holdBack(const RakNet::RakNetGUID& guid) {
+    heldBack.push_back(guid);
+}
+
+void RakNetInstance::letIn(const RakNet::RakNetGUID& guid) {
+    std::erase(heldBack, guid);
 }
 
 void RakNetInstance::send(const RakNet::RakNetGUID& guid, Packet& packet) {

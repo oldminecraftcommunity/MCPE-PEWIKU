@@ -167,6 +167,7 @@ deathScreen.title=¡Has muerto!
 deathScreen.title.hardcore=¡Se acabó!
 deathScreen.titleScreen=Pantalla del título
 
+disconnect.banned=Estás vetado en este servidor.
 disconnect.closed=Conexión terminada
 disconnect.disconnected=Desconectado por el servidor
 disconnect.endOfStream=Fin de la conexión
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=Error al iniciar sesión: %s
 disconnect.loginFailedInfo.invalidSession=La sesión no es válida (reinicia el juego)
 disconnect.loginFailedInfo.serversUnavailable=La autentificación está actualmente desactivada por mantenimiento.
 disconnect.lost=Conexión perdida
+disconnect.nameTaken=Ese nombre de jugador está ocupado, elige otro en los ajustes.
 disconnect.overflow=Desbordamiento de búfer
 disconnect.quitting=Desconectando
 disconnect.spam=Expulsado por hacer spam
 disconnect.timeout=Tiempo de espera agotado
+disconnect.wrongPassword=Demasiadas contraseñas incorrectas.
 
 disconnectionScreen.cantConnect=No se ha podido conectar con el mundo.
 disconnectionScreen.disconnected=Desconexión del servidor
@@ -298,7 +301,9 @@ gamerule.mobLoot=Botín de criaturas
 gamerule.mobPickup=Las criaturas recogen objetos
 gamerule.mobSpawning=Aparecen criaturas
 gamerule.nameTags=Nombres sobre los jugadores
+gamerule.playerPasswords=Contraseña propia para cada nombre de jugador
 gamerule.pvp=Combate entre jugadores
+gamerule.serverPassword=Pedir la contraseña del servidor
 
 generator.amplified=AMPLIFICADO
 generator.amplified.info=Aviso: solo por diversión, requiere un buen ordenador

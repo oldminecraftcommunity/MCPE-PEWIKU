@@ -167,6 +167,7 @@ deathScreen.title=You died!
 deathScreen.title.hardcore=Game over!
 deathScreen.titleScreen=Title screen
 
+disconnect.banned=You are banned from this server.
 disconnect.closed=Connection closed
 disconnect.disconnected=Disconnected by Server
 disconnect.endOfStream=End of stream
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=Failed to login: %s
 disconnect.loginFailedInfo.invalidSession=Invalid session (Try restarting your game)
 disconnect.loginFailedInfo.serversUnavailable=The authentication servers are currently down for maintenance.
 disconnect.lost=Connection Lost
+disconnect.nameTaken=This player name is taken, choose another in the settings.
 disconnect.overflow=Buffer overflow
 disconnect.quitting=Quitting
 disconnect.spam=Kicked for spamming
 disconnect.timeout=Timed out
+disconnect.wrongPassword=The password is wrong too many times.
 
 disconnectionScreen.cantConnect=Unable to connect to world.
 disconnectionScreen.disconnected=Disconnected from Server
@@ -298,7 +301,9 @@ gamerule.mobLoot=Mobs drop loot
 gamerule.mobPickup=Mobs pick up items
 gamerule.mobSpawning=Mobs spawn
 gamerule.nameTags=Names above players
+gamerule.playerPasswords=Each player name has its own password
 gamerule.pvp=Players can hurt each other
+gamerule.serverPassword=Ask for the server password
 
 generator.amplified=AMPLIFIED
 generator.amplified.info=Notice: Just for fun, requires beefy computer

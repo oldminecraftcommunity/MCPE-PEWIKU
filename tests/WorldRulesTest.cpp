@@ -47,6 +47,7 @@ TEST_CASE("A world of an older version has the usual rules") {
     CHECK(survival.getRules().countChanged(GameType::Survival) == 0);
     CHECK(survival.getSpawnMobs());
     CHECK_FALSE(survival.getRule(WorldRule::KeepInventory));
+    CHECK_FALSE(survival.getRule(WorldRule::PlayerPasswords));
     CHECK(survival.getRule(WorldRule::NameTags));
 
     // Always Day of the old form is a rule now
@@ -87,14 +88,16 @@ TEST_CASE("A rule that was not changed follows the mode of the world") {
     CHECK(world.getRules().countChanged(GameType::Survival) == 0);
 }
 
-TEST_CASE("A new world starts with the rules of its form") {
+TEST_CASE("A new world starts with the rules of its form, the reset leaves those of entry") {
     NewWorld form;
     form.setName("New");
     form.seed = "17";
     form.setDifficulty(Difficulty::EASY);
     form.setRule(WorldRule::DayCycle, false);
+    form.setRule(WorldRule::PlayerPasswords, true);
     CHECK(form.countChangedRules() == 1);
     CHECK(form.isRuleChanged(WorldRule::DayCycle));
+    CHECK_FALSE(form.canEditRule(WorldRule::PlayerPasswords));
 
     const LevelSettings settings = form.getLevelSettings();
     const LevelData world(settings, form.getName());
@@ -104,6 +107,7 @@ TEST_CASE("A new world starts with the rules of its form") {
 
     form.resetRules();
     CHECK(form.countChangedRules() == 0);
+    CHECK(form.getRule(WorldRule::PlayerPasswords));
 }
 
 TEST_CASE("Rules of players") {
@@ -133,14 +137,14 @@ TEST_CASE("Rules of players") {
         const ItemInstance boots(Item::boots_iron, 1);
         player->setArmor(ArmorItem::SLOT_FEET, &boots);
         SUBCASE("fall") {
-            player->hurt(DamageSource(DamageCause::Lava), 100);
+            player->kill();
             CHECK_FALSE(player->isAlive());
             CHECK(countOf(arena.takeDrops(), Item::coal) == 3);
             CHECK(player->getArmor(ArmorItem::SLOT_FEET) == nullptr);
         }
         SUBCASE("stay") {
             world.setRule(WorldRule::KeepInventory, true);
-            player->hurt(DamageSource(DamageCause::Lava), 100);
+            player->kill();
             CHECK(arena.takeDrops().empty());
             CHECK(player->getArmor(ArmorItem::SLOT_FEET) != nullptr);
         }

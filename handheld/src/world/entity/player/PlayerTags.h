@@ -8,6 +8,8 @@ namespace PlayerTags {
 
 constexpr const char* Name = "Name";
 constexpr const char* OwnGameType = "PlayerGameType";
+constexpr const char* Inventory = "Inventory";
+constexpr const char* Armor = "Armor";
 
 /// Undefined for a player who plays in the mode of the world
 inline int getGameType(const CompoundTag& tag) {

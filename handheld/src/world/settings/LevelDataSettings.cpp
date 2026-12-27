@@ -35,7 +35,8 @@ void LevelDataSettings::setRule(WorldRule rule, bool isOn) {
 
 void LevelDataSettings::resetRules() {
     for (const WorldRuleInfo& info : WorldRules::getAll())
-        applyRule(info.rule, WorldRules::isUsuallyOn(info.rule, getGameType()));
+        if (info.group != WorldRuleGroup::Entry)
+            applyRule(info.rule, WorldRules::isUsuallyOn(info.rule, getGameType()));
     changed();
 }
 

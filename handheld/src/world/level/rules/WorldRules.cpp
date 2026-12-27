@@ -18,6 +18,8 @@ const std::array<WorldRuleInfo, WorldRules::Count>& WorldRules::getAll() {
         {WorldRule::MobLoot, WorldRuleGroup::Mobs, "mobLoot"},
         {WorldRule::DayCycle, WorldRuleGroup::World, "dayCycle"},
         {WorldRule::FireSpread, WorldRuleGroup::World, "fireSpread"},
+        {WorldRule::ServerPassword, WorldRuleGroup::Entry, "serverPassword"},
+        {WorldRule::PlayerPasswords, WorldRuleGroup::Entry, "playerPasswords"},
     }};
     return rules;
 }
@@ -25,7 +27,9 @@ const std::array<WorldRuleInfo, WorldRules::Count>& WorldRules::getAll() {
 bool WorldRules::isUsuallyOn(WorldRule rule, int gameType) {
     switch (rule) {
     case WorldRule::MobSpawning: return gameType == GameType::Survival;
-    case WorldRule::KeepInventory: return false;
+    case WorldRule::KeepInventory:
+    case WorldRule::ServerPassword:
+    case WorldRule::PlayerPasswords: return false;
     default: return true;
     }
 }
@@ -49,7 +53,7 @@ bool WorldRules::isChanged(WorldRule rule, int gameType) const {
 int WorldRules::countChanged(int gameType) const {
     const auto& all = getAll();
     return static_cast<int>(std::count_if(all.begin(), all.end(), [&](const WorldRuleInfo& info) {
-        return isChanged(info.rule, gameType);
+        return info.group != WorldRuleGroup::Entry && isChanged(info.rule, gameType);
     }));
 }
 

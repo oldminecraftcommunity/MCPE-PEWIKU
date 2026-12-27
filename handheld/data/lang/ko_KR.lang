@@ -167,6 +167,7 @@ deathScreen.title=죽었습니다!
 deathScreen.title.hardcore=게임 오버!
 deathScreen.titleScreen=타이틀 화면으로
 
+disconnect.banned=이 서버에서 차단되었습니다.
 disconnect.closed=서버가 닫혔습니다
 disconnect.disconnected=서버와의 연결이 끊어졌습니다
 disconnect.endOfStream=스트림 끝
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=로그인에 실패하였습니다: %s
 disconnect.loginFailedInfo.invalidSession=유효하지 않은 세션입니다 (게임을 다시 시작하세요)
 disconnect.loginFailedInfo.serversUnavailable=현재 인증 서버가 점검 중에 있으며 사용이 불가능합니다.
 disconnect.lost=접속이 끊어졌습니다
+disconnect.nameTaken=이미 사용 중인 플레이어 이름입니다. 설정에서 다른 이름을 고르세요.
 disconnect.overflow=버퍼 오버플로
 disconnect.quitting=나가는 중
 disconnect.spam=도배 및 스팸으로 인한 강제 퇴장
 disconnect.timeout=시간 초과
+disconnect.wrongPassword=비밀번호를 너무 많이 틀렸습니다.
 
 disconnectionScreen.cantConnect=월드에 연결할 수 없습니다.
 disconnectionScreen.disconnected=서버와의 연결이 끊겼습니다
@@ -298,7 +301,9 @@ gamerule.mobLoot=몹의 전리품
 gamerule.mobPickup=몹이 아이템을 주움
 gamerule.mobSpawning=몹 생성
 gamerule.nameTags=플레이어 위의 이름
+gamerule.playerPasswords=플레이어 이름마다 비밀번호 사용
 gamerule.pvp=플레이어 간 전투
+gamerule.serverPassword=서버 비밀번호 요구
 
 generator.amplified=증폭
 generator.amplified.info=알림: 단순한 재미를 위함이며, 고사양의 컴퓨터가 필요합니다

@@ -59,6 +59,12 @@ public:
     virtual void send(Packet* packet) {}
     virtual void send(const RakNet::RakNetGUID& guid, Packet* packet) {}
 
+    // Packets for everyone do not go to a guest who is not in the world yet
+    virtual void holdBack(const RakNet::RakNetGUID& guid) {}
+    virtual void letIn(const RakNet::RakNetGUID& guid) {}
+    /// To everyone but one guest
+    virtual void sendToOthers(const RakNet::RakNetGUID& guid, Packet& packet) {}
+
     virtual bool isServer() { return true; }
     virtual bool isProbablyBroken() { return false; }
     virtual void resetIsBroken() {}
@@ -96,6 +102,10 @@ public:
     void send(Packet* packet) override;
     void send(const RakNet::RakNetGUID& guid, Packet* packet) override;
 
+    void holdBack(const RakNet::RakNetGUID& guid) override;
+    void letIn(const RakNet::RakNetGUID& guid) override;
+    void sendToOthers(const RakNet::RakNetGUID& guid, Packet& packet) override;
+
     bool isServer() override { return _isServer; }
     bool isProbablyBroken() override;
     void resetIsBroken() override;
@@ -107,6 +117,7 @@ private:
 
     RakNet::RakPeerInterface* rakPeer;
     RakNet::RakNetGUID serverGuid;
+    std::vector<RakNet::RakNetGUID> heldBack;
 
     ServerList availableServers;
     bool isPingingForServers = false;

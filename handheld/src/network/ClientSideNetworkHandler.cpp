@@ -4,6 +4,7 @@
 #include "packet/PacketInclude.h"
 #include "RakNetInstance.h"
 #include "ChatText.h"
+#include "GuestFeatures.h"
 #include "../world/level/chunk/ChunkSource.h"
 #include "../world/level/Level.h"
 #include "../world/level/chunk/LevelChunk.h"
@@ -49,7 +50,14 @@ void putInHand(Player& player, ItemInstance item) {
 } // namespace
 
 ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
-    : minecraft(minecraft), raknetInstance(raknetInstance) {
+    : minecraft(minecraft),
+      raknetInstance(raknetInstance),
+      passwordPrompt(
+          minecraft->externalStoragePath + "/serverKeys.txt", [raknetInstance](const PasswordAnswer& answer) {
+              PasswordAnswerPacket packet(answer);
+              raknetInstance->send(packet);
+          }
+      ) {
     rakPeer = raknetInstance->getPeer();
 }
 
@@ -98,6 +106,7 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid) {
     LoginPacket packet(
         minecraft->user->name, SharedConstants::NetworkProtocolVersion, minecraft->getClientId().getId()
     );
+    packet.realmsData = GuestFeatures{true, PasswordPrompt::HasWindow}.write().c_str();
     raknetInstance->send(packet);
 }
 
@@ -108,12 +117,15 @@ void ClientSideNetworkHandler::onUnableToConnect() {
 
 void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     LOGV("onDisconnect\n");
-    minecraft->onDisconnected(I18n::get("disconnectionScreen.disconnected"));
+    minecraft->onDisconnected(
+        disconnectReason ? describe(*disconnectReason) : I18n::get("disconnectionScreen.disconnected")
+    );
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginStatusPacket* packet) {
     if (packet->status == LoginStatus::Success) {
         raknetInstance->setIsLoggedIn(true);
+        passwordPrompt.cancel();
         return;
     }
 
@@ -804,6 +816,16 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Adventur
 
     packet->fillIn(level->adventureSettings);
     if (packet->hasDifficulty()) level->difficulty = packet->getDifficulty();
+}
+
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) {
+    // The host closes the connection right after this. When both sides close it, RakNet can keep the guest in the list
+    // of the host for the whole timeout and refuse to connect again
+    disconnectReason = packet->reason;
+}
+
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) {
+    passwordPrompt.ask(packet->question);
 }
 
 void ClientSideNetworkHandler::clearChunksLoaded() {

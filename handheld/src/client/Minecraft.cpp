@@ -1102,13 +1102,13 @@ bool Minecraft::joinMultiplayer(const PingedCompatibleServer& server) {
     return false;
 }
 
-bool Minecraft::hostMultiplayer(int port, int maxGuests) {
+bool Minecraft::hostMultiplayer(int port, int maxGuests, const std::string& accessFolder) {
     // Tear down last instance
     raknetInstance->disconnect();
     delete netCallback;
     netCallback = nullptr;
 
-    netCallback = new ServerSideNetworkHandler(this, raknetInstance);
+    netCallback = new ServerSideNetworkHandler(this, raknetInstance, accessFolder);
     hostPort = port;
     hostMaxGuests = maxGuests;
     const bool isHosting = raknetInstance->host(user->name, port, maxGuests);
@@ -1122,6 +1122,10 @@ WorldSettings* Minecraft::getWorldSettings() {
 
 WorldPlayers* Minecraft::getWorldPlayers() {
     return netCallback ? netCallback->getWorldPlayers() : nullptr;
+}
+
+PasswordPrompt* Minecraft::getPasswordPrompt() {
+    return netCallback ? netCallback->getPasswordPrompt() : nullptr;
 }
 
 void Minecraft::updatePortForwarding() {

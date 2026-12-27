@@ -38,6 +38,7 @@ class IRakNetInstance;
 class NetEventCallback;
 class CommandServer;
 class ClientId;
+class PasswordPrompt;
 class PortForwarding;
 class WorldPlayers;
 class WorldSettings;
@@ -88,11 +89,14 @@ public:
     bool joinMultiplayer(const PingedCompatibleServer& server);
     /// The server of the last joinMultiplayer(); null before the first one
     const PingedCompatibleServer* getJoinedServer() const { return joinedServer.get(); }
+    /// @param accessFolder Where bans, operators and passwords are, empty for the folder of the world
     /// @return False when the port is busy
-    bool hostMultiplayer(int port = 19132, int maxGuests = 4);
+    bool hostMultiplayer(int port = 19132, int maxGuests = 4, const std::string& accessFolder = "");
     /// The world that is being played, for the host and for a guest. Null while there is none
     WorldSettings* getWorldSettings();
     WorldPlayers* getWorldPlayers();
+    /// Null when this game is not a guest
+    PasswordPrompt* getPasswordPrompt();
     /// Opens or closes the router's port to match the options while this game hosts
     void updatePortForwarding();
     /// Shows the text in the chat, the dedicated server writes it to the console

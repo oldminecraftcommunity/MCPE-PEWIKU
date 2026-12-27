@@ -15,6 +15,7 @@
 #include "../world/level/tile/entity/TileEntity.h"
 
 #include <cmath>
+#include <utility>
 
 #include "RakNetInstance.h"
 #include "RefusedUse.h"
@@ -33,14 +34,19 @@
 #include "../server/ServerPlayer.h"
 #include "../world/entity/item/FallingTile.h"
 
+#include <algorithm>
+
 // Where a guest may be, the world is from 0 to 256
 constexpr float MinPosition = -128.0f;
 constexpr float MaxPosition = 384.0f;
 constexpr float MaxHeight = 512.0f;
 
-ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
+ServerSideNetworkHandler::ServerSideNetworkHandler(
+    Minecraft* minecraft, IRakNetInstance* raknetInstance, std::string accessFolder
+)
     : minecraft(minecraft),
       raknetInstance(raknetInstance),
+      accessFolder(std::move(accessFolder)),
       survivalMode(new SurvivalMode(minecraft)),
       creativeMode(new CreativeMode(minecraft)) {
     rakPeer = raknetInstance->getPeer();
@@ -59,9 +65,7 @@ ServerSideNetworkHandler::~ServerSideNetworkHandler() {
 void ServerSideNetworkHandler::tileChanged(int x, int y, int z) {
     // broadcast change event
     UpdateBlockPacket packet(x, y, z, level->getTile(x, y, z), level->getData(x, y, z));
-    RakNet::BitStream bitStream;
-    packet.write(&bitStream);
-    rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, RakNet::UNASSIGNED_SYSTEM_ADDRESS, true);
+    raknetInstance->send(packet);
 
     if (!Tile::isEntityTile[level->getTile(x, y, z)]) return;
     TileEntity* te = level->getTileEntity(x, y, z);
@@ -124,10 +128,7 @@ void ServerSideNetworkHandler::entityRemoved(Entity* e) {
 }
 
 void ServerSideNetworkHandler::redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer) {
-    // broadcast the new player to all other players
-    RakNet::BitStream bitStream;
-    packet->write(&bitStream);
-    rakPeer->Send(&bitStream, packet->priority, packet->reliability, packet->channel, fromPlayer, true);
+    raknetInstance->sendToOthers(fromPlayer, *packet);
 }
 
 void ServerSideNetworkHandler::displayGameMessage(const std::string& source, const std::string& message) {
@@ -138,9 +139,12 @@ void ServerSideNetworkHandler::displayGameMessage(const std::string& source, con
 
 void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid) {
     LOGV("onNewClient, client guid: {}\n", clientGuid.ToString());
+    raknetInstance->holdBack(clientGuid);
 }
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
+    raknetInstance->letIn(guid);
+    std::erase_if(visitors, [&](const Visitor& visitor) { return visitor.guid == guid; });
     if (!level) return;
     LOGV("onDisconnect\n");
 
@@ -161,11 +165,12 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     tellGuests();
 }
 
-void ServerSideNetworkHandler::disconnectClient(int clientId) {
+void ServerSideNetworkHandler::disconnectCharacter(int characterId) {
+    if (characterId == 0) return;
     PlayerList players = level->players;
     players.insert(players.end(), _pendingPlayers.begin(), _pendingPlayers.end());
     for (Player* player : players) {
-        if (player->clientId != clientId) continue;
+        if (player->characterId != characterId) continue;
 
         const RakNet::RakNetGUID guid = player->owner;
         onDisconnect(guid);
@@ -174,11 +179,14 @@ void ServerSideNetworkHandler::disconnectClient(int clientId) {
     }
 }
 
-Player* ServerSideNetworkHandler::createPlayer(const RakNet::RakNetGUID& source, const LoginPacket& packet) {
-    Player* player = new ServerPlayer(minecraft, level);
-    player->owner = source;
-    player->name = packet.clientName.C_String();
-    player->clientId = packet.clientId;
+Player* ServerSideNetworkHandler::createPlayer(const Visitor& visitor, const EntryCheck& check) {
+    ServerPlayer* player = new ServerPlayer(minecraft, level);
+    player->owner = visitor.guid;
+    player->name = visitor.name;
+    player->clientId = visitor.clientId;
+    player->characterId = check.getCharacterId();
+    player->features = visitor.features;
+    player->hasOperatorKey = check.isOperator();
 
     const bool isKnown = level->getLevelStorage()->loadPlayer(*player);
     player->setCreative(player->getGameType() == GameType::Creative);
@@ -200,38 +208,94 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
 
     LOGV("LoginPacket\n");
 
-    int loginStatus = LoginStatus::Success;
     //
     // Bad/incompatible client version
     //
-    bool oldClient = packet->clientNetworkVersion < SharedConstants::NetworkProtocolLowestSupportedVersion;
-    bool oldServer = packet->clientNetworkLowestSupportedVersion > SharedConstants::NetworkProtocolVersion;
-    if (oldClient || oldServer) loginStatus = oldClient ? LoginStatus::Failed_ClientOld : LoginStatus::Failed_ServerOld;
-
-    RakNet::BitStream statusStream;
-    LoginStatusPacket(loginStatus).write(&statusStream);
-    rakPeer->Send(&statusStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
-
-    if (LoginStatus::Success != loginStatus) return;
+    if (packet->clientNetworkVersion < SharedConstants::NetworkProtocolLowestSupportedVersion)
+        return sendLoginStatus(source, LoginStatus::Failed_ClientOld);
+    if (packet->clientNetworkLowestSupportedVersion > SharedConstants::NetworkProtocolVersion)
+        return sendLoginStatus(source, LoginStatus::Failed_ServerOld);
 
     //
     // Valid client version
     //
-    delete popPendingPlayer(source);
-    if (packet->clientId != 0) disconnectClient(packet->clientId);
-    Player* newPlayer = createPlayer(source, *packet);
+    Visitor visitor;
+    visitor.guid = source;
+    visitor.features = GuestFeatures::read(packet->realmsData.C_String());
+    visitor.name = ChatText::cleanName(packet->clientName.C_String());
+    // The messages of the game are those without a name
+    if (visitor.name.empty()) visitor.name = "Steve";
+    visitor.clientId = packet->clientId;
+    visitor.check.reset(new EntryCheck(
+        *access, level->getLevelData()->getRules(), minecraft->player ? minecraft->player->name : "",
+        {visitor.name, visitor.clientId, visitor.features.canAnswerPasswords}
+    ));
+    std::erase_if(visitors, [&](const Visitor& other) { return other.guid == source; });
+    visitors.push_back(std::move(visitor));
+    proceed(source);
+}
+
+void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, PasswordAnswerPacket* packet) {
+    for (const Visitor& visitor : visitors) {
+        if (visitor.guid != source) continue;
+        visitor.check->answer(packet->answer);
+        return proceed(source);
+    }
+}
+
+void ServerSideNetworkHandler::proceed(const RakNet::RakNetGUID& guid) {
+    const auto it =
+        std::find_if(visitors.begin(), visitors.end(), [&](const Visitor& visitor) { return visitor.guid == guid; });
+    if (!level || it == visitors.end()) return;
+    if (it->check->getState() == EntryCheck::State::Asking) {
+        PasswordRequestPacket request(it->check->getQuestion());
+        return raknetInstance->send(guid, request);
+    }
+
+    const Visitor visitor = std::move(*it);
+    visitors.erase(it);
+    if (Player* player = getPlayer(guid)) {
+        static_cast<ServerPlayer*>(player)->hasOperatorKey = visitor.check->isOperator();
+        tellGuests();
+    } else if (visitor.check->getState() == EntryCheck::State::Passed) {
+        letIn(visitor, *visitor.check);
+    } else {
+        refuse(guid, visitor.features, visitor.check->getReason());
+    }
+}
+
+void ServerSideNetworkHandler::letIn(const Visitor& visitor, const EntryCheck& check) {
+    sendLoginStatus(visitor.guid, LoginStatus::Success);
+    raknetInstance->letIn(visitor.guid);
+
+    delete popPendingPlayer(visitor.guid);
+    disconnectCharacter(check.getCharacterId());
+    Player* newPlayer = createPlayer(visitor, check);
     _pendingPlayers.push_back(newPlayer);
 
-    // send world seed
-    const int gameType = newPlayer->isCreative() ? GameType::Creative : GameType::Survival;
-
     StartGamePacket startGame(
-        level->getSeed(), level->getLevelData()->getGeneratorVersion(), gameType, newPlayer->entityId, newPlayer->x,
+        level->getSeed(), level->getLevelData()->getGeneratorVersion(),
+        newPlayer->isCreative() ? GameType::Creative : GameType::Survival, newPlayer->entityId, newPlayer->x,
         newPlayer->y - newPlayer->heightOffset, newPlayer->z
     );
-    RakNet::BitStream startStream;
-    startGame.write(&startStream);
-    rakPeer->Send(&startStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+    raknetInstance->send(visitor.guid, startGame);
+}
+
+void ServerSideNetworkHandler::refuse(
+    const RakNet::RakNetGUID& guid, const GuestFeatures& features, DisconnectReason reason
+) {
+    // It leaves by itself. MCPE 0.8.1 has no other words for a refusal
+    if (!features.knowsWorldInfo || reason == DisconnectReason::OldClient)
+        return sendLoginStatus(guid, LoginStatus::Failed_ClientOld);
+
+    DisconnectReasonPacket packet(reason);
+    raknetInstance->send(guid, packet);
+    rakPeer->CloseConnection(guid, true);
+}
+
+void ServerSideNetworkHandler::sendLoginStatus(const RakNet::RakNetGUID& guid, int status) {
+    LoginStatusPacket packet(status);
+    raknetInstance->send(guid, packet);
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ReadyPacket* packet) {
@@ -305,9 +369,9 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
     }
 
     // broadcast the new player to all other players
-    bitStream.Reset();
-    AddPlayerPacket(newPlayer).write(&bitStream);
-    rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, true);
+    AddPlayerPacket added(newPlayer);
+    redistributePacket(&added, source);
+    world->checkAccess(*newPlayer);
 }
 
 void ServerSideNetworkHandler::sendWholeInventory(Player& player) {
@@ -397,6 +461,10 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveBl
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RequestChunkPacket* packet) {
     if (!level) return;
 
+    // The world is only for those who were let in
+    const auto isSource = [&](const Player* player) { return player->owner == source; };
+    if (!getPlayer(source) && std::none_of(_pendingPlayers.begin(), _pendingPlayers.end(), isSource)) return;
+
     LevelChunk* chunk = level->getChunk(packet->x, packet->z);
 
     if (!chunk) return;
@@ -421,7 +489,9 @@ void ServerSideNetworkHandler::levelGenerated(Level* level) {
         minecraft->player->owner = rakPeer->GetMyGUID();
     }
 
-    world.reset(new HostWorld(*level, *this));
+    const LevelStorage* storage = level->getLevelStorage();
+    access.emplace(accessFolder.empty() && storage ? storage->getFolder() : accessFolder);
+    world.reset(new HostWorld(*level, *access, *this));
 
     level->addListener(this);
 #ifndef STANDALONE_SERVER
@@ -666,6 +736,14 @@ WorldPlayer ServerSideNetworkHandler::describe(const Player& player) const {
     result.name = player.name;
     result.ownGameType = player.ownGameType;
     result.isSelf = &player == minecraft->player;
+    if (result.isSelf) {
+        result.role = PlayerRole::Host;
+        return result;
+    }
+
+    const auto& guest = static_cast<const ServerPlayer&>(player);
+    result.isOldClient = !guest.features.knowsWorldInfo;
+    if (guest.hasOperatorKey && access->isOperator(player.name)) result.role = PlayerRole::Operator;
     return result;
 }
 
@@ -677,6 +755,27 @@ void ServerSideNetworkHandler::updateGameType(Player& player) {
     // A guest switches only at the entry, and until then the host has to treat it as it plays
     MessagePacket message("", I18n::get("multiplayer.gameModeAfterEntry"));
     raknetInstance->send(player.owner, message);
+}
+
+void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reason) {
+    const RakNet::RakNetGUID guid = player.owner;
+    if (static_cast<ServerPlayer&>(player).features.knowsWorldInfo) {
+        DisconnectReasonPacket packet(reason);
+        raknetInstance->send(guid, packet);
+    }
+    onDisconnect(guid);
+    rakPeer->CloseConnection(guid, true);
+}
+
+void ServerSideNetworkHandler::askOperatorPassword(Player& player) {
+    const auto& guest = static_cast<const ServerPlayer&>(player);
+    const auto isPlayer = [&](const Visitor& visitor) { return visitor.guid == player.owner; };
+    if (guest.hasOperatorKey || std::any_of(visitors.begin(), visitors.end(), isPlayer)) return;
+
+    Visitor visitor{player.owner, guest.features, player.name, player.clientId};
+    visitor.check.reset(new EntryCheck(*access, {visitor.name, visitor.clientId, visitor.features.canAnswerPasswords}));
+    visitors.push_back(std::move(visitor));
+    proceed(player.owner);
 }
 
 void ServerSideNetworkHandler::sayAsServer(const std::string& text) {

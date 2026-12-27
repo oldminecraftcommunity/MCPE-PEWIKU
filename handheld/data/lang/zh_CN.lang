@@ -167,6 +167,7 @@ deathScreen.title=你死了！
 deathScreen.title.hardcore=游戏结束！
 deathScreen.titleScreen=标题画面
 
+disconnect.banned=您已被此服务器封禁。
 disconnect.closed=连接已关闭
 disconnect.disconnected=被服务器中断连接
 disconnect.endOfStream=数据流终止
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=登入失败：%s
 disconnect.loginFailedInfo.invalidSession=无效的会话 (请尝试重启你的游戏)
 disconnect.loginFailedInfo.serversUnavailable=身份验证目前正在停机维护。
 disconnect.lost=连接已丢失
+disconnect.nameTaken=此玩家名称已被占用，请在设置中选择其他名称。
 disconnect.overflow=缓冲区溢出
 disconnect.quitting=退出
 disconnect.spam=由于滥发信息而被踢出游戏
 disconnect.timeout=连接超时
+disconnect.wrongPassword=密码错误次数过多。
 
 disconnectionScreen.cantConnect=无法连接至世界。
 disconnectionScreen.disconnected=正在从服务器断开连接
@@ -298,7 +301,9 @@ gamerule.mobLoot=生物掉落战利品
 gamerule.mobPickup=生物捡起物品
 gamerule.mobSpawning=生成生物
 gamerule.nameTags=玩家头顶的名称
+gamerule.playerPasswords=每个玩家名称各有密码
 gamerule.pvp=玩家之间的战斗
+gamerule.serverPassword=需要服务器密码
 
 generator.amplified=放大化
 generator.amplified.info=注意：只是为了好玩，需要强劲的电脑

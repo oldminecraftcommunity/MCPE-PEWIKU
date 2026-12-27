@@ -1,5 +1,9 @@
 #include "WorldSettings.h"
 
+bool WorldSettings::canEditRule(WorldRule rule) const {
+    return WorldRules::getInfo(rule).group == WorldRuleGroup::Entry ? canEditEntry() : canEdit();
+}
+
 bool WorldSettings::getRule(WorldRule rule) const {
     return getRules().get(rule, getGameType());
 }

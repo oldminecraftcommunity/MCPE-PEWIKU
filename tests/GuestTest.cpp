@@ -279,7 +279,7 @@ TEST_CASE("A guest comes back with its items") {
     const PlayerStorage storage(folder.path);
 
     Player guest(&world.level, false);
-    guest.clientId = 1234;
+    guest.characterId = 1234;
     guest.moveTo(40.5f, 90, 50.5f, 30, 10);
     guest.health = 7;
     for (Item* item : {Item::coal, Item::pickAxe_iron}) {
@@ -295,9 +295,9 @@ TEST_CASE("A guest comes back with its items") {
 
     Player back(&world.level, false);
     CHECK_FALSE(storage.load(back));
-    back.clientId = 4321;
+    back.characterId = 4321;
     CHECK_FALSE(storage.load(back));
-    back.clientId = guest.clientId;
+    back.characterId = guest.characterId;
     REQUIRE(storage.load(back));
 
     CHECK(back.x == guest.x);
@@ -317,8 +317,8 @@ TEST_CASE("The backup is read instead of a missing or damaged file of a guest") 
     const Folder folder("guest_test");
     const PlayerStorage storage(folder.path);
     Player guest(&world.level, false);
-    guest.clientId = 1234;
-    const std::string file = folder.file(guest.clientId);
+    guest.characterId = 1234;
+    const std::string file = folder.file(guest.characterId);
 
     const auto save = [&](int health) {
         guest.health = health;
@@ -327,7 +327,7 @@ TEST_CASE("The backup is read instead of a missing or damaged file of a guest") 
     // The health of the guest that comes back, 0 for a new one
     const auto load = [&] {
         Player back(&world.level, false);
-        back.clientId = guest.clientId;
+        back.characterId = guest.characterId;
         return storage.load(back) ? back.health : 0;
     };
 

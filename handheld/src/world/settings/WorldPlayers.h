@@ -1,19 +1,42 @@
 #pragma once
 
+#include <chrono>
 #include <string>
 #include <vector>
 
 #include "../level/LevelSettings.h"
+
+enum class PlayerRole : unsigned char { Guest, Operator, Host };
 
 struct WorldPlayer {
     // For the calls of WorldPlayers
     int id = 0;
     // Empty when a guest was saved by an older version
     std::string name;
+    PlayerRole role = PlayerRole::Guest;
     // Undefined: plays in the mode of the world
     int ownGameType = GameType::Undefined;
     // The one who looks at the list
     bool isSelf = false;
+    // MCPE 0.8.1 cannot be asked for the password of operators
+    bool isOldClient = false;
+};
+
+struct BannedPlayer {
+    std::string name;
+    // Not ok() when a line of bans.txt was written by hand
+    std::chrono::year_month_day date = {};
+};
+
+enum class PlayerAction : unsigned char {
+    ClearInventory,
+    Kill,
+    Kick,
+    Ban,
+    MakeOperator,
+    TakeOperator,
+    // The next one who enters under this nick makes up a new password and gets the same character
+    ForgetPassword,
 };
 
 // The players of a world as its pages show them: of a closed one, or of the one that is being played
@@ -25,8 +48,21 @@ public:
     virtual std::vector<WorldPlayer> getPlayers() const = 0;
     /// Together with the host, 0 for a closed world
     virtual int getMaxPlayers() const = 0;
+    /// Only for those who may lift a ban
+    virtual std::vector<BannedPlayer> getBans() const = 0;
 
+    /// Whether bans can be changed
+    virtual bool canBan() const = 0;
+    virtual bool can(PlayerAction action, const WorldPlayer& player) const = 0;
+    /// Does nothing without the right, like the others below
+    virtual void act(PlayerAction action, int id) = 0;
     virtual bool canSetGameType(const WorldPlayer& player) const = 0;
     /// Undefined for the mode of the world
     virtual void setPlayerGameType(int id, int gameType) = 0;
+    virtual void ban(const std::string& name) = 0;
+    virtual void unban(const std::string& name) = 0;
+
+    /// In a world that is being played: everyone manages himself and those who are below, a guest nobody
+    static bool isAllowed(PlayerAction action, PlayerRole actor, const WorldPlayer& target);
+    static bool manages(PlayerRole actor, const WorldPlayer& target);
 };

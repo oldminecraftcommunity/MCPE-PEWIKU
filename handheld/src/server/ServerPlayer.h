@@ -1,6 +1,7 @@
 #ifndef ServerPlayer_H__
 #define ServerPlayer_H__
 
+#include "../network/GuestFeatures.h"
 #include "../world/entity/player/Player.h"
 #include "../world/inventory/BaseContainerMenu.h"
 
@@ -49,6 +50,10 @@ public:
     void skipOldItems(int pingMs);
     /// Also not from a dead guest, whose items are where the host left them
     bool takesItems() const { return health > 0 && oldItemsTicks == 0; }
+
+    GuestFeatures features;
+    // The password of operators was right
+    bool hasOperatorKey = false;
 
 private:
     void nextContainerCounter();

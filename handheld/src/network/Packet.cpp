@@ -66,9 +66,17 @@ Packet* MinecraftPackets::createPacket(int id) {
     case PACKET_PLAYERINPUT: packet = new PlayerInputPacket(); break;
     case PACKET_ADDPAINTING: packet = new AddPaintingPacket(); break;
     case PACKET_ADVENTURESETTINGS: packet = new AdventureSettingsPacket(); break;
+    case PACKET_DISCONNECTREASON: packet = new DisconnectReasonPacket(); break;
+    case PACKET_PASSWORDREQUEST: packet = new PasswordRequestPacket(); break;
+    case PACKET_PASSWORDANSWER: packet = new PasswordAnswerPacket(); break;
     }
 
     return packet;
+}
+
+bool MinecraftPackets::isForEntry(int id) {
+    const int number = id - ID_USER_PACKET_ENUM;
+    return number <= PACKET_READY || number == PACKET_DISCONNECTREASON || number == PACKET_PASSWORDREQUEST;
 }
 
 namespace PacketUtil {
@@ -87,6 +95,17 @@ void Rot_entityToChar(const Entity* e, signed char& yRot, signed char& xRot) {
 void Rot_charToEntity(Entity* e, signed char yRot, signed char xRot) {
     e->xRot = e->xRotO = Rot_charToDegrees(xRot);
     e->yRot = e->yRotO = Rot_charToDegrees(yRot);
+}
+
+void writeBytes(std::span<const unsigned char> bytes, RakNet::BitStream* stream) {
+    for (const unsigned char byte : bytes)
+        stream->Write(byte);
+}
+
+bool readBytes(std::span<unsigned char> bytes, RakNet::BitStream* stream) {
+    for (unsigned char& byte : bytes)
+        if (!stream->Read(byte)) return false;
+    return true;
 }
 
 void writeItemInstance(const ItemInstance& item, RakNet::BitStream* stream) {

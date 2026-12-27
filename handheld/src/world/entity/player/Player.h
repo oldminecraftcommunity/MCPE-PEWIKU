@@ -119,6 +119,8 @@ public:
     bool isHurt();
 
     bool hurt(const DamageSource& source, int dmg) override;
+    // Whatever protects the player
+    void kill();
     int getArmorTypeHash();
 
     using Entity::interact;
@@ -198,6 +200,8 @@ public:
     RakNet::RakNetGUID owner;
     // The game that a guest joined from, 0 if it is not known
     int clientId = 0;
+    // Names the file of a guest in the world, 0 when it is not saved
+    int characterId = 0;
     // What the host gave to this player alone, Undefined for the mode of the world
     int ownGameType = GameType::Undefined;
     bool hasFakeInventory = false;

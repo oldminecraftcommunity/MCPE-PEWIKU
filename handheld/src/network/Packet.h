@@ -3,6 +3,8 @@
 
 #include "NetEventCallback.h"
 
+#include <span>
+
 #include <raknet/MessageIdentifiers.h>
 #include <raknet/RakNetTypes.h>
 #include <raknet/BitStream.h>
@@ -132,7 +134,12 @@ enum MinecraftPacketIds {
     PACKET_DISCONNECT,
     */
 
-    PACKET_END_ID
+    PACKET_END_ID,
+
+    // Only Pewiku has these, MCPE 0.8.1 skips them
+    PACKET_DISCONNECTREASON = 102,
+    PACKET_PASSWORDREQUEST,
+    PACKET_PASSWORDANSWER,
 };
 
 const int NUM_PACKETS = PACKET_END_ID;
@@ -166,6 +173,8 @@ public:
     static RakNet::MessageID getMessageId(MinecraftPacketIds id) {
         return (RakNet::MessageID)(ID_USER_PACKET_ENUM + (int)id);
     }
+    // A guest listens only to these until the host lets it in
+    static bool isForEntry(int id);
 };
 
 namespace PacketUtil {
@@ -173,6 +182,10 @@ signed char Rot_degreesToChar(float rot);
 float Rot_charToDegrees(signed char rot);
 void Rot_entityToChar(const Entity* e, signed char& yRot, signed char& xRot);
 void Rot_charToEntity(Entity* e, signed char yRot, signed char xRot);
+
+void writeBytes(std::span<const unsigned char> bytes, RakNet::BitStream* stream);
+// False when the stream is too short
+bool readBytes(std::span<unsigned char> bytes, RakNet::BitStream* stream);
 
 // An item takes 5 bytes: id, count, aux value
 const int ItemBytes = 5;

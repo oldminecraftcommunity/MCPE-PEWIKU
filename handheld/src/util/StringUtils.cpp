@@ -1,5 +1,6 @@
 #include "StringUtils.h"
 #include <algorithm>
+#include <charconv>
 #include "../platform/log.h"
 
 namespace Util {
@@ -52,6 +53,39 @@ std::string toLower(std::string s) {
     for (char& c : s)
         if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
     return s;
+}
+
+std::string foldCase(const std::string& s) {
+    std::string folded;
+    for (size_t pos = 0; pos < s.size();) {
+        const size_t begin = pos;
+        int code = utf8Next(s, pos);
+        if (code < 0x400 || code > 0x42f) {
+            folded += toLower(s.substr(begin, pos - begin));
+            continue;
+        }
+        code += code < 0x410 ? 0x50 : 0x20;
+        folded += static_cast<char>(0xc0 | code >> 6);
+        folded += static_cast<char>(0x80 | (code & 0x3f));
+    }
+    return folded;
+}
+
+std::string toHex(std::span<const unsigned char> bytes) {
+    std::string text;
+    for (const unsigned char byte : bytes)
+        for (const int digit : {byte >> 4, byte & 15})
+            text += "0123456789abcdef"[digit];
+    return text;
+}
+
+bool fromHex(std::string_view text, std::span<unsigned char> bytes) {
+    if (text.size() != bytes.size() * 2) return false;
+    for (size_t i = 0; i < bytes.size(); ++i) {
+        const char* digits = text.data() + i * 2;
+        if (std::from_chars(digits, digits + 2, bytes[i], 16).ptr != digits + 2) return false;
+    }
+    return true;
 }
 
 int utf8Length(const std::string& s) {

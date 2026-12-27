@@ -19,22 +19,22 @@ static bool isWhole(const SaveFile::Content& file) {
 
 PlayerStorage::PlayerStorage(const std::string& levelPath) : folder(levelPath + "/players") {}
 
-SaveFile PlayerStorage::getFile(int clientId) const {
-    return SaveFile(folder + "/" + std::to_string(clientId) + ".dat", Signature, isWhole);
+SaveFile PlayerStorage::getFile(int characterId) const {
+    return SaveFile(folder + "/" + std::to_string(characterId) + ".dat", Signature, isWhole);
 }
 
 void PlayerStorage::save(Player& player) const {
-    if (player.clientId == 0) return;
+    if (player.characterId == 0) return;
 
     CompoundTag tag;
     player.saveWithoutId(tag);
     // A guest that comes back is not in the bed
     tag.putBoolean("Sleeping", false);
-    write(player.clientId, tag);
+    write(player.characterId, tag);
 }
 
 bool PlayerStorage::load(Player& player) const {
-    const std::optional<CompoundTag> tag = read(player.clientId);
+    const std::optional<CompoundTag> tag = read(player.characterId);
     if (!tag) return false;
     player.load(*tag);
     return true;
@@ -56,12 +56,12 @@ std::vector<int> PlayerStorage::getIds() const {
     return ids;
 }
 
-std::optional<CompoundTag> PlayerStorage::read(int clientId) const {
-    if (clientId == 0) return std::nullopt;
-    const SaveFile::Content file = getFile(clientId).read();
+std::optional<CompoundTag> PlayerStorage::read(int characterId) const {
+    if (characterId == 0) return std::nullopt;
+    const SaveFile::Content file = getFile(characterId).read();
     return isWhole(file) ? NbtIo::read(file.data) : std::nullopt;
 }
 
-void PlayerStorage::write(int clientId, const CompoundTag& tag) const {
-    if (createFolderIfNotExists(folder.c_str())) getFile(clientId).save(Version, NbtIo::write(tag));
+void PlayerStorage::write(int characterId, const CompoundTag& tag) const {
+    if (createFolderIfNotExists(folder.c_str())) getFile(characterId).save(Version, NbtIo::write(tag));
 }

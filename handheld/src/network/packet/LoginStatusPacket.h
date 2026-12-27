@@ -13,7 +13,7 @@ class LoginStatusPacket : public Packet
 {
 public:
     LoginStatusPacket() = default;
-    LoginStatusPacket(int status) : status(status) {}
+    LoginStatusPacket(int status) : Packet(RELIABLE_ORDERED), status(status) {}
 
     void write(RakNet::BitStream* bitStream) override {
         bitStream->Write(MinecraftPackets::getMessageId(PACKET_LOGINSTATUS));

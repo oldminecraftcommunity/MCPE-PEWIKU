@@ -12,7 +12,7 @@
 class Player;
 class SaveFile;
 
-// The guests of a world: a file for each one in the folder "players", named by Player::clientId
+// The guests of a world: a file for each one in the folder "players", named by Player::characterId
 class PlayerStorage
 {
 public:
@@ -25,11 +25,11 @@ public:
 
     // For a world that is not open
     std::vector<int> getIds() const;
-    std::optional<CompoundTag> read(int clientId) const;
-    void write(int clientId, const CompoundTag& tag) const;
+    std::optional<CompoundTag> read(int characterId) const;
+    void write(int characterId, const CompoundTag& tag) const;
 
 private:
-    SaveFile getFile(int clientId) const;
+    SaveFile getFile(int characterId) const;
 
     const std::string folder;
 };

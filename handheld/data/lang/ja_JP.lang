@@ -167,6 +167,7 @@ deathScreen.title=死んでしまった！
 deathScreen.title.hardcore=ゲームオーバー！
 deathScreen.titleScreen=タイトル画面へ戻る
 
+disconnect.banned=このサーバーから追放されています。
 disconnect.closed=接続が終了しました
 disconnect.disconnected=サーバーから切断されました
 disconnect.endOfStream=接続が終了されました
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=ログイン失敗: %s
 disconnect.loginFailedInfo.invalidSession=無効なセッションです（マインクラフトを再起動してください）
 disconnect.loginFailedInfo.serversUnavailable=現在、認証サーバがメンテナンス中です。
 disconnect.lost=接続を維持できません
+disconnect.nameTaken=このプレイヤー名は使われています。設定で別の名前を選んでください。
 disconnect.overflow=バッファオーバーフローが発生しました
 disconnect.quitting=終了しています
 disconnect.spam=スパム行為のためにキックされました
 disconnect.timeout=タイムアウトしました
+disconnect.wrongPassword=パスワードを間違えた回数が多すぎます。
 
 disconnectionScreen.cantConnect=ワールドに接続できませんでした
 disconnectionScreen.disconnected=サーバーとの接続が切断されました
@@ -298,7 +301,9 @@ gamerule.mobLoot=Mobの戦利品
 gamerule.mobPickup=Mobがアイテムを拾う
 gamerule.mobSpawning=Mobが出現する
 gamerule.nameTags=プレイヤーの頭上の名前
+gamerule.playerPasswords=プレイヤー名ごとのパスワード
 gamerule.pvp=プレイヤー同士の戦闘
+gamerule.serverPassword=サーバーのパスワードを求める
 
 generator.amplified=アンプリファイド
 generator.amplified.info=注意：このオプションを楽しむためには、高性能のコンピュータ－が必要です

@@ -348,6 +348,48 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
     }
 }
 
+TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
+    CHECK(packetId(PACKET_DISCONNECTREASON) == 0xe7);
+    CHECK(packetId(PACKET_PASSWORDANSWER) == 0xe9);
+
+    PacketBytes bytes;
+    bytes.check(DisconnectReasonPacket(DisconnectReason::Banned), "e7 02");
+
+    PasswordQuestion question{PasswordLock::Nick, true, true};
+    question.iterations = 1000;
+    question.salt.fill(0x11);
+    question.nonce.fill(0x22);
+    std::string salt, nonce, key;
+    for (int i = 0; i < 16; ++i) {
+        salt += "11";
+        nonce += "2222";
+        key += "3333";
+    }
+    bytes.check(PasswordRequestPacket(question), "e8 01 03 000003e8" + salt + nonce);
+    PasswordAnswer answer{PasswordLock::Operator};
+    answer.nonce = question.nonce;
+    answer.key.fill(0x33);
+    bytes.check(PasswordAnswerPacket(answer), "e9 02" + nonce + key);
+}
+
+TEST_CASE("a cut packet of Pewiku does no harm") {
+    struct Receiver : NetEventCallback {
+        void handle(const RakNet::RakNetGUID&, PasswordRequestPacket*) override { ++handled; }
+        void handle(const RakNet::RakNetGUID&, PasswordAnswerPacket*) override { ++handled; }
+        int handled = 0;
+    } receiver;
+    PasswordRequestPacket request;
+    read(request, std::string("\x01\x00\x00\x00\x10\x00zz", 8));
+    request.handle(RakNet::RakNetGUID(), &receiver);
+    // Billions of rounds would stop the game
+    read(request, std::string("\x01\x00\x7f\xff\xff\xff", 6) + std::string(48, 'z'));
+    request.handle(RakNet::RakNetGUID(), &receiver);
+    PasswordAnswerPacket answer;
+    read(answer, std::string(64, 'z'));
+    answer.handle(RakNet::RakNetGUID(), &receiver);
+    CHECK(receiver.handled == 0);
+}
+
 TEST_CASE("the seed has 4 bytes on every system") {
     CHECK(
         write(StartGamePacket(-2, 3, 1, 5, 1, 2, 3)) ==

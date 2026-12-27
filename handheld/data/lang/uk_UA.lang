@@ -167,6 +167,7 @@ deathScreen.title=Ви загинули!
 deathScreen.title.hardcore=Гру закінчено!
 deathScreen.titleScreen=Головне меню
 
+disconnect.banned=Вас забанили на цьому сервері.
 disconnect.closed=З'єднання закрито
 disconnect.disconnected=Відключено сервером
 disconnect.endOfStream=Кінець потоку
@@ -177,10 +178,12 @@ disconnect.loginFailedInfo=Не вдалося увійти: %s
 disconnect.loginFailedInfo.invalidSession=Недійсний сеанс (спробуйте перезапустити гру)
 disconnect.loginFailedInfo.serversUnavailable=Сервери автентифікації зараз на технічному обслуговуванні.
 disconnect.lost=З'єднання втрачено
+disconnect.nameTaken=Це ім'я гравця зайняте, виберіть інше в налаштуваннях.
 disconnect.overflow=Переповнення буфера
 disconnect.quitting=Вихід
 disconnect.spam=Вигнано за спам
 disconnect.timeout=Час очікування минув
+disconnect.wrongPassword=Забагато неправильних паролів.
 
 disconnectionScreen.cantConnect=Не вдалося підключитися до світу.
 disconnectionScreen.disconnected=Відключено від сервера
@@ -298,7 +301,9 @@ gamerule.mobLoot=Здобич з мобів
 gamerule.mobPickup=Моби підбирають речі
 gamerule.mobSpawning=Моби з'являються
 gamerule.nameTags=Імена над гравцями
+gamerule.playerPasswords=Свій пароль у кожного імені гравця
 gamerule.pvp=Бій між гравцями
+gamerule.serverPassword=Вхід за паролем сервера
 
 generator.amplified=РОЗШИРЕНИЙ
 generator.amplified.info=Увага: лише для розваги, потрібен потужний комп'ютер

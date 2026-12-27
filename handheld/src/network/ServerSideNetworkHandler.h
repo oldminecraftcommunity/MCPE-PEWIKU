@@ -2,10 +2,14 @@
 #define _MINECRAFT_NETWORK_SERVERSIDENETWORKHANDLER_H_
 
 #include "NetEventCallback.h"
+#include "GuestFeatures.h"
 #include <raknet/RakNetTypes.h>
 #include "../server/WorldHost.h"
+#include "../server/access/EntryCheck.h"
+#include "../server/access/WorldAccess.h"
 #include "../world/level/LevelListener.h"
 #include <memory>
+#include <optional>
 #include <vector>
 
 class GameMode;
@@ -19,7 +23,8 @@ class Player;
 class ServerSideNetworkHandler : public NetEventCallback, public LevelListener, private WorldHost
 {
 public:
-    ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance);
+    /// @param accessFolder Where bans, operators and passwords are, empty for the folder of the world
+    ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance, std::string accessFolder);
     ~ServerSideNetworkHandler() override;
 
     void levelGenerated(Level* level) override;
@@ -63,6 +68,7 @@ public:
     void handle(const RakNet::RakNetGUID& source, ContainerClosePacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, MessagePacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, EntityDataPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, PasswordAnswerPacket* packet) override;
 
     bool allowsIncomingConnections() { return _allowIncoming; }
     void allowIncomingConnections(bool doAllow);
@@ -70,12 +76,29 @@ public:
     Player* popPendingPlayer(const RakNet::RakNetGUID& source);
 
 private:
+    // A guest who answers the questions of EntryCheck: at the entry, or in the game after becoming an operator
+    struct Visitor {
+        RakNet::RakNetGUID guid;
+        GuestFeatures features;
+        std::string name;
+        int clientId;
+        std::unique_ptr<EntryCheck> check = {};
+    };
+
     // WorldHost
     int getMaxPlayers() const override;
     WorldPlayer describe(const Player& player) const override;
     void updateGameType(Player& player) override;
+    void sendInventory(Player& player) override;
+    void disconnect(Player& player, DisconnectReason reason) override;
+    void askOperatorPassword(Player& player) override;
     void sayAsServer(const std::string& text) override;
     void tellGuests() override;
+
+    void proceed(const RakNet::RakNetGUID& guid);
+    void letIn(const Visitor& visitor, const EntryCheck& check);
+    void refuse(const RakNet::RakNetGUID& guid, const GuestFeatures& features, DisconnectReason reason);
+    void sendLoginStatus(const RakNet::RakNetGUID& guid, int status);
 
     void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
     /// @param source The player who says it, empty for a message of the game
@@ -84,14 +107,12 @@ private:
     void announce();
 
     Player* getPlayer(const RakNet::RakNetGUID& source);
-    Player* createPlayer(const RakNet::RakNetGUID& source, const LoginPacket& packet);
-    // A game that joins again: the host may not know yet that its old connection is lost
-    void disconnectClient(int clientId);
+    Player* createPlayer(const Visitor& visitor, const EntryCheck& check);
+    // The same character enters again: the host may not know yet that its old connection is lost
+    void disconnectCharacter(int characterId);
     // The players may be in different modes
     GameMode& getMode(const Player& player);
     void sendWholeInventory(Player& player);
-    // The host has changed the items of a guest
-    void sendInventory(Player& player);
     bool takesItemsOf(const Player& player) const;
 
 private:
@@ -100,10 +121,13 @@ private:
     IRakNetInstance* raknetInstance;
     RakNet::RakPeerInterface* rakPeer;
 
+    std::vector<Visitor> visitors;
     std::vector<Player*> _pendingPlayers;
     bool _allowIncoming;
 
+    const std::string accessFolder;
     // Once the world is there
+    std::optional<WorldAccess> access;
     std::unique_ptr<HostWorld> world;
     std::unique_ptr<GameMode> survivalMode, creativeMode;
 };

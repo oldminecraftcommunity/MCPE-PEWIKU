@@ -96,7 +96,7 @@ bool runServer(const ArgumentsSettings& arguments, const ServerSettings& setting
     print("server.levelGenerated", {std::to_string(getTimeS() - startTime)});
     server->level->saveLevelData();
 
-    const bool isHosting = server->hostMultiplayer(settings.port, settings.maxPlayers);
+    const bool isHosting = server->hostMultiplayer(settings.port, settings.maxPlayers, arguments.getExternalPath());
     print(isHosting ? "server.started" : "server.portBusy", {std::to_string(settings.port)});
     while (isHosting && !server->wantToQuit()) {
         server->update();

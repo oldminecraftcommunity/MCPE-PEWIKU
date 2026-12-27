@@ -25,7 +25,7 @@ std::string cleanName(const std::string& name);
 std::string format(const std::string& playerName, const std::string& text);
 std::string format(const ChatLine& line);
 
-/// Who speaks when the host writes in the name of the server
+/// Who speaks when the host writes in the name of the server. No guest may have such a name
 constexpr const char* ServerName = "[server]";
 
 /// The text as MCPE 0.8.1 can show it: a message without a player

@@ -12,7 +12,7 @@ public:
     int clientNetworkLowestSupportedVersion;
     // ClientId of the guest
     int clientId;
-    // Not used: the Realms session
+    // The Realms session, MCPE 0.8.1 leaves it empty. GuestFeatures writes itself here
     RakNet::RakString realmsData;
 
     LoginPacket() : clientNetworkVersion(-1), clientNetworkLowestSupportedVersion(-1), clientId(0) {}

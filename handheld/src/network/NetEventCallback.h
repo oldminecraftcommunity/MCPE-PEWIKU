@@ -52,6 +52,10 @@ class EntityDataPacket;
 class RotateHeadPacket;
 class SetEntityLinkPacket;
 class PlayerInputPacket;
+class DisconnectReasonPacket;
+class PasswordAnswerPacket;
+class PasswordPrompt;
+class PasswordRequestPacket;
 class WorldPlayers;
 class WorldSettings;
 class Minecraft;
@@ -73,6 +77,8 @@ public:
     // The world that is being played, null until it is there
     virtual WorldSettings* getWorldSettings() { return nullptr; }
     virtual WorldPlayers* getWorldPlayers() { return nullptr; }
+    // Only for a guest
+    virtual PasswordPrompt* getPasswordPrompt() { return nullptr; }
     virtual ~NetEventCallback() = default;
 
     virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};
@@ -130,6 +136,9 @@ public:
     virtual void handle(const RakNet::RakNetGUID& source, PlayerInputPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, AdventureSettingsPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, AnimatePacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, PasswordAnswerPacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) {}
 
     //
     // Common implementation for Client and Server

@@ -1,7 +1,9 @@
 #ifndef STRINGUTILS_H__
 #define STRINGUTILS_H__
 
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace Util {
@@ -23,6 +25,14 @@ std::string format(const std::string& text, const std::vector<std::string>& args
 
 /// @return The string with lowercase Latin letters
 std::string toLower(std::string s);
+
+/// @return UTF-8 text with lowercase Latin and Cyrillic letters, to compare names
+std::string foldCase(const std::string& s);
+
+/// @return Two digits for each byte
+std::string toHex(std::span<const unsigned char> bytes);
+/// @return False when the text is not exactly as many bytes
+bool fromHex(std::string_view text, std::span<unsigned char> bytes);
 
 /// @return The number of characters in UTF-8 text
 int utf8Length(const std::string& s);

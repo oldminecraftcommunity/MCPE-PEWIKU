@@ -691,6 +691,15 @@ bool Player::hurt(const DamageSource& source, int dmg) {
     return isHurt;
 }
 
+void Player::kill() {
+    if (health <= 0) return;
+    stopSleepInBed(true, true, false);
+    health = 0;
+    level->playSound(this, getDeathSound(), getSoundVolume(), getVoicePitch());
+    die(nullptr);
+    level->playerDied(*this, DamageSource(DamageCause::Override));
+}
+
 void Player::interact(Entity* entity) {
     ItemInstance* item = inventory->getSelected();
     const int count = item ? item->count : 0;
