@@ -11,7 +11,7 @@ class SectionTitle : public GuiElementContainer
 {
 public:
     // Above a title that is not the first one: after options, after plates
-    static constexpr int AfterOptions = 6, AfterPlates = 3;
+    static constexpr int AfterOptions = 6, AfterPlates = 3, WithButton = 1;
 
     explicit SectionTitle(const std::string& text, int spaceAbove = 0);
 

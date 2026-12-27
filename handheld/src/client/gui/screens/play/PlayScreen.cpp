@@ -99,7 +99,8 @@ void PlayScreen::addServers() {
     if (!hasTabs()) {
         auto* add = new HeaderButton("playscreen.add");
         add->onClick = addServer.onClick;
-        rows.addChild(new SectionTitle(I18n::get("playscreen.servers"))).setButton(*font, add);
+        rows.addChild(new SectionTitle(I18n::get("playscreen.servers"), SectionTitle::WithButton))
+            .setButton(*font, add);
         tabOrder.push_back(add);
     }
     for (const ServerBrowser::SavedServer& saved : servers->getSavedServers())
