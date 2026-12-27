@@ -64,6 +64,10 @@ void GuiComponent::fill(float x0, float y0, float x1, float y1, int col) {
     glDisable2(GL_BLEND);
 }
 
+void GuiComponent::fill(const IntRectangle& area, int col) {
+    fill(area.x, area.y, area.right(), area.bottom(), col);
+}
+
 void GuiComponent::outline(const IntRectangle& area, int col) {
     fill(area.x, area.y, area.right(), area.y + 1, col);
     fill(area.x, area.bottom() - 1, area.right(), area.bottom(), col);

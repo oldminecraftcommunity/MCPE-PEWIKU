@@ -18,6 +18,11 @@ GuiControl* GuiElementContainer::controlAt(int x, int y) {
     return nullptr;
 }
 
+void GuiElementContainer::collectControls(std::vector<GuiControl*>& order) {
+    for (auto& child : children)
+        if (child->visible) child->collectControls(order);
+}
+
 bool GuiElementContainer::owns(const GuiControl& control) const {
     for (auto& child : children)
         if (child->owns(control)) return true;

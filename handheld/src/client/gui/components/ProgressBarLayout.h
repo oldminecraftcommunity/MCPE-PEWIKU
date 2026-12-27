@@ -14,10 +14,10 @@ struct Span {
 };
 
 // The steps share the width, the pixels that do not divide go to the first ones
-inline IntRectangle step(const IntRectangle& bar, int count, int index) {
-    const int free = bar.w - Gap * (count - 1);
+inline IntRectangle step(const IntRectangle& bar, int count, int index, int gap = Gap) {
+    const int free = bar.w - gap * (count - 1);
     const int base = free / count, extra = free % count;
-    const int x = bar.x + index * (base + Gap) + (index < extra ? index : extra);
+    const int x = bar.x + index * (base + gap) + (index < extra ? index : extra);
     return {x, bar.y, base + (index < extra ? 1 : 0), bar.h};
 }
 

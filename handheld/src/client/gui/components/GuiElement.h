@@ -2,6 +2,7 @@
 
 #include "../GuiComponent.h"
 #include "../IntRectangle.h"
+#include <vector>
 
 class GuiControl;
 class Minecraft;
@@ -20,6 +21,8 @@ public:
     // What a press at this point belongs to
     virtual GuiControl* controlAt(int x, int y) { return nullptr; }
     virtual bool owns(const GuiControl& control) const { return false; }
+    // Adds the controls that the keys can press, from top to bottom: for Screen::tabOrder
+    virtual void collectControls(std::vector<GuiControl*>& order) {}
 
     bool pointInside(int x, int y) const { return getArea().contains(x, y); }
     IntRectangle getArea() const { return IntRectangle(x, y, width, height); }

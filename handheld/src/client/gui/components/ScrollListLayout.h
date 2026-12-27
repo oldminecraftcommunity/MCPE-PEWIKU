@@ -32,14 +32,14 @@ inline int reveal(int top, int height, int childTop, int childHeight) {
 }
 
 struct Bar {
-    float y, height; // from the top of the area
+    float y, height; // from the top of the track
 };
 
 // The bar shows which part of the content the area has. The offset is the height above the area. Content that is
 // pulled over an end presses the bar against this end and makes it shorter.
-inline Bar placeBar(int areaHeight, int contentHeight, float offset) {
+inline Bar placeOnTrack(int trackHeight, int areaHeight, int contentHeight, float offset) {
     const float minHeight = 12;
-    const float track = (float)(areaHeight - 2 * BarMargin), limit = (float)(contentHeight - areaHeight);
+    const float track = (float)trackHeight, limit = (float)(contentHeight - areaHeight);
     const float inside = offset < 0 ? 0 : offset > limit ? limit : offset;
     const float pulled = offset < inside ? inside - offset : offset - inside;
 
@@ -47,7 +47,14 @@ inline Bar placeBar(int areaHeight, int contentHeight, float offset) {
     if (height < minHeight) height = minHeight;
     height -= pulled;
     if (height < BarWidth) height = (float)BarWidth;
-    return {BarMargin + (track - height) * inside / limit, height};
+    return {(track - height) * inside / limit, height};
+}
+
+// The track is as high as the area without the margins. The place is from the top of the area
+inline Bar placeBar(int areaHeight, int contentHeight, float offset, int margin = BarMargin) {
+    Bar bar = placeOnTrack(areaHeight - 2 * margin, areaHeight, contentHeight, offset);
+    bar.y += margin;
+    return bar;
 }
 
 } // namespace ScrollListLayout

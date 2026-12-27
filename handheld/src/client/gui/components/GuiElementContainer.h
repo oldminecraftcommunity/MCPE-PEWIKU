@@ -18,6 +18,7 @@ public:
     void render(Minecraft* minecraft, int xm, int ym) override;
     GuiControl* controlAt(int x, int y) override;
     bool owns(const GuiControl& control) const override;
+    void collectControls(std::vector<GuiControl*>& order) override;
 
 protected:
     std::vector<std::unique_ptr<GuiElement>> children;

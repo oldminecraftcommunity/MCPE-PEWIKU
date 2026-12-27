@@ -21,6 +21,7 @@ public:
 protected:
     void fill(int x0, int y0, int x1, int y1, int col);
     void fill(float x0, float y0, float x1, float y1, int col);
+    void fill(const IntRectangle& area, int col);
     // A frame one pixel thick
     void outline(const IntRectangle& area, int col);
     void fillGradient(int x0, int y0, int x1, int y1, int col1, int col2);

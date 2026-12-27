@@ -1,0 +1,29 @@
+#pragma once
+
+#include "ScrollList.h"
+#include "PageLayout.h"
+
+class FoldingGroup;
+
+// The list of a page: it takes the whole darkened area, its rows stand in a column with the bar at the edge
+class PageList : public ScrollList
+{
+public:
+    PageList();
+
+    void place(const PageLayout::Layout& page);
+    /// The rows end above the keyboard of a phone and the one that is typed into comes there. place() ends it.
+    /// @param visibleHeight Of the screen above the keyboard
+    void placeForTyping(const PageLayout::Layout& page, int visibleHeight, const GuiControl& field);
+
+    /// One group of the list is open at a time. It comes into view
+    FoldingGroup& addGroup(FoldingGroup* group);
+
+    void render(Minecraft* minecraft, int xm, int ym) override;
+
+protected:
+    void renderDecor(float hiddenAbove, float hiddenBelow, float brightness) override;
+
+private:
+    IntRectangle darkened;
+};

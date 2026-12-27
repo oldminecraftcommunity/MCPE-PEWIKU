@@ -24,10 +24,15 @@ public:
     bool release(float y);
     bool isDragged() const { return scroll.isDragged(); }
 
-    int gap = 0;      // between the rows
-    int endSpace = 0; // above the first row and under the last one
+    int gap = 0;                                                // between the rows
+    int endSpace = 0;                                           // above the first row and under the last one
+    int leftSpace = 0, rightSpace = ScrollListLayout::BarSpace; // next to the rows, for a list without a frame
     bool hasShadedEdges = false;
     bool isFramed = false; // the rows also take the place of the bar while there is nothing to scroll
+
+protected:
+    // What shows that there is more than fits, over the rows
+    virtual void renderDecor(float hiddenAbove, float hiddenBelow, float brightness);
 
 private:
     void measureRows(int rowWidth);

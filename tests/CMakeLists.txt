@@ -54,6 +54,7 @@ add_executable(pewiku_tests
     StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
     SurfaceTest.cpp
+    ThemeLayoutTest.cpp
     NbtTest.cpp
     MovementBufferTest.cpp
     NearChunksTest.cpp

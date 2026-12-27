@@ -15,6 +15,7 @@ public:
 
     GuiControl* controlAt(int x, int y) override;
     bool owns(const GuiControl& control) const override { return &control == this; }
+    void collectControls(std::vector<GuiControl*>& order) override { order.push_back(this); }
 
     virtual void press(Minecraft* minecraft) { held = true; }
     virtual void release(Minecraft* minecraft) { held = false; }

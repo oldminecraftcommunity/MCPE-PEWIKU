@@ -5,7 +5,7 @@
 #include "../../../platform/time.h"
 
 void ScrollList::setupPositions() {
-    measureRows(isFramed ? width : width - ScrollListLayout::BarSpace);
+    measureRows(isFramed ? width : width - leftSpace - rightSpace);
     if (isFramed && contentHeight > height) measureRows(width - ScrollListLayout::BarSpace);
     scroll.resize(height, contentHeight);
     placeRows();
@@ -26,7 +26,7 @@ void ScrollList::placeRows() {
     int top = y + endSpace - placed.whole;
     for (auto& child : children) {
         if (!child->visible) continue;
-        child->x = x;
+        child->x = isFramed ? x : x + leftSpace;
         child->y = top;
         child->setupPositions();
         top += child->height + gap;
@@ -83,9 +83,13 @@ void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
     glPopMatrix2();
     glDisable2(GL_SCISSOR_TEST);
 
-    if (!scroll.canScroll()) return;
+    if (scroll.canScroll())
+        renderDecor(scroll.getOffset(), contentHeight - height - scroll.getOffset(), scroll.getBrightness());
+}
+
+void ScrollList::renderDecor(float hiddenAbove, float hiddenBelow, float brightness) {
     ScrollDecor decor;
-    if (hasShadedEdges) decor.drawEdges(getArea(), scroll.getOffset(), contentHeight - height - scroll.getOffset());
+    if (hasShadedEdges) decor.drawEdges(getArea(), hiddenAbove, hiddenBelow);
     const int barRight = x + width - (isFramed ? ScrollListLayout::BarMargin : 0);
-    decor.drawBar(barRight, y, height, contentHeight, scroll.getOffset(), scroll.getBrightness());
+    decor.drawBar(barRight, y, height, contentHeight, hiddenAbove, brightness);
 }

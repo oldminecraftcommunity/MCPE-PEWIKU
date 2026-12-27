@@ -41,6 +41,9 @@ public:
     std::function<void()> onInputEnd;
     bool focused = false;
 
+protected:
+    bool isReadOnly() const { return readOnly; }
+
 private:
     bool readOnly = false;
     bool fullScreen = false;
