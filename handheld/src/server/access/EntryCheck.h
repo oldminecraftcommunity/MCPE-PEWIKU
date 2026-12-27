@@ -27,7 +27,7 @@ public:
 
     /// @param hostName The nick of the player who opened the world, empty on a dedicated server
     EntryCheck(WorldAccess& access, const WorldRules& rules, const std::string& hostName, const Visitor& visitor);
-    /// For a guest who became an operator in the game
+    /// The password of an operator, for a guest who is already in the game
     EntryCheck(WorldAccess& access, const Visitor& visitor);
 
     State getState() const { return state; }

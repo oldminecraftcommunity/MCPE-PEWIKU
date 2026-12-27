@@ -152,8 +152,10 @@ TEST_CASE("The locks open one after another") {
     CHECK(check.getQuestion().lock == PasswordLock::Server);
     phone.open(check, "same");
     REQUIRE(isPassed(check));
-    CHECK(check.isOperator());
-    CHECK(phone.windows == 3);
+    CHECK(phone.windows == 2);
+    // The password of an operator waits for the game
+    CHECK_FALSE(check.isOperator());
+    CHECK(isRefused(world.enter("Igor", 30, false), DisconnectReason::OldClient));
 
     const EntryCheck guest = world.enter("Anya", phone, "same");
     REQUIRE(isPassed(guest));
@@ -166,7 +168,7 @@ TEST_CASE("The locks open one after another") {
     CHECK(phone.windows == 1);
 }
 
-TEST_CASE("The host makes a guest an operator in the game") {
+TEST_CASE("An operator gives the password in the game") {
     World world;
     world.access.passwords.set(HostPassword::Operator, "secret");
     world.access.operators.add("Igor");
@@ -174,6 +176,7 @@ TEST_CASE("The host makes a guest an operator in the game") {
     EntryCheck check(world.access, {"Igor", 10, true});
     phone.open(check, "secret");
     CHECK(check.isOperator());
+    CHECK(phone.windows == 1);
     CHECK_FALSE(EntryCheck(world.access, {"Igor", 10, false}).isOperator());
     CHECK_FALSE(EntryCheck(world.access, {"Anya", 10, true}).isOperator());
 }

@@ -186,7 +186,6 @@ Player* ServerSideNetworkHandler::createPlayer(const Visitor& visitor, const Ent
     player->clientId = visitor.clientId;
     player->characterId = check.getCharacterId();
     player->features = visitor.features;
-    player->hasOperatorKey = check.isOperator();
 
     const bool isKnown = level->getLevelStorage()->loadPlayer(*player);
     player->setCreative(player->getGameType() == GameType::Creative);

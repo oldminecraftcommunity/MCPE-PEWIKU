@@ -38,9 +38,10 @@ void EntryCheck::begin(const WorldRules& rules, const std::string& hostName) {
             !access.passwords.hasNick(visitor.name) && access.passwords.getNick(visitor.clientId).empty();
         if (visitor.canAnswer || !isFree) locks.push_back(PasswordLock::Nick);
     }
-    if (access.isOperator(visitor.name)) locks.push_back(PasswordLock::Operator);
 
-    if (!locks.empty() && !visitor.canAnswer) return refuse(DisconnectReason::OldClient);
+    // An operator answers in the game and can put it off, see HostWorld::checkAccess()
+    const bool needsWindow = !locks.empty() || access.isOperator(visitor.name);
+    if (needsWindow && !visitor.canAnswer) return refuse(DisconnectReason::OldClient);
     askNext();
 }
 
