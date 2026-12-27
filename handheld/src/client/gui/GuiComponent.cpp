@@ -51,6 +51,8 @@ void GuiComponent::fill(float x0, float y0, float x1, float y1, int col) {
     Tesselator& t = Tesselator::instance;
     glEnable2(GL_BLEND);
     glDisable2(GL_TEXTURE_2D);
+    // It drops the faint colours
+    glDisable2(GL_ALPHA_TEST);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     t.begin();
     const int color = (col & 0xff00ff00) | ((col & 0xff0000) >> 16) | ((col & 0xff) << 16);
@@ -60,6 +62,7 @@ void GuiComponent::fill(float x0, float y0, float x1, float y1, int col) {
     t.vertex(x1, y0, 0);
     t.vertex(x0, y0, 0);
     t.draw();
+    glEnable2(GL_ALPHA_TEST);
     glEnable2(GL_TEXTURE_2D);
     glDisable2(GL_BLEND);
 }
