@@ -1,38 +1,37 @@
 #pragma once
 
-#include "../MenuScreen.h"
+#include "../PageScreen.h"
+#include "../../components/CategoryColumn.h"
+#include <functional>
 #include <memory>
+#include <optional>
+#include <vector>
 
-class IconButton;
-class ScrollList;
-struct Icon;
-
-// Opened from the main menu or from the pause, over the game
-class OptionsScreen : public MenuScreen
+// Opened from the main menu or from the pause, over the game. There the first category is the world that is played.
+class OptionsScreen : public PageScreen
 {
 public:
-    explicit OptionsScreen(bool fromPause = false);
-    ~OptionsScreen() override;
+    /// @param playerId From the pause: the page of the players with this one opened
+    explicit OptionsScreen(bool fromPause = false, std::optional<int> playerId = std::nullopt);
 
     void init() override;
-    void setupPositions() override;
     bool isInGameScreen() override { return fromPause; }
 
 protected:
     void close() override;
     void renderBackdrop() override;
     void keyPressed(int key) override;
+    bool isSelectedAtOnce() const override { return false; }
+    GuiElement* getColumn() override { return &column; }
 
 private:
-    struct Category {
-        std::unique_ptr<IconButton> button;
-        std::unique_ptr<ScrollList> options;
-    };
+    using MakePage = std::function<std::shared_ptr<Page>()>;
 
-    ScrollList& addCategory(const Icon& icon);
+    void addCategory(const Icon& icon, const MakePage& makePage);
     void choose(int category);
 
     const bool fromPause;
-    std::vector<Category> categories;
-    int chosenCategory = 0;
+    const std::optional<int> playerId;
+    CategoryColumn column;
+    std::vector<MakePage> categories;
 };

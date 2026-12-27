@@ -1,7 +1,6 @@
 #include <doctest/doctest.h>
 
 #include "client/Options.h"
-#include "client/gui/components/SliderLayout.h"
 
 #include <set>
 #include <utility>
@@ -140,14 +139,4 @@ TEST_CASE("A graphics set is known by its values") {
     GraphicsValues own = GraphicsSets::get(GraphicsSet::Usual);
     own.fancySkies = false;
     CHECK_FALSE(GraphicsSets::find(own));
-}
-
-TEST_CASE("Slider maps the pointer to values and steps") {
-    CHECK(SliderLayout::percentage(50, 100, 20) == 0.f);
-    CHECK(SliderLayout::percentage(50, 100, 100) == 0.5f);
-    CHECK(SliderLayout::percentage(50, 100, 400) == 1.f);
-    CHECK(SliderLayout::thumb(100, 1.f) == 90);
-    CHECK(SliderLayout::nearestStep(0.49f, 2) == 0);
-    CHECK(SliderLayout::nearestStep(0.5f, 2) == 1);
-    CHECK(SliderLayout::nearestStep(0.4f, 4) == 1);
 }

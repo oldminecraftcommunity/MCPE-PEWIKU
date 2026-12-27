@@ -1,103 +1,71 @@
 #include "OptionsScreen.h"
-#include "OptionsGroup.h"
-#include "../SidebarLayout.h"
-#include "../../components/ScrollList.h"
-#include "../../components/buttons/IconButton.h"
-#include "../../style/GuiColors.h"
+#include "ControlsPage.h"
+#include "GraphicsPage.h"
+#include "../world/PlayersPage.h"
+#include "../world/WorldPage.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
-#include "../../../../AppPlatform.h"
 
 using Option = Options::Option;
 
-OptionsScreen::OptionsScreen(bool fromPause) : MenuScreen("options.title"), fromPause(fromPause) {}
-
-OptionsScreen::~OptionsScreen() = default;
+OptionsScreen::OptionsScreen(bool fromPause, std::optional<int> playerId)
+    : PageScreen("options.title", PageLayout::BesideColumn), fromPause(fromPause), playerId(playerId) {}
 
 void OptionsScreen::init() {
-    ScrollList& game = addCategory(Icons::GameOptions);
-    OptionsGroup& player = game.addChild(new OptionsGroup("options.group.game"));
-    // Other players already know the name
-    if (!fromPause) player.add(minecraft, &Option::NAME);
-    player.add(minecraft, &Option::SOUND)
-        .add(minecraft, &Option::MUSIC)
-        .add(minecraft, &Option::DIFFICULTY)
-        .add(minecraft, &Option::THIRD_PERSON)
-        .add(minecraft, &Option::SERVER_VISIBLE)
-        .add(minecraft, &Option::UPNP);
+    WorldSettings* world = fromPause ? minecraft->getWorldSettings() : nullptr;
+    WorldPlayers* players = fromPause ? minecraft->getWorldPlayers() : nullptr;
+    if (world && players)
+        addCategory(NewIcons::World, [=, this] { return std::make_shared<WorldPage>(*this, *world, *players); });
+    addCategory(NewIcons::Graphics, [this] { return std::make_shared<GraphicsPage>(*this); });
+    addCategory(NewIcons::Controls, [this] { return std::make_shared<ControlsPage>(*this); });
+    addCategory(NewIcons::Sound, [this] {
+        auto page = std::make_shared<OptionsPage>(*this, "options.category.audio");
+        page->add(Option::SOUND);
+        page->add(Option::MUSIC);
+        return page;
+    });
+    addCategory(NewIcons::Network, [this] {
+        auto page = std::make_shared<OptionsPage>(*this, "options.category.network");
+        // In a game the other players already know the name
+        if (!fromPause) page->add(Option::NAME);
+        page->add(Option::SERVER_VISIBLE);
+        page->add(Option::UPNP);
+        return page;
+    });
 
-    ScrollList& controls = addCategory(Icons::ControlOptions);
-    controls.addChild(new OptionsGroup("options.group.input"))
-        .add(minecraft, &Option::SENSITIVITY)
-        .add(minecraft, &Option::INVERT_MOUSE)
-        .add(minecraft, &Option::USE_TOUCHSCREEN)
-        .add(minecraft, &Option::LEFT_HANDED)
-        .add(minecraft, &Option::USE_TOUCH_JOYPAD)
-        .add(minecraft, &Option::DPAD_SCALE)
-        .add(minecraft, &Option::PIXELS_PER_MILLIMETER);
-    if (minecraft->platform()->supportsVibration())
-        controls.addChild(new OptionsGroup("options.group.feedback")).add(minecraft, &Option::DESTROY_VIBRATION);
-
-    ScrollList& graphics = addCategory(Icons::GraphicsOptions);
-    graphics.addChild(new OptionsGroup("options.group.graphics"))
-        .add(minecraft, &Option::GAMMA)
-        .add(minecraft, &Option::RENDER_DISTANCE)
-        .add(minecraft, &Option::VIEW_BOBBING)
-        .add(minecraft, &Option::GRAPHICS)
-        .add(minecraft, &Option::FANCY_SKIES)
-        .add(minecraft, &Option::ANIMATE_TEXTURES)
-        .add(minecraft, &Option::OUTLINE_SELECTION)
-        .add(minecraft, &Option::FOV)
-        .add(minecraft, &Option::GUI_SIZE);
-    graphics.addChild(new OptionsGroup("options.group.graphics.experimental")).add(minecraft, &Option::HIDE_GUI);
-
-    choose(0);
+    if (players && playerId)
+        open(std::make_shared<PlayersPage>(*this, *world, *players, playerId));
+    else
+        choose(0);
 }
 
-ScrollList& OptionsScreen::addCategory(const Icon& icon) {
+void OptionsScreen::addCategory(const Icon& icon, const MakePage& makePage) {
     const int index = (int)categories.size();
-    categories.emplace_back();
-    Category& category = categories.back();
-    category.button.reset(new IconButton(icon));
-    category.button->onClick = [this, index] { choose(index); };
-    category.options.reset(new ScrollList());
-    buttons.push_back(category.button.get());
-    return *category.options;
+    column.add(icon, [this, index] { choose(index); });
+    categories.push_back(makePage);
 }
 
-void OptionsScreen::choose(int index) {
-    categories[chosenCategory].button->chosen = false;
-    chosenCategory = index;
-    categories[index].button->chosen = true;
-    list = categories[index].options.get();
-}
-
-void OptionsScreen::setupPositions() {
-    MenuScreen::setupPositions();
-    const auto layout = SidebarLayout::calculate(width, height, HeaderBar::Height, (int)categories.size());
-    for (int i = 0; i < (int)categories.size(); ++i) {
-        categories[i].button->setArea(layout.button(i));
-        categories[i].options->setArea(layout.list);
-        categories[i].options->setupPositions();
-    }
+void OptionsScreen::choose(int category) {
+    column.choose(category);
+    replace(categories[category]());
 }
 
 void OptionsScreen::renderBackdrop() {
     if (fromPause)
-        fill(0, 0, width, height, GuiColors::Dim);
+        fill(0, 0, width, height, Colors::MenuShade);
     else
-        MenuScreen::renderBackdrop();
-    fill(0, 0, SidebarLayout::Width, height, GuiColors::Sidebar);
+        PageScreen::renderBackdrop();
 }
 
 void OptionsScreen::keyPressed(int key) {
     const int count = (int)categories.size();
     if (hasPress()) return; // a control in use keeps its category
     if (key == minecraft->options.keyMenuNext.key)
-        choose((chosenCategory + 1) % count);
+        choose((column.getChosen() + 1) % count);
     else if (key == minecraft->options.keyMenuPrevious.key)
-        choose((chosenCategory + count - 1) % count);
+        choose((column.getChosen() + count - 1) % count);
     else
-        MenuScreen::keyPressed(key);
+        PageScreen::keyPressed(key);
 }
 
 void OptionsScreen::close() {

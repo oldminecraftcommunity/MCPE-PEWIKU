@@ -1,6 +1,7 @@
 #include "PauseScreen.h"
 #include "PlayerListItem.h"
 #include "../options/OptionsScreen.h"
+#include "../world/PlayersPage.h"
 #include "../../Font.h"
 #include "../../style/Colors.h"
 #include "../../style/Frames.h"
@@ -8,7 +9,6 @@
 #include "../../../renderer/gles.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../network/PortForwarding.h"
-#include <algorithm>
 
 constexpr int OptionsRow = 1;
 
@@ -66,14 +66,14 @@ bool PauseScreen::updatePlayers() {
     const WorldPlayers* world = minecraft->getWorldPlayers();
     if (!world) return false;
     std::vector<WorldPlayer> found = world->getPlayers();
-    const auto isSame = [](const WorldPlayer& a, const WorldPlayer& b) {
-        return a.name == b.name && a.isSelf == b.isSelf;
-    };
-    if (std::equal(found.begin(), found.end(), shownPlayers.begin(), shownPlayers.end(), isSame)) return false;
+    if (found == shownPlayers) return false;
     shownPlayers = std::move(found);
     players.clearAll();
-    for (const WorldPlayer& player : shownPlayers)
-        players.addChild(new PlayerListItem(player.name, player.isSelf)).active = false;
+    for (const WorldPlayer& player : shownPlayers) {
+        PlayerListItem& row = players.addChild(new PlayerListItem(player.name, player.isSelf));
+        row.active = PlayersPage::manages(*world, player);
+        row.onClick = [this, id = player.id] { minecraft->setScreen(new OptionsScreen(true, id)); };
+    }
     return true;
 }
 
