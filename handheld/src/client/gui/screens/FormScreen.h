@@ -1,7 +1,7 @@
 #pragma once
 
 #include "MenuScreen.h"
-#include "../components/ScrollList.h"
+#include "../components/PageList.h"
 #include "../components/form/FieldRow.h"
 
 class TextBox;
@@ -22,5 +22,5 @@ protected:
     void setAction(HeaderButton& action);
     void addBackToKeys() { tabOrder.push_back(&back); }
 
-    ScrollList rows;
+    PageList rows;
 };

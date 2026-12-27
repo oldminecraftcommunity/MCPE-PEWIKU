@@ -2,50 +2,75 @@
 #include "HeaderBarLayout.h"
 #include "buttons/Button.h"
 #include "../Font.h"
-#include "../style/GuiColors.h"
-#include "../style/Sheet.h"
+#include "../style/Icons.h"
+#include "../style/Colors.h"
 #include "../../Minecraft.h"
-#include "../../renderer/Textures.h"
 #include "../../../locale/I18n.h"
 
-constexpr int Margin = 4; // around the buttons
+constexpr int ButtonMargin = 4, ButtonTop = 3;
+constexpr int TextTop = 9, NoteMargin = 8, PadlockSpace = 11;
 
-HeaderBar::HeaderBar(const std::string& titleId) : GuiElement(0, Height), titleId(titleId) {}
+HeaderBar::HeaderBar(const std::string& titleId, const std::string& secondTitleId) : GuiElement(0, Height) {
+    titles.emplace_back().id = titleId;
+    if (!secondTitleId.empty()) titles.emplace_back().id = secondTitleId;
+}
+
+void HeaderBar::setNote(const std::string& text, bool isLocked) {
+    note = text;
+    isNoteLocked = isLocked;
+}
 
 void HeaderBar::layout(Font& font) {
-    int leftEnd = x + Margin, rightEnd = x + width - Margin;
+    int leftEnd = x + ButtonMargin, rightEnd = x + width - ButtonMargin;
     for (Button* button : left) {
         if (!button->visible) continue;
         button->translate(font);
         button->x = leftEnd;
-        button->y = y + Margin;
-        leftEnd += button->width + Margin;
+        button->y = y + ButtonTop;
+        leftEnd += button->width + ButtonMargin;
     }
     for (Button* button : right) {
         if (!button->visible) continue;
         button->translate(font);
         button->x = rightEnd - button->width;
-        button->y = y + Margin;
-        rightEnd = button->x - Margin;
+        button->y = y + ButtonTop;
+        rightEnd = button->x - ButtonMargin;
     }
+    if (!note.empty()) rightEnd = x + width - 2 * NoteMargin - font.width(note) - (isNoteLocked ? PadlockSpace : 0);
 
-    title = I18n::get(titleId);
-    const auto place = HeaderBarLayout::placeTitle(leftEnd, rightEnd, x, width, font.width(title));
-    title = font.cutToWidth(title, (float)place.width);
-    titleX = place.x;
+    const int count = (int)titles.size();
+    for (int i = 0; i < count; ++i) {
+        const int partX = x + width * i / count, partEnd = x + width * (i + 1) / count;
+        const int from = i == 0 ? leftEnd : partX + ButtonMargin;
+        const int to = i == count - 1 ? rightEnd : partEnd - ButtonMargin;
+        const std::string text = I18n::get(titles[i].id);
+        const auto place = HeaderBarLayout::placeTitle(from, to, partX, partEnd - partX, font.width(text));
+        titles[i].text = font.cutToWidth(text, (float)place.width);
+        titles[i].x = place.x;
+    }
 }
 
 void HeaderBar::render(Minecraft* minecraft, int, int) {
-    minecraft->textures->loadAndBindTexture(Sheets::Touch.name);
-    glColor4f2(1, 1, 1, 1);
-    blit(x, y, 150, 26, 2, height - 1, 2, 25);
-    blit(x + 2, y, 153, 26, width - 4, height - 1, 8, 25);
-    blit(x + width - 2, y, 162, 26, 2, height - 1, 2, 25);
+    const int bottom = y + Height - 1;
+    fill(x, y, x + width, bottom, Colors::Header);
+    fill(x, y, x + width, y + 1, Colors::HeaderTop);
+    fill(x, bottom - 1, x + width, bottom, Colors::HeaderBottom);
+    fill(x, bottom, x + width, bottom + 1, Colors::Line);
+    if (titles.size() > 1) {
+        const int middle = x + width / 2;
+        fill(middle - 1, y + 1, middle, bottom - 1, Colors::HeaderBottom);
+        fill(middle, y + 1, middle + 1, bottom - 1, Colors::HeaderTop);
+    }
 
-    // The shadow under the bar
-    glEnable2(GL_BLEND);
-    glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    blit(x, y + height - 1, 153, 52, width, 3, 8, 3);
+    Font* font = minecraft->font;
+    for (const Title& title : titles)
+        drawString(font, title.text, title.x, y + TextTop, Colors::White);
 
-    drawString(minecraft->font, title, titleX, y + (height - 8) / 2, GuiColors::Text);
+    if (note.empty()) return;
+    const int noteX = x + width - NoteMargin - font->width(note);
+    drawString(font, note, noteX, y + TextTop, Colors::Dim);
+    if (isNoteLocked)
+        Icons::drawWithShadow(
+            minecraft, NewIcons::Lock, (float)(noteX - PadlockSpace), (float)(y + TextTop - 1), Colors::Dim
+        );
 }

@@ -1,28 +1,30 @@
 #include "LanguageScreen.h"
-#include "LanguageScreenLayout.h"
 #include "../../Font.h"
-#include "../../style/ButtonSkin.h"
-#include "../../style/GuiColors.h"
+#include "../../components/rows/PlateSkin.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
 #include <map>
 
 namespace {
 
-// Only the chosen language has a frame
+// Only the chosen language has a plate
 class LanguageRow : public Button
 {
 public:
     explicit LanguageRow(const std::string& name) : Button(0, 26), name(name) {}
 
 protected:
+    void renderBackground(Minecraft* minecraft, ControlState state) override {
+        const IntRectangle plate(x, y + 1, width, height - 2);
+        if (chosen)
+            PlateSkin::draw(minecraft, plate);
+        else if (state != ControlState::Normal)
+            fill(plate, Colors::RowHover);
+    }
     void renderFace(Minecraft* minecraft, ControlState state) override {
-        if (chosen) outline(getArea(), GuiColors::White);
-        const bool isBright = chosen || state == ControlState::Hovered;
-        drawCenteredString(
-            minecraft->font, name, x + width / 2, y + (height - 8) / 2 + (isDown(state) ? 1 : 0),
-            isBright ? GuiColors::HoveredText : ButtonSkin::getTextColor(state)
-        );
+        const int color = state == ControlState::Normal ? (int)Colors::Text : Colors::White;
+        drawCenteredString(minecraft->font, name, x + width / 2, y + (height - 8) / 2, color);
     }
 
 private:
@@ -55,9 +57,14 @@ void LanguageScreen::setupPositions() {
     int longestLabel = 0;
     for (const auto& language : I18n::getLanguages())
         longestLabel = Mth::Max(longestLabel, font->width(language.name + " (" + language.region + ")"));
-    languages.setArea(LanguageScreenLayout::placeList(width, height, HeaderBar::Height, longestLabel));
-    languages.setupPositions();
-    languages.scrollTo(*rows[chosenRow].button);
+    languages.place(PageLayout::calculate(width, height, false, {0, 0, longestLabel + 10}));
+    showChosen();
+}
+
+// Together with its neighbours, away from the shaded edges of the list
+void LanguageScreen::showChosen() {
+    if (chosenRow > 0) languages.scrollTo(*rows[chosenRow - 1].button);
+    if (chosenRow + 1 < (int)rows.size()) languages.scrollTo(*rows[chosenRow + 1].button);
 }
 
 void LanguageScreen::choose(int index) {
@@ -78,7 +85,7 @@ void LanguageScreen::keyPressed(int key) {
         close();
     } else if (key == options.keyMenuNext.key || key == options.keyMenuPrevious.key) {
         choose((chosenRow + (key == options.keyMenuNext.key ? 1 : count - 1)) % count);
-        languages.scrollTo(*rows[chosenRow].button);
+        showChosen();
     } else {
         MenuScreen::keyPressed(key);
     }

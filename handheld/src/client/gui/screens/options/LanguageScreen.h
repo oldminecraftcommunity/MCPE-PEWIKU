@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../MenuScreen.h"
-#include "../../components/ScrollList.h"
+#include "../../components/PageList.h"
 
 class LanguageScreen : public MenuScreen
 {
@@ -21,8 +21,9 @@ private:
     };
 
     void choose(int index);
+    void showChosen();
 
-    ScrollList languages;
+    PageList languages;
     std::vector<Row> rows;
     int chosenRow = 0;
 };

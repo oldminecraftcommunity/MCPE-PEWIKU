@@ -1,5 +1,6 @@
 #include "CopyWorldScreen.h"
-#include "../../components/TextBox.h"
+#include "../../components/TextField.h"
+#include "../../components/rows/CaptionedRow.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../util/StringUtils.h"
@@ -11,22 +12,23 @@ CopyWorldScreen::CopyWorldScreen(const std::string& levelId)
 }
 
 void CopyWorldScreen::init() {
-    FieldRow& field = addField("createWorldScreen.levelName");
-    nameBox = &field.add(new TextBox(I18n::get("selectWorld.newWorld"), 16));
-    nameBox->name = I18n::get("createWorldScreen.levelName");
-    field.setNote(I18n::get("copyWorldScreen.label"));
-    tabOrder.push_back(nameBox);
+    rows.endSpace = PageLayout::EndSpace + 3;
+    nameField = new TextField(I18n::get("selectWorld.newWorld"));
+    const std::string caption = I18n::get("createWorldScreen.levelName");
+    CaptionedRow& row = rows.addChild(new CaptionedRow(*font, caption, nameField, CaptionedRow::InForm));
+    row.setNote(I18n::get("copyWorldScreen.label"));
+    tabOrder.push_back(nameField);
     setAction(action);
     addBackToKeys();
 }
 
 void CopyWorldScreen::tick() {
     FormScreen::tick();
-    action.active = !Util::stringTrim(nameBox->text).empty();
+    action.active = !Util::stringTrim(nameField->text).empty();
 }
 
 void CopyWorldScreen::save() {
-    minecraft->getLevelSource()->renameLevel(levelId, Util::stringTrim(nameBox->text));
+    minecraft->getLevelSource()->renameLevel(levelId, Util::stringTrim(nameField->text));
     close();
 }
 

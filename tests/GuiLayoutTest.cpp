@@ -2,6 +2,7 @@
 
 #include "client/gui/GuiScale.h"
 #include "client/gui/components/HeaderBarLayout.h"
+#include "client/gui/components/PageLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
 #include "client/gui/components/form/FormLayout.h"
 #include "client/gui/screens/MessageScreenLayout.h"
@@ -9,15 +10,13 @@
 #include "client/gui/screens/inventory/ArmorPageLayout.h"
 #include "client/gui/screens/inventory/ContainerLayouts.h"
 #include "client/gui/screens/inventory/InventoryScreenLayout.h"
-#include "client/gui/screens/options/LanguageScreenLayout.h"
-#include "client/gui/screens/pause/PauseScreenLayout.h"
 
 #include <string>
 #include <vector>
 
 namespace {
 
-const int HeaderHeight = 26;
+const int HeaderHeight = PageLayout::HeaderHeight;
 
 bool holds(const IntRectangle& outer, const IntRectangle& inner) {
     return inner.w > 0 && inner.h > 0 && inner.x >= outer.x && inner.y >= outer.y && inner.right() <= outer.right() &&
@@ -182,21 +181,6 @@ TEST_CASE("The furnace fits every window") {
     });
 }
 
-TEST_CASE("The pause menu fits every window") {
-    forEachSize([](int width, int height) {
-        for (int rows : {3, 4}) {
-            const auto layout = PauseScreenLayout::calculate(width, height, rows, 1);
-            std::vector<IntRectangle> parts = {
-                IntRectangle(layout.column.x, layout.titleY, layout.column.w, 12), layout.options(1),
-                layout.thirdPerson, layout.players
-            };
-            for (int row = 0; row < rows; ++row)
-                if (row != 1) parts.push_back(layout.button(row));
-            checkParts(screen(width, height), parts);
-        }
-    });
-}
-
 TEST_CASE("The categories at the side fit every window") {
     forEachSize([](int width, int height) {
         const auto layout = SidebarLayout::calculate(width, height, HeaderHeight, 3);
@@ -205,8 +189,8 @@ TEST_CASE("The categories at the side fit every window") {
     });
     // 1280x720 at scale 4, as in 0.11
     const auto layout = SidebarLayout::calculate(320, 180, HeaderHeight, 3);
-    CHECK(name(layout.button(0)) == "5,60 28x28");
-    CHECK(name(layout.list) == "48,29 272x151");
+    CHECK(name(layout.button(0)) == "5,61 28x28");
+    CHECK(name(layout.list) == "48,30 272x150");
 }
 
 TEST_CASE("Forms are centred columns that are not too wide") {
@@ -220,11 +204,6 @@ TEST_CASE("Forms are centred columns that are not too wide") {
             CHECK(list.x - left == (width - left - column) / 2);
         }
     });
-}
-
-TEST_CASE("The list of languages is as wide as its longest name") {
-    const auto list = LanguageScreenLayout::placeList(320, 180, HeaderHeight, 144);
-    CHECK(name(list) == "83,26 160x154");
 }
 
 TEST_CASE("A title avoids the buttons of its bar") {

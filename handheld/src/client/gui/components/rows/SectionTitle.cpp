@@ -1,5 +1,5 @@
 #include "SectionTitle.h"
-#include "../buttons/HeaderAction.h"
+#include "../buttons/HeaderButton.h"
 #include "../../Font.h"
 #include "../../style/Colors.h"
 #include "../../../Minecraft.h"
@@ -9,7 +9,7 @@ constexpr int TextInset = 2, LineGap = 7;
 
 SectionTitle::SectionTitle(const std::string& text, int spaceAbove) : text(text), spaceAbove(spaceAbove) {}
 
-void SectionTitle::setButton(Font& font, HeaderAction* newButton) {
+void SectionTitle::setButton(Font& font, HeaderButton* newButton) {
     button = &addChild(newButton);
     button->translate(font);
 }

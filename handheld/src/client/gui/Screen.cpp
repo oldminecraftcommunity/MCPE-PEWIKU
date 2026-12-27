@@ -1,10 +1,11 @@
 #include "Screen.h"
 #include "Gui.h"
 #include "components/ScrollList.h"
-#include "components/buttons/Button.h"
 #include "components/TextBox.h"
+#include "style/Colors.h"
 #include "../Minecraft.h"
 #include "../renderer/Tesselator.h"
+#include "../../AppPlatform.h"
 #include "../../platform/input/Keyboard.h"
 #include "../../platform/input/Mouse.h"
 #include "../../platform/time.h"
@@ -34,7 +35,7 @@ Screen::Screen()
 
 void Screen::render(int xm, int ym, float a) {
     if (list) list->render(minecraft, xm, ym);
-    for (Button* button : buttons)
+    for (GuiElement* button : buttons)
         button->render(minecraft, xm, ym);
 }
 
@@ -101,8 +102,11 @@ void Screen::mouseEvent() {
     } else if (e.action == MouseAction::ACTION_WHEEL) {
         mouseScrolled(xm, ym, e.dy);
     } else if (e.isButton() && isDown) {
+        const float y = Gui::scale.toGui(e.y);
+        const GuiControl* touched = controlAt(xm, y);
         if (focusedTextBox && !focusedTextBox->pointInside(xm, ym)) blurTextBox();
-        mouseClicked(e);
+        // Without the keyboard something else can be in this place
+        if (controlAt(xm, y) == touched) mouseClicked(e);
     } else if (e.isButton()) {
         mouseReleased(e);
     }
@@ -131,14 +135,22 @@ void Screen::focusTextBox(TextBox* box) {
     blurTextBox();
     focusedTextBox = box;
     box->setFocus(minecraft);
+    if (getBoxOverKeyboard()) setupPositions();
 }
 
 bool Screen::blurTextBox() {
     if (!focusedTextBox) return false;
     TextBox* box = focusedTextBox;
+    const bool isOverKeyboard = getBoxOverKeyboard() != nullptr;
     focusedTextBox = nullptr;
     box->loseFocus(minecraft);
+    if (isOverKeyboard) setupPositions();
     return true;
+}
+
+const TextBox* Screen::getBoxOverKeyboard() const {
+    const bool hasBox = focusedTextBox && !focusedTextBox->isFullScreen();
+    return hasBox && minecraft->platform()->supportsTouchscreen() ? focusedTextBox : nullptr;
 }
 
 void Screen::renderTextInput(int xm, int ym) {
@@ -275,7 +287,7 @@ void Screen::hover(GuiControl* control) {
 }
 
 void Screen::renderBackground() {
-    fillGradient(0, 0, width, height, 0xc0101010, 0xd0101010);
+    fillGradient(0, 0, width, height, Colors::SignTop, Colors::SignBottom);
 }
 
 void Screen::renderMenuBackground() {

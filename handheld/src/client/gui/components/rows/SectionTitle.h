@@ -4,7 +4,7 @@
 #include <string>
 
 class Font;
-class HeaderAction;
+class HeaderButton;
 
 // The name of a part of a list with a line after it. At the end there can be a value or a button.
 class SectionTitle : public GuiElementContainer
@@ -16,7 +16,7 @@ public:
     explicit SectionTitle(const std::string& text, int spaceAbove = 0);
 
     void setValue(const std::string& text) { value = text; }
-    void setButton(Font& font, HeaderAction* newButton);
+    void setButton(Font& font, HeaderButton* newButton);
 
     void setupPositions() override;
     void render(Minecraft* minecraft, int xm, int ym) override;
@@ -25,5 +25,5 @@ private:
     const std::string text;
     const int spaceAbove;
     std::string value;
-    HeaderAction* button = nullptr;
+    HeaderButton* button = nullptr;
 };

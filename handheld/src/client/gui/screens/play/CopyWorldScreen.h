@@ -2,6 +2,8 @@
 
 #include "../FormScreen.h"
 
+class TextField;
+
 // Asks for the name of the copy of the host's world
 class CopyWorldScreen : public FormScreen
 {
@@ -17,6 +19,6 @@ private:
     void save();
 
     const std::string levelId;
-    TextBox* nameBox = nullptr;
+    TextField* nameField = nullptr;
     HeaderButton action;
 };

@@ -1,21 +1,25 @@
 #pragma once
 
 #include "GuiElement.h"
+#include "PageLayout.h"
 #include <string>
 #include <vector>
 
 class Button;
 class Font;
 
-// A bar with a title in the middle and buttons at both ends, which belong to the screen
+// The bar at the top of a screen. The buttons belong to the screen. Two titles share the bar: each one names the
+// half under it.
 class HeaderBar : public GuiElement
 {
 public:
-    static constexpr int Height = 26;
+    static constexpr int Height = PageLayout::HeaderHeight;
 
-    explicit HeaderBar(const std::string& titleId);
+    explicit HeaderBar(const std::string& titleId, const std::string& secondTitleId = "");
 
-    void setTitle(const std::string& id) { titleId = id; }
+    void setTitle(const std::string& id) { titles[0].id = id; }
+    // A quiet text in the right corner, with a padlock when nothing can be changed here
+    void setNote(const std::string& text, bool isLocked = false);
 
     // Takes the texts in the current language
     void layout(Font& font);
@@ -24,7 +28,12 @@ public:
     std::vector<Button*> left, right; // from the edges to the middle
 
 private:
-    std::string titleId;
-    std::string title;
-    int titleX = 0;
+    struct Title {
+        std::string id;
+        std::string text;
+        int x = 0;
+    };
+    std::vector<Title> titles;
+    std::string note;
+    bool isNoteLocked = false;
 };

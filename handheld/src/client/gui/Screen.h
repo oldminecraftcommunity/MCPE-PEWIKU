@@ -5,9 +5,9 @@
 #include <optional>
 #include <vector>
 
-class Button;
 class Font;
 class GuiControl;
+class GuiElement;
 class Minecraft;
 class MouseAction;
 class ScrollList;
@@ -69,12 +69,15 @@ protected:
     void selectFirstControl();
     bool isReachedByKeys() const { return !selected.expired() && !isSelectedByPointer; }
     bool hasPress() const { return !pressed.expired(); }
+    // The box in the page that the keyboard of a phone types into. The keyboard covers the lower half of the screen,
+    // the positions are set again when it comes and goes.
+    const TextBox* getBoxOverKeyboard() const;
 
     Minecraft* minecraft;
     Font* font;
 
-    // The controls that answer to the pointer: the last of the buttons is on top, the list is under them
-    std::vector<Button*> buttons;
+    // What answers to the pointer: the last of the buttons is on top, the list is under them
+    std::vector<GuiElement*> buttons;
     ScrollList* list;
 
     std::vector<GuiControl*> tabOrder; // the arrow keys walk over these controls

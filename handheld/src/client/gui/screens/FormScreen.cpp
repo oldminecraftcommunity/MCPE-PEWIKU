@@ -3,8 +3,6 @@
 #include "../components/form/FormLayout.h"
 #include "../../../locale/I18n.h"
 
-constexpr int ColumnWidth = 300, SideMargin = 10;
-
 FormScreen::FormScreen(const std::string& titleId) : MenuScreen(titleId) {
     rows.endSpace = FormLayout::EndSpace;
     rows.gap = FormLayout::RowGap;
@@ -32,6 +30,9 @@ void FormScreen::setAction(HeaderButton& action) {
 
 void FormScreen::setupPositions() {
     MenuScreen::setupPositions();
-    rows.setArea(FormLayout::placeList(0, width, HeaderBar::Height, height, ColumnWidth, SideMargin));
-    rows.setupPositions();
+    const auto page = PageLayout::calculate(width, height, false, PageLayout::Form);
+    if (const TextBox* box = getBoxOverKeyboard())
+        rows.placeForTyping(page, height / 2, *box);
+    else
+        rows.place(page);
 }
