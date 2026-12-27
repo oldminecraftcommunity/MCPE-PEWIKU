@@ -65,6 +65,10 @@ bool TouchControls::isAt(int x, int y) const {
     return layout.getWalkArea().contains(x, y) || find(SideButtons, x, y) || find(CornerButtons, x, y);
 }
 
+bool TouchControls::isHeldBy(int finger) const {
+    return std::any_of(holds.begin(), holds.end(), [&](const Hold& hold) { return hold.id == finger; });
+}
+
 std::optional<TouchButton> TouchControls::getMiddle() const {
     if (isFlying) return std::nullopt;
     return layout.getStyle().isJumpSwapped ? Jump : Sneak;

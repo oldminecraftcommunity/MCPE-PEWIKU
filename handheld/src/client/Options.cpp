@@ -43,7 +43,7 @@ void Options::initDefaultValues() {
 
     isJoyTouchArea = false;
     walkControl = 0;
-    touchButtonSize.reset();
+    touchButtonSize = 0;
     isJumpSwapped = false;
 
     const GraphicsValues graphics = GraphicsSets::get(GraphicsSet::Usual);
@@ -59,7 +59,6 @@ void Options::initDefaultValues() {
     anaglyph3d = false;
     brightness = 0.0f;
     hotbarLines = true;
-    dpadScale = 0.5f;
     ambientOcclusion = true;
     fov = 70;
     isSplitControls = 0;
@@ -158,7 +157,6 @@ const Options::Option
     Options::Option::NAME                 (22, "options.name",               false, false),
     Options::Option::FOV                  (23, "options.fov",                true,  false),
     Options::Option::GAMMA                (24, "options.gamma",              true,  false),
-    Options::Option::DPAD_SCALE           (25, "options.dpadscale",          true,  false),
     Options::Option::OUTLINE_SELECTION    (26, "options.outlineselection",   false, true),
     Options::Option::UPNP                 (27, "options.upnp",               false, true),
     Options::Option::HOTBAR_LINES         (28, "options.hotbarLines",        false, true),
@@ -263,8 +261,6 @@ void Options::set(const Option* item, float value) {
         pixelsPerMillimeter = value;
     } else if (item == &Option::GAMMA) {
         brightness = value;
-    } else if (item == &Option::DPAD_SCALE) {
-        dpadScale = value;
     }
     notifyOptionUpdate(item, value);
     save();
@@ -308,7 +304,7 @@ int Options::getIntValue(const Option* item) {
     if (item == &Option::RENDER_DISTANCE) return viewDistance;
     if (item == &Option::GUI_SIZE) return guiSize;
     if (item == &Option::WALK_CONTROL) return walkControl;
-    if (item == &Option::TOUCH_BUTTON_SIZE) return getTouchButtonSize();
+    if (item == &Option::TOUCH_BUTTON_SIZE) return touchButtonSize;
     return 0;
 }
 
@@ -319,7 +315,6 @@ float Options::getProgressValue(const Option* item) {
     if (item == &Option::FOV) return float(fov);
     if (item == &Option::PIXELS_PER_MILLIMETER) return pixelsPerMillimeter;
     if (item == &Option::GAMMA) return brightness;
-    if (item == &Option::DPAD_SCALE) return dpadScale;
     return 0.0f;
 }
 
@@ -373,7 +368,7 @@ std::string Options::getMessage(const Option* item) {
     if (item == &Option::DIFFICULTY) return caption + ": " + I18n::get(DIFFICULTY_NAMES[getIntValue(item)]);
     if (item == &Option::GUI_SIZE) return caption + ": " + I18n::get(GUI_SIZE_NAMES[guiSize + 1]);
     if (item == &Option::WALK_CONTROL) return caption + ": " + I18n::get(WALK_CONTROL_NAMES[walkControl]);
-    if (item == &Option::TOUCH_BUTTON_SIZE) return caption + ": " + I18n::get(GUI_SIZE_NAMES[getTouchButtonSize() + 1]);
+    if (item == &Option::TOUCH_BUTTON_SIZE) return caption + ": " + I18n::get(GUI_SIZE_NAMES[touchButtonSize + 1]);
     return caption;
 }
 
@@ -407,7 +402,7 @@ bool Options::hideOption(const Option* option) {
 bool Options::canModify(const Option* option) {
     // The host decides for its guests
     if (option == &Option::SERVER_VISIBLE || option == &Option::DIFFICULTY) return !minecraft->isOnlineClient();
-    if (option == &Option::LEFT_HANDED || option == &Option::USE_TOUCH_JOYPAD || option == &Option::DPAD_SCALE ||
+    if (option == &Option::LEFT_HANDED || option == &Option::USE_TOUCH_JOYPAD ||
         option == &Option::PIXELS_PER_MILLIMETER || option == &Option::WALK_CONTROL ||
         option == &Option::TOUCH_BUTTON_SIZE || option == &Option::SWAP_JUMP_SNEAK)
         return minecraft->useTouchscreen();

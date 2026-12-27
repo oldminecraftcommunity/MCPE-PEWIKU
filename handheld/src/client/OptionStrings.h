@@ -21,7 +21,6 @@ public:
     static constexpr const char* Graphics_AnimateTextures = "gfx_animatetextures";
     static constexpr const char* Graphics_HideGUI = "gfx_hidegui";
     static constexpr const char* Graphics_Gamma = "gfx_gamma";
-    static constexpr const char* Graphics_DpadScale = "gfx_dpadscale";
     static constexpr const char* Graphics_ViewBobbing = "gfx_viewbobbing";
     static constexpr const char* Graphics_OutlineSelection = "gfx_outlineselection";
     static constexpr const char* Graphics_HotbarLines = "gfx_hotbarlines";

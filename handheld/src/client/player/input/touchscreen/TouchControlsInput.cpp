@@ -18,22 +18,23 @@ constexpr float SneakingSpeed = 0.3f;
 } // namespace
 
 TouchControlsInput::TouchControlsInput(Minecraft* minecraft, Options* options)
-    : minecraft(minecraft), options(options), keyboard(options), controls(makeLayout()) {}
+    : minecraft(minecraft), options(options), keyboard(options), controls(makeLayout(*minecraft)) {}
 
-TouchControlsLayout TouchControlsInput::makeLayout() const {
+TouchControlsLayout TouchControlsInput::makeLayout(Minecraft& minecraft) {
+    const Options& options = minecraft.options;
     const GuiScale::Window window = {
-        minecraft->width, minecraft->height, minecraft->platform()->getPixelsPerMillimeter(), true
+        minecraft.width, minecraft.height, minecraft.platform()->getPixelsPerMillimeter(), true
     };
     TouchControlsLayout::Style style;
-    style.walk = static_cast<WalkControl>(options->walkControl);
-    style.size = options->getTouchButtonSize();
-    style.isLeftHanded = options->isLeftHanded;
-    style.isJumpSwapped = options->isJumpSwapped;
+    style.walk = static_cast<WalkControl>(options.walkControl);
+    style.size = options.touchButtonSize;
+    style.isLeftHanded = options.isLeftHanded;
+    style.isJumpSwapped = options.isJumpSwapped;
     return {window.width, window.height, Gui::scale, GuiScale::suggest(window).getStep(), style};
 }
 
 void TouchControlsInput::onConfigChanged(const Config&) {
-    controls.setLayout(makeLayout());
+    controls.setLayout(makeLayout(*minecraft));
 }
 
 void TouchControlsInput::releaseAllKeys() {
@@ -65,6 +66,10 @@ void TouchControlsInput::tick(Player* player) {
 
     if (controls.isClicked(TouchButton::StopFlying)) player->abilities.flying = false;
     if (!options->hideGui) openScreens();
+}
+
+void TouchControlsInput::render(float) {
+    if (!options->hideGui) keys.render(minecraft, controls, minecraft->gui.chat.hasUnread());
 }
 
 // Resets the pointers

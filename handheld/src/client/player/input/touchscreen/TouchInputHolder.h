@@ -2,45 +2,16 @@
 #define NET_MINECRAFT_CLIENT_PLAYER_INPUT_TOUCHSCREEN_TouchInputHolder_H__
 
 #include "../IInputHolder.h"
-#include "TouchscreenInput.h"
+#include "TouchControlsInput.h"
 
 #include "../ITurnInput.h"
-#include "TouchAreaModel.h"
+#include "../../../Minecraft.h"
+#include "../../../gui/Gui.h"
 #include "../../../../platform/input/Multitouch.h"
 #include "../../../../platform/time.h"
-#include "../../../../util/SmoothFloat.h"
 
 #include "../../../../world/entity/player/Player.h"
 #include "../../../../world/entity/player/Inventory.h"
-
-template <class T> class ModifyNotify
-{
-public:
-    ModifyNotify() : _changed(false) {}
-
-    T& getOld() { return _old; }
-    T& getNew() { return _new; }
-
-    bool update(T& val) {
-        _changed = !equals(val);
-        if (_changed) {
-            _old = _new;
-            _new = val;
-        }
-        return _changed;
-    }
-
-    bool hasChanged() const { return _changed; }
-
-    virtual bool equals(const T& newVal) { return _old != newVal; }
-
-protected:
-    T _old;
-
-private:
-    T _new;
-    bool _changed;
-};
 
 //
 // Implementation for unified [Turn & Build Input]
@@ -52,17 +23,10 @@ public:
     static constexpr int MODE_DELTA = 2;
 
     UnifiedTurnBuild(
-        int turnMode, int width, int height, float maxMovementDelta, float sensitivity, IInputHolder* holder,
-        Minecraft* minecraft
+        int turnMode, float maxMovementDelta, float sensitivity, IInputHolder* holder, Minecraft* minecraft,
+        const TouchControls& controls
     )
-        : mode(turnMode),
-          screenArea(-1, -1, 0, 0),
-          moveArea(-1, -1, 0, 0),
-          inventoryArea(-1, -1, 0, 0),
-          chatArea(-1, -1, 0, 0),
-          _holder(holder),
-          _maxMovement(maxMovementDelta) {
-        _area.deleteMe = false;
+        : mode(turnMode), _holder(holder), minecraft(minecraft), controls(controls), _maxMovement(maxMovementDelta) {
         setSensitivity(sensitivity);
         //((ITurnInput*)this)->onConfigChanged(createConfig(minecraft));
         onConfigChanged(createConfig(minecraft));
@@ -72,30 +36,14 @@ public:
 
     void setSensitivity(float sensitivity) { _sensitivity = sensitivity; }
 
-    void onConfigChanged(const Config& c) override {
-        screenArea = RectangleArea(0, 0, (float)c.width, (float)c.height);
-        // Expand the move area a bit
-        const float border = 10;
-        const float widen = (moveArea._x1 - moveArea._x0) * 0.05f + border; // ~5% wider
-        moveArea._x0 -= widen;
-        moveArea._x1 += widen;
-        const float heighten = (moveArea._y1 - moveArea._y0) * 0.05f + border; // ~5% taller
-        moveArea._y0 -= heighten;
-        moveArea._y1 += heighten;
+    void onConfigChanged(const Config&) override {
+        hotbarArea = minecraft->gui.hotbar.getTouchArea(minecraft->options.isLeftHanded ? 1 : -1);
+    }
 
-        chatArea._x0 -= border;
-        chatArea._x1 += border;
-        chatArea._y0 -= border;
-        chatArea._y1 += border;
-
-        _area.clear();
-        _area.include(&screenArea);
-        _area.exclude(&moveArea);
-        _area.exclude(&inventoryArea);
-        _area.exclude(&chatArea);
-
-        _model.clear();
-        _model.addArea(AREA_TURN, &_area);
+    // Not for the controls or the hotbar
+    bool isForCamera(int finger, int x, int y) const {
+        return IntRectangle(0, 0, minecraft->width, minecraft->height).contains(x, y) && !hotbarArea.contains(x, y) &&
+               !controls.isHeldBy(finger) && !controls.isAt(x, y);
     }
 
     float calcNewAlpha(float current, float wanted) {
@@ -122,9 +70,8 @@ public:
             int p = pointerIds[i];
             int x = Multitouch::getX(p);
             int y = Multitouch::getY(p);
-            int areaId = _model.getPointerId(x, y, p);
 
-            if (areaId == AREA_TURN) {
+            if (isForCamera(p, x, y)) {
                 isActive = true;
                 cx = (float)x * 0.5f;
                 cy = (float)y * -0.5f;
@@ -229,8 +176,6 @@ public:
         }
     }
 
-    bool isInsideArea(float x, float y) { return _area.isInside(x, y); }
-
     int mode;
 
     static float getSpeedSquared(Entity* m) {
@@ -271,8 +216,7 @@ public:
             MouseAction& m = Multitouch::getEvent();
             if (m.action == MouseAction::ACTION_MOVE) continue;
 
-            int areaId = _model.getPointerId(m.x, m.y, m.pointerId);
-            if (areaId != AREA_TURN) continue;
+            if (!isForCamera(m.pointerId, m.x, m.y)) continue;
 
             allowPicking = true;
 
@@ -296,22 +240,15 @@ public:
     }
 
     bool allowPicking = false;
-    SmoothFloat smoothAlpha;
-
-    RectangleArea screenArea;
-    RectangleArea moveArea;
-    RectangleArea inventoryArea;
-    RectangleArea chatArea;
-
 private:
     IInputHolder* _holder;
+    Minecraft* minecraft;
+    const TouchControls& controls;
+    IntRectangle hotbarArea;
 
     // Turn
     float cxO = 0, cyO = 0;
     bool wasActive = false;
-
-    TouchAreaModel _model;
-    IncludeExcludeArea _area;
 
     double _startTurnTime;
     float _totalMoveDelta = 0;
@@ -336,11 +273,7 @@ private:
 
     static constexpr int MaxBuildMovement = 20;
     static constexpr int RemovalMilliseconds = 400;
-
-    static constexpr int AREA_TURN = 100;
 };
-
-class Minecraft;
 
 #if defined(_MSC_VER)
 #pragma warning(disable : 4355) // 'this' pointer in initialization list which is perfectly legal
@@ -351,17 +284,13 @@ class TouchInputHolder : public IInputHolder
 public:
     TouchInputHolder(Minecraft* mc, Options* options)
         : _move(mc, options),
-          _turnBuild(UnifiedTurnBuild::MODE_DELTA, mc->width, mc->height, (float)MovementLimit, 1, this, mc),
-          _mc(mc) {
+          _turnBuild(UnifiedTurnBuild::MODE_DELTA, (float)MovementLimit, 1, this, mc, _move.getControls()) {
         onConfigChanged(createConfig(mc));
     }
     ~TouchInputHolder() override = default;
 
     void onConfigChanged(const Config& c) override {
         _move.onConfigChanged(c);
-        _turnBuild.moveArea = _move.getRectangleArea();
-        _turnBuild.chatArea = _move.getChatRectangleArea();
-        _turnBuild.inventoryArea = _mc->gui.hotbar.getTouchArea(_mc->options.isLeftHanded ? 1 : -1);
         _turnBuild.setSensitivity(c.options->isJoyTouchArea ? 1.8f : 1.0f);
         ((ITurnInput*)&_turnBuild)->onConfigChanged(c);
     }
@@ -371,12 +300,12 @@ public:
         int pointerCount = Multitouch::getActivePointerIds(&pointerIds);
         for (int i = 0; i < pointerCount; ++i) {
             int p = pointerIds[i];
-            const float x = Multitouch::getX(p);
-            const float y = Multitouch::getY(p);
+            const int x = Multitouch::getX(p);
+            const int y = Multitouch::getY(p);
 
-            if (_turnBuild.isInsideArea(x, y)) {
-                mousex = x;
-                mousey = y;
+            if (_turnBuild.isForCamera(p, x, y)) {
+                mousex = (float)x;
+                mousey = (float)y;
                 return true;
             }
         }
@@ -390,10 +319,8 @@ public:
     IBuildInput* getBuildInput() override { return &_turnBuild; }
 
 private:
-    TouchscreenInput_TestFps _move;
+    TouchControlsInput _move;
     UnifiedTurnBuild _turnBuild;
-
-    Minecraft* _mc;
 
     static constexpr int MovementLimit = 200; // per update
 };

@@ -422,13 +422,16 @@ TEST_CASE("The stick gives every speed and direction") {
     CHECK(thumbs.controls.getLeft() == doctest::Approx(-0.5).epsilon(0.03));
     CHECK(thumbs.controls.getForward() == 0);
 
-    // Far away from the circle the knob stays in it
+    // Far away from the circle the knob stays in it, and the finger does not turn the camera
     thumbs.slide(1, x + 3000, y - 3000);
+    CHECK_FALSE(thumbs.controls.isAt(x + 3000, y - 3000));
+    CHECK(thumbs.controls.isHeldBy(1));
     CHECK(thumbs.controls.getForward() == doctest::Approx(0.7071).epsilon(0.001));
     CHECK(thumbs.controls.getLeft() == doctest::Approx(-0.7071).epsilon(0.001));
     CHECK(name(thumbs.controls.getKnob()) == name(layout.getKnob(0.7071f, -0.7071f)));
     thumbs.lift(1);
     thumbs.update();
+    CHECK_FALSE(thumbs.controls.isHeldBy(1));
     CHECK(thumbs.controls.getForward() == 0);
     CHECK(name(thumbs.controls.getKnob()) == name(layout.getKnob(0, 0)));
 }

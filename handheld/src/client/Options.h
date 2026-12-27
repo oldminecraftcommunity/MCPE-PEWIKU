@@ -56,7 +56,6 @@ public:
         static const Option FOV;
         static const Option NAME;
         static const Option GAMMA;
-        static const Option DPAD_SCALE;
         static const Option OUTLINE_SELECTION;
         static const Option HOTBAR_LINES;
         static const Option WALK_CONTROL;
@@ -165,10 +164,8 @@ public:
     bool isJoyTouchArea = false;
     bool useTouchScreen = false;
     float pixelsPerMillimeter = 0;
-    float dpadScale = 0;
     int walkControl = 0; // WalkControl
-    // From -1 to 1. Until the player chooses, it is as near to dpadScale as it can be
-    std::optional<int> touchButtonSize;
+    int touchButtonSize = 0;    // -1 is smaller than usual, 1 is larger
     bool isJumpSwapped = false; // the jump and sneaking change places
 
     bool fancySkies = false;
@@ -221,7 +218,6 @@ public:
 
     std::string getMessage(const Option* item);
 
-    int getTouchButtonSize() const;
     /// Empty when the player has a set of his own
     std::optional<GraphicsSet> getGraphicsSet() const {
         return GraphicsSets::find({viewDistance, fancyGraphics, fancySkies, animateTextures});

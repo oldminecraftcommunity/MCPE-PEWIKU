@@ -42,7 +42,6 @@
 
 #include "player/input/IInputHolder.h"
 #ifndef STANDALONE_SERVER
-#include "player/input/touchscreen/TouchscreenInput.h"
 
 #endif
 
@@ -1352,7 +1351,7 @@ void Minecraft::optionUpdated(const Options::Option* option, bool value) {
 
 void Minecraft::optionUpdated(const Options::Option* option, float value) {
 #ifndef STANDALONE_SERVER
-    if (option == &Options::Option::PIXELS_PER_MILLIMETER || option == &Options::Option::DPAD_SCALE) {
+    if (option == &Options::Option::PIXELS_PER_MILLIMETER) {
         setSize(width, height);
     }
 #endif

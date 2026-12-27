@@ -16,9 +16,6 @@ public:
     void operator()(const char* key, std::string& value) { add(key, value); }
     void operator()(const char* key, int& value, int, int) { add(key, value); }
     void operator()(const char* key, float& value, float, float) { add(key, value); }
-    void operator()(const char* key, std::optional<int>& value, int, int) {
-        if (value) add(key, *value);
-    }
 
     StringVector lines;
 
@@ -49,11 +46,6 @@ public:
     void operator()(const char* name, int& value, int min, int max) {
         double number;
         if (key == name && parse(number)) value = (int)Mth::clamp((float)number, (float)min, (float)max);
-    }
-    void operator()(const char* name, std::optional<int>& value, int min, int max) {
-        int number = value.value_or(0);
-        (*this)(name, number, min, max);
-        if (key == name) value = number;
     }
     void operator()(const char* name, float& value, float min, float max) {
         double number;
@@ -107,7 +99,6 @@ template <class Visitor> void Options::visitSaved(Visitor& visit) {
         OptionStrings::Graphics_PixelsPerMilimeter, pixelsPerMillimeter, (float)PIXELS_PER_MILLIMETER_MIN_VALUE,
         (float)PIXELS_PER_MILLIMETER_MAX_VALUE
     );
-    visit(OptionStrings::Graphics_DpadScale, dpadScale, 0.f, 1.f);
 
     visit(OptionStrings::Controls_InvertMouse, invertYMouse);
     visit(OptionStrings::Controls_Sensitivity, sensitivity, 0.f, 1.f);
@@ -138,12 +129,6 @@ void Options::read(const StringVector& keysAndValues) {
     if (pixelsPerMillimeter == OldMaxPixelsPerMillimeter && realPixelsPerMillimeter > OldMaxPixelsPerMillimeter)
         pixelsPerMillimeter = realPixelsPerMillimeter;
     if (username.empty()) username = PlayerName::random();
-}
-
-int Options::getTouchButtonSize() const {
-    if (touchButtonSize) return *touchButtonSize;
-    if (dpadScale < 1 / 3.f) return -1;
-    return dpadScale > 2 / 3.f ? 1 : 0;
 }
 
 StringVector Options::write() {

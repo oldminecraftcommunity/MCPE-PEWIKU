@@ -10,15 +10,7 @@ class Minecraft;
 class IMoveInput
 {
 protected:
-    IMoveInput()
-        : xa(0),
-          ya(0),
-          wasJumping(false),
-          jumping(false),
-          sneaking(false),
-          wantUp(false),
-          wantDown(false),
-          isChangingFlightHeight(false) {}
+    IMoveInput() : xa(0), ya(0), wasJumping(false), jumping(false), sneaking(false), wantUp(false), wantDown(false) {}
 
 public:
     virtual ~IMoveInput() = default;
@@ -41,7 +33,6 @@ public:
 
     bool wantUp;
     bool wantDown;
-    bool isChangingFlightHeight;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_PLAYER__IMoveInput_H__*/

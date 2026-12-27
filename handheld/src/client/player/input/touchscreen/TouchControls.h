@@ -30,6 +30,8 @@ public:
 
     /// Whether a finger that is put there is for the controls and not for the camera
     bool isAt(int x, int y) const;
+    /// Whether the finger was put down on the controls. It may be anywhere by now
+    bool isHeldBy(int finger) const;
     /// @param fingers Those that are down or were down since the last update
     void update(std::span<const Finger> fingers, bool isPlayerFlying, bool isInWater);
 

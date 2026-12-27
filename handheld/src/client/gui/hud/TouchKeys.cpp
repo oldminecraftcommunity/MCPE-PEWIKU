@@ -43,11 +43,13 @@ void TouchKeys::render(Minecraft* minecraft, const TouchControls& controls, bool
 
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable2(GL_ALPHA_TEST); // the faint keys are below its limit
     for (const TouchButton button : Keys) {
         const Look look = controls.getLook(button);
         const IntRectangle& place = layout.get(button);
         if (look != Look::Hidden && place.w > 0) drawKey(minecraft, place, button, look);
     }
+    glEnable2(GL_ALPHA_TEST);
     // These two have the scale of the interface
     const IntRectangle chat = toGui(layout.get(TouchButton::Chat));
     drawCornerButton(minecraft, chat, NewIcons::Chat, controls.getLook(TouchButton::Chat));
