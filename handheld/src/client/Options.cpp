@@ -36,8 +36,6 @@ void Options::initDefaultValues() {
     useMouseForDigging = false;
 
     destroyVibration = true;
-    fancySkies = true;
-    animateTextures = true;
     guiSize = 0;
     playScreenTabs = false;
 
@@ -45,14 +43,19 @@ void Options::initDefaultValues() {
 
     isJoyTouchArea = false;
 
+    const GraphicsValues graphics = GraphicsSets::get(GraphicsSet::Usual);
+    viewDistance = graphics.viewDistance;
+    fancyGraphics = graphics.fancyGraphics;
+    fancySkies = graphics.fancySkies;
+    animateTextures = graphics.animateTextures;
+
     music = 1.0f;
     sound = 1.0f;
     invertYMouse = false;
-    viewDistance = 1;
     bobView = true;
     anaglyph3d = false;
-    fancyGraphics = true;
     brightness = 0.0f;
+    hotbarLines = true;
     dpadScale = 0.5f;
     ambientOcclusion = true;
     fov = 70;
@@ -152,7 +155,8 @@ const Options::Option
     Options::Option::GAMMA                (24, "options.gamma",              true,  false),
     Options::Option::DPAD_SCALE           (25, "options.dpadscale",          true,  false),
     Options::Option::OUTLINE_SELECTION    (26, "options.outlineselection",   false, true),
-    Options::Option::UPNP                 (27, "options.upnp",               false, true);
+    Options::Option::UPNP                 (27, "options.upnp",               false, true),
+    Options::Option::HOTBAR_LINES         (28, "options.hotbarLines",        false, true);
 // clang-format on
 
 /*private*/
@@ -220,6 +224,8 @@ void Options::toggle(const Option* option, int dir) {
         animateTextures = !animateTextures;
     } else if (option == &Option::OUTLINE_SELECTION) {
         outlineSelection = !outlineSelection;
+    } else if (option == &Option::HOTBAR_LINES) {
+        hotbarLines = !hotbarLines;
     } else if (option == &Option::DIFFICULTY) {
         difficulty = (difficulty + dir + Difficulty::NIGHTMARE + 1) % (Difficulty::NIGHTMARE + 1);
     }
@@ -263,6 +269,14 @@ void Options::set(const Option* item, int value) {
     save();
 }
 
+void Options::setGraphicsSet(GraphicsSet set) {
+    const GraphicsValues graphics = GraphicsSets::get(set);
+    if (viewDistance != graphics.viewDistance) this->set(&Option::RENDER_DISTANCE, graphics.viewDistance);
+    if (fancyGraphics != graphics.fancyGraphics) toggle(&Option::GRAPHICS, 1);
+    if (fancySkies != graphics.fancySkies) toggle(&Option::FANCY_SKIES, 1);
+    if (animateTextures != graphics.animateTextures) toggle(&Option::ANIMATE_TEXTURES, 1);
+}
+
 void Options::set(const Option* item, const std::string& value) {
     if (item == &Option::NAME) {
         username = value.empty() ? PlayerName::random() : value;
@@ -304,6 +318,7 @@ bool Options::getBooleanValue(const Option* item) {
     if (item == &Option::FANCY_SKIES) return fancySkies;
     if (item == &Option::ANIMATE_TEXTURES) return animateTextures;
     if (item == &Option::OUTLINE_SELECTION) return outlineSelection;
+    if (item == &Option::HOTBAR_LINES) return hotbarLines;
     if (item == &Option::GRAPHICS) return fancyGraphics;
     return false;
 }
@@ -360,6 +375,7 @@ bool Options::hideOption(const Option* option) {
     if (option == &Option::USE_TOUCHSCREEN && !minecraft->supportNonTouchScreen()) {
         return true;
     }
+    if (option == &Option::DESTROY_VIBRATION && !minecraft->platform()->supportsVibration()) return true;
     for (auto hidden : hiddenOptions) {
         if (hidden == option) return true;
     }

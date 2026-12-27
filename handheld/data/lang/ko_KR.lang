@@ -864,6 +864,7 @@ options.guiScale.normal=보통
 options.guiScale.small=작게
 options.hidden=숨겨진
 options.hidegui=GUI 숨기기
+options.hotbarLines=핫바 구분선
 options.invertMouse=마우스 반전
 options.invertYAxis=Y축 반전
 options.language=언어...

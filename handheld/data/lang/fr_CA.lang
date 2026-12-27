@@ -864,6 +864,7 @@ options.guiScale.normal=Normale
 options.guiScale.small=Petite
 options.hidden=Caché
 options.hidegui=Cacher l'interface
+options.hotbarLines=Lignes de la barre d'action
 options.invertMouse=Inverser la souris
 options.invertYAxis=Inverser l'axe Y
 options.language=Langue

@@ -864,6 +864,7 @@ options.guiScale.normal=普通
 options.guiScale.small=小さい
 options.hidden=非表示
 options.hidegui=GUI を隠す
+options.hotbarLines=ホットバーの区切り線
 options.invertMouse=マウス反転
 options.invertYAxis=Y-軸　変換
 options.language=言語設定...

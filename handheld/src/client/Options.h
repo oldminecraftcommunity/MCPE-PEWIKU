@@ -5,6 +5,7 @@
 
 //#include "locale/Language.h"
 
+#include <optional>
 #include <string>
 #include <cstdio>
 #include "KeyMapping.h"
@@ -12,6 +13,7 @@
 #include "../world/Difficulty.h"
 #include "../util/StringUtils.h"
 #include "OptionsFile.h"
+#include "options/GraphicsSets.h"
 
 class Minecraft;
 using StringVector = std::vector<std::string>;
@@ -56,6 +58,7 @@ public:
         static const Option GAMMA;
         static const Option DPAD_SCALE;
         static const Option OUTLINE_SELECTION;
+        static const Option HOTBAR_LINES;
 
         /*
         static Option* getItem(int id) {
@@ -102,6 +105,7 @@ public:
     int viewDistance = 0;
     bool bobView = false;
     bool outlineSelection = false; // an outline around the block in reach instead of a highlight
+    bool hotbarLines = false;      // between the slots
     bool isSplitControls = false;
     bool anaglyph3d = false;
     bool fancyGraphics = false;
@@ -206,6 +210,12 @@ public:
     void setAdditionalHiddenOptions(const std::vector<const Option*>& options);
 
     std::string getMessage(const Option* item);
+
+    /// Empty when the player has a set of his own
+    std::optional<GraphicsSet> getGraphicsSet() const {
+        return GraphicsSets::find({viewDistance, fancyGraphics, fancySkies, animateTextures});
+    }
+    void setGraphicsSet(GraphicsSet set);
 
     void update();
     void save();

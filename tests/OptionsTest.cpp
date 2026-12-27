@@ -35,6 +35,7 @@ void fill(Options& options, bool flag) {
     options.animateTextures = flag;
     options.bobView = flag;
     options.outlineSelection = flag;
+    options.hotbarLines = flag;
     options.brightness = flag ? 0.5f : 0.f;
     options.fov = flag ? 95 : 70;
     options.guiSize = flag ? -1 : 0;
@@ -106,6 +107,15 @@ TEST_CASE("The density of the screen that did not fit the old limit comes back")
     CHECK(read(17.4f, "11.5") == 11.5f);
     CHECK(read(17.4f, "20") == 20.f);
     CHECK(read(10.f, "12") == 12.f);
+}
+
+TEST_CASE("A graphics set is known by its values") {
+    for (const GraphicsSet set : {GraphicsSet::Fast, GraphicsSet::Usual, GraphicsSet::Fancy})
+        CHECK(GraphicsSets::find(GraphicsSets::get(set)) == set);
+
+    GraphicsValues own = GraphicsSets::get(GraphicsSet::Usual);
+    own.fancySkies = false;
+    CHECK_FALSE(GraphicsSets::find(own));
 }
 
 TEST_CASE("Slider maps the pointer to values and steps") {

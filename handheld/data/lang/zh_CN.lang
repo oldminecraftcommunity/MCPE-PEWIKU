@@ -864,6 +864,7 @@ options.guiScale.normal=中
 options.guiScale.small=小
 options.hidden=隐藏
 options.hidegui=隐藏GUI
+options.hotbarLines=快捷栏分隔线
 options.invertMouse=鼠标反转
 options.invertYAxis=反转Y轴
 options.language=语言…

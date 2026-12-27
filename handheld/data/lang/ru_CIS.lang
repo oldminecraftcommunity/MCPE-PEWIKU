@@ -864,6 +864,7 @@ options.guiScale.normal=Обычный
 options.guiScale.small=Мельче
 options.hidden=Скрыт
 options.hidegui=Скрыть ГПИ
+options.hotbarLines=Линии на панели предметов
 options.invertMouse=Инверсия мыши
 options.invertYAxis=Инверсия по оси Y
 options.language=Язык...

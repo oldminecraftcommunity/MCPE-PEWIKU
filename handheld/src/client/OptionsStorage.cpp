@@ -90,6 +90,7 @@ template <class Visitor> void Options::visitSaved(Visitor& visit) {
     visit(OptionStrings::Graphics_AnimateTextures, animateTextures);
     visit(OptionStrings::Graphics_ViewBobbing, bobView);
     visit(OptionStrings::Graphics_OutlineSelection, outlineSelection);
+    visit(OptionStrings::Graphics_HotbarLines, hotbarLines);
     visit(OptionStrings::Graphics_Gamma, brightness, 0.f, 1.f);
     visit(OptionStrings::Graphics_Fov, fov, (int)FOV_MIN_VALUE, (int)FOV_MAX_VALUE);
     visit(OptionStrings::Graphics_GuiSize, guiSize, -1, 1);

@@ -864,6 +864,7 @@ options.guiScale.normal=Normal
 options.guiScale.small=Pequeno
 options.hidden=Oculto
 options.hidegui=Ocultar GUI
+options.hotbarLines=Linhas na barra rápida
 options.invertMouse=Inverter Rato
 options.invertYAxis=Inverter Eixo Y
 options.language=Idioma...

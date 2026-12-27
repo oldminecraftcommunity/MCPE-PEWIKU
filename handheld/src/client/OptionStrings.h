@@ -24,6 +24,7 @@ public:
     static constexpr const char* Graphics_DpadScale = "gfx_dpadscale";
     static constexpr const char* Graphics_ViewBobbing = "gfx_viewbobbing";
     static constexpr const char* Graphics_OutlineSelection = "gfx_outlineselection";
+    static constexpr const char* Graphics_HotbarLines = "gfx_hotbarlines";
 
     static constexpr const char* Controls_Sensitivity = "ctrl_sensitivity";
     static constexpr const char* Controls_InvertMouse = "ctrl_invertmouse";

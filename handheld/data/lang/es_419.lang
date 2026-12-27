@@ -864,6 +864,7 @@ options.guiScale.normal=Normal
 options.guiScale.small=Pequeña
 options.hidden=Oculto
 options.hidegui=Ocultar interfaz de juego
+options.hotbarLines=Líneas en la barra de acceso rápido
 options.invertMouse=Invertir Mouse
 options.invertYAxis=Invertir eje Y
 options.language=Idioma...
