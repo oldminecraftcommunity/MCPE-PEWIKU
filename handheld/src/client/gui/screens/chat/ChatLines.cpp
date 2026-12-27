@@ -25,11 +25,18 @@ static std::vector<std::string> wrapAfterName(Font& font, const std::string& tex
 
 ChatLines::ChatLines(bool isInGame) : isInGame(isInGame), steps(isInGame ? ChatLayout::InGame : ChatLayout::Open) {}
 
-void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int textWidth) {
+void ChatLines::setNewest(Font& font, const std::deque<ChatMessage>& messages, int textWidth, int space) {
+    set(font, messages, textWidth);
+    for (size_t first = 1; first < messages.size() && getHeight() > space; ++first)
+        set(font, messages, textWidth, first);
+}
+
+void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int textWidth, size_t first) {
     lines.clear();
     starts.clear();
     const ChatMessage* last = nullptr;
-    for (const ChatMessage& message : messages) {
+    for (size_t i = first; i < messages.size(); ++i) {
+        const ChatMessage& message = messages[i];
         const float opacity = isInGame ? message.getOpacity() : 1;
         if (opacity == 0) continue;
         const bool isGame = message.speaker == ChatSpeaker::Game;

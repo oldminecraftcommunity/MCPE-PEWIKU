@@ -80,7 +80,9 @@ void Gui::handleKeyPressed(int key) {
 void Gui::tick() {
     status.tick();
     chat.tick();
-    chatLines.set(*minecraft->font, chat.getMessages(), ChatLayout::textWidth(scale.lengthOf(minecraft->width)));
+    chatLines.setNewest(
+        *minecraft->font, chat.getMessages(), ChatLayout::textWidth(scale.lengthOf(minecraft->width)), getChatSpace()
+    );
     hotbar.tick();
 }
 
@@ -264,12 +266,15 @@ void Gui::renderSleepAnimation(const int screenWidth, const int screenHeight) {
     fill(0, 0, screenWidth, screenHeight, Colors::withOpacity(Colors::Sleep, amount));
 }
 
-void Gui::renderChatMessages() {
-    if (chat.isHidden() || chat.isOpen()) return;
+int Gui::getChatSpace() const {
     constexpr int MostLines = 10, Margin = 3;
     int bottom = scale.lengthOf(minecraft->height) - Hotbar::Height;
     if (minecraft->useTouchscreen())
         bottom = Mth::Min(bottom, scale.pixelAt(TouchControlsInput::makeLayout(*minecraft).getWalkArea().y));
-    const int space = Mth::Min(bottom - Margin - ChatLayout::GameTop, MostLines * ChatLayout::InGame.line);
-    chatLines.render(minecraft, chatLines.fitNewest(space).first, ChatLayout::GameTop);
+    return Mth::Min(bottom - Margin - ChatLayout::GameTop, MostLines * ChatLayout::InGame.line);
+}
+
+void Gui::renderChatMessages() {
+    if (chat.isHidden() || chat.isOpen()) return;
+    chatLines.render(minecraft, chatLines.fitNewest(getChatSpace()).first, ChatLayout::GameTop);
 }

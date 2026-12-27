@@ -16,9 +16,12 @@ class ChatLines : public GuiComponent
 public:
     explicit ChatLines(bool isInGame);
 
-    /// In the game again after each tick
     /// @param textWidth ChatLayout::textWidth()
-    void set(Font& font, const std::deque<ChatMessage>& messages, int textWidth);
+    /// @param first The older messages are left out
+    void set(Font& font, const std::deque<ChatMessage>& messages, int textWidth, size_t first = 0);
+    /// In the game after each tick: only what fits into the height. The oldest message has its name, also in the middle
+    /// of a group
+    void setNewest(Font& font, const std::deque<ChatMessage>& messages, int textWidth, int space);
 
     int getHeight() const;
     // How many of the newest lines fit into the height

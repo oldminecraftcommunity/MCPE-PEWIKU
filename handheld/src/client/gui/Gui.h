@@ -44,6 +44,7 @@ public:
 
 private:
     // The latest messages in the corner of the game
+    int getChatSpace() const;
     void renderChatMessages();
     void renderSleepAnimation(int screenWidth, int screenHeight);
     void renderProgressIndicator(float a);
