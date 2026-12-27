@@ -1,6 +1,15 @@
 #include "Chat.h"
 
+#include "../../../SharedConstants.h"
+#include "../../../util/Mth.h"
 #include <utility>
+
+float ChatMessage::getOpacity() const {
+    constexpr float Life = 10.0f * SharedConstants::TicksPerSecond;
+    constexpr float Least = 1 / 255.0f;
+    const float left = Mth::clamp((1 - ticks / Life) * 10, 0.0f, 1.0f);
+    return left * left < Least ? 0 : left * left;
+}
 
 void Chat::add(ChatLine line) {
     messages.push_back({std::move(line)});

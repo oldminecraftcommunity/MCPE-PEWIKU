@@ -262,13 +262,6 @@ void Gui::renderSleepAnimation(const int screenWidth, const int screenHeight) {
     fill(0, 0, screenWidth, screenHeight, color);
 }
 
-// Messages are solid most of the time and fade at the end
-static int getChatAlpha(int ticks) {
-    const float lifeTicks = 10.0f * SharedConstants::TicksPerSecond;
-    const float t = Mth::clamp((1 - ticks / lifeTicks) * 10, 0.0f, 1.0f);
-    return (int)(255 * t * t);
-}
-
 void Gui::renderChatMessages(int screenWidth) {
     if (chat.isHidden() || chat.isOpen()) return;
 
@@ -278,7 +271,7 @@ void Gui::renderChatMessages(int screenWidth) {
 
     std::vector<std::pair<std::string, int>> lines;
     for (const ChatMessage& message : chat.getMessages()) {
-        const int alpha = getChatAlpha(message.ticks);
+        const int alpha = (int)(255 * message.getOpacity());
         if (alpha == 0) continue;
         for (const std::string& line : font->wrapWords(ChatText::format(message), screenWidth - 2 * left))
             lines.emplace_back(line, alpha);

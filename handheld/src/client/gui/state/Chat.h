@@ -7,6 +7,9 @@
 
 struct ChatMessage : ChatLine {
     int ticks = 0; // since it appeared
+
+    // In the game: solid most of the time, fades at the end, 0 when it is not seen any more
+    float getOpacity() const;
 };
 
 // The messages of the current world and everything about the chat that outlives its screen

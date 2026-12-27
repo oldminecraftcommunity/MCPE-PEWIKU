@@ -132,6 +132,15 @@ TEST_CASE("the chat keeps the latest messages") {
     CHECK(chat.getMessages()[0].text == "first");
     CHECK(chat.getMessages()[0].ticks == 1);
     CHECK(chat.getMessages()[1].ticks == 0);
+    for (int tick = 1; tick < 180; ++tick)
+        chat.tick();
+    CHECK(chat.getMessages()[0].getOpacity() == 1);
+    for (int tick = 0; tick < 10; ++tick)
+        chat.tick();
+    CHECK(chat.getMessages()[0].getOpacity() == doctest::Approx(0.25));
+    for (int tick = 0; tick < 10; ++tick)
+        chat.tick();
+    CHECK(chat.getMessages()[0].getOpacity() == 0);
 
     const int revision = chat.getRevision();
     for (size_t i = 0; i < MaxMessages; ++i)

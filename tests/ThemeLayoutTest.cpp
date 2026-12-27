@@ -8,6 +8,13 @@
 #include "client/gui/components/QuestionWindowLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
 #include "client/gui/components/rows/SliderRowLayout.h"
+#include "client/gui/screens/MainMenuLayout.h"
+#include "client/gui/screens/chat/ChatLayout.h"
+#include "client/gui/screens/inventory/ArmorSlotsLayout.h"
+#include "client/gui/screens/inventory/ContainerLayouts.h"
+#include "client/gui/screens/inventory/InventoryScreenLayout.h"
+#include "client/gui/screens/options/PlayerCardLayout.h"
+#include "client/gui/screens/pause/PauseMenuLayout.h"
 
 #include <string>
 #include <vector>
@@ -184,6 +191,147 @@ TEST_CASE("A question stays above the keyboard and shows a mistake") {
     });
 }
 
+TEST_CASE("The card of a player has the height of the mock-ups") {
+    using namespace PlayerCardLayout;
+    // The title of the group is 22 points more
+    CHECK(calculate(44, 52, 265, 3, 2, Bottom::Nothing).height == 98 - 22);
+    const auto card = calculate(44, 52, 265, 3, 2, Bottom::OperatorAndButton);
+    CHECK(card.height == 124 - 22);
+    CHECK(name(card.mode(0)) == "52,72 88x16");
+    CHECK(name(card.actionRow(0)) == "148,72 153x22");
+    CHECK(name(card.actionRow(1)) == "148,98 153x22");
+    CHECK(name(card.operatorSwitch) == "52,124 88x22");
+    CHECK(name(card.operatorButton) == "148,124 153x22");
+    CHECK(calculate(44, 52, 265, 3, 2, Bottom::Operator).height == card.height);
+    CHECK(calculate(44, 52, 265, 3, 2, Bottom::Note).height == 116 - 22);
+}
+
+TEST_CASE("The parts of the card of a player do not touch each other") {
+    using namespace PlayerCardLayout;
+    for (int width = 180; width <= 340; ++width)
+        for (int actions = 0; actions <= 2; ++actions)
+            for (const Bottom bottom : {Bottom::Nothing, Bottom::Operator, Bottom::OperatorAndButton, Bottom::Note}) {
+                const auto card = calculate(10, 20, width, 3, actions, bottom);
+                std::vector<IntRectangle> parts = {card.mode(0), card.mode(1), card.mode(2)};
+                for (int i = 0; i < actions; ++i)
+                    parts.push_back(card.actionRow(i));
+                if (bottom == Bottom::Operator || bottom == Bottom::OperatorAndButton)
+                    parts.push_back(card.operatorSwitch);
+                if (bottom == Bottom::OperatorAndButton) parts.push_back(card.operatorButton);
+                if (bottom == Bottom::Note) parts.push_back(card.note);
+                checkParts(IntRectangle(10, 20, width, card.height).inset(Padding), parts);
+            }
+}
+
+TEST_CASE("The main menu has the places of the mock-up and fits into every window") {
+    const auto menu = MainMenuLayout::calculate(320, 180);
+    CHECK(name(menu.logo) == "73,15 174x43");
+    CHECK(name(menu.large) == "73,77 174x34");
+    CHECK(name(menu.picture) == "77,81 26x26");
+    CHECK(name(menu.play) == "73,114 86x26");
+    CHECK(name(menu.settings) == "161,114 86x26");
+    CHECK(name(menu.language) == "290,150 26x26");
+    CHECK(menu.textX == 110);
+    CHECK(menu.splashX == 262);
+    CHECK(menu.splashY == 50);
+
+    forEachSize([](int width, int height) {
+        const auto layout = MainMenuLayout::calculate(width, height);
+        // The longest phrase at the largest size, turned by SplashAngle
+        const float half = layout.splashWidth * (MainMenuLayout::SplashScale + 0.06f) / 2;
+        CHECK(layout.splashX + half * 0.96f <= width);
+        CHECK(layout.splashY - half * 0.28f >= 0);
+        checkParts(
+            IntRectangle(0, 0, width, height), {layout.logo, layout.large, layout.play, layout.settings,
+                                                layout.language, IntRectangle(4, layout.versionY, 60, 18)}
+        );
+    });
+}
+
+TEST_CASE("The players of the pause are level with the buttons") {
+    using namespace PauseMenuLayout;
+    const auto pause = calculate(320, 180, 3, 1, 3, 0);
+    CHECK(name(pause.column) == "16,56 128x86");
+    CHECK(name(pause.settings(1)) == "16,86 100x26");
+    CHECK(name(pause.thirdPerson) == "118,86 26x26");
+    CHECK(name(pause.players) == "176,56 128x86");
+    CHECK(pause.titleY == 42);
+    // Five players fit, the sixth one makes the list higher
+    CHECK(calculate(320, 180, 3, 1, 5, 0).players.h == 86);
+    CHECK(calculate(320, 180, 3, 1, 6, 0).players.h == 102);
+
+    forEachSize([](int width, int height) {
+        for (int rows = 3; rows <= 4; ++rows)
+            for (int players : {1, 5, 20})
+                for (int notes : {0, 30}) {
+                    const auto layout = calculate(width, height, rows, 1, players, notes);
+                    std::vector<IntRectangle> parts = {layout.column, layout.players};
+                    if (notes > 0) parts.push_back(layout.notes);
+                    checkParts(IntRectangle(0, 0, width, height), parts);
+                    CHECK(layout.players.h >= PlayerHeight + 2 * ListPadding);
+                }
+    });
+}
+
+TEST_CASE("The armor has slots of 28 points next to a list of four cells") {
+    const auto page = InventoryScreenLayout::calculate(320, 180, false).page;
+    const auto armor = ArmorSlotsLayout::calculate(page);
+    CHECK(armor.list.w == 120);
+    CHECK(armor.firstSlot.w == 28);
+    CHECK(armor.slot(1).y - armor.slot(0).bottom() == 5);
+    CHECK(armor.player.w == 116);
+    CHECK(armor.player.right() == page.right());
+
+    forEachSize([](int width, int height) {
+        for (bool isRight : {false, true}) {
+            const auto area = InventoryScreenLayout::calculate(width, height, isRight).page;
+            const auto layout = ArmorSlotsLayout::calculate(area);
+            checkParts(
+                area, {layout.list, layout.slot(0), layout.slot(1), layout.slot(2), layout.slot(3), layout.player}
+            );
+            // Two cells of a list and a figure that can be seen
+            CHECK(layout.list.w >= GridLayout::fitWidth(2 * GridLayout::CellSize + 16));
+            CHECK(layout.player.w >= 68);
+        }
+    });
+}
+
+TEST_CASE("The chest and the furnace fit under the new header") {
+    CHECK(name(ChestScreenLayout::placeFrame(0, 160, 180, PageLayout::HeaderHeight)) == "7,31 146x145");
+    forEachSize([](int width, int height) {
+        const auto furnace = FurnaceScreenLayout::calculate(width, height, PageLayout::HeaderHeight, 40);
+        const IntRectangle area(0, PageLayout::HeaderHeight, width, height - PageLayout::HeaderHeight);
+        checkParts(area, {furnace.items, furnace.ingredient, furnace.fuel, furnace.result});
+        CHECK(furnace.inputLabelY >= area.y);
+        CHECK(furnace.fuelLabelY + 8 <= height);
+    });
+}
+
+TEST_CASE("The open chat has the places of the mock-ups") {
+    const auto chat = ChatLayout::calculate(320, 180, 0, 80);
+    CHECK(name(chat.eye) == "294,4 22x22");
+    CHECK(name(chat.hiddenNote) == "226,29 90x12");
+    CHECK(name(chat.close) == "4,154 22x22");
+    CHECK(name(chat.field) == "29,154 262x22");
+    CHECK(name(chat.send) == "294,154 22x22");
+    CHECK(name(chat.newButton(41)) == "226,135 65x16");
+    CHECK(chat.messages.bottom() == 151);
+    CHECK(name(chat.barWay) == "317,29 2x120");
+    CHECK(ChatLayout::textWidth(320) == 272);
+
+    // The field of a long message grows upwards
+    const auto tall = ChatLayout::calculate(320, 180, 0, 0, 22 + 2 * 10);
+    CHECK(name(tall.field) == "29,134 262x42");
+    CHECK(tall.send.y == 154);
+    CHECK(tall.messages.bottom() == 131);
+    for (int bottom = GuiScale::MinHeight / 2; bottom <= 540; ++bottom)
+        CHECK(ChatLayout::calculate(320, bottom, 0, 0, 12 + 10 * ChatLayout::maxFieldLines(bottom)).messages.h > 0);
+
+    const auto host = ChatLayout::calculate(320, 90, 45, 0);
+    CHECK(name(host.server) == "29,64 57x22");
+    CHECK(host.field.x == 89);
+}
+
 TEST_CASE("The row that is typed into fits above the keyboard of a phone") {
     // A caption, a field and the space under them
     constexpr int RowHeight = 11 + 22 + 7;
@@ -195,6 +343,19 @@ TEST_CASE("The row that is typed into fits above the keyboard of a phone") {
             CHECK(shown + RowHeight <= height / 2);
         }
     }
+}
+
+TEST_CASE("The newest lines of the chat fit into the height") {
+    using namespace ChatLayout;
+    // A line of the game, two messages of one player, one of another
+    const std::vector<bool> starts = {true, true, false, true};
+    CHECK(fitNewest(starts, 1000, InGame).first == 0);
+    CHECK(fitNewest(starts, 1000, InGame).height == 4 * 11 + 2 * 3);
+    CHECK(fitNewest(starts, 11, InGame).first == 3);
+    CHECK(fitNewest(starts, 24, InGame).first == 3);
+    CHECK(fitNewest(starts, 25, InGame).first == 2);
+    CHECK(fitNewest(starts, 5, InGame).height == 0);
+    CHECK(fitNewest(std::vector<bool>(), 100, Open).height == 0);
 }
 
 TEST_CASE("The steps of the entry share the bar with their own gap") {
