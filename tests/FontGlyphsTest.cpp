@@ -22,10 +22,9 @@ TEST_CASE("0.11.1 switches the whole string to Unicode and keeps distinct pen ro
     font.loadUnicode(sizes.data());
     font.setWidth('A', 6);
     font.setWidth(26, 8);
-    font.setWidth(169, 7);
     CHECK(font.glyph(169, false).cell == 26);
-    CHECK(font.width("A\xc2\xa9") == 13);
-    CHECK(font.width("\xff") == 7);
+    CHECK(font.width("A\xc2\xa9") == 14);
+    CHECK(font.width("\xff") == 8);
     CHECK(font.width("A\nAA") == 12);
     CHECK(font.width("A\xc2\xa7lA\xc2\xa7rA") == 19);
     const std::string text = "A\xd0\xa0\xe3\x81\x82";
@@ -73,6 +72,22 @@ TEST_CASE("Cyrillic comes from default8.png when the texture has it") {
     CHECK(makeFont(false).wide(text));
     CHECK_FALSE(font.wide("a\xc2\xa0z")); // a no-break space
     CHECK(font.width("a\xc2\xa0z") == 16);
+}
+
+TEST_CASE("A text is as wide as it is drawn") {
+    FontGlyphs font = makeFont(true);
+    const auto isMeasuredAsDrawn = [&font](const std::string& text) {
+        return font.width(text) == font.layout(text, true, [](FontGlyphs::Glyph, FontGlyphs::Style, int, int) {});
+    };
+    // The cells of these letters are not in the order of their codes
+    int width = 2;
+    for (int cell = 0; cell < 256; ++cell)
+        if (cell < 32 || cell >= 128) font.setWidth(cell, width = width % 7 + 1);
+    CHECK_FALSE(font.wide("Español é ü í ğ ş ı œ"));
+    CHECK(isMeasuredAsDrawn("Español"));
+    CHECK(isMeasuredAsDrawn("é ü í"));
+    CHECK(isMeasuredAsDrawn("ğ ş ı œ"));
+    CHECK(isMeasuredAsDrawn("\xc2\xa7lÜber"));
 }
 
 TEST_CASE("Text wraps between words and breaks only words wider than a line") {

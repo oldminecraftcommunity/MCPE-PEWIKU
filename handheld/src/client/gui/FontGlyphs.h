@@ -100,16 +100,8 @@ public:
                 if (g.page >= 0 || g.cell != ' ') emit(g, style, x, line);
                 x += int(g.advance + (style.bold ? (useUnicode ? 0.5f : 1.f) : 0.f) + 0.5f);
             } else {
-                // getCharWidth (0x188394) indexes by codepoint before the
-                // atlas remapping used exclusively for drawing (0x19276e).
-                int advance;
                 if (code == 0xa7) continue;
-                if (isSpace(code))
-                    advance = 4;
-                else if (!unicode.empty() && !useUnicode && code <= 255)
-                    advance = widths[code];
-                else
-                    advance = int(glyph(code, useUnicode || (code > 255 && !isCyrillic(code))).advance);
+                const int advance = int(glyph(code, useUnicode).advance);
                 if (advance > 0) x += advance + int(style.bold);
             }
         }
