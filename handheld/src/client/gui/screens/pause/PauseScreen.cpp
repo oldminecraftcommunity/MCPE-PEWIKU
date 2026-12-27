@@ -1,23 +1,23 @@
 #include "PauseScreen.h"
-#include "PauseScreenLayout.h"
 #include "PlayerListItem.h"
 #include "../options/OptionsScreen.h"
-#include "../../style/GuiColors.h"
+#include "../../Font.h"
+#include "../../style/Colors.h"
+#include "../../style/Frames.h"
 #include "../../../Minecraft.h"
-#include "../../../player/LocalPlayer.h"
+#include "../../../renderer/gles.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../network/PortForwarding.h"
-#include "../../../../world/level/Level.h"
+#include <algorithm>
 
 constexpr int OptionsRow = 1;
-constexpr int ForwardingLines = 2;
 
 PauseScreen::PauseScreen()
     : back(I18n::get("pauseScreen.back")),
       options(I18n::get("pauseScreen.options")),
       quit(I18n::get("pauseScreen.quit")),
       quitAndCopy(I18n::get("pauseScreen.quitAndCopy")),
-      thirdPerson(Icons::Camera) {
+      thirdPerson(NewIcons::Camera) {
     back.onClick = [this] { minecraft->setScreen(nullptr); };
     options.onClick = [this] { minecraft->setScreen(new OptionsScreen(true)); };
     quit.onClick = [this] { minecraft->leaveGame(); };
@@ -27,11 +27,8 @@ PauseScreen::PauseScreen()
         thirdPerson.chosen = minecraft->options.thirdPersonView;
     };
     players.isFramed = true;
+    players.endSpace = PauseScreenLayout::ListPadding - Frames::Border;
     list = &players;
-}
-
-PauseScreen::~PauseScreen() {
-    if (minecraft && minecraft->level) minecraft->level->removeListener(this);
 }
 
 void PauseScreen::init() {
@@ -43,56 +40,71 @@ void PauseScreen::init() {
     }
     buttons.assign(rows.begin(), rows.end());
     buttons.push_back(&thirdPerson);
-
     thirdPerson.chosen = minecraft->options.thirdPersonView;
-    minecraft->level->addListener(this);
+    updatePlayers();
+    updateNote();
 }
 
 void PauseScreen::setupPositions() {
-    auto layout = PauseScreenLayout::calculate(width, height, (int)rows.size(), OptionsRow);
-    showsForwarding = minecraft->portForwarding->getStatus().state != PortForwardingStatus::Off;
-    if (showsForwarding) forwardingArea = layout.takeLinesUnderPlayers(ForwardingLines, font->lineHeight);
+    const auto place = [this](int notesHeight) {
+        return PauseScreenLayout::calculate(
+            width, height, (int)rows.size(), OptionsRow, (int)shownPlayers.size(), notesHeight
+        );
+    };
+    noteLines = font->wrapWords(note, (float)place(0).notes.w);
+    layout = place((int)noteLines.size() * font->lineHeight);
+
     for (int row = 0; row < (int)rows.size(); ++row)
-        rows[row]->setArea(row == OptionsRow ? layout.options(row) : layout.button(row));
+        rows[row]->setArea(row == OptionsRow ? layout.settings(row) : layout.button(row));
     thirdPerson.setArea(layout.thirdPerson);
-    titleY = layout.titleY;
-    players.setArea(layout.players);
+    const IntRectangle& frame = layout.players;
+    players.setArea({frame.x, frame.y + Frames::Border, frame.w, frame.h - 2 * Frames::Border});
     players.setupPositions();
 }
 
-void PauseScreen::rebuildPlayerList() {
+bool PauseScreen::updatePlayers() {
+    const WorldPlayers* world = minecraft->getWorldPlayers();
+    if (!world) return false;
+    std::vector<WorldPlayer> found = world->getPlayers();
+    const auto isSame = [](const WorldPlayer& a, const WorldPlayer& b) {
+        return a.name == b.name && a.isSelf == b.isSelf;
+    };
+    if (std::equal(found.begin(), found.end(), shownPlayers.begin(), shownPlayers.end(), isSame)) return false;
+    shownPlayers = std::move(found);
     players.clearAll();
-    for (const Player* player : minecraft->level->players)
-        players.addChild(new PlayerListItem(player->name, player == minecraft->player));
-    players.setupPositions();
+    for (const WorldPlayer& player : shownPlayers)
+        players.addChild(new PlayerListItem(player.name, player.isSelf)).active = false;
+    return true;
 }
 
-void PauseScreen::entityAdded(Entity* entity) {
-    if (entity->isPlayer()) playersChanged = true;
-}
-
-void PauseScreen::entityRemoved(Entity* entity) {
-    if (entity->isPlayer()) playersChanged = true;
+bool PauseScreen::updateNote() {
+    const std::string text = describePortForwarding(minecraft->portForwarding->getStatus());
+    if (text == note) return false;
+    note = text;
+    return true;
 }
 
 void PauseScreen::tick() {
     super::tick();
-    if ((minecraft->portForwarding->getStatus().state != PortForwardingStatus::Off) != showsForwarding)
-        setupPositions();
-    if (!playersChanged || !minecraft->level) return;
-    playersChanged = false;
-    rebuildPlayerList();
+    const bool hasNewPlayers = !hasPress() && updatePlayers();
+    if (updateNote() || hasNewPlayers) setupPositions();
 }
 
 void PauseScreen::render(int xm, int ym, float a) {
-    fill(0, 0, width, height, GuiColors::Dim);
-    fill(players.x, players.y, players.x + players.width, players.y + players.height, GuiColors::Row);
+    fill(0, 0, width, height, Colors::MenuShade);
+    glEnable2(GL_BLEND);
+    glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f2(1, 1, 1, 0.75f);
+    Frames::draw(minecraft, NewFrames::Field, layout.players);
+    glColor4f2(1, 1, 1, 1);
     super::render(xm, ym, a);
-    drawCenteredString(font, I18n::get("pauseScreen.header"), back.x + back.width / 2, titleY + 4, GuiColors::White);
-    if (showsForwarding) {
-        font->drawWordWrap(
-            describePortForwarding(minecraft->portForwarding->getStatus()), (float)forwardingArea.x,
-            (float)forwardingArea.y, (float)forwardingArea.w, GuiColors::Hint
-        );
-    }
+
+    const auto drawTitle = [this](const char* id, const IntRectangle& below) {
+        const std::string title = font->cutToWidth(I18n::get(id), (float)below.w);
+        drawCenteredString(font, title, below.x + below.w / 2, layout.titleY, Colors::White);
+    };
+    drawTitle("pauseScreen.header", layout.column);
+    drawTitle("pauseScreen.players", layout.players);
+    for (int i = 0; i < (int)noteLines.size(); ++i)
+        drawString(font, noteLines[i], layout.notes.x, layout.notes.y + i * font->lineHeight, Colors::Hint);
 }

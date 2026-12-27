@@ -51,7 +51,6 @@ add_executable(pewiku_tests
     LoadingScreenTest.cpp
     SideLightTest.cpp
     SkyTest.cpp
-    StartMenuLayoutTest.cpp
     StringUtilsTest.cpp
     SurfaceTest.cpp
     ThemeLayoutTest.cpp

@@ -766,8 +766,10 @@ loadingScreen.preparing=Preparing
 loadingScreen.receiving=Receiving the world
 loadingScreen.saving=Saving the world
 
+menu.continue=Continue
 menu.convertingLevel=Converting world
 menu.copyright=©Mojang AB
+menu.createWorld=Create a world
 menu.disconnect=Disconnect
 menu.game=Game menu
 menu.generatingLevel=Generating world
@@ -989,6 +991,7 @@ options.worldsizelimit=Limit World Size
 pauseScreen.back=Back to game
 pauseScreen.header=Game Menu
 pauseScreen.options=Options
+pauseScreen.players=Player list
 pauseScreen.quit=Quit to title
 pauseScreen.quitAndCopy=Quit and copy map
 

@@ -40,12 +40,7 @@ PlayScreen::PlayScreen(Tab tab)
 }
 
 void PlayScreen::init() {
-    LevelSummaryList levels;
-    minecraft->getLevelSource()->getLevelList(levels);
-    for (const LevelSummary& level : levels)
-        if (!LevelStorageSource::isTempLevelId(level.id)) worlds.push_back(level);
-    std::sort(worlds.begin(), worlds.end());
-
+    worlds = SavedWorlds::find(*minecraft);
     minecraft->raknetInstance->clearServerList();
     minecraft->locateMultiplayer();
     servers.reset(new ServerBrowser(*minecraft->raknetInstance, minecraft->externalServers.getServers()));

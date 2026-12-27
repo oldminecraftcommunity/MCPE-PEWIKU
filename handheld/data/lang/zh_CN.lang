@@ -766,7 +766,9 @@ loadingScreen.preparing=正在准备
 loadingScreen.receiving=正在接收世界
 loadingScreen.saving=正在保存世界
 
+menu.continue=继续游戏
 menu.convertingLevel=转换世界中
+menu.createWorld=创建世界
 menu.disconnect=断开连接
 menu.game=游戏菜单
 menu.generatingLevel=生成世界中
@@ -988,6 +990,7 @@ options.worldsizelimit=有限的世界大小
 pauseScreen.back=返回游戏
 pauseScreen.header=游戏菜单
 pauseScreen.options=选项
+pauseScreen.players=玩家列表
 pauseScreen.quit=退回至标题
 pauseScreen.quitAndCopy=退出并复制地图
 

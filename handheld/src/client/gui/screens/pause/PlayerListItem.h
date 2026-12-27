@@ -1,16 +1,19 @@
 #pragma once
 
-#include "../../components/GuiElement.h"
+#include "../../components/buttons/Button.h"
 #include <string>
 
-// The name of a player
-class PlayerListItem : public GuiElement
+// A player in the list of the pause screen. The own name is quiet.
+class PlayerListItem : public Button
 {
 public:
-    PlayerListItem(const std::string& name, bool isLocal);
-    void render(Minecraft* minecraft, int xm, int ym) override;
+    PlayerListItem(const std::string& name, bool isSelf);
+
+protected:
+    void renderBackground(Minecraft* minecraft, ControlState state) override;
+    void renderFace(Minecraft* minecraft, ControlState state) override;
 
 private:
     const std::string name;
-    const bool isLocal;
+    const bool isSelf;
 };

@@ -766,7 +766,9 @@ loadingScreen.preparing=Preparando
 loadingScreen.receiving=Recibiendo el mundo
 loadingScreen.saving=Guardando el mundo
 
+menu.continue=Continuar
 menu.convertingLevel=Convirtiendo mundo
+menu.createWorld=Crear mundo
 menu.disconnect=Desconectarse
 menu.game=Menú del juego
 menu.generatingLevel=Generando mundo
@@ -988,6 +990,7 @@ options.worldsizelimit=Límite de tamaño del mundo
 pauseScreen.back=Regresar al juego
 pauseScreen.header=Menú del juego
 pauseScreen.options=Opciones
+pauseScreen.players=Lista de jugadores
 pauseScreen.quit=Salir al título
 pauseScreen.quitAndCopy=Salir y copiar el mapa
 

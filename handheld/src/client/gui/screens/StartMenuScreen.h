@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ContinueButton.h"
+#include "StartMenuLayout.h"
 #include "../Screen.h"
 #include "../components/buttons/IconButton.h"
 #include "../components/buttons/TextButton.h"
@@ -15,9 +17,13 @@ public:
     bool isInGameScreen() override { return false; }
 
 private:
-    TextButton play;
-    IconButton settings, language;
-    IntRectangle title;
+    void renderLogo();
+    void renderSplash();
+
+    ContinueButton continueLast; // makes the first world when there is none
+    TextButton play, settings;
+    IconButton language;
+    StartMenuLayout::Layout layout = {};
     std::string copyrightString, gameVersion;
     double splashTimer = 0;
 };

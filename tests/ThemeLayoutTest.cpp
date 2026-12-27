@@ -8,13 +8,13 @@
 #include "client/gui/components/QuestionWindowLayout.h"
 #include "client/gui/components/ScrollListLayout.h"
 #include "client/gui/components/rows/SliderRowLayout.h"
-#include "client/gui/screens/MainMenuLayout.h"
+#include "client/gui/screens/StartMenuLayout.h"
 #include "client/gui/screens/chat/ChatLayout.h"
 #include "client/gui/screens/inventory/ArmorSlotsLayout.h"
 #include "client/gui/screens/inventory/ContainerLayouts.h"
 #include "client/gui/screens/inventory/InventoryScreenLayout.h"
 #include "client/gui/screens/options/PlayerCardLayout.h"
-#include "client/gui/screens/pause/PauseMenuLayout.h"
+#include "client/gui/screens/pause/PauseScreenLayout.h"
 
 #include <string>
 #include <vector>
@@ -224,7 +224,7 @@ TEST_CASE("The parts of the card of a player do not touch each other") {
 }
 
 TEST_CASE("The main menu has the places of the mock-up and fits into every window") {
-    const auto menu = MainMenuLayout::calculate(320, 180);
+    const auto menu = StartMenuLayout::calculate(320, 180);
     CHECK(name(menu.logo) == "73,15 174x43");
     CHECK(name(menu.large) == "73,77 174x34");
     CHECK(name(menu.picture) == "77,81 26x26");
@@ -236,9 +236,9 @@ TEST_CASE("The main menu has the places of the mock-up and fits into every windo
     CHECK(menu.splashY == 50);
 
     forEachSize([](int width, int height) {
-        const auto layout = MainMenuLayout::calculate(width, height);
+        const auto layout = StartMenuLayout::calculate(width, height);
         // The longest phrase at the largest size, turned by SplashAngle
-        const float half = layout.splashWidth * (MainMenuLayout::SplashScale + 0.06f) / 2;
+        const float half = layout.splashWidth * (StartMenuLayout::SplashScale + 0.06f) / 2;
         CHECK(layout.splashX + half * 0.96f <= width);
         CHECK(layout.splashY - half * 0.28f >= 0);
         checkParts(
@@ -249,7 +249,7 @@ TEST_CASE("The main menu has the places of the mock-up and fits into every windo
 }
 
 TEST_CASE("The players of the pause are level with the buttons") {
-    using namespace PauseMenuLayout;
+    using namespace PauseScreenLayout;
     const auto pause = calculate(320, 180, 3, 1, 3, 0);
     CHECK(name(pause.column) == "16,56 128x86");
     CHECK(name(pause.settings(1)) == "16,86 100x26");

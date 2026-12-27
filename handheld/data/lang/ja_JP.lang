@@ -766,7 +766,9 @@ loadingScreen.preparing=準備中
 loadingScreen.receiving=ワールドを受信中
 loadingScreen.saving=ワールドを保存中
 
+menu.continue=続きから
 menu.convertingLevel=ワールドを変換中
+menu.createWorld=ワールドを作成
 menu.disconnect=切断する
 menu.game=ゲームメニュー
 menu.generatingLevel=ワールドを生成中
@@ -988,6 +990,7 @@ options.worldsizelimit=ワールドを有限にする
 pauseScreen.back=ゲームに戻る
 pauseScreen.header=ゲーム メニュー
 pauseScreen.options=オプション
+pauseScreen.players=プレイヤーリスト
 pauseScreen.quit=タイトルに戻る
 pauseScreen.quitAndCopy=終了してマップをコピー
 

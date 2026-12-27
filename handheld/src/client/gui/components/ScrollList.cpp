@@ -90,6 +90,8 @@ void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
 void ScrollList::renderDecor(float hiddenAbove, float hiddenBelow, float brightness) {
     ScrollDecor decor;
     if (hasShadedEdges) decor.drawEdges(getArea(), hiddenAbove, hiddenBelow);
-    const int barRight = x + width - (isFramed ? ScrollListLayout::BarMargin : 0);
-    decor.drawBar(barRight, y, height, contentHeight, hiddenAbove, brightness);
+    if (isFramed)
+        decor.drawFramedBar(x + width - ScrollListLayout::BarMargin, y, height, contentHeight, hiddenAbove, brightness);
+    else
+        decor.drawBar(x + width, y, height, contentHeight, hiddenAbove, brightness);
 }

@@ -766,7 +766,9 @@ loadingScreen.preparing=正在準備
 loadingScreen.receiving=正在接收世界
 loadingScreen.saving=正在儲存世界
 
+menu.continue=繼續遊戲
 menu.convertingLevel=轉換世界中
+menu.createWorld=建立世界
 menu.disconnect=中斷連線
 menu.game=遊戲目錄
 menu.generatingLevel=生成世界中
@@ -988,6 +990,7 @@ options.worldsizelimit=有限的世界大小
 pauseScreen.back=返回遊戲
 pauseScreen.header=遊戲選單
 pauseScreen.options=選項
+pauseScreen.players=玩家清單
 pauseScreen.quit=退回至標題
 pauseScreen.quitAndCopy=離開並複製地圖
 

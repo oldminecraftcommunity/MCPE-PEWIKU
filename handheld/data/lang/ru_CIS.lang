@@ -766,7 +766,9 @@ loadingScreen.preparing=Подготовка
 loadingScreen.receiving=Получение мира
 loadingScreen.saving=Сохранение мира
 
+menu.continue=Продолжить
 menu.convertingLevel=Преобразование мира
+menu.createWorld=Создать мир
 menu.disconnect=Отключиться
 menu.game=Меню
 menu.generatingLevel=Создание мира
@@ -988,6 +990,7 @@ options.worldsizelimit=Ограничить размер мира
 pauseScreen.back=Вернуться к игре
 pauseScreen.header=Меню игры
 pauseScreen.options=Настройки
+pauseScreen.players=Список игроков
 pauseScreen.quit=Выйти в меню
 pauseScreen.quitAndCopy=Скопировать и выйти
 

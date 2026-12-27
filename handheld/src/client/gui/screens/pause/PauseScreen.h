@@ -1,19 +1,19 @@
 #pragma once
 
-#include "../../IntRectangle.h"
+#include "PauseScreenLayout.h"
 #include "../../Screen.h"
 #include "../../components/ScrollList.h"
 #include "../../components/buttons/IconButton.h"
 #include "../../components/buttons/TextButton.h"
-#include "../../../../world/level/LevelListener.h"
+#include "../../../../world/settings/WorldPlayers.h"
+#include <string>
 
-class PauseScreen : public Screen, private LevelListener
+class PauseScreen : public Screen
 {
     using super = Screen;
 
 public:
     PauseScreen();
-    ~PauseScreen() override;
 
     void init() override;
     void setupPositions() override;
@@ -21,18 +21,17 @@ public:
     void render(int xm, int ym, float a) override;
 
 private:
-    void entityAdded(Entity* entity) override;
-    void entityRemoved(Entity* entity) override;
-    void rebuildPlayerList();
+    // True when something has changed
+    bool updatePlayers();
+    bool updateNote();
 
     TextButton back, options, quit;
     TextButton quitAndCopy; // for guests
     IconButton thirdPerson;
     std::vector<TextButton*> rows;
     ScrollList players;
-    int titleY = 0;
-    bool playersChanged = true;
-    // Under the player list: the router's answer about the port of this world
-    bool showsForwarding = false;
-    IntRectangle forwardingArea;
+    std::vector<WorldPlayer> shownPlayers;
+    std::string note; // under the players: the router's answer about the port of this world
+    std::vector<std::string> noteLines;
+    PauseScreenLayout::Layout layout = {};
 };

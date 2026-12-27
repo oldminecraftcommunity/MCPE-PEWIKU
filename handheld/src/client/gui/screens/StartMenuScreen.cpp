@@ -1,17 +1,18 @@
 #include "StartMenuScreen.h"
-#include "StartMenuLayout.h"
-#include "options/OptionsScreen.h"
 #include "options/LanguageScreen.h"
-#include "../../Minecraft.h"
-#include "../../renderer/Tesselator.h"
-#include "../../renderer/Textures.h"
-#include "../../../AppPlatform.h"
+#include "options/OptionsScreen.h"
+#include "play/CreateWorldScreen.h"
+#include "play/SavedWorlds.h"
 #include "../Font.h"
-#include "../../renderer/TextureData.h"
-#include "../../../platform/time.h"
-#include "../../../util/Random.h"
-#include "../../../util/Common.h"
+#include "../style/Colors.h"
+#include "../style/Sheet.h"
+#include "../../Minecraft.h"
+#include "../../renderer/Textures.h"
+#include "../../renderer/gles.h"
 #include "../../../locale/I18n.h"
+#include "../../../platform/time.h"
+#include "../../../util/Common.h"
+#include "../../../util/Random.h"
 #include <cmath>
 #include <iterator>
 
@@ -334,20 +335,32 @@ const char* const splashes[] = {
         "7a\302\247" "8t\302\247" "9i\302\247ac\302\247b!",
     // clang-format on
 };
-
-const char* titleTexture = "gui/title.png";
 } // namespace
 
-StartMenuScreen::StartMenuScreen() : settings(Icons::Settings), language(Icons::Language) {
+StartMenuScreen::StartMenuScreen() : language(Icons::Language) {
     play.onClick = [this] { minecraft->screenChooser.setScreen(SCREEN_PLAY); };
     settings.onClick = [this] { minecraft->setScreen(new OptionsScreen()); };
     language.onClick = [this] { minecraft->setScreen(new LanguageScreen()); };
-    buttons = {&play, &settings, &language};
-    tabOrder = {&play, &language, &settings};
+    buttons = {&continueLast, &play, &settings, &language};
+    tabOrder = {&continueLast, &play, &settings, &language};
 }
 
 void StartMenuScreen::init() {
+    const LevelSummaryList worlds = SavedWorlds::find(*minecraft);
+    if (worlds.empty()) {
+        continueLast.msg = I18n::get("menu.createWorld");
+        continueLast.onClick = [this] { minecraft->setScreen(new CreateWorldScreen()); };
+    } else {
+        const LevelSummary& world = worlds.front();
+        continueLast.msg = I18n::get("menu.continue");
+        continueLast.setWorld(
+            *minecraft->textures, world.name, SavedWorlds::getSnapshotPath(*minecraft, world),
+            SavedWorlds::getIcon(world)
+        );
+        continueLast.onClick = [this, world] { SavedWorlds::play(*minecraft, world); };
+    }
     play.msg = I18n::get("menu.play");
+    settings.msg = I18n::get("options.title");
     copyrightString = I18n::get("menu.copyright");
     gameVersion = Common::getGameVersionString();
 #if defined(DEBUG)
@@ -356,10 +369,8 @@ void StartMenuScreen::init() {
 }
 
 void StartMenuScreen::setupPositions() {
-    const TextureId id = minecraft->textures->loadTexture(titleTexture);
-    const TextureData* data = minecraft->textures->getTemporaryTextureData(id);
-    const auto layout = StartMenuLayout::calculate(width, height, data ? data->w : 0, data ? data->h : 0);
-    title = layout.title;
+    layout = StartMenuLayout::calculate(width, height);
+    continueLast.setArea(layout.large);
     play.setArea(layout.play);
     settings.setArea(layout.settings);
     language.setArea(layout.language);
@@ -367,29 +378,33 @@ void StartMenuScreen::setupPositions() {
 
 void StartMenuScreen::render(int xm, int ym, float a) {
     renderMenuBackground();
+    fill(0, 0, width, height, Colors::MainMenuShade);
+    renderLogo();
+    drawString(font, gameVersion, StartMenuLayout::Margin, layout.versionY, Colors::Version);
+    drawString(font, copyrightString, StartMenuLayout::Margin, layout.copyrightY, Colors::Version);
+    Screen::render(xm, ym, a);
+    renderSplash();
+}
+
+void StartMenuScreen::renderLogo() {
+    constexpr Sheet Logo = NewSheets::Logo;
+    const IntRectangle& area = layout.logo;
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    minecraft->textures->loadAndBindTexture(titleTexture);
     glColor4f2(1, 1, 1, 1);
-    const float left = (float)title.x, right = (float)title.right();
-    const float top = (float)title.y, bottom = (float)title.bottom();
-    Tesselator& t = Tesselator::instance;
-    t.begin();
-    t.vertexUV(left, bottom, blitOffset, 0, 1);
-    t.vertexUV(right, bottom, blitOffset, 1, 1);
-    t.vertexUV(right, top, blitOffset, 1, 0);
-    t.vertexUV(left, top, blitOffset, 0, 0);
-    t.draw();
+    minecraft->textures->loadAndBindTexture(Logo.name);
+    // 256 is the whole picture for blit
+    blit(area.x, area.y, 0, 0, area.w, area.h, area.w * 256 / Logo.width, area.h * 256 / Logo.height);
+}
 
-    drawString(font, copyrightString, 1, height - 10, 0xffffffff);
-    drawString(font, gameVersion, 1, height - 20, 0xffffffff);
-    static const char* const splash =
-        splashes[Random((unsigned int)getTimeMs()).nextInt(sizeof(splashes) / sizeof(*splashes))];
+void StartMenuScreen::renderSplash() {
+    static const char* const splash = splashes[Random((unsigned int)getTimeMs()).nextInt((int)std::size(splashes))];
     splashTimer += minecraft->deltaTime;
     const float pulse = (float)std::sin(splashTimer * 7.222);
-    const float scale = pulse * pulse * pulse * pulse * 0.06f + 1.3f;
-    font->drawTransformed(splash, right * 0.71f, bottom - 15, 0xffffff00, -20, scale, true, width * 0.3125f);
-    Screen::render(xm, ym, a);
+    font->drawTransformed(
+        splash, (float)layout.splashX, (float)layout.splashY, Colors::Splash, StartMenuLayout::SplashAngle,
+        StartMenuLayout::SplashScale + pulse * pulse * pulse * pulse * 0.06f, true, (float)layout.splashWidth
+    );
 }
 
 bool StartMenuScreen::handleBackEvent(bool) {
