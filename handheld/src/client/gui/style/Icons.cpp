@@ -1,5 +1,6 @@
 #include "Icons.h"
 #include "ButtonSkin.h"
+#include "Colors.h"
 #include "GuiColors.h"
 #include "../Gui.h"
 #include "../../Minecraft.h"
@@ -8,22 +9,34 @@
 
 static void
 drawRect(Minecraft* minecraft, const Sheet& sheet, const IntRectangle& rect, float x, float y, float scale) {
-    const float texel = 1.0f / sheet.size;
+    const float texelU = 1.0f / sheet.width, texelV = 1.0f / sheet.height;
     const float right = x + rect.w * scale, bottom = y + rect.h * scale;
     minecraft->textures->loadAndBindTexture(sheet.name);
     Tesselator& t = Tesselator::instance;
     t.begin();
-    t.vertexUV(x, bottom, 0, rect.x * texel, rect.bottom() * texel);
-    t.vertexUV(right, bottom, 0, rect.right() * texel, rect.bottom() * texel);
-    t.vertexUV(right, y, 0, rect.right() * texel, rect.y * texel);
-    t.vertexUV(x, y, 0, rect.x * texel, rect.y * texel);
+    t.vertexUV(x, bottom, 0, rect.x * texelU, rect.bottom() * texelV);
+    t.vertexUV(right, bottom, 0, rect.right() * texelU, rect.bottom() * texelV);
+    t.vertexUV(right, y, 0, rect.right() * texelU, rect.y * texelV);
+    t.vertexUV(x, y, 0, rect.x * texelU, rect.y * texelV);
     t.draw();
 }
 
 void Icons::draw(Minecraft* minecraft, const Icon& icon, float x, float y, int color) {
-    glColor4f2(((color >> 16) & 0xff) / 255.0f, ((color >> 8) & 0xff) / 255.0f, (color & 0xff) / 255.0f, 1);
+    const auto part = [color](int shift) { return ((color >> shift) & 0xff) / 255.0f; };
+    glColor4f2(part(16), part(8), part(0), part(24));
     drawRect(minecraft, icon.sheet, icon.rect, x, y, 1);
     glColor4f2(1, 1, 1, 1);
+}
+
+void Icons::drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, float y, int color) {
+    // Each part of the colour is four times darker in a shadow, as in the one of a text
+    draw(minecraft, icon, x + 1, y + 1, (color & 0xff000000) | ((color >> 2) & 0x3f3f3f));
+    draw(minecraft, icon, x, y, color);
+}
+
+void Icons::drawEye(Minecraft* minecraft, float x, float y, bool isOpen, int color) {
+    drawWithShadow(minecraft, isOpen ? NewIcons::Eye : NewIcons::EyeClosed, x, y, isOpen ? color : Colors::Dim);
+    if (!isOpen) draw(minecraft, NewIcons::EyeLine, x + 1, y - 1, color);
 }
 
 void Icons::drawPart(Minecraft* minecraft, const Icon& icon, float x, float y, const IntRectangle& part) {
@@ -42,7 +55,8 @@ void Icons::draw(Minecraft* minecraft, const Icon& icon, const IntRectangle& con
         return;
     }
     const int color = state == ControlState::Normal ? GuiColors::White : ButtonSkin::getTextColor(state);
-    // Each part of the colour is four times darker in a shadow, as in the one of a text
-    if (icon.kind == Icon::White) draw(minecraft, icon, x + 1, y + 1, (color >> 2) & 0x3f3f3f);
-    draw(minecraft, icon, x, y, color);
+    if (icon.kind == Icon::White)
+        drawWithShadow(minecraft, icon, x, y, color);
+    else
+        draw(minecraft, icon, x, y, color);
 }

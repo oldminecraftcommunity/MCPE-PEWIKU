@@ -41,3 +41,21 @@ void draw(
 );
 void draw(Minecraft* minecraft, const FrameSprite& sprite, const IntRectangle& area, Parts parts = Parts::All);
 } // namespace Frames
+
+// Of the new interface
+namespace NewFrames {
+constexpr FrameSprite frame(int column, int row) {
+    return {NewSheets::Controls, {16 * column, 16 * row, 8, 8}, Frames::Border};
+}
+constexpr FrameSprite panel(int column) {
+    return {NewSheets::Controls, {16 * column, 32, 14, 14}, 3};
+}
+
+constexpr FrameSprite Button = frame(0, 0), ButtonDown = frame(1, 0);
+constexpr FrameSprite Green = frame(2, 0), GreenDown = frame(3, 0);
+constexpr FrameSprite Red = frame(4, 0), RedDown = frame(5, 0);
+constexpr FrameSprite Row = frame(0, 1), RowChosen = frame(1, 1); // a plate in the tone of the ground, a hollow in it
+constexpr FrameSprite Field = frame(2, 1), List = frame(3, 1), Cell = frame(4, 1), Slot = frame(5, 1);
+constexpr FrameSprite Panel = panel(0), PanelTab = panel(1), PanelTabRight = panel(3);
+constexpr FrameSprite Chosen = {NewSheets::Controls, {32, 32, 12, 12}, 4}; // around the slot in use
+} // namespace NewFrames

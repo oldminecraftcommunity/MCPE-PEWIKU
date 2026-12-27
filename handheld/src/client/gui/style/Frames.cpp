@@ -8,14 +8,14 @@ void Frames::draw(
 ) {
     const IntRectangle& rect = sprite.rect;
     const int border = sprite.border;
-    const float texel = 1.0f / sprite.sheet.size;
+    const float texelU = 1.0f / sprite.sheet.width, texelV = 1.0f / sprite.sheet.height;
     const float xs[] = {x, x + border, x + width - border, x + width};
     const float ys[] = {y, y + border, y + height - border, y + height};
     const float us[] = {
-        rect.x * texel, (rect.x + border) * texel, (rect.right() - border) * texel, rect.right() * texel
+        rect.x * texelU, (rect.x + border) * texelU, (rect.right() - border) * texelU, rect.right() * texelU
     };
     const float vs[] = {
-        rect.y * texel, (rect.y + border) * texel, (rect.bottom() - border) * texel, rect.bottom() * texel
+        rect.y * texelV, (rect.y + border) * texelV, (rect.bottom() - border) * texelV, rect.bottom() * texelV
     };
 
     minecraft->textures->loadAndBindTexture(sprite.sheet.name);

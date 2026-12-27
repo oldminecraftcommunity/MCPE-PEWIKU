@@ -104,6 +104,14 @@ add_executable(pewiku_tests
 )
 target_link_libraries(pewiku_tests PRIVATE pewiku_common doctest)
 target_compile_definitions(pewiku_tests PRIVATE PEWIKU_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+
+# The pictures of the client, on a machine that can build it
+find_package(PNG QUIET)
+if(PNG_FOUND)
+    target_sources(pewiku_tests PRIVATE InterfacePicturesTest.cpp)
+    target_link_libraries(pewiku_tests PRIVATE PNG::PNG)
+    target_compile_definitions(pewiku_tests PRIVATE PEWIKU_IMAGES="${PROJECT_SOURCE_DIR}/handheld/data/images")
+endif()
 pewiku_set_warnings(pewiku_tests)
 if(WIN32)
     target_compile_definitions(pewiku_tests PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)

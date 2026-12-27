@@ -151,7 +151,7 @@ void Hotbar::render(float a, float alpha) {
 }
 
 void Hotbar::renderSlots(float alpha) {
-    const float texel = 1.0f / SlotSheet.size;
+    const float texel = 1.0f / SlotSheet.width;
     const float bottom = Height;
     const float v0 = SlotSprite.y * texel, v1 = SlotSprite.bottom() * texel;
 
