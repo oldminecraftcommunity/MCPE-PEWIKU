@@ -2,7 +2,6 @@
 
 #include "../GuiComponent.h"
 #include "HotbarLayout.h"
-#include "../../player/input/touchscreen/TouchAreaModel.h"
 
 class Config;
 class Minecraft;
@@ -28,7 +27,7 @@ public:
     int getItemSlots() const;
     bool isItemSlot(int slot) const { return slot >= 0 && slot < getItemSlots(); }
     // A press here does not turn the camera. The area reaches the left (-1) or the right (1) edge of the window.
-    RectangleArea getTouchArea(int edge) const;
+    IntRectangle getTouchArea(int edge) const;
 
     void click(int x, int y);
     void cancelHold() { heldSlot = -1; }

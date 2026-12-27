@@ -2,13 +2,14 @@
 #include "../Gui.h"
 #include "../IntRectangle.h"
 #include "../Screen.h"
+#include "../style/Colors.h"
 #include "../style/Frames.h"
-#include "../style/GuiColors.h"
 #include "../style/SmallText.h"
 #include "../../IConfigListener.h"
 #include "../../Minecraft.h"
 #include "../../gamemode/GameMode.h"
 #include "../../player/LocalPlayer.h"
+#include "../../player/input/touchscreen/TouchControlsInput.h"
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"
 #include "../../renderer/entity/ItemRenderer.h"
@@ -22,13 +23,12 @@ using HotbarLayout::SlotStep;
 constexpr int SlotBorder = 3; // the border is between the edge of the bar and an icon
 constexpr int IconSize = 16;
 constexpr int DropTicks = 40, DropDelayTicks = 3; // a click shows no progress
-constexpr int DropColor = 0xa06cc24a;
+constexpr int SplitControlsSlots = 6;             // at most
 constexpr float FlashSeconds = 0.2f;
 constexpr float NameSeconds = 1, NameFadeSeconds = 0.25f;
 
 // Our picture of a bar with one slot: the left edge, the slot and the right edge
-static const Sheet& SlotSheet = Sheets::Controls;
-static const IntRectangle SlotSprite(100, 16, SlotStep + 2, Hotbar::Height);
+static const Sheet& SlotSheet = NewSheets::Hotbar;
 
 Hotbar::Hotbar(Minecraft* minecraft)
     : minecraft(minecraft), slots(Inventory::MAX_SELECTION_SIZE), nameSeconds(NameSeconds) {}
@@ -40,17 +40,8 @@ void Hotbar::onConfigChanged(const Config& config) {
         return;
     }
 
-    // The thumbs need this much of the width
-    const float freeMillimeters = 80;
-    const int fewest = 6, most = 8;
-    slots = fewest;
-    if (!minecraft->options.isJoyTouchArea && config.width > 480) {
-        while (slots < most) {
-            const float space = (float)(config.width - Gui::scale.value * SlotStep * slots);
-            if (config.pixelCalc.pixelsToMillimeters(space) < freeMillimeters) break;
-            ++slots;
-        }
-    }
+    slots = TouchControlsInput::makeLayout(*minecraft).countSlots(config.pixelCalc.millimetersToPixels(1));
+    if (minecraft->options.isJoyTouchArea) slots = Mth::Min(slots, SplitControlsSlots);
 
     if (minecraft->player) {
         Inventory* inventory = minecraft->player->inventory;
@@ -71,12 +62,10 @@ int Hotbar::getSlotAt(int x, int y) const {
     return HotbarLayout::slotAt(getBounds(), Gui::scale, x, y);
 }
 
-RectangleArea Hotbar::getTouchArea(int edge) const {
+IntRectangle Hotbar::getTouchArea(int edge) const {
     const IntRectangle area = getBounds().inset(-3 * Gui::scale.value);
-    return RectangleArea(
-        edge < 0 ? 0 : (float)area.x, (float)area.y, edge > 0 ? (float)minecraft->width : (float)area.right(),
-        (float)minecraft->height
-    );
+    const int left = edge < 0 ? 0 : area.x, right = edge > 0 ? minecraft->width : area.right();
+    return {left, area.y, right - left, minecraft->height - area.y};
 }
 
 void Hotbar::click(int x, int y) {
@@ -152,25 +141,33 @@ void Hotbar::render(float a, float alpha) {
 
 void Hotbar::renderSlots(float alpha) {
     const float texel = 1.0f / SlotSheet.width;
-    const float bottom = Height;
-    const float v0 = SlotSprite.y * texel, v1 = SlotSprite.bottom() * texel;
+    const float bottom = Height, v1 = Height * texel;
 
     minecraft->textures->loadAndBindTexture(SlotSheet.name);
     glColor4f2(1.f, 1.f, 1.f, alpha);
     Tesselator& t = Tesselator::instance;
     t.begin();
     // From one column of the picture to another
-    const auto draw = [&](float x, int from, int to) {
-        const float right = x + (to - from), u0 = (SlotSprite.x + from) * texel, u1 = (SlotSprite.x + to) * texel;
-        t.vertexUV(x, bottom, 0, u0, v1);
+    const auto draw = [&](int x, int width, int from, int to) {
+        const float left = (float)x, right = (float)(x + width), u0 = from * texel, u1 = to * texel;
+        t.vertexUV(left, bottom, 0, u0, v1);
         t.vertexUV(right, bottom, 0, u1, v1);
-        t.vertexUV(right, 0, 0, u1, v0);
-        t.vertexUV(x, 0, 0, u0, v0);
+        t.vertexUV(right, 0, 0, u1, 0);
+        t.vertexUV(left, 0, 0, u0, 0);
     };
-    draw(0, 0, 1);
-    for (int slot = 0; slot < slots; ++slot)
-        draw(1.f + SlotStep * slot, 1, 1 + SlotStep);
-    draw(1.f + SlotStep * slots, 1 + SlotStep, 2 + SlotStep);
+    if (minecraft->options.hotbarLines) {
+        draw(0, 1, 0, 1);
+        for (int slot = 0; slot < slots; ++slot)
+            draw(1 + SlotStep * slot, SlotStep, 1, 1 + SlotStep);
+        draw(1 + SlotStep * slots, 1, 1 + SlotStep, 2 + SlotStep);
+    } else {
+        // One long slot
+        constexpr int End = 5, Middle = 9;
+        const int middleWidth = SlotStep * slots + 2 - 2 * End;
+        draw(0, End, 0, End);
+        draw(End, middleWidth, Middle, Middle + 1);
+        draw(End + middleWidth, End, SlotStep + 2 - End, SlotStep + 2);
+    }
     t.draw();
     glColor4f2(1.f, 1.f, 1.f, 1.f);
 
@@ -178,14 +175,14 @@ void Hotbar::renderSlots(float alpha) {
     // Three dots for the inventory
     const float dotsX = SlotBorder + SlotStep * (slots - 1) + 2.f, dotsY = SlotBorder + 7;
     for (int dot = 0; dot < 3; ++dot)
-        fill(dotsX + 5 * dot, dotsY, dotsX + 5 * dot + 2, dotsY + 2, GuiColors::White);
+        fill(dotsX + 5 * dot, dotsY, dotsX + 5 * dot + 2, dotsY + 2, Colors::White);
     glEnable2(GL_BLEND);
 }
 
 void Hotbar::renderDropProgress(float a) {
     const float share = Mth::Min(1.0f, (heldTicks + a) / DropTicks);
     const float x = (float)(SlotBorder + SlotStep * heldSlot), bottom = SlotBorder + IconSize;
-    fill(x, bottom - IconSize * share, x + IconSize, bottom, DropColor);
+    fill(x, bottom - IconSize * share, x + IconSize, bottom, ControlColors::Drop);
     glEnable2(GL_BLEND);
 }
 
@@ -204,8 +201,10 @@ void Hotbar::renderFlash() {
 void Hotbar::renderChosenFrame() {
     const int slot = minecraft->player->inventory->selected;
     const IntRectangle area(SlotStep * slot, 0, SlotStep + 2, Height);
-    if (isHeldToDrop() && slot == heldSlot) glColor4f2(0.45f, 1.f, 0.35f, 1.f);
-    Frames::draw(minecraft, Frames::Chosen, area.inset(-1));
+    const int color = isHeldToDrop() && slot == heldSlot ? ControlColors::DropSlot : Colors::White;
+    const auto part = [color](int shift) { return (color >> shift & 0xff) / 255.0f; };
+    glColor4f2(part(16), part(8), part(0), part(24));
+    Frames::draw(minecraft, NewFrames::Chosen, area.inset(-1));
     glColor4f2(1.f, 1.f, 1.f, 1.f);
 }
 
@@ -242,14 +241,14 @@ void Hotbar::renderItemName() {
     ItemInstance* item = minecraft->player->inventory->getSelected();
     if (!item || nameSeconds >= NameSeconds) return;
     const float share = Mth::Min(1.0f, (NameSeconds - nameSeconds) / NameFadeSeconds);
-    const int alpha = (int)(255 * share * share * (3 - 2 * share));
-    if (alpha <= 0) return;
+    const float opacity = share * share * (3 - 2 * share);
 
     Font* font = minecraft->font;
     const std::string name = item->getName();
     const int x = (minecraft->width - Gui::scale.value * font->width(name)) / 2;
     glEnable2(GL_BLEND);
     font->drawShadow(
-        name, Gui::scale.toGui((float)x), Gui::scale.toGui((float)getBounds().y) - 19, 0xffffff | (alpha << 24)
+        name, Gui::scale.toGui((float)x), Gui::scale.toGui((float)getBounds().y) - 19,
+        Colors::withOpacity(Colors::ItemName, opacity)
     );
 }
