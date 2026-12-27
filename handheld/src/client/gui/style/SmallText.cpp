@@ -1,4 +1,5 @@
 #include "SmallText.h"
+#include "Colors.h"
 #include "../Font.h"
 #include "../Gui.h"
 #include "../../renderer/Tesselator.h"
@@ -24,5 +25,5 @@ std::string SmallText::formatCount(int count) {
 }
 
 void SmallText::drawCount(Font& font, int count, float x, float y) {
-    if (count > 1) draw(font, formatCount(count), x, y, 0xffcccccc);
+    if (count > 1) draw(font, formatCount(count), x, y, Colors::Count);
 }

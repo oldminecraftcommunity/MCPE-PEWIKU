@@ -1,4 +1,5 @@
 #include "FurnaceScreen.h"
+#include "../../style/Colors.h"
 #include "../../style/ControlState.h"
 #include "../../style/Frames.h"
 #include "../../style/Icons.h"
@@ -21,22 +22,19 @@
 constexpr int Ingredient = FurnaceTileEntity::SLOT_INGREDIENT;
 constexpr int Fuel = FurnaceTileEntity::SLOT_FUEL;
 constexpr int Result = FurnaceTileEntity::SLOT_RESULT;
-constexpr int TextColor = 0xfff0f0f0;
 
 FurnaceScreen::FurnaceScreen(Player* player, FurnaceTileEntity* furnace)
-    : super(new FurnaceMenu(furnace)),
+    : super(new FurnaceMenu(furnace), "furnaceScreen.header"),
       player(player),
       furnace(furnace),
       ownFurnace(furnace->clientSideOnly ? furnace : nullptr),
-      header("furnaceScreen.header"),
       chosenSlot(Ingredient),
       pane(this) {
     for (int slot = 0; slot < SlotCount; ++slot) {
         slotButtons[slot].onClick = [this, slot] { clickSlot(slot); };
         buttons.push_back(&slotButtons[slot]);
     }
-    header.right = {&closeButton};
-    addHeader(header);
+    pane.emptyText = I18n::get("furnaceScreen.nothing");
 }
 
 FurnaceScreen::~FurnaceScreen() = default;
@@ -47,8 +45,7 @@ void FurnaceScreen::init() {
 }
 
 void FurnaceScreen::setupPositions() {
-    header.width = width;
-    header.layout(*font);
+    super::setupPositions();
     const int labelWidth =
         Mth::Max(font->width(I18n::get("furnaceScreen.input")), font->width(I18n::get("furnaceScreen.fuel")));
     layout = FurnaceScreenLayout::calculate(width, height, HeaderBar::Height, labelWidth);
@@ -175,23 +172,23 @@ void FurnaceScreen::renderContent() {
     int y = area.y;
     for (const std::string& line :
          font->wrapWords(I18n::getDescriptionString(item), (float)area.w, area.h / font->lineHeight)) {
-        drawCenteredString(font, line, area.x + area.w / 2, y, TextColor);
+        drawCenteredString(font, line, area.x + area.w / 2, y, Colors::Soft);
         y += font->lineHeight;
     }
 }
 
 void FurnaceScreen::renderLabel(const char* textId, const IntRectangle& slot, int y) {
-    drawCenteredString(font, I18n::get(textId), slot.x + slot.w / 2, y, TextColor);
+    drawCenteredString(font, I18n::get(textId), slot.x + slot.w / 2, y, Colors::Text);
 }
 
 void FurnaceScreen::renderSlot(int slot) {
     const Button& button = slotButtons[slot];
     const float x = (float)button.x, y = (float)button.y;
     drawInState(getControlState(true, button.held, button.selected), [&] {
-        Frames::draw(minecraft, Frames::Sunken, button.getArea());
+        Frames::draw(minecraft, NewFrames::Slot, button.getArea());
     });
     glEnable2(GL_BLEND);
-    if (slot == chosenSlot) Frames::draw(minecraft, Frames::Chosen, button.getArea().inset(-2));
+    if (slot == chosenSlot) Frames::draw(minecraft, NewFrames::Chosen, button.getArea().inset(-2));
 
     if (furnace->isSlotEmpty(slot)) return;
     const ItemInstance* item = furnace->getItem(slot);
@@ -200,16 +197,16 @@ void FurnaceScreen::renderSlot(int slot) {
 }
 
 void FurnaceScreen::renderProgress() {
-    const IntRectangle& flames = Icons::Flames.rect;
-    const IntRectangle& arrow = Icons::Arrow.rect;
+    const IntRectangle& flames = NewIcons::Flames.rect;
+    const IntRectangle& arrow = NewIcons::Arrow.rect;
     const float flamesX = layout.ingredient.x + (layout.ingredient.w - flames.w) / 2.0f;
     const float flamesY = (layout.ingredient.bottom() + layout.fuel.y - flames.h) / 2.0f;
     const float arrowX = (layout.ingredient.right() + layout.result.x - arrow.w) / 2.0f;
     const float arrowY = layout.result.y + (layout.result.h - arrow.h) / 2.0f;
 
     const int left = furnace->getLitProgress(flames.h), done = furnace->getBurnProgress(arrow.w);
-    Icons::draw(minecraft, Icons::EmptyFlames, flamesX, flamesY);
-    Icons::drawPart(minecraft, Icons::Flames, flamesX, flamesY, IntRectangle(0, flames.h - left, flames.w, left));
-    Icons::draw(minecraft, Icons::EmptyArrow, arrowX, arrowY);
-    Icons::drawPart(minecraft, Icons::Arrow, arrowX, arrowY, IntRectangle(0, 0, done, arrow.h));
+    Icons::draw(minecraft, NewIcons::FlamesOut, flamesX, flamesY);
+    Icons::drawPart(minecraft, NewIcons::Flames, flamesX, flamesY, IntRectangle(0, flames.h - left, flames.w, left));
+    Icons::draw(minecraft, NewIcons::ArrowEmpty, arrowX, arrowY);
+    Icons::drawPart(minecraft, NewIcons::Arrow, arrowX, arrowY, IntRectangle(0, 0, done, arrow.h));
 }

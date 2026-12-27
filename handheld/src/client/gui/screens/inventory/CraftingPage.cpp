@@ -1,7 +1,7 @@
 #include "CraftingPage.h"
 #include "RecipeRow.h"
 #include "../../style/Frames.h"
-#include "../../style/GuiColors.h"
+#include "../../style/Colors.h"
 #include "../../style/SmallText.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
@@ -42,10 +42,10 @@ void CraftingPage::createCategories() {
         int category;
         Icon icon;
     } All[] = {
-        {ItemCategory::Structures, Icons::CraftStructures},
-        {ItemCategory::Tools, Icons::CraftTools},
-        {ItemCategory::FoodArmor, Icons::CraftFoodArmor},
-        {ItemCategory::Decorations, Icons::CraftDecorations},
+        {ItemCategory::Structures, NewIcons::Structures},
+        {ItemCategory::Tools, NewIcons::Tools},
+        {ItemCategory::FoodArmor, NewIcons::FoodArmor},
+        {ItemCategory::Decorations, NewIcons::Decorations},
     };
     for (const auto& definition : All) {
         Category category;
@@ -151,12 +151,12 @@ void CraftingPage::countOwned() {
 }
 
 void CraftingPage::render(int xm, int ym, float a) {
-    Frames::draw(minecraft, Frames::Well, listWell);
-    fill(recipes.x, recipes.y, recipes.x + recipes.width, recipes.y + recipes.height, GuiColors::ListBottom);
+    Frames::draw(minecraft, NewFrames::List, listWell);
+    fill(recipes.x, recipes.y, recipes.x + recipes.width, recipes.y + recipes.height, Colors::ListBottom);
     recipes.render(minecraft, xm, ym);
 
     for (size_t i = 0; i < nameLines.size(); ++i)
-        drawString(minecraft->font, nameLines[i], details.x, details.y + (int)i * LineHeight, 0xffffffff);
+        drawString(minecraft->font, nameLines[i], details.x, details.y + (int)i * LineHeight, Colors::White);
     renderIngredients(xm, ym);
     renderDescription();
     for (Button* button : buttons)
@@ -172,7 +172,7 @@ IntRectangle CraftingPage::getIngredientRect(int index) const {
 }
 
 void CraftingPage::renderIngredients(int xm, int ym) {
-    Frames::draw(minecraft, Frames::Well, ingredientsWell);
+    Frames::draw(minecraft, NewFrames::List, ingredientsWell);
 
     hoveredIngredient = HoveredItem();
     for (size_t i = 0; i < chosenItem->ingredients.size(); ++i) {
@@ -185,7 +185,7 @@ void CraftingPage::renderIngredients(int xm, int ym) {
         const std::string count =
             SmallText::formatCount(ingredient.owned) + '/' + SmallText::formatCount(ingredient.item.count);
         SmallText::draw(
-            *minecraft->font, count, rect.x + 21.0f, rect.y + 8.0f, ingredient.isEnough() ? 0xfff0f0f0 : 0xffff9080
+            *minecraft->font, count, rect.x + 21.0f, rect.y + 8.0f, ingredient.isEnough() ? Colors::Text : Colors::Wrong
         );
 
         if (xm >= rect.x && xm < rect.x + rect.w && ym >= rect.y && ym < rect.y + rect.h)
@@ -196,7 +196,7 @@ void CraftingPage::renderIngredients(int xm, int ym) {
 void CraftingPage::renderDescription() {
     const int top = ingredientsWell.y + ingredientsWell.h + Gap;
     for (size_t i = 0; i < descriptionLines.size(); ++i)
-        drawString(minecraft->font, descriptionLines[i], details.x, top + (int)i * LineHeight, 0xffe0e0e0);
+        drawString(minecraft->font, descriptionLines[i], details.x, top + (int)i * LineHeight, Colors::Soft);
 }
 
 HoveredItem CraftingPage::getHoveredItem() {

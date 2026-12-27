@@ -1,6 +1,6 @@
 #include "ContainerScreen.h"
 #include "../../components/buttons/HeaderButton.h"
-#include "../../style/Frames.h"
+#include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
 #include "../../../../platform/input/Keyboard.h"
@@ -11,8 +11,11 @@
 
 constexpr int MinChargeMs = 200;
 
-ContainerScreen::ContainerScreen(BaseContainerMenu* menu)
-    : closeButton(Icons::Close, HeaderButton::Height, HeaderButton::Height), menu(menu) {
+ContainerScreen::ContainerScreen(BaseContainerMenu* menu, const std::string& titleId, const std::string& secondTitleId)
+    : header(titleId, secondTitleId),
+      closeButton(NewIcons::Close, HeaderButton::Height, HeaderButton::Height),
+      menu(menu) {
+    header.left = {&closeButton};
     closeButton.onClick = [this] { minecraft->player->closeContainer(); };
     buttons.push_back(&closeButton);
 }
@@ -26,6 +29,11 @@ void ContainerScreen::init() {
     menu->onOpened();
 }
 
+void ContainerScreen::setupPositions() {
+    header.width = width;
+    header.layout(*font);
+}
+
 void ContainerScreen::tick() {
     for (InventoryPane* pane : getPanes())
         pane->tick();
@@ -34,10 +42,9 @@ void ContainerScreen::tick() {
 
 void ContainerScreen::render(int xm, int ym, float a) {
     glDisable2(GL_DEPTH_TEST);
-    Frames::draw(minecraft, Frames::Background, IntRectangle(0, 0, width, height));
+    fill(0, 0, width, height, Colors::Ground);
     glEnable2(GL_ALPHA_TEST);
-    for (HeaderBar* header : headers)
-        header->render(minecraft, xm, ym);
+    header.render(minecraft, xm, ym);
     super::render(xm, ym, a);
 
     for (InventoryPane* pane : getPanes())

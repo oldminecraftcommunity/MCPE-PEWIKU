@@ -1,5 +1,6 @@
 #include "ItemRenderer.h"
 #include "EntityRenderDispatcher.h"
+#include "../../gui/style/Colors.h"
 #include "../EntityTileRenderer.h"
 #include "../LightTexture.h"
 #include "../Tesselator.h"
@@ -185,26 +186,26 @@ void ItemRenderer::addGuiItem(const GuiItem& gui) {
     t.vertexUV(gui.x, gui.y, 0, u, v);
 }
 
+// Without the opacity
+static int mixColors(int from, int to, float share) {
+    const auto mix = [&](int shift) {
+        const int start = from >> shift & 0xff, end = to >> shift & 0xff;
+        return (int)std::lround(start + (end - start) * share) << shift;
+    };
+    return mix(16) | mix(8) | mix(0);
+}
+
 void ItemRenderer::renderGuiItemDecorations(const ItemInstance* item, float x, float y) {
     if (!item) return;
     if (item->count > 0 && item->isDamaged()) {
-        float p = std::floor(13.5f - (float)item->getDamageValue() * 13.0f / (float)item->getMaxDamage());
-        int cc = (int)std::floor(255.5f - (float)item->getDamageValue() * 255.0f / (float)item->getMaxDamage());
-        //glDisable(GL_LIGHTING);
-        //glDisable(GL_DEPTH_TEST);
-        //glDisable(GL_TEXTURE_2D);
-
+        const float whole = 1 - (float)item->getDamageValue() / (float)item->getMaxDamage();
         Tesselator& t = Tesselator::instance;
-
-        int ca = (255 - cc) << 16 | (cc) << 8;
-        int cb = ((255 - cc) / 4) << 16 | (255 / 4) << 8;
         fillRect(t, x + 2, y + 13, 13, 1, 0x000000);
-        fillRect(t, x + 2, y + 13, 12, 1, cb);
-        fillRect(t, x + 2, y + 13, p, 1, ca);
-
-        //glEnable(GL_TEXTURE_2D);
-        //glEnable(GL_LIGHTING);
-        //glEnable(GL_DEPTH_TEST);
+        fillRect(t, x + 2, y + 13, 12, 1, mixColors(ControlColors::BrokenTrack, ControlColors::WholeTrack, whole));
+        fillRect(
+            t, x + 2, y + 13, std::floor(whole * 13 + 0.5f), 1,
+            mixColors(ControlColors::Broken, ControlColors::Whole, whole)
+        );
         glColor4f2(1, 1, 1, 1);
     }
 }

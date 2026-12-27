@@ -15,10 +15,12 @@ class ContainerScreen : public Screen, protected IInventoryPaneCallback
     using super = Screen;
 
 public:
-    explicit ContainerScreen(BaseContainerMenu* menu);
+    // Two titles name the halves of the screen
+    ContainerScreen(BaseContainerMenu* menu, const std::string& titleId, const std::string& secondTitleId = "");
     ~ContainerScreen() override;
 
     void init() override;
+    void setupPositions() override;
     void tick() override;
     void render(int xm, int ym, float a) override;
     bool renderGameBehind() override { return false; }
@@ -36,8 +38,7 @@ protected:
     virtual void renderContent() {}
     virtual const ItemInstance* getHoveredItem();
 
-    void addHeader(HeaderBar& header) { headers.push_back(&header); }
-
+    HeaderBar header;
     IconButton closeButton;
     BaseContainerMenu* menu;
 
@@ -45,6 +46,5 @@ private:
     bool addItem(const InventoryPane* pane, int index) override;
     void onHold(InventoryPane& pane, int index) override;
 
-    std::vector<HeaderBar*> headers;
     NameTag nameTag;
 };

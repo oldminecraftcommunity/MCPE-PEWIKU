@@ -9,7 +9,7 @@
 #include "client/gui/components/rows/SliderRowLayout.h"
 #include "client/gui/screens/StartMenuLayout.h"
 #include "client/gui/screens/chat/ChatLayout.h"
-#include "client/gui/screens/inventory/ArmorSlotsLayout.h"
+#include "client/gui/screens/inventory/ArmorPageLayout.h"
 #include "client/gui/screens/inventory/ContainerLayouts.h"
 #include "client/gui/screens/inventory/InventoryScreenLayout.h"
 #include "client/gui/screens/options/PlayerCardLayout.h"
@@ -274,7 +274,7 @@ TEST_CASE("The players of the pause are level with the buttons") {
 
 TEST_CASE("The armor has slots of 28 points next to a list of four cells") {
     const auto page = InventoryScreenLayout::calculate(320, 180, false).page;
-    const auto armor = ArmorSlotsLayout::calculate(page);
+    const auto armor = ArmorPageLayout::calculate(page);
     CHECK(armor.list.w == 120);
     CHECK(armor.firstSlot.w == 28);
     CHECK(armor.slot(1).y - armor.slot(0).bottom() == 5);
@@ -284,7 +284,7 @@ TEST_CASE("The armor has slots of 28 points next to a list of four cells") {
     forEachSize([](int width, int height) {
         for (bool isRight : {false, true}) {
             const auto area = InventoryScreenLayout::calculate(width, height, isRight).page;
-            const auto layout = ArmorSlotsLayout::calculate(area);
+            const auto layout = ArmorPageLayout::calculate(area);
             checkParts(
                 area, {layout.list, layout.slot(0), layout.slot(1), layout.slot(2), layout.slot(3), layout.player}
             );

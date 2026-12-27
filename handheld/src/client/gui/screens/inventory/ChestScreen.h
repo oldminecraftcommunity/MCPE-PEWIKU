@@ -33,7 +33,6 @@ private:
 
     Player* player;
     ChestTileEntity* chest;
-    HeaderBar playerHeader, chestHeader;
     InventoryPane playerPane, chestPane;
     std::vector<FlyingItem> flyingItems;
 };

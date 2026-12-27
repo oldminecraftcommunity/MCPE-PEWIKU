@@ -1,5 +1,6 @@
 #include "NameTag.h"
 #include "../../Gui.h"
+#include "../../style/Colors.h"
 #include "../../style/ControlState.h"
 #include "../../style/Frames.h"
 #include "../../../Minecraft.h"
@@ -8,7 +9,6 @@
 #include "../../../../util/Mth.h"
 
 constexpr float PlateShade = 0.7f;
-constexpr int TextColor = 0xfff0f0f0;
 
 // In window pixels: the plate moves with the pointer, and its text keeps whole pixels
 constexpr int PointerOffset = 10;
@@ -26,12 +26,14 @@ void NameTag::render(Minecraft* minecraft, const std::string& name) {
 
     const float toGui = Gui::scale.toGui(1);
     drawShaded(PlateShade, false, [&] {
-        Frames::draw(minecraft, Frames::Raised, x * toGui, y * toGui, width * toGui, height * toGui);
+        Frames::draw(minecraft, NewFrames::Button, x * toGui, y * toGui, width * toGui, height * toGui);
     });
 
     Tesselator& t = Tesselator::instance;
     glEnable2(GL_BLEND);
     t.scale2d(textScale * toGui, textScale * toGui);
-    minecraft->font->drawShadow(name, (float)(x + margin) / textScale, (float)(y + margin) / textScale, TextColor);
+    minecraft->font->drawShadow(
+        name, (float)(x + margin) / textScale, (float)(y + margin) / textScale, Colors::ItemName
+    );
     t.resetScale();
 }

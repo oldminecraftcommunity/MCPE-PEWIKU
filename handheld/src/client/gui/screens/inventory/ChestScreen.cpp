@@ -16,27 +16,21 @@
 constexpr float FlightSeconds = 0.3f;
 
 ChestScreen::ChestScreen(Player* player, ChestTileEntity* chest)
-    : super(new ChestMenu(chest)),
+    : super(
+          new ChestMenu(chest), "chestScreen.header.player",
+          chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small"
+      ),
       player(player),
       chest(chest),
-      playerHeader("chestScreen.header.player"),
-      chestHeader(chest->getPair() ? "chestScreen.header.large" : "chestScreen.header.small"),
       playerPane(this),
       chestPane(this) {
     playerPane.setCount(player->inventory->getContainerSize() - player->inventory->getNumLinkedSlots());
     chestPane.setCount(chest->getContainerSize());
-    chestHeader.right = {&closeButton};
-    addHeader(playerHeader);
-    addHeader(chestHeader);
 }
 
 void ChestScreen::setupPositions() {
+    super::setupPositions();
     const int half = width / 2;
-    playerHeader.width = chestHeader.x = half;
-    chestHeader.width = width - half;
-    playerHeader.layout(*font);
-    chestHeader.layout(*font);
-
     playerPane.setFrame(ChestScreenLayout::placeFrame(0, half, height, HeaderBar::Height));
     chestPane.setFrame(ChestScreenLayout::placeFrame(half, width - half, height, HeaderBar::Height));
 }

@@ -46,7 +46,6 @@ private:
     FurnaceTileEntity* furnace;
     // A guest gets a furnace only for the screen
     std::unique_ptr<FurnaceTileEntity> ownFurnace;
-    HeaderBar header;
     Button slotButtons[SlotCount];
     FurnaceScreenLayout::Layout layout;
     int chosenSlot;

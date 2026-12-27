@@ -4,7 +4,7 @@
 
 class CraftableItem;
 
-// Something to craft in the list of recipes. What can be crafted stands out of the list, the rest lies on its bottom.
+// Something to craft in the list of recipes. The chosen one is a plate, what cannot be crafted is darker.
 class RecipeRow : public Button
 {
 public:

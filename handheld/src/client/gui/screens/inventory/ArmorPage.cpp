@@ -8,6 +8,7 @@
 #include "../../../renderer/EntityShading.h"
 #include "../../../renderer/entity/EntityRenderDispatcher.h"
 #include "../../../renderer/entity/ItemRenderer.h"
+#include "../../../../locale/I18n.h"
 #include "../../../../util/Mth.h"
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/ArmorItem.h"
@@ -15,6 +16,7 @@
 constexpr int BodySlots = ArmorPageLayout::Slots;
 
 ArmorPage::ArmorPage(Minecraft* minecraft) : InventoryPage(minecraft), slots(findArmor()), pane(this) {
+    pane.emptyText = I18n::get("inventoryScreen.noArmor");
     pane.setCount((int)slots.size());
     for (int i = 0; i < BodySlots; ++i) {
         bodyButtons[i].onClick = [this, i] { takeOff(i); };
@@ -23,7 +25,7 @@ ArmorPage::ArmorPage(Minecraft* minecraft) : InventoryPage(minecraft), slots(fin
 }
 
 void ArmorPage::setupPositions(const IntRectangle& area) {
-    layout = ArmorPageLayout::calculate(area, Gap);
+    layout = ArmorPageLayout::calculate(area);
     for (int i = 0; i < BodySlots; ++i)
         bodyButtons[i].setArea(layout.slot(i));
     pane.setFrame(layout.list);
@@ -92,15 +94,15 @@ void ArmorPage::render(int xm, int ym, float a) {
     for (int i = 0; i < BodySlots; ++i)
         renderWornItem(i);
 
-    Frames::draw(minecraft, Frames::Well, layout.player);
+    Frames::draw(minecraft, NewFrames::List, layout.player);
     renderPlayer();
 }
 
 void ArmorPage::renderWornItem(int bodySlot) {
     const Button& button = bodyButtons[bodySlot];
-    const float x = button.x + 2.0f, y = button.y + 2.0f;
+    const float x = button.x + (button.width - 16) / 2.0f, y = button.y + (button.height - 16) / 2.0f;
     drawInState(getControlState(true, button.held, button.selected && button.active), [&] {
-        Frames::draw(minecraft, Frames::Sunken, button.getArea());
+        Frames::draw(minecraft, NewFrames::Slot, button.getArea());
     });
     glEnable2(GL_BLEND);
 
@@ -111,7 +113,7 @@ void ArmorPage::renderWornItem(int bodySlot) {
         ItemRenderer::renderGuiItemDecorations(item, x, y);
         glEnable2(GL_TEXTURE_2D);
     } else {
-        Icons::draw(minecraft, Icons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
+        Icons::draw(minecraft, NewIcons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
     }
 }
 

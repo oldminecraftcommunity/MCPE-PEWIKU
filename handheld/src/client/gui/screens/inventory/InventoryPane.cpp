@@ -2,8 +2,9 @@
 #include "../../components/ScrollDecor.h"
 #include "../../style/ControlState.h"
 #include "../../style/Frames.h"
-#include "../../style/GuiColors.h"
+#include "../../style/Colors.h"
 #include "../../style/SmallText.h"
+#include "../../Font.h"
 #include "../../Gui.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
@@ -107,8 +108,9 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
     followPointer((float)xm, minecraft->gui.pointerY());
 
     const IntRectangle inside = frame.inset(Frames::Border);
-    Frames::draw(minecraft, Frames::Well, frame);
-    fill(inside.x, inside.y, inside.right(), inside.bottom(), GuiColors::ListBottom);
+    Frames::draw(minecraft, NewFrames::List, frame);
+    fill(inside.x, inside.y, inside.right(), inside.bottom(), Colors::ListBottom);
+    if (count == 0 && !emptyText.empty()) renderEmptyText(*minecraft->font);
 
     const Cells cells = getVisibleCells();
     glEnable2(GL_SCISSOR_TEST);
@@ -125,7 +127,7 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
     if (!scroll.canScroll()) return;
     ScrollDecor decor;
     decor.drawEdges(inside, scroll.getOffset(), getContentHeight() - area.h - scroll.getOffset());
-    decor.drawBar(
+    decor.drawFramedBar(
         inside.right() - ScrollListLayout::BarMargin, inside.y, inside.h, getContentHeight() + inside.h - area.h,
         scroll.getOffset(), scroll.getBrightness()
     );
@@ -133,7 +135,7 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
 
 void InventoryPane::renderCells(Minecraft* minecraft, const Cells& cells) {
     const auto drawCell = [&](const Cell& cell) {
-        Frames::draw(minecraft, Frames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
+        Frames::draw(minecraft, NewFrames::Cell, cell.x, cell.y, (float)CellSize, (float)CellSize);
     };
     Tesselator& t = Tesselator::instance;
     glColor4f2(1.f, 1.f, 1.f, 1.f);
@@ -160,8 +162,8 @@ void InventoryPane::renderIcons(Minecraft* minecraft, const Cells& cells) {
 void InventoryPane::renderMarker(const Cells& cells) {
     for (const Cell& cell : cells) {
         if (cell.index != markerIndex) continue;
-        fill(cell.iconX, cell.y, cell.iconX + 16, cell.y + 2, 0xff606060);
-        fill(cell.iconX, cell.y, cell.iconX + 16 * markerShare, cell.y + 2, 0xff00ff00);
+        fill(cell.iconX, cell.y, cell.iconX + 16, cell.y + 2, ControlColors::MoveTrack);
+        fill(cell.iconX, cell.y, cell.iconX + 16 * markerShare, cell.y + 2, ControlColors::Done);
         glEnable2(GL_BLEND);
     }
 }
@@ -184,4 +186,14 @@ void InventoryPane::renderDamage(const Cells& cells) {
     glDisable2(GL_TEXTURE_2D);
     t.endOverrideAndDraw();
     glEnable2(GL_TEXTURE_2D);
+}
+
+void InventoryPane::renderEmptyText(Font& font) {
+    constexpr int LineHeight = 10, TextMargin = 12;
+    const std::vector<std::string> lines = font.wrapWords(emptyText, (float)(frame.w - 2 * TextMargin));
+    int y = frame.y + (frame.h - LineHeight * (int)lines.size()) / 2;
+    for (const std::string& line : lines) {
+        drawCenteredString(&font, line, frame.x + frame.w / 2, y, Colors::Dim);
+        y += LineHeight;
+    }
 }

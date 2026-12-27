@@ -3,8 +3,10 @@
 #include "GridLayout.h"
 #include "../../GuiComponent.h"
 #include "../../components/DragScroll.h"
+#include <string>
 #include <vector>
 
+class Font;
 class InventoryPane;
 class ItemInstance;
 
@@ -46,6 +48,9 @@ public:
     int getHeldMs() const;
     GridLayout::CellPosition getCell(int index) const;
 
+    // Says why there is nothing in the frame
+    std::string emptyText;
+
     // A bar over this item shows the share of it that will be moved
     int markerIndex = -1;
     float markerShare = 0;
@@ -68,6 +73,7 @@ private:
     void renderMarker(const Cells& cells);
     void renderCounts(Minecraft* minecraft, const Cells& cells);
     void renderDamage(const Cells& cells);
+    void renderEmptyText(Font& font);
 
     IInventoryPaneCallback* const owner;
     IntRectangle frame, area; // the area is of the cells

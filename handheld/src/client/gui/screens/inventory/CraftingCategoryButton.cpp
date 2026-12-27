@@ -1,7 +1,7 @@
 #include "CraftingCategoryButton.h"
 #include "../../style/ButtonSkin.h"
 #include "../../style/Frames.h"
-#include "../../style/GuiColors.h"
+#include "../../style/Colors.h"
 
 CraftingCategoryButton::CraftingCategoryButton(const Icon& icon) : IconButton(icon, Size + GapToList, Size) {}
 
@@ -12,8 +12,10 @@ void CraftingCategoryButton::renderBackground(Minecraft* minecraft, ControlState
     }
     // Without its right side the frame and the bottom of the list become one
     const int border = Frames::Border;
-    Frames::draw(minecraft, Frames::Well, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide);
-    fill(x + border, y + border, x + width + border, y + height - border, GuiColors::ListBottom);
+    Frames::draw(
+        minecraft, NewFrames::List, IntRectangle(x, y, width + border, height), Frames::Parts::WithoutRightSide
+    );
+    fill(x + border, y + border, x + width + border, y + height - border, Colors::ListBottom);
 }
 
 void CraftingCategoryButton::renderFace(Minecraft* minecraft, ControlState state) {

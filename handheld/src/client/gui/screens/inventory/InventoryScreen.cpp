@@ -4,6 +4,7 @@
 #include "CraftingPage.h"
 #include "InventoryTab.h"
 #include "ItemsPage.h"
+#include "../../style/Colors.h"
 #include "../../style/Frames.h"
 #include "../../../Minecraft.h"
 #include "../../../player/LocalPlayer.h"
@@ -17,7 +18,7 @@ InventoryScreen::InventoryScreen() : InventoryScreen(CraftingPlace::Hands, false
 InventoryScreen::InventoryScreen(CraftingPlace place) : InventoryScreen(place, true) {}
 
 InventoryScreen::InventoryScreen(CraftingPlace place, bool startsWithCrafting)
-    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0), closeButton(Icons::Close) {
+    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0), closeButton(NewIcons::Close) {
     closeButton.onClick = [this] { minecraft->setScreen(nullptr); };
 }
 
@@ -102,14 +103,14 @@ void InventoryScreen::tick() {
 }
 
 void InventoryScreen::render(int xm, int ym, float a) {
-    renderBackground();
+    fill(0, 0, width, height, Colors::MenuShade);
     glDisable2(GL_DEPTH_TEST);
     glEnable2(GL_BLEND);
 
     // The panel covers the edges of all tabs but the chosen one
     for (Tab& tab : tabs)
         if (!tab.button->chosen) tab.button->render(minecraft, xm, ym);
-    Frames::draw(minecraft, Frames::Panel, panel);
+    Frames::draw(minecraft, NewFrames::Panel, panel);
     tabs[chosenTab].button->render(minecraft, xm, ym);
     closeButton.render(minecraft, xm, ym);
 

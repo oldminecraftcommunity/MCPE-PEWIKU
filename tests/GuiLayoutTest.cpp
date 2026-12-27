@@ -105,7 +105,7 @@ TEST_CASE("The parts of the inventory fit every window") {
 TEST_CASE("The armor page keeps the player in the frame") {
     forEachSize([](int width, int height) {
         const IntRectangle page = InventoryScreenLayout::calculate(width, height, false).page;
-        const auto layout = ArmorPageLayout::calculate(page, 6);
+        const auto layout = ArmorPageLayout::calculate(page);
         checkParts(page, {layout.list, layout.slot(0), layout.slot(1), layout.slot(2), layout.slot(3), layout.player});
         const int modelHeight = (int)(2.05f * layout.modelScale), modelWidth = (int)(1.3f * layout.modelScale);
         const int middle = layout.player.x + layout.player.w / 2;
