@@ -1,5 +1,9 @@
 #pragma once
 
+// Where a press goes that has moved this far
+enum class DragDirection { Unclear, Sideways, UpOrDown };
+DragDirection getDragDirection(float dx, float dy);
+
 // The position of content in an area. The content follows the pointer, flies on after a flick, slows down and springs
 // back when it was pulled over an end. Content that fits gives way to the pointer too, and always comes back.
 class DragScroll
@@ -11,7 +15,8 @@ public:
     // The same content after its size has changed
     void resize(int areaHeight, int contentHeight);
 
-    void press(float y, double timeMs);
+    // True when the press has stopped flying content: it is not for what lies under the pointer
+    bool press(float y, double timeMs);
     // True when the press has moved the content
     bool release(float y, double timeMs);
     // Every frame, with the place of the pointer
@@ -30,6 +35,7 @@ public:
 private:
     void drag(float y, double timeMs);
     void fly(float elapsedMs);
+    float getFlightEnd() const;
     float clamp(float value) const;
 
     float limit; // the largest offset

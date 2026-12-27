@@ -53,8 +53,8 @@ void ScrollList::tick(Minecraft* minecraft) {
     GuiElementContainer::tick(minecraft);
 }
 
-void ScrollList::press(int px, float py) {
-    if (pointInside(px, Mth::floor(py))) scroll.press(py, getTimeS() * 1000);
+bool ScrollList::press(int px, float py, double timeMs) {
+    return pointInside(px, Mth::floor(py)) && scroll.press(py, timeMs);
 }
 
 bool ScrollList::release(float py) {

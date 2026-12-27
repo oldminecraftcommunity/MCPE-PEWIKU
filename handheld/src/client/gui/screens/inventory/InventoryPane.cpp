@@ -66,8 +66,8 @@ void InventoryPane::press(float x, float y) {
     if (x < area.x || x >= area.right() || y < area.y - TouchMargin || y >= area.bottom() + TouchMargin) return;
     markerShare = 0;
     heldSince = getTimeS() * 1000;
-    heldIndex = getIndexAt(x, y);
-    scroll.press(y, heldSince);
+    // A press on flying items only stops them
+    heldIndex = scroll.press(y, heldSince) ? -1 : getIndexAt(x, y);
 }
 
 void InventoryPane::release(float x, float y) {

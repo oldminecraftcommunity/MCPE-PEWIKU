@@ -7,6 +7,7 @@
 #include "../renderer/Tesselator.h"
 #include "../../platform/input/Keyboard.h"
 #include "../../platform/input/Mouse.h"
+#include "../../platform/time.h"
 #include "../renderer/Textures.h"
 #include "../renderer/gles.h"
 #include <algorithm>
@@ -94,7 +95,9 @@ void Screen::mouseEvent() {
         if (e.x == pointerX && e.y == pointerY) return;
         pointerX = e.x;
         pointerY = e.y;
-        hover(controlAt(xm, Gui::scale.toGui(e.y)));
+        if (undecided) chooseDrag(Gui::scale.toGui(e.x), Gui::scale.toGui(e.y));
+        // A finger that went away does not point at anything
+        hover(minecraft->useTouchscreen() ? nullptr : controlAt(xm, Gui::scale.toGui(e.y)));
     } else if (e.action == MouseAction::ACTION_WHEEL) {
         mouseScrolled(xm, ym, e.dy);
     } else if (e.isButton() && isDown) {
@@ -154,16 +157,41 @@ void Screen::mouseClicked(const MouseAction& event) {
     if (event.action != MouseAction::ACTION_LEFT) return;
     releaseControl();
     GuiControl* control = controlAt(x, y);
-    if (list && !(control && control->takesDrags())) list->press(x, y);
-    if (!control) return;
+    const bool isInList = list && control && list->owns(*control);
+    const Press press = {x, y, getTimeS() * 1000};
+    const bool hasStoppedRows = list && list->press(press.x, press.y, press.timeMs);
+    if (!control || (hasStoppedRows && isInList)) return;
     pressed = control->getWeakPointer();
-    control->press(minecraft);
+    if (isInList && control->takesDrags()) {
+        list->release(y);
+        if (minecraft->useTouchscreen()) {
+            undecided = press;
+            return;
+        }
+    }
+    pressControl();
+}
+
+void Screen::pressControl() {
+    undecided.reset();
+    if (GuiControl* control = pressed.lock().get()) control->press(minecraft);
+}
+
+void Screen::chooseDrag(float x, float y) {
+    const Press press = *undecided;
+    const DragDirection direction = getDragDirection(x - press.x, y - press.y);
+    if (direction == DragDirection::Sideways) pressControl();
+    if (direction != DragDirection::UpOrDown) return;
+    releaseControl();
+    if (list) list->press(press.x, press.y, press.timeMs);
 }
 
 void Screen::mouseReleased(const MouseAction& event) {
     const int x = Gui::scale.pixelAt(event.x);
     const float y = Gui::scale.toGui(event.y);
     if (event.action != MouseAction::ACTION_LEFT) return;
+    if (undecided) chooseDrag(Gui::scale.toGui(event.x), y);
+    if (undecided) pressControl(); // a tap moves the thumb
     const bool wasDragged = list && list->release(y);
     GuiControl* control = releaseControl();
     if (control && !wasDragged && control == controlAt(x, y)) control->click(minecraft);
@@ -179,7 +207,8 @@ void Screen::mouseScrolled(int x, int y, int scrollDelta) {
 GuiControl* Screen::releaseControl() {
     GuiControl* control = pressed.lock().get();
     pressed.reset();
-    if (control) control->release(minecraft);
+    if (control && !undecided) control->release(minecraft);
+    undecided.reset();
     return control;
 }
 

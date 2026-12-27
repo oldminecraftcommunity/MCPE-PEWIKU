@@ -2,6 +2,7 @@
 
 #include "GuiComponent.h"
 #include <memory>
+#include <optional>
 #include <vector>
 
 class Button;
@@ -80,11 +81,20 @@ protected:
     int tabIndex;
 
 private:
+    struct Press {
+        int x;
+        float y;
+        double timeMs;
+    };
+
     void mouseEvent();
     void keyboardEvent();
     void keyboardTextEvent();
 
     GuiControl* controlAt(int x, float y);
+    void pressControl();
+    // The finger has moved: sideways it drags the slider, up or down the list
+    void chooseDrag(float x, float y);
     // Ends the press; null when there was none
     GuiControl* releaseControl();
     void select(GuiControl* control);
@@ -93,6 +103,7 @@ private:
 
     // A click can delete controls, so the screen does not hold plain pointers
     std::weak_ptr<GuiControl> pressed, selected;
+    std::optional<Press> undecided; // of a finger on a slider in the list
     bool isSelectedByPointer;
     TextBox* focusedTextBox;
     int pointerX, pointerY; // in window pixels

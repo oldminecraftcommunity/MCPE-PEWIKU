@@ -1,12 +1,19 @@
 #include "DragScroll.h"
 #include <cmath>
 
-constexpr float DragThreshold = 5;
-constexpr int FlickMs = 100; // a pointer that rested longer before the release does not throw the content
+constexpr float DragThreshold = 5; // a shorter way does not count as a movement
+constexpr int FlickMs = 100;       // a pointer that rested longer before the release does not throw the content
 // A thrown content slows down e times in CoastMs and passes speed * CoastMs in all. The spring back to an end
 // takes SpringMs for the same.
 constexpr float CoastMs = 300, SpringMs = 50;
 constexpr float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
+
+DragDirection getDragDirection(float dx, float dy) {
+    dx = std::abs(dx);
+    dy = std::abs(dy);
+    if (dx < DragThreshold && dy < DragThreshold) return DragDirection::Unclear;
+    return dx > dy ? DragDirection::Sideways : DragDirection::UpOrDown;
+}
 
 DragScroll::DragScroll(int areaHeight, int contentHeight) {
     resize(areaHeight, contentHeight);
@@ -22,13 +29,15 @@ float DragScroll::clamp(float value) const {
     return value < 0 ? 0 : value > limit ? limit : value;
 }
 
-void DragScroll::press(float y, double timeMs) {
+bool DragScroll::press(float y, double timeMs) {
+    const bool hasStopped = flying && std::abs(getFlightEnd() - offset) >= DragThreshold;
     pressed = true;
     dragged = flying = false;
     offset = clamp(offset);
     pressY = lastY = y;
     pressOffset = offset;
     pressTime = lastDragTime = timeMs;
+    return hasStopped;
 }
 
 void DragScroll::drag(float y, double timeMs) {
@@ -76,13 +85,17 @@ void DragScroll::update(float y, double timeMs) {
     if (flying) fly((float)(timeMs - releaseTime));
 }
 
+float DragScroll::getFlightEnd() const {
+    return edgeTime < 0 ? clamp(releaseOffset + speed * CoastMs) : edge;
+}
+
 // Counted from the release: a late frame neither skips a step nor changes the path
 void DragScroll::fly(float elapsedMs) {
     if (edgeTime < 0 || elapsedMs < edgeTime) {
         const float travel = -std::expm1(-elapsedMs / CoastMs);
         offset = releaseOffset + speed * CoastMs * travel;
         if (std::abs(speed * CoastMs * (1 - travel)) < 0.01f) {
-            offset = clamp(releaseOffset + speed * CoastMs);
+            offset = getFlightEnd();
             flying = false;
         }
         return;

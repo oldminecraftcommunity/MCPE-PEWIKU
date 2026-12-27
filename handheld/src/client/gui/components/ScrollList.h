@@ -18,8 +18,9 @@ public:
     void scrollToStart() { scroll = DragScroll(); }
     void scrollTo(const GuiElement& element);
     void scrollBy(int pixels);
-    // The pointer can move the rows until the release, which tells whether it has
-    void press(int x, float y);
+    // The pointer can move the rows until the release, which tells whether it has. True when the press has stopped
+    // flying rows.
+    bool press(int x, float y, double timeMs);
     bool release(float y);
     bool isDragged() const { return scroll.isDragged(); }
 

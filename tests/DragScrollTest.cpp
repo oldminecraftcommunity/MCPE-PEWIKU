@@ -80,6 +80,41 @@ TEST_CASE("A flick throws the content and it stops") {
     CHECK(scroll.getOffset() == stopped);
 }
 
+TEST_CASE("A press on flying content only stops it") {
+    DragScroll scroll(100, 2000);
+    CHECK_FALSE(scroll.press(80, 0));
+    scroll.update(40, 40);
+    CHECK(scroll.release(40, 50));
+    letFly(scroll, 50, 160);
+    CHECK(scroll.press(50, 210));
+    const float stopped = scroll.getOffset();
+    CHECK_FALSE(scroll.release(50, 230));
+    letFly(scroll, 230, 1000);
+    CHECK(scroll.getOffset() == stopped);
+    CHECK_FALSE(scroll.press(50, 2000));
+}
+
+TEST_CASE("Content that has almost stopped takes a press as standing content does") {
+    DragScroll scroll(100, 2000);
+    scroll.press(80, 0);
+    scroll.update(40, 40);
+    scroll.release(40, 50);
+    DragScroll late = scroll;
+    letFly(scroll, 50, 5000);
+    letFly(late, 50, 1200);
+    CHECK(late.getOffset() != scroll.getOffset());
+    CHECK_FALSE(late.press(50, 1300));
+}
+
+TEST_CASE("The first movement shows what a finger drags") {
+    CHECK(getDragDirection(0, 0) == DragDirection::Unclear);
+    CHECK(getDragDirection(4, -4) == DragDirection::Unclear);
+    CHECK(getDragDirection(-5, 4) == DragDirection::Sideways);
+    CHECK(getDragDirection(20, 6) == DragDirection::Sideways);
+    CHECK(getDragDirection(6, -20) == DragDirection::UpOrDown);
+    CHECK(getDragDirection(7, 7) == DragDirection::UpOrDown);
+}
+
 TEST_CASE("Content pulled over an end comes back to it") {
     for (const bool isTop : {true, false}) {
         DragScroll scroll = makeScroll();
