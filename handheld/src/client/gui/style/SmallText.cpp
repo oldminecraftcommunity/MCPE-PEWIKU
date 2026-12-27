@@ -24,6 +24,6 @@ std::string SmallText::formatCount(int count) {
     return count > 99 ? "99+" : std::to_string(count);
 }
 
-void SmallText::drawCount(Font& font, int count, float x, float y) {
-    if (count > 1) draw(font, formatCount(count), x, y, Colors::Count);
+void SmallText::drawCount(Font& font, int count, float x, float y, bool isAllowed) {
+    if (count > 1) draw(font, formatCount(count), x, y, isAllowed ? Colors::Count : Colors::Missing);
 }

@@ -195,16 +195,18 @@ static int mixColors(int from, int to, float share) {
     return mix(16) | mix(8) | mix(0);
 }
 
-void ItemRenderer::renderGuiItemDecorations(const ItemInstance* item, float x, float y) {
+void ItemRenderer::renderGuiItemDecorations(const ItemInstance* item, float x, float y, float light) {
     if (!item) return;
     if (item->count > 0 && item->isDamaged()) {
         const float whole = 1 - (float)item->getDamageValue() / (float)item->getMaxDamage();
         Tesselator& t = Tesselator::instance;
         fillRect(t, x + 2, y + 13, 13, 1, 0x000000);
-        fillRect(t, x + 2, y + 13, 12, 1, mixColors(ControlColors::BrokenTrack, ControlColors::WholeTrack, whole));
+        const auto getColor = [=](int broken, int unbroken) {
+            return mixColors(0, mixColors(broken, unbroken, whole), light);
+        };
+        fillRect(t, x + 2, y + 13, 12, 1, getColor(ControlColors::BrokenTrack, ControlColors::WholeTrack));
         fillRect(
-            t, x + 2, y + 13, std::floor(whole * 13 + 0.5f), 1,
-            mixColors(ControlColors::Broken, ControlColors::Whole, whole)
+            t, x + 2, y + 13, std::floor(whole * 13 + 0.5f), 1, getColor(ControlColors::Broken, ControlColors::Whole)
         );
         glColor4f2(1, 1, 1, 1);
     }

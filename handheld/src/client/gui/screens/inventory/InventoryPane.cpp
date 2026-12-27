@@ -19,6 +19,7 @@ using GridLayout::CellSize;
 constexpr int TouchMargin = 6;  // a drag can start this far above or below the cells
 constexpr float IconOffset = 5; // of a 16x16 icon in a cell
 constexpr int MovedTicks = 7;
+constexpr float ForbiddenLight = 0.25f; // of the things that cannot be moved
 
 InventoryPane::InventoryPane(IInventoryPaneCallback* owner) : owner(owner) {}
 
@@ -152,7 +153,7 @@ void InventoryPane::renderCells(Minecraft* minecraft, const Cells& cells) {
 void InventoryPane::renderIcons(Minecraft* minecraft, const Cells& cells) {
     std::vector<ItemRenderer::GuiItem> icons;
     for (const Cell& cell : cells) {
-        float light = cell.isAllowed ? 1 : 0.25f;
+        float light = cell.isAllowed ? 1 : ForbiddenLight;
         if (cell.isAllowed && cell.index == movedIndex) light -= movedTicks * 0.06f;
         icons.emplace_back(cell.item, cell.iconX, cell.iconY, 16.0f, light);
     }
@@ -172,7 +173,8 @@ void InventoryPane::renderCounts(Minecraft* minecraft, const Cells& cells) {
     Tesselator& t = Tesselator::instance;
     t.beginOverride();
     for (const Cell& cell : cells)
-        if (cell.item) SmallText::drawCount(*minecraft->font, cell.item->count, cell.iconX - 1, cell.iconY - 1);
+        if (cell.item)
+            SmallText::drawCount(*minecraft->font, cell.item->count, cell.iconX - 1, cell.iconY - 1, cell.isAllowed);
     glEnable2(GL_BLEND);
     t.endOverrideAndDraw();
 }
@@ -182,7 +184,9 @@ void InventoryPane::renderDamage(const Cells& cells) {
     t.beginOverride();
     for (const Cell& cell : cells)
         if (cell.item && !cell.item->isNull())
-            ItemRenderer::renderGuiItemDecorations(cell.item, cell.iconX, cell.iconY);
+            ItemRenderer::renderGuiItemDecorations(
+                cell.item, cell.iconX, cell.iconY, cell.isAllowed ? 1 : ForbiddenLight
+            );
     glDisable2(GL_TEXTURE_2D);
     t.endOverrideAndDraw();
     glEnable2(GL_TEXTURE_2D);

@@ -32,7 +32,7 @@ public:
     static void renderGuiItems(Textures* textures, const std::vector<GuiItem>& items);
     static void
     renderGuiItem(Textures* textures, const ItemInstance* item, float x, float y, float size = 16, float light = 1);
-    static void renderGuiItemDecorations(const ItemInstance* item, float x, float y);
+    static void renderGuiItemDecorations(const ItemInstance* item, float x, float y, float light = 1);
 
     static void teardown_static();
 
