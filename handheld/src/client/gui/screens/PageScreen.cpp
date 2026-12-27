@@ -1,4 +1,5 @@
 #include "PageScreen.h"
+#include "../components/TextBox.h"
 #include "../../Minecraft.h"
 #include <algorithm>
 

@@ -8,6 +8,7 @@
 #include "../../../../locale/I18n.h"
 #include "../../../../network/ChatText.h"
 #include "../../../../platform/input/Keyboard.h"
+#include "../../../../platform/input/Mouse.h"
 #include "../../../../world/settings/WorldSettings.h"
 
 constexpr int MaxTextLength = 256;

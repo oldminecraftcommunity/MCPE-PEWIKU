@@ -3,6 +3,7 @@
 #include "../MenuScreen.h"
 #include "../../components/CategoryColumn.h"
 #include "../../components/PageList.h"
+#include "../../components/buttons/IconButton.h"
 #include "../../../../network/ServerBrowser.h"
 #include "../../../../world/level/storage/LevelStorageSource.h"
 #include <memory>

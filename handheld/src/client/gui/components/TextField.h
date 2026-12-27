@@ -1,6 +1,7 @@
 #pragma once
 
 #include "TextBox.h"
+#include "buttons/Button.h"
 #include <vector>
 
 // A text box on a dark ground. A secret one has an eye that shows the letters or hides them behind dots. On a phone the
