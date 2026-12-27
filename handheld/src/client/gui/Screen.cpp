@@ -1,7 +1,8 @@
 #include "Screen.h"
 #include "Gui.h"
+#include "components/QuestionWindow.h"
 #include "components/ScrollList.h"
-#include "components/TextBox.h"
+#include "components/TextField.h"
 #include "style/Colors.h"
 #include "../Minecraft.h"
 #include "../renderer/Tesselator.h"
@@ -33,6 +34,8 @@ Screen::Screen()
       pointerX(0),
       pointerY(0) {}
 
+Screen::~Screen() = default;
+
 void Screen::render(int xm, int ym, float a) {
     if (list) list->render(minecraft, xm, ym);
     for (GuiElement* button : buttons)
@@ -47,17 +50,25 @@ void Screen::init(Minecraft* minecraft, int width, int height) {
     pointerX = Mouse::getX();
     pointerY = Mouse::getY();
     init();
-    setupPositions();
-    selectFirstControl();
+    place();
+    if (isSelectedAtOnce()) selectFirstControl();
 }
 
 void Screen::setSize(int width, int height) {
     this->width = width;
     this->height = height;
+    place();
+}
+
+void Screen::place() {
     setupPositions();
+    if (question)
+        question->layout(*font, width, height, isTypingInQuestion() && hasScreenKeyboard() ? height / 2 : height);
 }
 
 void Screen::tick() {
+    closedQuestion.reset();
+    if (question) question->tick(minecraft);
     if (!list) return;
     list->tick(minecraft);
     if (list->isDragged()) releaseControl();
@@ -104,7 +115,9 @@ void Screen::mouseEvent() {
     } else if (e.isButton() && isDown) {
         const float y = Gui::scale.toGui(e.y);
         const GuiControl* touched = controlAt(xm, y);
-        if (focusedTextBox && !focusedTextBox->pointInside(xm, ym)) blurTextBox();
+        // The buttons of a question work while the keyboard is there
+        const bool isAnswer = question && touched;
+        if (focusedTextBox && !focusedTextBox->pointInside(xm, ym) && !isAnswer) blurTextBox();
         // Without the keyboard something else can be in this place
         if (controlAt(xm, y) == touched) mouseClicked(e);
     } else if (e.isButton()) {
@@ -115,7 +128,9 @@ void Screen::mouseEvent() {
 void Screen::keyboardEvent() {
     if (!Keyboard::getEventKeyState()) return;
     const int key = Keyboard::getEventKey();
-    if (!focusedTextBox)
+    if (question) {
+        if (!question->keyPressed(minecraft, key) && focusedTextBox) focusedTextBox->keyPressed(key);
+    } else if (!focusedTextBox)
         keyPressed(key);
     else if (key == Keyboard::KEY_RETURN || key == Keyboard::KEY_ESCAPE)
         blurTextBox();
@@ -126,7 +141,7 @@ void Screen::keyboardEvent() {
 void Screen::keyboardTextEvent() {
     if (focusedTextBox)
         focusedTextBox->keyboardNewChar(Keyboard::getChar());
-    else
+    else if (!question)
         keyboardNewChar(Keyboard::getChar());
 }
 
@@ -135,29 +150,62 @@ void Screen::focusTextBox(TextBox* box) {
     blurTextBox();
     focusedTextBox = box;
     box->setFocus(minecraft);
-    if (getBoxOverKeyboard()) setupPositions();
+    if (hasScreenKeyboard()) place();
 }
 
 bool Screen::blurTextBox() {
     if (!focusedTextBox) return false;
     TextBox* box = focusedTextBox;
-    const bool isOverKeyboard = getBoxOverKeyboard() != nullptr;
     focusedTextBox = nullptr;
     box->loseFocus(minecraft);
-    if (isOverKeyboard) setupPositions();
+    if (hasScreenKeyboard()) place();
     return true;
 }
 
-const TextBox* Screen::getBoxOverKeyboard() const {
-    const bool hasBox = focusedTextBox && !focusedTextBox->isFullScreen();
-    return hasBox && minecraft->platform()->supportsTouchscreen() ? focusedTextBox : nullptr;
+bool Screen::hasScreenKeyboard() const {
+    return minecraft->platform()->supportsTouchscreen();
 }
 
-void Screen::renderTextInput(int xm, int ym) {
+bool Screen::isTypingInQuestion() const {
+    return question && focusedTextBox && question->owns(*focusedTextBox);
+}
+
+const TextBox* Screen::getBoxOverKeyboard() const {
+    const bool hasBox = focusedTextBox && !focusedTextBox->isFullScreen() && !isTypingInQuestion();
+    return hasBox && hasScreenKeyboard() ? focusedTextBox : nullptr;
+}
+
+QuestionWindow& Screen::ask(std::unique_ptr<QuestionWindow> window) {
+    releaseControl();
+    select(nullptr);
+    closeQuestion();
+    blurTextBox();
+    question = std::move(window);
+    if (question->getField() && !hasScreenKeyboard()) focusTextBox(question->getField());
+    place();
+    return *question;
+}
+
+void Screen::closeQuestion() {
+    if (!question) return;
+    if (isTypingInQuestion()) blurTextBox();
+    closedQuestion = std::move(question);
+}
+
+bool Screen::leaveInput() {
+    if (blurTextBox()) return true;
+    if (!question) return false;
+    question->keyPressed(minecraft, Keyboard::KEY_ESCAPE);
+    return true;
+}
+
+void Screen::renderOver(int xm, int ym) {
+    if (question) question->render(minecraft, xm, ym);
     if (focusedTextBox && focusedTextBox->isFullScreen()) focusedTextBox->renderFullScreen(minecraft, xm, ym);
 }
 
 GuiControl* Screen::controlAt(int x, float y) {
+    if (question) return question->controlAt(x, Mth::floor(y));
     for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
         if (GuiControl* control = (*it)->controlAt(x, Mth::floor(y))) return control;
     return list ? list->rowControlAt(x, y) : nullptr;
@@ -171,7 +219,7 @@ void Screen::mouseClicked(const MouseAction& event) {
     GuiControl* control = controlAt(x, y);
     const bool isInList = list && control && list->owns(*control);
     const Press press = {x, y, getTimeS() * 1000};
-    const bool hasStoppedRows = list && list->press(press.x, press.y, press.timeMs);
+    const bool hasStoppedRows = list && !question && list->press(press.x, press.y, press.timeMs);
     if (!control || (hasStoppedRows && isInList)) return;
     pressed = control->getWeakPointer();
     if (isInList && control->takesDrags()) {
@@ -211,7 +259,7 @@ void Screen::mouseReleased(const MouseAction& event) {
 
 void Screen::mouseScrolled(int x, int y, int scrollDelta) {
     const int step = 26;
-    if (!list) return;
+    if (!list || question) return;
     releaseControl();
     list->scrollBy(step * scrollDelta);
 }

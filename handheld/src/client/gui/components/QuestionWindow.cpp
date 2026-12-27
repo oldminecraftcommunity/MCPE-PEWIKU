@@ -4,9 +4,11 @@
 #include "TextField.h"
 #include "buttons/TextButton.h"
 #include "../Font.h"
+#include "../Screen.h"
 #include "../style/Frames.h"
 #include "../style/Colors.h"
 #include "../../Minecraft.h"
+#include "../../../locale/I18n.h"
 #include "../../../platform/input/Keyboard.h"
 
 QuestionWindow::QuestionWindow(const std::string& title, const std::string& text) : title(title), text(text) {}
@@ -77,4 +79,22 @@ bool QuestionWindow::keyPressed(Minecraft* minecraft, int key) {
     const bool isSafe = key == Keyboard::KEY_ESCAPE || button.color != ButtonColor::Red;
     if (button.active && isSafe) button.click(minecraft);
     return true;
+}
+
+void askQuestion(
+    Screen& screen, const std::string& title, const std::string& text, const std::string& answer, ButtonColor color,
+    const std::function<void()>& act
+) {
+    auto window = std::make_unique<QuestionWindow>(title, text);
+    window->addButton(I18n::get("gui.cancel"), [&screen] { screen.closeQuestion(); });
+    window->addButton(
+        answer,
+        [&screen, act] {
+            const std::function<void()> action = act; // it can open another screen, and this one is gone then
+            screen.closeQuestion();
+            action();
+        },
+        color
+    );
+    screen.ask(std::move(window));
 }

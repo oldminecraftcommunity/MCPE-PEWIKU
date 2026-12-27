@@ -156,7 +156,7 @@ void GameRenderer::render(float a) {
 
     if (mc->screen != nullptr) {
         mc->screen->render(xMouse, yMouse, a);
-        if (mc->screen != nullptr) mc->screen->renderTextInput(xMouse, yMouse);
+        if (mc->screen != nullptr) mc->screen->renderOver(xMouse, yMouse);
     }
 }
 

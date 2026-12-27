@@ -32,6 +32,7 @@ FoldingGroup& PageList::addGroup(FoldingGroup* group) {
         }
         setupPositions();
         if (group->isOpen()) scrollTo(*group);
+        if (onFold) onFold();
     };
     return addChild(group);
 }

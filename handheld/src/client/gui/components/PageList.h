@@ -2,6 +2,7 @@
 
 #include "ScrollList.h"
 #include "PageLayout.h"
+#include <functional>
 
 class FoldingGroup;
 
@@ -18,6 +19,8 @@ public:
 
     /// One group of the list is open at a time. It comes into view
     FoldingGroup& addGroup(FoldingGroup* group);
+    // After a group has opened or closed: other controls can be reached now
+    std::function<void()> onFold;
 
     void render(Minecraft* minecraft, int xm, int ym) override;
 

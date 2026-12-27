@@ -7,7 +7,7 @@ MenuScreen::MenuScreen(const std::string& titleId)
     : header(titleId), back("gui.back", ButtonColor::Grey, HeaderButton::BackSpace) {
     header.left.push_back(&back);
     buttons.push_back(&back);
-    back.onClick = [this] { close(); };
+    back.onClick = [this] { goBack(); };
 }
 
 void MenuScreen::addHeaderButton(Button& button) {
@@ -41,6 +41,6 @@ void MenuScreen::keyPressed(int key) {
 }
 
 bool MenuScreen::handleBackEvent(bool isDown) {
-    if (!isDown && !blurTextBox()) close();
+    if (!isDown && !leaveInput()) goBack();
     return true;
 }

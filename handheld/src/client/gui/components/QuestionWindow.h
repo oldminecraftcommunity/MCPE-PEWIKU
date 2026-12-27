@@ -7,6 +7,7 @@
 #include <vector>
 
 class Font;
+class Screen;
 class TextButton;
 class TextField;
 
@@ -47,3 +48,9 @@ private:
     bool hasTitle = true, hasLines = true;
     int titleY = 0, linesY = 0;
 };
+
+/// "Cancel" and one more answer, which acts
+void askQuestion(
+    Screen& screen, const std::string& title, const std::string& text, const std::string& answer, ButtonColor color,
+    const std::function<void()>& act
+);

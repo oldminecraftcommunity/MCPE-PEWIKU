@@ -10,6 +10,7 @@ class GuiControl;
 class GuiElement;
 class Minecraft;
 class MouseAction;
+class QuestionWindow;
 class ScrollList;
 class TextBox;
 
@@ -17,6 +18,7 @@ class Screen : public GuiComponent
 {
 public:
     Screen();
+    ~Screen() override;
 
     // Draws the list, then the buttons
     virtual void render(int xm, int ym, float a);
@@ -34,7 +36,14 @@ public:
     void focusTextBox(TextBox* box);
     // Ends the text input; false when there was none
     bool blurTextBox();
-    void renderTextInput(int xm, int ym);
+    // Over the page: the question and the page of a text box
+    void renderOver(int xm, int ym);
+
+    // Stands over the page until closeQuestion() and gets all the presses and keys. Its field, if there is one, gets
+    // the keyboard on a computer at once
+    QuestionWindow& ask(std::unique_ptr<QuestionWindow> window);
+    void closeQuestion();
+    bool isAsking() const { return question != nullptr; }
 
     virtual void tick();
     virtual void removed() {}
@@ -65,8 +74,13 @@ protected:
     // The turning panorama
     void renderMenuBackground();
 
+    // "Back" of a phone: the keyboard goes away, then the first answer of the question is given
+    bool leaveInput();
+
     // Highlights the control that the arrow keys start from
     void selectFirstControl();
+    // Else the first key shows where the selection is
+    virtual bool isSelectedAtOnce() const { return true; }
     bool isReachedByKeys() const { return !selected.expired() && !isSelectedByPointer; }
     bool hasPress() const { return !pressed.expired(); }
     // The box in the page that the keyboard of a phone types into. The keyboard covers the lower half of the screen,
@@ -94,6 +108,10 @@ private:
     void keyboardEvent();
     void keyboardTextEvent();
 
+    // The positions of the page and of the question
+    void place();
+    bool isTypingInQuestion() const;
+    bool hasScreenKeyboard() const;
     GuiControl* controlAt(int x, float y);
     void pressControl();
     // The finger has moved: sideways it drags the slider, up or down the list
@@ -110,4 +128,6 @@ private:
     bool isSelectedByPointer;
     TextBox* focusedTextBox;
     int pointerX, pointerY; // in window pixels
+    // The closed one can be in the middle of a click, so it stays until the next tick
+    std::unique_ptr<QuestionWindow> question, closedQuestion;
 };

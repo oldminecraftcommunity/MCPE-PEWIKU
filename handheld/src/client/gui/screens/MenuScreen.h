@@ -16,8 +16,10 @@ public:
 protected:
     explicit MenuScreen(const std::string& titleId);
 
-    // Where "Back" leads
+    // Where the screen leads when it ends
     virtual void close() = 0;
+    // What "Back" does
+    virtual void goBack() { close(); }
     virtual void renderBackdrop();
     void keyPressed(int key) override;
 
