@@ -21,6 +21,8 @@ public:
     void add(ChatLine line);
     /// A message of the game
     void add(const std::string& text) { add({ChatSpeaker::Game, "", text}); }
+    /// The player sends this. The host gives it back, maybe after the chat screen is closed
+    void addSent(const std::string& text);
     void tick();
     // The player has left the world
     void clear();
@@ -38,7 +40,7 @@ public:
     bool isOpen() const { return open; }
     void setOpen(bool open);
 
-    // A message came while the player could not see it
+    // A message of someone else came while the player could not see it
     bool hasUnread() const { return unread; }
 
     /// Whether the list of the chat screen shows the newest message, it does when the screen opens
@@ -55,6 +57,7 @@ private:
     bool hidden = false;
     bool open = false;
     bool unread = false;
+    std::string awaited; // sent and not back yet
     bool atEnd = true;
     int newMessages = 0;
 };

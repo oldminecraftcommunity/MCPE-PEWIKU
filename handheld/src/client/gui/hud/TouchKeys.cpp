@@ -1,7 +1,6 @@
 #include "TouchKeys.h"
 #include "../Gui.h"
 #include "../style/Colors.h"
-#include "../style/Frames.h"
 #include "../style/Icons.h"
 #include "../../Minecraft.h"
 #include "../../renderer/Tesselator.h"
@@ -52,10 +51,10 @@ void TouchKeys::render(Minecraft* minecraft, const TouchControls& controls, bool
     glEnable2(GL_ALPHA_TEST);
     // These two have the scale of the interface
     const IntRectangle chat = toGui(layout.get(TouchButton::Chat));
-    drawCornerButton(minecraft, chat, Icons::Chat, controls.getLook(TouchButton::Chat));
-    if (hasUnreadMessages) drawUnreadMark(chat);
+    cornerButton.render(minecraft, chat, Icons::Chat, controls.getLook(TouchButton::Chat) == Look::Down);
+    if (hasUnreadMessages) cornerButton.renderUnreadMark(chat);
     const IntRectangle pause = toGui(layout.get(TouchButton::Pause));
-    drawCornerButton(minecraft, pause, Icons::Pause, controls.getLook(TouchButton::Pause));
+    cornerButton.render(minecraft, pause, Icons::Pause, controls.getLook(TouchButton::Pause) == Look::Down);
     glDisable2(GL_BLEND);
 }
 
@@ -78,23 +77,6 @@ void TouchKeys::drawKey(Minecraft* minecraft, const IntRectangle& place, TouchBu
     t.vertexUV(left, top, 0, u0, v0);
     t.draw();
     glColor4f2(1, 1, 1, 1);
-}
-
-void TouchKeys::drawCornerButton(
-    Minecraft* minecraft, const IntRectangle& place, const Icon& icon, TouchControls::Look look
-) {
-    constexpr float PlateOpacity = 0.65f;
-    const bool isPressed = look == Look::Down;
-    glColor4f2(1, 1, 1, PlateOpacity);
-    Frames::draw(minecraft, isPressed ? Frames::ButtonDown : Frames::Button, place);
-    Icons::draw(minecraft, icon, place, isPressed ? ControlState::Pressed : ControlState::Normal);
-}
-
-void TouchKeys::drawUnreadMark(const IntRectangle& chat) {
-    const int x = chat.x + 11, y = chat.y + 4;
-    fill(x, y, x + 5, y + 5, ControlColors::UnreadEdge);
-    fill(x + 1, y + 1, x + 4, y + 4, ControlColors::Unread);
-    glEnable2(GL_BLEND);
 }
 
 void TouchKeys::drawStick(const TouchControls& controls) {

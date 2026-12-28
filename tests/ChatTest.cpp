@@ -170,6 +170,16 @@ TEST_CASE("only messages that the player could not see are unread") {
     CHECK_FALSE(chat.hasUnread());
 }
 
+TEST_CASE("the player's own message is not unread when the host gives it back") {
+    Chat chat;
+    chat.setHidden(true);
+    chat.addSent("hello");
+    chat.add({ChatSpeaker::Player, "Tester", "hello"});
+    CHECK_FALSE(chat.hasUnread());
+    chat.add({ChatSpeaker::Player, "Hoster", "hello"});
+    CHECK(chat.hasUnread());
+}
+
 TEST_CASE("the sent lines come back with the unsent one at the end") {
     SentMessages sent;
     std::string line = "unsent";

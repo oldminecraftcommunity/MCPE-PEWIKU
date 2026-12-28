@@ -4,6 +4,7 @@
 #include "GuiComponent.h"
 #include "Font.h"
 #include "GuiScale.h"
+#include "hud/CornerButton.h"
 #include "hud/Hotbar.h"
 #include "hud/PlayerStatus.h"
 #include "screens/chat/ChatLines.h"
@@ -46,6 +47,8 @@ private:
     // The latest messages in the corner of the game
     int getChatSpace() const;
     void renderChatMessages();
+    // Without a touch screen the button of the chat is only a sign that there are messages to read
+    void renderUnreadSign(int screenWidth);
     void renderSleepAnimation(int screenWidth, int screenHeight);
     void renderProgressIndicator(float a);
     void renderDebugInfo();
@@ -53,6 +56,7 @@ private:
     Minecraft* minecraft;
     PlayerStatus status;
     ChatLines chatLines{true};
+    CornerButton cornerButton;
 
     RenderChunk rcFeedbackOuter;
     RenderChunk rcFeedbackInner;

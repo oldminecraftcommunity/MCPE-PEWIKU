@@ -3,6 +3,7 @@
 #include "IntRectangle.h"
 #include "Screen.h"
 #include "style/Colors.h"
+#include "style/Icons.h"
 #include "style/Sheet.h"
 #include "../Minecraft.h"
 #include "../player/LocalPlayer.h"
@@ -65,6 +66,7 @@ void Gui::render(float a) {
     // The messages would mix with the text of most screens
     if (!minecraft->screen || minecraft->screen->showsMessages()) renderChatMessages();
     if (!minecraft->screen) hotbar.renderItemName();
+    if (!minecraft->screen && !minecraft->useTouchscreen() && chat.hasUnread()) renderUnreadSign(screenWidth);
 #if defined(DEBUG)
     renderDebugInfo();
 #endif
@@ -277,4 +279,11 @@ int Gui::getChatSpace() const {
 void Gui::renderChatMessages() {
     if (chat.isHidden() || chat.isOpen()) return;
     chatLines.render(minecraft, chatLines.fitNewest(getChatSpace()).first, ChatLayout::GameTop);
+}
+
+void Gui::renderUnreadSign(int screenWidth) {
+    constexpr int Size = TouchControlsLayout::CornerButtonSize, Edge = TouchControlsLayout::CornerEdge;
+    const IntRectangle place(screenWidth - Edge - Size, Edge, Size, Size);
+    cornerButton.render(minecraft, place, Icons::Chat);
+    cornerButton.renderUnreadMark(place);
 }

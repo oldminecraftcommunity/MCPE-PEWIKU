@@ -120,7 +120,7 @@ void ChatScreen::sendMessage() {
     const std::string text = ChatText::clean(input.text);
     input.setText("");
     if (!text.empty()) {
-        chat().sent.add(text);
+        chat().addSent(text);
         WorldSettings* world = server.chosen ? getManagedWorld() : nullptr;
         if (world)
             world->say(text);

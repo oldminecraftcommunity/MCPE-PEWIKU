@@ -12,11 +12,18 @@ float ChatMessage::getOpacity() const {
 }
 
 void Chat::add(ChatLine line) {
+    const bool isOwn = line.speaker != ChatSpeaker::Game && !awaited.empty() && line.text == awaited;
+    if (isOwn) awaited.clear();
     messages.push_back({std::move(line)});
     if (messages.size() > MAX_MESSAGES) messages.pop_front();
     ++revision;
-    if (hidden && !open) unread = true;
+    if (hidden && !open && !isOwn) unread = true;
     if (!atEnd) ++newMessages;
+}
+
+void Chat::addSent(const std::string& text) {
+    sent.add(text);
+    awaited = text;
 }
 
 void Chat::tick() {
@@ -28,6 +35,7 @@ void Chat::clear() {
     messages.clear();
     ++revision;
     unread = false;
+    awaited.clear();
     setAtEnd(true);
     draft.clear();
 }
