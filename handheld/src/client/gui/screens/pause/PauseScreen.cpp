@@ -48,7 +48,8 @@ void PauseScreen::init() {
 void PauseScreen::setupPositions() {
     const auto place = [this](int notesHeight) {
         return PauseScreenLayout::calculate(
-            width, height, (int)rows.size(), OptionsRow, (int)shownPlayers.size(), notesHeight
+            width, height, (int)rows.size(), OptionsRow, (int)shownPlayers.size(), notesHeight,
+            minecraft->options.guiSize < 0
         );
     };
     noteLines = font->wrapWords(note, (float)place(0).notes.w);
@@ -58,6 +59,7 @@ void PauseScreen::setupPositions() {
         rows[row]->setArea(row == OptionsRow ? layout.settings(row) : layout.button(row));
     thirdPerson.setArea(layout.thirdPerson);
     const IntRectangle& frame = layout.players;
+    players.columns = layout.playerColumns;
     players.setArea({frame.x, frame.y + Frames::Border, frame.w, frame.h - 2 * Frames::Border});
     players.setupPositions();
 }

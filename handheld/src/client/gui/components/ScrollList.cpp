@@ -13,23 +13,25 @@ void ScrollList::setupPositions() {
 
 void ScrollList::measureRows(int rowWidth) {
     contentHeight = 2 * endSpace - gap;
+    int index = 0;
     for (auto& child : children) {
         if (!child->visible) continue;
-        child->width = rowWidth;
+        child->width = rowWidth / columns;
         child->setupPositions();
-        contentHeight += child->height + gap;
+        if (index++ % columns == 0) contentHeight += child->height + gap;
     }
 }
 
 void ScrollList::placeRows() {
     placed = ScrollListLayout::rows(scroll.getOffset(), Gui::scale);
-    int top = y + endSpace - placed.whole;
+    const int left = isFramed ? x : x + leftSpace;
+    int top = y + endSpace - placed.whole, index = 0;
     for (auto& child : children) {
         if (!child->visible) continue;
-        child->x = isFramed ? x : x + leftSpace;
+        child->x = left + index % columns * child->width;
         child->y = top;
         child->setupPositions();
-        top += child->height + gap;
+        if (++index % columns == 0) top += child->height + gap;
     }
 }
 

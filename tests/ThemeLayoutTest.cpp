@@ -290,6 +290,20 @@ TEST_CASE("The players of the pause are level with the buttons") {
         CHECK(std::abs(large.column.x - (width - large.players.right())) <= 1);
     }
 
+    // Two players beside each other in a small interface, if they fit
+    CHECK(calculate(640, 331, 3, 1, 3, 0).playerColumns == 1);
+    const auto pairs = calculate(640, 331, 3, 1, 13, 0, true);
+    CHECK(pairs.playerColumns == 2);
+    CHECK(name(pairs.column) == "96,129 160x90");
+    CHECK(name(pairs.players) == "288,129 256x118");
+    for (const int width : {240, 320, 427, 480, 640}) {
+        CAPTURE(width);
+        const auto two = calculate(width, 240, 3, 1, 5, 0, true);
+        CHECK(two.players.w / two.playerColumns >= NarrowestPlayer);
+        CHECK(two.column.x >= 8);
+        CHECK(two.players.right() <= width - 8);
+    }
+
     const auto narrow = calculate(256, 192, 3, 1, 3, 0);
     CHECK(name(narrow.column) == "8,62 116x86");
     CHECK(name(narrow.players) == "132,62 116x86");

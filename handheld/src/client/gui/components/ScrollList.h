@@ -26,6 +26,7 @@ public:
     bool release(float y);
     bool isDragged() const { return scroll.isDragged(); }
 
+    int columns = 1; // rows of the same height stand beside each other, from left to right
     int gap = 0;                                                // between the rows
     int endSpace = 0;                                           // above the first row and under the last one
     int leftSpace = 0, rightSpace = ScrollListLayout::BarSpace; // next to the rows, for a list without a frame
