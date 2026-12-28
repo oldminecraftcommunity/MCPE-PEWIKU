@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <string>
+#include <thread>
 
 #include "TestFolder.h"
 #include "network/password/PasswordPrompt.h"
@@ -30,10 +31,18 @@ public:
             prompt.ask(check.getQuestion());
             if (prompt.isOpen()) {
                 ++windows;
-                prompt.enter(password);
+                enter(password);
             }
             REQUIRE(answer);
             check.answer(*answer);
+        }
+    }
+
+    void enter(const std::string& password) {
+        prompt.enter(password);
+        while (prompt.isCounting()) {
+            std::this_thread::yield();
+            prompt.tick();
         }
     }
 
@@ -53,6 +62,10 @@ struct World {
         return check;
     }
     void setRule(WorldRule rule) { rules.set(rule, true, GameType::Survival); }
+    void setPassword(HostPassword password, const std::string& text) {
+        access.passwords.set(password, text);
+        access.passwords.finish();
+    }
 
     TestFolder folder;
     WorldAccess access{folder.path, FewIterations};
@@ -141,6 +154,7 @@ TEST_CASE("The locks open one after another") {
     World world;
     world.setRule(WorldRule::ServerPassword);
     world.setRule(WorldRule::PlayerPasswords);
+    // Good at once for those who enter
     world.access.passwords.set(HostPassword::Server, "same");
     world.access.passwords.set(HostPassword::Operator, "same");
     world.access.operators.add("Igor");
@@ -168,7 +182,7 @@ TEST_CASE("The locks open one after another") {
 
 TEST_CASE("An operator gives the password in the game") {
     World world;
-    world.access.passwords.set(HostPassword::Operator, "secret");
+    world.setPassword(HostPassword::Operator, "secret");
     world.access.operators.add("Igor");
     Device phone(world.folder, 10);
     EntryCheck check(world.access, {"Igor", 10, true});
@@ -181,7 +195,7 @@ TEST_CASE("An operator gives the password in the game") {
 
 TEST_CASE("An operator puts the password off and gives it later") {
     World world;
-    world.access.passwords.set(HostPassword::Operator, "secret");
+    world.setPassword(HostPassword::Operator, "secret");
     world.access.operators.add("Igor");
     Device phone(world.folder, 10);
     PasswordPrompt& prompt = phone.prompt;
@@ -192,13 +206,13 @@ TEST_CASE("An operator puts the password off and gives it later") {
     prompt.cancel();
     CHECK_FALSE(prompt.isOpen());
     CHECK(prompt.isWaiting());
-    prompt.enter("secret");
+    phone.enter("secret");
     CHECK_FALSE(phone.answer);
 
     SUBCASE("the same question") {
         prompt.reopen();
         REQUIRE(prompt.isOpen());
-        prompt.enter("secret");
+        phone.enter("secret");
         CHECK_FALSE(prompt.isWaiting());
         REQUIRE(phone.answer);
         check.answer(*phone.answer);
@@ -209,7 +223,7 @@ TEST_CASE("An operator puts the password off and gives it later") {
     }
     SUBCASE("a wrong password opens the window again") {
         prompt.reopen();
-        prompt.enter("guess");
+        phone.enter("guess");
         check.answer(*phone.answer);
         prompt.ask(check.getQuestion());
         CHECK(prompt.isOpen());
@@ -217,13 +231,13 @@ TEST_CASE("An operator puts the password off and gives it later") {
     }
     SUBCASE("the password was changed") {
         CHECK_FALSE(check.isOutdated());
-        world.access.passwords.set(HostPassword::Operator, "new");
+        world.setPassword(HostPassword::Operator, "new");
         CHECK(check.isOutdated());
         EntryCheck next(world.access, {"Igor", 10, true});
         prompt.ask(next.getQuestion());
         CHECK_FALSE(prompt.isOpen());
         prompt.reopen();
-        prompt.enter("new");
+        phone.enter("new");
         next.answer(*phone.answer);
         CHECK(next.isOperator());
     }
@@ -238,10 +252,34 @@ TEST_CASE("An operator puts the password off and gives it later") {
     }
 }
 
+TEST_CASE("The host may not need the key that a device is still making") {
+    World world;
+    world.setPassword(HostPassword::Operator, "secret");
+    world.access.operators.add("Igor");
+    Device phone(world.folder, 10);
+    PasswordPrompt& prompt = phone.prompt;
+    EntryCheck check(world.access, {"Igor", 10, true});
+    prompt.ask(check.getQuestion());
+    prompt.enter("secret");
+    REQUIRE(prompt.isCounting());
+
+    SUBCASE("there is a new password") {
+        world.setPassword(HostPassword::Operator, "new");
+        prompt.ask(EntryCheck(world.access, {"Igor", 10, true}).getQuestion());
+        CHECK(prompt.isOpen());
+    }
+    SUBCASE("this guest is not an operator any more") {
+        prompt.withdraw();
+    }
+    CHECK_FALSE(prompt.isCounting());
+    prompt.tick();
+    CHECK_FALSE(phone.answer);
+}
+
 TEST_CASE("An answer is good for one question") {
     World world;
     world.setRule(WorldRule::ServerPassword);
-    world.access.passwords.set(HostPassword::Server, "door");
+    world.setPassword(HostPassword::Server, "door");
     EntryCheck check = world.enter("Igor", 10);
     const PasswordQuestion old = check.getQuestion();
     const PasswordMark::Key key = PasswordMark::makeKey("door", old.salt, old.iterations);

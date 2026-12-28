@@ -27,6 +27,8 @@ public:
     bool canEditEntry() const override { return isLoaded; }
     bool hasPassword(HostPassword password) const override;
     void setPassword(HostPassword password, const std::string& text) override;
+    /// Once a tick: saves a new password when its mark is ready
+    void tick() { access.passwords.update(); }
 
     std::vector<WorldPlayer> getPlayers() const override { return getLoadedPlayers(); }
     int getMaxPlayers() const override { return 0; }

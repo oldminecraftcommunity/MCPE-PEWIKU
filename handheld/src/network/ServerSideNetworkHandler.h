@@ -29,6 +29,7 @@ public:
     ~ServerSideNetworkHandler() override;
 
     void levelGenerated(Level* level) override;
+    void tick() override;
     WorldSettings* getWorldSettings() override;
     WorldPlayers* getWorldPlayers() override;
     /// Takes the changes that were made in the files by hand

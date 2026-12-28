@@ -32,6 +32,10 @@ PasswordBook::PasswordBook(const std::string& folder, int iterations)
     reload();
 }
 
+PasswordBook::~PasswordBook() {
+    if (file.isKept()) finish();
+}
+
 bool PasswordBook::reload() {
     const std::optional<std::vector<std::string>> lines = file.readChanged();
     if (!lines) return false;
@@ -74,12 +78,55 @@ const PasswordMark* PasswordBook::get(HostPassword password) const {
     return mark ? &*mark : nullptr;
 }
 
+bool PasswordBook::has(HostPassword password) const {
+    return get(password) || newMarks[static_cast<std::size_t>(password)].isRunning();
+}
+
 void PasswordBook::set(HostPassword password, const std::string& text) {
     reload();
     std::optional<PasswordMark>& mark = hostMarks[static_cast<std::size_t>(password)];
-    if (text.empty() ? !mark : mark && mark->isOf(text)) return;
-    mark = text.empty() ? std::nullopt : std::optional(PasswordMark::make(text, iterations));
+    BackgroundTask<PasswordMark>& newMark = newMarks[static_cast<std::size_t>(password)];
+    if (!text.empty()) {
+        newMark = BackgroundTask<PasswordMark>([text, mark, iterations = iterations] {
+            return mark && mark->isOf(text) ? *mark : PasswordMark::make(text, iterations);
+        });
+        return;
+    }
+    newMark = {};
+    if (!mark) return;
+    mark.reset();
+    isChanged = true;
     save();
+}
+
+bool PasswordBook::update() {
+    for (std::size_t i = 0; i < newMarks.size(); ++i) {
+        if (!newMarks[i].isReady()) continue;
+        const PasswordMark made = newMarks[i].take();
+        if (hostMarks[i] && hostMarks[i]->salt == made.salt) continue;
+        reload();
+        hostMarks[i] = made;
+        isChanged = true;
+        save();
+    }
+    return std::exchange(isChanged, false);
+}
+
+void PasswordBook::finish() {
+    for (std::size_t i = 0; i < newMarks.size(); ++i)
+        newMarks[i].wait();
+    isChanged = update();
+}
+
+void PasswordBook::takeFrom(PasswordBook& other) {
+    other.finish();
+    reload();
+    for (std::size_t i = 0; i < hostMarks.size(); ++i) {
+        if (!other.hostMarks[i]) continue;
+        hostMarks[i] = other.hostMarks[i];
+        isChanged = true;
+    }
+    if (isChanged) save();
 }
 
 const PasswordBook::Nick* PasswordBook::find(const std::string& name) const {

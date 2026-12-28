@@ -131,7 +131,11 @@ TEST_CASE("The book keeps marks of passwords and the characters of nicks") {
     const TestFolder folder;
     PasswordBook book(folder.path, 10);
     book.set(HostPassword::Server, "door");
-    REQUIRE(book.has(HostPassword::Server));
+    CHECK(book.has(HostPassword::Server));
+    book.finish();
+    CHECK(book.update());
+    CHECK_FALSE(book.update());
+    REQUIRE(book.get(HostPassword::Server));
     const PasswordMark::Key mark = book.get(HostPassword::Server)->mark;
     const PasswordMark nickMark = PasswordMark(PasswordMark::makeSalt(), 1000, PasswordMark::makeNonce());
     book.setNick("Igor Two", nickMark, -77);
@@ -140,10 +144,20 @@ TEST_CASE("The book keeps marks of passwords and the characters of nicks") {
     CHECK(folder.read("passwords.txt").find("door") == std::string::npos);
     // The owner starts the server with the same password again
     loaded.set(HostPassword::Server, "door");
+    loaded.finish();
+    CHECK_FALSE(loaded.update());
     CHECK(loaded.get(HostPassword::Server)->mark == mark);
+    loaded.set(HostPassword::Server, "a mistake");
     loaded.set(HostPassword::Server, "window");
-    CHECK(loaded.get(HostPassword::Server)->mark != mark);
+    CHECK(loaded.get(HostPassword::Server)->mark == mark);
+    loaded.finish();
+    CHECK(loaded.update());
+    CHECK(loaded.get(HostPassword::Server)->isOf("window"));
+    loaded.set(HostPassword::Server, "too late");
     loaded.set(HostPassword::Server, "");
+    CHECK_FALSE(loaded.has(HostPassword::Server));
+    loaded.finish();
+    CHECK(loaded.update());
     CHECK_FALSE(loaded.has(HostPassword::Server));
 
     REQUIRE(loaded.hasNick("IGOR two"));
@@ -158,6 +172,14 @@ TEST_CASE("The book keeps marks of passwords and the characters of nicks") {
     CHECK(forgotten.getCharacterId("Igor Two") == -77);
 }
 
+TEST_CASE("A password is kept when the world is closed right after it was set") {
+    const TestFolder folder;
+    PasswordBook(folder.path, 10).set(HostPassword::Operator, "secret");
+    const PasswordBook book(folder.path);
+    REQUIRE(book.get(HostPassword::Operator));
+    CHECK(book.get(HostPassword::Operator)->isOf("secret"));
+}
+
 TEST_CASE("The passwords of a new world wait for its folder") {
     NewWorld form;
     form.setPassword(HostPassword::Operator, "a mistake");
@@ -169,7 +191,7 @@ TEST_CASE("The passwords of a new world wait for its folder") {
     const TestFolder folder;
     form.savePasswords(folder.path);
     const PasswordBook book(folder.path);
-    REQUIRE(book.has(HostPassword::Server));
+    REQUIRE(book.get(HostPassword::Server));
     CHECK(book.get(HostPassword::Server)->isOf("secret"));
     CHECK_FALSE(book.has(HostPassword::Operator));
 }

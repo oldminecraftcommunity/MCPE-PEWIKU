@@ -30,6 +30,8 @@ void EntryCheck::begin(const WorldRules& rules, const std::string& hostName) {
     if (nick.starts_with(ChatText::ServerName)) return refuse(DisconnectReason::NameTaken);
     if (areNicksLocked && nick == Util::foldCase(hostName)) return refuse(DisconnectReason::NameTaken);
 
+    // The password that the host has just set is for everyone who comes after that
+    access.passwords.finish();
     if (rules.get(WorldRule::ServerPassword, GameType::Survival) && access.passwords.has(HostPassword::Server))
         locks.push_back(PasswordLock::Server);
     if (areNicksLocked) {

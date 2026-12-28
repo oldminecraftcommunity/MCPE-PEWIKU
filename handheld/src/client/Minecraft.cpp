@@ -407,6 +407,7 @@ void Minecraft::update() {
 void Minecraft::tick(int nTick, int maxTick) {
     PROFILE_ZONE("tick");
     if (!disconnectionReason.empty()) showDisconnection();
+    if (netCallback) netCallback->tick();
     if (missTime > 0) missTime--;
 #ifndef STANDALONE_SERVER
     if (!screen && player) {

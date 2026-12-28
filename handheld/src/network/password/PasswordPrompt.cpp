@@ -33,6 +33,7 @@ void PasswordPrompt::ask(const PasswordQuestion& newQuestion) {
     // The password was changed, and the player still does not want to answer
     const bool isPutOff = isUnanswered && !isShown && newQuestion.lock == question.lock;
     question = newQuestion;
+    newKey = {};
     if (!question.isRepeated) typed.clear();
     loadKeys();
     // The kept key was wrong too
@@ -48,8 +49,14 @@ void PasswordPrompt::enter(const std::string& password) {
     if (!isShown || password.empty()) return;
     isShown = isUnanswered = false;
     typed = password;
+    newKey = BackgroundTask<PasswordMark::Key>([password, salt = question.salt, iterations = question.iterations] {
+        return PasswordMark::makeKey(password, salt, iterations);
+    });
+}
 
-    const PasswordMark::Key key = PasswordMark::makeKey(password, question.salt, question.iterations);
+void PasswordPrompt::tick() {
+    if (!newKey.isReady()) return;
+    const PasswordMark::Key key = newKey.take();
     loadKeys();
     keys[question.salt] = key;
     saveKeys();
@@ -63,5 +70,6 @@ void PasswordPrompt::cancel() {
 
 void PasswordPrompt::withdraw() {
     isUnanswered = false;
+    newKey = {};
     cancel();
 }

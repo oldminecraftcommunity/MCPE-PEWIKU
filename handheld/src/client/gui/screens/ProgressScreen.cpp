@@ -75,7 +75,8 @@ void ProgressScreen::tick() {
     if (purpose != Purpose::Server) return;
 
     if (!isAsking()) askPassword();
-    if (isAsking()) {
+    const PasswordPrompt* prompt = minecraft->getPasswordPrompt();
+    if (isAsking() || (prompt && prompt->isCounting())) {
         waitTime = getTimeS();
         return;
     }

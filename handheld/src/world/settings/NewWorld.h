@@ -1,7 +1,6 @@
 #pragma once
 
-#include <array>
-
+#include "../../server/access/PasswordBook.h"
 #include "../level/LevelSettings.h"
 #include "../level/storage/LevelData.h"
 #include "LevelDataSettings.h"
@@ -20,17 +19,16 @@ public:
     LevelSettings getLevelSettings() const;
 
     bool canEditEntry() const override { return true; }
-    bool hasPassword(HostPassword password) const override;
-    void setPassword(HostPassword password, const std::string& text) override;
+    bool hasPassword(HostPassword password) const override { return passwords.has(password); }
+    void setPassword(HostPassword password, const std::string& text) override { passwords.set(password, text); }
     /// The passwords wait here for the folder of the world: Minecraft::selectLevel makes it, and
     /// Minecraft::hostMultiplayer reads them there
-    void savePasswords(const std::string& folder) const;
+    void savePasswords(const std::string& folder);
 
 protected:
     LevelData& getData() override { return data; }
 
 private:
     LevelData data;
-    // By HostPassword
-    std::array<std::string, 2> passwords;
+    PasswordBook passwords{""};
 };

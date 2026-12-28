@@ -59,6 +59,11 @@ void EditWorldScreen::init() {
     open(std::make_shared<EditWorldForm>(*this, *world, [this] { askToDelete(); }));
 }
 
+void EditWorldScreen::tick() {
+    world->tick();
+    PageScreen::tick();
+}
+
 void EditWorldScreen::askToDelete() {
     askQuestion(
         *this, I18n::get("selectWorld.deleteQuestion"), I18n::format("selectWorld.deleteWarning", {world->getName()}),

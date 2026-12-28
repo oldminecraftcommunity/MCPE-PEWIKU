@@ -38,6 +38,8 @@ public:
     void unban(const std::string& name) override;
 
     WorldInfo getInfoFor(const Player& guest) const;
+    /// Once a tick: a new password begins to work when its mark is ready
+    void tick();
     /// Does nothing if the guest is not an operator
     void carryOut(const WorldRequest& request, const Player& from);
     /// The lists or the passwords are new

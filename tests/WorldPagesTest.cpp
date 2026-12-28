@@ -66,6 +66,12 @@ private:
 };
 
 struct Hosted {
+    void setOperatorPassword(const std::string& text) {
+        world.setPassword(HostPassword::Operator, text);
+        access.passwords.finish();
+        world.tick();
+    }
+
     MobArena arena;
     TestFolder folder;
     WorldAccess access{folder.path, 10};
@@ -138,6 +144,7 @@ TEST_CASE("The host changes the world that is being played") {
 
     CHECK_FALSE(world.can(PlayerAction::MakeOperator, get(world, "Igor")));
     world.setPassword(HostPassword::Operator, "secret");
+    // Without waiting for the mark of the password
     world.act(PlayerAction::MakeOperator, id);
     CHECK(hosted.access.isOperator("igor"));
     CHECK(hosted.host.takeEvents() == "ask Igor;");
@@ -151,8 +158,16 @@ TEST_CASE("The host changes the world that is being played") {
     CHECK_FALSE(hosted.access.isOperator("igor"));
     CHECK_FALSE(get(world, "Igor").isMadeOperator());
     world.act(PlayerAction::MakeOperator, id);
-    world.setPassword(HostPassword::Operator, "other");
-    CHECK(hosted.host.takeEvents() == "ask Igor;ask Igor;");
+    CHECK(hosted.host.takeEvents() == "ask Igor;");
+
+    hosted.setOperatorPassword("other");
+    CHECK(hosted.host.takeEvents() == "ask Igor;");
+    hosted.setOperatorPassword("other");
+    CHECK(hosted.host.takeEvents().empty());
+    hosted.host.isTold = false;
+    hosted.setOperatorPassword("");
+    CHECK(hosted.host.isTold);
+    CHECK_FALSE(get(world, "Igor").isMadeOperator());
 
     // By the name, while the player is here
     world.ban("IGOR");
@@ -208,7 +223,7 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     CHECK(world.getInfoFor(*guest).bans.empty());
 
     // Only the one who has to give the password hears about it
-    world.setPassword(HostPassword::Operator, "secret");
+    hosted.setOperatorPassword("secret");
     hosted.access.operators.add("Anya");
     receive();
     CHECK_FALSE(get(view, "Anya").needsPassword);
@@ -267,7 +282,7 @@ TEST_CASE("The owner of a server changes the lists while it runs") {
     Hosted hosted;
     hosted.host.add("Igor", PlayerRole::Guest, 10);
     hosted.host.add("Anya", PlayerRole::Guest, 11);
-    hosted.world.setPassword(HostPassword::Operator, "secret");
+    hosted.setOperatorPassword("secret");
     hosted.folder.write("bans.txt", "2026-12-27 11 Other name\n");
     hosted.folder.write("operators.txt", "Igor\n");
     REQUIRE(hosted.access.reload());

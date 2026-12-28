@@ -36,6 +36,7 @@ public:
     ~ClientSideNetworkHandler() override;
 
     void levelGenerated(Level* level) override;
+    void tick() override { passwordPrompt.tick(); }
 
     void onConnect(const RakNet::RakNetGUID& hostGuid) override;
     void onUnableToConnect() override;

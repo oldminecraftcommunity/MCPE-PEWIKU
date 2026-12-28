@@ -19,6 +19,7 @@ void OperatorScreen::tick() {
     Screen::tick();
     const PasswordPrompt* prompt = minecraft->getPasswordPrompt();
     const WorldSettings* world = minecraft->getWorldSettings();
+    if (prompt && prompt->isCounting()) return;
     if (prompt && prompt->isOpen()) {
         if (!isAsking()) ask();
     } else if (isAsking() || (world && world->canEdit()) || ++waitedTicks > AnswerTicks) {

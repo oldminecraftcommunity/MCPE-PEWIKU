@@ -73,6 +73,8 @@ class NetEventCallback
 {
 public:
     virtual void levelGenerated(Level* level) {}
+    // Also while the game is paused or the world is not there yet
+    virtual void tick() {}
     // The chunks around the player that a guest waits for (NearChunks), and how many have come; false where the
     // world is not loaded from a host
     virtual bool getNearChunkProgress(int& received, int& total) const { return false; }

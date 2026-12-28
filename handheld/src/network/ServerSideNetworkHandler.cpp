@@ -721,6 +721,10 @@ WorldPlayers* ServerSideNetworkHandler::getWorldPlayers() {
     return world.get();
 }
 
+void ServerSideNetworkHandler::tick() {
+    if (world) world->tick();
+}
+
 void ServerSideNetworkHandler::reloadAccess() {
     if (world && access->reload()) world->accessChanged();
 }
@@ -786,7 +790,9 @@ void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reaso
 
 void ServerSideNetworkHandler::updateOperatorQuestion(Player& player) {
     const auto& guest = static_cast<const ServerPlayer&>(player);
-    const bool isAsked = !guest.hasOperatorKey && access->isOperator(player.name);
+    // A new password is asked for as soon as its mark is ready
+    const bool isAsked =
+        !guest.hasOperatorKey && access->isOperator(player.name) && access->passwords.get(HostPassword::Operator);
     const auto question = std::find_if(visitors.begin(), visitors.end(), [&](const Visitor& asked) {
         return asked.guid == player.owner;
     });

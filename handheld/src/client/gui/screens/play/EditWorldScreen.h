@@ -11,6 +11,7 @@ class EditWorldScreen : public PageScreen
 public:
     explicit EditWorldScreen(const LevelSummary& world);
     void init() override;
+    void tick() override;
 
 protected:
     void close() override;

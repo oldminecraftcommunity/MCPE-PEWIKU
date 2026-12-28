@@ -12,6 +12,9 @@ public:
     /// @param path Empty for a list that is only in memory
     explicit ListFile(std::string path);
 
+    /// False for a list that is only in memory
+    bool isKept() const { return !path.empty(); }
+
     /// Nothing when the file is the same as after the last call. It may be changed by hand while the game runs
     std::optional<std::vector<std::string>> readChanged();
     /// The comments go to the beginning

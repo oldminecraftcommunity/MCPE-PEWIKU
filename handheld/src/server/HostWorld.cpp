@@ -49,7 +49,10 @@ bool HostWorld::hasPassword(HostPassword password) const {
 
 void HostWorld::setPassword(HostPassword password, const std::string& text) {
     access.passwords.set(password, text);
-    accessChanged();
+}
+
+void HostWorld::tick() {
+    if (access.passwords.update()) accessChanged();
 }
 
 Player* HostWorld::find(int id) const {
