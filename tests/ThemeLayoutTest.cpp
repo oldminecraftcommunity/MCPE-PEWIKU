@@ -271,6 +271,15 @@ TEST_CASE("The players of the pause are level with the buttons") {
     CHECK(name(pause.players) == "176,56 128x86");
     CHECK(pause.titleY == 42);
 
+    // The columns stay together in the middle of a large window
+    for (const int width : {384, 480, 640, 960}) {
+        CAPTURE(width);
+        const auto large = calculate(width, 331, 3, 1, 3, 0);
+        CHECK(large.players.w == large.column.w);
+        CHECK(large.players.x - large.column.right() == 32);
+        CHECK(std::abs(large.column.x - (width - large.players.right())) <= 1);
+    }
+
     const auto narrow = calculate(256, 192, 3, 1, 3, 0);
     CHECK(name(narrow.column) == "8,62 116x86");
     CHECK(name(narrow.players) == "132,62 116x86");
