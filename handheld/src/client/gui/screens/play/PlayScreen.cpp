@@ -85,7 +85,7 @@ void PlayScreen::rebuild() {
     tabs.choose(chosenTab);
     tabs.setBadge(Servers, (int)shownLanServers.size());
     buttons = {&back, &create, &addServer, &viewButton};
-    if (hasTabs()) buttons.push_back(&tabs);
+    sideList = hasTabs() ? &tabs : nullptr;
 
     tabOrder.push_back(showsWorlds ? &create : &addServer);
     tabOrder.push_back(&viewButton);

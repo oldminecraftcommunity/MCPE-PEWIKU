@@ -22,7 +22,7 @@ protected:
     void renderBackdrop() override;
     void keyPressed(int key) override;
     bool isSelectedAtOnce() const override { return false; }
-    GuiElement* getColumn() override { return &column; }
+    ScrollList* getColumn() override { return &column; }
 
 private:
     using MakePage = std::function<std::shared_ptr<Page>()>;

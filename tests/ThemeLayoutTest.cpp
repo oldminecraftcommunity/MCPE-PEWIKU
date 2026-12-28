@@ -54,7 +54,7 @@ template <class Check> void forEachSize(const Check& check) {
 TEST_CASE("A page puts its rows where the mock-ups have them") {
     const auto settings = PageLayout::calculate(320, 180, true, PageLayout::BesideColumn);
     CHECK(name(settings.header) == "0,0 320x27");
-    CHECK(name(settings.column) == "0,27 38x153");
+    CHECK(name(settings.column) == "0,27 39x153");
     CHECK(name(settings.list) == "39,27 281x153");
     CHECK(settings.rowsX == 44);
     CHECK(settings.rowsX + settings.rowsWidth == 309);
@@ -74,22 +74,20 @@ TEST_CASE("A page puts its rows where the mock-ups have them") {
     CHECK(wide.rowsX - 44 == 790 - wide.rowsX - wide.rowsWidth);
 }
 
-TEST_CASE("The categories fit into every window") {
-    const auto layout = CategoryColumnLayout::calculate(IntRectangle(0, 27, 38, 153), 5);
-    CHECK(name(layout.cell(0)) == "8,30 22x22");
-    CHECK(name(layout.cell(4)) == "8,154 22x22");
-    CHECK(name(layout.tab(0)) == "4,27 35x28");
-    CHECK(name(layout.button(1)) == "0,58 38x31");
+TEST_CASE("The categories come closer on a low screen, then they are scrolled") {
+    using namespace CategoryColumnLayout;
+    CHECK(chooseStep(153, 4) == Step);
+    CHECK(chooseStep(153, 5) == MinStep);
+    CHECK(chooseStep(GuiScale::MinHeight - PageLayout::HeaderHeight, 5) == MinStep);
+    // Five of them fit a window of the usual size, with the space at both ends
+    CHECK(5 * MinStep + 2 * EndSpace <= 180 - PageLayout::HeaderHeight);
 
-    for (int height = GuiScale::MinHeight; height <= 540; ++height) {
-        const IntRectangle area(0, 27, 38, height - 27);
-        const auto column = CategoryColumnLayout::calculate(area, 5);
-        std::vector<IntRectangle> cells;
-        for (int i = 0; i < 5; ++i)
-            cells.push_back(column.cell(i));
-        checkParts(area, cells);
-        CHECK(column.tab(4).bottom() <= height);
-    }
+    const IntRectangle first(0, PageLayout::HeaderHeight + EndSpace, PageLayout::ColumnWidth, MinStep);
+    CHECK(name(cell(first)) == "8,34 22x22");
+    CHECK(name(tab(first)) == "4,31 35x28");
+    CHECK(tab(first).y - PageLayout::HeaderHeight == tab(first).x);
+    checkParts(first, {tab(first)});
+    checkParts(tab(first), {cell(first)});
 }
 
 TEST_CASE("One of several shares the strip equally until a text needs more") {

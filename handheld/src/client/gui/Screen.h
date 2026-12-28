@@ -90,9 +90,12 @@ protected:
     Minecraft* minecraft;
     Font* font;
 
-    // What answers to the pointer: the last of the buttons is on top, the list is under them
+    // What answers to the pointer: the last of the buttons is on top, the lists are under them
     std::vector<GuiElement*> buttons;
     ScrollList* list;
+    ScrollList* sideList; // of the categories
+    // The wheel moves the side list only while the pointer is over it, and the main one from everywhere else
+    bool isSideListWheeled(int x, int y) const;
 
     std::vector<GuiControl*> tabOrder; // the arrow keys walk over these controls
     int tabIndex;
@@ -113,6 +116,8 @@ private:
     bool isTypingInQuestion() const;
     bool hasScreenKeyboard() const;
     GuiControl* controlAt(int x, float y);
+    // Null for a point outside the lists
+    ScrollList* listAt(int x, float y) const;
     void pressControl();
     // The finger has moved: sideways it drags the slider, up or down the list
     void chooseDrag(float x, float y);

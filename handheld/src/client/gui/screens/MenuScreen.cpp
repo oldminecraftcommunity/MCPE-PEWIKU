@@ -29,6 +29,7 @@ void MenuScreen::render(int xm, int ym, float a) {
     renderBackdrop();
     if (list) list->render(minecraft, xm, ym);
     header.render(minecraft, xm, ym);
+    if (sideList) sideList->render(minecraft, xm, ym);
     for (GuiElement* button : buttons)
         button->render(minecraft, xm, ym);
 }

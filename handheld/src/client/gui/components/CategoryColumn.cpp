@@ -1,5 +1,6 @@
 #include "CategoryColumn.h"
 #include "CategoryColumnLayout.h"
+#include "ScrollDecor.h"
 #include "buttons/Button.h"
 #include "../Font.h"
 #include "../style/Colors.h"
@@ -13,10 +14,10 @@ public:
     explicit CategoryButton(const Icon& icon) : icon(icon) {}
 
     int badge = 0;
-    IntRectangle cell;
 
 protected:
     void renderFace(Minecraft* minecraft, ControlState state) override {
+        const IntRectangle cell = CategoryColumnLayout::cell(getArea());
         const bool isHovered = state == ControlState::Hovered;
         if (isHovered) fill(cell, Colors::RowHover);
         const float x = cell.x + (cell.w - icon.rect.w) / 2.0f, y = cell.y + (cell.h - icon.rect.h) / 2.0f;
@@ -25,11 +26,11 @@ protected:
             Icons::drawWithShadow(minecraft, icon, x, y, color);
         else
             Icons::draw(minecraft, icon, x, y, color);
-        if (badge > 0) renderBadge(*minecraft->font);
+        if (badge > 0) renderBadge(*minecraft->font, cell);
     }
 
 private:
-    void renderBadge(Font& font) {
+    void renderBadge(Font& font, const IntRectangle& cell) {
         const std::string text = std::to_string(badge);
         const int left = cell.x + 15;
         fill(left, cell.y, left + font.width(text) + 3, cell.y + 10, ControlColors::Badge);
@@ -38,6 +39,12 @@ private:
 
     const Icon icon;
 };
+
+CategoryColumn::CategoryColumn() {
+    endSpace = CategoryColumnLayout::EndSpace;
+    rightSpace = 0;
+    isFixedWhenFits = true;
+}
 
 CategoryButton& CategoryColumn::at(int index) const {
     return static_cast<CategoryButton&>(*children[index]);
@@ -53,6 +60,7 @@ void CategoryColumn::choose(int index) {
     chosen = index;
     for (int i = 0; i < (int)children.size(); ++i)
         at(i).chosen = i == index;
+    scrollTo(at(index));
 }
 
 void CategoryColumn::setBadge(int index, int number) {
@@ -60,23 +68,21 @@ void CategoryColumn::setBadge(int index, int number) {
 }
 
 void CategoryColumn::setupPositions() {
-    const auto layout = CategoryColumnLayout::calculate(getArea(), (int)children.size());
-    for (int i = 0; i < (int)children.size(); ++i) {
-        at(i).setArea(layout.button(i));
-        at(i).cell = layout.cell(i);
-    }
+    for (auto& child : children)
+        child->height = CategoryColumnLayout::chooseStep(height, (int)children.size());
+    ScrollList::setupPositions();
 }
 
-void CategoryColumn::render(Minecraft* minecraft, int xm, int ym) {
-    const IntRectangle area = getArea();
-    const int lineX = area.right();
-    const IntRectangle tab = CategoryColumnLayout::calculate(area, (int)children.size()).tab(chosen);
+void CategoryColumn::renderRows(Minecraft* minecraft, int xm, int ym) {
+    const IntRectangle tab = CategoryColumnLayout::tab(at(chosen).getArea());
+    // The rows are moved by a part of a pixel, the ground reaches over the ends for it
+    const int top = y - 1, bottom = y + height + 1, lineX = x + width - 1;
 
-    fill(area.x, area.y, tab.x, area.bottom(), Colors::Ground);
-    for (const auto& [top, bottom] : {std::pair(area.y, tab.y), std::pair(tab.bottom(), area.bottom())}) {
-        if (top >= bottom) continue;
-        fill(tab.x, top, lineX, bottom, Colors::Ground);
-        fill(lineX, top, lineX + 1, bottom, Colors::Line);
+    fill(x, top, tab.x, bottom, Colors::Ground);
+    for (const auto& [start, end] : {std::pair(top, tab.y), std::pair(tab.bottom(), bottom)}) {
+        if (start >= end) continue;
+        fill(tab.x, start, lineX, end, Colors::Ground);
+        fill(lineX, start, lineX + 1, end, Colors::Line);
     }
     // The light comes from above, so the hollow has a shadow there and a light edge below
     fill(tab, Colors::ListShade);
@@ -85,5 +91,9 @@ void CategoryColumn::render(Minecraft* minecraft, int xm, int ym) {
     fill(tab.x, tab.bottom() - 2, tab.right(), tab.bottom(), Colors::TabBottom);
     fill(tab.x, tab.bottom() - 2, tab.x + 1, tab.bottom() - 1, Colors::TabLeft);
 
-    GuiElementContainer::render(minecraft, xm, ym);
+    ScrollList::renderRows(minecraft, xm, ym);
+}
+
+void CategoryColumn::renderEdges(float hiddenAbove, float hiddenBelow) {
+    ScrollDecor().drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
 }

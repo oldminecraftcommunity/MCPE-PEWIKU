@@ -28,6 +28,7 @@ Screen::Screen()
       minecraft(nullptr),
       font(nullptr),
       list(nullptr),
+      sideList(nullptr),
       tabIndex(0),
       isSelectedByPointer(false),
       focusedTextBox(nullptr),
@@ -38,6 +39,7 @@ Screen::~Screen() = default;
 
 void Screen::render(int xm, int ym, float a) {
     if (list) list->render(minecraft, xm, ym);
+    if (sideList) sideList->render(minecraft, xm, ym);
     for (GuiElement* button : buttons)
         button->render(minecraft, xm, ym);
 }
@@ -69,9 +71,11 @@ void Screen::place() {
 void Screen::tick() {
     closedQuestion.reset();
     if (question) question->tick(minecraft);
-    if (!list) return;
-    list->tick(minecraft);
-    if (list->isDragged()) releaseControl();
+    for (ScrollList* scrolled : {list, sideList}) {
+        if (!scrolled) continue;
+        scrolled->tick(minecraft);
+        if (scrolled->isDragged()) releaseControl();
+    }
 }
 
 void Screen::updateEvents() {
@@ -197,7 +201,14 @@ GuiControl* Screen::controlAt(int x, float y) {
     if (question) return question->controlAt(x, Mth::floor(y));
     for (auto it = buttons.rbegin(); it != buttons.rend(); ++it)
         if (GuiControl* control = (*it)->controlAt(x, Mth::floor(y))) return control;
-    return list ? list->rowControlAt(x, y) : nullptr;
+    ScrollList* touched = listAt(x, y);
+    return touched ? touched->rowControlAt(x, y) : nullptr;
+}
+
+ScrollList* Screen::listAt(int x, float y) const {
+    for (ScrollList* scrolled : {sideList, list})
+        if (scrolled && scrolled->pointInside(x, Mth::floor(y))) return scrolled;
+    return nullptr;
 }
 
 void Screen::mouseClicked(const MouseAction& event) {
@@ -206,13 +217,14 @@ void Screen::mouseClicked(const MouseAction& event) {
     if (event.action != MouseAction::ACTION_LEFT) return;
     releaseControl();
     GuiControl* control = controlAt(x, y);
-    const bool isInList = list && control && list->owns(*control);
+    ScrollList* touched = question ? nullptr : listAt(x, y);
+    const bool isInList = touched && control && touched->owns(*control);
     const Press press = {x, y, getTimeS() * 1000};
-    const bool hasStoppedRows = list && !question && list->press(press.x, press.y, press.timeMs);
+    const bool hasStoppedRows = touched && touched->press(press.x, press.y, press.timeMs);
     if (!control || (hasStoppedRows && isInList)) return;
     pressed = control->getWeakPointer();
     if (isInList && control->takesDrags()) {
-        list->release(y);
+        touched->release(y);
         if (minecraft->useTouchscreen()) {
             undecided = press;
             return;
@@ -232,7 +244,7 @@ void Screen::chooseDrag(float x, float y) {
     if (direction == DragDirection::Sideways) pressControl();
     if (direction != DragDirection::UpOrDown) return;
     releaseControl();
-    if (list) list->press(press.x, press.y, press.timeMs);
+    if (ScrollList* touched = listAt(press.x, press.y)) touched->press(press.x, press.y, press.timeMs);
 }
 
 void Screen::mouseReleased(const MouseAction& event) {
@@ -241,16 +253,23 @@ void Screen::mouseReleased(const MouseAction& event) {
     if (event.action != MouseAction::ACTION_LEFT) return;
     if (undecided) chooseDrag(Gui::scale.toGui(event.x), y);
     if (undecided) pressControl(); // a tap moves the thumb
-    const bool wasDragged = list && list->release(y);
+    bool wasDragged = false;
+    for (ScrollList* scrolled : {list, sideList})
+        if (scrolled && scrolled->release(y)) wasDragged = true;
     GuiControl* control = releaseControl();
     if (control && !wasDragged && control == controlAt(x, y)) control->click(minecraft);
 }
 
 void Screen::mouseScrolled(int x, int y, int scrollDelta) {
     const int step = 26;
-    if (!list || question) return;
+    ScrollList* scrolled = isSideListWheeled(x, y) ? sideList : list;
+    if (!scrolled || question) return;
     releaseControl();
-    list->scrollBy(step * scrollDelta);
+    scrolled->scrollBy(step * scrollDelta);
+}
+
+bool Screen::isSideListWheeled(int x, int y) const {
+    return sideList && sideList->canScroll() && sideList->pointInside(x, y);
 }
 
 GuiControl* Screen::releaseControl() {
@@ -298,7 +317,8 @@ void Screen::walk(int step) {
     GuiControl* control = tabOrder[tabIndex];
     select(control);
     isSelectedByPointer = false;
-    if (list && list->owns(*control)) list->scrollTo(*control);
+    for (ScrollList* scrolled : {list, sideList})
+        if (scrolled && scrolled->owns(*control)) scrolled->scrollTo(*control);
 }
 
 void Screen::selectFirstControl() {

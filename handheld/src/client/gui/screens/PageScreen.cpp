@@ -49,7 +49,7 @@ void PageScreen::pageChanged() {
     header.right.clear();
     buttons.clear();
     tabOrder.clear();
-    if (GuiElement* column = getColumn()) buttons.push_back(column);
+    sideList = getColumn();
     buttons.push_back(&back);
     page.rows.collectControls(tabOrder);
     if (page.action) {
@@ -73,7 +73,7 @@ void PageScreen::setupPositions() {
     if (pages.empty()) return;
     MenuScreen::setupPositions();
     const auto layout = getLayout();
-    if (GuiElement* column = getColumn()) {
+    if (ScrollList* column = getColumn()) {
         column->setArea(layout.column);
         column->setupPositions();
     }

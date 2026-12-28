@@ -31,7 +31,7 @@ protected:
     Page& getPage() const { return *pages.back(); }
 
     // At the side, for a screen that has one
-    virtual GuiElement* getColumn() { return nullptr; }
+    virtual ScrollList* getColumn() { return nullptr; }
     PageLayout::Layout getLayout() const;
 
 private:

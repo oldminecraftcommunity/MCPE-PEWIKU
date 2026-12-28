@@ -6,8 +6,7 @@
 namespace PageLayout {
 
 constexpr int HeaderHeight = 27; // with the dark line under it
-constexpr int ColumnWidth = 38;
-constexpr int SideLine = 1;     // between the column and the list
+constexpr int ColumnWidth = 39;  // with the line between it and the list
 constexpr int EndSpace = 3;     // above the first row and under the last one, a point more next to a plate
 constexpr int OptionInset = 8;  // of an option in a section and of the content of a group
 constexpr int NestedInset = 18; // of the names of the options in a group
@@ -30,7 +29,7 @@ struct Layout {
 
 // Rows that do not fill the list stand in its middle
 inline Layout calculate(int width, int height, bool hasColumn, const Margins& margins) {
-    const int left = hasColumn ? ColumnWidth + SideLine : 0;
+    const int left = hasColumn ? ColumnWidth : 0;
     const int space = width - left - margins.left - margins.right;
     const int rows = space < margins.widest ? space : margins.widest;
     return {
