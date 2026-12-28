@@ -8,7 +8,8 @@ namespace ArmorPageLayout {
 
 constexpr int Slots = 4, LargestSlot = 28, SlotGap = 5, ColumnMargin = 6;
 constexpr float ModelHeight = 2.05f, ModelWidth = 1.3f; // in blocks, with the arms that swing
-constexpr int ModelMargin = Frames::Border + 8;
+constexpr float HeldWidth = 1.7f;                       // with a block in the hand, which is nearer to the eye
+constexpr int ModelMargin = Frames::Border + 8, HeldMargin = Frames::Border + 3;
 
 struct Layout {
     IntRectangle list, firstSlot, player;
@@ -38,7 +39,7 @@ inline Layout calculate(const IntRectangle& page) {
     layout.player = {playerX, page.y, page.right() - playerX, page.h};
 
     const IntRectangle inside = layout.player.inset(ModelMargin);
-    const float byWidth = inside.w / ModelWidth;
+    const float byWidth = (layout.player.w - 2 * HeldMargin) / HeldWidth;
     layout.modelScale = byHeight < byWidth ? byHeight : byWidth;
     layout.modelFeetY = inside.y + (int)(inside.h + layout.modelScale * ModelHeight) / 2;
     return layout;

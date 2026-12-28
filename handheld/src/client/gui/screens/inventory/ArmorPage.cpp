@@ -5,11 +5,8 @@
 #include "../../../renderer/Tesselator.h"
 #include "../../../renderer/Textures.h"
 #include "../../../player/LocalPlayer.h"
-#include "../../../renderer/EntityShading.h"
-#include "../../../renderer/entity/EntityRenderDispatcher.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 #include "../../../../locale/I18n.h"
-#include "../../../../util/Mth.h"
 #include "../../../../world/entity/player/Inventory.h"
 #include "../../../../world/item/ArmorItem.h"
 
@@ -95,7 +92,8 @@ void ArmorPage::render(int xm, int ym, float a) {
         renderWornItem(i);
 
     Frames::draw(minecraft, Frames::List, layout.player);
-    renderPlayer();
+    const float middle = (float)layout.player.x + (float)layout.player.w / 2;
+    figure.render(minecraft, middle, (float)layout.modelFeetY, layout.modelScale, a);
 }
 
 void ArmorPage::renderWornItem(int bodySlot) {
@@ -115,49 +113,4 @@ void ArmorPage::renderWornItem(int bodySlot) {
     } else {
         Icons::draw(minecraft, Icons::EmptyArmor[bodySlot], button.getArea(), ControlState::Normal);
     }
-}
-
-void ArmorPage::renderPlayer() {
-    Player* player = minecraft->player;
-    const float bodyRot = player->yBodyRot, yRot = player->yRot, xRot = player->xRot;
-    const float walkPos = player->walkAnimPos, walkSpeed = player->walkAnimSpeed, walkSpeedO = player->walkAnimSpeedO;
-
-    // The player walks in place and looks around
-    const float time = static_cast<float>(getTimeS());
-    const float yaw = Mth::atan(Mth::sin(time) / 4) * 20;
-    const float pitch = Mth::atan(Mth::cos(time * 0.05f) / 4) * -20;
-    player->yBodyRot = yaw;
-    player->yRot = 2 * yaw;
-    player->xRot = pitch;
-    player->walkAnimSpeedO = player->walkAnimSpeed = 0.25f;
-    player->walkAnimPos = time * player->walkAnimSpeed * SharedConstants::TicksPerSecond;
-
-    // The flat parts of the screen are nearer than the model
-    glClear(GL_DEPTH_BUFFER_BIT);
-    glEnable2(GL_DEPTH_TEST);
-    // The list leaves it off, and clear texels would hide the sides of the held item
-    glEnable2(GL_ALPHA_TEST);
-    glPushMatrix2();
-    glTranslatef2(layout.player.x + layout.player.w / 2.0f, (float)layout.modelFeetY, -200.0f);
-    glScalef2(-layout.modelScale, layout.modelScale, layout.modelScale);
-    glRotatef2(180.0f, 0.0f, 0.0f, 1.0f);
-    if (minecraft->options.fancyGraphics) EntityShading::begin();
-    glRotatef2(pitch, 1.0f, 0.0f, 0.0f);
-    glTranslatef2(0.0f, player->heightOffset, 0.0f);
-
-    EntityRenderDispatcher* renderer = EntityRenderDispatcher::getInstance();
-    renderer->playerRotY = 180;
-    const LightTexture::Color fullLight = {1, 1, 1};
-    renderer->render(player, 0, 0, 0, 0, 1, fullLight);
-    EntityShading::end();
-
-    glPopMatrix2();
-    glDisable2(GL_DEPTH_TEST);
-
-    player->walkAnimPos = walkPos;
-    player->walkAnimSpeed = walkSpeed;
-    player->walkAnimSpeedO = walkSpeedO;
-    player->yBodyRot = bodyRot;
-    player->yRot = yRot;
-    player->xRot = xRot;
 }

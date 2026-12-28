@@ -20,6 +20,7 @@ add_executable(pewiku_tests
     EntityWaterTest.cpp
     ExplosionTest.cpp
     FallingTileTest.cpp
+    FigurePoseTest.cpp
     FillingContainerTest.cpp
     FireTest.cpp
     FontGlyphsTest.cpp
