@@ -852,6 +852,7 @@ notice.kicked=%1 was kicked
 notice.killed=%1 was killed
 notice.operatorMade=%1 is an operator now
 notice.operatorTaken=%1 is no longer an operator
+notice.ownMode=Own mode
 notice.playerMode=Mode of %1
 notice.rulesReset=The rules are back to usual
 notice.unbanned=%1 is unbanned

@@ -40,10 +40,11 @@ std::string describe(const WorldNotice& notice) {
     case Kind::OperatorMade: return ofPlayer("operatorMade");
     case Kind::OperatorTaken: return ofPlayer("operatorTaken");
     case Kind::PlayerGameType: {
-        const bool isOwnMode = notice.isAboutReader;
-        const std::string name =
-            isOwnMode ? I18n::get("worldScreen.ownGameMode") : I18n::format("notice.playerMode", {NickPlace});
-        return withValue(name, getGameType(notice.value));
+        const std::string mode = getGameType(notice.value);
+        if (notice.isAboutReader) return withValue(I18n::get("worldScreen.ownGameMode"), mode);
+        if (!notice.author.empty() && notice.author == notice.player)
+            return withValue(I18n::get("notice.ownMode"), mode);
+        return withValue(I18n::format("notice.playerMode", {NickPlace}), mode);
     }
     case Kind::ItemsCleared: return ofPlayer("itemsCleared");
     case Kind::Killed: return ofPlayer("killed");
@@ -63,15 +64,11 @@ std::string describe(const WorldNotice& notice) {
 
 bool hasAuthor(const WorldNotice& notice) {
     switch (notice.kind) {
-    // Only the host does it
-    case WorldNotice::Kind::OperatorMade:
-    case WorldNotice::Kind::OperatorTaken:
     // Nobody has ordered it
     case WorldNotice::Kind::Joined:
     case WorldNotice::Kind::Left:
     case WorldNotice::Kind::Died: return false;
-    // Whoever changes the own mode is in the text
-    default: return notice.player.empty() || notice.author != notice.player;
+    default: return !notice.author.empty();
     }
 }
 

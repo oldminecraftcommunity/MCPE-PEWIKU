@@ -851,6 +851,7 @@ notice.kicked=%1 wurde gekickt
 notice.killed=%1 wurde getötet
 notice.operatorMade=%1 ist jetzt Operator
 notice.operatorTaken=%1 ist kein Operator mehr
+notice.ownMode=Eigener Modus
 notice.playerMode=Modus von %1
 notice.rulesReset=Die Regeln sind wieder normal
 notice.unbanned=%1 ist entsperrt

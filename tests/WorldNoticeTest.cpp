@@ -52,24 +52,25 @@ TEST_CASE("A notice says who has done what") {
     loadNoticeLanguage();
     const WorldNotice rule{Kind::Rule, "", static_cast<int>(WorldRule::PlayerCombat), 0};
     CHECK(format(by("Steve", rule)) == "Steve: combat - no");
-    CHECK(format(rule) == "Operator: combat - no");
     CHECK(format(by(ChatText::ServerName, rule)) == "[server]: combat - no");
     CHECK(format(by("Steve", {Kind::Difficulty, "", 0, Difficulty::HARD})) == "Steve: difficulty - hard");
-    CHECK(format({Kind::GameType, "", 0, GameType::Creative}) == "Operator: world mode - creative");
-    CHECK(format({Kind::RulesReset}) == "Operator: usual rules");
 
     const WorldNotice mode{Kind::PlayerGameType, "Alex", 0, GameType::Survival};
     CHECK(format(by("Steve", mode)) == "Steve: mode of Alex - survival");
-    CHECK(format(toReader(mode)) == "Operator: your mode - survival");
-    CHECK(format(toReader({Kind::ItemsCleared, "Alex"})) == "Operator: your items cleared");
-    CHECK(format({Kind::Banned, "Alex"}) == "Operator: Alex banned");
-    // An older version did not save the name
-    CHECK(format({Kind::Banned}) == "Operator: ? banned");
+    CHECK(format(by("Alex", mode)) == "Alex: own mode - survival");
+    CHECK(format(by("Steve", {Kind::OperatorMade, "Alex"})) == "Steve: Alex is an operator");
+    CHECK(format(by("Steve", toReader({Kind::OperatorTaken, "Alex"}))) == "Steve: you are no operator");
 
-    // Without an author: it is the player itself, or only the host can do it
-    CHECK(format(by("Alex", mode)) == "Mode of Alex - survival");
-    CHECK(format(by("Steve", {Kind::OperatorMade, "Alex"})) == "Alex is an operator");
-    CHECK(format(toReader({Kind::OperatorTaken, "Alex"})) == "You are no operator");
+    // The reader may not know the author: the line is like those of the game
+    CHECK(rule.toChatLine().speaker == ChatSpeaker::Game);
+    CHECK(format(rule) == "Combat - no");
+    CHECK(format({Kind::GameType, "", 0, GameType::Creative}) == "World mode - creative");
+    CHECK(format({Kind::RulesReset}) == "Usual rules");
+    CHECK(format(toReader(mode)) == "Your mode - survival");
+    CHECK(format(toReader({Kind::ItemsCleared, "Alex"})) == "Your items cleared");
+    CHECK(format({Kind::Banned, "Alex"}) == "Alex banned");
+    // An older version did not save the name
+    CHECK(format({Kind::Banned}) == "? banned");
 
     WorldNotice said{Kind::Said};
     said.text = "Hi";
@@ -100,9 +101,10 @@ TEST_CASE("A notice knows where the nicks stand") {
         return text + line.text.substr(end);
     };
     CHECK(mark({Kind::Kicked, "Alex"}) == "(Alex) kicked");
-    CHECK(mark({Kind::PlayerGameType, "of", 0, GameType::Creative}) == "mode of (of) - creative");
-    CHECK(mark(toReader({Kind::Killed, "Alex"})) == "you are killed");
-    CHECK(mark({Kind::RulesReset}) == "usual rules");
+    CHECK(mark({Kind::PlayerGameType, "of", 0, GameType::Creative}) == "Mode of (of) - creative");
+    CHECK(mark(toReader({Kind::Killed, "Alex"})) == "You are killed");
+    CHECK(mark({Kind::RulesReset}) == "Usual rules");
+    CHECK(mark(by("Alex", {Kind::PlayerGameType, "Alex", 0, GameType::Creative})) == "own mode - creative");
 
     CHECK(mark({Kind::Joined, "Alex"}) == "(Alex) joined");
     CHECK(mark({Kind::Left, "Alex"}) == "(Alex) left");

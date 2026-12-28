@@ -82,7 +82,6 @@ TEST_CASE("a line about a change begins with the one who has made it") {
     assets.files["lang/en_US.lang"] = "players.operator=Operator\n";
     I18n::loadLanguage(&assets, "en_US");
     CHECK(ChatText::format({ChatSpeaker::Operator, "Steve", "fall damage - no"}) == "Steve: fall damage - no");
-    CHECK(ChatText::format({ChatSpeaker::Operator, "", "Alex is banned"}) == "Operator: Alex is banned");
     CHECK(ChatText::format({ChatSpeaker::Server, "Steve", "hi"}) == "[server] Steve: hi");
 }
 

@@ -28,10 +28,8 @@ std::vector<Word> getTitle(const ChatMessage& message) {
     const std::string& name = message.name;
     switch (message.speaker) {
     case ChatSpeaker::Player: return {{name, getNickColor(name)}};
-    case ChatSpeaker::Operator: {
-        const bool isNick = !name.empty() && name != ChatText::ServerName;
-        return {{ChatText::getOperatorName(message) + ':', isNick ? getNickColor(name) : (int)ChatColors::Server}};
-    }
+    case ChatSpeaker::Operator:
+        return {{name + ':', name == ChatText::ServerName ? (int)ChatColors::Server : getNickColor(name)}};
     case ChatSpeaker::Server:
         if (name.empty()) return {{ChatText::ServerName, ChatColors::Server}};
         return {{ChatText::ServerName, ChatColors::Server}, {name + ':', getNickColor(name)}};
@@ -78,8 +76,7 @@ void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int tex
         const ChatMessage& message = messages[i];
         const float opacity = isInGame ? message.getOpacity() : 1;
         if (opacity == 0) continue;
-        const bool isNext = last && message.speaker != ChatSpeaker::Game && last->speaker == message.speaker &&
-                            last->name == message.name;
+        const bool isNext = last && last->speaker == message.speaker && last->name == message.name;
         last = &message;
         add(font, message, !isNext, textWidth, opacity);
     }

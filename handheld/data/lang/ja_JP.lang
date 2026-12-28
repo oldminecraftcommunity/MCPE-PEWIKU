@@ -851,6 +851,7 @@ notice.kicked=%1がキックされました
 notice.killed=%1がキルされました
 notice.operatorMade=%1がオペレーターになりました
 notice.operatorTaken=%1はオペレーターではなくなりました
+notice.ownMode=自分のモード
 notice.playerMode=%1のモード
 notice.rulesReset=ルールが標準に戻りました
 notice.unbanned=%1の追放が解除されました

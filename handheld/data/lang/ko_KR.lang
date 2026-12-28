@@ -851,6 +851,7 @@ notice.kicked=%1이(가) 강제 퇴장되었습니다
 notice.killed=%1이(가) 죽임을 당했습니다
 notice.operatorMade=%1이(가) 관리자가 되었습니다
 notice.operatorTaken=%1은(는) 더 이상 관리자가 아닙니다
+notice.ownMode=자신의 모드
 notice.playerMode=%1의 모드
 notice.rulesReset=규칙이 기본값으로 돌아갔습니다
 notice.unbanned=%1의 차단이 해제되었습니다

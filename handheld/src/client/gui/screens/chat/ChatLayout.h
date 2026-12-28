@@ -10,11 +10,11 @@ constexpr int Margin = 4, ButtonSize = 22, ButtonGap = 3;
 constexpr int FaceX = 7, TextX = 21;                // from the left edge, in the game too
 constexpr int RightSpace = Margin + ButtonSize + 1; // the texts end before the eye, in the game too
 
-// The lines of one message and what is between the messages
+// The lines and what is between the groups of messages
 struct Steps {
     int line, group;
 };
-constexpr Steps InGame = {11, 3}, Open = {10, 2};
+constexpr Steps InGame = {11, 3}, Open = {10, 4};
 
 struct Layout {
     IntRectangle eye, hiddenNote;

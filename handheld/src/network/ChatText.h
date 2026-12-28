@@ -8,7 +8,7 @@ enum class ChatSpeaker {
     Player,
     Game,
     Server,
-    // The game tells what the host or an operator has done
+    // The game tells what the host or an operator has done, when the reader may know who it was
     Operator,
 };
 
@@ -44,9 +44,6 @@ std::string format(const ChatLine& line);
 
 /// Who speaks when the host writes in the name of the server. No guest may have such a name
 constexpr const char* ServerName = "[server]";
-
-/// The one who has done it, or "Operator" without a name
-std::string getOperatorName(const ChatLine& line);
 
 /// The text as MCPE 0.8.1 can show it: a message without a player
 std::string fromServer(const std::string& text);

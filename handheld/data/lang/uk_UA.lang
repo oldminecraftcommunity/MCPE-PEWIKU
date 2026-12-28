@@ -851,6 +851,7 @@ notice.kicked=%1 вигнано
 notice.killed=%1 вбито
 notice.operatorMade=%1 тепер оператор
 notice.operatorTaken=%1 більше не оператор
+notice.ownMode=Свій режим
 notice.playerMode=Режим %1
 notice.rulesReset=Правила знову звичайні
 notice.unbanned=%1 розбанено

@@ -851,6 +851,7 @@ notice.kicked=%1 被踢出
 notice.killed=%1 被殺死了
 notice.operatorMade=%1 現在是管理員
 notice.operatorTaken=%1 不再是管理員
+notice.ownMode=自己的模式
 notice.playerMode=%1 的模式
 notice.rulesReset=規則已恢復預設
 notice.unbanned=%1 已解除封鎖
