@@ -24,20 +24,19 @@ public:
     void scrollBy(float pixels);
     void moveToEnd();
 
-    // For the brightness of the scroll bar, 20 times a second
-    void tick();
-
     float getOffset() const { return offset; }   // the height above the area
     bool canScroll() const { return limit > 0; } // the content is higher than the area
     bool isAtEnd() const { return offset >= limit; }
     bool isPressed() const { return pressed; }
     bool isDragged() const { return dragged; }
-    float getBrightness() const { return brightness; }
+    // Of the scroll bar: 1 while the content moves, then slowly down to 0
+    float getBrightness() const;
 
 private:
     void drag(float y, double timeMs);
     void fly(float elapsedMs);
     float getFlightEnd() const;
+    void fade(double timeMs);
     float clamp(float value) const;
 
     float limit; // the largest offset
@@ -53,6 +52,7 @@ private:
     float releaseOffset = 0, speed = 0; // interface pixels per millisecond
     float edge = 0, edgeTime = 0;       // elapsed time when the content reaches the edge, negative if it stops short
 
-    float brightness = 0;
-    int brightTicks = 0; // after the wheel
+    bool wheeled = false; // since the last frame
+    float brightness = 0; // goes evenly
+    double frameTime = 0, movedTime = -1e9;
 };

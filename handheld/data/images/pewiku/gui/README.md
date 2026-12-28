@@ -40,7 +40,7 @@ The frames of buttons and panels have their tones in `controls.png`.
 |---|---|
 | 1. Toggle, slider | **On** (handle, chosen square), **OnTrack**, **Off** (handle), **OffTrack** |
 | 2. Choice | **Border** (square that is not chosen), **ChosenBorder** |
-| 3. Scroll bar | **Thumb**, **Track**, **ContainerThumb** (at rest), **ContainerTrack**, **ChatThumb** |
+| 3. Scroll bar | **Thumb** (while the list moves), **RestingThumb**, **Track** |
 | 4. Progress | **Done** (loading, moving items), **DoneTrack** (loading), **MoveTrack** (moving items), **Drop** (fills the slot while an item is held to be dropped), **DropSlot** (tints this slot) |
 | 5. Marks | **Badge** (number on a category), **Unread** (dot on the chat button), **UnreadEdge** |
 | 6. Durability | **Whole** (an item mixes these two), **Broken**, **WholeTrack** (and these two behind them), **BrokenTrack** |

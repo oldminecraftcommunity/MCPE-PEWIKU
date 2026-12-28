@@ -204,20 +204,22 @@ TEST_CASE("A list shows the chosen row and where it is") {
     CHECK(reveal(26, 154, 150, 26) == -1);
     CHECK(reveal(26, 154, 260, 26) == -111);
 
+    CHECK(name(ScrollListLayout::barTrack({10, 20, 100, 104})) == "106,22 2x100");
+    CHECK(name(ScrollListLayout::barTrack({10, 20, 100, 104}, 3)) == "105,23 2x98");
     using ScrollListLayout::placeBar;
-    const auto top = placeBar(104, 208, 0);
-    CHECK(top.y == 2);
+    const auto top = placeBar(100, 104, 208, 0);
+    CHECK(top.y == 0);
     CHECK(top.height == 50);
-    const auto end = placeBar(104, 208, 104);
-    CHECK(end.y + end.height == 102);
+    const auto end = placeBar(100, 104, 208, 104);
+    CHECK(end.y + end.height == 100);
     // Pulled over an end
-    CHECK(placeBar(104, 208, -20).y == top.y);
-    CHECK(placeBar(104, 208, -20).height == 30);
-    const auto pulled = placeBar(104, 208, 124);
+    CHECK(placeBar(100, 104, 208, -20).y == top.y);
+    CHECK(placeBar(100, 104, 208, -20).height == 30);
+    const auto pulled = placeBar(100, 104, 208, 124);
     CHECK(pulled.height == 30);
-    CHECK(pulled.y + pulled.height == 102);
-    CHECK(placeBar(104, 208, 500).height == 2);
-    CHECK(placeBar(104, 100000, 0).height == 12);
+    CHECK(pulled.y + pulled.height == 100);
+    CHECK(placeBar(100, 104, 208, 500).height == 2);
+    CHECK(placeBar(100, 104, 100000, 0).height == 12);
 }
 
 TEST_CASE("List controls move and receive clicks on the same pixel") {

@@ -18,7 +18,6 @@ public:
     void show(Font& font, const std::deque<ChatMessage>& messages, const ChatLayout::Layout& layout);
 
 protected:
-    void renderEdges(float hiddenAbove, float hiddenBelow) override;
     void renderBar(float hiddenAbove, float brightness) override;
 
 private:
@@ -28,5 +27,5 @@ private:
     };
 
     Content& content; // the only row
-    IntRectangle barWay;
+    IntRectangle barTrack;
 };

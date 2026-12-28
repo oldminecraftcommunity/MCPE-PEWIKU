@@ -215,3 +215,24 @@ TEST_CASE("Content stays at its end when more is added") {
     scroll.scrollBy(-10);
     CHECK_FALSE(scroll.isAtEnd());
 }
+
+TEST_CASE("The scroll bar is bright while the content moves, then it fades") {
+    DragScroll scroll = makeScroll();
+    scroll.update(0, 1000);
+    CHECK(scroll.getBrightness() == 0);
+    scroll.scrollBy(10);
+    scroll.update(0, 1100);
+    CHECK(scroll.getBrightness() == 1);
+    scroll.update(0, 1600);
+    CHECK(scroll.getBrightness() == 1);
+    scroll.update(0, 2200);
+    CHECK(scroll.getBrightness() == doctest::Approx(0.5f));
+    scroll.update(0, 2800);
+    CHECK(scroll.getBrightness() == 0);
+
+    // A finger that rests on the content holds it, too
+    scroll.press(50, 3000);
+    scroll.update(30, 3100);
+    scroll.update(30, 9000);
+    CHECK(scroll.getBrightness() == 1);
+}

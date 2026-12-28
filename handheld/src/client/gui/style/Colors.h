@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 class AppPlatform;
 
 enum class ColorFile { Common, Controls, Chat, Touch };
@@ -49,6 +51,15 @@ constexpr ColorSquare SignTop = square(3, 5), SignBottom = square(4, 5);
 inline int withOpacity(int color, float opacity) {
     return (int)((color >> 24 & 0xff) * opacity) << 24 | (color & 0xffffff);
 }
+
+// Opaque
+inline int mix(int from, int to, float share) {
+    const auto mixed = [&](int shift) {
+        const int start = from >> shift & 0xff, end = to >> shift & 0xff;
+        return (int)std::lround(start + (end - start) * share) << shift;
+    };
+    return 0xff000000 | mixed(16) | mixed(8) | mixed(0);
+}
 } // namespace Colors
 
 // colors/controls.png
@@ -62,8 +73,7 @@ constexpr ColorSquare On = square(0, 0), OnTrack = square(1, 0), Off = square(2,
 // The mark of one of several
 constexpr ColorSquare Border = square(0, 1), ChosenBorder = square(1, 1);
 // Scroll bars
-constexpr ColorSquare Thumb = square(0, 2), Track = square(1, 2);
-constexpr ColorSquare ContainerThumb = square(2, 2), ContainerTrack = square(3, 2), ChatThumb = square(4, 2);
+constexpr ColorSquare Thumb = square(0, 2), RestingThumb = square(1, 2), Track = square(2, 2);
 // Progress
 constexpr ColorSquare Done = square(0, 3), DoneTrack = square(1, 3), MoveTrack = square(2, 3);
 constexpr ColorSquare Drop = square(3, 3), DropSlot = square(4, 3);

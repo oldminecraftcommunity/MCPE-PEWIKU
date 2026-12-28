@@ -53,11 +53,6 @@ void ScrollList::scrollToEnd() {
     placeRows();
 }
 
-void ScrollList::tick(Minecraft* minecraft) {
-    scroll.tick();
-    GuiElementContainer::tick(minecraft);
-}
-
 bool ScrollList::press(int px, float py, double timeMs) {
     if (isFixedWhenFits && !scroll.canScroll()) return false;
     return pointInside(px, Mth::floor(py)) && scroll.press(py, timeMs);
@@ -97,13 +92,10 @@ void ScrollList::renderRows(Minecraft* minecraft, int xm, int ym) {
 }
 
 void ScrollList::renderEdges(float hiddenAbove, float hiddenBelow) {
-    if (hasShadedEdges) ScrollDecor().drawEdges(getArea(), hiddenAbove, hiddenBelow);
+    ScrollDecor().drawEdges(getArea(), hiddenAbove, hiddenBelow);
 }
 
 void ScrollList::renderBar(float hiddenAbove, float brightness) {
-    ScrollDecor decor;
-    if (isFramed)
-        decor.drawFramedBar(x + width - ScrollListLayout::BarMargin, y, height, contentHeight, hiddenAbove, brightness);
-    else
-        decor.drawBar(x + width, y, height, contentHeight, hiddenAbove, brightness);
+    const IntRectangle track = ScrollListLayout::barTrack(getArea(), barMargin);
+    ScrollDecor().drawBar(track, height, contentHeight, hiddenAbove, brightness);
 }

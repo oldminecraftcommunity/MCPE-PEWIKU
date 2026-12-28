@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../IntRectangle.h"
+#include "../../components/ScrollListLayout.h"
 
 // The open chat: the messages, the line to write under them and the eye in the corner
 namespace ChatLayout {
@@ -18,7 +19,7 @@ constexpr Steps InGame = {11, 3}, Open = {10, 2};
 struct Layout {
     IntRectangle eye, hiddenNote;
     IntRectangle messages; // from edge to edge
-    IntRectangle barWay;   // of the scroll bar, it does not go under the eye
+    IntRectangle barTrack; // of the scroll bar, it does not go under the eye
     IntRectangle close, server, field, send;
     int newButtonRight, newButtonY;
 
@@ -50,8 +51,8 @@ inline Layout calculate(int width, int bottom, int serverWidth, int noteWidth, i
     layout.eye = {right - ButtonSize, Margin, ButtonSize, ButtonSize};
     layout.hiddenNote = {right - noteWidth - 10, layout.eye.bottom() + 3, noteWidth + 10, 12};
     layout.messages = {0, 0, width, fieldY - 3};
-    const int barY = layout.eye.bottom() + 3;
-    layout.barWay = {width - 3, barY, 2, fieldY - 5 - barY};
+    const int underEye = layout.eye.bottom() + 1;
+    layout.barTrack = ScrollListLayout::barTrack({0, underEye, width, layout.messages.bottom() - underEye});
     layout.close = {Margin, y, ButtonSize, ButtonSize};
     layout.send = {right - ButtonSize, y, ButtonSize, ButtonSize};
     int left = layout.close.right() + ButtonGap;

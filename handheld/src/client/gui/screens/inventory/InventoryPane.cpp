@@ -45,7 +45,6 @@ int InventoryPane::getContentHeight() const {
 }
 
 void InventoryPane::tick() {
-    scroll.tick();
     if (movedTicks > 0) --movedTicks;
 }
 
@@ -129,9 +128,9 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
     ScrollDecor decor;
     decor.drawEdges(inside, scroll.getOffset(), getContentHeight() - area.h - scroll.getOffset());
     if (!scroll.canScroll()) return;
-    decor.drawFramedBar(
-        inside.right() - ScrollListLayout::BarMargin, inside.y, inside.h, getContentHeight() + inside.h - area.h,
-        scroll.getOffset(), scroll.getBrightness()
+    decor.drawBar(
+        ScrollListLayout::barTrack(inside), inside.h, getContentHeight() + inside.h - area.h, scroll.getOffset(),
+        scroll.getBrightness()
     );
 }
 

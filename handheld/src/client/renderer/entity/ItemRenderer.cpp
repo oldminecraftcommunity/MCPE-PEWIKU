@@ -186,15 +186,6 @@ void ItemRenderer::addGuiItem(const GuiItem& gui) {
     t.vertexUV(gui.x, gui.y, 0, u, v);
 }
 
-// Without the opacity
-static int mixColors(int from, int to, float share) {
-    const auto mix = [&](int shift) {
-        const int start = from >> shift & 0xff, end = to >> shift & 0xff;
-        return (int)std::lround(start + (end - start) * share) << shift;
-    };
-    return mix(16) | mix(8) | mix(0);
-}
-
 void ItemRenderer::renderGuiItemDecorations(const ItemInstance* item, float x, float y, float light) {
     if (!item) return;
     if (item->count > 0 && item->isDamaged()) {
@@ -202,7 +193,7 @@ void ItemRenderer::renderGuiItemDecorations(const ItemInstance* item, float x, f
         Tesselator& t = Tesselator::instance;
         fillRect(t, x + 2, y + 13, 13, 1, 0x000000);
         const auto getColor = [=](int broken, int unbroken) {
-            return mixColors(0, mixColors(broken, unbroken, whole), light);
+            return Colors::mix(0, Colors::mix(broken, unbroken, whole), light);
         };
         fillRect(t, x + 2, y + 13, 12, 1, getColor(ControlColors::BrokenTrack, ControlColors::WholeTrack));
         fillRect(

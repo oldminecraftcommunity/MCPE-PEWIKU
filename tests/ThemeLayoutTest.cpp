@@ -334,7 +334,7 @@ TEST_CASE("The open chat has the places of the mock-ups") {
     CHECK(name(chat.send) == "294,154 22x22");
     CHECK(name(chat.newButton(41)) == "226,135 65x16");
     CHECK(chat.messages.bottom() == 151);
-    CHECK(name(chat.barWay) == "317,29 2x120");
+    CHECK(name(chat.barTrack) == "316,29 2x120");
     CHECK(ChatLayout::textWidth(320) == 272);
 
     // The field of a long message grows upwards

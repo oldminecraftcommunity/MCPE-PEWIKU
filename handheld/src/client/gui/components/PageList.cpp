@@ -1,10 +1,10 @@
 #include "PageList.h"
-#include "ScrollDecor.h"
 #include "rows/FoldingGroup.h"
 #include "../style/Colors.h"
 
 PageList::PageList() {
     endSpace = PageLayout::EndSpace;
+    barMargin = 3;
 }
 
 void PageList::place(const PageLayout::Layout& page) {
@@ -40,12 +40,4 @@ FoldingGroup& PageList::addGroup(FoldingGroup* group) {
 void PageList::render(Minecraft* minecraft, int xm, int ym) {
     fill(darkened, Colors::ListShade);
     ScrollList::render(minecraft, xm, ym);
-}
-
-void PageList::renderEdges(float hiddenAbove, float hiddenBelow) {
-    ScrollDecor().drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
-}
-
-void PageList::renderBar(float hiddenAbove, float) {
-    ScrollDecor().drawPageBar(getArea(), getContentHeight(), hiddenAbove);
 }

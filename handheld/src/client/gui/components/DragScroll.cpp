@@ -7,6 +7,8 @@ constexpr int FlickMs = 100;       // a pointer that rested longer before the re
 // takes SpringMs for the same.
 constexpr float CoastMs = 300, SpringMs = 50;
 constexpr float MinFlickSpeed = 0.02f; // pixels of the interface for a millisecond
+// The scroll bar stays bright for BrightMs after the last movement
+constexpr float LightUpMs = 100, BrightMs = 500, FadeMs = 1200;
 
 DragDirection getDragDirection(float dx, float dy) {
     dx = std::abs(dx);
@@ -83,6 +85,7 @@ bool DragScroll::release(float y, double timeMs) {
 void DragScroll::update(float y, double timeMs) {
     if (pressed) drag(y, timeMs);
     if (flying) fly((float)(timeMs - releaseTime));
+    fade(timeMs);
 }
 
 float DragScroll::getFlightEnd() const {
@@ -117,7 +120,7 @@ void DragScroll::fly(float elapsedMs) {
 void DragScroll::scrollBy(float pixels) {
     flying = false;
     offset = clamp(offset + pixels);
-    brightTicks = 8;
+    wheeled = true;
 }
 
 void DragScroll::moveToEnd() {
@@ -125,9 +128,15 @@ void DragScroll::moveToEnd() {
     offset = limit;
 }
 
-void DragScroll::tick() {
-    const bool isBright = dragged || flying || brightTicks > 0;
-    if (brightTicks > 0) --brightTicks;
-    brightness += isBright ? 0.33f : -0.1f;
+void DragScroll::fade(double timeMs) {
+    if (dragged || flying || wheeled) movedTime = timeMs;
+    wheeled = false;
+    const float passed = (float)(timeMs - frameTime);
+    frameTime = timeMs;
+    brightness += timeMs - movedTime <= BrightMs ? passed / LightUpMs : -passed / FadeMs;
     brightness = brightness < 0 ? 0 : brightness > 1 ? 1 : brightness;
+}
+
+float DragScroll::getBrightness() const {
+    return brightness * brightness * (3 - 2 * brightness);
 }

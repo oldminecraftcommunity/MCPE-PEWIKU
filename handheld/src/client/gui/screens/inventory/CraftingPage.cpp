@@ -22,7 +22,7 @@ constexpr int CraftButtonHeight = 24;
 
 CraftingPage::CraftingPage(Minecraft* minecraft, CraftingPlace place)
     : InventoryPage(minecraft), chosenCategory(0), chosenItem(nullptr), chosenRow(nullptr) {
-    recipes.hasShadedEdges = recipes.isFramed = true;
+    recipes.isFramed = true;
     for (Recipe* recipe : Recipes::getInstance()->getRecipes())
         if (hasRecipe(place, *recipe)) items.emplace_back(new CraftableItem(recipe));
     createCategories();

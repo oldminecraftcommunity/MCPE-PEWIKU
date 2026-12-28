@@ -96,29 +96,10 @@ TEST_CASE("Every colour of the interface has its square") {
     {
         using namespace ControlColors;
         checkColors(
-            "controls.png", {On,
-                             OnTrack,
-                             ControlColors::Off,
-                             OffTrack,
-                             Border,
-                             ChosenBorder,
-                             Thumb,
-                             Track,
-                             ContainerThumb,
-                             ContainerTrack,
-                             ChatThumb,
-                             Done,
-                             DoneTrack,
-                             MoveTrack,
-                             Drop,
-                             DropSlot,
-                             Badge,
-                             Unread,
-                             UnreadEdge,
-                             Whole,
-                             Broken,
-                             WholeTrack,
-                             BrokenTrack}
+            "controls.png",
+            {On,     OnTrack,    ControlColors::Off, OffTrack, Border,   ChosenBorder, Thumb,  RestingThumb, Track,
+             Done,   DoneTrack,  MoveTrack,          Drop,     DropSlot, Badge,        Unread, UnreadEdge,   Whole,
+             Broken, WholeTrack, BrokenTrack}
         );
     }
     std::vector<ColorSquare> chat(std::begin(ChatColors::Names), std::end(ChatColors::Names));

@@ -1,6 +1,5 @@
 #include "CategoryColumn.h"
 #include "CategoryColumnLayout.h"
-#include "ScrollDecor.h"
 #include "buttons/Button.h"
 #include "../Font.h"
 #include "../style/Colors.h"
@@ -92,8 +91,4 @@ void CategoryColumn::renderRows(Minecraft* minecraft, int xm, int ym) {
     fill(tab.x, tab.bottom() - 2, tab.x + 1, tab.bottom() - 1, Colors::TabLeft);
 
     ScrollList::renderRows(minecraft, xm, ym);
-}
-
-void CategoryColumn::renderEdges(float hiddenAbove, float hiddenBelow) {
-    ScrollDecor().drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
 }

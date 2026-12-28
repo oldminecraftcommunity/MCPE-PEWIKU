@@ -1,12 +1,17 @@
 #pragma once
 
 #include "../GuiScale.h"
+#include "../IntRectangle.h"
 
 namespace ScrollListLayout {
 
 // The bar has its own place at the right of the content
 constexpr int BarWidth = 2, BarMargin = 2;
 constexpr int BarSpace = BarWidth + 2 * BarMargin;
+
+inline IntRectangle barTrack(const IntRectangle& area, int margin = BarMargin) {
+    return {area.right() - margin - BarWidth, area.y + margin, BarWidth, area.h - 2 * margin};
+}
 
 // Rows stand on whole pixels of the interface. The rest of the offset, rounded to window pixels, moves the whole list.
 struct RowOffset {
@@ -37,7 +42,7 @@ struct Bar {
 
 // The bar shows which part of the content the area has. The offset is the height above the area. Content that is
 // pulled over an end presses the bar against this end and makes it shorter.
-inline Bar placeOnTrack(int trackHeight, int areaHeight, int contentHeight, float offset) {
+inline Bar placeBar(int trackHeight, int areaHeight, int contentHeight, float offset) {
     const float minHeight = 12;
     const float track = (float)trackHeight, limit = (float)(contentHeight - areaHeight);
     const float inside = offset < 0 ? 0 : offset > limit ? limit : offset;
@@ -48,13 +53,6 @@ inline Bar placeOnTrack(int trackHeight, int areaHeight, int contentHeight, floa
     height -= pulled;
     if (height < BarWidth) height = (float)BarWidth;
     return {(track - height) * inside / limit, height};
-}
-
-// The track is as high as the area without the margins. The place is from the top of the area
-inline Bar placeBar(int areaHeight, int contentHeight, float offset, int margin = BarMargin) {
-    Bar bar = placeOnTrack(areaHeight - 2 * margin, areaHeight, contentHeight, offset);
-    bar.y += margin;
-    return bar;
 }
 
 } // namespace ScrollListLayout

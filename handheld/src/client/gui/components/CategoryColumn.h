@@ -23,7 +23,6 @@ public:
 
 protected:
     void renderRows(Minecraft* minecraft, int xm, int ym) override;
-    void renderEdges(float hiddenAbove, float hiddenBelow) override;
     void renderBar(float hiddenAbove, float brightness) override {}
 
 private:
