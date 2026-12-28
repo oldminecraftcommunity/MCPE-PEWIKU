@@ -28,12 +28,16 @@ void ScrollDecor::drawEdge(const IntRectangle& part, int edge, int step, float h
     }
 }
 
+void ScrollDecor::drawTrack(const IntRectangle& track) {
+    fill(track, ControlColors::Track);
+}
+
 void ScrollDecor::drawBar(
     const IntRectangle& track, int areaHeight, int contentHeight, float hiddenAbove, float brightness
 ) {
     const auto bar = ScrollListLayout::placeBar(track.h, areaHeight, contentHeight, hiddenAbove);
     const float top = Gui::scale.align(track.y + bar.y);
     const int color = Colors::mix(ControlColors::RestingThumb, ControlColors::Thumb, brightness);
-    fill(track, ControlColors::Track);
+    drawTrack(track);
     fill((float)track.x, top, (float)track.right(), top + bar.height, color);
 }

@@ -12,6 +12,7 @@ void PageList::place(const PageLayout::Layout& page) {
     setArea(page.list);
     leftSpace = page.rowsX - page.list.x;
     rightSpace = page.list.right() - page.rowsX - page.rowsWidth;
+    hasEmptyTrack = page.column.w > 0;
     setupPositions();
 }
 

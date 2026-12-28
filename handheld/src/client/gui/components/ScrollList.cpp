@@ -83,7 +83,10 @@ void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
     glDisable2(GL_SCISSOR_TEST);
 
     renderEdges(scroll.getOffset(), contentHeight - height - scroll.getOffset());
-    if (scroll.canScroll()) renderBar(scroll.getOffset(), scroll.getBrightness());
+    if (scroll.canScroll())
+        renderBar(scroll.getOffset(), scroll.getBrightness());
+    else if (hasEmptyTrack)
+        ScrollDecor().drawTrack(ScrollListLayout::barTrack(getArea(), barMargin));
 }
 
 void ScrollList::renderRows(Minecraft* minecraft, int xm, int ym) {

@@ -32,6 +32,7 @@ public:
     int leftSpace = 0, rightSpace = ScrollListLayout::BarSpace; // next to the rows, for a list without a frame
     int barMargin = ScrollListLayout::BarMargin;
     bool isFramed = false; // the rows also take the place of the bar while there is nothing to scroll
+    bool hasEmptyTrack = false;   // the rows leave this place free, and the track stays in it
     bool isFixedWhenFits = false; // else the rows give way to the pointer and come back
 
 protected:
