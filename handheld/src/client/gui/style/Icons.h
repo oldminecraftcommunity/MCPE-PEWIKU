@@ -40,6 +40,7 @@ constexpr Icon container(int column, int row, int width, int height) {
 constexpr Icon Close = white(0, 0), Reset = white(1, 0), List = white(2, 0), Tabs = white(3, 0);
 constexpr Icon Controls = white(0, 1), Sound = white(1, 1), Network = white(2, 1);
 constexpr Icon Players = white(3, 1), Rules = white(4, 1), Message = white(5, 1);
+constexpr Icon Shield = white(6, 1), Diamond = white(7, 1);
 constexpr Icon Key = white(0, 2), Pause = white(1, 2), Chat = white(2, 2), Send = white(3, 2), Camera = white(4, 2);
 
 constexpr Icon Next = sign(0, 5, 7), Down = sign(1, 7, 5), Lock = sign(2, 7, 8), PasswordDot = sign(3, 4, 4);

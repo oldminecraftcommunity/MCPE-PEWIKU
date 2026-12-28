@@ -85,9 +85,8 @@ void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int tex
 void ChatLines::add(Font& font, const ChatMessage& message, bool isFirstOfGroup, int textWidth, float opacity) {
     Line line = {Sign::None, {}, ChatLayout::TextX, opacity};
     if (isFirstOfGroup) {
-        const std::vector<Word> title = getTitle(message);
-        if (!title.empty()) line.sign = message.speaker == ChatSpeaker::Player ? Sign::Face : Sign::Announcement;
-        for (const Word& word : title) {
+        line.sign = getSign(message.speaker);
+        for (const Word& word : getTitle(message)) {
             line.parts.push_back({word.text, line.right, word.color});
             line.right += font.width(word.text) + NameGap;
         }
@@ -131,6 +130,16 @@ void ChatLines::addText(Font& font, const ChatMessage& message, size_t start, si
     addPart(place, end, getTextColor(message));
 }
 
+ChatLines::Sign ChatLines::getSign(ChatSpeaker speaker) {
+    switch (speaker) {
+    case ChatSpeaker::Player: return Sign::Face;
+    case ChatSpeaker::Server: return Sign::Server;
+    case ChatSpeaker::Operator: return Sign::Action;
+    case ChatSpeaker::Game: return Sign::Event;
+    }
+    return Sign::None;
+}
+
 int ChatLines::getHeight() const {
     int height = (int)lines.size() * steps.line;
     for (size_t i = 1; i < starts.size(); ++i)
@@ -153,10 +162,16 @@ void ChatLines::renderLine(Minecraft* minecraft, const Line& line, int y) {
     if (isInGame) fill(StripX, y, line.right + StripEnd, y + steps.line, fade(ChatColors::InGame));
     EnableState blend(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    if (line.sign == Sign::Face)
-        PlayerFace::draw(minecraft, ChatLayout::FaceX, y, PlayerFace::SizeInChat, line.opacity);
-    if (line.sign == Sign::Announcement)
-        Icons::drawWithShadow(minecraft, Icons::Message, SignX, y + SignY, fade(ChatColors::Server));
+    const auto drawSign = [&](const Icon& icon, int color) {
+        Icons::drawWithShadow(minecraft, icon, SignX, y + SignY, fade(color));
+    };
+    switch (line.sign) {
+    case Sign::Face: PlayerFace::draw(minecraft, ChatLayout::FaceX, y, PlayerFace::SizeInChat, line.opacity); break;
+    case Sign::Server: drawSign(Icons::Message, ChatColors::Server); break;
+    case Sign::Action: drawSign(Icons::Shield, ChatColors::Server); break;
+    case Sign::Event: drawSign(Icons::Diamond, ChatColors::Game); break;
+    case Sign::None: break;
+    }
     for (const Part& part : line.parts)
         drawString(font, part.text, part.x, y + 1, fade(part.color));
 }

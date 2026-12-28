@@ -122,9 +122,9 @@ TEST_CASE("Every frame and icon of the interface has its drawing") {
     using namespace Icons;
     checkPlaces(
         Sheets::WhiteIcons, 16,
-        placesOn<Icon>(Sheets::WhiteIcons, {Close, Reset,   Icons::List, Tabs,  Controls,  Sound,  Network, Players,
-                                            Rules, Message, Key,         Pause, Chat,      Send,   Camera,  Next,
-                                            Down,  Lock,    PasswordDot, Eye,   EyeClosed, EyeLine})
+        placesOn<Icon>(Sheets::WhiteIcons, {Close, Reset,   Icons::List, Tabs,  Controls,  Sound,   Network, Players,
+                                            Rules, Message, Key,         Pause, Chat,      Send,    Camera,  Next,
+                                            Down,  Lock,    PasswordDot, Eye,   EyeClosed, EyeLine, Shield,  Diamond})
     );
     checkPlaces(
         Sheets::ColorIcons, 20,

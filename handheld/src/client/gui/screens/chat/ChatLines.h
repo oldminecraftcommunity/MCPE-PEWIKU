@@ -31,7 +31,7 @@ public:
     void render(Minecraft* minecraft, int first, int y, const IntRectangle& area);
 
 private:
-    enum class Sign { None, Face, Announcement };
+    enum class Sign { None, Face, Server, Action, Event };
     // A piece of a line with one color
     struct Part {
         std::string text;
@@ -44,6 +44,7 @@ private:
         float opacity;
     };
 
+    static Sign getSign(ChatSpeaker speaker);
     void add(Font& font, const ChatMessage& message, bool isFirstOfGroup, int textWidth, float opacity);
     // A part of the message's text, the nick in it has its own color
     static void addText(Font& font, const ChatMessage& message, size_t start, size_t length, Line& line);

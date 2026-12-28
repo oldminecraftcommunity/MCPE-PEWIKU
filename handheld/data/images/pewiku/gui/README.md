@@ -73,7 +73,7 @@ In `status.png` a heart and its half have no outline, they stand over `HeartEmpt
 | Row | From left to right |
 |---|---|
 | 1 | Close, Reset, List, Tabs |
-| 2 | Controls, Sound, Network, Players, Rules, Message |
+| 2 | Controls, Sound, Network, Players, Rules, Message, Shield, Diamond |
 | 3 | Key, Pause, Chat, Send, Camera |
 | 4 | Next, Down, Lock, PasswordDot, Eye, EyeClosed, EyeLine |
 
