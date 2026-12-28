@@ -10,7 +10,6 @@ public:
     void init() override;
     void tick() override;
     bool isInGameScreen() override { return true; }
-    bool closeOnPlayerHurt() override { return true; }
 
 private:
     void ask();
