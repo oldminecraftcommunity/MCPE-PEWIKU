@@ -33,6 +33,8 @@ public:
     void drawWordWrap(const std::string& str, float x, float y, float w, int col);
 
     int width(const std::string& str);
+    // Where the next text of the line begins: a drawn letter takes its half pixel whole, width() leaves it out
+    int advance(const std::string& str);
     int height(const std::string& str);
     static std::string sanitize(const std::string& str);
 

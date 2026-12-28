@@ -9,11 +9,44 @@
 #include <algorithm>
 #include <iterator>
 
+namespace {
+
 constexpr int NameGap = 5;
-constexpr float ServerIconX = 5, ServerIconY = -2; // of the whole square, the drawing stands where a face does
+constexpr float SignX = 5, SignY = -2; // of the whole square, the drawing stands where a face does
+
+struct Word {
+    std::string text;
+    int color;
+};
+
+int getNickColor(const std::string& nick) {
+    return ChatColors::Names[ChatText::getColorIndex(nick, std::size(ChatColors::Names))];
+}
+
+// Who speaks, for the beginning of the first line
+std::vector<Word> getTitle(const ChatMessage& message) {
+    const std::string& name = message.name;
+    switch (message.speaker) {
+    case ChatSpeaker::Player: return {{name, getNickColor(name)}};
+    case ChatSpeaker::Operator: {
+        const bool isNick = !name.empty() && name != ChatText::ServerName;
+        return {{ChatText::getOperatorName(message) + ':', isNick ? getNickColor(name) : (int)ChatColors::Server}};
+    }
+    case ChatSpeaker::Server:
+        if (name.empty()) return {{ChatText::ServerName, ChatColors::Server}};
+        return {{ChatText::ServerName, ChatColors::Server}, {name + ':', getNickColor(name)}};
+    case ChatSpeaker::Game: break;
+    }
+    return {};
+}
+
+int getTextColor(const ChatMessage& message) {
+    const bool isOfGame = message.speaker == ChatSpeaker::Game || message.speaker == ChatSpeaker::Operator;
+    return isOfGame ? (int)ChatColors::Game : Colors::White;
+}
 
 // The first line is shorter: a name stands before it
-static std::vector<std::string> wrapAfterName(Font& font, const std::string& text, int nameWidth, int width) {
+std::vector<std::string> wrapAfterName(Font& font, const std::string& text, int nameWidth, int width) {
     std::vector<std::string> lines = font.wrapWords(text, (float)(width - nameWidth));
     if (nameWidth == 0 || lines.size() < 2) return lines;
     const size_t rest = text.find_first_not_of(' ', lines.front().size());
@@ -23,6 +56,8 @@ static std::vector<std::string> wrapAfterName(Font& font, const std::string& tex
         lines.push_back(line);
     return lines;
 }
+
+} // namespace
 
 ChatLines::ChatLines(bool isInGame) : isInGame(isInGame), steps(isInGame ? ChatLayout::InGame : ChatLayout::Open) {}
 
@@ -43,22 +78,56 @@ void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int tex
         const ChatMessage& message = messages[i];
         const float opacity = isInGame ? message.getOpacity() : 1;
         if (opacity == 0) continue;
-        const bool isGame = message.speaker == ChatSpeaker::Game;
-        const bool isNext = last && !isGame && last->speaker == message.speaker && last->name == message.name;
+        const bool isNext = last && message.speaker != ChatSpeaker::Game && last->speaker == message.speaker &&
+                            last->name == message.name;
         last = &message;
+        add(font, message, !isNext, textWidth, opacity);
+    }
+}
 
-        std::string name;
-        if (!isNext && !isGame) name = message.speaker == ChatSpeaker::Server ? ChatText::ServerName : message.name;
-        const int nameWidth = name.empty() ? 0 : font.width(name) + NameGap;
-        bool isFirst = true;
-        for (const std::string& text : wrapAfterName(font, message.text, nameWidth, textWidth)) {
-            lines.push_back(
-                {isFirst ? name : "", message.speaker, text, ChatLayout::TextX + (isFirst ? nameWidth : 0), opacity}
-            );
-            starts.push_back(isFirst && !isNext);
-            isFirst = false;
+void ChatLines::add(Font& font, const ChatMessage& message, bool isFirstOfGroup, int textWidth, float opacity) {
+    Line line = {Sign::None, {}, ChatLayout::TextX, opacity};
+    if (isFirstOfGroup) {
+        const std::vector<Word> title = getTitle(message);
+        if (!title.empty()) line.sign = message.speaker == ChatSpeaker::Player ? Sign::Face : Sign::Announcement;
+        for (const Word& word : title) {
+            line.parts.push_back({word.text, line.right, word.color});
+            line.right += font.width(word.text) + NameGap;
         }
     }
+
+    size_t end = 0;
+    bool isFirstLine = true;
+    for (const std::string& text : wrapAfterName(font, message.text, line.right - ChatLayout::TextX, textWidth)) {
+        const size_t start = message.text.find(text, end);
+        if (start == std::string::npos) {
+            // Several spaces in a row have become one
+            line.parts.push_back({text, line.right, getTextColor(message)});
+            line.right += font.width(text);
+        } else {
+            end = start + text.size();
+            addText(font, message, start, text.size(), line);
+        }
+        lines.push_back(std::move(line));
+        starts.push_back(isFirstOfGroup && isFirstLine);
+        isFirstLine = false;
+        line = {Sign::None, {}, ChatLayout::TextX, opacity};
+    }
+}
+
+void ChatLines::addText(Font& font, const ChatMessage& message, size_t start, size_t length, Line& line) {
+    const size_t end = start + length;
+    const size_t nickStart = std::clamp(message.nick.start, start, end);
+    const size_t nickEnd = std::clamp(message.nick.start + message.nick.length, nickStart, end);
+    const auto addPart = [&](size_t from, size_t to, int color) {
+        if (from == to) return;
+        const std::string text = message.text.substr(from, to - from);
+        line.parts.push_back({text, line.right, color});
+        line.right += font.advance(text);
+    };
+    addPart(start, nickStart, getTextColor(message));
+    addPart(nickStart, nickEnd, getNickColor(message.text.substr(message.nick.start, message.nick.length)));
+    addPart(nickEnd, end, getTextColor(message));
 }
 
 int ChatLines::getHeight() const {
@@ -80,23 +149,13 @@ void ChatLines::renderLine(Minecraft* minecraft, const Line& line, int y) {
     constexpr int StripX = 4, StripEnd = 5;
     Font* font = minecraft->font;
     const auto fade = [&line](int color) { return Colors::withOpacity(color, line.opacity); };
-    if (isInGame) {
-        const int right = line.textX + font->width(line.text) + StripEnd;
-        fill(StripX, y, right, y + steps.line, fade(ChatColors::InGame));
-    }
+    if (isInGame) fill(StripX, y, line.right + StripEnd, y + steps.line, fade(ChatColors::InGame));
     EnableState blend(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    if (!line.name.empty()) {
-        const bool isServer = line.speaker == ChatSpeaker::Server;
-        const int color = isServer
-                              ? ChatColors::Server
-                              : ChatColors::Names[ChatText::getColorIndex(line.name, std::size(ChatColors::Names))];
-        if (isServer)
-            Icons::drawWithShadow(minecraft, Icons::Message, ServerIconX, y + ServerIconY, fade(color));
-        else
-            PlayerFace::draw(minecraft, ChatLayout::FaceX, y, PlayerFace::SizeInChat, line.opacity);
-        drawString(font, line.name, ChatLayout::TextX, y + 1, fade(color));
-    }
-    const int textColor = line.speaker == ChatSpeaker::Game ? ChatColors::Game : Colors::White;
-    drawString(font, line.text, line.textX, y + 1, fade(textColor));
+    if (line.sign == Sign::Face)
+        PlayerFace::draw(minecraft, ChatLayout::FaceX, y, PlayerFace::SizeInChat, line.opacity);
+    if (line.sign == Sign::Announcement)
+        Icons::drawWithShadow(minecraft, Icons::Message, SignX, y + SignY, fade(ChatColors::Server));
+    for (const Part& part : line.parts)
+        drawString(font, part.text, part.x, y + 1, fade(part.color));
 }

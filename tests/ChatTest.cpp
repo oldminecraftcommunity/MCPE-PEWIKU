@@ -1,7 +1,9 @@
 #include <doctest/doctest.h>
 
+#include "LanguageAssets.h"
 #include "SharedConstants.h"
 #include "client/gui/state/Chat.h"
+#include "locale/I18n.h"
 #include "network/ChatText.h"
 #include "network/packet/ChatPacket.h"
 #include "network/packet/MessagePacket.h"
@@ -73,6 +75,15 @@ TEST_CASE("a chat line knows who speaks") {
     const ChatLine game = ChatText::read("", "Bob left the game");
     CHECK(game.speaker == ChatSpeaker::Game);
     CHECK(ChatText::format(game) == "Bob left the game");
+}
+
+TEST_CASE("a line about a change begins with the one who has made it") {
+    LanguageAssets assets;
+    assets.files["lang/en_US.lang"] = "players.operator=Operator\n";
+    I18n::loadLanguage(&assets, "en_US");
+    CHECK(ChatText::format({ChatSpeaker::Operator, "Steve", "fall damage - no"}) == "Steve: fall damage - no");
+    CHECK(ChatText::format({ChatSpeaker::Operator, "", "Alex is banned"}) == "Operator: Alex is banned");
+    CHECK(ChatText::format({ChatSpeaker::Server, "Steve", "hi"}) == "[server] Steve: hi");
 }
 
 TEST_CASE("a name has one color in every game") {
@@ -175,6 +186,8 @@ TEST_CASE("the player's own message is not unread when the host gives it back") 
     chat.setHidden(true);
     chat.addSent("hello");
     chat.add({ChatSpeaker::Player, "Tester", "hello"});
+    CHECK_FALSE(chat.hasUnread());
+    chat.add({ChatSpeaker::Operator, "Tester", "fall damage - no", {}, true});
     CHECK_FALSE(chat.hasUnread());
     chat.add({ChatSpeaker::Player, "Hoster", "hello"});
     CHECK(chat.hasUnread());

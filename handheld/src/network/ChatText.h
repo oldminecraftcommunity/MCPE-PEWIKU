@@ -1,14 +1,30 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 
-enum class ChatSpeaker { Player, Game, Server };
+enum class ChatSpeaker {
+    Player,
+    Game,
+    Server,
+    // The game tells what the host or an operator has done
+    Operator,
+};
 
 struct ChatLine {
+    // In the text, in bytes
+    struct Nick {
+        std::size_t start = 0, length = 0;
+    };
+
     ChatSpeaker speaker = ChatSpeaker::Game;
-    // Only of a player
+    // The one who speaks, has written as the server or has done it. Empty when the reader may not know that
     std::string name;
     std::string text;
+    // The player whom the text of the game is about
+    Nick nick = {};
+    // The reader has done it
+    bool isOwn = false;
 };
 
 // What the host does with the chat text of a player before the others see it
@@ -27,6 +43,9 @@ std::string format(const ChatLine& line);
 
 /// Who speaks when the host writes in the name of the server. No guest may have such a name
 constexpr const char* ServerName = "[server]";
+
+/// The one who has done it, or "Operator" without a name
+std::string getOperatorName(const ChatLine& line);
 
 /// The text as MCPE 0.8.1 can show it: a message without a player
 std::string fromServer(const std::string& text);

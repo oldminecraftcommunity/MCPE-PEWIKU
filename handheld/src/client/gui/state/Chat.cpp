@@ -12,8 +12,9 @@ float ChatMessage::getOpacity() const {
 }
 
 void Chat::add(ChatLine line) {
-    const bool isOwn = line.speaker != ChatSpeaker::Game && !awaited.empty() && line.text == awaited;
-    if (isOwn) awaited.clear();
+    const bool isAwaited = line.speaker != ChatSpeaker::Game && !awaited.empty() && line.text == awaited;
+    if (isAwaited) awaited.clear();
+    const bool isOwn = isAwaited || line.isOwn;
     messages.push_back({std::move(line)});
     if (messages.size() > MAX_MESSAGES) messages.pop_front();
     ++revision;

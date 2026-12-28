@@ -1,6 +1,7 @@
 #include "ChatText.h"
 #include <cstdint>
 #include "../SharedConstants.h"
+#include "../locale/I18n.h"
 #include "../util/StringUtils.h"
 #include "../world/entity/player/Player.h"
 
@@ -27,7 +28,17 @@ std::string ChatText::format(const std::string& playerName, const std::string& t
 }
 
 std::string ChatText::format(const ChatLine& line) {
-    return line.speaker == ChatSpeaker::Server ? fromServer(line.text) : format(line.name, line.text);
+    switch (line.speaker) {
+    case ChatSpeaker::Player: return format(line.name, line.text);
+    case ChatSpeaker::Server: return fromServer(line.name.empty() ? line.text : line.name + ": " + line.text);
+    case ChatSpeaker::Operator: return getOperatorName(line) + ": " + line.text;
+    case ChatSpeaker::Game: break;
+    }
+    return line.text;
+}
+
+std::string ChatText::getOperatorName(const ChatLine& line) {
+    return line.name.empty() ? I18n::get("players.operator") : line.name;
 }
 
 std::string ChatText::fromServer(const std::string& text) {

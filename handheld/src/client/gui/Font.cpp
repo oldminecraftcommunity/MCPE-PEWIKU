@@ -132,6 +132,10 @@ int Font::width(const std::string& str) {
     return glyphs.width(str);
 }
 
+int Font::advance(const std::string& str) {
+    return glyphs.layout(str, true, [](FontGlyphs::Glyph, FontGlyphs::Style, int, int) {});
+}
+
 int Font::height(const std::string& str) {
     int h = 0;
     bool hasLine = false;

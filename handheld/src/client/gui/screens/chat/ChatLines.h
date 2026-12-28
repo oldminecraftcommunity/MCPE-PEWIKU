@@ -9,7 +9,7 @@
 
 struct ChatMessage;
 
-// The messages broken into lines: the name with its face stands once above the messages in a row of one speaker. The
+// The messages broken into lines: the name with its sign stands once before the messages in a row of one speaker. The
 // game and the open chat break them alike. In the game each line lies on a dark strip and fades with its message.
 class ChatLines : public GuiComponent
 {
@@ -31,13 +31,22 @@ public:
     void render(Minecraft* minecraft, int first, int y, const IntRectangle& area);
 
 private:
-    struct Line {
-        std::string name; // only in the first line of a group
-        ChatSpeaker speaker;
+    enum class Sign { None, Face, Announcement };
+    // A piece of a line with one color
+    struct Part {
         std::string text;
-        int textX;
+        int x, color;
+    };
+    struct Line {
+        Sign sign; // only in the first line of a group, like the name
+        std::vector<Part> parts;
+        int right;
         float opacity;
     };
+
+    void add(Font& font, const ChatMessage& message, bool isFirstOfGroup, int textWidth, float opacity);
+    // A part of the message's text, the nick in it has its own color
+    static void addText(Font& font, const ChatMessage& message, size_t start, size_t length, Line& line);
     void renderLine(Minecraft* minecraft, const Line& line, int y);
 
     const bool isInGame;
