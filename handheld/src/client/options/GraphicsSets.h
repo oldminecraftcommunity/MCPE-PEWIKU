@@ -9,6 +9,7 @@ struct GraphicsValues {
     // As in Options: 0 is 256 blocks, each next one is half as far
     int viewDistance;
     bool fancyGraphics, fancySkies, animateTextures;
+    bool groundBlending, softMobShadows, cloudShadows, smoothing;
 
     bool operator==(const GraphicsValues&) const = default;
 };
@@ -17,9 +18,9 @@ namespace GraphicsSets {
 
 constexpr GraphicsValues get(GraphicsSet set) {
     switch (set) {
-    case GraphicsSet::Fast: return {2, false, false, false};
-    case GraphicsSet::Usual: return {1, true, true, true};
-    case GraphicsSet::Fancy: return {0, true, true, true};
+    case GraphicsSet::Fast: return {2, false, false, false, false, false, false, false};
+    case GraphicsSet::Usual: return {1, true, true, true, true, true, false, false};
+    case GraphicsSet::Fancy: return {0, true, true, true, true, true, false, false};
     }
     return {};
 }

@@ -53,6 +53,7 @@
 #include "../util/Profiler.h"
 #include "../network/packet/InteractPacket.h"
 #ifndef STANDALONE_SERVER
+#include "renderer/ChunkShader.h"
 #include "renderer/LightTexture.h"
 #include "renderer/Textures.h"
 #include "gui/screens/DeathScreen.h"
@@ -1266,6 +1267,7 @@ void Minecraft::onGraphicsReset() {
     font->onGraphicsReset();
 
     LightTexture::onGraphicsReset();
+    ChunkShader::onGraphicsReset();
     if (levelRenderer) levelRenderer->onGraphicsReset();
     if (gameRenderer) gameRenderer->onGraphicsReset();
 
@@ -1333,7 +1335,7 @@ void Minecraft::optionUpdated(const Options::Option* option, bool value) {
         option == &Options::Option::SWAP_JUMP_SNEAK
     ) {
         setSize(width, height);
-    } else if (option == &Options::Option::GRAPHICS && level) {
+    } else if ((option == &Options::Option::GRAPHICS || option == &Options::Option::GROUND_BLENDING) && level) {
         levelRenderer->allChanged();
     }
 #endif

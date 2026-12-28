@@ -14,6 +14,7 @@
 #include "../util/StringUtils.h"
 #include "OptionsFile.h"
 #include "options/GraphicsSets.h"
+#include "renderer/LightColors.h"
 
 class Minecraft;
 using StringVector = std::vector<std::string>;
@@ -61,6 +62,13 @@ public:
         static const Option WALK_CONTROL;
         static const Option TOUCH_BUTTON_SIZE;
         static const Option SWAP_JUMP_SNEAK;
+        static const Option SUNSET_LIGHT;
+        static const Option GROUND_BLENDING;
+        static const Option SOFT_MOB_SHADOWS;
+        static const Option CLOUD_SHADOWS;
+        static const Option HELD_LIGHT;
+        static const Option SMOOTHING;
+        static const Option WATER_RIPPLES;
 
         /*
         static Option* getItem(int id) {
@@ -148,7 +156,7 @@ public:
     int difficulty = Difficulty::NORMAL;
     bool hideGui = false;
     bool thirdPersonView = false;
-    float brightness = 0; // 0: as the light is, 1: dark places are the brightest
+    int brightness = LightColors::UsualBrightness;
 
     bool isFlying = false;
     bool fixedCamera = false;
@@ -164,12 +172,19 @@ public:
     bool isJoyTouchArea = false;
     bool useTouchScreen = false;
     float pixelsPerMillimeter = 0;
-    int walkControl = 0; // WalkControl
+    int walkControl = 0;        // WalkControl
     int touchButtonSize = 0;    // -1 is smaller than usual, 1 is larger
     bool isJumpSwapped = false; // the jump and sneaking change places
 
     bool fancySkies = false;
     bool animateTextures = false;
+    bool sunsetLight = false;    // the walls at the side of a low sun get its colour
+    bool groundBlending = false; // grass, sand, dirt and gravel go over into each other
+    bool softMobShadows = false;
+    bool cloudShadows = false;
+    bool heldLight = false; // a torch in the hand lights the picture, not the world
+    bool smoothing = false;
+    bool waterRipples = true;
 
     bool playScreenTabs = false; // worlds and servers apart; the button on the screen itself changes it
 
@@ -183,6 +198,7 @@ public:
     static std::vector<int> DIFFICULTY_LEVELS;
     static std::vector<int> RENDER_DISTANCE_LEVELS;
     static std::vector<int> GUI_SIZE_LEVELS;
+    static std::vector<int> BRIGHTNESS_LEVELS;
     static std::vector<int> WALK_CONTROLS;
     static std::vector<int> TOUCH_BUTTON_SIZES;
 
@@ -220,7 +236,10 @@ public:
 
     /// Empty when the player has a set of his own
     std::optional<GraphicsSet> getGraphicsSet() const {
-        return GraphicsSets::find({viewDistance, fancyGraphics, fancySkies, animateTextures});
+        return GraphicsSets::find(
+            {viewDistance, fancyGraphics, fancySkies, animateTextures, groundBlending, softMobShadows, cloudShadows,
+             smoothing}
+        );
     }
     void setGraphicsSet(GraphicsSet set);
 

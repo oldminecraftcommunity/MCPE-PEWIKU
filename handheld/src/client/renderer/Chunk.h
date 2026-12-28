@@ -5,31 +5,38 @@
 
 #include <vector>
 
+#include "RebuildQueue.h"
 #include "RenderChunk.h"
 #include "../../world/level/TilePos.h"
 #include "../../world/phys/AABB.h"
 #include "../../world/phys/Vec3.h"
 
+class ColdMap;
 class Level;
 class Entity;
 class Culler;
+class TileRenderer;
 class Tesselator;
 class RenderRegion;
 
 // @note: TileEntity stuff is stripped away
 class Chunk
 {
-    static constexpr int NumLayers = 3;
+    // Of the tiles, see Tile::getRenderLayer
+    static constexpr int NumTileLayers = 3;
 
 public:
-    Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf);
+    static constexpr int NumLayers = NumTileLayers + 1;
+    // Lies over the opaque layer, see TileRenderer::getCovers
+    static constexpr int CoverLayer = NumTileLayers;
+
+    // coldMap, isGroundBlending: see TileRenderer; ptrBuf: a buffer for each layer
+    Chunk(Level* level_, ColdMap* coldMap, bool isGroundBlending, int x, int y, int z, int size, GLuint* ptrBuf);
 
     // False if the chunk is there already
     bool setPos(int x, int y, int z);
 
     void rebuild();
-    void setDirty();
-    bool isDirty() const;
     bool isBuilt() const;
     void reset();
 
@@ -54,17 +61,23 @@ public:
     AABB bb;
 
     bool visible = false;
+    ChunkChange change = ChunkChange::None;
 
     RenderChunk renderChunk[NumLayers];
 
+    // How far in blocks a tile changes the look of others: how snow spreads
+    static constexpr int Margin = 3;
+
 private:
     // False if there is nothing to draw
-    bool buildLayer(int layer, const std::vector<TilePos>& positions, RenderRegion& region);
+    bool buildLayer(int layer, const std::vector<TilePos>& positions, RenderRegion& region, TileRenderer& tileRenderer);
+    bool buildCovers(const TileRenderer& tileRenderer);
 
+    ColdMap* coldMap;
+    bool isGroundBlending;
     Tesselator& t;
     GLuint* vboBuffers;
     bool compiled = false;
-    bool dirty = false;
     bool _empty = true;
 };
 

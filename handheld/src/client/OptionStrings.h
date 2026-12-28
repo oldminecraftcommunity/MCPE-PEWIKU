@@ -19,8 +19,15 @@ public:
     static constexpr const char* Graphics_FancyGraphics = "gfx_fancygraphics";
     static constexpr const char* Graphics_FancySkies = "gfx_fancyskies";
     static constexpr const char* Graphics_AnimateTextures = "gfx_animatetextures";
+    static constexpr const char* Graphics_SunsetLight = "gfx_sunsetlight";
+    static constexpr const char* Graphics_GroundBlending = "gfx_groundblending";
+    static constexpr const char* Graphics_SoftMobShadows = "gfx_softmobshadows";
+    static constexpr const char* Graphics_CloudShadows = "gfx_cloudshadows";
+    static constexpr const char* Graphics_HeldLight = "gfx_heldlight";
+    static constexpr const char* Graphics_Smoothing = "gfx_smoothing";
+    static constexpr const char* Graphics_WaterRipples = "gfx_waterripples";
     static constexpr const char* Graphics_HideGUI = "gfx_hidegui";
-    static constexpr const char* Graphics_Gamma = "gfx_gamma";
+    static constexpr const char* Graphics_Brightness = "gfx_brightness";
     static constexpr const char* Graphics_ViewBobbing = "gfx_viewbobbing";
     static constexpr const char* Graphics_OutlineSelection = "gfx_outlineselection";
     static constexpr const char* Graphics_HotbarLines = "gfx_hotbarlines";

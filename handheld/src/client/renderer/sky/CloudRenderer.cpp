@@ -7,7 +7,6 @@
 #include "../../../util/Mth.h"
 
 constexpr float Thickness = 4;
-constexpr float BlocksPerTick = 0.03f;
 
 constexpr float LowestAlpha = 0.07f, HighestAlpha = 0.96f;
 

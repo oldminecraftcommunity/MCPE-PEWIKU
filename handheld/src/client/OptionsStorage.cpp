@@ -88,10 +88,17 @@ template <class Visitor> void Options::visitSaved(Visitor& visit) {
     visit(OptionStrings::Graphics_FancyGraphics, fancyGraphics);
     visit(OptionStrings::Graphics_FancySkies, fancySkies);
     visit(OptionStrings::Graphics_AnimateTextures, animateTextures);
+    visit(OptionStrings::Graphics_SunsetLight, sunsetLight);
+    visit(OptionStrings::Graphics_GroundBlending, groundBlending);
+    visit(OptionStrings::Graphics_SoftMobShadows, softMobShadows);
+    visit(OptionStrings::Graphics_CloudShadows, cloudShadows);
+    visit(OptionStrings::Graphics_HeldLight, heldLight);
+    visit(OptionStrings::Graphics_Smoothing, smoothing);
+    visit(OptionStrings::Graphics_WaterRipples, waterRipples);
     visit(OptionStrings::Graphics_ViewBobbing, bobView);
     visit(OptionStrings::Graphics_OutlineSelection, outlineSelection);
     visit(OptionStrings::Graphics_HotbarLines, hotbarLines);
-    visit(OptionStrings::Graphics_Gamma, brightness, 0.f, 1.f);
+    visit(OptionStrings::Graphics_Brightness, brightness, 0, LightColors::Brightnesses - 1);
     visit(OptionStrings::Graphics_Fov, fov, (int)FOV_MIN_VALUE, (int)FOV_MAX_VALUE);
     visit(OptionStrings::Graphics_GuiSize, guiSize, -1, 1);
     visit(OptionStrings::Graphics_HideGUI, hideGui);

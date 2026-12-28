@@ -10,6 +10,7 @@
 #include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../../locale/I18n.h"
+#include "../../../renderer/LightColors.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -116,6 +117,12 @@ std::string OptionRow::describe(float share) const {
         const int step = SliderRowLayout::nearestStep(share, (int)values.size());
         constexpr int Farthest = 256; // each next value is half as far
         return I18n::get("options.renderDistance." + std::to_string(Farthest >> values[step]));
+    }
+    if (option == &Option::GAMMA) {
+        static constexpr const char* Names[] = {
+            "options.gamma.min", "options.gamma.low", "options.gamma.normal", "options.gamma.high", "options.gamma.max"
+        };
+        return I18n::get(Names[SliderRowLayout::nearestStep(share, LightColors::Brightnesses)]);
     }
     const float minimum = options.getProgrssMin(option);
     const int value = (int)std::lround(minimum + share * (options.getProgrssMax(option) - minimum));

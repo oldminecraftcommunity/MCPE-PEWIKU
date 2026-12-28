@@ -25,8 +25,10 @@ add_executable(pewiku_tests
     FireTest.cpp
     FontGlyphsTest.cpp
     Golden.cpp
+    GroundBlendTest.cpp
     GuestTest.cpp
     HeldItemModelsTest.cpp
+    HeldLightTest.cpp
     GuiLayoutTest.cpp
     GuiScaleTest.cpp
     LevelDatTest.cpp
@@ -51,6 +53,7 @@ add_executable(pewiku_tests
     LightTest.cpp
     LoadingScreenTest.cpp
     SideLightTest.cpp
+    SidePatternTest.cpp
     SkyTest.cpp
     StickMotionTest.cpp
     StringUtilsTest.cpp
@@ -92,12 +95,21 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/hud/TouchControlsLayout.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/player/input/touchscreen/TouchControls.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldItemModels.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/LightColors.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/RenderRegion.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SideLight.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/culling/Frustum.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/SurfaceTint.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/ColdMap.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/GroundBlend.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/SidePattern.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/SidePicture.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TerrainAtlas.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TileCopies.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TileMargins.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/CloudPattern.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/CloudShadeMap.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/SkyColors.cpp"
     # Only the dedicated server has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/server/ArgumentsSettings.cpp"

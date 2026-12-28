@@ -6,6 +6,7 @@
 #include <map>
 #include "RenderChunk.h"
 #include "gles.h"
+#include "LightColors.h"
 #include "VertecDecl.h"
 #include "../../world/level/CellLight.h"
 #include "../../world/phys/Vec3.h"
@@ -48,7 +49,7 @@ public:
     void colorABGR(int c);
 
     // Vertices with light get its colour from LightTexture when they are drawn
-    void light(const CellLight& light);
+    void light(const CellLight& light, SkyPart part = SkyPart::Whole);
 
     void normal(float x, float y, float z);
     // While this is on, a vertex holds the normal of its quad in place of a colour. See EntityShading
@@ -56,6 +57,8 @@ public:
     void voidBeginAndEndCalls(bool doVoid);
 
     void tex(float u, float v);
+    // Until the end the places in the picture of the blocks turn into those in TerrainTexture
+    void useTerrain() { isTerrain = true; }
 
     void vertex(float x, float y, float z);
     void vertexUV(float x, float y, float z, float u, float v);
@@ -119,6 +122,7 @@ private:
     bool hasColor = false;
     bool hasLight = false;
     bool hasTexture = false;
+    bool isTerrain = false;
     bool _noColor = false;
     bool _useNormals = false;
     bool _voidBeginEnd = false;

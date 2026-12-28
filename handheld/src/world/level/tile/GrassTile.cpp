@@ -25,7 +25,7 @@ int GrassTile::getTexture(int face, int data) {
 }
 
 int GrassTile::getColor(LevelSource* level, int x, int y, int z) {
-    return GrassColor::vary(GrassColor::Default, x, z);
+    return GrassColor::Default;
 }
 
 void GrassTile::tick(Level* level, int x, int y, int z, Random* random) {

@@ -1,5 +1,6 @@
 #include "FixedFunction.h"
 #include "CameraMatrix.h"
+#include "HeldLight.h"
 #include "../../platform/log.h"
 
 #include <algorithm>
@@ -39,11 +40,14 @@ uniform float ambientLight;
 uniform vec3 lightDirections[6];
 uniform float lightStrengths[6];
 uniform vec4 fogPlanes[2];
+uniform vec4 heldLamps[8]; // HeldLight::Lamp
+uniform vec3 shadePlace; // CloudShades: x, z, strength
 
 VARYING vec2 atlasPoint;
 VARYING vec2 lightPoint;
 VARYING vec4 tint;
 VARYING vec2 fogPoint;
+VARYING vec3 shadePoint;
 
 float getLight(vec3 eye) {
     vec3 n = normalize((modelView * vec4(normal, 0.0)).xyz);
@@ -61,7 +65,13 @@ void main() {
     gl_Position = projection * eye;
     fogPoint = vec2(dot(fogPlanes[0], eye), dot(fogPlanes[1], eye));
     atlasPoint = uv;
-    lightPoint = (lightMatrix * vec4(lightUv, 0.0, 1.0)).xy;
+    float light = 0.0;
+    for (int i = 0; i < 8; ++i) light = max(light, heldLamps[i].w - distance(position, heldLamps[i].xyz));
+    // 256: LightTexture::UnitsPerLevel
+    lightPoint = (lightMatrix * vec4(max(lightUv.x, light * 256.0), lightUv.y, 0.0, 1.0)).xy;
+    // As in ChunkShader
+    float openness = mod(lightUv.y / 256.0, 16.0) / 15.0;
+    shadePoint = vec3((position.xz + shadePlace.xy) / 1024.0, openness * openness * shadePlace.z);
     tint = color;
     if (lighting) tint.rgb = clamp(tint.rgb * getLight(eye.xyz), 0.0, 1.0);
 #if __VERSION__ >= 300
@@ -90,13 +100,30 @@ VARYING vec2 atlasPoint;
 VARYING vec2 lightPoint;
 VARYING vec4 tint;
 VARYING vec2 fogPoint; // its length is the distance
+VARYING vec3 shadePoint;
 
-uniform sampler2D atlas, lightMap;
-uniform bool textured, lightMapped, flatColor, fogFadesAlpha;
+uniform sampler2D atlas, lightMap, shades;
+uniform bool textured, lightMapped, flatColor, fogFadesAlpha, smoothPixels;
 uniform float alphaCutoff;
 uniform vec3 fogColor, sunFogColor; // away from the sun and at its side
 uniform float sunSide;
 uniform vec3 fog; // start, 1 / length, density of the exponential fog
+uniform float mirrorHeight; // RadialFog::mirror, 0 for what is not water
+
+// Smaller copies come later than they would, where the texture has them
+vec4 takeAtlas(vec2 place) {
+#if __VERSION__ >= 300
+    if (smoothPixels) {
+        // As in ChunkShader
+        vec2 size = vec2(textureSize(atlas, 0));
+        vec2 texel = place * size;
+        vec2 edge = floor(texel + 0.5);
+        vec2 width = clamp(fwidth(texel), 0.0001, 1.0);
+        place = (edge + clamp((texel - edge) / width, -0.5, 0.5)) / size;
+    }
+#endif
+    return SAMPLE(atlas, place, -0.5);
+}
 
 void main() {
 #if __VERSION__ >= 300
@@ -104,11 +131,17 @@ void main() {
 #else
     vec4 color = tint;
 #endif
-    if (textured) color *= SAMPLE(atlas, atlasPoint);
+    if (textured) color *= takeAtlas(atlasPoint);
     if (color.a <= alphaCutoff) discard;
     if (lightMapped) color.rgb *= SAMPLE(lightMap, lightPoint).rgb;
+    if (shadePoint.z > 0.0) color.rgb *= 1.0 - shadePoint.z * SAMPLE(shades, shadePoint.xy).r * vec3(1.0, 0.92, 0.7);
     float far = length(fogPoint);
     float fade = fog.z > 0.0 ? 1.0 - exp(-far * fog.z) : clamp((far - fog.x) * fog.y, 0.0, 1.0);
+    if (mirrorHeight > 0.0) {
+        float flatness = 1.0 - mirrorHeight / length(vec2(mirrorHeight, far));
+        fade = 1.0 - (1.0 - fade) * (1.0 - 0.8 * pow(flatness, 5.0));
+        color.a = mix(color.a, 1.0, fade);
+    }
     // As in SkyColors
     float glow = 0.5 + 0.5 * sunSide * fogPoint.x / max(far, 0.0001);
     vec3 haze = mix(fogColor, sunFogColor, glow * glow);
@@ -139,7 +172,9 @@ struct Pipeline {
 
     GLint textured = -1, lightMapped = -1, flatColor = -1, alphaCutoff = -1;
     GLint fog = -1, fogColor = -1, sunFogColor = -1, sunSide = -1, fogPlanes = -1, fogFadesAlpha = -1;
+    GLint mirrorHeight = -1;
     GLint lighting = -1, ambientLight = -1, lightDirections = -1, lightStrengths = -1;
+    GLint heldLamps = -1, smoothPixels = -1, shadePlace = -1;
 
     GLenum textureUnit = GL_TEXTURE0;
     GLuint coordinates = Uv;
@@ -292,12 +327,17 @@ bool FixedFunction::initialize() {
     state.sunSide = find("sunSide");
     state.fogPlanes = find("fogPlanes");
     state.fogFadesAlpha = find("fogFadesAlpha");
+    state.mirrorHeight = find("mirrorHeight");
     state.lighting = find("lighting");
     state.ambientLight = find("ambientLight");
     state.lightDirections = find("lightDirections");
     state.lightStrengths = find("lightStrengths");
+    state.heldLamps = find("heldLamps");
+    state.smoothPixels = find("smoothPixels");
+    state.shadePlace = find("shadePlace");
     glUniform1i(find("atlas"), 0);
     glUniform1i(find("lightMap"), 1);
+    glUniform1i(find("shades"), 3);
     state.set(GL_ALPHA_TEST, false);
     FixedFunction::endRadialFog();
     glVertexAttrib4fv(Color, state.color);
@@ -359,6 +399,7 @@ void FixedFunction::beginRadialFog(
     glUniform4fv(state.fogPlanes, 2, planes[0]);
     glUniform3f(state.fog, start / end, end / (end - start), 0);
     glUniform1i(state.fogFadesAlpha, fadeAlpha);
+    glUniform1f(state.mirrorHeight, 0);
     glUniform3fv(state.fogColor, 1, haze);
     glUniform3fv(state.sunFogColor, 1, sunHaze);
     glUniform1f(state.sunSide, sunSide);
@@ -369,9 +410,26 @@ void FixedFunction::endRadialFog() {
     const GLfloat depth[2][4] = {{0, 0, 1, 0}, {0, 0, 0, 0}};
     glUniform4fv(state.fogPlanes, 2, depth[0]);
     glUniform1i(state.fogFadesAlpha, false);
+    glUniform1f(state.mirrorHeight, 0);
     state.isFogRadial = false;
     state.uploadFog();
     state.uploadFogColor();
+}
+
+void FixedFunction::setFogMirror(float height) {
+    glUniform1f(state.mirrorHeight, height);
+}
+
+void FixedFunction::setHeldLamps(const GLfloat* lamps) {
+    glUniform4fv(state.heldLamps, HeldLight::MaxLamps, lamps);
+}
+
+void FixedFunction::setSmoothPixels(bool isOn) {
+    glUniform1i(state.smoothPixels, isOn);
+}
+
+void FixedFunction::setCloudShades(float x, float z, float strength) {
+    glUniform3f(state.shadePlace, x, z, strength);
 }
 
 void glMatrixMode(GLenum mode) {

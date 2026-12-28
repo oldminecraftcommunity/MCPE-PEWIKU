@@ -1,12 +1,15 @@
 #include "TileRenderer.h"
 
 #include <algorithm>
-#include <cmath>
+#include <array>
 #include <utility>
 
 #include "../Minecraft.h"
-#include "SurfaceTint.h"
+#include "HeldLight.h"
+#include "SideLight.h"
 #include "Tesselator.h"
+#include "surface/PlaceHash.h"
+#include "surface/TerrainAtlas.h"
 
 #include "../../world/level/LevelSource.h"
 #include "../../world/level/tile/Tile.h"
@@ -24,29 +27,6 @@
 #include "tileentity/TileEntityRenderer.h"
 #include "EntityTileRenderer.h"
 
-// Light a block face gets by its direction, as red, green, blue factors: the top a little warm, the
-// rest a little cool. In luma the top is 1.0, north and south (-Z, +Z) 0.8, west and east (-X, +X)
-// 0.6, the bottom 0.5.
-constexpr float ShadeBottom[3] = {0.50f, 0.50f, 0.50f};
-constexpr float ShadeTop[3] = {1.00f, 1.00f, 1.00f};
-constexpr float ShadeNorthSouth[3] = {0.80f, 0.80f, 0.80f};
-constexpr float ShadeWestEast[3] = {0.60f, 0.60f, 0.60f};
-
-static const float* const FaceShades[6] = {
-    ShadeBottom, ShadeTop, ShadeNorthSouth, ShadeNorthSouth, ShadeWestEast, ShadeWestEast,
-};
-
-// Two triangles blend the values at the corners of a side as the bilinear blend does only if both diagonals
-// add up to the same; the difference, summed over red, green and blue, is the twist. Below this twist
-// a channel is off by under 1.3 of 255 levels at most.
-constexpr float MaxTwist = 0.02f;
-
-// How much a light level more adds to red, green and blue together at this level, see LightTexture
-static float getBrightnessOfLevel(float level) {
-    const float rest = 4 - level / 5;
-    return 0.8f / (rest * rest);
-}
-
 static float getDepth(const Tile* tt, int face) {
     switch (face) {
     case Facing::DOWN: return 1 - tt->yy0;
@@ -58,114 +38,183 @@ static float getDepth(const Tile* tt, int face) {
     }
 }
 
-static void splitColor(int color, float* rgb) {
-    rgb[0] = ((color >> 16) & 0xff) / 255.0f;
-    rgb[1] = ((color >> 8) & 0xff) / 255.0f;
-    rgb[2] = (color & 0xff) / 255.0f;
-}
-
 void TileRenderer::lightTile(Tile* tt, int x, int y, int z) {
-    float color[3];
-    splitColor(tt->getColor(level, x, y, z), color);
+    const int whole = tt->getColor(level, x, y, z);
+    float color[4] = {0, 0, 0, 1};
+    for (int i = 0; i < 3; ++i)
+        color[i] = (whole >> (16 - 8 * i) & 0xff) / 255.0f;
+    // The colour of these plants changes with that of the grass
+    if (tt == Tile::tallgrass || tt == Tile::reeds) sidePainter.paintGrass(x, y, z, color);
     Tesselator::instance.color(color[0], color[1], color[2]);
     Tesselator::instance.light(tt->getLight(level, x, y, z));
 }
 
 void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color) {
-    float* rgb = sideColor;
-    splitColor(color, rgb);
-    for (int k = 0; k < 3; ++k)
-        rgb[k] *= FaceShades[face][k];
-
     // Lava glows evenly
-    isSideSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
-    sideTint = SurfaceTint::get(tt);
-    if (isSideSmooth) {
-        sideLight.calculate(level, tt, x, y, z, face, depth);
-        return;
-    }
-    if (sideTint) sideTint->apply(x + 0.5f, z + 0.5f, rgb);
-    const bool isInside = depth < 1;
-    Tesselator::instance.color(rgb[0], rgb[1], rgb[2]);
-    Tesselator::instance.light(
-        isInside ? tt->getLight(level, x, y, z)
-                 : tt->getLight(level, x + Facing::STEP_X[face], y + Facing::STEP_Y[face], z + Facing::STEP_Z[face])
-    );
+    const bool isSmooth = Minecraft::useAmbientOcclusion && tt->material != Material::lava;
+    sidePainter.setSide(tt, x, y, z, face, depth, isSmooth);
+    sidePainter.setSurface(tt, face, color);
+    sideTile = tt;
+    sideX = x;
+    sideY = y;
+    sideZ = z;
+    sideFace = face;
+    isSideLit = true;
 }
 
 void TileRenderer::tesselateSide(const Corner* q) {
-    Tesselator& t = Tesselator::instance;
-    if (!isSideSmooth) {
+    if (!isSideLit) {
         for (int k = 0; k < 4; ++k)
-            t.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+            Tesselator::instance.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
         return;
     }
-
-    SideLight::Point points[4];
-    for (int i = 0; i < 4; ++i)
-        points[i] = sideLight.at(q[i].x, q[i].y, q[i].z);
-
-    float colors[4][3];
-    for (int i = 0; i < 4; ++i) {
-        std::copy(sideColor, sideColor + 3, colors[i]);
-        if (sideTint) sideTint->apply(q[i].x, q[i].z, colors[i]);
+    if (cover) {
+        tesselateCover(q);
+        return;
     }
-    tesselateSide(q, points, colors);
+    if (!isSideInParts) {
+        putSide(q);
+        return;
+    }
+    const SidePicture picture(q);
+    for (const SidePattern::Part& part : sidePattern->getParts(sideTile, sideX, sideY, sideZ, sideFace, picture)) {
+        Corner corners[4];
+        if (picture.cut(part.pixels, corners)) putSide(corners, part.tone);
+    }
 }
 
-static void putCorner(const TileRenderer::Corner& corner, const SideLight::Point& point, const float* color) {
-    Tesselator& t = Tesselator::instance;
-    t.color(color[0] * point.shade, color[1] * point.shade, color[2] * point.shade);
-    t.light(point.light);
-    t.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
+void TileRenderer::putSide(const Corner* q, const std::array<float, 3>& tone) {
+    SideVertex corners[4];
+    for (int k = 0; k < 4; ++k) {
+        corners[k] = sidePainter.getCorner(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+        for (int i = 0; i < 3; ++i)
+            corners[k].color[i] *= tone[i];
+    }
+    std::array<SideVertex, 8> halves;
+    for (const SideVertex& vertex : SideVertex::split(corners, halves))
+        vertex.put();
 }
 
-void TileRenderer::tesselateSide(const Corner* q, const SideLight::Point* points, const float colors[4][3]) {
-    float brightness[4];
-    for (int i = 0; i < 4; ++i)
-        brightness[i] = points[i].shade * (colors[i][0] + colors[i][1] + colors[i][2]);
-    const CellLight light02 = points[0].light + points[2].light, light13 = points[1].light + points[3].light;
-    const float brightest =
-        (std::max)((std::max)(light02.block, light02.sky), (std::max)(light13.block, light13.sky)) / 2;
-    const float twist = std::fabs(brightness[0] - brightness[1] + brightness[2] - brightness[3]) +
-                        (std::fabs(light02.block - light13.block) + std::fabs(light02.sky - light13.sky)) *
-                            getBrightnessOfLevel((std::min)(brightest, 15.0f));
+void TileRenderer::tesselateGlassPane(ThinFenceTile& tt, int x, int y, int z, bool n, bool s, bool w, bool e) {
+    constexpr int Size = TerrainAtlas::TileSize, Middle = Size / 2;
+    // The edges lie on the block above and below
+    constexpr float Gap = 0.001f, LastPixel = Size - 0.01f;
+    const int texture = tt.getTexture(0, 0);
+    const auto toPlace = [](int tile, float pixel) { return (tile * Size + pixel) / (TerrainAtlas::Columns * Size); };
+    const float u0 = toPlace(texture % TerrainAtlas::Columns, 0),
+                u1 = toPlace(texture % TerrainAtlas::Columns, LastPixel);
+    const float v0 = toPlace(texture / TerrainAtlas::Columns, 0),
+                v1 = toPlace(texture / TerrainAtlas::Columns, LastPixel);
 
-    if (twist > MaxTwist) {
-        // Four triangles around the middle, which takes the mean of the corners as the bilinear
-        // blend does. Two would bend the shade along the diagonal they share.
-        Corner m = {0, 0, 0, 0, 0};
-        SideLight::Point middle = {0, (light02 + light13) * 0.25f};
-        float middleColor[3] = {0, 0, 0};
-        for (int i = 0; i < 4; ++i) {
-            m.x += q[i].x / 4;
-            m.y += q[i].y / 4;
-            m.z += q[i].z / 4;
-            m.u += q[i].u / 4;
-            m.v += q[i].v / 4;
-            middle.shade += points[i].shade / 4;
-            for (int k = 0; k < 3; ++k)
-                middleColor[k] += colors[i][k] / 4;
-        }
-        // Two quads of the middle and three corners each. The tesselator cuts a quad along its first
-        // and third vertex, so each quad gives two of the triangles around the middle.
-        constexpr int halves[2][3] = {{0, 1, 2}, {2, 3, 0}};
-        for (int h = 0; h < 2; ++h) {
-            putCorner(m, middle, middleColor);
-            for (int j = 0; j < 3; ++j) {
-                const int i = halves[h][j];
-                putCorner(q[i], points[i], colors[i]);
+    const bool isAlone = !n && !s && !w && !e;
+    for (const bool isAlongX : {true, false}) {
+        const int from = isAlone || (isAlongX ? w : n) ? 0 : Middle, to = isAlone || (isAlongX ? e : s) ? Size : Middle;
+        if (from == to) continue;
+        for (const bool isBack : {false, true}) {
+            const float first = isBack ? 1.0f : 0.0f, last = 1 - first;
+            const auto getCorner = [&](float along, float up, float u, float v) {
+                return Corner{x + (isAlongX ? along : 0.5f), y + up, z + (isAlongX ? 0.5f : along), u, v};
+            };
+            const Corner whole[4] = {
+                getCorner(first, 1 - Gap, u0, v0), getCorner(first, Gap, u0, v1), getCorner(last, Gap, u1, v1),
+                getCorner(last, 1 - Gap, u1, v0)
+            };
+            const SidePicture picture(whole);
+            const int left = isBack ? Size - to : from, right = isBack ? Size - from : to;
+            for (const SidePattern::Part& part : sidePattern->getPane(tt, x, y, z, picture, left, right)) {
+                Corner corners[4];
+                if (!picture.cut(part.pixels, corners)) continue;
+                for (const Corner& corner : corners)
+                    Tesselator::instance.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
             }
         }
-        return;
     }
+}
 
-    for (int k = 0; k < 4; ++k)
-        putCorner(q[k], points[k], colors[k]);
+void TileRenderer::addCovers(Tile* tt, int x, int y, int z, int face) {
+    for (const GroundBlend::Cover& each : groundBlend->getCovers(tt, x, y, z, face)) {
+        // A fringe belongs to the upper side of its tile, and its picture never turns
+        sidePainter.setSurface(each.tile, each.isFringe ? Facing::UP : face, each.tile->getColor(level, x, y, z));
+        cover = &each;
+        renderFace(each.isFringe ? Tile::grass : each.tile, (float)x, (float)y, (float)z, face, each.texture);
+        cover = nullptr;
+    }
+}
+
+void TileRenderer::tesselateCover(const Corner* q) {
+    // The pictures of fringes have nothing below this part of the side
+    constexpr float FringeHeight = 5 / 16.0f;
+
+    const auto mix = [](const Corner& a, const Corner& b, float share) {
+        return Corner{
+            Mth::lerp(a.x, b.x, share), Mth::lerp(a.y, b.y, share), Mth::lerp(a.z, b.z, share),
+            Mth::lerp(a.u, b.u, share), Mth::lerp(a.v, b.v, share)
+        };
+    };
+
+    // The corners by their places along the two axes of the side
+    const int* axes = SideLight::Axes[sideFace];
+    const Corner middle = mix(q[0], q[2], 0.5f);
+    const float middles[3] = {middle.x, middle.y, middle.z};
+    Corner corners[2][2];
+    int places[4][2];
+    for (int k = 0; k < 4; ++k) {
+        const float position[3] = {q[k].x, q[k].y, q[k].z};
+        for (int axis = 0; axis < 2; ++axis)
+            places[k][axis] = position[axes[axis + 1]] > middles[axes[axis + 1]];
+        corners[places[k][0]][places[k][1]] = q[k];
+    }
+    if (cover->isFringe)
+        for (auto& line : corners)
+            line[0] = mix(line[1], line[0], FringeHeight);
+
+    GroundBlend::cut(cover->shares, pieces);
+    for (const GroundBlend::Piece& piece : pieces) {
+        SideVertex vertices[4];
+        for (int k = 0; k < 4; ++k) {
+            const int i = places[k][0] ? piece.i1 : piece.i0, j = places[k][1] ? piece.j1 : piece.j0;
+            const float alongI = i / (float)GroundBlend::Parts, alongJ = j / (float)GroundBlend::Parts;
+            const Corner corner =
+                mix(mix(corners[0][0], corners[1][0], alongI), mix(corners[0][1], corners[1][1], alongI), alongJ);
+            vertices[k] = sidePainter.getCorner(corner.x, corner.y, corner.z, corner.u, corner.v, cover->shares[i][j]);
+        }
+        std::array<SideVertex, 8> halves;
+        const auto quads = SideVertex::split(vertices, halves);
+        covers.insert(covers.end(), quads.begin(), quads.end());
+    }
 }
 
 TileRenderer::TileRenderer(LevelSource* level /* = nullptr */)
-    : level(level), fixedTexture(-1), xFlipTexture(false), noCulling(false), isSideSmooth(false), sideTint(nullptr) {}
+    : level(level),
+      fixedTexture(-1),
+      xFlipTexture(false),
+      noCulling(false),
+      isSideLit(false),
+      sideTile(nullptr),
+      sideX(0),
+      sideY(0),
+      sideZ(0),
+      sideFace(0),
+      sidePainter(level, nullptr),
+      isSideInParts(false),
+      cover(nullptr) {}
+
+TileRenderer::TileRenderer(LevelSource* level, ColdMap* coldMap, bool isGroundBlending)
+    : level(level),
+      fixedTexture(-1),
+      xFlipTexture(false),
+      noCulling(false),
+      isSideLit(false),
+      sideTile(nullptr),
+      sideX(0),
+      sideY(0),
+      sideZ(0),
+      sideFace(0),
+      sidePainter(level, coldMap),
+      sidePattern(std::in_place, level),
+      isSideInParts(false),
+      groundBlend(std::in_place, level, isGroundBlending),
+      cover(nullptr) {}
 
 bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
     const int color = tt->getColor(level, x, y, z);
@@ -175,12 +224,20 @@ bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
         if (!noCulling && !tt->shouldRenderFace(level, nextX, nextY, nextZ, face)) continue;
 
         // Only the top of the grass takes its colour
-        const bool isPlain = tt == (Tile*)Tile::grass && face != Facing::UP;
+        const bool isPlain = tt == Tile::grass && face != Facing::UP;
         lightSide(tt, x, y, z, face, getDepth(tt, face), isPlain ? 0xffffff : color);
-        renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
+        int texture = tt->getTexture(level, x, y, z, face);
+        // The green over the side is a cover
+        if (groundBlend && isPlain && texture == TerrainAtlas::GrassSide) texture = TerrainAtlas::BareGrassSide;
+        // Only a few blocks of ice are scratched
+        if (groundBlend && tt == Tile::ice && getPlaceHash(x, y, z) > 0.2f) texture = TerrainAtlas::PlainIce;
+        isSideInParts = sidePattern && SidePattern::isInParts(tt, texture);
+        renderFace(tt, (float)x, (float)y, (float)z, face, texture);
+        isSideInParts = false;
+        if (groundBlend) addCovers(tt, x, y, z, face);
         changed = true;
     }
-    isSideSmooth = false;
+    isSideLit = false;
     return changed;
 }
 
@@ -872,7 +929,7 @@ bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
             tesselateSide(corners);
         }
     }
-    isSideSmooth = false;
+    isSideLit = false;
 
     tt->yy0 = yo0;
     tt->yy1 = yo1;
@@ -915,10 +972,11 @@ void TileRenderer::renderBlock(Tile* tt, LevelSource* level, int x, int y, int z
     t.addOffset(-0.5f, -0.5f, -0.5f);
     const CellLight center = tt->getLight(level, x, y, z);
     for (int face = 0; face < 6; ++face) {
-        const float* shade = FaceShades[face];
-        t.color(shade[0], shade[1], shade[2]);
+        const float shade = SidePainter::getFaceLight(tt, face);
+        t.color(shade, shade, shade);
         const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
-        t.light(CellLight::brighter(center, tt->getLight(level, nextX, nextY, nextZ)));
+        const CellLight light = CellLight::brighter(center, tt->getLight(level, nextX, nextY, nextZ));
+        t.light(HeldLight::add(light, Vec3(x + 0.5f, y + 0.5f, z + 0.5f)));
         renderFace(tt, 0, 0, 0, face, tt->getTexture(face));
     }
     t.addOffset(0.5f, 0.5f, 0.5f);
@@ -941,7 +999,7 @@ bool TileRenderer::tesselateCactusInWorld(Tile* tt, int x, int y, int z) {
         t.addOffset(dx * inset, 0, dz * inset);
         changed = true;
     }
-    isSideSmooth = false;
+    isSideLit = false;
     return changed;
 }
 
@@ -1311,7 +1369,7 @@ bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
         renderFace(tt, (float)x, (float)y, (float)z, face, tt->getTexture(level, x, y, z, face));
     }
     xFlipTexture = false;
-    isSideSmooth = false;
+    isSideLit = false;
     return true;
 }
 
@@ -1342,7 +1400,7 @@ bool TileRenderer::tesselateDoorInWorld(Tile* tt, int x, int y, int z) {
         renderFace(tt, (float)x, (float)y, (float)z, face, xFlipTexture ? -tex : tex);
     }
     xFlipTexture = false;
-    isSideSmooth = false;
+    isSideLit = false;
     return true;
 }
 
@@ -1774,7 +1832,6 @@ void TileRenderer::renderGuiTile(Tile* tile, int data, float light, float alpha)
 }
 
 bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, int z) {
-    const int depth = 128;
     Tesselator& t = Tesselator::instance;
 
     lightTile(tt, x, y, z);
@@ -1829,18 +1886,32 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
     const bool up = tt->shouldRenderFace(level, x, y + 1, z, Facing::UP);
     const bool down = tt->shouldRenderFace(level, x, y - 1, z, Facing::DOWN);
 
+    // Whether the pane above or below does not cover this half
+    const auto isOpen = [&](int dx, int dy, int dz) {
+        if (y + dy < 1 || y + dy > 127 || !level->isEmptyTile(x + dx, y + dy, z + dz)) return false;
+        const auto attaches = [&](int dx, int dz) { return tt->attachsTo(level->getTile(x + dx, y + dy, z + dz)); };
+        // One without neighbours goes to all sides
+        const bool isCross = !attaches(-1, 0) && !attaches(1, 0) && !attaches(0, -1) && !attaches(0, 1);
+        return !isCross || level->getTile(x, y + dy, z) != tt->id;
+    };
+
     const float noZFightingOffset = 0.01f;
 
-    if ((w && e) || (!w && !e && !n && !s)) {
-        t.vertexUV(x0, y1, z1, u0, v0);
-        t.vertexUV(x0, y0, z1, u0, v2);
-        t.vertexUV(x2, y0, z1, u2, v2);
-        t.vertexUV(x2, y1, z1, u2, v0);
+    const bool isGlass = sidePattern && tt == Tile::thinGlass;
+    if (isGlass) tesselateGlassPane(*tt, x, y, z, n, s, w, e);
 
-        t.vertexUV(x2, y1, z1, u0, v0);
-        t.vertexUV(x2, y0, z1, u0, v2);
-        t.vertexUV(x0, y0, z1, u2, v2);
-        t.vertexUV(x0, y1, z1, u2, v0);
+    if ((w && e) || (!w && !e && !n && !s)) {
+        if (!isGlass) {
+            t.vertexUV(x0, y1, z1, u0, v0);
+            t.vertexUV(x0, y0, z1, u0, v2);
+            t.vertexUV(x2, y0, z1, u2, v2);
+            t.vertexUV(x2, y1, z1, u2, v0);
+
+            t.vertexUV(x2, y1, z1, u0, v0);
+            t.vertexUV(x2, y0, z1, u0, v2);
+            t.vertexUV(x0, y0, z1, u2, v2);
+            t.vertexUV(x0, y1, z1, u2, v0);
+        }
 
         if (up) {
             // small edge texture
@@ -1854,7 +1925,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv0);
             t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv2);
         } else {
-            if (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z)) {
+            if (isOpen(-1, 1, 0)) {
                 t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
                 t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
                 t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv2);
@@ -1865,7 +1936,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
                 t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
                 t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
             }
-            if (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z)) {
+            if (isOpen(1, 1, 0)) {
                 t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
                 t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
                 t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv1);
@@ -1889,7 +1960,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv0);
             t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv2);
         } else {
-            if (y > 1 && level->isEmptyTile(x - 1, y - 1, z)) {
+            if (isOpen(-1, -1, 0)) {
                 t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
                 t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
                 t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv2);
@@ -1900,7 +1971,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
                 t.vertexUV(x0, y0 - noZFightingOffset, iz0, iu0, iv2);
                 t.vertexUV(x1, y0 - noZFightingOffset, iz0, iu0, iv1);
             }
-            if (y > 1 && level->isEmptyTile(x + 1, y - 1, z)) {
+            if (isOpen(1, -1, 0)) {
                 t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
                 t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
                 t.vertexUV(x2, y0 - noZFightingOffset, iz0, iu0, iv1);
@@ -1915,15 +1986,17 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 
     } else if (w && !e) {
         // half-step towards west
-        t.vertexUV(x0, y1, z1, u0, v0);
-        t.vertexUV(x0, y0, z1, u0, v2);
-        t.vertexUV(x1, y0, z1, u1, v2);
-        t.vertexUV(x1, y1, z1, u1, v0);
+        if (!isGlass) {
+            t.vertexUV(x0, y1, z1, u0, v0);
+            t.vertexUV(x0, y0, z1, u0, v2);
+            t.vertexUV(x1, y0, z1, u1, v2);
+            t.vertexUV(x1, y1, z1, u1, v0);
 
-        t.vertexUV(x1, y1, z1, u0, v0);
-        t.vertexUV(x1, y0, z1, u0, v2);
-        t.vertexUV(x0, y0, z1, u1, v2);
-        t.vertexUV(x0, y1, z1, u1, v0);
+            t.vertexUV(x1, y1, z1, u0, v0);
+            t.vertexUV(x1, y0, z1, u0, v2);
+            t.vertexUV(x0, y0, z1, u1, v2);
+            t.vertexUV(x0, y1, z1, u1, v0);
+        }
 
         // small edge texture
         if (!s && !n) {
@@ -1938,7 +2011,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x1, y1, iz1, iu1, iv0);
         }
 
-        if (up || (y < (depth - 1) && level->isEmptyTile(x - 1, y + 1, z))) {
+        if (up || isOpen(-1, 1, 0)) {
             // small edge texture
             t.vertexUV(x0, y1 + noZFightingOffset, iz1, iu1, iv1);
             t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv2);
@@ -1950,7 +2023,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x0, y1 + noZFightingOffset, iz0, iu0, iv2);
             t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
         }
-        if (down || (y > 1 && level->isEmptyTile(x - 1, y - 1, z))) {
+        if (down || isOpen(-1, -1, 0)) {
             // small edge texture
             t.vertexUV(x0, y0 - noZFightingOffset, iz1, iu1, iv1);
             t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv2);
@@ -1965,15 +2038,17 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 
     } else if (!w && e) {
         // half-step towards east
-        t.vertexUV(x1, y1, z1, u1, v0);
-        t.vertexUV(x1, y0, z1, u1, v2);
-        t.vertexUV(x2, y0, z1, u2, v2);
-        t.vertexUV(x2, y1, z1, u2, v0);
+        if (!isGlass) {
+            t.vertexUV(x1, y1, z1, u1, v0);
+            t.vertexUV(x1, y0, z1, u1, v2);
+            t.vertexUV(x2, y0, z1, u2, v2);
+            t.vertexUV(x2, y1, z1, u2, v0);
 
-        t.vertexUV(x2, y1, z1, u1, v0);
-        t.vertexUV(x2, y0, z1, u1, v2);
-        t.vertexUV(x1, y0, z1, u2, v2);
-        t.vertexUV(x1, y1, z1, u2, v0);
+            t.vertexUV(x2, y1, z1, u1, v0);
+            t.vertexUV(x2, y0, z1, u1, v2);
+            t.vertexUV(x1, y0, z1, u2, v2);
+            t.vertexUV(x1, y1, z1, u2, v0);
+        }
 
         // small edge texture
         if (!s && !n) {
@@ -1988,7 +2063,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x1, y1, iz0, iu1, iv0);
         }
 
-        if (up || (y < (depth - 1) && level->isEmptyTile(x + 1, y + 1, z))) {
+        if (up || isOpen(1, 1, 0)) {
             // small edge texture
             t.vertexUV(x1, y1 + noZFightingOffset, iz1, iu1, iv0);
             t.vertexUV(x2, y1 + noZFightingOffset, iz1, iu1, iv1);
@@ -2000,7 +2075,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(x1, y1 + noZFightingOffset, iz0, iu0, iv1);
             t.vertexUV(x2, y1 + noZFightingOffset, iz0, iu0, iv0);
         }
-        if (down || (y > 1 && level->isEmptyTile(x + 1, y - 1, z))) {
+        if (down || isOpen(1, -1, 0)) {
             // small edge texture
             t.vertexUV(x1, y0 - noZFightingOffset, iz1, iu1, iv0);
             t.vertexUV(x2, y0 - noZFightingOffset, iz1, iu1, iv1);
@@ -2016,15 +2091,17 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 
     if ((n && s) || (!w && !e && !n && !s)) {
         // straight north-south
-        t.vertexUV(x1, y1, z2, u0, v0);
-        t.vertexUV(x1, y0, z2, u0, v2);
-        t.vertexUV(x1, y0, z0, u2, v2);
-        t.vertexUV(x1, y1, z0, u2, v0);
+        if (!isGlass) {
+            t.vertexUV(x1, y1, z2, u0, v0);
+            t.vertexUV(x1, y0, z2, u0, v2);
+            t.vertexUV(x1, y0, z0, u2, v2);
+            t.vertexUV(x1, y1, z0, u2, v0);
 
-        t.vertexUV(x1, y1, z0, u0, v0);
-        t.vertexUV(x1, y0, z0, u0, v2);
-        t.vertexUV(x1, y0, z2, u2, v2);
-        t.vertexUV(x1, y1, z2, u2, v0);
+            t.vertexUV(x1, y1, z0, u0, v0);
+            t.vertexUV(x1, y0, z0, u0, v2);
+            t.vertexUV(x1, y0, z2, u2, v2);
+            t.vertexUV(x1, y1, z2, u2, v0);
+        }
 
         if (up) {
             // small edge texture
@@ -2038,7 +2115,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix0, y1, z2, iu0, iv0);
             t.vertexUV(ix0, y1, z0, iu0, iv2);
         } else {
-            if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1)) {
+            if (isOpen(0, 1, -1)) {
                 t.vertexUV(ix0, y1, z0, iu1, iv0);
                 t.vertexUV(ix0, y1, z1, iu1, iv1);
                 t.vertexUV(ix1, y1, z1, iu0, iv1);
@@ -2049,7 +2126,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
                 t.vertexUV(ix1, y1, z0, iu0, iv1);
                 t.vertexUV(ix1, y1, z1, iu0, iv0);
             }
-            if (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1)) {
+            if (isOpen(0, 1, 1)) {
                 t.vertexUV(ix0, y1, z1, iu0, iv1);
                 t.vertexUV(ix0, y1, z2, iu0, iv2);
                 t.vertexUV(ix1, y1, z2, iu1, iv2);
@@ -2073,7 +2150,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix0, y0, z2, iu0, iv0);
             t.vertexUV(ix0, y0, z0, iu0, iv2);
         } else {
-            if (y > 1 && level->isEmptyTile(x, y - 1, z - 1)) {
+            if (isOpen(0, -1, -1)) {
                 // north half-step
                 t.vertexUV(ix0, y0, z0, iu1, iv0);
                 t.vertexUV(ix0, y0, z1, iu1, iv1);
@@ -2085,7 +2162,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
                 t.vertexUV(ix1, y0, z0, iu0, iv1);
                 t.vertexUV(ix1, y0, z1, iu0, iv0);
             }
-            if (y > 1 && level->isEmptyTile(x, y - 1, z + 1)) {
+            if (isOpen(0, -1, 1)) {
                 // south half-step
                 t.vertexUV(ix0, y0, z1, iu0, iv1);
                 t.vertexUV(ix0, y0, z2, iu0, iv2);
@@ -2101,15 +2178,17 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 
     } else if (n && !s) {
         // half-step towards north
-        t.vertexUV(x1, y1, z0, u0, v0);
-        t.vertexUV(x1, y0, z0, u0, v2);
-        t.vertexUV(x1, y0, z1, u1, v2);
-        t.vertexUV(x1, y1, z1, u1, v0);
+        if (!isGlass) {
+            t.vertexUV(x1, y1, z0, u0, v0);
+            t.vertexUV(x1, y0, z0, u0, v2);
+            t.vertexUV(x1, y0, z1, u1, v2);
+            t.vertexUV(x1, y1, z1, u1, v0);
 
-        t.vertexUV(x1, y1, z1, u0, v0);
-        t.vertexUV(x1, y0, z1, u0, v2);
-        t.vertexUV(x1, y0, z0, u1, v2);
-        t.vertexUV(x1, y1, z0, u1, v0);
+            t.vertexUV(x1, y1, z1, u0, v0);
+            t.vertexUV(x1, y0, z1, u0, v2);
+            t.vertexUV(x1, y0, z0, u1, v2);
+            t.vertexUV(x1, y1, z0, u1, v0);
+        }
 
         // small edge texture
         if (!e && !w) {
@@ -2124,7 +2203,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix0, y1, z1, iu1, iv0);
         }
 
-        if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z - 1))) {
+        if (up || isOpen(0, 1, -1)) {
             // small edge texture
             t.vertexUV(ix0, y1, z0, iu1, iv0);
             t.vertexUV(ix0, y1, z1, iu1, iv1);
@@ -2137,7 +2216,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix1, y1, z1, iu0, iv0);
         }
 
-        if (down || (y > 1 && level->isEmptyTile(x, y - 1, z - 1))) {
+        if (down || isOpen(0, -1, -1)) {
             // small edge texture
             t.vertexUV(ix0, y0, z0, iu1, iv0);
             t.vertexUV(ix0, y0, z1, iu1, iv1);
@@ -2152,15 +2231,17 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
 
     } else if (!n && s) {
         // half-step towards south
-        t.vertexUV(x1, y1, z1, u1, v0);
-        t.vertexUV(x1, y0, z1, u1, v2);
-        t.vertexUV(x1, y0, z2, u2, v2);
-        t.vertexUV(x1, y1, z2, u2, v0);
+        if (!isGlass) {
+            t.vertexUV(x1, y1, z1, u1, v0);
+            t.vertexUV(x1, y0, z1, u1, v2);
+            t.vertexUV(x1, y0, z2, u2, v2);
+            t.vertexUV(x1, y1, z2, u2, v0);
 
-        t.vertexUV(x1, y1, z2, u1, v0);
-        t.vertexUV(x1, y0, z2, u1, v2);
-        t.vertexUV(x1, y0, z1, u2, v2);
-        t.vertexUV(x1, y1, z1, u2, v0);
+            t.vertexUV(x1, y1, z2, u1, v0);
+            t.vertexUV(x1, y0, z2, u1, v2);
+            t.vertexUV(x1, y0, z1, u2, v2);
+            t.vertexUV(x1, y1, z1, u2, v0);
+        }
 
         // small edge texture
         if (!e && !w) {
@@ -2175,7 +2256,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix1, y1, z1, iu1, iv0);
         }
 
-        if (up || (y < (depth - 1) && level->isEmptyTile(x, y + 1, z + 1))) {
+        if (up || isOpen(0, 1, 1)) {
             // small edge texture
             t.vertexUV(ix0, y1, z1, iu0, iv1);
             t.vertexUV(ix0, y1, z2, iu0, iv2);
@@ -2187,7 +2268,7 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
             t.vertexUV(ix1, y1, z1, iu1, iv2);
             t.vertexUV(ix1, y1, z2, iu1, iv1);
         }
-        if (down || (y > 1 && level->isEmptyTile(x, y - 1, z + 1))) {
+        if (down || isOpen(0, -1, 1)) {
             // small edge texture
             t.vertexUV(ix0, y0, z1, iu0, iv1);
             t.vertexUV(ix0, y0, z2, iu0, iv2);

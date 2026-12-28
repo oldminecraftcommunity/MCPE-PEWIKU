@@ -186,6 +186,12 @@ void SideLight::calculate(LevelSource* level, Tile* tile, int x, int y, int z, i
     calculateShade(level, tile, cells, depth);
 }
 
+void SideLight::setEven(const CellLight& light) {
+    for (auto& line : corners)
+        for (Point& corner : line)
+            corner = {1, light};
+}
+
 // The mean of the cells around a corner, in the two layers by the depth of the side. Only those of one room count: light
 // gets to them from the cell in front of the side without leaving the corner.
 void SideLight::calculateLight(LevelSource* level, Tile* tile, const int cells[Layers][3][3], float depth) {

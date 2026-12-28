@@ -296,6 +296,8 @@ public:
     virtual void wasExploded(Level* level, int x, int y, int z, Entity* source) {}
 
     virtual int getRenderLayer();
+    // Whether nothing shows through it. Ice is solid in the rules of the world, but its look is not
+    bool isOpaque() { return isSolidRender() && getRenderLayer() != RENDERLAYER_BLEND; }
 
     virtual bool use(Level* level, int x, int y, int z, Player* player);
 

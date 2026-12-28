@@ -1,5 +1,6 @@
 #include "RenderList.h"
 
+#include "ChunkShader.h"
 #include "gles.h"
 #include "RenderChunk.h"
 #include "VertexArrays.h"
@@ -47,6 +48,7 @@ void RenderList::render() {
 
 void RenderList::renderChunks() {
     const VertexArrays arrays(VertexArrays::Texture | VertexArrays::Color | VertexArrays::Light);
+    const ChunkShader shader;
     // The vertices are in world coordinates. A matrix for each chunk would round the edges that two
     // chunks share differently, and the sky would show through.
     for (int i = 0; i < bufferLimit; ++i)

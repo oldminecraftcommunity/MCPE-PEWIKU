@@ -17,6 +17,8 @@ public:
         return isCopied(x, y, z) ? tiles[indexOf(x, y, z)] : Region::getTile(x, y, z);
     }
 
+    bool isSolidRenderTile(int x, int y, int z) override { return opaque[getTile(x, y, z)]; }
+
     // An opaque block between six opaque ones: it has no side to draw. All seven have to be in the cube.
     bool isHidden(int x, int y, int z) const {
         return isOpaque(x, y, z) && isOpaque(x - 1, y, z) && isOpaque(x + 1, y, z) && isOpaque(x, y - 1, z) &&
@@ -32,5 +34,6 @@ private:
 
     int x0, y0, z0, size;
     std::vector<unsigned char> tiles;
+    // By their ids
     std::array<bool, Tile::NUM_BLOCK_TYPES> opaque;
 };

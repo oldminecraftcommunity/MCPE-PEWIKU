@@ -3,6 +3,7 @@
 
 //package net.minecraft.world.level;
 
+// The client makes the pictures of leaves grey, see TerrainAtlas
 class FoliageColor
 {
 public:
@@ -17,11 +18,11 @@ public:
     //         return pixels[y << 8 | x];
     //     }
 
-    static int getEvergreenColor() { return 0x619961; }
+    static int getEvergreenColor() { return 0x3d603d; }
 
-    static int getBirchColor() { return 0x80a755; }
+    static int getBirchColor() { return 0x47ad30; }
 
-    static int getDefaultColor() { return 0x48b518; }
+    static int getDefaultColor() { return 0x47912c; }
 
 private:
     //static int pixels[256*256];

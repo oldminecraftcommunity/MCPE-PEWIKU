@@ -24,6 +24,8 @@ public:
 
     // depth: where the side lies in its cell, 1 at the border that it faces
     void calculate(LevelSource* level, Tile* tile, int x, int y, int z, int face, float depth);
+    // The same light everywhere, and no shade
+    void setEven(const CellLight& light);
 
     Point at(float x, float y, float z) const;
 

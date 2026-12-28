@@ -13,6 +13,8 @@ public:
 
     // Darkens the haze
     void dim(float brightness);
+    // Over the cold land the air of the day is paler. share: from 0 to 1
+    void chill(float share);
     // The haze becomes the same on all sides
     void evenOut();
     void toAnaglyph();

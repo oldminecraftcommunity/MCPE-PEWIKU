@@ -1,5 +1,6 @@
 #include "CaptureMode.h"
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdlib>
 #include <fstream>
@@ -13,6 +14,7 @@
 #include "gui/screens/ProgressScreen.h"
 #include "player/LocalPlayer.h"
 #include "renderer/GameRenderer.h"
+#include "renderer/LightColors.h"
 #include "renderer/Textures.h"
 #include "renderer/gles.h"
 #include "../AppPlatform.h"
@@ -32,6 +34,8 @@ const char* const WorldId = "_capture";
 const int HoldTicks = 60;
 // Frames rendered with the game paused; the last of them is saved
 const int FreezeFrames = 2;
+// Before the measured ones
+const int WarmUpFrames = 20;
 // GameRenderer::moveCameraToPlayer puts the eye this far above the y given to Entity::moveTo
 const float EyeHeight = 1.62f;
 // Three ticks: a screen reacts to the click, then replaces itself
@@ -47,6 +51,8 @@ CaptureMode::CaptureMode()
       _untextured(false),
       _still(false),
       _time(-1),
+      _heldItem(0),
+      _benchFrames(0),
       _action(0),
       _nextActionTime(0),
       _uiInWorld(false),
@@ -113,6 +119,14 @@ bool CaptureMode::load(const std::string& specPath) {
             if (ok) _fills.push_back(fill);
         } else if (key == "time") {
             ok = !!(words >> _time);
+        } else if (key == "option") {
+            std::string name, value;
+            ok = !!(words >> name >> value);
+            _options.insert(_options.end(), {name, value});
+        } else if (key == "hold") {
+            ok = !!(words >> _heldItem);
+        } else if (key == "bench") {
+            ok = (words >> _benchFrames) && _benchFrames > 0;
         } else if (key == "mob" || key == "drop") {
             Figure figure = {key == "drop", 0, 0, 0, 0, 0};
             ok = !!(words >> figure.id >> figure.x >> figure.y >> figure.z) && (figure.isDrop || words >> figure.yaw);
@@ -234,6 +248,7 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
             log("world ready, the player is at %.1f %.1f %.1f", mc.player->x, mc.player->y, mc.player->z);
             stopDay(*mc.level);
             applyFills(mc);
+            if (_heldItem) giveItem(mc);
             if (_uiInWorld) {
                 _state = Ui;
                 break;
@@ -255,12 +270,16 @@ void CaptureMode::beforeFrame(Minecraft& mc) {
             addFigures(mc);
             // The number of held ticks varies, and the fog fades a little with each
             mc.gameRenderer->settleFog();
-            _framesLeft = FreezeFrames;
+            _framesLeft = _benchFrames > 0 ? WarmUpFrames + _benchFrames : FreezeFrames;
             _state = Freezing;
         }
         break;
 
     case Freezing:
+        if (_benchFrames > 0) {
+            glFinish();
+            _frameStart = std::chrono::steady_clock::now();
+        }
         placeCamera(mc);
         mc.gameRenderer->updateAllChunks();
         break;
@@ -280,7 +299,9 @@ void CaptureMode::afterFrame(Minecraft& mc) {
         }
         return;
     }
-    if (_state != Freezing || --_framesLeft > 0) return;
+    if (_state != Freezing) return;
+    if (_benchFrames > 0) measureFrame();
+    if (--_framesLeft > 0) return;
 
     const Shot& shot = _shots[_shot];
     if (mc.hitResult.isHit())
@@ -322,7 +343,8 @@ void CaptureMode::setShotOptions(Options& options) {
     options.animateTextures = !_still;
     options.ambientOcclusion = true;
     Minecraft::useAmbientOcclusion = true;
-    options.brightness = 0;
+    options.brightness = LightColors::UsualBrightness;
+    options.read(_options);
 }
 
 // The sun goes by the stopped time, the phase of the moon by the running one
@@ -358,9 +380,18 @@ void CaptureMode::applyFills(Minecraft& mc) {
     log("%d fills applied", (int)_fills.size());
 }
 
+void CaptureMode::giveItem(Minecraft& mc) {
+    Inventory* inventory = mc.player->inventory;
+    ItemInstance item(_heldItem, 1, 0);
+    // The first slot after those that the hotbar shows
+    const int slot = Inventory::MAX_SELECTION_SIZE;
+    inventory->replaceSlot(slot, &item);
+    inventory->moveToSelectedSlot(slot, true);
+}
+
 void CaptureMode::whitenTerrain(Minecraft& mc) {
     const unsigned char white[4] = {255, 255, 255, 255};
-    mc.textures->loadAndBindTexture("terrain.png");
+    mc.textures->bindTerrain(mc.options.smoothing);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -431,6 +462,19 @@ float CaptureMode::placeCamera(Minecraft& mc) {
     player->xd = player->yd = player->zd = 0;
     player->fallDistance = 0;
     return eyeY;
+}
+
+void CaptureMode::measureFrame() {
+    // Without the wait for the screen
+    glFinish();
+    const std::chrono::duration<double, std::milli> time = std::chrono::steady_clock::now() - _frameStart;
+    if (_framesLeft <= _benchFrames) _frameTimes.push_back(time.count());
+    if (_framesLeft > 1) return;
+
+    std::ranges::sort(_frameTimes);
+    log("%s: %.2f ms a frame, 90 %% within %.2f ms", _shots[_shot].name.c_str(), _frameTimes[_frameTimes.size() / 2],
+        _frameTimes[_frameTimes.size() * 9 / 10]);
+    _frameTimes.clear();
 }
 
 void CaptureMode::finish(Minecraft& mc) {

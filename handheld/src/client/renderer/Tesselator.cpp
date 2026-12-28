@@ -1,6 +1,7 @@
 #include "Tesselator.h"
 #include "LightTexture.h"
 #include "VertexArrays.h"
+#include "surface/TileMargins.h"
 #include <cstring>
 #include <algorithm>
 
@@ -27,6 +28,7 @@ void Tesselator::init() {
 void Tesselator::clear() {
     accessMode = ACCESS_STATIC;
     vertices = 0;
+    isTerrain = false;
     _voidBeginEnd = false;
 }
 
@@ -94,6 +96,7 @@ void Tesselator::tex(float u, float v) {
     hasTexture = true;
     this->u = u;
     this->v = v;
+    if (isTerrain) TileMargins::place(this->u, this->v);
 }
 
 int Tesselator::getColor() {
@@ -162,11 +165,11 @@ void Tesselator::shadedColor(int c, float light, float alpha) {
     color((c >> 16 & 255) / 255.0f * light, (c >> 8 & 255) / 255.0f * light, (c & 255) / 255.0f * light, alpha);
 }
 
-void Tesselator::light(const CellLight& light) {
+void Tesselator::light(const CellLight& light, SkyPart part) {
     if (_noColor) return;
     hasLight = true;
     _light[0] = (GLshort)(light.block * LightTexture::UnitsPerLevel + 0.5f);
-    _light[1] = (GLshort)(light.sky * LightTexture::UnitsPerLevel + 0.5f);
+    _light[1] = (GLshort)(LightTexture::getSkyLevel(light.sky, part) * LightTexture::UnitsPerLevel + 0.5f);
 }
 
 void Tesselator::vertexUV(float x, float y, float z, float u, float v) {

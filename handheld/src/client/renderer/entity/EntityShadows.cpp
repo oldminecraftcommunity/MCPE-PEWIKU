@@ -1,5 +1,7 @@
 #include "EntityShadows.h"
 
+#include <cmath>
+
 #include "../Tesselator.h"
 #include "../VertexArrays.h"
 #include "../../../util/Mth.h"
@@ -9,8 +11,17 @@ constexpr int NumSides = 13;
 constexpr float TopRadius = 0.75f, BottomRadius = 0.25f, Depth = 3;
 // Up to the surface of a layer of snow, which feet sink in
 constexpr float AboveFeet = 0.16f;
-// The shadow of a burning entity, in parts of the usual colour and strength
-constexpr float FireRed = 4, FireGreen = 0.5f, FireBlue = 0.4f, FireAlpha = 0.6f;
+constexpr int SoftRings = 12;
+// The largest and the smallest ring of a soft shadow
+constexpr float OuterRing = 1.65f, InnerRing = 0.4f;
+
+// In parts of the size of the shadow. The rings lie so that their sum fades out smoothly at both ends.
+static float getRingSize(int ring, int rings) {
+    if (rings == 1) return 1;
+    const float share = (ring + 0.5f) / rings;
+    // The inverse of Mth::smoothStep
+    return Mth::lerp(OuterRing, InnerRing, 0.5f - std::sin(std::asin(1 - 2 * share) / 3));
+}
 
 EntityShadows::EntityShadows() : bufferId(0), hasStencil(false) {}
 
@@ -18,50 +29,57 @@ void EntityShadows::onGraphicsReset() {
     bufferId = 0;
 }
 
-void EntityShadows::add(const Vec3& feet, float radius, bool isBurning) {
-    if (radius > 0) (isBurning ? burningShadows : shadows).push_back({feet, radius});
+void EntityShadows::add(const Shadow& shadow) {
+    if (shadow.radius > 0) shadows.push_back(shadow);
 }
 
-RenderChunk EntityShadows::buildVolumes(const Shadows& group) {
+RenderChunk EntityShadows::buildVolumes(int rings) {
     Tesselator& t = Tesselator::instance;
     t.begin();
-    for (const Shadow& shadow : group) {
+    const auto addVolume = [&](const Shadow& shadow, float size) {
         const float heights[3] = {AboveFeet, 0, -Depth * shadow.radius};
-        const float radii[3] = {TopRadius * shadow.radius, TopRadius * shadow.radius, BottomRadius * shadow.radius};
-        Vec3 rings[3][NumSides];
+        const float radius = shadow.radius * size;
+        const float radii[3] = {TopRadius * radius, TopRadius * radius, BottomRadius * radius};
+        Vec3 circles[3][NumSides];
         for (int ring = 0; ring < 3; ++ring) {
             for (int i = 0; i < NumSides; ++i) {
                 const float angle = i * 2 * Mth::PI / NumSides;
-                rings[ring][i] =
+                circles[ring][i] =
                     shadow.feet + Vec3(Mth::cos(angle) * radii[ring], heights[ring], -Mth::sin(angle) * radii[ring]);
             }
         }
 
-        auto quad = [&t](const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d) {
+        auto quad = [&](const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d) {
             for (const Vec3* v : {&a, &b, &c, &d})
                 t.vertex(v->x, v->y, v->z);
         };
         for (int ring = 0; ring < 2; ++ring) {
-            const Vec3(&upper)[NumSides] = rings[ring];
-            const Vec3(&lower)[NumSides] = rings[ring + 1];
+            const Vec3(&upper)[NumSides] = circles[ring];
+            const Vec3(&lower)[NumSides] = circles[ring + 1];
             for (int i = 0; i < NumSides; ++i) {
                 const int next = (i + 1) % NumSides;
                 quad(upper[i], lower[i], lower[next], upper[next]);
             }
         }
-        const Vec3(&top)[NumSides] = rings[0];
-        const Vec3(&bottom)[NumSides] = rings[2];
+        const Vec3(&top)[NumSides] = circles[0];
+        const Vec3(&bottom)[NumSides] = circles[2];
         for (int i = 1; i + 1 < NumSides; i += 2) {
             const int last = (i + 2) % NumSides;
             quad(top[0], top[i], top[i + 1], top[last]);
             quad(bottom[last], bottom[i + 1], bottom[i], bottom[0]);
         }
+    };
+    for (const Shadow& shadow : shadows) {
+        // Together the rings are as strong as the shadow
+        t.color(shadow.color.x, shadow.color.y, shadow.color.z, 1 - std::pow(1 - shadow.alpha, 1.0f / rings));
+        for (int ring = 0; ring < rings; ++ring)
+            addVolume(shadow, getRingSize(ring, rings));
     }
     return t.end(true, bufferId);
 }
 
-void EntityShadows::render(const Vec3& color, float alpha) {
-    if (shadows.empty() && burningShadows.empty()) return;
+void EntityShadows::render(bool isSoft) {
+    if (shadows.empty()) return;
     if (bufferId == 0) {
         glGenBuffers2(1, &bufferId);
         GLint bits = 0;
@@ -76,11 +94,7 @@ void EntityShadows::render(const Vec3& color, float alpha) {
         glEnable2(GL_STENCIL_TEST);
         glDepthMask(GL_FALSE);
 
-        // One colour at a time: a volume colours all the shadows that it covers on the screen
-        glColor4f2(color.x, color.y, color.z, alpha);
-        draw(shadows);
-        glColor4f2(color.x * FireRed, color.y * FireGreen, color.z * FireBlue, alpha * FireAlpha);
-        draw(burningShadows);
+        draw(isSoft ? SoftRings : 1);
 
         glDepthMask(GL_TRUE);
         glDisable2(GL_STENCIL_TEST);
@@ -90,13 +104,11 @@ void EntityShadows::render(const Vec3& color, float alpha) {
         glColor4f2(1, 1, 1, 1);
     }
     shadows.clear();
-    burningShadows.clear();
 }
 
-void EntityShadows::draw(const Shadows& group) {
-    if (group.empty()) return;
-    const RenderChunk volumes = buildVolumes(group);
-    const VertexArrays arrays;
+void EntityShadows::draw(int rings) {
+    const RenderChunk volumes = buildVolumes(rings);
+    const VertexArrays arrays(VertexArrays::Color);
 
     // Count for each pixel the volumes its surface is in: their back is hidden behind it and their front
     // is not. No colour yet.
@@ -109,10 +121,10 @@ void EntityShadows::draw(const Shadows& group) {
     glStencilOp(GL_KEEP, GL_DECR, GL_KEEP);
     arrays.draw(volumes);
 
-    // Darken these pixels once and zero the count
+    // Darken a pixel once for each of them. There are enough volumes over it on the screen: those that were counted
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glStencilFunc(GL_NOTEQUAL, 0, 0xff);
-    glStencilOp(GL_KEEP, GL_KEEP, GL_ZERO);
+    glStencilOp(GL_KEEP, GL_KEEP, rings == 1 ? GL_ZERO : GL_DECR);
     glDisable2(GL_DEPTH_TEST);
     glCullFace(GL_FRONT);
     arrays.draw(volumes);

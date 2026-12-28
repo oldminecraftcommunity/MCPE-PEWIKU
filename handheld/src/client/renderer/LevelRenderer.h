@@ -11,10 +11,12 @@
 #include "TileCracks.h"
 #include "entity/EntityShadows.h"
 #include "gles.h"
+#include <memory>
 #include <vector>
 
 class Minecraft;
 class Textures;
+class ColdMap;
 class Culler;
 class Chunk;
 class TileRenderer;
@@ -40,6 +42,8 @@ public:
     ~LevelRenderer() override;
 
     void setLevel(Level* level);
+    // Of the level
+    ColdMap& getColdMap() { return *coldMap; }
     void allChanged() override;
 
     int render(Mob* player, int layer, float alpha);
@@ -62,8 +66,8 @@ public:
     void updateDirtyChunks(const Mob& camera);
     // For a picture, however long it takes
     void updateVisibleChunks();
-    void setDirty(int x0, int y0, int z0, int x1, int y1, int z1);
     void tileChanged(int x, int y, int z) override;
+    void tileBrightnessChanged(int x, int y, int z) override;
     void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) override;
     void cull(Culler* culler, float a);
 
@@ -84,6 +88,9 @@ public:
     void onGraphicsReset();
 
 private:
+    void setChanged(int x0, int y0, int z0, int x1, int y1, int z1, ChunkChange change);
+    // The tiles from x0, y0, z0 to x1, y1, z1
+    void setTilesChanged(int x0, int y0, int z0, int x1, int y1, int z1);
     void destroyTileEffect(int x, int y, int z, int data);
     void renderShadows(Entity* const* entities, int count, float a);
     // stage: from 0 to 9
@@ -108,6 +115,7 @@ private:
     int xMaxChunk = 0, yMaxChunk = 0, zMaxChunk = 0;
 
     Level* level = nullptr;
+    std::unique_ptr<ColdMap> coldMap;
     RebuildQueue<Chunk> dirtyChunks;
 
     Chunk** chunks = nullptr;

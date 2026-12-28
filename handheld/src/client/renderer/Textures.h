@@ -8,6 +8,7 @@
 #include <utility>
 #include "gles.h"
 #include "TextureData.h"
+#include "surface/TerrainTexture.h"
 
 class DynamicTexture;
 class Options;
@@ -40,6 +41,8 @@ public:
     // A smooth texture is blurred when it is stretched and does not repeat; the first load decides
     TextureId loadTexture(const std::string& resourceName, bool inTextureFolder = true, bool isSmooth = false);
     TextureId loadAndBindTexture(const std::string& resourceName);
+    // For the chunks, see TerrainTexture::bind
+    void bindTerrain(bool isSmooth);
 
     TextureId assignTexture(const std::string& resourceName, const TextureData& img, bool isSmooth = false);
     // Deletes a texture that is not needed any more
@@ -68,6 +71,9 @@ private:
     Options* options;
     AppPlatform* platform;
 
+    TerrainTexture terrain;
+    // On the water in it
+    bool hasRipples = true;
     TextureId lastBoundTexture;
     std::vector<DynamicTexture*> dynamicTextures;
 };

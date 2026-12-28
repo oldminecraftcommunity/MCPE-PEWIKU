@@ -1,5 +1,6 @@
 #include "EntityRenderDispatcher.h"
 
+#include "../PlaceLight.h"
 #include "../LightTexture.h"
 #include "../../Options.h"
 #include "../../../world/entity/player/Player.h"
@@ -111,7 +112,9 @@ void EntityRenderDispatcher::render(Entity* entity, float a) {
     float z = entity->zOld + (entity->z - entity->zOld) * a;
     float r = entity->yRotO + (entity->yRot - entity->yRotO) * a;
 
-    render(entity, x - xOff, y - yOff, z - zOff, r, a, LightTexture::getColor(entity->getLight()));
+    const Vec3 middle(x, y - entity->heightOffset + entity->bbHeight / 2, z);
+    const LightTexture::Color light = getPlaceLight(entity->getLight(), middle);
+    render(entity, x - xOff, y - yOff, z - zOff, r, a, light);
     EntityRenderer* renderer = getRenderer(entity);
     if (renderer) renderer->postRender(entity);
 }
@@ -120,7 +123,7 @@ void EntityRenderDispatcher::render(
     Entity* entity, float x, float y, float z, float rot, float a, const LightTexture::Color& light
 ) {
     this->light = light;
-    glColor4f2(light.r, light.g, light.b, 1);
+    LightTexture::setGlColor(light);
 
     EntityRenderer* renderer = getRenderer(entity);
     if (renderer != nullptr) {

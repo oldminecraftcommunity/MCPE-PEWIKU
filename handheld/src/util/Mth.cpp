@@ -113,6 +113,10 @@ float clamp(float v, float low, float high) {
 float lerp(float src, float dst, float alpha) {
     return src + (dst - src) * alpha;
 }
+float smoothStep(float t) {
+    t = clamp(t, 0.0f, 1.0f);
+    return t * t * (3 - 2 * t);
+}
 int lerp(int src, int dst, float alpha) {
     return src + (int)((dst - src) * alpha);
 }

@@ -20,15 +20,32 @@ public:
     // Takes the place of GL fog. Call with the camera's matrix as the modelview. With fadeAlpha, alpha goes to
     // zero by the density too. Returns false where it can't be done
     bool begin(float radius, const SkyColors& colors, bool fadeAlpha);
+    // Between begin and end, for water that comes next: the flatter it is seen, the more of the haze it mirrors.
+    // height: of the camera over the water
+    void mirror(float height);
     void end();
 
     void onGraphicsReset();
 
 private:
-    void updateTexture();
+    // Share of the haze in water at a distance. Both are in shares of the radius
+    static float getMirrorShare(float distance, float height);
+
+    float radius = 1;
+
+#ifndef OPENGL_ES
+    // Red, green, blue and density around the camera
+    struct Map {
+        GLuint texture = 0;
+        std::vector<unsigned char> pixels;
+    };
+
+    void updateColors();
+    void bind(Map& map, bool isChanged);
 
     SkyColors colors;
-    GLuint texture = 0;
-    // red, green, blue and density
-    std::vector<unsigned char> pixels;
+    Map fog, water;
+    float waterHeight = 0;
+    bool isWaterOld = true;
+#endif
 };

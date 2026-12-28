@@ -63,10 +63,11 @@ void WaterSideTexture::tick() {
 
         float pp = pow * pow;
 
-        int r = (int)(32 + pp * 32);
-        int g = (int)(50 + pp * 64);
-        int b = (int)(255);
-        int a = (int)(146 + pp * 50);
+        // Grey: the colour is that of the depth, see SurfacePainter
+        int r = (int)(214 + pp * 41);
+        int g = r;
+        int b = r;
+        int a = 255;
 
         //if (anaglyph3d) {
         //  int rr = (r * 30 + g * 59 + b * 11) / 100;

@@ -51,13 +51,20 @@ void Options::initDefaultValues() {
     fancyGraphics = graphics.fancyGraphics;
     fancySkies = graphics.fancySkies;
     animateTextures = graphics.animateTextures;
+    groundBlending = graphics.groundBlending;
+    softMobShadows = graphics.softMobShadows;
+    cloudShadows = graphics.cloudShadows;
+    smoothing = graphics.smoothing;
+    sunsetLight = true;
+    heldLight = true;
+    waterRipples = true;
 
     music = 1.0f;
     sound = 1.0f;
     invertYMouse = false;
     bobView = true;
     anaglyph3d = false;
-    brightness = 0.0f;
+    brightness = LightColors::UsualBrightness;
     hotbarLines = true;
     ambientOcclusion = true;
     fov = 70;
@@ -127,6 +134,7 @@ std::vector<int> Options::DIFFICULTY_LEVELS = {
 };
 std::vector<int> Options::RENDER_DISTANCE_LEVELS = {3, 2, 1, 0};
 std::vector<int> Options::GUI_SIZE_LEVELS = {-1, 0, 1};
+std::vector<int> Options::BRIGHTNESS_LEVELS = {0, 1, 2, 3, 4};
 std::vector<int> Options::WALK_CONTROLS = {0, 1};
 std::vector<int> Options::TOUCH_BUTTON_SIZES = {-1, 0, 1};
 
@@ -156,13 +164,20 @@ const Options::Option
     Options::Option::PIXELS_PER_MILLIMETER(21, "options.pixelspermilimeter", true,  false),
     Options::Option::NAME                 (22, "options.name",               false, false),
     Options::Option::FOV                  (23, "options.fov",                true,  false),
-    Options::Option::GAMMA                (24, "options.gamma",              true,  false),
+    Options::Option::GAMMA                (24, "options.gamma",              false, false),
     Options::Option::OUTLINE_SELECTION    (26, "options.outlineselection",   false, true),
     Options::Option::UPNP                 (27, "options.upnp",               false, true),
     Options::Option::HOTBAR_LINES         (28, "options.hotbarLines",        false, true),
     Options::Option::WALK_CONTROL         (29, "options.walkControl",        false, false),
     Options::Option::TOUCH_BUTTON_SIZE    (30, "options.touchButtonSize",    false, false),
-    Options::Option::SWAP_JUMP_SNEAK      (31, "options.swapJumpAndSneak",   false, true);
+    Options::Option::SWAP_JUMP_SNEAK      (31, "options.swapJumpAndSneak",   false, true),
+    Options::Option::SUNSET_LIGHT         (32, "options.sunsetLight",        false, true),
+    Options::Option::GROUND_BLENDING      (33, "options.groundBlending",     false, true),
+    Options::Option::SOFT_MOB_SHADOWS     (34, "options.softMobShadows",     false, true),
+    Options::Option::CLOUD_SHADOWS        (35, "options.cloudShadows",       false, true),
+    Options::Option::HELD_LIGHT           (36, "options.heldLight",          false, true),
+    Options::Option::SMOOTHING            (37, "options.smoothing",          false, true),
+    Options::Option::WATER_RIPPLES        (38, "options.waterRipples",       false, true);
 // clang-format on
 
 /*private*/
@@ -231,6 +246,20 @@ void Options::toggle(const Option* option, int dir) {
         fancySkies = !fancySkies;
     } else if (option == &Option::ANIMATE_TEXTURES) {
         animateTextures = !animateTextures;
+    } else if (option == &Option::SUNSET_LIGHT) {
+        sunsetLight = !sunsetLight;
+    } else if (option == &Option::GROUND_BLENDING) {
+        groundBlending = !groundBlending;
+    } else if (option == &Option::SOFT_MOB_SHADOWS) {
+        softMobShadows = !softMobShadows;
+    } else if (option == &Option::CLOUD_SHADOWS) {
+        cloudShadows = !cloudShadows;
+    } else if (option == &Option::HELD_LIGHT) {
+        heldLight = !heldLight;
+    } else if (option == &Option::SMOOTHING) {
+        smoothing = !smoothing;
+    } else if (option == &Option::WATER_RIPPLES) {
+        waterRipples = !waterRipples;
     } else if (option == &Option::OUTLINE_SELECTION) {
         outlineSelection = !outlineSelection;
     } else if (option == &Option::HOTBAR_LINES) {
@@ -259,8 +288,6 @@ void Options::set(const Option* item, float value) {
         fov = Mth::floor(value + 0.5f);
     } else if (item == &Option::PIXELS_PER_MILLIMETER) {
         pixelsPerMillimeter = value;
-    } else if (item == &Option::GAMMA) {
-        brightness = value;
     }
     notifyOptionUpdate(item, value);
     save();
@@ -277,6 +304,8 @@ void Options::set(const Option* item, int value) {
         walkControl = value;
     } else if (item == &Option::TOUCH_BUTTON_SIZE) {
         touchButtonSize = value;
+    } else if (item == &Option::GAMMA) {
+        brightness = value;
     }
     notifyOptionUpdate(item, value);
     save();
@@ -288,6 +317,10 @@ void Options::setGraphicsSet(GraphicsSet set) {
     if (fancyGraphics != graphics.fancyGraphics) toggle(&Option::GRAPHICS, 1);
     if (fancySkies != graphics.fancySkies) toggle(&Option::FANCY_SKIES, 1);
     if (animateTextures != graphics.animateTextures) toggle(&Option::ANIMATE_TEXTURES, 1);
+    if (groundBlending != graphics.groundBlending) toggle(&Option::GROUND_BLENDING, 1);
+    if (softMobShadows != graphics.softMobShadows) toggle(&Option::SOFT_MOB_SHADOWS, 1);
+    if (cloudShadows != graphics.cloudShadows) toggle(&Option::CLOUD_SHADOWS, 1);
+    if (smoothing != graphics.smoothing) toggle(&Option::SMOOTHING, 1);
 }
 
 void Options::set(const Option* item, const std::string& value) {
@@ -305,6 +338,7 @@ int Options::getIntValue(const Option* item) {
     if (item == &Option::GUI_SIZE) return guiSize;
     if (item == &Option::WALK_CONTROL) return walkControl;
     if (item == &Option::TOUCH_BUTTON_SIZE) return touchButtonSize;
+    if (item == &Option::GAMMA) return brightness;
     return 0;
 }
 
@@ -314,7 +348,6 @@ float Options::getProgressValue(const Option* item) {
     if (item == &Option::SENSITIVITY) return sensitivity;
     if (item == &Option::FOV) return float(fov);
     if (item == &Option::PIXELS_PER_MILLIMETER) return pixelsPerMillimeter;
-    if (item == &Option::GAMMA) return brightness;
     return 0.0f;
 }
 
@@ -331,6 +364,13 @@ bool Options::getBooleanValue(const Option* item) {
     if (item == &Option::DESTROY_VIBRATION) return destroyVibration;
     if (item == &Option::FANCY_SKIES) return fancySkies;
     if (item == &Option::ANIMATE_TEXTURES) return animateTextures;
+    if (item == &Option::SUNSET_LIGHT) return sunsetLight;
+    if (item == &Option::GROUND_BLENDING) return groundBlending;
+    if (item == &Option::SOFT_MOB_SHADOWS) return softMobShadows;
+    if (item == &Option::CLOUD_SHADOWS) return cloudShadows;
+    if (item == &Option::HELD_LIGHT) return heldLight;
+    if (item == &Option::SMOOTHING) return smoothing;
+    if (item == &Option::WATER_RIPPLES) return waterRipples;
     if (item == &Option::OUTLINE_SELECTION) return outlineSelection;
     if (item == &Option::HOTBAR_LINES) return hotbarLines;
     if (item == &Option::SWAP_JUMP_SNEAK) return isJumpSwapped;
@@ -417,6 +457,7 @@ std::vector<int> Options::getValues(const Option* option) {
     if (option == &Option::GUI_SIZE) return GUI_SIZE_LEVELS;
     if (option == &Option::WALK_CONTROL) return WALK_CONTROLS;
     if (option == &Option::TOUCH_BUTTON_SIZE) return TOUCH_BUTTON_SIZES;
+    if (option == &Option::GAMMA) return BRIGHTNESS_LEVELS;
     return {};
 }
 

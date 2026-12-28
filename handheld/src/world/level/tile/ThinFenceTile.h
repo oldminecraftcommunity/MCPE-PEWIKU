@@ -4,6 +4,7 @@
 //package net.minecraft.world.level.tile;
 
 #include "Tile.h"
+#include "../Level.h"
 #include "../material/Material.h"
 #include "../../phys/AABB.h"
 

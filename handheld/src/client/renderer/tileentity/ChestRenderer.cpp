@@ -1,9 +1,16 @@
 #include "ChestRenderer.h"
+
+#include <algorithm>
+#include <array>
+
 #include "../gles.h"
 #include "../EntityShading.h"
+#include "../HeldLight.h"
 #include "../SideLight.h"
 #include "../Tesselator.h"
 #include "../TileRenderer.h"
+#include "../surface/SidePainter.h"
+#include "../surface/SideVertex.h"
 #include "../../Minecraft.h"
 #include "../../../util/Mth.h"
 #include "../../../world/Facing.h"
@@ -133,9 +140,6 @@ void ChestRenderer::renderSmooth(
             const Vec3 normal =
                 placement.turn(isMoving ? Vec3(n.x, lidCos * n.y - lidSin * n.z, lidSin * n.y + lidCos * n.z) : n);
             const float light = EntityShading::getLight(normal);
-            const float colors[4][3] = {
-                {light, light, light}, {light, light, light}, {light, light, light}, {light, light, light}
-            };
             // All of the lock is as light as the side it is on
             const int face = getFace(placement.turn(Normals[part == &lock ? Cube::FRONT : side]));
 
@@ -143,7 +147,7 @@ void ChestRenderer::renderSmooth(
             const int pieces = pair && side != Cube::RIGHT && side != Cube::LEFT ? 2 : 1;
             for (int piece = 0; piece < pieces; ++piece) {
                 const float from = piece / (float)pieces, to = (piece + 1) / (float)pieces;
-                TileRenderer::Corner corners[4];
+                SideVertex corners[4];
                 Vec3 closed[4];
                 Vec3 middle;
                 for (int i = 0; i < 4; ++i) {
@@ -163,24 +167,27 @@ void ChestRenderer::renderSmooth(
                     closed[i] = placement.place((pivot + v) * Scale);
                     middle = middle + closed[i] * 0.25f;
                     const Vec3 position = placement.place((pivot + turned) * Scale);
-                    const TileRenderer::Corner corner = {
+                    corners[i] = {
                         x + position.x, y + position.y, z + position.z, Mth::lerp(a.u, b.u, along),
                         Mth::lerp(a.v, b.v, along)
                     };
-                    corners[i] = corner;
+                    corners[i].sky = SidePainter::getSkyPart(face);
                 }
 
                 const bool isOfPair = pair && (Mth::floor(middle.x) != 0 || Mth::floor(middle.z) != 0);
                 const SideLight& sideLight = sideLights[isOfPair ? 1 : 0][face];
                 const float share = isInside ? 1 : isMoving ? openness : 0;
-                SideLight::Point points[4];
                 for (int i = 0; i < 4; ++i) {
-                    const SideLight::Point point =
-                        sideLight.at(chest->x + closed[i].x, chest->y + closed[i].y, chest->z + closed[i].z);
-                    points[i].shade = Mth::lerp(point.shade, open.shade, share);
-                    points[i].light = point.light * (1 - share) + open.light * share;
+                    const Vec3 place(chest->x + closed[i].x, chest->y + closed[i].y, chest->z + closed[i].z);
+                    const SideLight::Point point = sideLight.at(place.x, place.y, place.z);
+                    const float color = light * Mth::lerp(point.shade, open.shade, share);
+                    std::fill_n(corners[i].color, 3, color);
+                    corners[i].color[3] = 1;
+                    corners[i].light = HeldLight::add(point.light * (1 - share) + open.light * share, place);
                 }
-                TileRenderer::tesselateSide(corners, points, colors);
+                std::array<SideVertex, 8> halves;
+                for (const SideVertex& vertex : SideVertex::split(corners, halves))
+                    vertex.put();
             }
         }
     }

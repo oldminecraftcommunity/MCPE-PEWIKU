@@ -1,4 +1,8 @@
 #include "GameRenderer.h"
+#include "ChunkShader.h"
+#include "Snowflakes.h"
+#include "sky/CloudShades.h"
+#include "surface/ColdMap.h"
 #include "gles.h"
 
 #include <cmath>
@@ -6,6 +10,8 @@
 #include "../../util/Mth.h"
 #include "../../util/Profiler.h"
 
+#include "Chunk.h"
+#include "HeldLight.h"
 #include "LevelRenderer.h"
 #include "ItemInHandRenderer.h"
 #include "culling/AllowAllCuller.h"
@@ -35,6 +41,8 @@ static int _shTicks = -1;
 constexpr float NearDistance = 0.05f;
 // Blocks to the far end of the sky and the clouds
 constexpr float SkyDistance = 1024;
+// Of the sea and of nearly all lakes, for what they mirror
+constexpr float SeaSurface = 62.9f;
 
 // Narrow enough for things to be seen in a small picture
 constexpr float PictureFov = 45;
@@ -129,7 +137,10 @@ void GameRenderer::render(float a) {
         if (_t_keepPic < 0) {
             if (!(mc->screen && !mc->screen->renderGameBehind())) {
 
+                isFrameSmooth = mc->options.smoothing && smoothFrame.begin(viewWidth, viewHeight);
                 renderLevel(a);
+                if (isFrameSmooth) smoothFrame.end();
+                isFrameSmooth = false;
                 hasClearedColorBuffer = true;
 
                 if (!mc->options.hideGui) {
@@ -180,9 +191,22 @@ void GameRenderer::renderLevel(float a) {
     }
 
     pick(a);
-    LightTexture::update(mc->level, mc->options.brightness, a);
+    LightTexture::update(mc->level, mc->options.brightness, mc->options.sunsetLight, a);
 
     Mob* cameraEntity = mc->cameraTargetPlayer;
+    if (mc->options.heldLight)
+        HeldLight::update(*mc->level, cameraEntity->getPos(a), a);
+    else
+        HeldLight::clear();
+    if (mc->options.cloudShadows && mc->options.fancySkies && !mc->level->dimension->foggy &&
+        ChunkShader::isSupported()) {
+        const float daylight = LightTexture::getColor(CellLight(0, Level::MAX_BRIGHTNESS)).brightness();
+        CloudShades::update(
+            static_cast<int>(mc->level->getSeed()), cameraEntity->getPos(a), getCloudTime(a), (std::min)(daylight, 1.0f)
+        );
+    } else {
+        CloudShades::clear();
+    }
     LevelRenderer* levelRenderer = mc->levelRenderer;
     ParticleEngine* particleEngine = mc->particleEngine;
     float xOff = cameraEntity->xOld + (cameraEntity->x - cameraEntity->xOld) * a;
@@ -231,18 +255,31 @@ void GameRenderer::renderLevel(float a) {
 
         setupFog(0);
         beginWorldFog();
+        const bool isTerrainSmooth = mc->options.smoothing && ChunkShader::isSupported();
+        ChunkShader::setSmoothPixels(isTerrainSmooth);
         if (mc->options.ambientOcclusion) glShadeModel2(GL_SMOOTH);
         // Its projection ends nearer than that of the clouds. With this the same distance has the same depth
         glDepthRangef(0, (1 - NearDistance / renderDistance) / (1 - NearDistance / SkyDistance));
 
-        mc->textures->loadAndBindTexture("terrain.png");
+        mc->textures->bindTerrain(isTerrainSmooth);
         glDisable2(GL_ALPHA_TEST);
         glDisable2(GL_BLEND);
         glEnable2(GL_CULL_FACE);
         levelRenderer->render(cameraEntity, 0, a);
+        renderGroundCovers(cameraEntity, a);
 
         glEnable2(GL_ALPHA_TEST);
+        if (isFrameSmooth) {
+            // The more solid a pixel is, the more of its samples it takes
+            glAlphaFunc(GL_GREATER, 0.02f);
+            glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+        } else {
+            // As TileCopies counts
+            glAlphaFunc(GL_GREATER, 0.5f);
+        }
         levelRenderer->render(cameraEntity, 1, a);
+        glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
+        glAlphaFunc(GL_GREATER, 0.1f);
 
         glShadeModel2(GL_FLAT);
         mc->levelRenderer->renderEntities(cameraEntity->getPos(a), &frustum, a);
@@ -264,7 +301,7 @@ void GameRenderer::renderLevel(float a) {
         glDisable2(GL_CULL_FACE);
         glDepthMask(GL_FALSE);
         glDisable2(GL_ALPHA_TEST);
-        mc->textures->loadAndBindTexture("terrain.png");
+        mc->textures->bindTerrain(isTerrainSmooth);
         glEnable2(GL_DEPTH_TEST);
         if (mc->options.ambientOcclusion) glShadeModel2(GL_SMOOTH);
         // Of the faces of the water only the nearest ones show, not those behind them
@@ -273,7 +310,14 @@ void GameRenderer::renderLevel(float a) {
         const int visibleChunks = levelRenderer->render(cameraEntity, 2, a);
         setEyeColorMask(i);
         glDepthMask(GL_FALSE);
-        if (visibleChunks > 0) levelRenderer->renderSameAsLast(2, a);
+        if (visibleChunks > 0) {
+            if (isWorldFogRadial) {
+                radialFog.mirror(yOff - SeaSurface);
+                ChunkShader::setFog(ChunkShader::Fog::Mirror);
+            }
+            levelRenderer->renderSameAsLast(2, a);
+            if (isWorldFogRadial) beginWorldFog();
+        }
         glShadeModel2(GL_FLAT);
 
         glDepthMask(GL_TRUE);
@@ -283,6 +327,7 @@ void GameRenderer::renderLevel(float a) {
 
         if (hasSelection) renderSelection(cameraEntity, a);
 
+        renderSnowflakes(camera, a);
         endWorldFog();
         glDepthRangef(0, 1);
         if (mc->options.fancySkies && areCloudsUnder) renderClouds(camera, i, a);
@@ -296,6 +341,42 @@ void GameRenderer::renderLevel(float a) {
         if (!mc->options.anaglyph3d) return;
     }
     glColorMask(true, true, true, false);
+}
+
+void GameRenderer::renderSnowflakes(const Vec3& camera, float a) {
+    if (!linearFog) return;
+    const LightTexture::Color light = LightTexture::getColor(CellLight(0, Level::MAX_BRIGHTNESS));
+    const Vec3 haze = skyColors.getHaze(0);
+    const auto getLight = [](float light, float haze) { return (std::min)(0.65f * (light + haze), 1.0f); };
+    Snowflakes::draw(
+        *mc->level, mc->levelRenderer->getColdMap(), camera, modelView, _tick + a,
+        Vec3(getLight(light.r, haze.x), getLight(light.g, haze.y), getLight(light.b, haze.z))
+    );
+}
+
+void GameRenderer::renderGroundCovers(Mob* cameraEntity, float a) {
+    glEnable2(GL_BLEND);
+    glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    // They lie in the planes of the blocks, but are cut into other triangles, whose depth is rounded differently. The
+    // offset is enough far away. Near the camera a step of the depth is much smaller than that of the coordinates:
+    // there the covers come closer by a share of their distance.
+    constexpr float Closer = 0.0003f;
+    CameraMatrix closer = projection;
+    closer.data[14] *= 1 + Closer;
+    glMatrixMode(GL_PROJECTION);
+    glLoadMatrixf(closer.data);
+    glMatrixMode(GL_MODELVIEW);
+    glEnable2(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(-1, -1);
+    mc->levelRenderer->render(cameraEntity, Chunk::CoverLayer, a);
+    glPolygonOffset(0, 0);
+    glDisable2(GL_POLYGON_OFFSET_FILL);
+    glMatrixMode(GL_PROJECTION);
+    glLoadMatrixf(projection.data);
+    glMatrixMode(GL_MODELVIEW);
+    glDepthMask(GL_TRUE);
+    glDisable2(GL_BLEND);
 }
 
 void GameRenderer::tickFov() {
@@ -509,8 +590,9 @@ void GameRenderer::setupFog(int i) {
 
 // Call after setupFog(0), with the camera's matrix as the modelview
 void GameRenderer::beginWorldFog() {
-    isWorldFogRadial = linearFog && radialFog.begin(renderDistance, skyColors, false);
+    isWorldFogRadial = linearFog && radialFog.begin(renderDistance, fogColors, false);
     if (!isWorldFogRadial) glEnable2(GL_FOG);
+    ChunkShader::setFog(isWorldFogRadial ? ChunkShader::Fog::Radial : ChunkShader::Fog::Exponential);
 }
 
 void GameRenderer::endWorldFog() {
@@ -591,22 +673,26 @@ void GameRenderer::updateAllChunks() {
 }
 
 void GameRenderer::settleFog() {
-    LightTexture::update(mc->level, mc->options.brightness, 0);
+    LightTexture::update(mc->level, mc->options.brightness, mc->options.sunsetLight, 0);
     fogBr = fogBrO = fogBrightnessTarget();
 }
 
 float GameRenderer::fogBrightnessTarget() {
-    return getFogBrightness(mc->level->getLight(
+    const CellLight light = mc->level->getLight(
         Mth::floor(mc->cameraTargetPlayer->x), Mth::floor(mc->cameraTargetPlayer->y),
         Mth::floor(mc->cameraTargetPlayer->z)
-    ));
+    );
+    return LightTexture::getColor(light).brightness();
 }
 
-float GameRenderer::getFogBrightness(const CellLight& light) const {
-    const float brr = LightTexture::getColor(light).brightness();
+float GameRenderer::getSkyBrightness(float light) const {
+    const float whiteness = (3 - mc->options.viewDistance) / 3.0f;
+    return light * (1 - whiteness) + whiteness;
+}
 
-    float whiteness = (3 - mc->options.viewDistance) / 3.0f;
-    return brr * (1 - whiteness) + whiteness;
+float GameRenderer::getFogBrightness(float light) const {
+    const float whiteness = (3 - mc->options.viewDistance) / 3.0f;
+    return light * (1 - whiteness) + whiteness * LightColors::getFogShare(mc->options.brightness, light);
 }
 
 bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
@@ -795,15 +881,20 @@ void GameRenderer::setupClearColor(float a) {
     whiteness = 1 - (float)pow(whiteness, 0.25f);
 
     skyColors = SkyColors(level->getTimeOfDay(a), whiteness);
+    skyColors.chill(
+        mc->levelRenderer->getColdMap().get(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z), 0.03f)
+    );
     // Without the sky the background has one colour, and the fog goes into it
     if (!mc->options.fancySkies) skyColors.evenOut();
 
-    const float brr = fogBrO + (fogBr - fogBrO) * a;
+    const float light = fogBrO + (fogBr - fogBrO) * a, brr = getFogBrightness(light);
     // They already are those of the time of day, only a dark place makes them darker
-    const CellLight openSky(0, Level::MAX_BRIGHTNESS);
-    skyColors.dim(Mth::Min(brr / getFogBrightness(openSky), 1.0f));
+    const float openSky = LightTexture::getColor(CellLight(0, Level::MAX_BRIGHTNESS)).brightness();
+    fogColors = skyColors;
+    skyColors.dim(Mth::Min(getSkyBrightness(light) / getSkyBrightness(openSky), 1.0f));
+    fogColors.dim(Mth::Min(brr / getFogBrightness(openSky), 1.0f));
 
-    Vec3 color = skyColors.getHaze(0);
+    Vec3 color = fogColors.getHaze(0);
     if (player->isUnderLiquid(Material::water))
         color = Vec3(0.02f, 0.02f, 0.2f) * brr;
     else if (player->isUnderLiquid(Material::lava))
@@ -821,9 +912,13 @@ void GameRenderer::setupClearColor(float a) {
         fg = fgg;
         fb = fbb;
         skyColors.toAnaglyph();
+        fogColors.toAnaglyph();
     }
 
-    glClearColor(fr, fg, fb, 1.0f);
+    // Without the sky it is the background
+    const bool isInAir = !player->isUnderLiquid(Material::water) && !player->isUnderLiquid(Material::lava);
+    const Vec3 background = isInAir ? skyColors.getHaze(0) : Vec3(fr, fg, fb);
+    glClearColor(background.x, background.y, background.z, 1.0f);
 }
 
 void GameRenderer::zoomRegion(float zoom, float xa, float ya) {
@@ -884,8 +979,10 @@ void GameRenderer::renderItemInHand(float a, int eye) {
 void GameRenderer::onGraphicsReset() {
     if (itemInHandRenderer) itemInHandRenderer->onGraphicsReset();
     radialFog.onGraphicsReset();
+    smoothFrame = SmoothFrame();
     sky.onGraphicsReset();
     clouds.onGraphicsReset();
+    CloudShades::onGraphicsReset();
 }
 
 void GameRenderer::beginSky() {
@@ -937,7 +1034,7 @@ void GameRenderer::renderClouds(const Vec3& camera, int eye, float a) {
 
     beginSky();
     clouds.setSeed(static_cast<int>(mc->level->getSeed()));
-    clouds.update(camera, cloudTimeO + static_cast<double>(cloudTime - cloudTimeO) * a, skyColors);
+    clouds.update(camera, getCloudTime(a), skyColors);
 
     glDisable2(GL_TEXTURE_2D);
     // As with the water, only the nearest faces show

@@ -3,8 +3,16 @@
 
 //package net.minecraft.client.renderer;
 
-#include "SideLight.h"
+#include <array>
+#include <optional>
+#include <vector>
 
+#include "surface/GroundBlend.h"
+#include "surface/SidePainter.h"
+#include "surface/SidePattern.h"
+#include "surface/SideVertex.h"
+
+class ColdMap;
 class Tile;
 class FenceTile;
 class FenceGateTile;
@@ -12,23 +20,19 @@ class ThinFenceTile;
 class StairTile;
 class LevelSource;
 class Material;
-class SurfaceTint;
 
 class TileRenderer
 {
 public:
-    struct Corner {
-        float x, y, z;
-        float u, v;
-    };
-
-    // Puts out a side from its four corners in order, each with its own light, shade and colour
-    static void tesselateSide(const Corner* corners, const SideLight::Point* points, const float colors[4][3]);
-
     // The light of the darker sides of an icon
     static constexpr float GuiSouthShade = 0.5f, GuiWestShade = 0.73f;
 
     TileRenderer(LevelSource* level = nullptr);
+    // For a chunk of the world. coldMap: see SurfacePainter; isGroundBlending: grounds spread over each other
+    TileRenderer(LevelSource* level, ColdMap* coldMap, bool isGroundBlending);
+
+    // Quads that lie over the sides of the blocks of a chunk
+    const std::vector<SideVertex>& getCovers() const { return covers; }
 
     void tesselateInWorld(Tile* tile, int x, int y, int z, int fixedTexture);
     bool tesselateInWorld(Tile* tt, int x, int y, int z);
@@ -74,6 +78,8 @@ public:
     static bool canRender(int renderShape);
 
 private:
+    using Corner = SideCorner;
+
     float getWaterHeight(int x, int y, int z, const Material* m);
     // False for a side to glass that has water or a solid block behind it: the glass would look tinted
     bool isLiquidSideSeen(int x, int y, int z, int face);
@@ -89,6 +95,13 @@ private:
     void lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color);
     void renderFace(Tile* tt, float x, float y, float z, int face, int tex);
     void tesselateSide(const Corner* corners);
+    // tone: for red, green and blue
+    void putSide(const Corner* corners, const std::array<float, 3>& tone = {1, 1, 1});
+    // Of a chunk: glass that goes to these sides, without frames between its blocks
+    void tesselateGlassPane(ThinFenceTile& tt, int x, int y, int z, bool n, bool s, bool w, bool e);
+    void addCovers(Tile* tt, int x, int y, int z, int face);
+    // Of a whole side
+    void tesselateCover(const Corner* corners);
     void turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners);
 
     LevelSource* level;
@@ -96,11 +109,20 @@ private:
     bool xFlipTexture;
     bool noCulling;
 
-    // The side that lightSide was called for. Not smooth: its vertices take the current colour and light
-    bool isSideSmooth;
-    float sideColor[3];
-    SurfaceTint* sideTint;
-    SideLight sideLight;
+    // The side that lightSide was called for. Not lit: its vertices take the current colour and light
+    bool isSideLit;
+    const Tile* sideTile;
+    int sideX, sideY, sideZ, sideFace;
+    SidePainter sidePainter;
+
+    // Of a chunk only
+    std::optional<SidePattern> sidePattern;
+    bool isSideInParts;
+    std::optional<GroundBlend> groundBlend;
+    // The one that renderFace adds in place of the side
+    const GroundBlend::Cover* cover;
+    std::vector<GroundBlend::Piece> pieces;
+    std::vector<SideVertex> covers;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER__TileRenderer_H__*/

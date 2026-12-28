@@ -5,7 +5,6 @@
 
 #include "../../../util/Random.h"
 #include "../material/Material.h"
-#include "../GrassColor.h"
 #include "../Level.h"
 
 #include "Tile.h"
@@ -67,7 +66,7 @@ public:
 
     int getColor(LevelSource* level, int x, int y, int z) override {
         // The texture has its own colour, leave room for lighter places
-        return GrassColor::vary(0xf0f0f0, x, z);
+        return 0xf0f0f0;
     }
 
     int getRenderLayer() override { return Tile::RENDERLAYER_ALPHATEST; }

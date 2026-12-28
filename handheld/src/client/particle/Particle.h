@@ -3,6 +3,8 @@
 
 //package net.minecraft.client.particle;
 
+#include "../renderer/PlaceLight.h"
+#include "../renderer/LightTexture.h"
 #include "../renderer/Tesselator.h"
 #include "../../world/entity/Entity.h"
 #include "../../world/level/Level.h"
@@ -46,6 +48,9 @@ protected:
         Tesselator& t, float a, float xa, float ya, float za, float xa2, float za2, float u0, float u1, float v0,
         float v1
     );
+
+    // With that of the lamps in hands
+    LightTexture::Color getLightColor() { return getPlaceLight(getLight(), Vec3(x, y, z)); }
 
     int tex;
     float uo, vo;

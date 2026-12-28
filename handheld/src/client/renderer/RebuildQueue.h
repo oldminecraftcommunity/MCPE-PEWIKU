@@ -6,26 +6,29 @@
 
 #include "../../world/phys/Vec3.h"
 
-// Chunks whose blocks have changed since they were built. T is Chunk, and the tests have a simpler one.
+// What is new in a chunk since it was built
+enum class ChunkChange { None, Light, Tiles };
+
+// Chunks that have changed since they were built. T is Chunk, and the tests have a simpler one.
 template <typename T> class RebuildQueue
 {
 public:
     using Clock = std::chrono::steady_clock;
 
-    void add(T& chunk) {
-        if (chunk.isDirty()) return;
-        chunk.setDirty();
-        chunks.push_back(&chunk);
+    void add(T& chunk, ChunkChange change = ChunkChange::Tiles) {
+        if (chunk.change == ChunkChange::None) chunks.push_back(&chunk);
+        chunk.change = (std::max)(chunk.change, change);
     }
 
     void clear() { chunks.clear(); }
 
-    // Chunks that change near the camera are rebuilt at once: one without its neighbour would show a hole for a
+    // Chunks whose tiles change near the camera are rebuilt at once: one without its neighbour would show a hole for a
     // frame. The others take turns, the visible and the nearest first: at least one, and as many as fit into the time.
     void rebuild(const Vec3& camera, Clock::duration time) {
         const auto start = Clock::now();
         std::erase_if(chunks, [&](T* chunk) {
-            const bool isUrgent = chunk->isBuilt() && chunk->distanceToSqr(camera) < NearDistance * NearDistance;
+            const bool isUrgent = chunk->change == ChunkChange::Tiles && chunk->isBuilt() &&
+                                  chunk->distanceToSqr(camera) < NearDistance * NearDistance;
             if (isUrgent) chunk->rebuild();
             return isUrgent;
         });

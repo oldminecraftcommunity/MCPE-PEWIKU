@@ -1,6 +1,8 @@
 #include "Chunk.h"
 
+#include <algorithm>
 #include <array>
+#include <functional>
 
 #include "RenderRegion.h"
 #include "Tesselator.h"
@@ -14,8 +16,16 @@
 
 /*static*/ int Chunk::updates = 0;
 
-Chunk::Chunk(Level* level_, int x, int y, int z, int size, GLuint* ptrBuf)
-    : level(level_), xs(size), ys(size), zs(size), bb(0, 0, 0, 1, 1, 1), t(Tesselator::instance), vboBuffers(ptrBuf) {
+Chunk::Chunk(Level* level_, ColdMap* coldMap, bool isGroundBlending, int x, int y, int z, int size, GLuint* ptrBuf)
+    : level(level_),
+      xs(size),
+      ys(size),
+      zs(size),
+      bb(0, 0, 0, 1, 1, 1),
+      coldMap(coldMap),
+      isGroundBlending(isGroundBlending),
+      t(Tesselator::instance),
+      vboBuffers(ptrBuf) {
     for (int l = 0; l < NumLayers; l++) {
         empty[l] = false;
     }
@@ -48,10 +58,10 @@ void Chunk::rebuild() {
     PROFILE_ZONE("rebuild chunk");
     updates++;
 
-    // With one block around the chunk
-    RenderRegion region(level, x - 1, y - 1, z - 1, xs + 2);
+    // With the blocks around the chunk that change its look
+    RenderRegion region(level, x - Margin, y - Margin, z - Margin, xs + 2 * Margin);
 
-    std::array<std::vector<TilePos>, NumLayers> positions;
+    std::array<std::vector<TilePos>, NumTileLayers> positions;
     for (int yt = y; yt < y + ys; ++yt)
         for (int zt = z; zt < z + zs; ++zt)
             for (int xt = x; xt < x + xs; ++xt) {
@@ -59,28 +69,40 @@ void Chunk::rebuild() {
                 if (tile && !region.isHidden(xt, yt, zt)) positions[tile->getRenderLayer()].emplace_back(xt, yt, zt);
             }
 
-    _empty = true;
-    for (int layer = 0; layer < NumLayers; ++layer) {
-        empty[layer] = !buildLayer(layer, positions[layer], region);
-        if (!empty[layer]) _empty = false;
-    }
+    TileRenderer tileRenderer(&region, coldMap, isGroundBlending);
+    for (int layer = 0; layer < NumTileLayers; ++layer)
+        empty[layer] = !buildLayer(layer, positions[layer], region, tileRenderer);
+    empty[CoverLayer] = !buildCovers(tileRenderer);
+    _empty = std::ranges::all_of(empty, std::identity());
 
     compiled = true;
-    dirty = false;
+    change = ChunkChange::None;
 }
 
-bool Chunk::buildLayer(int layer, const std::vector<TilePos>& positions, RenderRegion& region) {
+bool Chunk::buildLayer(
+    int layer, const std::vector<TilePos>& positions, RenderRegion& region, TileRenderer& tileRenderer
+) {
     if (positions.empty()) return false;
 
-    TileRenderer tileRenderer(&region);
     bool isDrawn = false;
     t.begin();
+    t.useTerrain();
     for (const TilePos& pos : positions) {
         Tile* tile = Tile::tiles[region.getTile(pos.x, pos.y, pos.z)];
         isDrawn |= tileRenderer.tesselateInWorld(tile, pos.x, pos.y, pos.z);
     }
     renderChunk[layer] = t.end(true, vboBuffers[layer]);
     return isDrawn;
+}
+
+bool Chunk::buildCovers(const TileRenderer& tileRenderer) {
+    if (tileRenderer.getCovers().empty()) return false;
+    t.begin();
+    t.useTerrain();
+    for (const SideVertex& vertex : tileRenderer.getCovers())
+        vertex.put();
+    renderChunk[CoverLayer] = t.end(true, vboBuffers[CoverLayer]);
+    return true;
 }
 
 float Chunk::distanceToSqr(const Vec3& point) const {
@@ -118,14 +140,6 @@ bool Chunk::isEmpty() {
     return compiled && _empty; //empty[0] && empty[1] && empty[2];
     //  if (!compiled) return false;
     //  return empty[0] && empty[1];
-}
-
-void Chunk::setDirty() {
-    dirty = true;
-}
-
-bool Chunk::isDirty() const {
-    return dirty;
 }
 
 bool Chunk::isBuilt() const {

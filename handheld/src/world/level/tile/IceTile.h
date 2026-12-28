@@ -27,6 +27,12 @@ public:
 
     int getResourceCount(Random* random) override { return 0; }
 
+    int getRenderLayer() override { return RENDERLAYER_BLEND; }
+
+    bool shouldRenderFace(LevelSource* level, int x, int y, int z, int face) override {
+        return level->getTile(x, y, z) != id && super::shouldRenderFace(level, x, y, z, face);
+    }
+
     void tick(Level* level, int x, int y, int z, Random* random) override {
         if (level->getBrightness(LightLayer::Block, x, y, z) > 11 - Tile::lightBlock[id]) {
             this->spawnResources(level, x, y, z, level->getData(x, y, z));

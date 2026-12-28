@@ -2,6 +2,7 @@
 
 #include "TextureData.h"
 #include "ptexture/DynamicTexture.h"
+#include "surface/TerrainAtlas.h"
 #include "../Options.h"
 #include "../../AppPlatform.h"
 
@@ -27,6 +28,7 @@ void Textures::clear() {
     }
     idMap.clear();
     loadedImages.clear();
+    terrain.clear();
 
     lastBoundTexture = Textures::InvalidId;
 }
@@ -43,6 +45,7 @@ TextureId Textures::loadTexture(const std::string& resourceName, bool inTextureF
     if (it != idMap.end()) return it->second;
 
     TextureData texdata = platform->loadTexture(resourceName, inTextureFolder);
+    if (resourceName == TerrainAtlas::FileName) TerrainAtlas::prepare(texdata);
     if (texdata.data)
         return assignTexture(resourceName, texdata, isSmooth);
     else if (static_cast<TextureId>(texdata.identifier) != InvalidId) {
@@ -86,6 +89,25 @@ TextureId Textures::assignTexture(const std::string& resourceName, const Texture
     return id;
 }
 
+void Textures::bindTerrain(bool isSmooth) {
+    if (!terrain.isMade()) {
+        const TextureData* picture = getTemporaryTextureData(loadTexture(TerrainAtlas::FileName));
+        if (!picture) return;
+        terrain.make(picture->data);
+        hasRipples = true;
+    }
+    if (hasRipples != options->waterRipples) {
+        hasRipples = options->waterRipples;
+        const TextureData* picture = getTemporaryTextureData(loadTexture(TerrainAtlas::FileName));
+        for (int tile : TerrainAtlas::WaterTiles)
+            terrain.updateTile(
+                tile, (hasRipples ? TerrainAtlas::getTile(picture->data, tile) : TerrainAtlas::makeEvenWater()).data()
+            );
+    }
+    terrain.bind(isSmooth);
+    lastBoundTexture = Textures::InvalidId;
+}
+
 void Textures::release(const std::string& resourceName) {
     TextureMap::iterator texture = idMap.find(resourceName);
     if (texture == idMap.end()) return;
@@ -126,6 +148,15 @@ void Textures::tick(bool uploadToGraphicsCard) {
                 }
         }
     }
+    if (!uploadToGraphicsCard || !terrain.isMade()) return;
+    for (const DynamicTexture* texture : dynamicTextures) {
+        if (!hasRipples && TerrainAtlas::isWater(texture->tex)) continue;
+        for (int i = 0; i < texture->replicate * texture->replicate; ++i)
+            terrain.updateTile(
+                texture->tex + i / texture->replicate * TerrainAtlas::Columns + i % texture->replicate, texture->pixels
+            );
+    }
+    lastBoundTexture = Textures::InvalidId;
 }
 
 void Textures::addDynamicTexture(DynamicTexture* dynamicTexture) {

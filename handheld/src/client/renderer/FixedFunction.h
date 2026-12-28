@@ -57,6 +57,15 @@ void drawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid* indices
 // The colours are those of SkyColors. With fadeAlpha, alpha goes to zero by the density too.
 void beginRadialFog(float start, float end, const GLfloat* haze, const GLfloat* sunHaze, float sunSide, bool fadeAlpha);
 void endRadialFog();
+// Until the fog begins anew or ends, see RadialFog::mirror. height: in shares of the end distance
+void setFogMirror(float height);
+
+// HeldLight::Lamps for the vertices with light that come next: x, y, z and the light of each
+void setHeldLamps(const GLfloat* lamps);
+// See ChunkShader
+void setSmoothPixels(bool isOn);
+// See CloudShades: its map is in unit 3
+void setCloudShades(float x, float z, float strength);
 } // namespace FixedFunction
 
 // The driver has these functions too, but does not know the states above

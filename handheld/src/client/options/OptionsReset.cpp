@@ -7,10 +7,25 @@ using Option = Options::Option;
 namespace {
 
 const std::vector<const Option*> GraphicsPage = {
-    &Option::RENDER_DISTANCE,   &Option::GAMMA,        &Option::FOV,
-    &Option::VIEW_BOBBING,      &Option::GRAPHICS,     &Option::FANCY_SKIES,
-    &Option::ANIMATE_TEXTURES,  &Option::GUI_SIZE,     &Option::HOTBAR_LINES,
-    &Option::OUTLINE_SELECTION, &Option::THIRD_PERSON, &Option::HIDE_GUI,
+    &Option::RENDER_DISTANCE,
+    &Option::GAMMA,
+    &Option::FOV,
+    &Option::VIEW_BOBBING,
+    &Option::GRAPHICS,
+    &Option::FANCY_SKIES,
+    &Option::ANIMATE_TEXTURES,
+    &Option::WATER_RIPPLES,
+    &Option::GROUND_BLENDING,
+    &Option::SUNSET_LIGHT,
+    &Option::HELD_LIGHT,
+    &Option::SOFT_MOB_SHADOWS,
+    &Option::CLOUD_SHADOWS,
+    &Option::SMOOTHING,
+    &Option::GUI_SIZE,
+    &Option::HOTBAR_LINES,
+    &Option::OUTLINE_SELECTION,
+    &Option::THIRD_PERSON,
+    &Option::HIDE_GUI,
 };
 const std::vector<const Option*> ControlsPage = {
     &Option::WALK_CONTROL,      &Option::TOUCH_BUTTON_SIZE,     &Option::SWAP_JUMP_SNEAK, &Option::LEFT_HANDED,

@@ -20,5 +20,5 @@ RenderRegion::RenderRegion(Level* level, int x0, int y0, int z0, int size)
             level->getChunk(x >> 4, z >> 4)->copyTiles(&tiles[indexOf(x, bottom, z)], x & 15, z & 15, bottom, top);
 
     // Tile::solid does not follow the leaves, which change with the graphics option
-    std::ranges::transform(Tile::tiles, opaque.begin(), [](Tile* tile) { return tile && tile->isSolidRender(); });
+    std::ranges::transform(Tile::tiles, opaque.begin(), [](Tile* tile) { return tile && tile->isOpaque(); });
 }

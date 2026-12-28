@@ -8,9 +8,10 @@ LightColors LightTexture::colors;
 GLuint LightTexture::id = 0;
 bool LightTexture::isChanged = true;
 
-void LightTexture::update(Level* level, float gamma, float a) {
+void LightTexture::update(Level* level, int brightness, bool hasSunnySides, float a) {
     const float timeOfDay = level->getTimeOfDay(a);
-    if (colors.calculate(timeOfDay, level->dimension->getSunriseColor(timeOfDay, a), gamma)) isChanged = true;
+    const float* sunrise = level->dimension->getSunriseColor(timeOfDay, a);
+    if (colors.calculate(timeOfDay, sunrise, brightness, hasSunnySides)) isChanged = true;
 }
 
 void LightTexture::onGraphicsReset() {
@@ -22,8 +23,7 @@ LightTexture::Color LightTexture::getColor(const CellLight& light) {
     return colors.blend(light.sky, light.block);
 }
 
-void LightTexture::setGlColor(const CellLight& light) {
-    const Color color = getColor(light);
+void LightTexture::setGlColor(const Color& color) {
     glColor4f2(color.r, color.g, color.b, 1);
 }
 
@@ -52,26 +52,26 @@ void LightTexture::enable() {
         // A level is a texel, and the colour of a texel is in its middle
         glMatrixMode(GL_TEXTURE);
         glLoadIdentity2();
-        glTranslatef2(0.5f / Levels, 0.5f / Levels, 0);
-        glScalef2(1.0f / (Levels * UnitsPerLevel), 1.0f / (Levels * UnitsPerLevel), 1);
+        glTranslatef2(0.5f / Levels, 0.5f / SkyLevels, 0);
+        glScalef2(1.0f / (Levels * UnitsPerLevel), 1.0f / (SkyLevels * UnitsPerLevel), 1);
         glMatrixMode(GL_MODELVIEW);
     } else {
         glBindTexture2(GL_TEXTURE_2D, id);
     }
     if (isChanged) {
-        unsigned char pixels[Levels][Levels][3];
-        for (int sky = 0; sky < Levels; ++sky) {
+        unsigned char pixels[SkyLevels][Levels][3];
+        for (int sky = 0; sky < SkyLevels; ++sky) {
             for (int block = 0; block < Levels; ++block) {
-                const Color& color = colors.get(sky, block);
+                const Color& color = colors.get(sky % Levels, block, static_cast<SkyPart>(sky / Levels));
                 pixels[sky][block][0] = (unsigned char)(color.r * 255 + 0.5f);
                 pixels[sky][block][1] = (unsigned char)(color.g * 255 + 0.5f);
                 pixels[sky][block][2] = (unsigned char)(color.b * 255 + 0.5f);
             }
         }
         if (create)
-            glTexImage2D2(GL_TEXTURE_2D, 0, GL_RGB, Levels, Levels, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+            glTexImage2D2(GL_TEXTURE_2D, 0, GL_RGB, Levels, SkyLevels, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels);
         else
-            glTexSubImage2D2(GL_TEXTURE_2D, 0, 0, 0, Levels, Levels, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+            glTexSubImage2D2(GL_TEXTURE_2D, 0, 0, 0, Levels, SkyLevels, GL_RGB, GL_UNSIGNED_BYTE, pixels);
         isChanged = false;
     }
     glActiveTexture(GL_TEXTURE0);

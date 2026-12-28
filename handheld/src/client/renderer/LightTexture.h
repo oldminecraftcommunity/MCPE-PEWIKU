@@ -15,13 +15,17 @@ public:
     using Color = LightColors::Color;
     // A light level in the coordinates of a vertex
     static constexpr int UnitsPerLevel = 256;
+    // The coordinate of the light of the sky
+    static constexpr float getSkyLevel(float light, SkyPart part) {
+        return light + static_cast<float>(static_cast<int>(part) * Levels);
+    }
 
-    // For the frame. gamma: the Brightness option
-    static void update(Level* level, float gamma, float a);
+    // For the frame. See LightColors::calculate
+    static void update(Level* level, int brightness, bool hasSunnySides, float a);
     static void onGraphicsReset();
 
     static Color getColor(const CellLight& light);
-    static void setGlColor(const CellLight& light);
+    static void setGlColor(const Color& color);
 
     // While this is on, what is drawn takes the light of its vertices
     static void enable();
@@ -31,6 +35,8 @@ public:
 
 private:
     static constexpr int Levels = LightColors::Levels;
+    // The parts of the sky, one under another
+    static constexpr int SkyLevels = Levels * LightColors::SkyParts;
 
     static LightColors colors;
     static GLuint id;

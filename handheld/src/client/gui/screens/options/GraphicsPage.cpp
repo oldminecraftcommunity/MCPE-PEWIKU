@@ -23,9 +23,14 @@ GraphicsPage::GraphicsPage(PageScreen& screen) : OptionsPage(screen, "options.ca
         add(*option);
 
     effectsTitle = &addSection("options.group.effects", SectionTitle::AfterOptions);
-    addEffects("options.effects.water", {&Option::ANIMATE_TEXTURES});
+    addEffects("options.effects.water", {&Option::ANIMATE_TEXTURES, &Option::WATER_RIPPLES});
     addEffects("options.effects.foliage", {&Option::GRAPHICS});
+    addEffects("options.effects.ground", {&Option::GROUND_BLENDING});
     addEffects("options.effects.sky", {&Option::FANCY_SKIES});
+    addEffects(
+        "options.effects.light", {&Option::SUNSET_LIGHT, &Option::HELD_LIGHT, &Option::SOFT_MOB_SHADOWS,
+                                  &Option::CLOUD_SHADOWS, &Option::SMOOTHING}
+    );
 
     addSection("options.group.screen", SectionTitle::AfterPlates);
     for (const Option* option :

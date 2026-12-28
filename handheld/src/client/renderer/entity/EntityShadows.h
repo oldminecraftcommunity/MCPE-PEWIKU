@@ -12,25 +12,26 @@ class EntityShadows
 public:
     EntityShadows();
 
-    // The feet are relative to the camera
-    void add(const Vec3& feet, float radius, bool isBurning);
-    // Draws the added shadows and forgets them
-    void render(const Vec3& color, float alpha);
+    struct Shadow {
+        // Relative to the camera
+        Vec3 feet;
+        float radius;
+        Vec3 color;
+        float alpha;
+    };
+
+    void add(const Shadow& shadow);
+    // Draws the added shadows and forgets them. isSoft: they fade out towards their edges
+    void render(bool isSoft);
 
     void onGraphicsReset();
 
 private:
-    struct Shadow {
-        Vec3 feet;
-        float radius;
-    };
-    using Shadows = std::vector<Shadow>;
+    // Each shadow is made of rings, one in another
+    void draw(int rings);
+    RenderChunk buildVolumes(int rings);
 
-    // In the current colour
-    void draw(const Shadows& group);
-    RenderChunk buildVolumes(const Shadows& group);
-
-    Shadows shadows, burningShadows;
+    std::vector<Shadow> shadows;
     GLuint bufferId;
     bool hasStencil;
 };

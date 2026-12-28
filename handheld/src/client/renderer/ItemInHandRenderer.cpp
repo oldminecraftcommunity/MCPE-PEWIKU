@@ -2,6 +2,7 @@
 
 #include "gles.h"
 #include "EntityTileRenderer.h"
+#include "PlaceLight.h"
 #include "Tesselator.h"
 #include "VertexArrays.h"
 #include "entity/EntityRenderDispatcher.h"
@@ -213,9 +214,8 @@ void ItemInHandRenderer::render(float a) {
     glRotatef2(player->yRotO + (player->yRot - player->yRotO) * a, 0, 1, 0);
     glPopMatrix2();
 
-    const LightTexture::Color& light = LightTexture::getColor(
-        mc->level->getLight(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z))
-    );
+    const CellLight atPlayer = mc->level->getLight(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z));
+    const LightTexture::Color light = getPlaceLight(atPlayer, player->getPos(a));
     glColor4f2(light.r, light.g, light.b, 1);
 
     ItemInstance* item; // = selectedItem;
@@ -413,7 +413,8 @@ void ItemInHandRenderer::renderTex(float a, int tex) {
 void ItemInHandRenderer::renderWater(float a) {
     Tesselator& t = Tesselator::instance;
 
-    const LightTexture::Color light = LightTexture::getColor(mc->player->getLight());
+    const CellLight atPlayer = mc->player->getLight();
+    const LightTexture::Color light = getPlaceLight(atPlayer, mc->player->getPos(a));
     glColor4f2(light.r, light.g, light.b, 0.5f);
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

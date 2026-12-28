@@ -1,6 +1,7 @@
 #ifndef NET_MINECRAFT_CLIENT__CaptureMode_H__
 #define NET_MINECRAFT_CLIENT__CaptureMode_H__
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <iosfwd>
@@ -36,6 +37,10 @@ class Options;
 //   time TICKS                  make the world a survival one and stop its day at this time: noon is at 4800 of
 //                               19200, midnight at 14400, and each 19200 more turn the phase of the moon.
 //                               Without this line the world is creative, and it is noon there
+//   option KEY VALUE            set an option as options.txt does; the others have their usual values
+//   hold ID                     the player holds this item or block
+//   bench FRAMES                draw every shot this many times and write to the log how many ms a frame takes:
+//                               the median and what nine of ten frames fit into
 //   mob TYPE X Y Z YAW          a mob (see MobTypes) that stands there in every shot
 //   drop ID X Y Z               an item or a block that lies there in every shot
 //   shot NAME X Y Z YAW PITCH   eye position and view angles in degrees; Y written as +N means
@@ -80,12 +85,14 @@ private:
     void setShotOptions(Options& options);
     void stopDay(Level& level);
     void applyFills(Minecraft& mc);
+    void giveItem(Minecraft& mc);
     void whitenTerrain(Minecraft& mc);
     void writeSurvey(Minecraft& mc);
     void beginShot(Minecraft& mc);
     void addFigures(Minecraft& mc);
     // Returns the eye height it placed the camera at
     float placeCamera(Minecraft& mc);
+    void measureFrame();
     void finish(Minecraft& mc);
 
     std::string _dir;
@@ -96,7 +103,12 @@ private:
     bool _survey;
     bool _untextured;
     bool _still;
-    int _time; // negative when the spec sets none
+    int _time;                         // negative when the spec sets none
+    std::vector<std::string> _options; // keys and values by turns
+    int _heldItem;
+    int _benchFrames;
+    std::vector<double> _frameTimes; // ms, of the shot
+    std::chrono::steady_clock::time_point _frameStart;
     std::vector<Fill> _fills;
     std::vector<Figure> _figures;
     std::vector<int> _figureIds; // of the entities in the world

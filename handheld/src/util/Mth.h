@@ -39,6 +39,8 @@ int Max(int a, int b);
 int clamp(int v, int low, int high);
 float clamp(float v, float low, float high);
 float lerp(float src, float dst, float alpha);
+// From 0 at 0 to 1 at 1, level at both ends
+float smoothStep(float t);
 int lerp(int src, int dst, float alpha);
 
 ///@param value The original signed value

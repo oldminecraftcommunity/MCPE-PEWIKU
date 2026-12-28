@@ -34,8 +34,11 @@ BiomeSource::BiomeSource(Level* level)
     downfallMap = new PerlinSimplexNoise(&rndDownfall, 4);
     noiseMap = new PerlinSimplexNoise(&rndNoise, 2);
 
+    // For the largest block that is asked for, whichever comes first
     biomes = new Biome*[16 * 16];
     temperatures = new float[16 * 16];
+    downfalls = new float[16 * 16];
+    noises = new float[16 * 16];
 }
 
 BiomeSource::~BiomeSource() {

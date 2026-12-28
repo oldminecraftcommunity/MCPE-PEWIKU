@@ -5,6 +5,7 @@
 
 #include "MobArena.h"
 #include "client/renderer/sky/CloudPattern.h"
+#include "client/renderer/sky/CloudShadeMap.h"
 #include "client/renderer/sky/SkyColors.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/dimension/NormalDayCycleDimension.h"
@@ -134,4 +135,38 @@ TEST_CASE("A creative world has day and night, and they can be stopped") {
     CHECK(level.getTimeOfDay(0) == doctest::Approx(0.5f));
     level.getLevelData()->setStopTime(Zenith);
     CHECK(level.getTimeOfDay(0) == doctest::Approx(0));
+}
+
+TEST_CASE("Clouds shade the places under them, with soft edges") {
+    const CloudPattern pattern(314);
+    constexpr int X = -384, Z = 128, Width = CloudShadeMap::Width;
+    const CloudShadeMap map(pattern, X, Z);
+    int shaded = 0, open = 0;
+    float largestStep = 0;
+    for (int x = 40; x < Width - 40; x += 8)
+        for (int z = 40; z < Width - 40; z += 8) {
+            // Well inside a cloud or a gap
+            int clouds = 0;
+            for (int i = -2; i <= 2; ++i)
+                for (int j = -2; j <= 2; ++j) {
+                    const auto toCell = [](int place) { return std::floor(place / 16.0f) * 16 + 8; };
+                    clouds += pattern.hasCloud(toCell(X + x + i * 8), toCell(Z + z + j * 8));
+                }
+            const float shade = map.get((float)x, (float)z);
+            if (clouds == 25) {
+                ++shaded;
+                CHECK(shade > 0.2f);
+            } else if (clouds == 0) {
+                ++open;
+                CHECK(shade == 0);
+            }
+            largestStep = (std::max)(largestStep, std::fabs(map.get(x + 1.0f, (float)z) - shade));
+        }
+    CHECK(shaded > 50);
+    CHECK(open > 50);
+    CHECK(largestStep < 0.12f);
+
+    // The next map goes on where this one ends
+    const CloudShadeMap next(pattern, X + 256, Z);
+    CHECK(next.get(300, 500) == doctest::Approx(map.get(556, 500)));
 }

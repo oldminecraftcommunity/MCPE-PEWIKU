@@ -5,7 +5,7 @@
 
 class Vec3;
 
-// Light that a side of an entity gets by its direction, from 1 at the top to 0.45 at the bottom. It scales
+// Light that a side of an entity gets by its direction, from 1 at the top to 0.66 at the bottom. It scales
 // the GL colour of whatever is drawn with normals.
 class EntityShading
 {

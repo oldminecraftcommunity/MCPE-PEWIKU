@@ -95,9 +95,7 @@ TEST_CASE("A render region has the same blocks as its level") {
 TEST_CASE("An opaque block between opaque ones is hidden and has no side to draw") {
     Cross cross(Tile::rock);
     std::vector<Tile*> tiles;
-    std::ranges::copy_if(Tile::tiles, std::back_inserter(tiles), [](Tile* tile) {
-        return tile && tile->isSolidRender();
-    });
+    std::ranges::copy_if(Tile::tiles, std::back_inserter(tiles), [](Tile* tile) { return tile && tile->isOpaque(); });
     CHECK(tiles.size() > 20);
 
     for (const Tile* around : tiles) {
@@ -116,7 +114,8 @@ TEST_CASE("An opaque block between opaque ones is hidden and has no side to draw
 }
 
 TEST_CASE("One neighbour that is not opaque shows a block") {
-    for (const int id : {0, Tile::glass->id, Tile::stoneSlabHalf->id, Tile::water->id, Tile::topSnow->id}) {
+    for (const int id :
+         {0, Tile::glass->id, Tile::ice->id, Tile::stoneSlabHalf->id, Tile::water->id, Tile::topSnow->id}) {
         CAPTURE(id);
         for (int face = 0; face < 6; ++face) {
             Cross cross(Tile::rock);

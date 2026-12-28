@@ -74,6 +74,20 @@ void SkyColors::dim(float brightness) {
     colors.bandShare *= brightness;
 }
 
+void SkyColors::chill(float share) {
+    // The colours of the sunset and of the night stay
+    const float light = (colors.haze.x + colors.haze.y + colors.haze.z) / 3;
+    share *= Mth::clamp((light - 0.25f) / 0.45f, 0.0f, 1.0f) * (1 - 0.8f * colors.bandShare);
+    const auto makePale = [share](Vec3& color, float part) {
+        const float light = (color.x + color.y + color.z) / 3;
+        color = color.lerp(Vec3(light * 1.06f, light * 1.11f, light * 1.17f), part * share);
+    };
+    makePale(colors.haze, 0.7f);
+    makePale(colors.sunHaze, 0.7f * (1 - colors.bandShare));
+    makePale(colors.band, 0.5f);
+    makePale(colors.zenith, 0.25f);
+}
+
 void SkyColors::evenOut() {
     colors.haze = colors.sunHaze = getHaze(0);
 }

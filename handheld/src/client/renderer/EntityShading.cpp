@@ -4,20 +4,22 @@
 
 #include "../../world/phys/Vec3.h"
 
-// The sides of MCPE 0.11: 0.725 + 0.275 * y, with 0.1 more towards z and 0.1 less towards x
-static const GLfloat AmbientLight = 0.725f;
+// The sides of MCPE 0.11, 0.725 + 0.275 * y with 0.1 more towards z and 0.1 less towards x, come closer to the light
+// of the top
+constexpr GLfloat Contrast = 0.62f;
+constexpr GLfloat AmbientLight = 1 - 0.275f * Contrast;
 
 // clang-format off
 static const struct {
     GLfloat direction[4];
     GLfloat light;
 } Lights[] = {
-    { {  0,  1,  0, 0 },  0.275f },
-    { {  0, -1,  0, 0 }, -0.275f },
-    { {  1,  0,  0, 0 }, -0.1f },
-    { { -1,  0,  0, 0 }, -0.1f },
-    { {  0,  0,  1, 0 },  0.1f },
-    { {  0,  0, -1, 0 },  0.1f }
+    { {  0,  1,  0, 0 },  0.275f * Contrast },
+    { {  0, -1,  0, 0 }, -0.275f * Contrast },
+    { {  1,  0,  0, 0 }, -0.1f * Contrast },
+    { { -1,  0,  0, 0 }, -0.1f * Contrast },
+    { {  0,  0,  1, 0 },  0.1f * Contrast },
+    { {  0,  0, -1, 0 },  0.1f * Contrast }
 };
 // clang-format on
 constexpr int NumLights = sizeof(Lights) / sizeof(Lights[0]);

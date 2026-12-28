@@ -6,6 +6,7 @@
 #include "gles.h"
 #include "CameraMatrix.h"
 #include "sky/CloudRenderer.h"
+#include "SmoothFrame.h"
 #include "sky/RadialFog.h"
 #include "sky/SkyColors.h"
 #include "sky/SkyRenderer.h"
@@ -15,7 +16,6 @@
 
 class Minecraft;
 class Entity;
-struct CellLight;
 class Mob;
 class Player;
 class ItemInHandRenderer;
@@ -67,7 +67,9 @@ private:
 
     void tickFov();
     float fogBrightnessTarget();
-    float getFogBrightness(const CellLight& light) const;
+    // By the light of a place. The darkest settings only make the fog darker
+    float getSkyBrightness(float light) const;
+    float getFogBrightness(float light) const;
 
     void bobHurt(float a, CameraMatrix& transform);
     void bobView(float a, CameraMatrix& transform);
@@ -78,8 +80,12 @@ private:
     void beginSky();
     void endSky();
     void renderSky(float a);
+    // What spreads over the ground from the blocks around, see GroundBlend
+    void renderGroundCovers(Mob* cameraEntity, float a);
+    void renderSnowflakes(const Vec3& camera, float a);
     // camera: the eyes of the player
     void renderClouds(const Vec3& camera, int eye, float a);
+    double getCloudTime(float a) const { return cloudTimeO + static_cast<double>(cloudTime - cloudTimeO) * a; }
     float getSunGlare(float sunAngle, float a) const;
     float getCameraHeight(float playerHeight) const;
 
@@ -129,14 +135,18 @@ private:
     float fg = 0;
     float fb = 0;
 
+    // The light at the camera, follows it slowly
     float fogBrO = 0, fogBr = 0;
 
     // Set by setupFog when the fog is linear: not under water or lava, not a foggy dimension
     bool linearFog = false;
     bool isWorldFogRadial = false;
     RadialFog radialFog;
+    // The world is drawn into the frame when this is on
+    bool isFrameSmooth = false;
+    SmoothFrame smoothFrame;
 
-    SkyColors skyColors;
+    SkyColors skyColors, fogColors;
     SkyRenderer sky;
     CloudRenderer clouds;
     // In ticks, moves the clouds; stands still while textures don't animate

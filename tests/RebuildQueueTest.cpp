@@ -18,23 +18,21 @@ public:
     TestChunk(std::string& log, char name, float x, bool visible = true)
         : visible(visible), log(log), name(name), x(x) {}
 
-    bool isDirty() const { return dirty; }
-    void setDirty() { dirty = true; }
     bool isBuilt() const { return built; }
     float distanceToSqr(const Vec3& point) const { return (x - point.x) * (x - point.x); }
     void rebuild() {
         log += name;
         built = true;
-        dirty = false;
+        change = ChunkChange::None;
     }
 
     bool visible;
+    ChunkChange change = ChunkChange::None;
 
 private:
     std::string& log;
     char name;
     float x;
-    bool dirty = false;
     bool built = false;
 };
 
@@ -79,6 +77,25 @@ TEST_CASE("A chunk that changes near the camera does not wait") {
     log.clear();
     for (TestChunk& chunk : chunks)
         queue.add(chunk);
+    queue.rebuild(Camera, None);
+    CHECK(log == "abc");
+}
+
+TEST_CASE("New light near the camera waits for its turn, new tiles do not") {
+    std::string log;
+    std::vector<TestChunk> chunks = {{log, 'a', 20}, {log, 'b', 5}, {log, 'c', 10}};
+    RebuildQueue<TestChunk> queue;
+    for (TestChunk& chunk : chunks)
+        queue.add(chunk);
+    queue.rebuild(Camera, Enough);
+
+    log.clear();
+    for (TestChunk& chunk : chunks)
+        queue.add(chunk, ChunkChange::Light);
+    queue.add(chunks[0], ChunkChange::Tiles);
+    queue.add(chunks[0], ChunkChange::Light);
+    queue.rebuild(Camera, None);
+    CHECK(log == "ab");
     queue.rebuild(Camera, None);
     CHECK(log == "abc");
 }

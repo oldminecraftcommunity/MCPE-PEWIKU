@@ -29,7 +29,7 @@ int TallGrass::getColor(LevelSource* level, int x, int y, int z) {
     int d = level->getData(x, y, z);
     if (d == DEAD_SHRUB) return 0xffffff;
 
-    return GrassColor::vary(getColor(), x, z);
+    return getColor();
 }
 
 int TallGrass::getResource(int data, Random* random) {

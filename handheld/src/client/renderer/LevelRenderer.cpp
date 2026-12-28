@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "PlaceLight.h"
 #include "DistanceChunkSorter.h"
 #include "Chunk.h"
 #include "EntityShading.h"
@@ -26,6 +27,8 @@
 #include "GameRenderer.h"
 #include "../../AppPlatform.h"
 #include "Textures.h"
+#include "surface/ColdMap.h"
+#include "surface/SurfacePainter.h"
 #include "tileentity/TileEntityRenderDispatcher.h"
 #include "../particle/BreakingItemParticle.h"
 
@@ -34,13 +37,13 @@
 LevelRenderer::LevelRenderer(Minecraft* mc) : mc(mc), textures(mc->textures) {
 #ifdef OPENGL_ES
     int maxChunksWidth = 2 * LEVEL_WIDTH / CHUNK_SIZE + 1;
-    numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
+    numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * Chunk::NumLayers;
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers2(numBuffers, chunkBuffers);
     LOGV("numBuffers: {}\n", numBuffers);
 #else
     int maxChunksWidth = 1024 / CHUNK_SIZE;
-    numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * 3;
+    numBuffers = maxChunksWidth * maxChunksWidth * (128 / CHUNK_SIZE) * Chunk::NumLayers;
     chunkBuffers = new GLuint[numBuffers];
     glGenBuffers(numBuffers, chunkBuffers);
 #endif
@@ -77,6 +80,7 @@ void LevelRenderer::setLevel(Level* level) {
     mobCracks.clear();
 
     if (level != nullptr) {
+        coldMap = std::make_unique<ColdMap>(level);
         level->addListener(this);
         allChanged();
     }
@@ -117,15 +121,17 @@ void LevelRenderer::allChanged() {
         for (int y = 0; y < yChunks; y++) {
             for (int z = 0; z < zChunks; z++) {
                 const int c = getLinearCoord(x, y, z);
-                Chunk* chunk =
-                    new Chunk(level, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE, CHUNK_SIZE, &chunkBuffers[id]);
+                Chunk* chunk = new Chunk(
+                    level, coldMap.get(), mc->options.groundBlending, x * CHUNK_SIZE, y * CHUNK_SIZE, z * CHUNK_SIZE,
+                    CHUNK_SIZE, &chunkBuffers[id]
+                );
 
                 chunk->visible = true;
                 chunks[c] = chunk;
                 sortedChunks[c] = chunk;
                 dirtyChunks.add(*chunk);
 
-                id += 3;
+                id += Chunk::NumLayers;
             }
         }
     }
@@ -470,7 +476,7 @@ void LevelRenderer::renderHitOutline(
     }
 }
 
-void LevelRenderer::setDirty(int x0, int y0, int z0, int x1, int y1, int z1) {
+void LevelRenderer::setChanged(int x0, int y0, int z0, int x1, int y1, int z1, ChunkChange change) {
     int _x0 = Mth::intFloorDiv(x0, CHUNK_SIZE);
     int _y0 = Mth::intFloorDiv(y0, CHUNK_SIZE);
     int _z0 = Mth::intFloorDiv(z0, CHUNK_SIZE);
@@ -489,26 +495,37 @@ void LevelRenderer::setDirty(int x0, int y0, int z0, int x1, int y1, int z1) {
                 if (zz < 0) zz += zChunks;
 
                 int p = ((zz)*yChunks + (yy)) * xChunks + (xx);
-                dirtyChunks.add(*chunks[p]);
+                dirtyChunks.add(*chunks[p], change);
             }
         }
     }
 }
 
+void LevelRenderer::setTilesChanged(int x0, int y0, int z0, int x1, int y1, int z1) {
+    setChanged(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1, ChunkChange::Tiles);
+    // Farther away only the look changes, no hole opens
+    constexpr int Far = Chunk::Margin, Up = SurfacePainter::MaxWaterDepth;
+    setChanged(x0 - Far, y0 - Far, z0 - Far, x1 + Far, y1 + Up, z1 + Far, ChunkChange::Light);
+}
+
 void LevelRenderer::tileChanged(int x, int y, int z) {
-    setDirty(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
+    setTilesChanged(x, y, z, x, y, z);
     // Water looks at what is behind the glass next to it
     for (int face = 0; face < 6; ++face) {
         const int dx = Facing::STEP_X[face], dy = Facing::STEP_Y[face], dz = Facing::STEP_Z[face];
         if (level->getTile(x + dx, y + dy, z + dz) == Tile::glass->id) {
             const int xx = x + 2 * dx, yy = y + 2 * dy, zz = z + 2 * dz;
-            setDirty(xx, yy, zz, xx, yy, zz);
+            setChanged(xx, yy, zz, xx, yy, zz, ChunkChange::Tiles);
         }
     }
 }
 
+void LevelRenderer::tileBrightnessChanged(int x, int y, int z) {
+    setChanged(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1, ChunkChange::Light);
+}
+
 void LevelRenderer::setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) {
-    setDirty(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1);
+    setTilesChanged(x0, y0, z0, x1, y1, z1);
 }
 
 void LevelRenderer::cull(Culler* culler, float a) {
@@ -526,20 +543,26 @@ bool entityRenderPredicate(const Entity* a, const Entity* b) {
     return a->entityRendererId < b->entityRendererId;
 }
 
-void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
-    EntityRenderDispatcher* dispatcher = EntityRenderDispatcher::getInstance();
-    for (int i = 0; i < count; ++i) {
-        Entity* e = entities[i];
-        EntityRenderer* renderer = dispatcher->getRenderer(e);
-        if (!renderer || e->isUnderLiquid(Material::water)) continue;
-        const Vec3 feet(
-            e->xOld + (e->x - e->xOld) * a - EntityRenderDispatcher::xOff,
-            e->yOld + (e->y - e->yOld) * a - EntityRenderDispatcher::yOff + e->ySlideOffset - e->heightOffset,
-            e->zOld + (e->z - e->zOld) * a - EntityRenderDispatcher::zOff
-        );
-        shadows.add(feet, renderer->getShadowRadius(e), e->isOnFire());
-    }
+// How much of the ground under a place is snow, from 0 to 1
+static float getSnowUnder(Level& level, const Vec3& place) {
+    const auto hasSnow = [&](int x, int z) {
+        constexpr int Reach = 3;
+        const int top = Mth::floor(place.y + 0.01f);
+        for (int y = top; y >= top - Reach; --y)
+            if (const int tile = level.getTile(x, y, z))
+                return tile == Tile::topSnow->id || tile == Tile::snow->id ? 1.0f : 0.0f;
+        return 0.0f;
+    };
+    // Changes smoothly from block to block
+    const float x = place.x - 0.5f, z = place.z - 0.5f;
+    const int left = Mth::floor(x), top = Mth::floor(z);
+    return Mth::lerp(
+        Mth::lerp(hasSnow(left, top), hasSnow(left + 1, top), x - left),
+        Mth::lerp(hasSnow(left, top + 1), hasSnow(left + 1, top + 1), x - left), z - top
+    );
+}
 
+void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
     // The colour and strength of MCPE 0.11, from the colour of the sky
     const Vec3& sky = mc->gameRenderer->getSkyColors().getZenith();
     const float* sunrise = level->dimension->getSunriseColor(level->getTimeOfDay(a), a);
@@ -551,7 +574,33 @@ void LevelRenderer::renderShadows(Entity* const* entities, int count, float a) {
         color[i] *= 0.2f;
         alpha += 0.4f * color[i];
     }
-    shadows.render(Vec3(color[0], color[1], color[2]), alpha);
+    const bool isSoft = mc->options.softMobShadows;
+    if (isSoft) alpha = (std::min)(1.5f * alpha, 0.6f);
+
+    EntityRenderDispatcher* dispatcher = EntityRenderDispatcher::getInstance();
+    for (int i = 0; i < count; ++i) {
+        Entity* e = entities[i];
+        EntityRenderer* renderer = dispatcher->getRenderer(e);
+        if (!renderer || e->isUnderLiquid(Material::water)) continue;
+        const Vec3 feet(
+            e->xOld + (e->x - e->xOld) * a, e->yOld + (e->y - e->yOld) * a + e->ySlideOffset - e->heightOffset,
+            e->zOld + (e->z - e->zOld) * a
+        );
+        const Vec3 camera(EntityRenderDispatcher::xOff, EntityRenderDispatcher::yOff, EntityRenderDispatcher::zOff);
+        // Nowhere lighter than the ground
+        const float light = (std::min)(getPlaceLight(e->getLight(), feet).brightness(), 1.0f);
+        EntityShadows::Shadow shadow = {
+            feet - camera, renderer->getShadowRadius(e), Vec3(color[0], color[1], color[2]) * light, alpha
+        };
+        // On white ground the same shadow looks much darker
+        if (isSoft) shadow.alpha *= 1 - 0.55f * getSnowUnder(*level, feet);
+        if (e->isOnFire()) {
+            shadow.color = Vec3(shadow.color.x * 4, shadow.color.y * 0.5f, shadow.color.z * 0.4f);
+            shadow.alpha *= 0.6f;
+        }
+        shadows.add(shadow);
+    }
+    shadows.render(isSoft);
 }
 
 void LevelRenderer::renderEntities(Vec3 cam, Culler* culler, float a) {

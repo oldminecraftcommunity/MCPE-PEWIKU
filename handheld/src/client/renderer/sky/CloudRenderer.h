@@ -16,6 +16,10 @@ public:
     static constexpr float Height = 128.33f;
     // Blocks from the camera to the edge of the clouds, at any render distance
     static constexpr float Radius = 512;
+    // Each is a cloud or none
+    static constexpr int CellSize = 16;
+    // Towards -x
+    static constexpr float BlocksPerTick = 0.03f;
 
     ~CloudRenderer();
 
@@ -28,7 +32,6 @@ public:
     void onGraphicsReset() { buffer = 0; }
 
 private:
-    static constexpr int CellSize = 16;
     static constexpr int RadiusCells = static_cast<int>(Radius) / CellSize;
     // With the cell of the camera, and one more on every side for the neighbours
     static constexpr int Cells = 2 * RadiusCells + 3;

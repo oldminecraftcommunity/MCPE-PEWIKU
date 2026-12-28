@@ -33,10 +33,17 @@ void fill(Options& options, bool flag) {
     options.fancyGraphics = flag;
     options.fancySkies = flag;
     options.animateTextures = flag;
+    options.sunsetLight = flag;
+    options.groundBlending = flag;
+    options.softMobShadows = flag;
+    options.cloudShadows = flag;
+    options.heldLight = flag;
+    options.smoothing = flag;
+    options.waterRipples = flag;
     options.bobView = flag;
     options.outlineSelection = flag;
     options.hotbarLines = flag;
-    options.brightness = flag ? 0.5f : 0.f;
+    options.brightness = flag ? 4 : 1;
     options.fov = flag ? 95 : 70;
     options.guiSize = flag ? -1 : 0;
     options.hideGui = flag;
@@ -86,16 +93,19 @@ TEST_CASE("Broken options keep or limit the value") {
     Options options;
     fill(options, false);
     options.read(
-        {"gfx_fov", "500", "gfx_guisize", "-4", "gfx_gamma", "nan", "audio_music", "loud", "game_difficulty", "7",
-         "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"}
+        {"gfx_fov", "500", "gfx_guisize", "-4", "gfx_brightness", "nan", "gfx_gamma", "1", "audio_music", "loud",
+         "game_difficulty", "7", "mp_username", "", "gfx_renderdistance", "9", "unknown", "1", "odd"}
     );
     CHECK(options.fov == 110);
     CHECK(options.guiSize == -1);
-    CHECK(options.brightness == 0.f);
+    CHECK(options.brightness == 1);
     CHECK(options.music == 0.5f);
     CHECK(options.difficulty == 4);
     CHECK_FALSE(options.username.empty());
     CHECK(options.viewDistance == 3);
+
+    options.read({"gfx_brightness", "9"});
+    CHECK(options.brightness == LightColors::Brightnesses - 1);
 }
 
 TEST_CASE("The density of the screen that did not fit the old limit comes back") {

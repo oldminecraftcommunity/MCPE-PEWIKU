@@ -1,5 +1,4 @@
 #include "Particle.h"
-#include "../renderer/LightTexture.h"
 
 float Particle::xOff = 0, Particle::yOff = 0, Particle::zOff = 0;
 Vec3 Particle::viewDir;
@@ -81,7 +80,7 @@ void Particle::renderQuad(
     float y = (float)(yo + (this->y - yo) * a + viewDir.y * viewOffset - yOff);
     float z = (float)(zo + (this->z - zo) * a + viewDir.z * viewOffset - zOff);
 
-    const LightTexture::Color light = LightTexture::getColor(getLight());
+    const LightTexture::Color light = getLightColor();
     t.color(rCol * light.r, gCol * light.g, bCol * light.b);
 
     t.vertexUV(x - xa * r - xa2 * r, y - ya * r, z - za * r - za2 * r, u1, v1);

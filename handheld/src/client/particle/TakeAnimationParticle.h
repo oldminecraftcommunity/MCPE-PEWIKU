@@ -6,7 +6,7 @@
 #include "Particle.h"
 
 #include "../renderer/entity/EntityRenderDispatcher.h"
-#include "../renderer/LightTexture.h"
+#include "../renderer/PlaceLight.h"
 #include "../renderer/Tesselator.h"
 #include "../../world/entity/Entity.h"
 #include "../../world/level/Level.h"
@@ -47,12 +47,13 @@ public:
         int yTile = Mth::floor(yy + heightOffset * 0.5f);
         int zTile = Mth::floor(zz);
 
+        const Vec3 place(xx, yy, zz);
         xx -= xOff;
         yy -= yOff;
         zz -= zOff;
 
         EntityRenderDispatcher::getInstance()->render(
-            &e, xx, yy, zz, e.yRot, a, LightTexture::getColor(level->getLight(xTile, yTile, zTile))
+            &e, xx, yy, zz, e.yRot, a, getPlaceLight(level->getLight(xTile, yTile, zTile), place)
         );
     }
 
