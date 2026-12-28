@@ -17,5 +17,6 @@ public:
 
 private:
     // The shade is deepest at the edge
-    void drawEdge(const IntRectangle& part, int edge, int end, float hiddenHeight);
+    /// @param step 1 when it goes down from the edge, -1 when it goes up
+    void drawEdge(const IntRectangle& part, int edge, int step, float hiddenHeight);
 };

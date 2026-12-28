@@ -31,7 +31,7 @@ The frames of buttons and panels have their tones in `controls.png`.
 | 2. Text over a picture | **Hint** (loading, disconnection), **Version** (corner of the main menu), **Count** (number of items, icons of the sidebar at rest), **ItemName** (name of an item over the cursor), **Splash** (the phrase at the logo) |
 | 3. Surfaces | **Header**, **HeaderTop** (its light edge), **HeaderBottom** (its lower edge), **Ground** (sidebar, behind containers), **ListBottom** (under the cells of a list), **RowHover** (over a row under the mouse) |
 | 4. Lines | **Line** (under the header, beside the sidebar), **Section** (after the title of a section), **GroupDark** (groove in an open group), **GroupLight** (groove in an open group), **GroupSide** (at the left of its content), **TabTop** (edges of the open category), **TabLeft**, **TabBottom** |
-| 5. Over the world | **MenuShade** (behind a menu), **ListShade** (behind the settings), **QuestionShade** (behind a question), **ListShadow** (under the header, fades to nothing), **MainMenuShade** (over the panorama) |
+| 5. Over the world | **MenuShade** (behind a menu), **ListShade** (behind the settings), **QuestionShade** (behind a question), **ListShadow** (at the ends of a list, fades to nothing), **MainMenuShade** (over the panorama) |
 | 6. Special screens | **DeathTop**, **DeathBottom**, **Sleep** (at its darkest), **SignTop**, **SignBottom** |
 
 ### `colors/controls.png`
