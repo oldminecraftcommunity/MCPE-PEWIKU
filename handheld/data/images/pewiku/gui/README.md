@@ -5,12 +5,12 @@ Every file has one purpose. Colours are read from the pictures when the game sta
 | File | What is in it |
 |---|---|
 | `colors/common.png` | text, surfaces, lines, shades |
-| `colors/controls.png` | toggles, sliders, scroll bars, progress |
+| `colors/controls.png` | choice, scroll bars, progress |
 | `colors/chat.png` | names and lines |
 | `colors/touch.png` | the stick, its opacity is in the colour |
 | `icons/white.png` | one colour, the game tints them and adds the shadow of a text |
 | `icons/color.png` | drawn as they are |
-| `controls.png` | frames that stretch: buttons, rows, fields, panels |
+| `controls.png` | frames that stretch: buttons, rows, fields, panels, sliders and switches |
 | `containers.png` | armour, furnace |
 | `status.png` | hearts, armour, air |
 | `hotbar.png` | one slot, repeated |
@@ -38,8 +38,8 @@ The frames of buttons and panels have their tones in `controls.png`.
 
 | Row | From left to right |
 |---|---|
-| 1. Toggle, slider | **On** (handle, chosen square), **OnTrack**, **Off** (handle), **OffTrack** |
-| 2. Choice | **Border** (square that is not chosen), **ChosenBorder** |
+| 1. Chosen square | **On** |
+| 2. Border of a square | **Border** (not chosen), **ChosenBorder** |
 | 3. Scroll bar | **Thumb** (while the list moves), **RestingThumb**, **Track** |
 | 4. Progress | **Done** (loading, moving items), **DoneTrack** (loading), **MoveTrack** (moving items), **Drop** (fills the slot while an item is held to be dropped), **DropSlot** (tints this slot) |
 | 5. Marks | **Badge** (number on a category), **Unread** (dot on the chat button), **UnreadEdge** |
@@ -92,6 +92,7 @@ In `status.png` a heart and its half have no outline, they stand over `HeartEmpt
 | 1 | Button, ButtonDown, Green, GreenDown, Red, RedDown |
 | 2 | Row, RowChosen, Field, List, Cell, Slot |
 | 3 | Panel, PanelTab, Chosen, PanelTabRight |
+| 4 | Knob, KnobOn, Mark, MarkOn, Track, TrackOn |
 
 ### `containers.png`, cells of 24x24
 

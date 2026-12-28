@@ -1,5 +1,6 @@
 #include "SliderRow.h"
 #include "SliderRowLayout.h"
+#include "SliderSkin.h"
 #include "../PageLayout.h"
 #include "../../Font.h"
 #include "../../Gui.h"
@@ -41,23 +42,15 @@ void SliderRow::render(Minecraft* minecraft, int, int) {
     drawString(font, font->cutToWidth(text, (float)(valueX - 6 - left)), left, y + TextY, nameColor);
 
     const int thumbX = thumb(trackWidth, share), middle = y + MiddleY;
-    const int filled = active ? ControlColors::OnTrack : ControlColors::OffTrack;
+    SliderSkin::drawTrack(minecraft, left, right, middle, false);
+    if (active) SliderSkin::drawTrack(minecraft, left, left + thumbX + ThumbWidth / 2, middle, true);
     for (int i = 0; i < steps; ++i) {
         const int markX = mark(trackWidth, i, steps);
-        if (!showsMark(markX, thumbX)) continue;
-        const int top = middle - MarkHeight / 2;
-        fill(
-            left + markX, top, left + markX + MarkWidth, top + MarkHeight,
-            markX < thumbX ? filled : ControlColors::OffTrack
-        );
+        if (showsMark(markX, thumbX)) SliderSkin::drawMark(minecraft, left + markX, middle, active && markX < thumbX);
     }
-    const int trackY = middle - TrackHeight / 2, thumbY = middle - ThumbHeight / 2;
-    fill(left, trackY, right, trackY + TrackHeight, ControlColors::OffTrack);
-    fill(left, trackY, left + thumbX, trackY + TrackHeight, filled);
-    fill(
-        left + thumbX, thumbY, left + thumbX + ThumbWidth, thumbY + ThumbHeight,
-        active ? tintColor(ControlColors::On, state == ControlState::Pressed ? ControlState::Hovered : state)
-               : Colors::Off
+    SliderSkin::drawKnob(
+        minecraft, {left + thumbX, middle - ThumbHeight / 2, ThumbWidth, ThumbHeight}, true,
+        state == ControlState::Pressed ? ControlState::Hovered : state
     );
 }
 

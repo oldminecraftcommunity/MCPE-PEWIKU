@@ -149,7 +149,7 @@ TEST_CASE("The sizes of a world stand in two lines") {
 TEST_CASE("The thumb of a slider comes under the pointer") {
     using namespace SliderRowLayout;
     CHECK(thumb(249, 0) == 0);
-    CHECK(thumb(249, 0.5f) == 121);
+    CHECK(thumb(249, 0.5f) == 120);
     CHECK(thumb(249, 1) + ThumbWidth == 249);
     for (int pointer = 40; pointer <= 320; ++pointer) {
         const float share = shareAt(52, 249, pointer);

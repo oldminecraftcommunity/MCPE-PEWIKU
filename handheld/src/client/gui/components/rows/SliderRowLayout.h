@@ -7,7 +7,7 @@ namespace SliderRowLayout {
 
 constexpr int Height = 27;
 constexpr int TextY = 3, MiddleY = 19;
-constexpr int TrackHeight = 5, ThumbWidth = 7, ThumbHeight = 11, MarkWidth = 3, MarkHeight = 9;
+constexpr int ThumbWidth = 9, ThumbHeight = 11, MarkWidth = 5;
 constexpr int TouchTop = 12; // a press above it scrolls the list
 
 inline float clamp(float share) {
@@ -42,7 +42,7 @@ inline int mark(int trackWidth, int step, int steps) {
 // A mark next to the thumb is hidden: they would look like one crooked figure
 inline bool showsMark(int markX, int thumbX) {
     const int distance = markX - thumbX - (ThumbWidth - MarkWidth) / 2;
-    return distance > 6 || distance < -6;
+    return distance > 8 || distance < -8;
 }
 
 } // namespace SliderRowLayout

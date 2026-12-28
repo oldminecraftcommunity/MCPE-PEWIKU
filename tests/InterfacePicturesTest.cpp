@@ -98,9 +98,8 @@ TEST_CASE("Every colour of the interface has its square") {
         using namespace ControlColors;
         checkColors(
             "controls.png",
-            {On,     OnTrack,    ControlColors::Off, OffTrack, Border,   ChosenBorder, Thumb,  RestingThumb, Track,
-             Done,   DoneTrack,  MoveTrack,          Drop,     DropSlot, Badge,        Unread, UnreadEdge,   Whole,
-             Broken, WholeTrack, BrokenTrack}
+            {On, Border, ChosenBorder, Thumb, RestingThumb, ControlColors::Track, Done, DoneTrack, MoveTrack, Drop,
+             DropSlot, Badge, Unread, UnreadEdge, Whole, Broken, WholeTrack, BrokenTrack}
         );
     }
     std::vector<ColorSquare> chat(std::begin(ChatColors::Names), std::end(ChatColors::Names));
@@ -114,10 +113,10 @@ TEST_CASE("Every frame and icon of the interface has its drawing") {
         using namespace Frames;
         checkPlaces(
             Sheets::Controls, 16,
-            placesOn<FrameSprite>(
-                Sheets::Controls, {Button, ButtonDown, Green, GreenDown, Red, RedDown, Row, RowChosen, Field, List,
-                                   Cell, Slot, Panel, PanelTab, PanelTabRight, Chosen}
-            )
+            placesOn<FrameSprite>(Sheets::Controls, {Button, ButtonDown, Green,         GreenDown, Red,  RedDown,
+                                                     Row,    RowChosen,  Field,         List,      Cell, Slot,
+                                                     Panel,  PanelTab,   PanelTabRight, Chosen,    Knob, KnobOn,
+                                                     Mark,   MarkOn,     Frames::Track, TrackOn})
         );
     }
     using namespace Icons;

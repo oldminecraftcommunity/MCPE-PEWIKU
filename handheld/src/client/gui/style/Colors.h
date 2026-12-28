@@ -68,9 +68,8 @@ constexpr ColorSquare square(int column, int row) {
     return {ColorFile::Controls, column, row};
 }
 
-// Toggles and sliders
-constexpr ColorSquare On = square(0, 0), OnTrack = square(1, 0), Off = square(2, 0), OffTrack = square(3, 0);
 // The mark of one of several
+constexpr ColorSquare On = square(0, 0);
 constexpr ColorSquare Border = square(0, 1), ChosenBorder = square(1, 1);
 // Scroll bars
 constexpr ColorSquare Thumb = square(0, 2), RestingThumb = square(1, 2), Track = square(2, 2);
