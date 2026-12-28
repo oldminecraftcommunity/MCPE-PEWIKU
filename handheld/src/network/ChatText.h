@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <string>
+#include <vector>
 
 enum class ChatSpeaker {
     Player,
@@ -21,8 +22,8 @@ struct ChatLine {
     // The one who speaks, has written as the server or has done it. Empty when the reader may not know that
     std::string name;
     std::string text;
-    // The player whom the text of the game is about
-    Nick nick = {};
+    // Of the players whom the text of the game is about, from left to right
+    std::vector<Nick> nicks = {};
     // The reader has done it
     bool isOwn = false;
 };

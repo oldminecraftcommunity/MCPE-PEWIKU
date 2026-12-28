@@ -276,7 +276,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddPlaye
     putInHand(*player, packet->getCarriedItem());
     //player->resetPos();
 
-    minecraft->showMessage(I18n::format("multiplayer.player.joined", {packet->name.C_String()}));
+    minecraft->showMessage(WorldNotice{WorldNotice::Kind::Joined, player->name}.toChatLine());
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemovePlayerPacket* packet) {

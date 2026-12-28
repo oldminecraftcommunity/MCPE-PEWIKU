@@ -56,6 +56,8 @@ public:
     void checkAccess(Player& player);
     /// Before the guest leaves the level, when its character is saved
     void guestLeaves(const Player& player);
+    /// What has happened without the host or an operator
+    void tellEveryone(const WorldNotice& notice, const Player* except = nullptr);
 
 protected:
     LevelData& getData() override;
@@ -86,9 +88,9 @@ private:
 
     /// Tells each player as much as this one may know
     /// @param about The player of the notice, if it is in the game
-    /// @param otherwise A line for those who may not know what has been done
-    void tell(WorldNotice notice, const Player* about = nullptr, const std::string& otherwise = "");
-    void tellEveryone(const std::string& text, const Player* except = nullptr);
+    /// @param otherwise For those who may not know what has been done
+    void
+    tell(WorldNotice notice, const Player* about = nullptr, const std::optional<WorldNotice>& otherwise = std::nullopt);
 
     Level& level;
     WorldAccess& access;

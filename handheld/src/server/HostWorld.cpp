@@ -2,13 +2,11 @@
 
 #include <algorithm>
 
-#include "../locale/I18n.h"
 #include "../network/ChatText.h"
 #include "../util/StringUtils.h"
 #include "../world/entity/DamageSource.h"
 #include "../world/entity/player/Player.h"
 #include "../world/level/Level.h"
-#include "DeathMessage.h"
 #include "NoticeAudience.h"
 #include "WorldHost.h"
 #include "access/WorldAccess.h"
@@ -32,10 +30,6 @@ std::optional<Kind> getNoticeKind(PlayerAction action) {
     case PlayerAction::Delete: break;
     }
     return std::nullopt;
-}
-
-std::string describeLeaving(const Player& player) {
-    return I18n::format("multiplayer.player.left", {player.name});
 }
 
 std::vector<std::string> getNames(const std::vector<BannedPlayer>& bans) {
@@ -134,9 +128,12 @@ std::string HostWorld::getActorName() const {
     return self == level.players.end() ? ChatText::ServerName : (*self)->name;
 }
 
-void HostWorld::tell(WorldNotice notice, const Player* about, const std::string& otherwise) {
+void HostWorld::tell(WorldNotice notice, const Player* about, const std::optional<WorldNotice>& otherwise) {
     const bool isToSelf = about && isActor(*about);
-    if (isToSelf && notice.kind != Kind::PlayerGameType) return tellEveryone(otherwise);
+    if (isToSelf && notice.kind != Kind::PlayerGameType) {
+        if (otherwise) tellEveryone(*otherwise);
+        return;
+    }
 
     // This one sees it without a line, or has got another one from the game
     const bool isSeen = isToSelf || notice.kind == Kind::Kicked || notice.kind == Kind::Banned ||
@@ -160,16 +157,15 @@ void HostWorld::tell(WorldNotice notice, const Player* about, const std::string&
         if (view != NoticeView::Hidden) {
             notice.author = view == NoticeView::WithAuthor ? author : "";
             host.tell(reader, notice);
-        } else if (!otherwise.empty()) {
-            host.tell(reader, ChatLine{ChatSpeaker::Game, "", otherwise});
+        } else if (otherwise) {
+            host.tell(reader, *otherwise);
         }
     }
 }
 
-void HostWorld::tellEveryone(const std::string& text, const Player* except) {
-    if (text.empty()) return;
+void HostWorld::tellEveryone(const WorldNotice& notice, const Player* except) {
     for (const Player* reader : host.getReaders())
-        if (!except || reader != except) host.tell(reader, ChatLine{ChatSpeaker::Game, "", text});
+        if (!except || reader != except) host.tell(reader, notice);
 }
 
 Player* HostWorld::find(int id) const {
@@ -271,14 +267,15 @@ void HostWorld::act(PlayerAction action, Player& player) {
 void HostWorld::kill(Player& player) {
     if (player.health <= 0) return;
     player.kill();
-    const bool isDeathShown = getRule(WorldRule::DeathMessages);
-    const std::string death = isDeathShown ? describeDeath(player, DamageSource(DamageCause::Override)) : "";
+    std::optional<WorldNotice> death;
+    if (getRule(WorldRule::DeathMessages))
+        death = WorldNotice{Kind::Died, player.name, 0, static_cast<int>(DamageCause::Override)};
     tell({Kind::Killed, player.name}, &player, death);
 }
 
 void HostWorld::expel(Player& player, DisconnectReason reason) {
     const Kind kind = reason == DisconnectReason::Banned ? Kind::Banned : Kind::Kicked;
-    tell({kind, player.name}, &player, describeLeaving(player));
+    tell({kind, player.name}, &player, WorldNotice{Kind::Left, player.name});
     host.disconnect(player, reason);
 }
 
@@ -411,6 +408,6 @@ void HostWorld::checkAccess(Player& player) {
     if (host.describe(player).role == PlayerRole::Host) return;
     if (!access.bans.has(player.name, player.clientId)) return host.updateOperatorQuestion(player);
     // The ban can be of another nick from this device
-    tellEveryone(describeLeaving(player), &player);
+    tellEveryone({Kind::Left, player.name}, &player);
     host.disconnect(player, DisconnectReason::Banned);
 }

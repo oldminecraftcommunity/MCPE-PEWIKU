@@ -30,7 +30,6 @@
 #ifndef STANDALONE_SERVER
 #include "../client/sound/SoundEngine.h"
 #endif
-#include "../server/DeathMessage.h"
 #include "../server/HostWorld.h"
 #include "../server/ServerPlayer.h"
 #include "../world/entity/item/FallingTile.h"
@@ -145,7 +144,7 @@ void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid)
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     if (const Player* player = level ? getPlayer(guid) : nullptr)
-        displayGameMessage("", I18n::format("multiplayer.player.left", {player->name}));
+        world->tellEveryone({WorldNotice::Kind::Left, player->name}, player);
     removeGuest(guid);
 }
 
@@ -344,7 +343,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
     level->addEntity(newPlayer);
     announce();
     tellGuests();
-    minecraft->showMessage(I18n::format("multiplayer.player.joined", {newPlayer->name}));
+    minecraft->showMessage(WorldNotice{WorldNotice::Kind::Joined, newPlayer->name}.toChatLine());
 
     // Send all Entities to the new player
     for (unsigned int i = 0; i < level->entities.size(); ++i) {
@@ -822,17 +821,15 @@ std::vector<const Player*> ServerSideNetworkHandler::getReaders() const {
     return readers;
 }
 
-void ServerSideNetworkHandler::tell(const Player* reader, const ChatLine& line) {
-    if (reader == minecraft->player) return minecraft->showMessage(line);
-    MessagePacket packet("", ChatText::format(line));
-    raknetInstance->send(reader->owner, packet);
-}
-
 void ServerSideNetworkHandler::tell(const Player* reader, const WorldNotice& notice) {
-    if (reader == minecraft->player || !static_cast<const ServerPlayer*>(reader)->features.knowsNotices)
-        return tell(reader, notice.toChatLine());
-    WorldNoticePacket packet(notice);
-    raknetInstance->send(reader->owner, packet);
+    if (reader == minecraft->player) return minecraft->showMessage(notice.toChatLine());
+    if (static_cast<const ServerPlayer*>(reader)->features.knowsNotices) {
+        WorldNoticePacket packet(notice);
+        raknetInstance->send(reader->owner, packet);
+    } else {
+        MessagePacket packet("", ChatText::format(notice.toChatLine()));
+        raknetInstance->send(reader->owner, packet);
+    }
 }
 
 void ServerSideNetworkHandler::tellGuests() {
@@ -856,7 +853,12 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldReq
 void ServerSideNetworkHandler::playerDied(Player& player, const DamageSource& source) {
     // HostWorld tells about those whom it kills
     if (source.getCause() == DamageCause::Override || !level->getRule(WorldRule::DeathMessages)) return;
-    displayGameMessage("", describeDeath(player, source));
+    WorldNotice notice{WorldNotice::Kind::Died, player.name, 0, static_cast<int>(source.getCause())};
+    if (Entity* attacker = source.getAttacker(); attacker && attacker != &player) {
+        notice.id = attacker->getEntityTypeId();
+        if (attacker->isPlayer()) notice.text = static_cast<const Player*>(attacker)->name;
+    }
+    world->tellEveryone(notice);
 }
 
 Player* ServerSideNetworkHandler::popPendingPlayer(const RakNet::RakNetGUID& source) {

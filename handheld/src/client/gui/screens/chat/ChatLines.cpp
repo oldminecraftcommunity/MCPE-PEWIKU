@@ -117,17 +117,21 @@ void ChatLines::add(Font& font, const ChatMessage& message, bool isFirstOfGroup,
 
 void ChatLines::addText(Font& font, const ChatMessage& message, size_t start, size_t length, Line& line) {
     const size_t end = start + length;
-    const size_t nickStart = std::clamp(message.nick.start, start, end);
-    const size_t nickEnd = std::clamp(message.nick.start + message.nick.length, nickStart, end);
     const auto addPart = [&](size_t from, size_t to, int color) {
         if (from == to) return;
         const std::string text = message.text.substr(from, to - from);
         line.parts.push_back({text, line.right, color});
         line.right += font.advance(text);
     };
-    addPart(start, nickStart, getTextColor(message));
-    addPart(nickStart, nickEnd, getNickColor(message.text.substr(message.nick.start, message.nick.length)));
-    addPart(nickEnd, end, getTextColor(message));
+    size_t place = start;
+    for (const ChatLine::Nick& nick : message.nicks) {
+        const size_t nickStart = std::clamp(nick.start, place, end);
+        const size_t nickEnd = std::clamp(nick.start + nick.length, nickStart, end);
+        addPart(place, nickStart, getTextColor(message));
+        addPart(nickStart, nickEnd, getNickColor(message.text.substr(nick.start, nick.length)));
+        place = nickEnd;
+    }
+    addPart(place, end, getTextColor(message));
 }
 
 int ChatLines::getHeight() const {

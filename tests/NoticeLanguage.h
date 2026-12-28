@@ -9,7 +9,9 @@ inline void loadNoticeLanguage(const std::string& code = "en_US") {
     assets.files["lang/languages.json"] = "[\"en_US\",\"" + code + "\"]";
     assets.files["lang/en_US.lang"] = assets.files["lang/" + code + ".lang"] =
         "language.name=Name\nlanguage.region=Region\n"
-        "players.operator=Operator\nmultiplayer.player.left=%s left\ndeath.attack.generic=%1$s died\n"
+        "players.operator=Operator\nmultiplayer.player.joined=%s joined\nmultiplayer.player.left=%s left\n"
+        "death.attack.generic=%1$s died\ndeath.attack.mob=%2$s has slain %1$s\ndeath.attack.fall=%1$s fell\n"
+        "entity.Zombie.name=Zombie\n"
         "gamerule.pvp=Combat\ngamerules.yes=yes\ngamerules.no=no\n"
         "options.difficulty=Difficulty\noptions.difficulty.hard=Hard\n"
         "players.value.creative=creative\nplayers.value.survival=survival\n"

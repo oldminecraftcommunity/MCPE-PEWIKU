@@ -61,10 +61,9 @@ public:
         if (std::ranges::none_of(readers, isHost)) readers.push_back(nullptr);
         return readers;
     }
-    void tell(const Player* reader, const ChatLine& line) override {
-        lines[reader ? reader->name : "window"] += ChatText::format(line) + ';';
+    void tell(const Player* reader, const WorldNotice& notice) override {
+        lines[reader ? reader->name : "window"] += ChatText::format(notice.toChatLine()) + ';';
     }
-    void tell(const Player* reader, const WorldNotice& notice) override { tell(reader, notice.toChatLine()); }
     void tellGuests() override { isTold = true; }
 
     std::string takeEvents() { return std::exchange(events, ""); }

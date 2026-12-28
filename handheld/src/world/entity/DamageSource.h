@@ -3,6 +3,7 @@
 
 class Entity;
 
+// The numbers go over the network, see WorldNotice
 enum class DamageCause {
     // Damage known only by its amount, as told by the server
     Override,

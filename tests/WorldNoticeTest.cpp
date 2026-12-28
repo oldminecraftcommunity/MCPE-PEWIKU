@@ -7,6 +7,8 @@
 #include "network/WorldNotice.h"
 #include "server/NoticeAudience.h"
 #include "world/Difficulty.h"
+#include "world/entity/DamageSource.h"
+#include "world/entity/EntityTypes.h"
 #include "world/level/LevelSettings.h"
 #include "world/level/rules/WorldRules.h"
 
@@ -84,17 +86,32 @@ TEST_CASE("A notice says who has done what") {
     loadNoticeLanguage();
 }
 
-TEST_CASE("A notice knows where the nick stands") {
+TEST_CASE("A notice knows where the nicks stand") {
     loadNoticeLanguage();
-    const auto getNick = [](const WorldNotice& notice) {
+    // The text with the nicks in brackets
+    const auto mark = [](const WorldNotice& notice) {
         const ChatLine line = notice.toChatLine();
-        return line.text.substr(line.nick.start, line.nick.length);
+        std::string text;
+        std::size_t end = 0;
+        for (const ChatLine::Nick& nick : line.nicks) {
+            text += line.text.substr(end, nick.start - end) + '(' + line.text.substr(nick.start, nick.length) + ')';
+            end = nick.start + nick.length;
+        }
+        return text + line.text.substr(end);
     };
-    CHECK(getNick({Kind::Kicked, "Alex"}) == "Alex");
-    CHECK(getNick({Kind::PlayerGameType, "of", 0, GameType::Creative}) == "of");
-    CHECK(WorldNotice{Kind::PlayerGameType, "of", 0, GameType::Creative}.toChatLine().nick.start == 8);
-    CHECK(getNick(toReader({Kind::Killed, "Alex"})).empty());
-    CHECK(getNick({Kind::RulesReset}).empty());
+    CHECK(mark({Kind::Kicked, "Alex"}) == "(Alex) kicked");
+    CHECK(mark({Kind::PlayerGameType, "of", 0, GameType::Creative}) == "mode of (of) - creative");
+    CHECK(mark(toReader({Kind::Killed, "Alex"})) == "you are killed");
+    CHECK(mark({Kind::RulesReset}) == "usual rules");
+
+    CHECK(mark({Kind::Joined, "Alex"}) == "(Alex) joined");
+    CHECK(mark({Kind::Left, "Alex"}) == "(Alex) left");
+    CHECK(mark({Kind::Died, "Alex", 0, static_cast<int>(DamageCause::Fall)}) == "(Alex) fell");
+    constexpr int Attack = static_cast<int>(DamageCause::EntityAttack);
+    CHECK(mark({Kind::Died, "Alex", MobTypes::Zombie, Attack}) == "Zombie has slain (Alex)");
+    CHECK(mark({Kind::Died, "Alex", 0, Attack, "Steve"}) == "(Steve) has slain (Alex)");
+    // From a newer version
+    CHECK(mark({Kind::Died, "Alex", 0, 200}) == "(Alex) died");
 }
 
 TEST_CASE("Who reads a notice") {

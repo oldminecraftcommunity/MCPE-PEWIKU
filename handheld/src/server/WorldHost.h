@@ -32,7 +32,6 @@ public:
 
     /// Everyone who has the chat, also while entering. Null is the window of a dedicated server
     virtual std::vector<const Player*> getReaders() const = 0;
-    virtual void tell(const Player* reader, const ChatLine& line) = 0;
     virtual void tell(const Player* reader, const WorldNotice& notice) = 0;
 
     /// The world or its players have changed

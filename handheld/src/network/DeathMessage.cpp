@@ -3,13 +3,10 @@
 #include "../locale/I18n.h"
 #include "../world/entity/DamageSource.h"
 #include "../world/entity/EntityTypes.h"
-#include "../world/entity/player/Player.h"
 
 namespace {
 
-std::string getName(Entity& entity) {
-    if (entity.isPlayer()) return static_cast<Player&>(entity).name;
-
+std::string getName(int entityType) {
     const struct {
         int type;
         const char* name;
@@ -18,12 +15,12 @@ std::string getName(Entity& entity) {
         {MobTypes::Spider, "Spider"}, {MobTypes::PigZombie, "PigZombie"}, {EntityTypes::IdArrow, "Arrow"},
     };
     for (const auto& [type, name] : names)
-        if (type == entity.getEntityTypeId()) return I18n::get(std::string("entity.") + name + ".name");
+        if (type == entityType) return I18n::get(std::string("entity.") + name + ".name");
     return I18n::get("entity.generic.name");
 }
 
-const char* getKey(const DamageSource& source, bool isAttacked) {
-    switch (source.getCause()) {
+const char* getKey(DamageCause cause, bool isAttacked) {
+    switch (cause) {
     case DamageCause::Contact: return "cactus";
     case DamageCause::Suffocation: return "inWall";
     case DamageCause::Fall: return "fall";
@@ -43,11 +40,9 @@ const char* getKey(const DamageSource& source, bool isAttacked) {
 
 } // namespace
 
-std::string describeDeath(Player& player, const DamageSource& source) {
-    Entity* attacker = source.getAttacker();
-    if (attacker == &player) attacker = nullptr;
-    return I18n::format(
-        std::string("death.attack.") + getKey(source, attacker != nullptr),
-        {player.name, attacker ? getName(*attacker) : ""}
-    );
+std::string
+describeDeath(DamageCause cause, const std::string& nick, int attackerType, const std::string& attackerNick) {
+    const bool isAttacked = attackerType != 0 || !attackerNick.empty();
+    const std::string attacker = attackerNick.empty() ? getName(attackerType) : attackerNick;
+    return I18n::format(std::string("death.attack.") + getKey(cause, isAttacked), {nick, attacker});
 }

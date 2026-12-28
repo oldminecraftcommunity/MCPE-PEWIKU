@@ -99,7 +99,6 @@ private:
     void disconnect(Player& player, DisconnectReason reason) override;
     void updateOperatorQuestion(Player& player) override;
     std::vector<const Player*> getReaders() const override;
-    void tell(const Player* reader, const ChatLine& line) override;
     void tell(const Player* reader, const WorldNotice& notice) override;
     void tellGuests() override;
 
