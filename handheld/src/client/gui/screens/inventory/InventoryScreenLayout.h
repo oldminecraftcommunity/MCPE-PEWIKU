@@ -27,7 +27,7 @@ inline Layout calculate(int width, int height, bool tabsOnTheRight) {
         height - HotbarLayout::Height - 1 - screenMargin
     };
     layout.page = layout.panel.inset(panelMargin);
-    layout.close = {tabsOnTheRight ? layout.panel.right() : left, layout.panel.y, tabsWidth, TabSize - 1};
+    layout.close = {tabsOnTheRight ? layout.panel.right() : left, layout.panel.y, tabsWidth, tabsWidth};
     const int tabsTop = layout.close.bottom() + TabGap;
     layout.tabs = {
         tabsOnTheRight ? layout.panel.right() - PanelBorder : left, tabsTop, TabSize,
