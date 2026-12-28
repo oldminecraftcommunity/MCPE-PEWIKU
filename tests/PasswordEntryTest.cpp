@@ -66,6 +66,7 @@ struct World {
         access.passwords.set(password, text);
         access.passwords.finish();
     }
+    bool isOperator(const EntryCheck& check) const { return access.isOperatorPassword(check.getOperatorSalt()); }
 
     TestFolder folder;
     WorldAccess access{folder.path, FewIterations};
@@ -87,7 +88,7 @@ TEST_CASE("Without the rules of passwords everyone enters at once") {
     const EntryCheck old = world.enter("Steve", 7, false);
     CHECK(isPassed(old));
     CHECK(old.getCharacterId() == 7);
-    CHECK_FALSE(old.isOperator());
+    CHECK_FALSE(old.getOperatorSalt());
     // The host too: guests could always have the same names
     CHECK(isPassed(world.enter("Host", 8)));
 
@@ -166,12 +167,12 @@ TEST_CASE("The locks open one after another") {
     REQUIRE(isPassed(check));
     CHECK(phone.windows == 2);
     // The password of an operator waits for the game
-    CHECK_FALSE(check.isOperator());
+    CHECK_FALSE(world.isOperator(check));
     CHECK(isRefused(world.enter("Igor", 30, false), DisconnectReason::OldClient));
 
     const EntryCheck guest = world.enter("Anya", phone, "same");
     REQUIRE(isPassed(guest));
-    CHECK_FALSE(guest.isOperator());
+    CHECK_FALSE(world.isOperator(guest));
     CHECK(phone.windows == 1);
     CHECK(isRefused(world.enter("Steve", 30, false), DisconnectReason::OldClient));
 
@@ -187,10 +188,40 @@ TEST_CASE("An operator gives the password in the game") {
     Device phone(world.folder, 10);
     EntryCheck check(world.access, {"Igor", 10, true});
     phone.open(check, "secret");
-    CHECK(check.isOperator());
+    CHECK(world.isOperator(check));
     CHECK(phone.windows == 1);
-    CHECK_FALSE(EntryCheck(world.access, {"Igor", 10, false}).isOperator());
-    CHECK_FALSE(EntryCheck(world.access, {"Anya", 10, true}).isOperator());
+    CHECK_FALSE(world.isOperator(EntryCheck(world.access, {"Igor", 10, false})));
+    CHECK_FALSE(world.isOperator(EntryCheck(world.access, {"Anya", 10, true})));
+}
+
+TEST_CASE("A new password of operators takes the rights from everyone who gave the old one") {
+    World world;
+    world.setPassword(HostPassword::Operator, "secret");
+    world.access.operators.add("Igor");
+    Device phone(world.folder, 10);
+    EntryCheck check(world.access, {"Igor", 10, true});
+    phone.open(check, "secret");
+    REQUIRE(world.isOperator(check));
+
+    // Neither the lists nor the same password change anything
+    world.access.operators.add("Anya");
+    world.access.bans.add("Griefer");
+    world.setPassword(HostPassword::Server, "door");
+    world.setPassword(HostPassword::Operator, "secret");
+    CHECK(world.isOperator(check));
+
+    world.setPassword(HostPassword::Operator, "new");
+    CHECK_FALSE(world.isOperator(check));
+    EntryCheck next(world.access, {"Igor", 10, true});
+    phone.open(next, "new");
+    CHECK(phone.windows == 1);
+    CHECK(world.isOperator(next));
+
+    // Without a password nobody is an operator, and an old one is a new one when it comes back
+    world.setPassword(HostPassword::Operator, "");
+    CHECK_FALSE(world.isOperator(next));
+    world.setPassword(HostPassword::Operator, "new");
+    CHECK_FALSE(world.isOperator(next));
 }
 
 TEST_CASE("An operator puts the password off and gives it later") {
@@ -216,7 +247,7 @@ TEST_CASE("An operator puts the password off and gives it later") {
         CHECK_FALSE(prompt.isWaiting());
         REQUIRE(phone.answer);
         check.answer(*phone.answer);
-        CHECK(check.isOperator());
+        CHECK(world.isOperator(check));
         // Nothing is left to answer
         prompt.reopen();
         CHECK_FALSE(prompt.isOpen());
@@ -235,11 +266,10 @@ TEST_CASE("An operator puts the password off and gives it later") {
         CHECK(check.isOutdated());
         EntryCheck next(world.access, {"Igor", 10, true});
         prompt.ask(next.getQuestion());
-        CHECK_FALSE(prompt.isOpen());
-        prompt.reopen();
+        REQUIRE(prompt.isOpen());
         phone.enter("new");
         next.answer(*phone.answer);
-        CHECK(next.isOperator());
+        CHECK(world.isOperator(next));
     }
     SUBCASE("the host has changed his mind") {
         prompt.withdraw();

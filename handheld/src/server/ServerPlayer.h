@@ -2,8 +2,10 @@
 #define ServerPlayer_H__
 
 #include "../network/GuestFeatures.h"
+#include "../network/password/PasswordMark.h"
 #include "../world/entity/player/Player.h"
 #include "../world/inventory/BaseContainerMenu.h"
+#include <optional>
 
 class Minecraft;
 class FurnaceTileEntity;
@@ -52,8 +54,8 @@ public:
     bool takesItems() const { return health > 0 && oldItemsTicks == 0; }
 
     GuestFeatures features;
-    // The password of operators was right
-    bool hasOperatorKey = false;
+    // Of the password of operators that the guest has given, see WorldAccess::isOperatorPassword()
+    std::optional<PasswordMark::Salt> operatorSalt;
 
 private:
     void nextContainerCounter();

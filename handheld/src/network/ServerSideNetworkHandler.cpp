@@ -254,7 +254,7 @@ void ServerSideNetworkHandler::proceed(const RakNet::RakNetGUID& guid) {
     const Visitor visitor = std::move(*it);
     visitors.erase(it);
     if (Player* player = getPlayer(guid)) {
-        static_cast<ServerPlayer*>(player)->hasOperatorKey = visitor.check->isOperator();
+        static_cast<ServerPlayer*>(player)->operatorSalt = visitor.check->getOperatorSalt();
         tellGuests();
     } else if (visitor.check->getState() == EntryCheck::State::Passed) {
         letIn(visitor, *visitor.check);
@@ -755,7 +755,7 @@ WorldPlayer ServerSideNetworkHandler::describe(const Player& player) const {
     const auto& guest = static_cast<const ServerPlayer&>(player);
     result.isOldClient = !guest.features.knowsWorldInfo;
     if (access->isOperator(player.name)) {
-        if (guest.hasOperatorKey)
+        if (access->isOperatorPassword(guest.operatorSalt))
             result.role = PlayerRole::Operator;
         else
             result.needsPassword = true;
@@ -791,8 +791,8 @@ void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reaso
 void ServerSideNetworkHandler::updateOperatorQuestion(Player& player) {
     const auto& guest = static_cast<const ServerPlayer&>(player);
     // A new password is asked for as soon as its mark is ready
-    const bool isAsked =
-        !guest.hasOperatorKey && access->isOperator(player.name) && access->passwords.get(HostPassword::Operator);
+    const bool isAsked = access->isOperator(player.name) && access->passwords.get(HostPassword::Operator) &&
+                         !access->isOperatorPassword(guest.operatorSalt);
     const auto question = std::find_if(visitors.begin(), visitors.end(), [&](const Visitor& asked) {
         return asked.guid == player.owner;
     });

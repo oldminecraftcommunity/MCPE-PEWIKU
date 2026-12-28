@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 
 #include "BanList.h"
@@ -25,6 +26,12 @@ public:
     /// Nobody is an operator until there is a password for them
     bool isOperator(const std::string& name) const {
         return operators.has(name) && passwords.has(HostPassword::Operator);
+    }
+    /// @param givenSalt Of the password that a guest has given, see EntryCheck::getOperatorSalt()
+    /// @return False when the host has changed the password since then
+    bool isOperatorPassword(const std::optional<PasswordMark::Salt>& givenSalt) const {
+        const PasswordMark* mark = passwords.get(HostPassword::Operator);
+        return mark && givenSalt == mark->salt;
     }
 
     BanList bans;

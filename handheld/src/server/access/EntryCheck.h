@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,7 +42,8 @@ public:
 
     /// When passed. Names the file of the guest in the world
     int getCharacterId() const;
-    bool isOperator() const { return hasOperatorKey; }
+    /// Of the password of operators, when the guest has given it
+    const std::optional<PasswordMark::Salt>& getOperatorSalt() const { return operatorSalt; }
 
 private:
     void begin(const WorldRules& rules, const std::string& hostName);
@@ -60,5 +62,5 @@ private:
     PasswordQuestion question;
     int wrongTries = 0;
     bool ownsNick = false;
-    bool hasOperatorKey = false;
+    std::optional<PasswordMark::Salt> operatorSalt;
 };

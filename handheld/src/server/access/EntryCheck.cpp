@@ -105,7 +105,7 @@ void EntryCheck::answer(const PasswordAnswer& answer) {
     }
 
     if (question.lock == PasswordLock::Nick) ownsNick = true;
-    if (question.lock == PasswordLock::Operator) hasOperatorKey = true;
+    if (question.lock == PasswordLock::Operator) operatorSalt = question.salt;
     locks.erase(locks.begin());
     askNext();
 }
