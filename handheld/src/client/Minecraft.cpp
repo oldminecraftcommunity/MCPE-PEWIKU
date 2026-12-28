@@ -1,5 +1,7 @@
 #include "Minecraft.h"
 
+#include <chrono>
+
 #include "../network/RakNetInstance.h"
 #include "../network/ChatText.h"
 #include "../network/PortForwarding.h"
@@ -31,7 +33,6 @@
 #include "gui/screens/play/CopyWorldScreen.h"
 #include "sound/SoundEngine.h"
 #endif
-#include "../platform/CThread.h"
 #include "../platform/input/Mouse.h"
 #include "../AppPlatform.h"
 #include "player/input/MouseBuildInput.h"
@@ -127,6 +128,7 @@ Minecraft::Minecraft()
 }
 
 Minecraft::~Minecraft() {
+    waitForGeneration();
     delete netCallback;
     delete raknetInstance;
 #ifndef STANDALONE_SERVER
@@ -210,9 +212,9 @@ void Minecraft::
 
         if (threadedLevelCreation) {
             // Threaded
-            // "Lock"
+            waitForGeneration();
             isGeneratingLevel = true;
-            generateLevelThread = new CThread(Minecraft::prepareLevel_tspawn, this);
+            generationThread = std::thread([this] { generateLevel("Currently not used", this->level); });
         } else {
             // Non-threaded
             generateLevel("Currently not used", level);
@@ -400,7 +402,7 @@ void Minecraft::update() {
     Multitouch::resetThisUpdate();
     checkGlError("Update finished");
 #else
-    CThread::sleep(1);
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
 #endif
 }
 
@@ -440,15 +442,12 @@ void Minecraft::tick(int nTick, int maxTick) {
 #endif
     //
     // Ongoing level generation in a (perhaps) different thread. When it's
-    // ready, _levelGenerated() is called once and any threads are deleted.
+    // ready, _levelGenerated() is called once.
     //
     if (isGeneratingLevel) {
         return;
     } else if (!_hasSignaledGeneratingLevelFinished) {
-        if (generateLevelThread) {
-            delete generateLevelThread;
-            generateLevelThread = nullptr;
-        }
+        waitForGeneration();
         _levelGenerated();
     }
 
@@ -1163,12 +1162,8 @@ void Minecraft::showMessage(const std::string& text) {
 //
 // Level generation
 //
-/*static*/
-
-void* Minecraft::prepareLevel_tspawn(void* p_param) {
-    Minecraft* mc = (Minecraft*)p_param;
-    mc->generateLevel("Currently not used", mc->level);
-    return nullptr;
+void Minecraft::waitForGeneration() {
+    if (generationThread.joinable()) generationThread.join();
 }
 
 void Minecraft::generateLevel(const std::string& message, Level* level) {
@@ -1178,7 +1173,6 @@ void Minecraft::generateLevel(const std::string& message, Level* level) {
     s.stop();
     s.print("Level generated: ");
 
-    // "Unlock"
     isGeneratingLevel = false;
 }
 

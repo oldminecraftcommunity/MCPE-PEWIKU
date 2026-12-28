@@ -80,7 +80,6 @@ list(APPEND PEWIKU_COMMON_SOURCES
     "${SRC_DIR}/network/packet/WorldInfoPacket.cpp"
     "${SRC_DIR}/network/password/PasswordMark.cpp"
     "${SRC_DIR}/network/password/PasswordPrompt.cpp"
-    "${SRC_DIR}/platform/CThread.cpp"
     "${SRC_DIR}/platform/LockedFile.cpp"
     "${SRC_DIR}/platform/input/Keyboard.cpp"
     "${SRC_DIR}/platform/input/Mouse.cpp"
@@ -97,7 +96,7 @@ list(APPEND PEWIKU_COMMON_SOURCES
 )
 add_library(pewiku_common STATIC ${PEWIKU_COMMON_SOURCES})
 target_include_directories(pewiku_common PUBLIC "${SRC_DIR}")
-# Headers of the library include RakNet's (LevelData.h, RegionFile.h) and pthread.h (CThread.h).
+# Headers of the library include RakNet's (LevelData.h, RegionFile.h) and start threads (BackgroundTask.h).
 target_link_libraries(pewiku_common PUBLIC raknet Threads::Threads PRIVATE miniupnpc)
 pewiku_set_warnings(pewiku_common)
 include("${PROJECT_SOURCE_DIR}/cmake/Tracy.cmake")

@@ -1,7 +1,6 @@
 #include "AndroidInput.h"
 #include "AndroidPlatform.h"
 #include "EglWindow.h"
-#include "../CThread.h"
 #include "../../NinecraftApp.h"
 #include "../../client/gui/Screen.h"
 #include "../../client/renderer/LightTexture.h"
@@ -76,9 +75,7 @@ AndroidGame::AndroidGame(android_app& app) : app(app), platform(app) {
 AndroidGame::~AndroidGame() {
     input.releaseAll();
     if (game) {
-        // The world can still be in the middle of its generation
-        delete game->generateLevelThread;
-        game->generateLevelThread = nullptr;
+        game->waitForGeneration();
         game->closeLevel(false);
     }
     app.userData = nullptr;

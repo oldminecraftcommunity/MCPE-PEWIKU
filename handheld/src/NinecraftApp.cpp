@@ -56,6 +56,7 @@ NinecraftApp::NinecraftApp() {
 }
 
 NinecraftApp::~NinecraftApp() {
+    waitForGeneration();
 #ifndef STANDALONE_SERVER
     delete _capture;
     if (level && !level->isClientSide) takeWorldSnapshot();

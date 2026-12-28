@@ -27,7 +27,6 @@ class ParticleEngine;
 class Entity;
 class GameMode;
 class Textures;
-class CThread;
 class SoundEngine;
 class Screen;
 class Font;
@@ -48,7 +47,9 @@ struct PingedCompatibleServer;
 
 #include "../App.h"
 #include "PixelCalc.h"
+#include <atomic>
 #include <memory>
+#include <thread>
 class AppPlatform;
 
 class Minecraft : public App
@@ -118,6 +119,8 @@ public:
     void gameLostFocus();
 
     void prepareLevel(const std::string& message);
+    /// For the end of the program: nothing that the generation of a world uses may be deleted before
+    void waitForGeneration();
 
     void leaveGame(bool renameLevel = false);
     /// Ends the game and the connection without choosing the next screen; false while the level is generating
@@ -150,8 +153,6 @@ protected:
     void takeWorldSnapshot();
 
 private:
-    static void* prepareLevel_tspawn(void* p_param);
-
     void showDisconnection();
 
     void handleMouseClick(int button);
@@ -173,7 +174,7 @@ public:
     static bool useAmbientOcclusion;
     //static bool threadInterrupt;
 
-    volatile bool pause = false;
+    bool pause = false;
 
     LevelRenderer* levelRenderer = nullptr;
     GameRenderer* gameRenderer = nullptr;
@@ -204,7 +205,6 @@ public:
 #ifndef STANDALONE_SERVER
     Gui gui;
 #endif
-    CThread* generateLevelThread = nullptr;
     Screen* screen = nullptr;
     // Seconds between the last two update() calls
     double deltaTime = 0;
@@ -220,7 +220,7 @@ public:
     PixelCalc pixelCalcUi;
 
     HitResult hitResult;
-    volatile int progressStagePercentage = 0;
+    std::atomic<int> progressStagePercentage = 0;
 
     // This field is initialized in main()
     // It sets the base path to where worlds can be written (sdcard on android)
@@ -229,8 +229,8 @@ public:
 
 protected:
     Timer timer;
-    // @note @attn @warn: this is dangerous as fuck!
-    volatile bool isGeneratingLevel = false;
+    // While it is true the level belongs to the thread of the generation
+    std::atomic<bool> isGeneratingLevel = false;
     bool _hasSignaledGeneratingLevelFinished = true;
 
     LevelStorageSource* storageSource;
@@ -239,7 +239,8 @@ protected:
     int hostPort, hostMaxGuests;
 
 private:
-    volatile int progressStageStatusId = 0;
+    std::thread generationThread;
+    std::atomic<int> progressStageStatusId = 0;
 
     int missTime = 0;
     int ticks = 0;
