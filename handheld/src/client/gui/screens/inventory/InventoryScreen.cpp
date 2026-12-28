@@ -18,13 +18,13 @@ InventoryScreen::InventoryScreen() : InventoryScreen(CraftingPlace::Hands, false
 InventoryScreen::InventoryScreen(CraftingPlace place) : InventoryScreen(place, true) {}
 
 InventoryScreen::InventoryScreen(CraftingPlace place, bool startsWithCrafting)
-    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0), closeButton(Icons::Close) {
-    closeButton.onClick = [this] { minecraft->setScreen(nullptr); };
-}
+    : craftingPlace(place), startsWithCrafting(startsWithCrafting), chosenTab(0) {}
 
 InventoryScreen::~InventoryScreen() = default;
 
 void InventoryScreen::init() {
+    closeTab = std::make_unique<ActionTab>(Icons::Close, minecraft->options.isLeftHanded);
+    closeTab->onClick = [this] { minecraft->setScreen(nullptr); };
     if (minecraft->isCreativeMode())
         addCreativeTabs();
     else
@@ -34,7 +34,7 @@ void InventoryScreen::init() {
 
 void InventoryScreen::addTab(const ItemInstance& icon, InventoryPage* page) {
     const int index = (int)pages.size();
-    auto* tab = new InventoryTab(icon, minecraft->options.isLeftHanded);
+    auto* tab = new PageTab(icon, minecraft->options.isLeftHanded);
     tab->onClick = [this, index] { choose(index); };
     tabs.add(tab);
     pages.emplace_back(page);
@@ -75,7 +75,7 @@ void InventoryScreen::choose(int tab) {
     tabs.choose(tab);
     sideList = &tabs;
     buttons.clear();
-    buttons.push_back(&closeButton);
+    buttons.push_back(closeTab.get());
     const std::vector<Button*>& pageButtons = page().getButtons();
     buttons.insert(buttons.end(), pageButtons.begin(), pageButtons.end());
     list = page().getList();
@@ -87,7 +87,7 @@ void InventoryScreen::setupPositions() {
     const int wholeHeight = Gui::scale.wholeLengthOf(minecraft->height);
     const auto layout = InventoryScreenLayout::calculate(width, wholeHeight, minecraft->options.isLeftHanded);
     panel = layout.panel;
-    closeButton.setArea(layout.close);
+    closeTab->setArea(layout.close);
     tabs.place(layout.tabs);
     for (auto& page : pages)
         page->setupPositions(layout.page);
@@ -103,12 +103,11 @@ void InventoryScreen::render(int xm, int ym, float a) {
     glDisable2(GL_DEPTH_TEST);
     glEnable2(GL_BLEND);
 
+    closeTab->render(minecraft, xm, ym);
     tabs.renderOthers(minecraft, xm, ym);
     glEnable2(GL_BLEND);
     Frames::draw(minecraft, Frames::Panel, panel);
     tabs.renderChosen(minecraft, xm, ym);
-    glEnable2(GL_BLEND);
-    closeButton.render(minecraft, xm, ym);
 
     page().render(xm, ym, a);
 

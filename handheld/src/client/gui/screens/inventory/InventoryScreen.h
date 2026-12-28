@@ -2,10 +2,10 @@
 #include "CraftingPlace.h"
 #include "InventoryTabColumn.h"
 #include "../../Screen.h"
-#include "../../components/buttons/IconButton.h"
 #include "NameTag.h"
 #include <memory>
 
+class ActionTab;
 class InventoryPage;
 class ItemInstance;
 
@@ -47,6 +47,6 @@ private:
     std::vector<std::unique_ptr<InventoryPage>> pages; // of the tabs
     int chosenTab;
     IntRectangle panel;
-    IconButton closeButton;
+    std::unique_ptr<ActionTab> closeTab;
     NameTag nameTag;
 };

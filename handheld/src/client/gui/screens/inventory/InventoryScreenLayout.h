@@ -3,7 +3,7 @@
 #include "GridLayout.h"
 #include "../../hud/HotbarLayout.h"
 
-// A panel above the hotbar with tabs at its side. The tabs go from the bottom up, the close button is at the top.
+// A panel above the hotbar with tabs at its side. The tabs go from the bottom up, the one that closes is at the top.
 namespace InventoryScreenLayout {
 
 constexpr int TabSize = 24, TabGap = 2;
@@ -27,12 +27,10 @@ inline Layout calculate(int width, int height, bool tabsOnTheRight) {
         height - HotbarLayout::Height - 1 - screenMargin
     };
     layout.page = layout.panel.inset(panelMargin);
-    layout.close = {tabsOnTheRight ? layout.panel.right() : left, layout.panel.y, tabsWidth, tabsWidth};
+    const int tabsLeft = tabsOnTheRight ? layout.panel.right() - PanelBorder : left;
+    layout.close = {tabsLeft, layout.panel.y, TabSize, TabSize};
     const int tabsTop = layout.close.bottom() + TabGap;
-    layout.tabs = {
-        tabsOnTheRight ? layout.panel.right() - PanelBorder : left, tabsTop, TabSize,
-        layout.panel.bottom() - 1 - tabsTop
-    };
+    layout.tabs = {tabsLeft, tabsTop, TabSize, layout.panel.bottom() - 1 - tabsTop};
     return layout;
 }
 

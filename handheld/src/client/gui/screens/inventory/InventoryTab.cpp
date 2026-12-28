@@ -1,11 +1,10 @@
 #include "InventoryTab.h"
+#include "../../style/Colors.h"
 #include "../../style/Frames.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/entity/ItemRenderer.h"
 
 constexpr float IconSize = 16;
-
-InventoryTab::InventoryTab(const ItemInstance& icon, bool isOnTheRight) : icon(icon), isOnTheRight(isOnTheRight) {}
 
 void InventoryTab::renderBackground(Minecraft* minecraft, ControlState state) {
     IntRectangle area = getArea();
@@ -19,14 +18,22 @@ void InventoryTab::renderBackground(Minecraft* minecraft, ControlState state) {
     });
 }
 
-void InventoryTab::renderFace(Minecraft* minecraft, ControlState state) {
-    const bool isBright = chosen || state == ControlState::Hovered;
+void PageTab::renderFace(Minecraft* minecraft, ControlState state) {
     const float size = isPressed(state) ? IconSize * PressedScale : IconSize;
     ItemRenderer::renderGuiItem(
-        minecraft->textures, &icon, x + (width - size) / 2, y + (height - size) / 2, size, isBright ? 1.0f : 0.7f
+        minecraft->textures, &icon, x + (width - size) / 2, y + (height - size) / 2, size, isBright(state) ? 1.0f : 0.7f
     );
+}
+
+void ActionTab::renderFace(Minecraft* minecraft, ControlState state) {
+    const float left = x + (width - icon.rect.w) / 2.0f, top = y + (height - icon.rect.h) / 2.0f;
+    Icons::drawWithShadow(minecraft, icon, left, top, isBright(state) ? Colors::White : Colors::Count);
 }
 
 bool InventoryTab::isPressed(ControlState state) const {
     return state == ControlState::Pressed && !chosen;
+}
+
+bool InventoryTab::isBright(ControlState state) const {
+    return chosen || state == ControlState::Hovered;
 }

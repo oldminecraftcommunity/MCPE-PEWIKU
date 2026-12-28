@@ -97,8 +97,9 @@ TEST_CASE("The parts of the inventory fit every window") {
             checkParts(screen(width, height - 22), {layout.panel});
             checkParts(layout.panel, {layout.page});
             CHECK(layout.tabs.w == 24);
-            CHECK(layout.close.w == 21);
-            CHECK(layout.close.h == 21);
+            CHECK(layout.close.x == layout.tabs.x);
+            CHECK(layout.close.w == 24);
+            CHECK(layout.close.h == 24);
         }
     });
 }
