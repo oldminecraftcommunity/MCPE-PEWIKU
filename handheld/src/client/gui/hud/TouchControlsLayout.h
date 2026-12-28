@@ -5,6 +5,7 @@
 
 #include "../GuiScale.h"
 #include "../IntRectangle.h"
+#include "StickMotion.h"
 
 enum class WalkControl { Cross, Stick };
 
@@ -57,10 +58,14 @@ public:
     const IntRectangle& get(TouchButton button) const { return buttons[static_cast<std::size_t>(button)]; }
     /// The cross or the circle of the stick
     const IntRectangle& getWalkArea() const { return walkArea; }
-    /// The knob of the stick that is pushed so far, from -1 to 1
-    IntRectangle getKnob(float right, float down) const;
-    /// How far the knob goes from the middle
+    /// The width of the knob of the stick
+    int getKnobSize() const;
+    /// How far the knob goes from the middle. A point stays between it and the circle
     int getKnobTravel() const;
+    /// How far a finger pulls the knob, in shares of its travel. It may be far away from the circle
+    StickMotion::Point getPull(int x, int y) const;
+    /// In the same shares: half of the knob is outside the circle
+    float getFarthestPull() const;
 
     /// How many slots of the hotbar fit next to the controls
     int countSlots(float pixelsPerMillimeter) const;

@@ -77,16 +77,23 @@ int TouchControlsLayout::getUnit(TouchButton button) const {
     return button == TouchButton::StopFlying ? smallUnit : unit;
 }
 
+int TouchControlsLayout::getKnobSize() const {
+    return getStick(style).knob * scale.value;
+}
+
 int TouchControlsLayout::getKnobTravel() const {
-    // A point stays between the knob and the circle
     return ((getStick(style).circle - getStick(style).knob) / 2 - 1) * scale.value;
 }
 
-IntRectangle TouchControlsLayout::getKnob(float right, float down) const {
-    const int size = getStick(style).knob * scale.value;
-    const int toCorner = (walkArea.w - size) / 2;
-    const auto move = [&](float share) { return toCorner + static_cast<int>(std::lround(share * getKnobTravel())); };
-    return IntRectangle(walkArea.x + move(right), walkArea.y + move(down), size, size);
+StickMotion::Point TouchControlsLayout::getPull(int x, int y) const {
+    const auto getShare = [&](int place, int start, int size) {
+        return (static_cast<float>(place - start) - static_cast<float>(size) / 2) / static_cast<float>(getKnobTravel());
+    };
+    return {getShare(x, walkArea.x, walkArea.w), getShare(y, walkArea.y, walkArea.h)};
+}
+
+float TouchControlsLayout::getFarthestPull() const {
+    return static_cast<float>(walkArea.w) / 2 / static_cast<float>(getKnobTravel());
 }
 
 float TouchControlsLayout::getWalkEdgeAtHotbar() const {

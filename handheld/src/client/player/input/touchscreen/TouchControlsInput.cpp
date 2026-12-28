@@ -1,11 +1,13 @@
 #include "TouchControlsInput.h"
 
 #include <algorithm>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "../../../../AppPlatform.h"
 #include "../../../../platform/input/Multitouch.h"
+#include "../../../../platform/time.h"
 #include "../../../../world/entity/player/Player.h"
 #include "../../../Minecraft.h"
 #include "../../../gui/Gui.h"
@@ -40,6 +42,7 @@ void TouchControlsInput::onConfigChanged(const Config&) {
 void TouchControlsInput::releaseAllKeys() {
     keyboard.releaseAllKeys();
     controls.release();
+    stick.reset();
     xa = ya = 0;
     jumping = wantUp = wantDown = false;
 }
@@ -69,7 +72,23 @@ void TouchControlsInput::tick(Player* player) {
 }
 
 void TouchControlsInput::render(float) {
-    if (!options->hideGui) keys.render(minecraft, controls, minecraft->gui.chat.hasUnread());
+    if (options->hideGui) return;
+    moveStick();
+    keys.render(minecraft, controls, stick, minecraft->gui.chat.hasUnread());
+}
+
+void TouchControlsInput::moveStick() {
+    const TouchControlsLayout& layout = controls.getLayout();
+    const std::optional<int> finger = controls.getStickFinger();
+    // The controls learn about a lifted finger with the next tick
+    if (finger && Multitouch::isPointerDown(*finger))
+        stick.pull(layout.getPull(Multitouch::getX(*finger), Multitouch::getY(*finger)), layout.getFarthestPull());
+    else
+        stick.letGo();
+
+    const double now = getTimeS();
+    stick.update(static_cast<float>(now - stickTime));
+    stickTime = now;
 }
 
 // Resets the pointers

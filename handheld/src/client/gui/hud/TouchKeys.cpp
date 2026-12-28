@@ -6,6 +6,7 @@
 #include "../../renderer/Tesselator.h"
 #include "../../renderer/Textures.h"
 #include "../../renderer/gles.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -36,9 +37,11 @@ IntRectangle toGui(const IntRectangle& place) {
 
 } // namespace
 
-void TouchKeys::render(Minecraft* minecraft, const TouchControls& controls, bool hasUnreadMessages) {
+void TouchKeys::render(
+    Minecraft* minecraft, const TouchControls& controls, const StickMotion& stick, bool hasUnreadMessages
+) {
     const TouchControlsLayout& layout = controls.getLayout();
-    if (layout.getStyle().walk == WalkControl::Stick) drawStick(controls);
+    if (layout.getStyle().walk == WalkControl::Stick) drawStick(layout, stick);
 
     glEnable2(GL_BLEND);
     glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -79,19 +82,21 @@ void TouchKeys::drawKey(Minecraft* minecraft, const IntRectangle& place, TouchBu
     glColor4f2(1, 1, 1, 1);
 }
 
-void TouchKeys::drawStick(const TouchControls& controls) {
-    // The plate has two shades that follow the knob, the farther the smaller they are
+void TouchKeys::drawStick(const TouchControlsLayout& layout, const StickMotion& stick) {
     constexpr float KnobMiddleShare = 0.6f;
-    const IntRectangle& area = controls.getLayout().getWalkArea();
-    const IntRectangle knob = controls.getKnob();
-    const float x = area.x + area.w / 2.0f, y = area.y + area.h / 2.0f, radius = area.w / 2.0f;
-    const float knobX = knob.x + knob.w / 2.0f, knobY = knob.y + knob.h / 2.0f, knobRadius = knob.w / 2.0f;
+    const IntRectangle& area = layout.getWalkArea();
+    const float radius = (float)area.w / 2, knobRadius = (float)layout.getKnobSize() / 2;
+    const float x = (float)area.x + radius, y = (float)area.y + radius, travel = (float)layout.getKnobTravel();
+    const StickMotion::Point knob = stick.getKnob(), shade = stick.getShade();
 
+    // The plate has two shades that follow the knob, the farther the smaller they are. They never leave the plate
     drawDisc(x, y, radius, TouchColors::Plate);
+    const float inPlate = travel / (std::max)(1.f, std::hypot(shade.x, shade.y));
     for (const float share : {0.8f, 0.6f}) {
-        const float follow = (1 - share) * area.w / (area.w - knob.w);
-        drawDisc(x + (knobX - x) * follow, y + (knobY - y) * follow, radius * share, TouchColors::Shade);
+        const float follow = inPlate * (1 - share) * radius / (radius - knobRadius);
+        drawDisc(x + shade.x * follow, y + shade.y * follow, radius * share, TouchColors::Shade);
     }
+    const float knobX = x + knob.x * travel, knobY = y + knob.y * travel;
     drawDisc(knobX, knobY, knobRadius, TouchColors::Knob, knobRadius * KnobMiddleShare);
     drawDisc(knobX, knobY, knobRadius * KnobMiddleShare, TouchColors::KnobMiddle);
 }

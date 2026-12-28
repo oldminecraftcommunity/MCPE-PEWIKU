@@ -29,7 +29,6 @@ void TouchControls::release() {
     held.reset();
     clicked.reset();
     left = forward = 0;
-    knobRight = knobDown = 0;
     jumping = isForward = false;
 }
 
@@ -67,6 +66,13 @@ bool TouchControls::isAt(int x, int y) const {
 
 bool TouchControls::isHeldBy(int finger) const {
     return std::any_of(holds.begin(), holds.end(), [&](const Hold& hold) { return hold.id == finger; });
+}
+
+std::optional<int> TouchControls::getStickFinger() const {
+    if (isCross()) return std::nullopt;
+    const auto hold =
+        std::find_if(holds.begin(), holds.end(), [](const Hold& hold) { return hold.place == Place::Walk; });
+    return hold == holds.end() ? std::nullopt : std::optional(hold->id);
 }
 
 std::optional<TouchButton> TouchControls::getMiddle() const {
@@ -111,7 +117,6 @@ void TouchControls::update(std::span<const Finger> fingers, bool isPlayerFlying,
     if (isPlayerFlying && !isFlying) sneaking = false;
     isFlying = isPlayerFlying;
     left = forward = 0;
-    knobRight = knobDown = 0;
     jumping = false;
     held.reset();
     clicked.reset();
@@ -172,20 +177,12 @@ void TouchControls::walkByCross(Hold& hold, const Finger& finger) {
 }
 
 void TouchControls::walkByStick(const Finger& finger) {
-    const IntRectangle& area = layout.getWalkArea();
-    const auto travel = static_cast<float>(layout.getKnobTravel());
-    float right = (static_cast<float>(finger.x - area.x) - static_cast<float>(area.w) / 2) / travel;
-    float down = (static_cast<float>(finger.y - area.y) - static_cast<float>(area.h) / 2) / travel;
-    const float length = std::hypot(right, down);
-    if (length > 1) {
-        right /= length;
-        down /= length;
-    }
-    knobRight = right;
-    knobDown = down;
+    const StickMotion::Point pull = layout.getPull(finger.x, finger.y);
+    const float length = std::hypot(pull.x, pull.y);
     if (length < DeadZone) return;
-    left -= right;
-    forward -= down;
+    const float share = length > 1 ? 1 / length : 1;
+    left -= pull.x * share;
+    forward -= pull.y * share;
 }
 
 void TouchControls::holdAtSide(Hold& hold, const Finger& finger) {

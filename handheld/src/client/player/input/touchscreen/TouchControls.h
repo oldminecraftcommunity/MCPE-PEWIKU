@@ -32,6 +32,8 @@ public:
     bool isAt(int x, int y) const;
     /// Whether the finger was put down on the controls. It may be anywhere by now
     bool isHeldBy(int finger) const;
+    /// The finger that moves the stick
+    std::optional<int> getStickFinger() const;
     /// @param fingers Those that are down or were down since the last update
     void update(std::span<const Finger> fingers, bool isPlayerFlying, bool isInWater);
 
@@ -46,7 +48,6 @@ public:
     bool isClicked(TouchButton button) const { return clicked.test(static_cast<std::size_t>(button)); }
 
     Look getLook(TouchButton button) const;
-    IntRectangle getKnob() const { return layout.getKnob(knobRight, knobDown); }
 
 private:
     using enum TouchButton;
@@ -88,7 +89,6 @@ private:
     bool isForward = false;
 
     float left = 0, forward = 0;
-    float knobRight = 0, knobDown = 0;
     bool jumping = false, sneaking = false;
     ButtonSet held, clicked;
 };

@@ -178,10 +178,12 @@ TEST_CASE("The stick stands as it was drawn") {
     check(
         layout, {{Jump, 1760, 740, 120}, {Sneak, 1760, 870, 120}, {Rise, 1760, 740, 120}, {StopFlying, 1772, 614, 96}}
     );
-    CHECK(name(layout.getKnob(0, 0)) == "140,790 150x150");
+    CHECK(layout.getKnobSize() == 150);
     // A point of the interface is left between the knob and the edge
-    CHECK(name(layout.getKnob(-1, 0)) == "45,790 150x150");
-    CHECK(name(layout.getKnob(0, 1)) == "140,885 150x150");
+    CHECK(layout.getKnobTravel() == 95);
+    const StickMotion::Point pull = layout.getPull(215 - 95, 865 + 2 * 95);
+    CHECK(pull.x == doctest::Approx(-1));
+    CHECK(pull.y == doctest::Approx(2));
 
     Style style = withStick();
     style.isJumpSwapped = true;
@@ -192,6 +194,32 @@ TEST_CASE("The stick stands as it was drawn") {
     layout = layOut(Usual, style);
     CHECK(name(layout.getWalkArea()) == "1490,650 390x390");
     check(layout, {{Jump, 40, 695, 144}, {Sneak, 40, 851, 144}});
+}
+
+TEST_CASE("The knob of the stick is never cut by the window") {
+    for (const Phone& phone : {Usual, Long, Tablet, Old}) {
+        for (const int size : {-1, 0, 1}) {
+            CAPTURE(phone.width);
+            CAPTURE(size);
+            Style style = withStick();
+            style.size = size;
+            const TouchControlsLayout layout = layOut(phone, style);
+            const IntRectangle& area = layout.getWalkArea();
+
+            // The finger is at the very edge of the window, on the left and then in the corner
+            for (const int y : {area.y + area.h / 2, phone.height - 1}) {
+                StickMotion stick;
+                stick.pull(layout.getPull(0, y), layout.getFarthestPull());
+                for (int i = 0; i < 60; ++i)
+                    stick.update(1 / 60.f);
+                const float travel = (float)layout.getKnobTravel(), knob = (float)layout.getKnobSize() / 2;
+                const float left = (float)area.x + (float)area.w / 2 + stick.getKnob().x * travel - knob;
+                const float bottom = (float)area.y + (float)area.h / 2 + stick.getKnob().y * travel + knob;
+                CHECK(left > -0.5f);
+                CHECK(bottom < (float)phone.height + 0.5f);
+            }
+        }
+    }
 }
 
 TEST_CASE("The hotbar gets shorter next to large controls") {
@@ -422,16 +450,16 @@ TEST_CASE("The stick gives every speed and direction") {
     CHECK(thumbs.controls.getLeft() == doctest::Approx(-0.5).epsilon(0.03));
     CHECK(thumbs.controls.getForward() == 0);
 
-    // Far away from the circle the knob stays in it, and the finger does not turn the camera
+    // Far away from the circle the player walks at full speed, and the finger does not turn the camera
     thumbs.slide(1, x + 3000, y - 3000);
     CHECK_FALSE(thumbs.controls.isAt(x + 3000, y - 3000));
     CHECK(thumbs.controls.isHeldBy(1));
     CHECK(thumbs.controls.getForward() == doctest::Approx(0.7071).epsilon(0.001));
     CHECK(thumbs.controls.getLeft() == doctest::Approx(-0.7071).epsilon(0.001));
-    CHECK(name(thumbs.controls.getKnob()) == name(layout.getKnob(0.7071f, -0.7071f)));
+    CHECK(thumbs.controls.getStickFinger() == 1);
     thumbs.lift(1);
     thumbs.update();
     CHECK_FALSE(thumbs.controls.isHeldBy(1));
     CHECK(thumbs.controls.getForward() == 0);
-    CHECK(name(thumbs.controls.getKnob()) == name(layout.getKnob(0, 0)));
+    CHECK_FALSE(thumbs.controls.getStickFinger());
 }

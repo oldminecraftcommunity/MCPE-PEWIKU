@@ -52,6 +52,7 @@ add_executable(pewiku_tests
     LoadingScreenTest.cpp
     SideLightTest.cpp
     SkyTest.cpp
+    StickMotionTest.cpp
     StringUtilsTest.cpp
     SurfaceTest.cpp
     ThemeLayoutTest.cpp
@@ -86,6 +87,7 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/world/entity/player/Inventory.cpp"
     # Only the client has these.
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/components/DragScroll.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/hud/StickMotion.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/gui/hud/TouchControlsLayout.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/player/input/touchscreen/TouchControls.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/HeldItemModels.cpp"

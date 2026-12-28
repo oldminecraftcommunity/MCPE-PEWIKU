@@ -2,6 +2,7 @@
 
 #include "../KeyboardInput.h"
 #include "TouchControls.h"
+#include "../../../gui/hud/StickMotion.h"
 #include "../../../gui/hud/TouchKeys.h"
 
 class Minecraft;
@@ -26,10 +27,14 @@ public:
 
 private:
     void openScreens();
+    // Each frame, by the present places of the fingers
+    void moveStick();
 
     Minecraft* minecraft;
     Options* options;
     KeyboardInput keyboard;
     TouchControls controls;
     TouchKeys keys;
+    StickMotion stick;
+    double stickTime = 0; // of the last frame
 };
