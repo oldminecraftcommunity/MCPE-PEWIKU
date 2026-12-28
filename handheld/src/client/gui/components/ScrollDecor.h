@@ -9,6 +9,8 @@ class ScrollDecor : public GuiComponent
 public:
     // The edges get darker where something is hidden behind them, the heights say how much
     void drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow);
+    // Only on a part of the area, for rows that stand over the world
+    void drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow, const IntRectangle& part);
     // The bar is bright while the area is scrolled
     void drawBar(int right, int top, int height, int contentHeight, float hiddenAbove, float brightness);
 
@@ -21,6 +23,8 @@ public:
     void drawChatBar(const IntRectangle& way, int areaHeight, int contentHeight, float hiddenAbove);
 
 private:
+    // The shade is deepest at the edge
+    void drawEdge(const IntRectangle& part, int edge, int end, float hiddenHeight);
     void
     drawTrackedBar(const IntRectangle& track, const ScrollListLayout::Bar& bar, int areaTop, int trackColor, int color);
 };

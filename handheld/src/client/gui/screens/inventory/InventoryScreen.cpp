@@ -33,12 +33,11 @@ void InventoryScreen::init() {
 }
 
 void InventoryScreen::addTab(const ItemInstance& icon, InventoryPage* page) {
-    Tab tab;
-    const int index = (int)tabs.size();
-    tab.button.reset(new InventoryTab(icon, minecraft->options.isLeftHanded));
-    tab.button->onClick = [this, index] { choose(index); };
-    tab.page.reset(page);
-    tabs.push_back(std::move(tab));
+    const int index = (int)pages.size();
+    auto* tab = new InventoryTab(icon, minecraft->options.isLeftHanded);
+    tab->onClick = [this, index] { choose(index); };
+    tabs.add(tab);
+    pages.emplace_back(page);
 }
 
 void InventoryScreen::addSurvivalTabs() {
@@ -73,12 +72,10 @@ void InventoryScreen::addCreativeTabs() {
 
 void InventoryScreen::choose(int tab) {
     chosenTab = tab;
+    tabs.choose(tab);
+    sideList = &tabs;
     buttons.clear();
     buttons.push_back(&closeButton);
-    for (int i = 0; i < (int)tabs.size(); ++i) {
-        tabs[i].button->chosen = i == tab;
-        buttons.push_back(tabs[i].button.get());
-    }
     const std::vector<Button*>& pageButtons = page().getButtons();
     buttons.insert(buttons.end(), pageButtons.begin(), pageButtons.end());
     list = page().getList();
@@ -91,10 +88,9 @@ void InventoryScreen::setupPositions() {
     const auto layout = InventoryScreenLayout::calculate(width, wholeHeight, minecraft->options.isLeftHanded);
     panel = layout.panel;
     closeButton.setArea(layout.close);
-    for (int i = 0; i < (int)tabs.size(); ++i) {
-        tabs[i].button->setArea(layout.tab(i));
-        tabs[i].page->setupPositions(layout.page);
-    }
+    tabs.place(layout.tabs);
+    for (auto& page : pages)
+        page->setupPositions(layout.page);
 }
 
 void InventoryScreen::tick() {
@@ -107,11 +103,11 @@ void InventoryScreen::render(int xm, int ym, float a) {
     glDisable2(GL_DEPTH_TEST);
     glEnable2(GL_BLEND);
 
-    // The panel covers the edges of all tabs but the chosen one
-    for (Tab& tab : tabs)
-        if (!tab.button->chosen) tab.button->render(minecraft, xm, ym);
+    tabs.renderOthers(minecraft, xm, ym);
+    glEnable2(GL_BLEND);
     Frames::draw(minecraft, Frames::Panel, panel);
-    tabs[chosenTab].button->render(minecraft, xm, ym);
+    tabs.renderChosen(minecraft, xm, ym);
+    glEnable2(GL_BLEND);
     closeButton.render(minecraft, xm, ym);
 
     page().render(xm, ym, a);
@@ -147,7 +143,8 @@ void InventoryScreen::mouseReleased(const MouseAction& event) {
 }
 
 void InventoryScreen::mouseScrolled(int x, int y, int scrollDelta) {
-    if (InventoryPane* grid = page().getGrid()) grid->scrollBy((float)(GridLayout::CellSize * scrollDelta));
+    InventoryPane* grid = page().getGrid();
+    if (grid && !isSideListWheeled(x, y)) grid->scrollBy((float)(GridLayout::CellSize * scrollDelta));
     super::mouseScrolled(x, y, scrollDelta);
 }
 

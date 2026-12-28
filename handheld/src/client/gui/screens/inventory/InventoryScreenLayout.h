@@ -11,10 +11,7 @@ constexpr int PanelBorder = 3; // the chosen tab covers it
 
 struct Layout {
     IntRectangle panel, page, close;
-    int tabX;
-    IntRectangle tab(int index) const {
-        return {tabX, panel.bottom() - 1 - TabSize - index * (TabSize + TabGap), TabSize, TabSize};
-    }
+    IntRectangle tabs; // the space for them, they stand at its bottom
 };
 
 inline Layout calculate(int width, int height, bool tabsOnTheRight) {
@@ -30,8 +27,12 @@ inline Layout calculate(int width, int height, bool tabsOnTheRight) {
         height - HotbarLayout::Height - 1 - screenMargin
     };
     layout.page = layout.panel.inset(panelMargin);
-    layout.tabX = tabsOnTheRight ? layout.panel.right() - PanelBorder : left;
     layout.close = {tabsOnTheRight ? layout.panel.right() : left, layout.panel.y, tabsWidth, TabSize - 1};
+    const int tabsTop = layout.close.bottom() + TabGap;
+    layout.tabs = {
+        tabsOnTheRight ? layout.panel.right() - PanelBorder : left, tabsTop, TabSize,
+        layout.panel.bottom() - 1 - tabsTop
+    };
     return layout;
 }
 

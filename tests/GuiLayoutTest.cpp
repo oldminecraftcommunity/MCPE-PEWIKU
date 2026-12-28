@@ -90,13 +90,13 @@ TEST_CASE("The parts of the inventory fit every window") {
     forEachSize([](int width, int height) {
         for (bool isOnTheRight : {false, true}) {
             const auto layout = InventoryScreenLayout::calculate(width, height, isOnTheRight);
-            // Creative has four tabs. They touch the panel, so only the column of them is checked.
-            checkParts(
-                screen(width, height - 22), {layout.close, layout.tab(3), layout.tab(2), layout.tab(1), layout.tab(0)}
-            );
+            // The tabs touch the panel, so only the column of them is checked
+            checkParts(screen(width, height - 22), {layout.close, layout.tabs});
+            // The four of the creative mode need no scrolling
+            CHECK(layout.tabs.h >= 4 * InventoryScreenLayout::TabSize + 3 * InventoryScreenLayout::TabGap);
             checkParts(screen(width, height - 22), {layout.panel});
             checkParts(layout.panel, {layout.page});
-            CHECK(layout.tab(0).w == 24);
+            CHECK(layout.tabs.w == 24);
             CHECK(layout.close.h == 23);
         }
     });

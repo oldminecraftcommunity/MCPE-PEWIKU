@@ -1,12 +1,12 @@
 #pragma once
 #include "CraftingPlace.h"
+#include "InventoryTabColumn.h"
 #include "../../Screen.h"
 #include "../../components/buttons/IconButton.h"
 #include "NameTag.h"
 #include <memory>
 
 class InventoryPage;
-class InventoryTab;
 class ItemInstance;
 
 // A panel with tabs on its side, above the hotbar. A workbench opens it on the crafting tab.
@@ -35,20 +35,16 @@ protected:
 private:
     InventoryScreen(CraftingPlace place, bool startsWithCrafting);
 
-    struct Tab {
-        std::unique_ptr<InventoryTab> button;
-        std::unique_ptr<InventoryPage> page;
-    };
-
     void addTab(const ItemInstance& icon, InventoryPage* page);
     void addSurvivalTabs();
     void addCreativeTabs();
     void choose(int tab);
-    InventoryPage& page() const { return *tabs[chosenTab].page; }
+    InventoryPage& page() const { return *pages[chosenTab]; }
 
     const CraftingPlace craftingPlace;
     const bool startsWithCrafting;
-    std::vector<Tab> tabs; // from the bottom up
+    InventoryTabColumn tabs;
+    std::vector<std::unique_ptr<InventoryPage>> pages; // of the tabs
     int chosenTab;
     IntRectangle panel;
     IconButton closeButton;

@@ -10,14 +10,22 @@
 constexpr int EdgeHeight = 20;
 constexpr float RestingBrightness = 0.4f;
 
-static int getShade(float hiddenHeight) {
-    return (int)(0x99 * Mth::clamp(hiddenHeight / EdgeHeight, 0.0f, 1.0f)) << 24;
+void ScrollDecor::drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow) {
+    drawEdges(area, hiddenAbove, hiddenBelow, area);
 }
 
-void ScrollDecor::drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow) {
+void ScrollDecor::drawEdges(const IntRectangle& area, float hiddenAbove, float hiddenBelow, const IntRectangle& part) {
     glEnable2(GL_BLEND);
-    fillGradient(area.x, area.y, area.right(), area.y + EdgeHeight, getShade(hiddenAbove), 0);
-    fillGradient(area.x, area.bottom() - EdgeHeight, area.right(), area.bottom(), 0, getShade(hiddenBelow));
+    drawEdge(part, area.y, area.y + EdgeHeight, hiddenAbove);
+    drawEdge(part, area.bottom(), area.bottom() - EdgeHeight, hiddenBelow);
+}
+
+void ScrollDecor::drawEdge(const IntRectangle& part, int edge, int end, float hiddenHeight) {
+    const int top = Mth::Max(part.y, Mth::Min(edge, end)), bottom = Mth::Min(part.bottom(), Mth::Max(edge, end));
+    if (top >= bottom) return;
+    const float deepest = 0x99 * Mth::clamp(hiddenHeight / EdgeHeight, 0.0f, 1.0f);
+    const auto shadeAt = [&](int y) { return (int)(deepest * (end - y) / (end - edge)) << 24; };
+    fillGradient(part.x, top, part.right(), bottom, shadeAt(top), shadeAt(bottom));
 }
 
 void ScrollDecor::drawBar(int right, int top, int height, int contentHeight, float hiddenAbove, float brightness) {
