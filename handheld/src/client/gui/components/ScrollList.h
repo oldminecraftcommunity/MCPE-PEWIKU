@@ -16,6 +16,9 @@ public:
     GuiControl* rowControlAt(int x, float y);
 
     void scrollToStart() { scroll = DragScroll(); }
+    void scrollToEnd();
+    bool isAtEnd() const { return scroll.isAtEnd(); }
+    bool canScroll() const { return scroll.canScroll(); }
     void scrollTo(const GuiElement& element);
     void scrollBy(int pixels);
     // The pointer can move the rows until the release, which tells whether it has. True when the press has stopped
@@ -29,10 +32,15 @@ public:
     int leftSpace = 0, rightSpace = ScrollListLayout::BarSpace; // next to the rows, for a list without a frame
     bool hasShadedEdges = false;
     bool isFramed = false; // the rows also take the place of the bar while there is nothing to scroll
+    bool isFixedWhenFits = false; // else the rows give way to the pointer and come back
 
 protected:
-    // What shows that there is more than fits, over the rows
-    virtual void renderDecor(float hiddenAbove, float hiddenBelow, float brightness);
+    // Only those that are seen
+    virtual void renderRows(Minecraft* minecraft, int xm, int ym);
+    // Over the rows. The edges can hide rows that fit, too: while these are pulled over an end
+    virtual void renderEdges(float hiddenAbove, float hiddenBelow);
+    virtual void renderBar(float hiddenAbove, float brightness);
+    int getContentHeight() const { return contentHeight; }
 
 private:
     void measureRows(int rowWidth);

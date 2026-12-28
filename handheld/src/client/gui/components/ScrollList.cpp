@@ -48,12 +48,18 @@ void ScrollList::scrollBy(int pixels) {
     placeRows();
 }
 
+void ScrollList::scrollToEnd() {
+    scroll.moveToEnd();
+    placeRows();
+}
+
 void ScrollList::tick(Minecraft* minecraft) {
     scroll.tick();
     GuiElementContainer::tick(minecraft);
 }
 
 bool ScrollList::press(int px, float py, double timeMs) {
+    if (isFixedWhenFits && !scroll.canScroll()) return false;
     return pointInside(px, Mth::floor(py)) && scroll.press(py, timeMs);
 }
 
@@ -75,21 +81,27 @@ void ScrollList::render(Minecraft* minecraft, int xm, int ym) {
     minecraft->gui.setScissorRect(getArea());
     glPushMatrix2();
     glTranslatef2(0.f, placed.shift, 0.f);
-    const int localY = placed.localY(pointerY, Gui::scale);
-    for (auto& child : children) {
-        const float top = child->y + placed.shift;
-        if (child->visible && top < y + height && top + child->height > y) child->render(minecraft, xm, localY);
-    }
+    renderRows(minecraft, xm, placed.localY(pointerY, Gui::scale));
     glPopMatrix2();
     glDisable2(GL_SCISSOR_TEST);
 
-    if (scroll.canScroll())
-        renderDecor(scroll.getOffset(), contentHeight - height - scroll.getOffset(), scroll.getBrightness());
+    renderEdges(scroll.getOffset(), contentHeight - height - scroll.getOffset());
+    if (scroll.canScroll()) renderBar(scroll.getOffset(), scroll.getBrightness());
 }
 
-void ScrollList::renderDecor(float hiddenAbove, float hiddenBelow, float brightness) {
+void ScrollList::renderRows(Minecraft* minecraft, int xm, int ym) {
+    for (auto& child : children) {
+        const float top = child->y + placed.shift;
+        if (child->visible && top < y + height && top + child->height > y) child->render(minecraft, xm, ym);
+    }
+}
+
+void ScrollList::renderEdges(float hiddenAbove, float hiddenBelow) {
+    if (hasShadedEdges) ScrollDecor().drawEdges(getArea(), hiddenAbove, hiddenBelow);
+}
+
+void ScrollList::renderBar(float hiddenAbove, float brightness) {
     ScrollDecor decor;
-    if (hasShadedEdges) decor.drawEdges(getArea(), hiddenAbove, hiddenBelow);
     if (isFramed)
         decor.drawFramedBar(x + width - ScrollListLayout::BarMargin, y, height, contentHeight, hiddenAbove, brightness);
     else

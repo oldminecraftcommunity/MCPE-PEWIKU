@@ -22,12 +22,14 @@ public:
     // Every frame, with the place of the pointer
     void update(float y, double timeMs);
     void scrollBy(float pixels);
+    void moveToEnd();
 
     // For the brightness of the scroll bar, 20 times a second
     void tick();
 
     float getOffset() const { return offset; }   // the height above the area
     bool canScroll() const { return limit > 0; } // the content is higher than the area
+    bool isAtEnd() const { return offset >= limit; }
     bool isPressed() const { return pressed; }
     bool isDragged() const { return dragged; }
     float getBrightness() const { return brightness; }

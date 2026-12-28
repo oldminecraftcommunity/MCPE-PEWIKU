@@ -18,8 +18,10 @@ void ChatMessageList::show(Font& font, const std::deque<ChatMessage>& messages, 
     if (wasAtEnd) scrollToEnd();
 }
 
-void ChatMessageList::renderDecor(float hiddenAbove, float hiddenBelow, float) {
-    ScrollDecor decor;
-    decor.drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
-    decor.drawChatBar(barWay, height, content.height, hiddenAbove);
+void ChatMessageList::renderEdges(float hiddenAbove, float hiddenBelow) {
+    ScrollDecor().drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
+}
+
+void ChatMessageList::renderBar(float hiddenAbove, float) {
+    ScrollDecor().drawChatBar(barWay, height, content.height, hiddenAbove);
 }

@@ -125,9 +125,10 @@ void InventoryPane::render(Minecraft* minecraft, int xm, int ym) {
     renderDamage(cells);
     glDisable2(GL_SCISSOR_TEST);
 
-    if (!scroll.canScroll()) return;
+    // Cells that fit can be pulled over an edge, too
     ScrollDecor decor;
     decor.drawEdges(inside, scroll.getOffset(), getContentHeight() - area.h - scroll.getOffset());
+    if (!scroll.canScroll()) return;
     decor.drawFramedBar(
         inside.right() - ScrollListLayout::BarMargin, inside.y, inside.h, getContentHeight() + inside.h - area.h,
         scroll.getOffset(), scroll.getBrightness()

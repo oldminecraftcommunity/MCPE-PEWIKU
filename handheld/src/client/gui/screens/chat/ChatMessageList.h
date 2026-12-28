@@ -16,18 +16,16 @@ public:
 
     // Stays at the newest message unless the player has scrolled up
     void show(Font& font, const std::deque<ChatMessage>& messages, const ChatLayout::Layout& layout);
-    bool isAtEnd() const { return getHiddenHeightBelow() <= 0; }
-    void scrollToEnd() { scrollBy(-getHiddenHeightBelow()); }
 
 protected:
-    void renderDecor(float hiddenAbove, float hiddenBelow, float brightness) override;
+    void renderEdges(float hiddenAbove, float hiddenBelow) override;
+    void renderBar(float hiddenAbove, float brightness) override;
 
 private:
     struct Content : GuiElement {
         void render(Minecraft* minecraft, int, int) override { lines.render(minecraft, 0, y); }
         ChatLines lines{false};
     };
-    int getHiddenHeightBelow() const { return content.getArea().bottom() - getArea().bottom(); }
 
     Content& content; // the only row
     IntRectangle barWay;

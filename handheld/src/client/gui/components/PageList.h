@@ -25,7 +25,8 @@ public:
     void render(Minecraft* minecraft, int xm, int ym) override;
 
 protected:
-    void renderDecor(float hiddenAbove, float hiddenBelow, float brightness) override;
+    void renderEdges(float hiddenAbove, float hiddenBelow) override;
+    void renderBar(float hiddenAbove, float brightness) override;
 
 private:
     IntRectangle darkened;

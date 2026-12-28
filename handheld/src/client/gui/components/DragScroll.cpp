@@ -120,6 +120,11 @@ void DragScroll::scrollBy(float pixels) {
     brightTicks = 8;
 }
 
+void DragScroll::moveToEnd() {
+    flying = false;
+    offset = limit;
+}
+
 void DragScroll::tick() {
     const bool isBright = dragged || flying || brightTicks > 0;
     if (brightTicks > 0) --brightTicks;

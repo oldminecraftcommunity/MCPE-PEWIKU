@@ -203,3 +203,15 @@ TEST_CASE("A flick and its return follow the same path across frame rates") {
         }
     }
 }
+
+TEST_CASE("Content stays at its end when more is added") {
+    DragScroll scroll(100, 60);
+    CHECK(scroll.isAtEnd());
+    scroll.resize(100, 300);
+    CHECK_FALSE(scroll.isAtEnd());
+    scroll.moveToEnd();
+    CHECK(scroll.isAtEnd());
+    CHECK(scroll.getOffset() == 200);
+    scroll.scrollBy(-10);
+    CHECK_FALSE(scroll.isAtEnd());
+}

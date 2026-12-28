@@ -42,8 +42,10 @@ void PageList::render(Minecraft* minecraft, int xm, int ym) {
     ScrollList::render(minecraft, xm, ym);
 }
 
-void PageList::renderDecor(float hiddenAbove, float hiddenBelow, float) {
-    ScrollDecor decor;
-    decor.drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
-    decor.drawPageBar(getArea(), height + (int)(hiddenAbove + hiddenBelow + 0.5f), hiddenAbove);
+void PageList::renderEdges(float hiddenAbove, float hiddenBelow) {
+    ScrollDecor().drawPageEdges(getArea(), hiddenAbove, hiddenBelow);
+}
+
+void PageList::renderBar(float hiddenAbove, float) {
+    ScrollDecor().drawPageBar(getArea(), getContentHeight(), hiddenAbove);
 }
