@@ -1,10 +1,12 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "../network/WorldInfo.h"
 #include "../world/settings/LevelDataSettings.h"
+#include "../world/settings/SavedGuests.h"
 #include "../world/settings/WorldPlayers.h"
 
 class Level;
@@ -16,7 +18,8 @@ class WorldHost;
 class HostWorld : public LevelDataSettings, public WorldPlayers
 {
 public:
-    HostWorld(Level& level, WorldAccess& access, WorldHost& host);
+    /// @param folder Of the world, empty when nothing is saved
+    HostWorld(Level& level, const std::string& folder, WorldAccess& access, WorldHost& host);
 
     void setGameType(int gameType) override;
     void setDifficulty(int difficulty) override;
@@ -27,6 +30,7 @@ public:
     void setPassword(HostPassword password, const std::string& text) override;
 
     std::vector<WorldPlayer> getPlayers() const override;
+    std::vector<WorldPlayer> getAwayPlayers() const override;
     int getMaxPlayers() const override;
     std::vector<BannedPlayer> getBans() const override;
     bool canBan() const override { return true; }
@@ -46,6 +50,8 @@ public:
     void accessChanged();
     /// A guest may be banned or an operator since it began to enter
     void checkAccess(Player& player);
+    /// Before the guest leaves the level, when its character is saved
+    void guestLeaves(const Player& player);
 
 protected:
     LevelData& getData() override;
@@ -60,13 +66,16 @@ private:
     };
 
     Player* find(int id) const;
+    std::optional<WorldPlayer> findAway(int id) const;
     WorldPlayer describe(const Player& player, const Actor& actor) const;
     bool can(PlayerAction action, PlayerRole actor, const WorldPlayer& player) const;
     void act(PlayerAction action, int id, const Actor& actor);
+    void act(PlayerAction action, Player& player);
     void setPlayerGameType(int id, int gameType, const Actor& actor);
     void ban(const std::string& name, const Actor& actor);
 
     Level& level;
     WorldAccess& access;
     WorldHost& host;
+    SavedGuests guests;
 };

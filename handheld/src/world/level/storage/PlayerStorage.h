@@ -27,6 +27,7 @@ public:
     std::vector<int> getIds() const;
     std::optional<CompoundTag> read(int characterId) const;
     void write(int characterId, const CompoundTag& tag) const;
+    void remove(int characterId) const;
 
 private:
     SaveFile getFile(int characterId) const;

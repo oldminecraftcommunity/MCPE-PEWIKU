@@ -157,6 +157,7 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
     if (player->containerMenu) static_cast<ServerPlayer*>(player)->doCloseContainer();
     player->stopSleepInBed(true, false, false);
     level->getLevelStorage()->savePlayer(*player);
+    world->guestLeaves(*player);
     player->reallyRemoveIfPlayer = true;
     level->removeEntity(player);
     // The others may be asleep already
@@ -489,8 +490,9 @@ void ServerSideNetworkHandler::levelGenerated(Level* level) {
     }
 
     const LevelStorage* storage = level->getLevelStorage();
-    access.emplace(accessFolder.empty() && storage ? storage->getFolder() : accessFolder);
-    world.reset(new HostWorld(*level, *access, *this));
+    const std::string folder = storage ? storage->getFolder() : "";
+    access.emplace(accessFolder.empty() ? folder : accessFolder);
+    world.reset(new HostWorld(*level, folder, *access, *this));
 
     level->addListener(this);
 #ifndef STANDALONE_SERVER

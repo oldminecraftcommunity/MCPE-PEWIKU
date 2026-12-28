@@ -45,6 +45,8 @@ public:
     void setNick(const std::string& name, const PasswordMark& mark, int characterId);
     /// Only the password: the nick keeps its character
     void forget(const std::string& name);
+    /// The nick and its password: the character is gone
+    void removeCharacter(int characterId);
     /// 0 when the nick owns none
     int getCharacterId(const std::string& name) const;
     /// The nick that owns the character, empty when it is free

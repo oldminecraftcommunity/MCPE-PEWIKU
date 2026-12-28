@@ -161,6 +161,11 @@ void PasswordBook::forget(const std::string& name) {
     save();
 }
 
+void PasswordBook::removeCharacter(int characterId) {
+    reload();
+    if (std::erase_if(nicks, [&](const Nick& nick) { return nick.characterId == characterId; }) > 0) save();
+}
+
 int PasswordBook::getCharacterId(const std::string& name) const {
     const Nick* nick = find(name);
     return nick ? nick->characterId : 0;

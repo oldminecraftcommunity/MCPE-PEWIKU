@@ -73,17 +73,19 @@ void BanList::add(const std::string& name, int clientId) {
     save();
 }
 
-void BanList::remove(const std::string& name) {
+bool BanList::isOf(const Ban& ban, const std::string& foldedName, int clientId) {
+    return Util::foldCase(ban.player.name) == foldedName || (clientId != 0 && ban.clientId == clientId);
+}
+
+void BanList::remove(const std::string& name, int clientId) {
     reload();
-    const std::string folded = Util::foldCase(name);
-    std::erase_if(bans, [&](const Ban& ban) { return Util::foldCase(ban.player.name) == folded; });
+    std::erase_if(bans, [&, folded = Util::foldCase(name)](const Ban& ban) { return isOf(ban, folded, clientId); });
     save();
 }
 
 bool BanList::has(const std::string& name, int clientId) const {
-    const std::string folded = Util::foldCase(name);
-    return std::any_of(bans.begin(), bans.end(), [&](const Ban& ban) {
-        return Util::foldCase(ban.player.name) == folded || (clientId != 0 && ban.clientId == clientId);
+    return std::any_of(bans.begin(), bans.end(), [&, folded = Util::foldCase(name)](const Ban& ban) {
+        return isOf(ban, folded, clientId);
     });
 }
 

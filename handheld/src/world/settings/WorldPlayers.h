@@ -9,7 +9,7 @@
 enum class PlayerRole : unsigned char { Guest, Operator, Host };
 
 struct WorldPlayer {
-    // For the calls of WorldPlayers
+    // For the calls of WorldPlayers. Negative for a guest that the world has only saved
     int id = 0;
     // Empty when a guest was saved by an older version
     std::string name;
@@ -22,6 +22,9 @@ struct WorldPlayer {
     bool isOldClient = false;
     // The host has made this guest an operator, the rights come with the password. Only the host and this guest know
     bool needsPassword = false;
+    // Saved, but not in the game
+    bool isAway = false;
+    bool isBanned = false;
 
     /// By the will of the host, with the password or still without it
     bool isMadeOperator() const { return role == PlayerRole::Operator || needsPassword; }
@@ -46,6 +49,9 @@ enum class PlayerAction : unsigned char {
     TakeOperator,
     // The next one who enters under this nick makes up a new password and gets the same character
     ForgetPassword,
+    Unban,
+    // The character, its password and the rights of an operator. A ban stays
+    Delete,
 };
 
 // The players of a world as its pages show them: of a closed one, or of the one that is being played
@@ -54,7 +60,10 @@ class WorldPlayers
 public:
     virtual ~WorldPlayers() = default;
 
+    /// Everyone who is in the game, or all the players of a closed world
     virtual std::vector<WorldPlayer> getPlayers() const = 0;
+    /// The guests who have left the world that is being played. Only for those who manage the players
+    virtual std::vector<WorldPlayer> getAwayPlayers() const = 0;
     /// Together with the host, 0 for a closed world
     virtual int getMaxPlayers() const = 0;
     /// Only for those who may lift a ban
@@ -71,7 +80,7 @@ public:
     virtual void ban(const std::string& name) = 0;
     virtual void unban(const std::string& name) = 0;
 
-    /// In a world that is being played: everyone manages himself and those who are below, a guest nobody
+    /// Everyone manages himself and those who are below, a guest nobody
     static bool isAllowed(PlayerAction action, PlayerRole actor, const WorldPlayer& target);
     static bool manages(PlayerRole actor, const WorldPlayer& target);
 };

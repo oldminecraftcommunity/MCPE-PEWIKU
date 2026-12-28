@@ -15,7 +15,9 @@
 #include "server/access/WorldAccess.h"
 #include "world/Difficulty.h"
 #include "world/entity/player/Player.h"
+#include "world/entity/player/PlayerTags.h"
 #include "world/level/storage/LevelData.h"
+#include "world/level/storage/PlayerStorage.h"
 
 // The pages of a world that is being played: the host's own ones and those of a guest
 
@@ -76,11 +78,20 @@ struct Hosted {
     TestFolder folder;
     WorldAccess access{folder.path, 10};
     TestHost host{arena, access};
-    HostWorld world{arena.level, access, host};
+    HostWorld world{arena.level, folder.path, access, host};
 };
 
+void save(const Hosted& hosted, int characterId, const std::string& name) {
+    CompoundTag tag;
+    tag.putString(PlayerTags::Name, name);
+    PlayerStorage(hosted.folder.path).write(characterId, tag);
+}
+
 WorldPlayer get(const WorldPlayers& players, const std::string& name) {
-    for (const WorldPlayer& player : players.getPlayers())
+    std::vector<WorldPlayer> all = players.getPlayers();
+    const std::vector<WorldPlayer> away = players.getAwayPlayers();
+    all.insert(all.end(), away.begin(), away.end());
+    for (const WorldPlayer& player : all)
         if (player.name == name) return player;
     FAIL("no such player");
     return {};
@@ -176,6 +187,93 @@ TEST_CASE("The host changes the world that is being played") {
     CHECK(world.getPlayers().size() == 1);
     world.unban("Igor");
     CHECK(world.getBans().empty());
+}
+
+TEST_CASE("The host manages the guests who are away") {
+    Hosted hosted;
+    HostWorld& world = hosted.world;
+    hosted.host.add("Host", PlayerRole::Host);
+    Player* guest = hosted.host.add("Igor", PlayerRole::Guest, 10);
+    guest->characterId = 10;
+    save(hosted, 10, "Igor");
+    save(hosted, 11, "Anya");
+    hosted.setOperatorPassword("secret");
+
+    REQUIRE(world.getAwayPlayers().size() == 1);
+    const WorldPlayer anya = world.getAwayPlayers()[0];
+    CHECK(anya.name == "Anya");
+    CHECK(anya.isAway);
+    CHECK_FALSE(world.can(PlayerAction::Kick, anya));
+    CHECK_FALSE(world.can(PlayerAction::Delete, get(world, "Igor")));
+
+    // This one leaves with the rights of an operator, and the host takes them away
+    world.act(PlayerAction::MakeOperator, guest->entityId);
+    world.guestLeaves(*guest);
+    hosted.arena.removePlayer(guest);
+    REQUIRE(world.getAwayPlayers().size() == 2);
+    REQUIRE(world.can(PlayerAction::TakeOperator, get(world, "Igor")));
+    world.act(PlayerAction::TakeOperator, get(world, "Igor").id);
+    CHECK_FALSE(hosted.access.isOperator("Igor"));
+
+    world.setPlayerGameType(anya.id, GameType::Creative);
+    CHECK(get(world, "Anya").ownGameType == GameType::Creative);
+    CHECK(PlayerTags::getGameType(*PlayerStorage(hosted.folder.path).read(11)) == GameType::Creative);
+    hosted.host.isTold = false;
+    world.act(PlayerAction::Ban, anya.id);
+    CHECK(hosted.host.isTold);
+    CHECK(get(world, "Anya").isBanned);
+    CHECK(world.getBans().size() == 1);
+    world.act(PlayerAction::Unban, anya.id);
+    CHECK(world.getBans().empty());
+    world.act(PlayerAction::Delete, anya.id);
+    CHECK(world.getAwayPlayers().size() == 1);
+    CHECK_FALSE(PlayerStorage(hosted.folder.path).read(11));
+}
+
+TEST_CASE("An operator sees the guests who are away, but does not delete them") {
+    Hosted hosted;
+    HostWorld& world = hosted.world;
+    hosted.host.add("Host", PlayerRole::Host);
+    Player* self = hosted.host.add("Igor", PlayerRole::Operator, 10);
+    Player* guest = hosted.host.add("Anya", PlayerRole::Guest, 11);
+    save(hosted, 20, "Away");
+    save(hosted, 21, "Other");
+    hosted.access.operators.add("Other");
+    hosted.access.bans.add("Away");
+    CHECK(world.getInfoFor(*guest).awayPlayers.empty());
+
+    MobArena guestArena;
+    RequestLine line(world, *self);
+    GuestWorld view(guestArena.level, *self, line, "", 0);
+    const auto receive = [&] {
+        RakNet::BitStream stream;
+        WorldInfoPacket(world.getInfoFor(*self)).write(&stream);
+        RakNet::MessageID id;
+        stream.Read(id);
+        WorldInfoPacket packet;
+        packet.read(&stream);
+        view.receive(packet.info);
+    };
+    CHECK(view.getAwayPlayers().empty());
+    receive();
+    CHECK(view.getAwayPlayers() == world.getAwayPlayers());
+    CHECK(get(view, "Away").isBanned);
+    CHECK_FALSE(view.can(PlayerAction::Ban, get(view, "Away")));
+    CHECK_FALSE(view.can(PlayerAction::Delete, get(view, "Away")));
+    CHECK_FALSE(view.can(PlayerAction::Ban, get(view, "Other")));
+
+    // A changed game may ask anyway
+    view.act(PlayerAction::Delete, get(view, "Away").id);
+    view.act(PlayerAction::MakeOperator, get(view, "Away").id);
+    view.act(PlayerAction::Ban, get(view, "Other").id);
+    view.setPlayerGameType(get(view, "Other").id, GameType::Creative);
+    CHECK(world.getAwayPlayers() == view.getAwayPlayers());
+
+    view.act(PlayerAction::Unban, get(view, "Away").id);
+    view.setPlayerGameType(get(view, "Away").id, GameType::Creative);
+    receive();
+    CHECK_FALSE(get(view, "Away").isBanned);
+    CHECK(get(view, "Away").ownGameType == GameType::Creative);
 }
 
 TEST_CASE("An operator changes the world through the host, another guest only looks") {

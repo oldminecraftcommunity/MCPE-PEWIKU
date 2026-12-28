@@ -13,6 +13,7 @@
 #include "world/Difficulty.h"
 #include "world/entity/player/PlayerTags.h"
 #include "world/settings/NewWorld.h"
+#include "world/settings/SavedGuests.h"
 #include "world/settings/SavedWorld.h"
 
 namespace {
@@ -225,18 +226,22 @@ TEST_CASE("The pages of a closed world change its files") {
     CHECK(players[1].name == "Guest");
     CHECK(players[2].name.empty());
     CHECK_FALSE(world.can(PlayerAction::Ban, players[0]));
+    CHECK_FALSE(world.can(PlayerAction::Delete, players[0]));
+    CHECK_FALSE(world.can(PlayerAction::Kill, players[1]));
     CHECK_FALSE(world.can(PlayerAction::Kick, players[1]));
     CHECK_FALSE(world.can(PlayerAction::MakeOperator, players[1]));
 
+    const int id = players[1].id;
     world.setName("New name");
     world.setPlayerGameType(players[0].id, GameType::Creative);
     world.setRule(WorldRule::KeepInventory, true);
-    world.setPlayerGameType(42, GameType::Creative);
-    world.act(PlayerAction::ClearInventory, 42);
-    world.act(PlayerAction::Ban, 42);
+    world.setPlayerGameType(id, GameType::Creative);
+    world.act(PlayerAction::ClearInventory, id);
+    world.act(PlayerAction::Ban, id);
     world.ban("Someone");
     world.setPassword(HostPassword::Operator, "secret");
-    world.act(PlayerAction::MakeOperator, 42);
+    world.act(PlayerAction::MakeOperator, id);
+    CHECK_FALSE(world.can(PlayerAction::MakeOperator, world.getPlayers()[2]));
 
     SavedWorld again(worlds, "world", Difficulty::HARD);
     CHECK(again.getName() == "New name");
@@ -248,10 +253,64 @@ TEST_CASE("The pages of a closed world change its files") {
     CHECK(players[0].name == "Host");
     CHECK(players[1].ownGameType == GameType::Creative);
     CHECK(players[1].role == PlayerRole::Operator);
+    CHECK(players[1].isBanned);
+    CHECK_FALSE(players[2].isBanned);
     CHECK(PlayerStorage(folder.path).read(42)->getList(PlayerTags::Inventory).size() == 0);
     REQUIRE(again.getBans().size() == 2);
     CHECK(BanList(folder.path).has("Other", 42));
 
-    again.setPlayerGameType(42, GameType::Undefined);
+    again.setPlayerGameType(players[1].id, GameType::Undefined);
     CHECK(PlayerTags::getGameType(*PlayerStorage(folder.path).read(42)) == GameType::Undefined);
+    again.act(PlayerAction::TakeOperator, players[1].id);
+    CHECK_FALSE(OperatorList(folder.path).has("Guest"));
+    CHECK_FALSE(again.can(PlayerAction::Ban, again.getPlayers()[1]));
+    again.act(PlayerAction::Unban, players[1].id);
+    CHECK_FALSE(BanList(folder.path).has("Other", 42));
+    CHECK(again.getBans().size() == 1);
+}
+
+TEST_CASE("A deleted guest leaves nothing but its ban") {
+    const TestFolder folder;
+    const PlayerStorage storage(folder.path);
+    const auto save = [&](int characterId, const std::string& name) {
+        CompoundTag tag;
+        tag.putString(PlayerTags::Name, name);
+        storage.write(characterId, tag);
+        // The second time leaves a backup
+        storage.write(characterId, tag);
+    };
+    save(42, "Igor");
+    save(43, "Anya");
+    save(44, "igor");
+
+    WorldAccess access(folder.path, 10);
+    access.passwords.setNick("Igor", PasswordMark::make("secret", 10), 42);
+    access.operators.add("Igor");
+    access.bans.add("Igor", 42);
+    SavedGuests guests(folder.path, access);
+    const auto find = [&](const std::string& name) {
+        for (const WorldPlayer& player : guests.getPlayers())
+            if (player.name == name) return player.id;
+        return 0;
+    };
+    REQUIRE(guests.getPlayers().size() == 3);
+    CHECK(guests.getPlayers()[0].name == "Anya");
+
+    const int id = find("Igor");
+    guests.act(PlayerAction::Delete, id);
+    CHECK(guests.getPlayers().size() == 2);
+    CHECK_FALSE(storage.read(42));
+    CHECK(storage.getIds() == std::vector<int>{43, 44});
+    CHECK_FALSE(PasswordBook(folder.path).hasNick("Igor"));
+    CHECK(BanList(folder.path).has("Igor", 0));
+    // Another device still has this name
+    CHECK(OperatorList(folder.path).has("Igor"));
+    guests.act(PlayerAction::Delete, find("igor"));
+    CHECK_FALSE(OperatorList(folder.path).has("Igor"));
+
+    // Nobody is there any more
+    guests.act(PlayerAction::Ban, id);
+    guests.setGameType(id, GameType::Creative);
+    CHECK(access.bans.getPlayers().size() == 1);
+    CHECK(storage.getIds() == std::vector<int>{43});
 }

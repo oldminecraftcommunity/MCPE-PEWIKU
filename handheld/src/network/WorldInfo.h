@@ -17,6 +17,7 @@ struct WorldInfo {
     std::vector<WorldPlayer> players;
     // Only for an operator
     std::vector<BannedPlayer> bans;
+    std::vector<WorldPlayer> awayPlayers;
 };
 
 // What an operator asks the host to do

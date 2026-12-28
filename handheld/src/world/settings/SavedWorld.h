@@ -1,13 +1,13 @@
 #pragma once
 
-#include <optional>
+#include <functional>
 #include <string>
 #include <vector>
 
 #include "../../server/access/WorldAccess.h"
 #include "../level/storage/LevelData.h"
-#include "../level/storage/PlayerStorage.h"
 #include "LevelDataSettings.h"
+#include "SavedGuests.h"
 #include "WorldPlayers.h"
 
 class LevelStorageSource;
@@ -30,7 +30,8 @@ public:
     /// Once a tick: saves a new password when its mark is ready
     void tick() { access.passwords.update(); }
 
-    std::vector<WorldPlayer> getPlayers() const override { return getLoadedPlayers(); }
+    std::vector<WorldPlayer> getPlayers() const override;
+    std::vector<WorldPlayer> getAwayPlayers() const override { return {}; }
     int getMaxPlayers() const override { return 0; }
     std::vector<BannedPlayer> getBans() const override;
     bool canBan() const override { return isLoaded; }
@@ -46,19 +47,15 @@ protected:
     void changed() override;
 
 private:
-    // The host is a part of level.dat, guests have their characterId
+    // The host is a part of level.dat
     static constexpr int HostId = 0;
 
-    std::vector<WorldPlayer>& getLoadedPlayers() const;
-    WorldPlayer* find(int id);
-    template <class Change> void changeTags(int id, Change change);
+    void changeHost(const std::function<void(CompoundTag&)>& change);
 
     LevelStorageSource& worlds;
     const std::string levelId;
     LevelData data;
     const bool isLoaded;
     WorldAccess access;
-    PlayerStorage guests;
-    // Read when a page asks for them
-    mutable std::optional<std::vector<WorldPlayer>> players;
+    SavedGuests guests;
 };

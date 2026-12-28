@@ -27,6 +27,7 @@ public:
     void save(int version, std::span<const unsigned char> data) const;
     // The file or its backup
     bool exists() const;
+    void remove() const;
 
 private:
     Content readFrom(const std::string& name) const;

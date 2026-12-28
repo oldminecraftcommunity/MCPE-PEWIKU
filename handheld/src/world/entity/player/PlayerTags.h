@@ -25,4 +25,9 @@ inline void setGameType(CompoundTag& tag, int gameType) {
         tag.putInt(OwnGameType, gameType);
 }
 
+inline void clearInventory(CompoundTag& tag) {
+    tag.put(Inventory, ListTag());
+    tag.put(Armor, ListTag());
+}
+
 } // namespace PlayerTags

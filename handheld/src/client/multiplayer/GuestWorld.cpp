@@ -100,6 +100,10 @@ std::vector<WorldPlayer> GuestWorld::getPlayers() const {
     return players;
 }
 
+std::vector<WorldPlayer> GuestWorld::getAwayPlayers() const {
+    return info ? info->awayPlayers : std::vector<WorldPlayer>();
+}
+
 int GuestWorld::getMaxPlayers() const {
     return info ? info->maxPlayers : maxPlayers;
 }

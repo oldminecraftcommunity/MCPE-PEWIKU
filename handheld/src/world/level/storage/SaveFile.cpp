@@ -27,23 +27,29 @@ void SaveFile::save(int version, std::span<const unsigned char> data) const {
     const std::string newPath = path + "_new";
     if (!writeTo(newPath, version, data)) {
         LOGE("Could not write {}\n", newPath);
-        remove(newPath.c_str());
+        ::remove(newPath.c_str());
         return;
     }
 
     if (isWhole(readFrom(path))) {
-        remove(backupPath.c_str());
+        ::remove(backupPath.c_str());
         if (rename(path.c_str(), backupPath.c_str()) != 0) {
             LOGE("Could not move {} to {}\n", path, backupPath);
             return;
         }
     }
-    remove(path.c_str());
+    ::remove(path.c_str());
     if (rename(newPath.c_str(), path.c_str()) != 0) LOGE("Could not move {} to {}\n", newPath, path);
 }
 
 bool SaveFile::exists() const {
     return ::exists(path.c_str()) || ::exists(backupPath.c_str());
+}
+
+void SaveFile::remove() const {
+    // The backup first: alone it would bring the file back
+    ::remove(backupPath.c_str());
+    ::remove(path.c_str());
 }
 
 SaveFile::Content SaveFile::readFrom(const std::string& name) const {

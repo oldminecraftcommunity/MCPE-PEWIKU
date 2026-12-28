@@ -65,3 +65,7 @@ std::optional<CompoundTag> PlayerStorage::read(int characterId) const {
 void PlayerStorage::write(int characterId, const CompoundTag& tag) const {
     if (createFolderIfNotExists(folder.c_str())) getFile(characterId).save(Version, NbtIo::write(tag));
 }
+
+void PlayerStorage::remove(int characterId) const {
+    getFile(characterId).remove();
+}

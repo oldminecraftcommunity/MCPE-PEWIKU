@@ -1,6 +1,6 @@
 #include "SavedWorld.h"
 
-#include <algorithm>
+#include <optional>
 #include <utility>
 
 #include "../entity/player/PlayerTags.h"
@@ -11,29 +11,19 @@ SavedWorld::SavedWorld(LevelStorageSource& worlds, const std::string& levelId, i
       levelId(levelId),
       isLoaded(worlds.getLevelData(levelId, data)),
       access(worlds.getLevelFolder(levelId)),
-      guests(worlds.getLevelFolder(levelId)) {
+      guests(worlds.getLevelFolder(levelId), access) {
     if (!data.hasDifficulty()) data.setDifficulty(usualDifficulty);
 }
 
-std::vector<WorldPlayer>& SavedWorld::getLoadedPlayers() const {
-    if (players) return *players;
-    players.emplace();
-    if (!isLoaded) return *players;
-
-    if (const std::optional<CompoundTag>& tag = data.getLoadedPlayerTag())
-        players->push_back(
-            {HostId, tag->getString(PlayerTags::Name), PlayerRole::Host, PlayerTags::getGameType(*tag), true}
-        );
-    for (const int id : guests.getIds()) {
-        const std::optional<CompoundTag> tag = guests.read(id);
-        if (!tag) continue;
-        // The nick of a password does not change, the name of a device does
-        std::string name = access.passwords.getNick(id);
-        if (name.empty()) name = tag->getString(PlayerTags::Name);
-        const PlayerRole role = access.operators.has(name) ? PlayerRole::Operator : PlayerRole::Guest;
-        players->push_back({id, name, role, PlayerTags::getGameType(*tag)});
+std::vector<WorldPlayer> SavedWorld::getPlayers() const {
+    if (!isLoaded) return {};
+    std::vector<WorldPlayer> players = guests.getPlayers();
+    if (const std::optional<CompoundTag>& tag = data.getLoadedPlayerTag()) {
+        WorldPlayer host{HostId, tag->getString(PlayerTags::Name), PlayerRole::Host, PlayerTags::getGameType(*tag)};
+        host.isSelf = host.isAway = true;
+        players.insert(players.begin(), host);
     }
-    return *players;
+    return players;
 }
 
 void SavedWorld::setName(const std::string& name) {
@@ -58,49 +48,32 @@ std::vector<BannedPlayer> SavedWorld::getBans() const {
 }
 
 bool SavedWorld::can(PlayerAction action, const WorldPlayer& player) const {
-    const bool isGuest = player.id != HostId;
-    switch (action) {
-    case PlayerAction::ClearInventory: return isLoaded;
-    case PlayerAction::Ban: return isLoaded && isGuest;
-    case PlayerAction::MakeOperator:
-        return isLoaded && player.role == PlayerRole::Guest && !player.name.empty() &&
-               hasPassword(HostPassword::Operator);
-    case PlayerAction::TakeOperator: return isLoaded && player.role == PlayerRole::Operator;
-    case PlayerAction::ForgetPassword: return isLoaded && isGuest && access.passwords.hasNick(player.name);
-    default: return false;
-    }
+    return isLoaded && isAllowed(action, PlayerRole::Host, player) && access.isPossible(action, player.name);
 }
 
 void SavedWorld::act(PlayerAction action, int id) {
-    WorldPlayer* player = find(id);
-    if (!player || !can(action, *player)) return;
-
-    switch (action) {
-    case PlayerAction::ClearInventory:
-        changeTags(id, [](CompoundTag& tag) {
-            tag.put(PlayerTags::Inventory, ListTag());
-            tag.put(PlayerTags::Armor, ListTag());
-        });
-        break;
-    case PlayerAction::Ban: access.bans.add(player->name.empty() ? std::to_string(id) : player->name, id); break;
-    case PlayerAction::MakeOperator:
-        access.operators.add(player->name);
-        player->role = PlayerRole::Operator;
-        break;
-    case PlayerAction::TakeOperator:
-        access.operators.remove(player->name);
-        player->role = PlayerRole::Guest;
-        break;
-    case PlayerAction::ForgetPassword: access.passwords.forget(player->name); break;
-    default: break;
+    for (const WorldPlayer& player : getPlayers()) {
+        if (player.id != id || !can(action, player)) continue;
+        if (id != HostId)
+            guests.act(action, id);
+        else if (action == PlayerAction::ClearInventory)
+            changeHost(PlayerTags::clearInventory);
     }
 }
 
 void SavedWorld::setPlayerGameType(int id, int gameType) {
-    WorldPlayer* player = find(id);
-    if (!player) return;
-    player->ownGameType = gameType;
-    changeTags(id, [&](CompoundTag& tag) { PlayerTags::setGameType(tag, gameType); });
+    if (id == HostId)
+        changeHost([&](CompoundTag& tag) { PlayerTags::setGameType(tag, gameType); });
+    else
+        guests.setGameType(id, gameType);
+}
+
+void SavedWorld::changeHost(const std::function<void(CompoundTag&)>& change) {
+    std::optional<CompoundTag> tag = data.getLoadedPlayerTag();
+    if (!tag) return;
+    change(*tag);
+    data.setLoadedPlayerTag(std::move(tag));
+    changed();
 }
 
 void SavedWorld::ban(const std::string& name) {
@@ -109,22 +82,4 @@ void SavedWorld::ban(const std::string& name) {
 
 void SavedWorld::unban(const std::string& name) {
     if (isLoaded) access.bans.remove(name);
-}
-
-WorldPlayer* SavedWorld::find(int id) {
-    std::vector<WorldPlayer>& all = getLoadedPlayers();
-    const auto it = std::find_if(all.begin(), all.end(), [&](const WorldPlayer& p) { return p.id == id; });
-    return it == all.end() ? nullptr : &*it;
-}
-
-template <class Change> void SavedWorld::changeTags(int id, Change change) {
-    std::optional<CompoundTag> tag = id == HostId ? data.getLoadedPlayerTag() : guests.read(id);
-    if (!tag) return;
-    change(*tag);
-    if (id == HostId) {
-        data.setLoadedPlayerTag(std::move(tag));
-        changed();
-    } else {
-        guests.write(id, *tag);
-    }
 }

@@ -7,7 +7,8 @@
 #include "WorldHost.h"
 #include "access/WorldAccess.h"
 
-HostWorld::HostWorld(Level& level, WorldAccess& access, WorldHost& host) : level(level), access(access), host(host) {}
+HostWorld::HostWorld(Level& level, const std::string& folder, WorldAccess& access, WorldHost& host)
+    : level(level), access(access), host(host), guests(folder, access, &level.players) {}
 
 LevelData& HostWorld::getData() {
     return *level.getLevelData();
@@ -61,6 +62,12 @@ Player* HostWorld::find(int id) const {
     return nullptr;
 }
 
+std::optional<WorldPlayer> HostWorld::findAway(int id) const {
+    for (const WorldPlayer& player : getAwayPlayers())
+        if (player.id == id) return player;
+    return std::nullopt;
+}
+
 WorldPlayer HostWorld::describe(const Player& player, const Actor& actor) const {
     WorldPlayer result = host.describe(player);
     if (actor.role != PlayerRole::Host) result.isSelf = result.id == actor.id;
@@ -72,6 +79,10 @@ std::vector<WorldPlayer> HostWorld::getPlayers() const {
     for (const Player* player : level.players)
         players.push_back(host.describe(*player));
     return players;
+}
+
+std::vector<WorldPlayer> HostWorld::getAwayPlayers() const {
+    return guests.getPlayers();
 }
 
 int HostWorld::getMaxPlayers() const {
@@ -87,10 +98,7 @@ bool HostWorld::can(PlayerAction action, const WorldPlayer& player) const {
 }
 
 bool HostWorld::can(PlayerAction action, PlayerRole actor, const WorldPlayer& player) const {
-    if (!isAllowed(action, actor, player)) return false;
-    if (action == PlayerAction::MakeOperator) return hasPassword(HostPassword::Operator);
-    if (action == PlayerAction::ForgetPassword) return access.passwords.hasNick(player.name);
-    return true;
+    return isAllowed(action, actor, player) && access.isPossible(action, player.name);
 }
 
 void HostWorld::act(PlayerAction action, int id) {
@@ -98,31 +106,43 @@ void HostWorld::act(PlayerAction action, int id) {
 }
 
 void HostWorld::act(PlayerAction action, int id, const Actor& actor) {
-    Player* player = find(id);
-    if (!player || !can(action, actor.role, describe(*player, actor))) return;
+    if (Player* player = find(id)) {
+        if (can(action, actor.role, describe(*player, actor))) act(action, *player);
+        return;
+    }
+    const std::optional<WorldPlayer> away = findAway(id);
+    if (!away || !can(action, actor.role, *away)) return;
+    guests.act(action, id);
+    // Another guest with the same name or from the same device can be in the game
+    accessChanged();
+}
 
+void HostWorld::act(PlayerAction action, Player& player) {
     // By value: the player is gone after a kick
-    const std::string name = player->name;
+    const std::string name = player.name;
     switch (action) {
     case PlayerAction::ClearInventory:
-        player->clearItems();
-        host.sendInventory(*player);
+        player.clearItems();
+        host.sendInventory(player);
         break;
-    case PlayerAction::Kill: player->kill(); break;
-    case PlayerAction::Kick: host.disconnect(*player, DisconnectReason::Kicked); break;
+    case PlayerAction::Kill: player.kill(); break;
+    case PlayerAction::Kick: host.disconnect(player, DisconnectReason::Kicked); break;
     case PlayerAction::Ban:
-        access.bans.add(name, player->clientId);
-        host.disconnect(*player, DisconnectReason::Banned);
+        access.bans.add(name, player.clientId);
+        host.disconnect(player, DisconnectReason::Banned);
         break;
     case PlayerAction::MakeOperator:
         access.operators.add(name);
-        host.updateOperatorQuestion(*player);
+        host.updateOperatorQuestion(player);
         break;
     case PlayerAction::TakeOperator:
         access.operators.remove(name);
-        host.updateOperatorQuestion(*player);
+        host.updateOperatorQuestion(player);
         break;
     case PlayerAction::ForgetPassword: access.passwords.forget(name); break;
+    // Only for those who are away
+    case PlayerAction::Unban:
+    case PlayerAction::Delete: break;
     }
     host.tellGuests();
 }
@@ -136,10 +156,16 @@ void HostWorld::setPlayerGameType(int id, int gameType) {
 }
 
 void HostWorld::setPlayerGameType(int id, int gameType, const Actor& actor) {
-    Player* player = find(id);
-    if (!player || !manages(actor.role, describe(*player, actor))) return;
-    player->ownGameType = gameType == GameType::Undefined ? gameType : LevelSettings::validateGameType(gameType);
-    host.updateGameType(*player);
+    if (gameType != GameType::Undefined) gameType = LevelSettings::validateGameType(gameType);
+    if (Player* player = find(id)) {
+        if (!manages(actor.role, describe(*player, actor))) return;
+        player->ownGameType = gameType;
+        host.updateGameType(*player);
+    } else {
+        const std::optional<WorldPlayer> away = findAway(id);
+        if (!away || !manages(actor.role, *away)) return;
+        guests.setGameType(id, gameType);
+    }
     host.tellGuests();
 }
 
@@ -174,7 +200,10 @@ WorldInfo HostWorld::getInfoFor(const Player& guest) const {
     info.players = getPlayers();
     for (WorldPlayer& player : info.players)
         if (player.id != guest.entityId) player.needsPassword = false;
-    if (host.describe(guest).role == PlayerRole::Operator) info.bans = getBans();
+    if (host.describe(guest).role == PlayerRole::Operator) {
+        info.awayPlayers = getAwayPlayers();
+        info.bans = getBans();
+    }
     return info;
 }
 
@@ -199,6 +228,10 @@ void HostWorld::carryOut(const WorldRequest& request, const Player& from) {
     case WorldRequest::Kind::Unban: return unban(request.text);
     case WorldRequest::Kind::Say: return say(request.text);
     }
+}
+
+void HostWorld::guestLeaves(const Player& player) {
+    guests.refresh(player.characterId);
 }
 
 void HostWorld::accessChanged() {

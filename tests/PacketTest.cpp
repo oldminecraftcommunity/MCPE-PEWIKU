@@ -362,9 +362,13 @@ TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
     info.players.push_back({7, "B", PlayerRole::Operator, GameType::Undefined, false, true});
     info.bans.push_back({"C", std::chrono::year(1970) / 1 / 2});
     info.bans.push_back({"D"});
+    WorldPlayer away{-1, "E", PlayerRole::Guest, GameType::Creative};
+    away.isAway = away.isBanned = true;
+    info.awayPlayers.push_back(away);
     bytes.check(
         WorldInfoPacket(info),
         "e5 000141 01 0000100f 0005 0001 00000007 000142 01 ff 01 0002 000143 00000001 000144 00000000"
+        "0001 ffffffff 000145 00 01 04"
     );
     bytes.check(WorldRequestPacket({WorldRequest::Kind::SetRule, 2, 1, "hi"}), "e6 02 00000002 00000001 00026869");
     bytes.check(DisconnectReasonPacket(DisconnectReason::Banned), "e7 02");

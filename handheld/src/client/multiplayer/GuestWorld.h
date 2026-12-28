@@ -37,6 +37,7 @@ public:
     void say(const std::string& text) override;
 
     std::vector<WorldPlayer> getPlayers() const override;
+    std::vector<WorldPlayer> getAwayPlayers() const override;
     int getMaxPlayers() const override;
     std::vector<BannedPlayer> getBans() const override;
     bool canBan() const override { return canEdit(); }

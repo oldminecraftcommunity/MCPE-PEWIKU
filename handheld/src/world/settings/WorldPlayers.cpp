@@ -6,15 +6,18 @@ bool WorldPlayers::manages(PlayerRole actor, const WorldPlayer& target) {
 
 bool WorldPlayers::isAllowed(PlayerAction action, PlayerRole actor, const WorldPlayer& target) {
     if (!manages(actor, target)) return false;
+    const bool isHost = actor == PlayerRole::Host;
     switch (action) {
-    case PlayerAction::ClearInventory:
-    case PlayerAction::Kill: return true;
-    case PlayerAction::Kick:
-    case PlayerAction::Ban: return !target.isSelf;
+    case PlayerAction::ClearInventory: return true;
+    case PlayerAction::Kill: return !target.isAway;
+    case PlayerAction::Kick: return !target.isSelf && !target.isAway;
+    case PlayerAction::Ban: return !target.isSelf && !target.isBanned;
+    case PlayerAction::Unban: return target.isBanned;
     case PlayerAction::MakeOperator:
-        return actor == PlayerRole::Host && !target.isSelf && !target.isMadeOperator() && !target.isOldClient;
-    case PlayerAction::TakeOperator: return actor == PlayerRole::Host && target.isMadeOperator();
-    case PlayerAction::ForgetPassword: return actor == PlayerRole::Host && !target.isSelf;
+        return isHost && !target.isSelf && !target.isMadeOperator() && !target.isOldClient && !target.name.empty();
+    case PlayerAction::TakeOperator: return isHost && target.isMadeOperator();
+    case PlayerAction::ForgetPassword: return isHost && !target.isSelf;
+    case PlayerAction::Delete: return isHost && !target.isSelf && target.isAway;
     }
     return false;
 }

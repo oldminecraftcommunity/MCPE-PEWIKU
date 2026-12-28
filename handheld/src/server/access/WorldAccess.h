@@ -3,6 +3,7 @@
 #include <optional>
 #include <string>
 
+#include "../../world/settings/WorldPlayers.h"
 #include "BanList.h"
 #include "OperatorList.h"
 #include "PasswordBook.h"
@@ -26,6 +27,12 @@ public:
     /// Nobody is an operator until there is a password for them
     bool isOperator(const std::string& name) const {
         return operators.has(name) && passwords.has(HostPassword::Operator);
+    }
+    /// Whether the action has the password that it is about
+    bool isPossible(PlayerAction action, const std::string& name) const {
+        if (action == PlayerAction::MakeOperator) return passwords.has(HostPassword::Operator);
+        if (action == PlayerAction::ForgetPassword) return passwords.hasNick(name);
+        return true;
     }
     /// @param givenSalt Of the password that a guest has given, see EntryCheck::getOperatorSalt()
     /// @return False when the host has changed the password since then
