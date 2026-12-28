@@ -20,17 +20,17 @@ drawRect(Minecraft* minecraft, const Sheet& sheet, const IntRectangle& rect, flo
     t.draw();
 }
 
-void Icons::draw(Minecraft* minecraft, const Icon& icon, float x, float y, int color) {
+void Icons::draw(Minecraft* minecraft, const Icon& icon, float x, float y, int color, float scale) {
     const auto part = [color](int shift) { return ((color >> shift) & 0xff) / 255.0f; };
     glColor4f2(part(16), part(8), part(0), part(24));
-    drawRect(minecraft, icon.sheet, icon.rect, x, y, 1);
+    drawRect(minecraft, icon.sheet, icon.rect, x, y, scale);
     glColor4f2(1, 1, 1, 1);
 }
 
-void Icons::drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, float y, int color) {
+void Icons::drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, float y, int color, float scale) {
     // Each part of the colour is four times darker in a shadow, as in the one of a text
-    draw(minecraft, icon, x + 1, y + 1, (color & 0xff000000) | ((color >> 2) & 0x3f3f3f));
-    draw(minecraft, icon, x, y, color);
+    draw(minecraft, icon, x + scale, y + scale, (color & 0xff000000) | ((color >> 2) & 0x3f3f3f), scale);
+    draw(minecraft, icon, x, y, color, scale);
 }
 
 void Icons::drawEye(Minecraft* minecraft, float x, float y, bool isOpen, int color) {
@@ -55,7 +55,7 @@ void Icons::draw(Minecraft* minecraft, const Icon& icon, const IntRectangle& con
     }
     const int color = state == ControlState::Normal ? Colors::White : ButtonSkin::getTextColor(state);
     if (icon.kind == Icon::White)
-        drawWithShadow(minecraft, icon, x, y, color);
+        drawWithShadow(minecraft, icon, x, y, color, scale);
     else
-        draw(minecraft, icon, x, y, color);
+        draw(minecraft, icon, x, y, color, scale);
 }

@@ -11,11 +11,14 @@ public:
 
 protected:
     void renderBackground(Minecraft* minecraft, ControlState state) override;
+    void renderFace(Minecraft* minecraft, ControlState state) final;
 
-    bool isPressed(ControlState state) const;
-    bool isBright(ControlState state) const;
+    // Smaller while the tab is pressed, bright when it is chosen or under the pointer
+    virtual void renderIcon(Minecraft* minecraft, float left, float top, float size, bool isBright) = 0;
 
 private:
+    bool isPressed(ControlState state) const;
+
     const bool isOnTheRight;
 };
 
@@ -26,7 +29,7 @@ public:
     PageTab(const ItemInstance& icon, bool isOnTheRight) : InventoryTab(isOnTheRight), icon(icon) {}
 
 protected:
-    void renderFace(Minecraft* minecraft, ControlState state) override;
+    void renderIcon(Minecraft* minecraft, float left, float top, float size, bool isBright) override;
 
 private:
     const ItemInstance icon;
@@ -39,7 +42,7 @@ public:
     ActionTab(const Icon& icon, bool isOnTheRight) : InventoryTab(isOnTheRight), icon(icon) {}
 
 protected:
-    void renderFace(Minecraft* minecraft, ControlState state) override;
+    void renderIcon(Minecraft* minecraft, float left, float top, float size, bool isBright) override;
 
 private:
     const Icon icon;

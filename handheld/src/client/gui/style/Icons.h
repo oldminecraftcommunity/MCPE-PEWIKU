@@ -70,10 +70,10 @@ constexpr Icon Language = {Sheets::TouchGui, {224, 21, 19, 20}, Icon::Shaded};
 constexpr Icon Edit = {Sheets::Gui, {182, 21, 11, 11}, Icon::Shaded};
 constexpr Icon Delete = {Sheets::Gui, {182, 10, 11, 11}, Icon::Colored};
 
-// In its natural size, with the colour multiplied
-void draw(Minecraft* minecraft, const Icon& icon, float x, float y, int color = 0xffffffff);
+// With the colour multiplied
+void draw(Minecraft* minecraft, const Icon& icon, float x, float y, int color = 0xffffffff, float scale = 1);
 // A White one with the shadow of a text
-void drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, float y, int color);
+void drawWithShadow(Minecraft* minecraft, const Icon& icon, float x, float y, int color, float scale = 1);
 // Crossed out while something is hidden
 void drawEye(Minecraft* minecraft, float x, float y, bool isOpen, int color);
 // Only a part of the icon, in its place

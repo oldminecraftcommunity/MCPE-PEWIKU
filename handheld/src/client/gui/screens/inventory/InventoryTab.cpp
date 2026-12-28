@@ -18,22 +18,21 @@ void InventoryTab::renderBackground(Minecraft* minecraft, ControlState state) {
     });
 }
 
-void PageTab::renderFace(Minecraft* minecraft, ControlState state) {
+void InventoryTab::renderFace(Minecraft* minecraft, ControlState state) {
     const float size = isPressed(state) ? IconSize * PressedScale : IconSize;
-    ItemRenderer::renderGuiItem(
-        minecraft->textures, &icon, x + (width - size) / 2, y + (height - size) / 2, size, isBright(state) ? 1.0f : 0.7f
-    );
-}
-
-void ActionTab::renderFace(Minecraft* minecraft, ControlState state) {
-    const float left = x + (width - icon.rect.w) / 2.0f, top = y + (height - icon.rect.h) / 2.0f;
-    Icons::drawWithShadow(minecraft, icon, left, top, isBright(state) ? Colors::White : Colors::Count);
+    const bool isBright = chosen || state == ControlState::Hovered;
+    renderIcon(minecraft, x + (width - size) / 2, y + (height - size) / 2, size, isBright);
 }
 
 bool InventoryTab::isPressed(ControlState state) const {
     return state == ControlState::Pressed && !chosen;
 }
 
-bool InventoryTab::isBright(ControlState state) const {
-    return chosen || state == ControlState::Hovered;
+void PageTab::renderIcon(Minecraft* minecraft, float left, float top, float size, bool isBright) {
+    ItemRenderer::renderGuiItem(minecraft->textures, &icon, left, top, size, isBright ? 1.0f : 0.7f);
+}
+
+void ActionTab::renderIcon(Minecraft* minecraft, float left, float top, float size, bool isBright) {
+    const int color = isBright ? Colors::White : Colors::Count;
+    Icons::drawWithShadow(minecraft, icon, left, top, color, size / icon.rect.w);
 }
