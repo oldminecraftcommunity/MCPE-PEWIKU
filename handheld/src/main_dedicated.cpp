@@ -145,7 +145,7 @@ bool runServer(
         server->update();
         if (i % UpdatesBetweenFileChecks == 0) {
             updateFiles();
-            static_cast<ServerSideNetworkHandler*>(server->netCallback)->reloadAccess();
+            static_cast<ServerSideNetworkHandler*>(server->netCallback)->reloadFiles();
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }

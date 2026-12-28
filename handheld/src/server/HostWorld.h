@@ -46,8 +46,8 @@ public:
     void tick();
     /// Does nothing if the guest is not an operator
     void carryOut(const WorldRequest& request, const Player& from);
-    /// The lists or the passwords are new
-    void accessChanged();
+    /// Takes the changes that were made in the files by hand
+    void reload();
     /// A guest may be banned or an operator since it began to enter
     void checkAccess(Player& player);
     /// Before the guest leaves the level, when its character is saved
@@ -65,6 +65,8 @@ private:
         int id = 0;
     };
 
+    // The lists or the passwords are new
+    void accessChanged();
     Player* find(int id) const;
     std::optional<WorldPlayer> findAway(int id) const;
     WorldPlayer describe(const Player& player, const Actor& actor) const;

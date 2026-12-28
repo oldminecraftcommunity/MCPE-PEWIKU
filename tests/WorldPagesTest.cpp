@@ -383,8 +383,36 @@ TEST_CASE("The owner of a server changes the lists while it runs") {
     hosted.setOperatorPassword("secret");
     hosted.folder.write("bans.txt", "2026-12-27 11 Other name\n");
     hosted.folder.write("operators.txt", "Igor\n");
-    REQUIRE(hosted.access.reload());
-    hosted.world.accessChanged();
+    hosted.world.reload();
     CHECK(hosted.host.takeEvents() == "ask Igor;banned Anya;");
-    CHECK_FALSE(hosted.access.reload());
+    hosted.host.isTold = false;
+    hosted.world.reload();
+    CHECK_FALSE(hosted.host.isTold);
+}
+
+TEST_CASE("The owner of a server deletes the files of a guest while it runs") {
+    Hosted hosted;
+    const HostWorld& world = hosted.world;
+    const PlayerStorage storage(hosted.folder.path);
+    save(hosted, 10, "Igor");
+    save(hosted, 11, "Anya");
+    hosted.folder.write("players/12.dat", "damaged");
+    hosted.world.reload();
+    CHECK_FALSE(hosted.host.isTold);
+    REQUIRE(world.getAwayPlayers().size() == 2);
+    const int igor = get(world, "Igor").id;
+
+    storage.remove(11);
+    hosted.world.reload();
+    CHECK(std::exchange(hosted.host.isTold, false));
+    REQUIRE(world.getAwayPlayers().size() == 1);
+    CHECK(world.getAwayPlayers()[0].id == igor);
+    hosted.world.reload();
+    CHECK_FALSE(hosted.host.isTold);
+
+    // A file can also be put back
+    save(hosted, 11, "Anya");
+    hosted.world.reload();
+    CHECK(hosted.host.isTold);
+    CHECK(world.getAwayPlayers().size() == 2);
 }

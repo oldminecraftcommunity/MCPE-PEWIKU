@@ -13,7 +13,8 @@ SavedGuests::SavedGuests(const std::string& worldFolder, WorldAccess& access, co
 
 void SavedGuests::load() const {
     if (std::exchange(isLoaded, true) || !hasFiles) return;
-    for (const int characterId : storage.getIds())
+    savedIds = storage.getIds();
+    for (const int characterId : savedIds)
         if (std::optional<Guest> guest = read(characterId)) {
             guest->id = --lastId;
             guests.push_back(std::move(*guest));
@@ -38,6 +39,19 @@ void SavedGuests::refresh(int characterId) {
         guest->id = id;
         guests.push_back(std::move(*guest));
     }
+}
+
+bool SavedGuests::reload() {
+    // The first call of getPlayers() will read them
+    if (!isLoaded || !hasFiles) return false;
+    const std::vector<int> ids = storage.getIds();
+    if (ids == savedIds) return false;
+
+    const std::vector<int> oldIds = std::exchange(savedIds, ids);
+    std::erase_if(guests, [&](const Guest& guest) { return !std::ranges::binary_search(ids, guest.characterId); });
+    for (const int characterId : ids)
+        if (!std::ranges::binary_search(oldIds, characterId)) refresh(characterId);
+    return true;
 }
 
 std::string SavedGuests::getName(const Guest& guest) const {

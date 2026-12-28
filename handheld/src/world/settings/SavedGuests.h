@@ -25,6 +25,9 @@ public:
     std::vector<WorldPlayer> getPlayers() const;
     /// The game has saved this character
     void refresh(int characterId);
+    /// Takes the files that were added or deleted since the last look
+    /// @return False when there are none
+    bool reload();
 
     /// These do not ask about the rights
     void act(PlayerAction action, int id);
@@ -55,5 +58,6 @@ private:
     PlayerStorage storage;
     mutable bool isLoaded = false;
     mutable std::vector<Guest> guests;
+    mutable std::vector<int> savedIds; // of the last look, with the damaged files
     mutable int lastId = 0;
 };

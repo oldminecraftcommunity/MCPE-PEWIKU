@@ -234,6 +234,14 @@ void HostWorld::guestLeaves(const Player& player) {
     guests.refresh(player.characterId);
 }
 
+void HostWorld::reload() {
+    const bool areGuestsNew = guests.reload();
+    if (access.reload())
+        accessChanged();
+    else if (areGuestsNew)
+        host.tellGuests();
+}
+
 void HostWorld::accessChanged() {
     const PlayerList players = level.players;
     for (Player* player : players)

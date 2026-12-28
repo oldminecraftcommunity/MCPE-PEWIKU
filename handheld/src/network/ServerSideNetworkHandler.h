@@ -33,7 +33,7 @@ public:
     WorldSettings* getWorldSettings() override;
     WorldPlayers* getWorldPlayers() override;
     /// Takes the changes that were made in the files by hand
-    void reloadAccess();
+    void reloadFiles();
 
     void tileChanged(int x, int y, int z) override;
     void tileBrightnessChanged(int x, int y, int z) override { /* do nothing */ }

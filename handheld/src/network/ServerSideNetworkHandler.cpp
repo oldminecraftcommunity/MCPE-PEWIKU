@@ -727,8 +727,8 @@ void ServerSideNetworkHandler::tick() {
     if (world) world->tick();
 }
 
-void ServerSideNetworkHandler::reloadAccess() {
-    if (world && access->reload()) world->accessChanged();
+void ServerSideNetworkHandler::reloadFiles() {
+    if (world) world->reload();
 }
 
 GameMode& ServerSideNetworkHandler::getMode(const Player& player) {
