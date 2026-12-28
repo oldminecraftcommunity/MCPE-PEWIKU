@@ -18,7 +18,7 @@ class ToggleRow;
 class PlayerCard : public GuiElementContainer
 {
 public:
-    /// @param canMakeOperators Only the host, while the world is being played
+    /// @param canMakeOperators Only the host
     PlayerCard(Font& font, const WorldPlayers& players, const WorldPlayer& player, bool canMakeOperators);
 
     // Undefined for the mode of the world

@@ -15,6 +15,7 @@ public:
         : Button(0, FoldingGroup::TitleHeight), value(value), name(name), hasFace(hasFace) {}
 
     std::string value;
+    int nameColor = Colors::White;
     bool isOpen = false;
 
 protected:
@@ -33,7 +34,7 @@ protected:
         const int right = x + width - ValueMargin - font->width(value);
         if (hasFace) PlayerFace::draw(minecraft, x + FaceX, y + (height - PlayerFace::Size) / 2);
         drawString(font, value, right, textY, isOpen ? Colors::Soft : Colors::Dim);
-        drawString(font, font->cutToWidth(name, (float)(right - 6 - left)), left, textY, Colors::White);
+        drawString(font, font->cutToWidth(name, (float)(right - 6 - left)), left, textY, nameColor);
 
         // Both arrows have the same middle
         const Icon& arrow = isOpen ? Icons::Down : Icons::Next;
@@ -57,6 +58,10 @@ FoldingGroup::FoldingGroup(const std::string& name, const std::string& value, bo
 
 void FoldingGroup::setValue(const std::string& text) {
     title.value = text;
+}
+
+void FoldingGroup::setNameColor(int color) {
+    title.nameColor = color;
 }
 
 void FoldingGroup::setOpen(bool isOpen) {

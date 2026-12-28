@@ -1,4 +1,5 @@
 #include "WorldRows.h"
+#include "../../style/Colors.h"
 #include "../../../../locale/I18n.h"
 #include "../../../../world/Difficulty.h"
 #include "../../../../world/item/Item.h"
@@ -52,6 +53,7 @@ std::string WorldText::getOwnGameType(int gameType) {
 }
 
 std::string WorldText::describe(const WorldPlayer& player) {
+    if (player.isBanned) return I18n::get("players.role.banned");
     if (player.role == PlayerRole::Host) return I18n::get("players.role.host");
     if (player.role == PlayerRole::Operator) return I18n::get("players.role.operator");
     const std::string gameType = getOwnGameType(player.ownGameType);
@@ -62,6 +64,10 @@ std::string WorldText::describe(const WorldPlayer& player) {
 std::string WorldText::getName(const WorldPlayer& player) {
     const std::string name = player.name.empty() ? "?" : player.name;
     return player.isSelf ? I18n::format("players.self", {name}) : name;
+}
+
+int WorldText::getNameColor(const WorldPlayer& player) {
+    return player.isBanned ? Colors::Banned : Colors::White;
 }
 
 std::string WorldText::countPlayers(const WorldPlayers& players) {

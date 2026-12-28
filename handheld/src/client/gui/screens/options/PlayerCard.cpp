@@ -16,7 +16,7 @@ PlayerCard::PlayerCard(Font& font, const WorldPlayers& players, const WorldPlaye
     if (player.isOldClient) {
         bottom = Bottom::Note;
         note = I18n::get("players.oldClient");
-    } else if (canMakeOperators && !player.isSelf) {
+    } else if (canMakeOperators && !player.isSelf && !player.name.empty()) {
         addOperator(players, player);
     }
 }
@@ -43,8 +43,8 @@ void PlayerCard::addModes(const WorldPlayers& players, const WorldPlayer& player
 }
 
 TextButton& PlayerCard::addButton(const char* textId, PlayerAction action) {
-    const ButtonColor color = action == PlayerAction::Ban ? ButtonColor::Red : ButtonColor::Grey;
-    TextButton& button = addChild(new TextButton(I18n::get(textId), color));
+    const bool isHarsh = action == PlayerAction::Ban || action == PlayerAction::Delete;
+    TextButton& button = addChild(new TextButton(I18n::get(textId), isHarsh ? ButtonColor::Red : ButtonColor::Grey));
     button.onClick = [this, action] {
         if (onAction) onAction(action);
     };
@@ -60,9 +60,9 @@ void PlayerCard::addActions(const WorldPlayers& players, const WorldPlayer& play
         PlayerAction action;
         const char* textId;
     } All[] = {
-        {PlayerAction::Kill, "players.action.kill"},
-        {PlayerAction::Kick, "players.action.kick"},
-        {PlayerAction::Ban, "players.action.ban"},
+        {PlayerAction::Kill, "players.action.kill"},        {PlayerAction::Kick, "players.action.kick"},
+        {PlayerAction::Ban, "players.action.ban"},          {PlayerAction::Unban, "players.unban"},
+        {PlayerAction::Delete, "createWorldScreen.delete"},
     };
     for (const auto& action : All)
         if (players.can(action.action, player)) others.push_back(&addButton(action.textId, action.action));

@@ -10,7 +10,8 @@
 class FoldingGroup;
 class TextField;
 
-// The players of a world and those who are banned: of a closed one, or of the one that is being played
+// The players of a world and those who are banned: of a closed one, or of the one that is being played. There the one who
+// manages the others sees apart those who are away.
 class PlayersPage : public Page
 {
 public:
@@ -24,24 +25,29 @@ public:
     static bool manages(const WorldPlayers& players, const WorldPlayer& player);
 
 private:
-    void update();
+    struct Lists {
+        std::vector<WorldPlayer> players, away;
+        std::vector<BannedPlayer> bans;
+
+        bool operator==(const Lists& other) const = default;
+    };
+
+    Lists getLists() const;
     void build();
-    void addPlayer(const WorldPlayer& player);
+    void addPlayer(const WorldPlayer& player, bool isManaged);
     void addBans();
     void act(PlayerAction action, const WorldPlayer& player);
 
     WorldSettings& world;
     WorldPlayers& players;
     const bool isPlayed; // the world is open
-    std::vector<WorldPlayer> shown;
-    std::vector<BannedPlayer> shownBans;
+    Lists shown;
 
     struct Card {
         int id;
         FoldingGroup* group;
     };
     std::vector<Card> cards;
-    FoldingGroup* bans = nullptr;
     TextField* bannedName = nullptr;
     std::optional<int> opened;
     // After a change that this side has asked for: a switch can stand in a place that the world does not agree with

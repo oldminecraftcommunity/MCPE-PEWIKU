@@ -30,7 +30,7 @@ constexpr ColorSquare square(int column, int row) {
 
 // Texts
 constexpr ColorSquare Text = square(0, 0), Soft = square(1, 0), Dim = square(2, 0), Off = square(3, 0);
-constexpr ColorSquare Missing = square(4, 0), Wrong = square(5, 0), OnGreen = square(6, 0);
+constexpr ColorSquare Missing = square(4, 0), Wrong = square(5, 0), OnGreen = square(6, 0), Banned = square(7, 0);
 // Texts over a picture
 constexpr ColorSquare Hint = square(0, 1), Version = square(1, 1), Count = square(2, 1);
 constexpr ColorSquare ItemName = square(3, 1), Splash = square(4, 1);

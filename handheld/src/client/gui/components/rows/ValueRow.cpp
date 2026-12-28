@@ -5,7 +5,11 @@
 #include "../../../Minecraft.h"
 
 ValueRow::ValueRow(const std::string& text, const std::string& value, bool hasFace)
-    : GuiElement(0, Height), text(text), value(value), isBright(hasFace), hasFace(hasFace) {}
+    : GuiElement(0, Height),
+      text(text),
+      value(value),
+      color(hasFace ? Colors::White : Colors::Soft),
+      hasFace(hasFace) {}
 
 void ValueRow::render(Minecraft* minecraft, int, int) {
     Font* font = minecraft->font;
@@ -24,5 +28,5 @@ void ValueRow::render(Minecraft* minecraft, int, int) {
         right -= Between;
     }
     const std::string shown = font->cutToWidth(text, (float)(right - left));
-    drawString(font, shown, left, top, isBright ? Colors::White : Colors::Soft);
+    drawString(font, shown, left, top, color);
 }

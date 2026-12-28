@@ -14,7 +14,7 @@ public:
 
     std::string text, value;
     int leftInset = 0, rightInset = 0;
-    bool isBright;             // the name of a player, but not of a banned one
+    int color;                 // of the text
     bool isValueSpare = false; // gives way to a long name
 
 private:

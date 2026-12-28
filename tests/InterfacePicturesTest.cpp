@@ -87,12 +87,13 @@ template <class Sprite> std::vector<IntRectangle> placesOn(const Sheet& sheet, c
 
 TEST_CASE("Every colour of the interface has its square") {
     using namespace Colors;
-    checkColors("common.png", {Text,          Soft,      Dim,          Off,           Missing,       Wrong,
-                               OnGreen,       Hint,      Version,      Count,         ItemName,      Splash,
-                               Header,        HeaderTop, HeaderBottom, Ground,        ListBottom,    RowHover,
-                               Line,          Section,   GroupDark,    GroupLight,    GroupSide,     TabTop,
-                               TabLeft,       TabBottom, MenuShade,    ListShade,     QuestionShade, ListShadow,
-                               MainMenuShade, DeathTop,  DeathBottom,  Colors::Sleep, SignTop,       SignBottom});
+    checkColors("common.png", {Text,       Soft,          Dim,       Off,          Missing,       Wrong,
+                               OnGreen,    Banned,        Hint,      Version,      Count,         ItemName,
+                               Splash,     Header,        HeaderTop, HeaderBottom, Ground,        ListBottom,
+                               RowHover,   Line,          Section,   GroupDark,    GroupLight,    GroupSide,
+                               TabTop,     TabLeft,       TabBottom, MenuShade,    ListShade,     QuestionShade,
+                               ListShadow, MainMenuShade, DeathTop,  DeathBottom,  Colors::Sleep, SignTop,
+                               SignBottom});
     {
         using namespace ControlColors;
         checkColors(

@@ -54,6 +54,7 @@ std::string getOwnGameType(int gameType);
 /// At the right of a player's name: its role or its game mode
 std::string describe(const WorldPlayer& player);
 std::string getName(const WorldPlayer& player);
+int getNameColor(const WorldPlayer& player);
 /// "3 of 5" while the world is being played
 std::string countPlayers(const WorldPlayers& players);
 /// "2 changed"

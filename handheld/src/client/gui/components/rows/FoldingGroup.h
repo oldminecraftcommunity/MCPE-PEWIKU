@@ -21,6 +21,7 @@ public:
         return added;
     }
     void setValue(const std::string& text);
+    void setNameColor(int color);
     bool isOpen() const { return open; }
     void setOpen(bool isOpen);
     // For a list of options: the line joins them
