@@ -11,6 +11,13 @@ constexpr int EndSpace = 3;     // above the first row and under the last one, a
 constexpr int OptionInset = 8;  // of an option in a section and of the content of a group
 constexpr int NestedInset = 18; // of the names of the options in a group
 constexpr int EdgeWidth = 2;    // of the plate of a group, an option under the mouse does not cover it
+constexpr int HoverSpace = 3;   // from the ground of an option under the mouse to its text
+
+// The ground of an option under the mouse. Without insets it is wider than the row: the text does not touch its edge
+inline IntRectangle hoverGround(const IntRectangle& row, int leftInset, int rightInset) {
+    const auto edge = [](int inset) { return inset - HoverSpace < EdgeWidth ? inset - HoverSpace : EdgeWidth; };
+    return {row.x + edge(leftInset), row.y, row.w - edge(leftInset) - edge(rightInset), row.h};
+}
 
 // The space next to the rows and the most width that they take
 struct Margins {

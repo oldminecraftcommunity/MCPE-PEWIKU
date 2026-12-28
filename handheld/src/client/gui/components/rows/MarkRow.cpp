@@ -14,8 +14,8 @@ void MarkRow::renderBackground(Minecraft* minecraft, ControlState state) {
 }
 
 void MarkRow::renderFace(Minecraft* minecraft, ControlState state) {
-    constexpr int MarkInset = 3, MarkSize = 11, TextX = 19;
-    const IntRectangle mark(x + MarkInset, y + (height - MarkSize + 1) / 2, MarkSize, MarkSize);
+    constexpr int MarkSize = 11, TextX = 19;
+    const IntRectangle mark(x + Inset, y + (height - MarkSize + 1) / 2, MarkSize, MarkSize);
     outline(mark, chosen ? ControlColors::ChosenBorder : ControlColors::Border);
     if (chosen) fill(mark.inset(3), ControlColors::On);
     const bool isBright = chosen || state == ControlState::Hovered;

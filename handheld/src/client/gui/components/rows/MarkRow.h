@@ -7,7 +7,7 @@
 class MarkRow : public Button
 {
 public:
-    static constexpr int Height = 16;
+    static constexpr int Height = 16, Inset = 3; // of the mark
 
     explicit MarkRow(const std::string& text);
 

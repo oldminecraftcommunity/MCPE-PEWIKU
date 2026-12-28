@@ -33,7 +33,7 @@ void SliderRow::render(Minecraft* minecraft, int, int) {
     const int left = x + inset, right = x + width - inset, trackWidth = right - left;
 
     if (state == ControlState::Hovered)
-        fill({x + PageLayout::EdgeWidth, y, width - 2 * PageLayout::EdgeWidth, height}, Colors::RowHover);
+        fill(PageLayout::hoverGround({x, y, width, Height}, inset, inset), Colors::RowHover);
     const std::string value = describe ? describe(*this) : "";
     const int valueX = right - font->width(value);
     drawString(font, value, valueX, y + TextY, Colors::Dim);

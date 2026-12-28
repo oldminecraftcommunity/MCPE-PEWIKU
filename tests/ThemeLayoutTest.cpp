@@ -262,6 +262,16 @@ TEST_CASE("The main menu has the places of the mock-up and fits into every windo
     });
 }
 
+TEST_CASE("The ground of an option under the mouse does not touch its text") {
+    using namespace PageLayout;
+    const IntRectangle row(10, 20, 300, 22);
+    CHECK(name(hoverGround(row, 0, 0)) == "7,20 306x22");
+    CHECK(name(hoverGround(row, OptionInset, OptionInset)) == "12,20 296x22");
+    CHECK(name(hoverGround(row, NestedInset, OptionInset)) == "12,20 296x22");
+    // Next to the marks of a player's card
+    CHECK(name(hoverGround(row, HoverSpace, HoverSpace)) == name(row));
+}
+
 TEST_CASE("The players of the pause are level with the buttons") {
     using namespace PauseScreenLayout;
     const auto pause = calculate(320, 180, 3, 1, 3, 0);

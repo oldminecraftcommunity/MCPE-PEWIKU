@@ -4,7 +4,7 @@
 #include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 
-constexpr int SwitchWidth = 24, KnobSize = 11, TrackHeight = 5, SwitchGap = 6;
+constexpr int SwitchWidth = 24, KnobSize = 11, TrackHeight = 5, SwitchGap = 4;
 
 ToggleRow::ToggleRow(const std::string& text, bool isOn) : Button(0, DefaultHeight), text(text), isOn(isOn) {}
 
@@ -20,7 +20,7 @@ void ToggleRow::renderFace(Minecraft* minecraft, ControlState state) {
                       : state == ControlState::Hovered ? Colors::White
                                                        : Colors::Soft;
     if (state == ControlState::Hovered)
-        fill({x + PageLayout::EdgeWidth, y, width - 2 * PageLayout::EdgeWidth, height}, Colors::RowHover);
+        fill(PageLayout::hoverGround(getArea(), leftInset, rightInset), Colors::RowHover);
     drawString(font, font->cutToWidth(text, (float)(switchX - SwitchGap - left)), left, y + (height - 8) / 2, color);
 
     const int middle = y + height / 2;

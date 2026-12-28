@@ -74,6 +74,7 @@ void PlayerCard::addOperator(const WorldPlayers& players, const WorldPlayer& pla
     const PlayerAction change = isOperator ? PlayerAction::TakeOperator : PlayerAction::MakeOperator;
     bottom = Bottom::Operator;
     operatorSwitch = &addChild(new ToggleRow(I18n::get("players.operator"), isOperator));
+    operatorSwitch->leftInset = operatorSwitch->rightInset = MarkRow::Inset;
     operatorSwitch->onClick = [this, change] {
         if (onAction) onAction(change);
     };
