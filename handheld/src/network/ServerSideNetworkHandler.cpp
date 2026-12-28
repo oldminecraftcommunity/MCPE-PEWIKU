@@ -7,6 +7,7 @@
 #include "../world/entity/player/Inventory.h"
 #include "../world/Container.h"
 #include "../world/Facing.h"
+#include "../world/entity/DamageSource.h"
 #include "../world/entity/EntityEvent.h"
 #include "../world/inventory/BaseContainerMenu.h"
 #include "../world/level/storage/LevelStorage.h"
@@ -143,16 +144,20 @@ void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid)
 }
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid) {
+    if (const Player* player = level ? getPlayer(guid) : nullptr)
+        displayGameMessage("", I18n::format("multiplayer.player.left", {player->name}));
+    removeGuest(guid);
+}
+
+void ServerSideNetworkHandler::removeGuest(const RakNet::RakNetGUID& guid) {
     raknetInstance->letIn(guid);
     std::erase_if(visitors, [&](const Visitor& visitor) { return visitor.guid == guid; });
     if (!level) return;
-    LOGV("onDisconnect\n");
+    LOGV("removeGuest\n");
 
     delete popPendingPlayer(guid);
     Player* player = getPlayer(guid);
     if (!player) return;
-
-    displayGameMessage("", I18n::format("multiplayer.player.left", {player->name}));
 
     if (player->containerMenu) static_cast<ServerPlayer*>(player)->doCloseContainer();
     player->stopSleepInBed(true, false, false);
@@ -786,7 +791,7 @@ void ServerSideNetworkHandler::disconnect(Player& player, DisconnectReason reaso
         DisconnectReasonPacket packet(reason);
         raknetInstance->send(guid, packet);
     }
-    onDisconnect(guid);
+    removeGuest(guid);
     rakPeer->CloseConnection(guid, true);
 }
 
@@ -810,8 +815,24 @@ void ServerSideNetworkHandler::updateOperatorQuestion(Player& player) {
     proceed(player.owner);
 }
 
-void ServerSideNetworkHandler::sayAsServer(const std::string& text) {
-    displayGameMessage("", ChatText::fromServer(text));
+std::vector<const Player*> ServerSideNetworkHandler::getReaders() const {
+    std::vector<const Player*> readers(level->players.begin(), level->players.end());
+    readers.insert(readers.end(), _pendingPlayers.begin(), _pendingPlayers.end());
+    if (!minecraft->player) readers.push_back(nullptr);
+    return readers;
+}
+
+void ServerSideNetworkHandler::tell(const Player* reader, const ChatLine& line) {
+    if (reader == minecraft->player) return minecraft->showMessage(line);
+    MessagePacket packet("", ChatText::format(line));
+    raknetInstance->send(reader->owner, packet);
+}
+
+void ServerSideNetworkHandler::tell(const Player* reader, const WorldNotice& notice) {
+    if (reader == minecraft->player || !static_cast<const ServerPlayer*>(reader)->features.knowsNotices)
+        return tell(reader, notice.toChatLine());
+    WorldNoticePacket packet(notice);
+    raknetInstance->send(reader->owner, packet);
 }
 
 void ServerSideNetworkHandler::tellGuests() {
@@ -833,7 +854,9 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldReq
 }
 
 void ServerSideNetworkHandler::playerDied(Player& player, const DamageSource& source) {
-    if (level->getRule(WorldRule::DeathMessages)) displayGameMessage("", describeDeath(player, source));
+    // HostWorld tells about those whom it kills
+    if (source.getCause() == DamageCause::Override || !level->getRule(WorldRule::DeathMessages)) return;
+    displayGameMessage("", describeDeath(player, source));
 }
 
 Player* ServerSideNetworkHandler::popPendingPlayer(const RakNet::RakNetGUID& source) {

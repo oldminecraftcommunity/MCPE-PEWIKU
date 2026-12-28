@@ -78,6 +78,7 @@ add_executable(pewiku_tests
     WindowStateTest.cpp
     WorldAccessTest.cpp
     WorldGenTest.cpp
+    WorldNoticeTest.cpp
     WorldListTest.cpp
     WorldPacketsTest.cpp
     WorldPagesTest.cpp

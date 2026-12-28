@@ -16,6 +16,18 @@ public:
 
     // How dangerous a difficulty is, from 0 to HARD
     static int getDanger(int difficulty) { return difficulty > HARD ? HARD : difficulty; }
+
+    /// The key of its name in the languages, empty for an unknown one
+    static const char* getTextId(int difficulty) {
+        switch (difficulty) {
+        case PEACEFUL: return "options.difficulty.peaceful";
+        case EASY: return "options.difficulty.easy";
+        case NORMAL: return "options.difficulty.normal";
+        case HARD: return "options.difficulty.hard";
+        case NIGHTMARE: return "options.difficulty.nightmare";
+        default: return "";
+        }
+    }
 };
 
 #endif /*NET_MINECRAFT_WORLD__Difficulty_H__*/

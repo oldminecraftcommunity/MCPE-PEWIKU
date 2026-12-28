@@ -71,6 +71,7 @@ Packet* MinecraftPackets::createPacket(int id) {
     case PACKET_DISCONNECTREASON: packet = new DisconnectReasonPacket(); break;
     case PACKET_PASSWORDREQUEST: packet = new PasswordRequestPacket(); break;
     case PACKET_PASSWORDANSWER: packet = new PasswordAnswerPacket(); break;
+    case PACKET_WORLDNOTICE: packet = new WorldNoticePacket(); break;
     }
 
     return packet;

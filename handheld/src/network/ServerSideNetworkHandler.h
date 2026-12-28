@@ -98,13 +98,17 @@ private:
     void sendInventory(Player& player) override;
     void disconnect(Player& player, DisconnectReason reason) override;
     void updateOperatorQuestion(Player& player) override;
-    void sayAsServer(const std::string& text) override;
+    std::vector<const Player*> getReaders() const override;
+    void tell(const Player* reader, const ChatLine& line) override;
+    void tell(const Player* reader, const WorldNotice& notice) override;
     void tellGuests() override;
 
     void proceed(const RakNet::RakNetGUID& guid);
     void letIn(const Visitor& visitor, const EntryCheck& check);
     void refuse(const RakNet::RakNetGUID& guid, const GuestFeatures& features, DisconnectReason reason);
     void sendLoginStatus(const RakNet::RakNetGUID& guid, int status);
+    // Saves its character
+    void removeGuest(const RakNet::RakNetGUID& guid);
     void sendWorldInfo(const ServerPlayer& guest);
 
     void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);

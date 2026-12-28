@@ -57,6 +57,7 @@ class PasswordAnswerPacket;
 class PasswordPrompt;
 class PasswordRequestPacket;
 class WorldInfoPacket;
+class WorldNoticePacket;
 class WorldRequestPacket;
 class WorldPlayers;
 class WorldSettings;
@@ -145,6 +146,7 @@ public:
     virtual void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, WorldInfoPacket* packet) {}
     virtual void handle(const RakNet::RakNetGUID& source, WorldRequestPacket* packet) {}
+    virtual void handle(const RakNet::RakNetGUID& source, WorldNoticePacket* packet) {}
 
     //
     // Common implementation for Client and Server

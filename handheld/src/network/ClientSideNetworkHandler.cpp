@@ -110,7 +110,7 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid) {
     LoginPacket packet(
         minecraft->user->name, SharedConstants::NetworkProtocolVersion, minecraft->getClientId().getId()
     );
-    packet.realmsData = GuestFeatures{true, PasswordPrompt::HasWindow}.write().c_str();
+    packet.realmsData = GuestFeatures{true, PasswordPrompt::HasWindow, true}.write().c_str();
     raknetInstance->send(packet);
 }
 
@@ -852,6 +852,11 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldInf
         if (!described.needsPassword) passwordPrompt.withdraw();
     }
     minecraft->setIsCreativeMode(player->getGameType() == GameType::Creative);
+}
+
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, WorldNoticePacket* packet) {
+    const ChatLine line = packet->notice.toChatLine();
+    if (!line.text.empty()) minecraft->showMessage(line);
 }
 
 void ClientSideNetworkHandler::clearChunksLoaded() {

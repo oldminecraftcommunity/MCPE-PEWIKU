@@ -4,7 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "../network/DisconnectReason.h"
 #include "../network/WorldInfo.h"
+#include "../network/WorldNotice.h"
 #include "../world/settings/LevelDataSettings.h"
 #include "../world/settings/SavedGuests.h"
 #include "../world/settings/WorldPlayers.h"
@@ -23,6 +25,8 @@ public:
 
     void setGameType(int gameType) override;
     void setDifficulty(int difficulty) override;
+    void setRule(WorldRule rule, bool isOn) override;
+    void resetRules() override;
     void say(const std::string& text) override;
 
     bool canEditEntry() const override { return true; }
@@ -59,25 +63,36 @@ protected:
     void changed() override;
 
 private:
-    // The one who asks for a change
+    // Who makes the changes: the host, or an operator while its request is being carried out
     struct Actor {
         PlayerRole role = PlayerRole::Host;
         int id = 0;
+        std::string name = {};
     };
+
+    void execute(const WorldRequest& request);
+    bool isActor(const Player& player) const;
+    std::string getActorName() const;
 
     // The lists or the passwords are new
     void accessChanged();
     Player* find(int id) const;
+    Player* find(const std::string& nick) const;
     std::optional<WorldPlayer> findAway(int id) const;
-    WorldPlayer describe(const Player& player, const Actor& actor) const;
-    bool can(PlayerAction action, PlayerRole actor, const WorldPlayer& player) const;
-    void act(PlayerAction action, int id, const Actor& actor);
+    WorldPlayer describe(const Player& player) const;
     void act(PlayerAction action, Player& player);
-    void setPlayerGameType(int id, int gameType, const Actor& actor);
-    void ban(const std::string& name, const Actor& actor);
+    void kill(Player& player);
+    void expel(Player& player, DisconnectReason reason);
+
+    /// Tells each player as much as this one may know
+    /// @param about The player of the notice, if it is in the game
+    /// @param otherwise A line for those who may not know what has been done
+    void tell(WorldNotice notice, const Player* about = nullptr, const std::string& otherwise = "");
+    void tellEveryone(const std::string& text, const Player* except = nullptr);
 
     Level& level;
     WorldAccess& access;
     WorldHost& host;
     SavedGuests guests;
+    Actor actor;
 };

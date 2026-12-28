@@ -352,6 +352,7 @@ TEST_CASE("every packet has the bytes of 0.8.1") {
 TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
     CHECK(packetId(PACKET_WORLDINFO) == 0xe5);
     CHECK(packetId(PACKET_PASSWORDANSWER) == 0xe9);
+    CHECK(packetId(PACKET_WORLDNOTICE) == 0xea);
 
     PacketBytes bytes;
     WorldInfo info;
@@ -372,6 +373,12 @@ TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
     );
     bytes.check(WorldRequestPacket({WorldRequest::Kind::SetRule, 2, 1, "hi"}), "e6 02 00000002 00000001 00026869");
     bytes.check(DisconnectReasonPacket(DisconnectReason::Banned), "e7 02");
+    WorldNotice notice{WorldNotice::Kind::PlayerGameType, "B", 0, GameType::Creative, "", "C"};
+    notice.isAboutReader = true;
+    bytes.check(WorldNoticePacket(notice), "ea 06 00 01 01 000142 000143 0000");
+    notice = {WorldNotice::Kind::Rule, "", 12, 1};
+    notice.isOwn = true;
+    bytes.check(WorldNoticePacket(notice), "ea 02 0c 01 02 0000 0000 0000");
 
     PasswordQuestion question{PasswordLock::Nick, true, true};
     question.iterations = 1000;

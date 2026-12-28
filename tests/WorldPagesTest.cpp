@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <string>
@@ -7,6 +8,7 @@
 #include <vector>
 
 #include "MobArena.h"
+#include "NoticeLanguage.h"
 #include "TestFolder.h"
 #include "client/multiplayer/GuestWorld.h"
 #include "network/packet/PacketInclude.h"
@@ -53,10 +55,20 @@ public:
     void updateOperatorQuestion(Player& player) override {
         if (describe(player).needsPassword) events += "ask " + player.name + ';';
     }
-    void sayAsServer(const std::string& text) override { events += "say " + text + ';'; }
+    std::vector<const Player*> getReaders() const override {
+        std::vector<const Player*> readers(arena.level.players.begin(), arena.level.players.end());
+        const auto isHost = [this](const Player* player) { return roles.at(player) == PlayerRole::Host; };
+        if (std::ranges::none_of(readers, isHost)) readers.push_back(nullptr);
+        return readers;
+    }
+    void tell(const Player* reader, const ChatLine& line) override {
+        lines[reader ? reader->name : "window"] += ChatText::format(line) + ';';
+    }
+    void tell(const Player* reader, const WorldNotice& notice) override { tell(reader, notice.toChatLine()); }
     void tellGuests() override { isTold = true; }
 
     std::string takeEvents() { return std::exchange(events, ""); }
+    std::map<std::string, std::string> takeLines() { return std::exchange(lines, {}); }
 
     std::map<const Player*, PlayerRole> roles;
     bool isTold = false;
@@ -65,7 +77,10 @@ private:
     MobArena& arena;
     const WorldAccess& access;
     std::string events;
+    std::map<std::string, std::string> lines; // of the chat, by the readers
 };
+
+using Lines = std::map<std::string, std::string>;
 
 struct Hosted {
     void setOperatorPassword(const std::string& text) {
@@ -144,8 +159,9 @@ TEST_CASE("The host changes the world that is being played") {
     world.resetRules();
     CHECK(world.countChangedRules() == 0);
     CHECK_FALSE(hosted.arena.level.adventureSettings.noPvP);
+    hosted.host.takeLines();
     world.say("  hello\n");
-    CHECK(hosted.host.takeEvents() == "say hello;");
+    CHECK(hosted.host.takeLines() == Lines{{"Host", "[server] Host: hello;"}, {"Igor", "[server] hello;"}});
 
     const int id = guest->entityId;
     world.setPlayerGameType(id, GameType::Undefined);
@@ -337,8 +353,9 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     CHECK_FALSE(view.getRule(WorldRule::MobLoot));
     view.setGameType(GameType::Creative);
     CHECK(world.getGameType() == GameType::Creative);
+    hosted.host.takeLines();
     view.say("hi");
-    CHECK(hosted.host.takeEvents() == "say hi;");
+    CHECK(hosted.host.takeLines().at("Host") == "[server] Igor: hi;");
 
     // Who may enter is up to the host
     CHECK_FALSE(view.canEditRule(WorldRule::PlayerPasswords));
@@ -382,7 +399,134 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     CHECK(world.getDifficulty() != Difficulty::PEACEFUL);
 }
 
+TEST_CASE("The chat tells what the host and the operators do") {
+    loadNoticeLanguage();
+    Hosted hosted;
+    HostWorld& world = hosted.world;
+    TestHost& host = hosted.host;
+    Player* self = host.add("Host", PlayerRole::Host);
+    // Nobody else is there
+    world.setRule(WorldRule::PlayerCombat, false);
+    world.setPlayerGameType(self->entityId, GameType::Creative);
+    CHECK(host.takeLines().empty());
+
+    Player* oleg = host.add("Oleg", PlayerRole::Operator, 10);
+    Player* igor = host.add("Igor", PlayerRole::Guest, 11);
+    Player* anya = host.add("Anya", PlayerRole::Guest, 12);
+    const auto ask = [&](WorldRequest::Kind kind, int id, int value) { world.carryOut({kind, id, value}, *oleg); };
+
+    SUBCASE("the world") {
+        world.setRule(WorldRule::PlayerCombat, true);
+        const std::string named = "Host: combat - yes;";
+        CHECK(host.takeLines() == Lines{{"Host", named}, {"Oleg", named}, {"Igor", named}, {"Anya", named}});
+        // Nothing has changed
+        world.setRule(WorldRule::PlayerCombat, true);
+        world.setGameType(world.getGameType());
+        world.setDifficulty(*world.getDifficulty());
+        world.resetRules();
+        CHECK(host.takeLines().empty());
+
+        world.setNotices(NoticeTopic::World, NoticeLevel::Anonymous);
+        ask(WorldRequest::Kind::SetDifficulty, 0, Difficulty::HARD);
+        Lines lines = host.takeLines();
+        CHECK(lines["Host"] == "Oleg: difficulty - hard;");
+        CHECK(lines["Oleg"] == lines["Host"]);
+        CHECK(lines["Anya"] == "Operator: difficulty - hard;");
+        world.setRule(WorldRule::MobLoot, false);
+        world.setRule(WorldRule::MobSpawning, false);
+        host.takeLines();
+        ask(WorldRequest::Kind::ResetRules, 0, 0);
+        CHECK(host.takeLines()["Anya"] == "Operator: usual rules;");
+
+        // The rules of entry and the settings of the notices themselves
+        world.setRule(WorldRule::PlayerPasswords, true);
+        world.setNotices(NoticeTopic::World, NoticeLevel::Nobody);
+        world.setGameType(GameType::Creative);
+        CHECK(host.takeLines().empty());
+    }
+    SUBCASE("the operators") {
+        hosted.setOperatorPassword("secret");
+        world.act(PlayerAction::MakeOperator, igor->entityId);
+        Lines lines = host.takeLines();
+        CHECK(lines["Anya"] == "Igor is an operator;");
+        CHECK(lines["Igor"] == "You are an operator;");
+        world.setNotices(NoticeTopic::World, NoticeLevel::Nobody);
+        world.act(PlayerAction::TakeOperator, igor->entityId);
+        CHECK(host.takeLines() == Lines{{"Igor", "You are no operator;"}});
+    }
+    SUBCASE("a player who leaves") {
+        ask(WorldRequest::Kind::Act, igor->entityId, static_cast<int>(PlayerAction::Kick));
+        const std::string named = "Oleg: Igor kicked;";
+        CHECK(host.takeLines() == Lines{{"Host", named}, {"Oleg", named}, {"Anya", "Operator: Igor kicked;"}});
+
+        // Each reads one line, those who may not know more see that the player is gone
+        world.setNotices(NoticeTopic::Players, NoticeLevel::Operators);
+        world.ban("anya");
+        CHECK(host.takeLines() == Lines{{"Host", "Host: Anya banned;"}, {"Oleg", "Host: Anya banned;"}});
+        world.unban("Anya");
+        CHECK(host.takeLines()["Oleg"] == "Host: Anya unbanned;");
+        world.unban("Anya");
+        world.ban("Away");
+        host.takeLines();
+        world.ban("Away");
+        CHECK(host.takeLines().empty());
+        host.add("Yana", PlayerRole::Guest, 13);
+        host.add("Zoya", PlayerRole::Guest, 14);
+        world.ban("Yana");
+        CHECK(host.takeLines()["Zoya"] == "Yana left;");
+    }
+    SUBCASE("things that only the player and the operators hear about") {
+        world.setNotices(NoticeTopic::Players, NoticeLevel::Named);
+        world.act(PlayerAction::ClearInventory, igor->entityId);
+        CHECK(
+            host.takeLines() == Lines{
+                                    {"Host", "Host: items of Igor cleared;"},
+                                    {"Oleg", "Host: items of Igor cleared;"},
+                                    {"Igor", "Host: your items cleared;"}
+                                }
+        );
+        world.act(PlayerAction::Kill, igor->entityId);
+        Lines lines = host.takeLines();
+        CHECK(lines["Oleg"] == "Host: Igor killed;");
+        CHECK(lines["Igor"] == "Host: you are killed;");
+        CHECK(lines["Anya"] == "Igor died;");
+        // It is dead already
+        world.act(PlayerAction::Kill, igor->entityId);
+        CHECK(host.takeLines().empty());
+
+        world.setRule(WorldRule::DeathMessages, false);
+        host.takeLines();
+        ask(WorldRequest::Kind::Act, oleg->entityId, static_cast<int>(PlayerAction::ClearInventory));
+        ask(WorldRequest::Kind::Act, oleg->entityId, static_cast<int>(PlayerAction::Kill));
+        CHECK(host.takeLines().empty());
+    }
+    SUBCASE("the mode of a player") {
+        world.setPlayerGameType(igor->entityId, GameType::Creative);
+        const std::string named = "Host: mode of Igor - creative;";
+        const Lines expected = {{"Host", named}, {"Oleg", named}, {"Igor", "Operator: your mode - creative;"}};
+        CHECK(host.takeLines() == expected);
+        // The same one as in the world
+        world.setGameType(GameType::Creative);
+        host.takeLines();
+        world.setPlayerGameType(igor->entityId, GameType::Undefined);
+        CHECK(host.takeLines().empty());
+
+        world.setNotices(NoticeTopic::Players, NoticeLevel::Named);
+        ask(WorldRequest::Kind::SetPlayerGameType, oleg->entityId, GameType::Survival);
+        const std::string own = "Mode of Oleg - survival;";
+        CHECK(host.takeLines() == Lines{{"Host", own}, {"Igor", own}, {"Anya", own}});
+    }
+    SUBCASE("a banned device") {
+        hosted.access.bans.add("Other name", 12);
+        world.checkAccess(*igor);
+        CHECK(host.takeLines().empty());
+        world.checkAccess(*anya);
+        CHECK(host.takeLines() == Lines{{"Host", "Anya left;"}, {"Oleg", "Anya left;"}, {"Igor", "Anya left;"}});
+    }
+}
+
 TEST_CASE("The owner of a server changes the lists while it runs") {
+    loadNoticeLanguage();
     Hosted hosted;
     hosted.host.add("Igor", PlayerRole::Guest, 10);
     hosted.host.add("Anya", PlayerRole::Guest, 11);
@@ -391,9 +535,20 @@ TEST_CASE("The owner of a server changes the lists while it runs") {
     hosted.folder.write("operators.txt", "Igor\n");
     hosted.world.reload();
     CHECK(hosted.host.takeEvents() == "ask Igor;banned Anya;");
+    Lines lines = hosted.host.takeLines();
+    CHECK(lines["window"] == "[server]: Other name banned;Igor is an operator;Anya left;");
+    CHECK(lines["Igor"] == "Operator: Other name banned;You are an operator;Anya left;");
     hosted.host.isTold = false;
     hosted.world.reload();
     CHECK_FALSE(hosted.host.isTold);
+    CHECK(hosted.host.takeLines().empty());
+
+    hosted.folder.write("bans.txt", "Igor\n");
+    hosted.folder.write("operators.txt", "");
+    hosted.world.reload();
+    lines = hosted.host.takeLines();
+    CHECK(lines["window"] == "[server]: Igor banned;[server]: Other name unbanned;Igor is no operator;");
+    CHECK_FALSE(lines.contains("Igor"));
 }
 
 TEST_CASE("The owner of a server deletes the files of a guest while it runs") {

@@ -26,6 +26,9 @@ public:
     /// @return The string with the arguments put in, see Util::format
     static std::string format(const std::string& id, const std::vector<std::string>& args);
 
+    /// @return The text as it goes on after a colon: with a small letter in the languages that do so
+    static std::string lowerFirstLetter(const std::string& text);
+
     /// @return What the item is for, empty when there is no text
     static std::string getDescriptionString(const ItemInstance& item);
 };

@@ -85,6 +85,7 @@ public:
     void handle(const RakNet::RakNetGUID& source, DisconnectReasonPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, PasswordRequestPacket* packet) override;
     void handle(const RakNet::RakNetGUID& source, WorldInfoPacket* packet) override;
+    void handle(const RakNet::RakNetGUID& source, WorldNoticePacket* packet) override;
 
     bool getNearChunkProgress(int& received, int& total) const override;
     WorldSettings* getWorldSettings() override { return world.get(); }

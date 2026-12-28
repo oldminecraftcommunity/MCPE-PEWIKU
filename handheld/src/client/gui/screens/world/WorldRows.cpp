@@ -54,11 +54,7 @@ std::string WorldText::getGameType(int gameType) {
 }
 
 std::string WorldText::getDifficulty(int difficulty) {
-    static const char* const ids[Difficulties] = {
-        "options.difficulty.peaceful", "options.difficulty.easy", "options.difficulty.normal",
-        "options.difficulty.hard", "options.difficulty.nightmare"
-    };
-    return difficulty >= 0 && difficulty < Difficulties ? I18n::get(ids[difficulty]) : "";
+    return I18n::get(Difficulty::getTextId(difficulty));
 }
 
 std::string WorldText::getNoticeLevel(NoticeLevel level) {

@@ -98,6 +98,15 @@ std::string I18n::format(const std::string& id, const std::vector<std::string>& 
     return Util::format(get(id), args);
 }
 
+std::string I18n::lowerFirstLetter(const std::string& text) {
+    // German nouns and the Mob of Japanese keep the capital one
+    const std::string& code = getCurrentLanguage().code;
+    if (text.empty() || code.starts_with("de") || code.starts_with("ja")) return text;
+    size_t end = 0;
+    Util::utf8Next(text, end);
+    return Util::foldCase(text.substr(0, end)) + text.substr(end);
+}
+
 std::string I18n::getDescriptionString(const ItemInstance& item) {
     std::string text;
     // A variant without its own text, such as a wood kind, shares the one of the item
