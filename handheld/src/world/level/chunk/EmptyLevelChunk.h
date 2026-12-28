@@ -111,24 +111,16 @@ public:
 */
 
     int getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) override {
-        int xs = x1 - x0;
-        int ys = y1 - y0;
-        int zs = z1 - z0;
-
-        int s = xs * ys * zs;
-        int len = s + s / 2 * 3;
-
-        memset(data + p, Tile::invisible_bedrock->id, len); //Arrays.fill(data, p, p + len, (char) 0);
-        return len;
+        const int cells = (x1 - x0) * (y1 - y0) * (z1 - z0);
+        for (int i = 0; i < cells; ++i) {
+            data[p++] = static_cast<unsigned char>(Tile::invisible_bedrock->id);
+            data[p++] = 0;
+        }
+        return p;
     }
 
-    int setBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) override {
-        int xs = x1 - x0;
-        int ys = y1 - y0;
-        int zs = z1 - z0;
-
-        int s = xs * ys * zs;
-        return s + s / 2 * 3;
+    int setBlocksAndData(const unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) override {
+        return p + (x1 - x0) * (y1 - y0) * (z1 - z0) * 2;
     }
 
     Random getRandom(long l) override {

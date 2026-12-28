@@ -7,6 +7,7 @@
 #include <vector>
 #include <map>
 #include "DataLayer.h"
+#include "LampLayer.h"
 #include "../LevelConstants.h"
 #include "../../../util/Random.h"
 #include "../CellLight.h"
@@ -92,8 +93,9 @@ public:
     virtual int getData(int x, int y, int z);
     virtual void setData(int x, int y, int z, int val);
 
+    // Two bytes for every cell: its tile and its data. Return the place in the bytes after the last one
     virtual int getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p);
-    virtual int setBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p);
+    virtual int setBlocksAndData(const unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p);
 
     virtual Random getRandom(long l);
 
@@ -129,7 +131,9 @@ public:
     Level* level;
     DataLayer data;
     DataLayer skyLight;
+    // In whole levels what lampLight has in full
     DataLayer blockLight;
+    LampLayer lampLight;
 
     char heightmap[CHUNK_COLUMNS];
     // The parts of the columns that have changed since the generation. A guest creates the world by its seed and gets

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <memory>
@@ -12,6 +13,7 @@
 #include "TestWorld.h"
 #include "server/ServerLevel.h"
 #include "util/Random.h"
+#include "world/entity/monster/Monster.h"
 #include "world/Facing.h"
 #include "world/level/CellParts.h"
 #include "world/level/LevelConstants.h"
@@ -29,6 +31,7 @@ const char* const Folder = "./light-test";
 
 struct Light {
     std::vector<unsigned char> sky, block;
+    std::vector<LampRay> rays;
 };
 
 std::size_t at(int x, int y, int z) {
@@ -39,12 +42,14 @@ Light readLight(Level& level) {
     Light light;
     light.sky.resize(at(LEVEL_WIDTH, 0, 0));
     light.block.resize(light.sky.size());
+    light.rays.resize(light.sky.size());
     for (int x = 0; x < LEVEL_WIDTH; ++x)
         for (int z = 0; z < LEVEL_DEPTH; ++z) {
             LevelChunk* chunk = level.getChunk(x >> 4, z >> 4);
             for (int y = 0; y < LEVEL_HEIGHT; ++y) {
                 light.sky[at(x, y, z)] = static_cast<unsigned char>(chunk->skyLight.get(x & 15, y, z & 15));
                 light.block[at(x, y, z)] = static_cast<unsigned char>(chunk->blockLight.get(x & 15, y, z & 15));
+                light.rays[at(x, y, z)] = chunk->lampLight.get((x & 15) << 11 | (z & 15) << 7 | y);
             }
         }
     return light;
@@ -73,16 +78,39 @@ bool isClosed(Level& level, int x, int y, int z, int face) {
     return true;
 }
 
-// Of those whose light no closed side stops
-int brightestNeighbour(Level& level, const std::vector<unsigned char>& light, int x, int y, int z) {
-    int brightest = 0;
+// Takes the side and the neighbour behind it, if no closed side stops the light
+template <typename Function> void forEachOpen(Level& level, int x, int y, int z, Function function) {
     for (int face = 0; face < 6; ++face) {
         const int nextX = x + Facing::STEP_X[face], nextY = y + Facing::STEP_Y[face], nextZ = z + Facing::STEP_Z[face];
         if (nextX < 0 || nextX >= LEVEL_WIDTH || nextZ < 0 || nextZ >= LEVEL_DEPTH) continue;
         if (nextY < 0 || nextY >= LEVEL_HEIGHT) continue;
-        if (isClosed(level, x, y, z, face)) continue;
-        brightest = (std::max)(brightest, int(light[at(nextX, nextY, nextZ)]));
+        if (!isClosed(level, x, y, z, face)) function(face, at(nextX, nextY, nextZ));
     }
+}
+
+int brightestNeighbour(Level& level, const std::vector<unsigned char>& light, int x, int y, int z) {
+    int brightest = 0;
+    forEachOpen(level, x, y, z, [&](int, std::size_t next) { brightest = (std::max)(brightest, int(light[next])); });
+    return brightest;
+}
+
+float getLength(const LampRay& ray) {
+    return std::sqrt(static_cast<float>(ray.x * ray.x + ray.y * ray.y + ray.z * ray.z));
+}
+
+// What the lamps of the neighbours give to the cell: their reach less the distance. The way back to a lamp counts twice.
+float brightestRay(Level& level, const std::vector<LampRay>& rays, int x, int y, int z, int taken) {
+    float brightest = 0;
+    forEachOpen(level, x, y, z, [&](int face, std::size_t next) {
+        LampRay ray = rays[next];
+        if (ray.reach == 0) return;
+        const float length = getLength(ray);
+        ray.x -= static_cast<signed char>(Facing::STEP_X[face]);
+        ray.y -= static_cast<signed char>(Facing::STEP_Y[face]);
+        ray.z -= static_cast<signed char>(Facing::STEP_Z[face]);
+        const int detour = getLength(ray) < length ? 2 : 0;
+        brightest = (std::max)(brightest, ray.reach - (taken - 1) - detour - getLength(ray));
+    });
     return brightest;
 }
 
@@ -107,9 +135,13 @@ int countWrong(Level& level) {
                 const int tile = chunk->getTile(x & 15, y, z & 15);
                 const int taken = (std::max)(1, Tile::lightBlock[tile]);
                 const int sky = (std::max)(y >= height ? 15 : 0, brightestNeighbour(level, light.sky, x, y, z) - taken);
-                const int block =
-                    (std::max)(int(Tile::lightEmission[tile]), brightestNeighbour(level, light.block, x, y, z) - taken);
-                if (light.sky[at(x, y, z)] != sky || light.block[at(x, y, z)] != block) ++wrong;
+                if (light.sky[at(x, y, z)] != sky) ++wrong;
+
+                const float lamp = (std::max)(static_cast<float>(Tile::lightEmission[tile]),
+                                              brightestRay(level, light.rays, x, y, z, taken));
+                const LampRay ray = light.rays[at(x, y, z)];
+                if (std::fabs(ray.getLight() - lamp) > 0.02f) ++wrong;
+                if (light.block[at(x, y, z)] != std::ceil(ray.getLight())) ++wrong;
             }
         }
     return wrong;
@@ -187,8 +219,78 @@ TEST_CASE("the light of a world is that of its tiles") {
         const Light loaded = readLight(level);
         CHECK(loaded.sky == saved.sky);
         CHECK(loaded.block == saved.block);
+        CHECK(loaded.rays == saved.rays);
     }
     std::remove((std::string(Folder) + "/chunks.dat").c_str());
+}
+
+TEST_CASE("a lamp lights a ball") {
+    MobArena arena;
+    Level& level = arena.level;
+    // In the air, far from the floor and from the end of the world
+    const int x = 128, y = 64, z = 128;
+    for (int xc = 7; xc < 9; ++xc)
+        for (int zc = 7; zc < 9; ++zc)
+            REQUIRE(level.isEmptyTile(xc * 16 + 8, y, zc * 16 + 8));
+    level.setTileNoUpdate(x, y, z, Tile::lightGem->id);
+    level.updateLights();
+    int wrong = 0;
+    for (int dx = -16; dx <= 16; ++dx)
+        for (int dy = -16; dy <= 16; ++dy)
+            for (int dz = -16; dz <= 16; ++dz) {
+                const float distance = std::sqrt(static_cast<float>(dx * dx + dy * dy + dz * dz));
+                const float light = (std::max)(0.0f, 15 - distance);
+                if (std::fabs(level.getLight(x + dx, y + dy, z + dz).block - light) > 0.01f) ++wrong;
+                if (std::fabs(level.getRawBrightness(x + dx, y + dy, z + dz) - light) >= 1) ++wrong;
+            }
+    CHECK(wrong == 0);
+
+    level.setTileNoUpdate(x, y, z, 0);
+    level.updateLights();
+    CHECK(countWrong(level) == 0);
+    CHECK(level.getLight(x, y, z).block == 0);
+}
+
+TEST_CASE("the light of a torch goes around a wall and gets weaker by the detour") {
+    MobArena arena;
+    Level& level = arena.level;
+    // A tunnel in the rock: along x, then back beside itself
+    const int x = 120, z = 128;
+    arena.fill(x - 1, Floor, z - 2, x + 9, Floor + 2, z + 3, Tile::rock->id);
+    arena.fill(x, Floor, z, x + 6, Floor + 1, z + 1, 0);
+    level.setTileNoUpdate(x + 5, Floor, z + 1, 0);
+    arena.fill(x, Floor, z + 2, x + 6, Floor + 1, z + 3, 0);
+    arena.fill(x, Floor, z + 3, x + 6, Floor + 1, z + 4, Tile::rock->id);
+    level.setTileNoUpdate(x, Floor, z, Tile::torch->id);
+    level.updateLights();
+    const auto light = [&](int dx, int dz) { return level.getLight(x + dx, Floor, z + dz).block; };
+    CHECK(light(5, 0) == doctest::Approx(9));
+    CHECK(light(5, 2) == doctest::Approx(14 - std::sqrt(29.f)).epsilon(0.01));
+    CHECK(light(3, 2) == doctest::Approx(14 - 4 - std::sqrt(13.f)).epsilon(0.01));
+    // Behind one block of rock, but ten steps back and forth away
+    CHECK(light(0, 2) == doctest::Approx(14 - 10 - 2));
+    CHECK(light(0, 1) == 0);
+    CHECK(countWrong(level) == 0);
+
+    level.setTileNoUpdate(x + 5, Floor, z + 1, Tile::rock->id);
+    level.updateLights();
+    CHECK(light(3, 2) == 0);
+    CHECK(light(5, 0) == doctest::Approx(9));
+}
+
+TEST_CASE("no monster comes nearer to a torch than six blocks") {
+    MobArena arena(Midnight);
+    Level& level = arena.level;
+    const int x = 128, z = 128;
+    level.setTileNoUpdate(x, Floor, z, Tile::torch->id);
+    level.updateLights();
+    for (int dx = -8; dx <= 8; ++dx)
+        for (int dz = -8; dz <= 8; ++dz) {
+            CAPTURE(dx);
+            CAPTURE(dz);
+            const bool isLit = dx * dx + dz * dz < 6 * 6;
+            CHECK((level.getRawBrightness(x + dx, Floor, z + dz) > Monster::MaxSpawnBrightness) == isLit);
+        }
 }
 
 TEST_CASE("the parts of two cells cover the side between them alone or together") {

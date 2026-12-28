@@ -165,6 +165,7 @@ void LevelChunk::recalcHeightmap() {
 
     skyLight.setAll(0);
     blockLight.setAll(0);
+    lampLight.clear();
     if (level->dimension->hasCeiling) return;
 
     for (int x = 0; x < 16; x++)
@@ -217,15 +218,15 @@ void LevelChunk::recalcHeight(int x, int yStart, int z) {
 
     LightEngine& engine = level->lightEngine;
     for (int yy = y; yy < yOld; yy++)
-        engine.set(LightLayer::Sky, xOffs, yy, zOffs, Level::MAX_BRIGHTNESS);
+        engine.setSkyLight(xOffs, yy, zOffs, Level::MAX_BRIGHTNESS);
     for (int yy = yOld; yy < y; yy++)
-        engine.set(LightLayer::Sky, xOffs, yy, zOffs, 0);
+        engine.setSkyLight(xOffs, yy, zOffs, 0);
 
     int light = Level::MAX_BRIGHTNESS;
     while (y > 0 && light > 0) {
         y--;
         light = getFallenLight(light, x << 11 | z << 7 | y);
-        engine.set(LightLayer::Sky, xOffs, y, zOffs, light);
+        engine.setSkyLight(xOffs, y, zOffs, light);
     }
 
     //this->unsaved = true;
@@ -315,7 +316,7 @@ int LevelChunk::getRawBrightness(int x, int y, int z, int skyDampen) {
 }
 
 CellLight LevelChunk::getLight(int x, int y, int z) {
-    return CellLight((float)blockLight.get(x, y, z), (float)skyLight.get(x, y, z));
+    return CellLight(lampLight.get(x << 11 | z << 7 | y).getLight(), (float)skyLight.get(x, y, z));
 }
 
 void LevelChunk::addEntity(Entity* e) {
@@ -550,76 +551,26 @@ void LevelChunk::copyTiles(unsigned char* to, int x, int z, int y0, int y1) cons
 }
 
 int LevelChunk::getBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) {
-    int len = y1 - y0;
     for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = x << 11 | z << 7 | y0;
-            memcpy(data + p, blocks + slot, len); //System.arraycopy(blocks, slot, data, p, len);
-            p += len;
-        }
-
-    len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(data + p, this->data.data + slot, len); //System.arraycopy(this->data.data, slot, data, p, len);
-            p += len;
-        }
-
-    //len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(data + p, blockLight.data + slot, len); //System.arraycopy(blockLight.data, slot, data, p, len);
-            p += len;
-        }
-
-    //len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(data + p, skyLight.data + slot, len); //System.arraycopy(skyLight.data, slot, data, p, len);
-            p += len;
-        }
-
+        for (int z = z0; z < z1; z++)
+            for (int y = y0; y < y1; y++) {
+                const int index = x << 11 | z << 7 | y;
+                data[p++] = blocks[index];
+                data[p++] = static_cast<unsigned char>(this->data.get(index));
+            }
     return p;
 }
 
-int LevelChunk::setBlocksAndData(unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) {
-    int len = y1 - y0;
+int LevelChunk::setBlocksAndData(const unsigned char* data, int x0, int y0, int z0, int x1, int y1, int z1, int p) {
     for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = x << 11 | z << 7 | y0;
-            memcpy(blocks + slot, data + p, len); //System.arraycopy(data, p, blocks, slot, len);
-            p += len;
-        }
-
-    len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(this->data.data + slot, data + p, len); //System.arraycopy(data, p, this->data.data, slot, len);
-            p += len;
-        }
-
-    recalcHeightmapOnly();
-
-    //len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(blockLight.data + slot, data + p, len); //System.arraycopy(data, p, blockLight.data, slot, len);
-            p += len;
-        }
-
-    //len = (y1 - y0) / 2;
-    for (int x = x0; x < x1; x++)
-        for (int z = z0; z < z1; z++) {
-            int slot = (x << 11 | z << 7 | y0) >> 1;
-            memcpy(skyLight.data + slot, data + p, len); //System.arraycopy(data, p, skyLight.data, slot, len);
-            p += len;
-        }
-
+        for (int z = z0; z < z1; z++)
+            for (int y = y0; y < y1; y++) {
+                const int index = x << 11 | z << 7 | y;
+                const TileLight oldLight = getTileLight(x, y, z);
+                blocks[index] = data[p++];
+                this->data.set(index, data[p++]);
+                updateLight(x, y, z, oldLight);
+            }
     return p;
 }
 
