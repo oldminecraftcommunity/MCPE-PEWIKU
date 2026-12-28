@@ -1,14 +1,21 @@
 gamerules.changed=изменено %1
+gamerules.group.chat=Чат
 gamerules.group.entry=Вход
 gamerules.group.mobs=Мобы
 gamerules.header=Правила игры
 gamerules.hostOnly=меняет хозяин
 gamerules.no=нет
+gamerules.notices.anonymous=всем без имени
+gamerules.notices.named=всем с именем
+gamerules.notices.nobody=никому
+gamerules.notices.operators=операторам
 gamerules.reset=Вернуть обычные правила?
-gamerules.reset.entry=Вход и пароли не изменятся.
+gamerules.reset.entry=Вход, пароли и оповещения не изменятся.
 gamerules.usual=обычные
 gamerules.yes=да
 
+gamerule.playerNotices=Действия с игроками
+gamerule.worldNotices=Изменения мира
 language.name=Русский
 language.region=СНГ
 

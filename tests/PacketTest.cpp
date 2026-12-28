@@ -368,7 +368,7 @@ TEST_CASE("the packets of Pewiku have numbers that MCPE 0.8.1 skips") {
     bytes.check(
         WorldInfoPacket(info),
         "e5 000141 01 0000100f 0005 0001 00000007 000142 01 ff 01 0002 000143 00000001 000144 00000000"
-        "0001 ffffffff 000145 00 01 04"
+        "0001 ffffffff 000145 00 01 04 03 02"
     );
     bytes.check(WorldRequestPacket({WorldRequest::Kind::SetRule, 2, 1, "hi"}), "e6 02 00000002 00000001 00026869");
     bytes.check(DisconnectReasonPacket(DisconnectReason::Banned), "e7 02");

@@ -73,6 +73,8 @@ void WorldInfoPacket::write(RakNet::BitStream* bitStream) {
         bitStream->Write(toDays(ban.date));
     }
     writePlayers(info.awayPlayers, bitStream);
+    for (const NoticeTopicInfo& topic : ChatNotices::getAll())
+        bitStream->Write(static_cast<unsigned char>(info.notices.get(topic.topic)));
 }
 
 void WorldInfoPacket::read(RakNet::BitStream* bitStream) {
@@ -99,4 +101,8 @@ void WorldInfoPacket::read(RakNet::BitStream* bitStream) {
     info.awayPlayers = readPlayers(bitStream);
     for (WorldPlayer& player : info.awayPlayers)
         player.isAway = true;
+    for (const NoticeTopicInfo& topic : ChatNotices::getAll()) {
+        unsigned char level = 0;
+        if (bitStream->Read(level)) info.notices.set(topic.topic, static_cast<NoticeLevel>(level));
+    }
 }

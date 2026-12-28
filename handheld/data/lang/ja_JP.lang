@@ -1,14 +1,21 @@
 gamerules.changed=%1件変更
+gamerules.group.chat=チャット
 gamerules.group.entry=参加
 gamerules.group.mobs=Mob
 gamerules.header=ゲームルール
 gamerules.hostOnly=ホストのみ変更可
 gamerules.no=オフ
+gamerules.notices.anonymous=全員、名前なし
+gamerules.notices.named=全員、名前あり
+gamerules.notices.nobody=なし
+gamerules.notices.operators=オペレーター
 gamerules.reset=ルールを標準に戻しますか？
-gamerules.reset.entry=参加の設定とパスワードは変わりません。
+gamerules.reset.entry=参加の設定、パスワード、通知は変わりません。
 gamerules.usual=標準
 gamerules.yes=オン
 
+gamerule.playerNotices=プレイヤーへの操作
+gamerule.worldNotices=ワールドの変更
 language.name=日本語
 language.region=日本
 

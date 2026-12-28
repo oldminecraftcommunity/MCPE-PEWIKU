@@ -79,6 +79,7 @@ CompoundTag WorldRules::save() const {
     CompoundTag tag;
     for (const WorldRuleInfo& info : getAll())
         if (const std::optional<bool>& value = values[getIndex(info.rule)]) tag.putBoolean(info.key, *value);
+    notices.save(tag);
     return tag;
 }
 
@@ -88,4 +89,5 @@ void WorldRules::load(const CompoundTag& tag) {
         value.reset();
         if (tag.contains(info.key, TagType::Byte)) value = tag.getBoolean(info.key);
     }
+    notices.load(tag);
 }

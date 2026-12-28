@@ -344,6 +344,12 @@ TEST_CASE("An operator changes the world through the host, another guest only lo
     CHECK_FALSE(view.canEditRule(WorldRule::PlayerPasswords));
     view.setRule(WorldRule::PlayerPasswords, true);
     CHECK_FALSE(world.getRule(WorldRule::PlayerPasswords));
+    // And who reads the notices
+    view.setNotices(NoticeTopic::World, NoticeLevel::Nobody);
+    CHECK(world.getNotices(NoticeTopic::World) == NoticeLevel::Named);
+    world.setNotices(NoticeTopic::World, NoticeLevel::Anonymous);
+    receive();
+    CHECK(view.getNotices(NoticeTopic::World) == NoticeLevel::Anonymous);
 
     CHECK(view.can(PlayerAction::Kick, get(view, "Anya")));
     CHECK_FALSE(view.can(PlayerAction::MakeOperator, get(view, "Anya")));

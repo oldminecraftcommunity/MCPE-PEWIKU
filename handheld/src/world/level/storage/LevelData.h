@@ -79,6 +79,7 @@ public:
     void setRule(WorldRule rule, bool isOn);
     WorldRules getRules() const;
     void setRules(const WorldRules& rules);
+    void setNotices(const ChatNotices& notices) { rules.setNotices(notices); }
     bool getSpawnMobs() const;
     void setSpawnMobs(bool doSpawn);
     // The time of the day at which the sky stands still, -1 when it moves

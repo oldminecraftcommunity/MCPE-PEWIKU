@@ -1,14 +1,21 @@
 gamerules.changed=已變更 %1 項
+gamerules.group.chat=聊天
 gamerules.group.entry=加入方式
 gamerules.group.mobs=生物
 gamerules.header=遊戲規則
 gamerules.hostOnly=僅主機可變更
 gamerules.no=關閉
+gamerules.notices.anonymous=所有人，不顯示名稱
+gamerules.notices.named=所有人，顯示名稱
+gamerules.notices.nobody=無
+gamerules.notices.operators=管理員
 gamerules.reset=要還原預設規則嗎？
-gamerules.reset.entry=加入方式和密碼不會變更。
+gamerules.reset.entry=加入方式、密碼和通知不會變更。
 gamerules.usual=預設
 gamerules.yes=開啟
 
+gamerule.playerNotices=對玩家的操作
+gamerule.worldNotices=世界變更
 language.name=繁體中文
 language.region=台灣
 

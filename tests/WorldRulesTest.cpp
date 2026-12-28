@@ -112,6 +112,23 @@ TEST_CASE("A new world starts with the rules of its form, the reset leaves those
     CHECK(form.getRule(WorldRule::PlayerPasswords));
 }
 
+TEST_CASE("A world keeps who reads the notices of the chat") {
+    NewWorld form;
+    CHECK(form.getNotices(NoticeTopic::World) == NoticeLevel::Named);
+    CHECK(form.getNotices(NoticeTopic::Players) == NoticeLevel::Anonymous);
+    CHECK_FALSE(LevelData(form.getLevelSettings(), "a").createTag().contains("Rules"));
+
+    form.setNotices(NoticeTopic::World, NoticeLevel::Nobody);
+    form.setNotices(NoticeTopic::Players, NoticeLevel::Operators);
+    // The topic has no such level
+    form.setNotices(NoticeTopic::World, NoticeLevel::Operators);
+    CHECK(form.countChangedRules() == 0);
+    form.resetRules();
+    const LevelData world(LevelData(form.getLevelSettings(), "a").createTag());
+    CHECK(world.getRules().getNotices().get(NoticeTopic::World) == NoticeLevel::Nobody);
+    CHECK(world.getRules().getNotices().get(NoticeTopic::Players) == NoticeLevel::Operators);
+}
+
 TEST_CASE("Rules of players") {
     MobArena arena;
     LevelData& world = *arena.level.getLevelData();

@@ -1,14 +1,21 @@
 gamerules.changed=змінено %1
+gamerules.group.chat=Чат
 gamerules.group.entry=Вхід
 gamerules.group.mobs=Моби
 gamerules.header=Правила гри
 gamerules.hostOnly=змінює господар
 gamerules.no=ні
+gamerules.notices.anonymous=усім без імені
+gamerules.notices.named=усім з іменем
+gamerules.notices.nobody=нікому
+gamerules.notices.operators=операторам
 gamerules.reset=Повернути звичайні правила?
-gamerules.reset.entry=Вхід і паролі не зміняться.
+gamerules.reset.entry=Вхід, паролі та сповіщення не зміняться.
 gamerules.usual=звичайні
 gamerules.yes=так
 
+gamerule.playerNotices=Дії з гравцями
+gamerule.worldNotices=Зміни світу
 language.name=Українська
 language.region=Україна
 

@@ -44,7 +44,10 @@ TEST_CASE("One line of a properties file changes, the rest stays") {
 
 TEST_CASE("The rules of a server are in a file") {
     LanguageAssets assets;
-    assets.files["lang/en_US.lang"] = "gamerule.keepInventory=Keep items\n";
+    assets.files["lang/en_US.lang"] = "gamerule.keepInventory=Keep items\n"
+                                      "gamerules.group.chat=Chat\ngamerule.worldNotices=World changes\n"
+                                      "gamerules.notices.nobody=nobody\ngamerules.notices.anonymous=all, no name\n"
+                                      "gamerules.notices.named=all, with name\n";
     I18n::loadLanguage(&assets, "en_US");
     const TestFolder folder;
     const std::string path = folder.path + "/gamerules.properties";
@@ -59,6 +62,13 @@ TEST_CASE("The rules of a server are in a file") {
     CHECK(text.find("serverPassword=false\n") != std::string::npos);
     CHECK(text.find("playerPasswords=true\n") != std::string::npos);
     CHECK(text.find("password.operators=\n") != std::string::npos);
+    CHECK(
+        text.find(
+            "# Chat: World changes - nobody, all, no name, all, with name (nobody, anonymous, named)\n"
+            "worldNotices=named\n"
+        ) != std::string::npos
+    );
+    CHECK(text.find("playerNotices=anonymous\n") != std::string::npos);
 
     GameRulesFile file(path);
     CHECK(file.applyRules(world).empty());
@@ -68,9 +78,14 @@ TEST_CASE("The rules of a server are in a file") {
     file.takeRules(world);
     CHECK(folder.read("gamerules.properties") == text);
 
-    folder.write("gamerules.properties", "pvp=false\nfallDamage=no\nfallDamige=false\n");
+    folder.write(
+        "gamerules.properties",
+        "pvp=false\nfallDamage=no\nfallDamige=false\nworldNotices=operators\nplayerNotices=nobody\n"
+    );
     REQUIRE(file.reload());
-    CHECK(join(file.applyRules(world)) == "fallDamage=no;fallDamige=false;");
+    CHECK(join(file.applyRules(world)) == "worldNotices=operators;fallDamage=no;fallDamige=false;");
+    CHECK(world.getNotices(NoticeTopic::World) == NoticeLevel::Named);
+    CHECK(world.getNotices(NoticeTopic::Players) == NoticeLevel::Nobody);
     CHECK_FALSE(world.getRule(WorldRule::PlayerCombat));
     CHECK(world.getRule(WorldRule::FallDamage));
     REQUIRE(file.addMissing(world));

@@ -19,6 +19,7 @@ void GuestWorld::receive(WorldInfo newInfo) {
     rules.setBits(newInfo.rules, newInfo.gameType);
     // SetTimePacket brings the sky
     rules.set(WorldRule::DayCycle, data.getRule(WorldRule::DayCycle), newInfo.gameType);
+    rules.setNotices(newInfo.notices);
     data.setRules(rules);
 
     for (WorldPlayer& player : newInfo.players)

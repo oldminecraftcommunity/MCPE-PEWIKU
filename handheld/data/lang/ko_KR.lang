@@ -1,14 +1,21 @@
 gamerules.changed=%1개 변경됨
+gamerules.group.chat=채팅
 gamerules.group.entry=접속
 gamerules.group.mobs=몹
 gamerules.header=게임 규칙
 gamerules.hostOnly=호스트만 변경 가능
 gamerules.no=꺼짐
+gamerules.notices.anonymous=모두, 이름 없이
+gamerules.notices.named=모두, 이름 포함
+gamerules.notices.nobody=없음
+gamerules.notices.operators=관리자
 gamerules.reset=기본 규칙으로 되돌리시겠습니까?
-gamerules.reset.entry=접속 설정과 비밀번호는 바뀌지 않습니다.
+gamerules.reset.entry=접속 설정, 비밀번호, 알림은 바뀌지 않습니다.
 gamerules.usual=기본
 gamerules.yes=켜짐
 
+gamerule.playerNotices=플레이어 대상 작업
+gamerule.worldNotices=세계 변경
 language.name=한국어
 language.region=한국
 

@@ -1,14 +1,21 @@
 gamerules.changed=alteradas: %1
+gamerules.group.chat=Chat
 gamerules.group.entry=Acesso
 gamerules.group.mobs=Criaturas
 gamerules.header=Regras do jogo
 gamerules.hostOnly=só o anfitrião altera
 gamerules.no=não
+gamerules.notices.anonymous=todos, sem nome
+gamerules.notices.named=todos, com nome
+gamerules.notices.nobody=ninguém
+gamerules.notices.operators=operadores
 gamerules.reset=Repor as regras normais?
-gamerules.reset.entry=O acesso e as palavras-passe não mudam.
+gamerules.reset.entry=O acesso, as palavras-passe e os avisos não mudam.
 gamerules.usual=normais
 gamerules.yes=sim
 
+gamerule.playerNotices=Ações sobre jogadores
+gamerule.worldNotices=Alterações do mundo
 language.name=Português
 language.region=Portugal
 

@@ -1,14 +1,21 @@
 gamerules.changed=%1 changed
+gamerules.group.chat=Chat
 gamerules.group.entry=Entry
 gamerules.group.mobs=Mobs
 gamerules.header=Game rules
 gamerules.hostOnly=set by the host
 gamerules.no=no
+gamerules.notices.anonymous=everyone, no name
+gamerules.notices.named=everyone, with name
+gamerules.notices.nobody=nobody
+gamerules.notices.operators=operators
 gamerules.reset=Restore the usual rules?
-gamerules.reset.entry=The entry and the passwords stay as they are.
+gamerules.reset.entry=The entry, the passwords and the notices stay as they are.
 gamerules.usual=usual
 gamerules.yes=yes
 
+gamerule.playerNotices=Actions on players
+gamerule.worldNotices=World changes
 language.name=English
 language.region=US
 

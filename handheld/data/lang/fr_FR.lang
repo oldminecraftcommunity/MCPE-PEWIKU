@@ -1,14 +1,21 @@
 gamerules.changed=modifiées : %1
+gamerules.group.chat=Tchat
 gamerules.group.entry=Accès
 gamerules.group.mobs=Créatures
 gamerules.header=Règles du jeu
 gamerules.hostOnly=modifiable par l'hôte
 gamerules.no=non
+gamerules.notices.anonymous=tous, sans nom
+gamerules.notices.named=tous, avec nom
+gamerules.notices.nobody=personne
+gamerules.notices.operators=opérateurs
 gamerules.reset=Rétablir les règles normales ?
-gamerules.reset.entry=L'accès et les mots de passe restent inchangés.
+gamerules.reset.entry=L'accès, les mots de passe et les annonces restent inchangés.
 gamerules.usual=normales
 gamerules.yes=oui
 
+gamerule.playerNotices=Actions sur les joueurs
+gamerule.worldNotices=Changements du monde
 language.name=Français
 language.region=France
 

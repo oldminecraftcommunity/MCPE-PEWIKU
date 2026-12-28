@@ -21,6 +21,7 @@ public:
     void setDifficulty(int difficulty) override;
     void setRule(WorldRule rule, bool isOn) override;
     void resetRules() override;
+    void setNotices(NoticeTopic topic, NoticeLevel level) override;
 
 protected:
     virtual LevelData& getData() = 0;

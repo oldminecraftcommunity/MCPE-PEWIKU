@@ -28,13 +28,14 @@ public:
     virtual void setGameType(int gameType) = 0;
     virtual void setDifficulty(int difficulty) = 0;
     virtual void setRule(WorldRule rule, bool isOn) = 0;
-    /// The rules of entry stay: a reset must not open a world to everyone
+    /// What only the host changes stays: a reset must not open a world to everyone
     virtual void resetRules() = 0;
     /// A line in the chat from [server], only while the world is being played
     virtual void say(const std::string& text) {}
 
-    /// The passwords and the rules of WorldRuleGroup::Entry, only for the host
+    /// The passwords, the rules of WorldRuleGroup::Entry and the notices, only for the host
     virtual bool canEditEntry() const { return false; }
+    virtual void setNotices(NoticeTopic topic, NoticeLevel level) {}
     virtual bool hasPassword(HostPassword password) const { return false; }
     /// An empty text removes the password. WorldRule::ServerPassword does nothing until there is one, and nobody can
     /// be an operator
@@ -44,4 +45,5 @@ public:
     bool getRule(WorldRule rule) const;
     bool isRuleChanged(WorldRule rule) const;
     int countChangedRules() const;
+    NoticeLevel getNotices(NoticeTopic topic) const;
 };

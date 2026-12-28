@@ -196,6 +196,7 @@ WorldInfo HostWorld::getInfoFor(const Player& guest) const {
     info.name = host.getServerName();
     info.gameType = getGameType();
     info.rules = getRules().getBits(info.gameType);
+    info.notices = getRules().getNotices();
     info.maxPlayers = getMaxPlayers();
     info.players = getPlayers();
     for (WorldPlayer& player : info.players)

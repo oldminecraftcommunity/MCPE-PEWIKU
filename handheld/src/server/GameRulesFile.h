@@ -8,8 +8,8 @@
 class WorldSettings;
 enum class WorldRule;
 
-// gamerules.properties: the rules of the world of a dedicated server, `pvp=true`, and the passwords of its owner.
-// An empty value is the usual one
+// gamerules.properties: the rules of the world of a dedicated server, `pvp=true`, who reads the notices of the chat,
+// `worldNotices=named`, and the passwords of its owner. An empty value is the usual one
 class GameRulesFile
 {
 public:

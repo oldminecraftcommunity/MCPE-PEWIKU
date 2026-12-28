@@ -15,3 +15,7 @@ bool WorldSettings::isRuleChanged(WorldRule rule) const {
 int WorldSettings::countChangedRules() const {
     return getRules().countChanged(getGameType());
 }
+
+NoticeLevel WorldSettings::getNotices(NoticeTopic topic) const {
+    return getRules().getNotices().get(topic);
+}

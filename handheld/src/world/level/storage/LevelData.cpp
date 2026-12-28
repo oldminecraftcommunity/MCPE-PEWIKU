@@ -245,6 +245,7 @@ WorldRules LevelData::getRules() const {
 void LevelData::setRules(const WorldRules& rules) {
     for (const WorldRuleInfo& info : WorldRules::getAll())
         setRule(info.rule, rules.get(info.rule, gameType));
+    setNotices(rules.getNotices());
 }
 
 bool LevelData::getSpawnMobs() const {

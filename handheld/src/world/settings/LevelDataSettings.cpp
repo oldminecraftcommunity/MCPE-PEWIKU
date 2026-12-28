@@ -40,6 +40,13 @@ void LevelDataSettings::resetRules() {
     changed();
 }
 
+void LevelDataSettings::setNotices(NoticeTopic topic, NoticeLevel level) {
+    ChatNotices notices = getRules().getNotices();
+    notices.set(topic, level);
+    getData().setNotices(notices);
+    changed();
+}
+
 void LevelDataSettings::applyRule(WorldRule rule, bool isOn) {
     getData().setRule(rule, isOn);
 }

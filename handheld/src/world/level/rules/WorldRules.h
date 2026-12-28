@@ -5,6 +5,8 @@
 #include <optional>
 #include <string_view>
 
+#include "ChatNotices.h"
+
 class CompoundTag;
 
 // The numbers are the bits of WorldInfoPacket and the places in WorldRules::getAll()
@@ -56,6 +58,9 @@ public:
     std::uint32_t getBits(int gameType) const;
     void setBits(std::uint32_t bits, int gameType);
 
+    const ChatNotices& getNotices() const { return notices; }
+    void setNotices(const ChatNotices& newNotices) { notices = newNotices; }
+
     CompoundTag save() const;
     void load(const CompoundTag& tag);
 
@@ -63,4 +68,5 @@ private:
     static std::size_t getIndex(WorldRule rule) { return static_cast<std::size_t>(rule); }
 
     std::array<std::optional<bool>, Count> values;
+    ChatNotices notices;
 };
