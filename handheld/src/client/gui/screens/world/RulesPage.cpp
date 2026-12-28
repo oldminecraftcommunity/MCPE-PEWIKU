@@ -10,6 +10,7 @@
 static const char* getTitleId(WorldRuleGroup group) {
     switch (group) {
     case WorldRuleGroup::Players: return "players.header";
+    case WorldRuleGroup::Chat: return "gamerules.group.chat";
     case WorldRuleGroup::Mobs: return "gamerules.group.mobs";
     case WorldRuleGroup::World: return "selectWorld.world";
     case WorldRuleGroup::Entry: return "gamerules.group.entry";
@@ -23,7 +24,8 @@ RulesPage::RulesPage(PageScreen& screen, WorldSettings& world)
 }
 
 RulesPage::State RulesPage::getState() const {
-    State now = {world.canEdit(), world.canEditEntry(), 0};
+    State now = {world.canEdit(), world.canEditEntry(), 0, {}};
+    if (!now.canEditEntry) now.notices = world.getRules().getNotices();
     for (const WorldRuleInfo& info : WorldRules::getAll())
         if (!world.canEditRule(info.rule) && world.getRule(info.rule)) now.values |= 1u << (int)info.rule;
     return now;
@@ -64,13 +66,11 @@ void RulesPage::build() {
 
 void RulesPage::addRule(WorldRule rule) {
     const std::string name = I18n::get(std::string("gamerule.") + WorldRules::getInfo(rule).key);
-    if (world.canEditRule(rule)) {
+    if (world.canEditRule(rule))
         addToggle(rule, name);
-    } else {
-        const char* valueId = world.getRule(rule) ? "gamerules.yes" : "gamerules.no";
-        ValueRow& row = rows.addChild(new ValueRow(name, I18n::get(valueId)));
-        row.leftInset = row.rightInset = PageLayout::OptionInset;
-    }
+    else
+        addValue(name, I18n::get(world.getRule(rule) ? "gamerules.yes" : "gamerules.no"));
+    if (rule == WorldRule::DeathMessages) addNotices();
     if (!state.canEditEntry) return;
     if (rule == WorldRule::ServerPassword) addPassword(HostPassword::Server);
     if (rule == WorldRule::PlayerPasswords) addPassword(HostPassword::Operator);
@@ -88,6 +88,22 @@ void RulesPage::addToggle(WorldRule rule, const std::string& name) {
         world.setRule(rule, row.isOn);
     };
     rules.push_back({rule, &row, {}});
+}
+
+void RulesPage::addNotices() {
+    for (const NoticeTopicInfo& info : ChatNotices::getAll()) {
+        if (state.canEditEntry) {
+            rows.addChild(new NoticeRow(world, info)).inset = PageLayout::OptionInset;
+        } else {
+            const std::string level = WorldText::getNoticeLevel(world.getNotices(info.topic));
+            addValue(I18n::get(std::string("gamerule.") + info.key), level);
+        }
+    }
+}
+
+void RulesPage::addValue(const std::string& name, const std::string& value) {
+    ValueRow& row = rows.addChild(new ValueRow(name, value));
+    row.leftInset = row.rightInset = PageLayout::OptionInset;
 }
 
 void RulesPage::addPassword(HostPassword password) {

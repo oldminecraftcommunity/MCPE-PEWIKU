@@ -4,6 +4,7 @@
 #include "../../../../world/Difficulty.h"
 #include "../../../../world/item/Item.h"
 #include "../../../../world/level/tile/Tile.h"
+#include <algorithm>
 
 constexpr int Difficulties = Difficulty::NIGHTMARE + 1;
 
@@ -33,6 +34,19 @@ void DifficultyRow::tick(Minecraft* minecraft) {
     SliderRow::tick(minecraft);
 }
 
+NoticeRow::NoticeRow(WorldSettings& world, const NoticeTopicInfo& info)
+    : SliderRow(I18n::get(std::string("gamerule.") + info.key), (int)info.levels.size()), world(world), info(info) {
+    describe = [&info](const SliderRow& row) { return WorldText::getNoticeLevel(info.levels[row.getStep()]); };
+    onChange = [this] { this->world.setNotices(this->info.topic, this->info.levels[getStep()]); };
+    tick(nullptr);
+}
+
+void NoticeRow::tick(Minecraft* minecraft) {
+    const NoticeLevel value = world.getNotices(info.topic);
+    if (!held && level.update(value)) setStep((int)(std::ranges::find(info.levels, value) - info.levels.begin()));
+    SliderRow::tick(minecraft);
+}
+
 std::string WorldText::getGameType(int gameType) {
     return I18n::get(
         gameType == GameType::Creative ? "createWorldScreen.gameMode.creative" : "createWorldScreen.gameMode.survival"
@@ -45,6 +59,10 @@ std::string WorldText::getDifficulty(int difficulty) {
         "options.difficulty.hard", "options.difficulty.nightmare"
     };
     return difficulty >= 0 && difficulty < Difficulties ? I18n::get(ids[difficulty]) : "";
+}
+
+std::string WorldText::getNoticeLevel(NoticeLevel level) {
+    return I18n::get(std::string("gamerules.notices.") + ChatNotices::getName(level));
 }
 
 std::string WorldText::getOwnGameType(int gameType) {

@@ -11,7 +11,7 @@ const std::array<WorldRuleInfo, WorldRules::Count>& WorldRules::getAll() {
         {WorldRule::NameTags, WorldRuleGroup::Players, "nameTags"},
         {WorldRule::PlayerCombat, WorldRuleGroup::Players, "pvp"},
         {WorldRule::FallDamage, WorldRuleGroup::Players, "fallDamage"},
-        {WorldRule::DeathMessages, WorldRuleGroup::Players, "deathMessages"},
+        {WorldRule::DeathMessages, WorldRuleGroup::Chat, "deathMessages"},
         {WorldRule::MobSpawning, WorldRuleGroup::Mobs, "mobSpawning"},
         {WorldRule::MobPickup, WorldRuleGroup::Mobs, "mobPickup"},
         {WorldRule::MobGriefing, WorldRuleGroup::Mobs, "mobGriefing"},

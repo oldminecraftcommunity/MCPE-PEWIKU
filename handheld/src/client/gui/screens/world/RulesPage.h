@@ -24,6 +24,7 @@ private:
     struct State {
         bool canEdit, canEditEntry;
         std::uint32_t values; // a bit for each rule that is on and can only be read
+        ChatNotices notices;  // usual while they can be changed
 
         bool operator==(const State&) const = default;
     };
@@ -32,6 +33,8 @@ private:
     void build();
     void addRule(WorldRule rule);
     void addToggle(WorldRule rule, const std::string& name);
+    void addNotices();
+    void addValue(const std::string& name, const std::string& value);
     void addPassword(HostPassword password);
     void updateLinks();
 

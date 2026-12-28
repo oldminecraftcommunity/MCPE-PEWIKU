@@ -26,7 +26,7 @@ enum class WorldRule {
     PlayerPasswords,
 };
 
-enum class WorldRuleGroup { Players, Mobs, World, Entry };
+enum class WorldRuleGroup { Players, Chat, Mobs, World, Entry };
 
 struct WorldRuleInfo {
     WorldRule rule;

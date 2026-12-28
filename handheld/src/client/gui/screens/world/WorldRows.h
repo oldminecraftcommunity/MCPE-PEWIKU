@@ -46,9 +46,23 @@ private:
     FollowedValue<int> difficulty;
 };
 
+// Who reads in the chat what the host and the operators do
+class NoticeRow : public SliderRow
+{
+public:
+    NoticeRow(WorldSettings& world, const NoticeTopicInfo& info);
+    void tick(Minecraft* minecraft) override;
+
+private:
+    WorldSettings& world;
+    const NoticeTopicInfo& info;
+    FollowedValue<NoticeLevel> level;
+};
+
 namespace WorldText {
 std::string getGameType(int gameType);
 std::string getDifficulty(int difficulty);
+std::string getNoticeLevel(NoticeLevel level);
 /// For a player: "as in the world", "creative"
 std::string getOwnGameType(int gameType);
 /// At the right of a player's name: its role or its game mode
