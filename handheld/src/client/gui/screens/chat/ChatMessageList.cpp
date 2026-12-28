@@ -13,7 +13,8 @@ void ChatMessageList::show(Font& font, const std::deque<ChatMessage>& messages, 
     barTrack = layout.barTrack;
 
     const int shown = (std::min)(content.height, area.h);
-    setArea({area.x, area.bottom() - shown, area.w, shown});
+    content.seen = {area.x, area.bottom() - shown, area.w, shown};
+    setArea(content.seen);
     setupPositions();
     if (wasAtEnd) scrollToEnd();
 }

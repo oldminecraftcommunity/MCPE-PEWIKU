@@ -22,8 +22,9 @@ protected:
 
 private:
     struct Content : GuiElement {
-        void render(Minecraft* minecraft, int, int) override { lines.render(minecraft, 0, y); }
+        void render(Minecraft* minecraft, int, int) override { lines.render(minecraft, 0, y, seen); }
         ChatLines lines{false};
+        IntRectangle seen; // the area of the list
     };
 
     Content& content; // the only row

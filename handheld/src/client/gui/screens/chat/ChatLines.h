@@ -27,8 +27,8 @@ public:
     // How many of the newest lines fit into the height
     ChatLayout::Fitting fitNewest(int space) const { return ChatLayout::fitNewest(starts, space, steps); }
 
-    // Draws the lines from this one on
-    void render(Minecraft* minecraft, int first, int y);
+    // Draws the lines from this one on, but not those outside of the area
+    void render(Minecraft* minecraft, int first, int y, const IntRectangle& area);
 
 private:
     struct Line {

@@ -6,6 +6,7 @@
 #include "../../style/Colors.h"
 #include "../../../Minecraft.h"
 #include "../../../renderer/states/EnableState.h"
+#include <algorithm>
 #include <iterator>
 
 constexpr int NameGap = 5;
@@ -26,9 +27,12 @@ static std::vector<std::string> wrapAfterName(Font& font, const std::string& tex
 ChatLines::ChatLines(bool isInGame) : isInGame(isInGame), steps(isInGame ? ChatLayout::InGame : ChatLayout::Open) {}
 
 void ChatLines::setNewest(Font& font, const std::deque<ChatMessage>& messages, int textWidth, int space) {
-    set(font, messages, textWidth);
-    for (size_t first = 1; first < messages.size() && getHeight() > space; ++first)
-        set(font, messages, textWidth, first);
+    // A message takes a line or more
+    const auto most = (size_t)(std::max)(space / steps.line, 1);
+    size_t first = messages.size() > most ? messages.size() - most : 0;
+    set(font, messages, textWidth, first);
+    while (getHeight() > space && first + 1 < messages.size())
+        set(font, messages, textWidth, ++first);
 }
 
 void ChatLines::set(Font& font, const std::deque<ChatMessage>& messages, int textWidth, size_t first) {
@@ -64,10 +68,10 @@ int ChatLines::getHeight() const {
     return height;
 }
 
-void ChatLines::render(Minecraft* minecraft, int first, int y) {
-    for (int i = first; i < (int)lines.size(); ++i) {
+void ChatLines::render(Minecraft* minecraft, int first, int y, const IntRectangle& area) {
+    for (int i = first; i < (int)lines.size() && y <= area.bottom(); ++i) {
         if (i > first && starts[i]) y += steps.group;
-        renderLine(minecraft, lines[i], y);
+        if (y + steps.line >= area.y) renderLine(minecraft, lines[i], y);
         y += steps.line;
     }
 }

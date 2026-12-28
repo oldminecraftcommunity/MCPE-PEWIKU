@@ -16,7 +16,7 @@ struct ChatMessage : ChatLine {
 class Chat
 {
 public:
-    static constexpr size_t MAX_MESSAGES = 30;
+    static constexpr size_t MAX_MESSAGES = 150;
 
     void add(ChatLine line);
     /// A message of the game

@@ -278,7 +278,8 @@ int Gui::getChatSpace() const {
 
 void Gui::renderChatMessages() {
     if (chat.isHidden() || chat.isOpen()) return;
-    chatLines.render(minecraft, chatLines.fitNewest(getChatSpace()).first, ChatLayout::GameTop);
+    const IntRectangle area = {0, ChatLayout::GameTop, scale.lengthOf(minecraft->width), getChatSpace()};
+    chatLines.render(minecraft, chatLines.fitNewest(area.h).first, area.y, area);
 }
 
 void Gui::renderUnreadSign(int screenWidth) {
