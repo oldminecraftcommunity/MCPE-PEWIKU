@@ -61,6 +61,7 @@ public:
     }
 
     void onPlace(Level* level, int x, int y, int z) override {
+        // Unless the player has chosen the side
         if (level->getData(x, y, z) == 0) {
             if (level->isSolidBlockingTile(x - 1, y, z)) {
                 level->setData(x, y, z, 1);

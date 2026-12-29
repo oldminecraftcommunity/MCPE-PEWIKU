@@ -76,6 +76,7 @@ add_executable(pewiku_tests
     ServerSettingsTest.cpp
     TestWorld.cpp
     TilesGoldenTest.cpp
+    TorchTest.cpp
     TouchControlsTest.cpp
     UnknownItemTest.cpp
     WindowStateTest.cpp
