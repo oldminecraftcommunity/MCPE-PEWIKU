@@ -24,6 +24,8 @@ struct ChickenJockeyWorld : public MobArena {
         zombie->setBaby(true);
         add(zombie, 128.5f, 128.5f);
         zombie->startRiding(*chicken);
+        // Far from the player it would disappear
+        zombie->setPersistent();
     }
 
     Chicken* chicken;
@@ -35,6 +37,8 @@ struct SpiderJockeyWorld : public MobArena {
         spider = add(new Spider(&level), 128.5f, 128.5f);
         skeleton = add(new Skeleton(&level), 128.5f, 128.5f);
         skeleton->startRiding(*spider);
+        spider->setPersistent();
+        skeleton->setPersistent();
     }
 
     Spider* spider;
