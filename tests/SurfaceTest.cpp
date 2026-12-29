@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "SharedConstants.h"
-#include "TestWorld.h"
 #include "client/renderer/SurfaceTint.h"
 #include "client/renderer/TextureData.h"
 #include "client/renderer/surface/ColdMap.h"
@@ -30,7 +29,6 @@ constexpr int Size = 256;
 } // namespace
 
 TEST_CASE("Surfaces change their colour smoothly, and differ over a large area") {
-    initWorldStatics();
     for (Tile* tile :
          {Tile::grass, Tile::dirt, Tile::sand, Tile::rock, Tile::gravel, Tile::treeTrunk, (Tile*)Tile::leaves,
           Tile::water, Tile::calmWater, Tile::snow, Tile::topSnow}) {
