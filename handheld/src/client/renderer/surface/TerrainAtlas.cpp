@@ -50,6 +50,10 @@ bool TerrainAtlas::isWater(int tile) {
     return std::ranges::find(WaterTiles, tile) != WaterTiles.end();
 }
 
+bool TerrainAtlas::isFlowing(int tile) {
+    return tile % Columns >= 14 && tile / Columns >= 12;
+}
+
 TerrainAtlas::Pixels TerrainAtlas::getTile(const unsigned char* pixels, int tile) {
     Pixels result(TilePixels * Channels);
     for (int y = 0; y < TileSize; ++y) {

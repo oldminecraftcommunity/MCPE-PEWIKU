@@ -11,6 +11,7 @@
 #include "surface/SidePainter.h"
 #include "surface/SidePattern.h"
 #include "surface/SideVertex.h"
+#include "surface/TileSprite.h"
 
 class ColdMap;
 class Tile;
@@ -94,17 +95,20 @@ private:
     // that it faces
     void lightSide(Tile* tt, int x, int y, int z, int face, float depth, int color);
     void renderFace(Tile* tt, float x, float y, float z, int face, int tex);
-    void tesselateSide(const Corner* corners);
+    // tex: the number of the picture
+    void tesselateSide(int tex, const Corner* corners);
     // tone: for red, green and blue
-    void putSide(const Corner* corners, const std::array<float, 3>& tone = {1, 1, 1});
+    void putSide(const TileSprite& sprite, const Corner* corners, const std::array<float, 3>& tone = {1, 1, 1});
     // Of a chunk: glass that goes to these sides, without frames between its blocks
     void tesselateGlassPane(ThinFenceTile& tt, int x, int y, int z, bool n, bool s, bool w, bool e);
     void addCovers(Tile* tt, int x, int y, int z, int face);
     // Of a whole side
-    void tesselateCover(const Corner* corners);
-    void turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners);
+    void tesselateCover(const TileSprite& sprite, const Corner* corners);
+    void turnTexture(Tile* tt, float x, float y, float z, int face, Corner* corners);
 
     LevelSource* level;
+    // What the vertices are drawn with
+    TileSprite::Texture texture;
     int fixedTexture;
     bool xFlipTexture;
     bool noCulling;

@@ -24,15 +24,13 @@ using Corners = std::array<SideCorner, 4>;
 constexpr int Y = 100;
 
 // The south side of a block, or its lower part. turn: by how many corners the picture is turned
-Corners makeSide(int x, int y, int z, int tile, float top = 1, int turn = 0) {
-    const float left = tile % 16 * 16 / 256.0f, above = tile / 16 * 16 / 256.0f;
-    const auto toPlace = [](float first, float pixel) { return first + (std::min)(pixel, 15.99f) / 256; };
+Corners makeSide(int x, int y, int z, float top = 1, int turn = 0) {
     constexpr float Places[4][2] = {{0, 1}, {0, 0}, {1, 0}, {1, 1}};
     Corners corners;
     for (int i = 0; i < 4; ++i) {
         const auto [across, up] = Places[i];
         const auto [u, v] = Places[(i + turn) % 4];
-        corners[i] = {x + across, y + up * top, z + 1.0f, toPlace(left, u * 16), toPlace(above, (1 - v * top) * 16)};
+        corners[i] = {x + across, y + up * top, z + 1.0f, u * 16, (1 - v * top) * 16};
     }
     return corners;
 }
@@ -53,8 +51,8 @@ struct Fixture {
 
     // Whether the frame of glass is drawn at this pixel of its south side
     bool hasFrame(int x, int y, int z, int column, int row) {
-        const Corners corners = makeSide(x, y, z, 49);
-        const auto& parts = pattern.getParts(Tile::glass, x, y, z, Facing::SOUTH, SidePicture(corners.data()));
+        const Corners corners = makeSide(x, y, z);
+        const auto& parts = pattern.getParts(Tile::glass, x, y, z, Facing::SOUTH, SidePicture(49, corners.data()));
         return std::ranges::any_of(parts, [&](const SidePattern::Part& part) {
             const auto [left, top, right, bottom] = part.pixels;
             return column >= left && column < right && row >= top && row < bottom;
@@ -67,9 +65,8 @@ struct Fixture {
 TEST_CASE("Parts of a side fill it, however its picture is turned") {
     for (int turn = 0; turn < 4; ++turn) {
         CAPTURE(turn);
-        const Corners corners = makeSide(3, 5, 7, 49, 1, turn);
-        const SidePicture picture(corners.data());
-        CHECK(picture.getTile() == 49);
+        const Corners corners = makeSide(3, 5, 7, 1, turn);
+        const SidePicture picture(49, corners.data());
 
         std::array<SideCorner, 4> whole;
         REQUIRE(picture.cut({0, 0, 16, 16}, whole.data()));
@@ -94,8 +91,8 @@ TEST_CASE("Parts of a side fill it, however its picture is turned") {
 }
 
 TEST_CASE("A low side shows only the lower part of its picture") {
-    const Corners corners = makeSide(0, 0, 0, 7, 0.5f);
-    const SidePicture picture(corners.data());
+    const Corners corners = makeSide(0, 0, 0, 0.5f);
+    const SidePicture picture(7, corners.data());
     std::array<SideCorner, 4> part;
     CHECK_FALSE(picture.cut({0, 0, 16, 8}, part.data()));
     REQUIRE(picture.cut({0, 4, 16, 12}, part.data()));
@@ -146,8 +143,8 @@ TEST_CASE("A brick has one tone, also across two blocks") {
         std::map<std::pair<int, int>, std::array<float, 3>> wall;
         for (int x = 0; x < 4; ++x)
             for (int y = 0; y < 4; ++y) {
-                const Corners corners = makeSide(x, y, 0, tile);
-                const SidePicture picture(corners.data());
+                const Corners corners = makeSide(x, y, 0);
+                const SidePicture picture(tile, corners.data());
                 int pixels = 0;
                 for (const auto& [part, tone] : f.pattern.getParts(Tile::rock, x, y, 0, Facing::SOUTH, picture))
                     for (int row = part.top; row < part.bottom; ++row)

@@ -1,7 +1,6 @@
 #include "Tesselator.h"
 #include "LightTexture.h"
 #include "VertexArrays.h"
-#include "surface/TileMargins.h"
 #include <cstring>
 #include <algorithm>
 
@@ -28,7 +27,6 @@ void Tesselator::init() {
 void Tesselator::clear() {
     accessMode = ACCESS_STATIC;
     vertices = 0;
-    isTerrain = false;
     _voidBeginEnd = false;
 }
 
@@ -96,7 +94,6 @@ void Tesselator::tex(float u, float v) {
     hasTexture = true;
     this->u = u;
     this->v = v;
-    if (isTerrain) TileMargins::place(this->u, this->v);
 }
 
 int Tesselator::getColor() {

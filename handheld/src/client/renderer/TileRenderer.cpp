@@ -10,6 +10,7 @@
 #include "Tesselator.h"
 #include "surface/PlaceHash.h"
 #include "surface/TerrainAtlas.h"
+#include "surface/TileSprite.h"
 
 #include "../../world/level/LevelSource.h"
 #include "../../world/level/tile/Tile.h"
@@ -26,6 +27,8 @@
 #include "../../world/Facing.h"
 #include "tileentity/TileEntityRenderer.h"
 #include "EntityTileRenderer.h"
+
+using TerrainAtlas::TileSize;
 
 static float getDepth(const Tile* tt, int face) {
     switch (face) {
@@ -62,31 +65,32 @@ void TileRenderer::lightSide(Tile* tt, int x, int y, int z, int face, float dept
     isSideLit = true;
 }
 
-void TileRenderer::tesselateSide(const Corner* q) {
+void TileRenderer::tesselateSide(int tex, const Corner* q) {
+    const TileSprite sprite(tex, texture);
     if (!isSideLit) {
         for (int k = 0; k < 4; ++k)
-            Tesselator::instance.vertexUV(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+            Tesselator::instance.vertexUV(q[k].x, q[k].y, q[k].z, sprite.getU(q[k].u), sprite.getV(q[k].v));
         return;
     }
     if (cover) {
-        tesselateCover(q);
+        tesselateCover(sprite, q);
         return;
     }
     if (!isSideInParts) {
-        putSide(q);
+        putSide(sprite, q);
         return;
     }
-    const SidePicture picture(q);
+    const SidePicture picture(tex, q);
     for (const SidePattern::Part& part : sidePattern->getParts(sideTile, sideX, sideY, sideZ, sideFace, picture)) {
         Corner corners[4];
-        if (picture.cut(part.pixels, corners)) putSide(corners, part.tone);
+        if (picture.cut(part.pixels, corners)) putSide(sprite, corners, part.tone);
     }
 }
 
-void TileRenderer::putSide(const Corner* q, const std::array<float, 3>& tone) {
+void TileRenderer::putSide(const TileSprite& sprite, const Corner* q, const std::array<float, 3>& tone) {
     SideVertex corners[4];
     for (int k = 0; k < 4; ++k) {
-        corners[k] = sidePainter.getCorner(q[k].x, q[k].y, q[k].z, q[k].u, q[k].v);
+        corners[k] = sidePainter.getCorner(q[k].x, q[k].y, q[k].z, sprite.getU(q[k].u), sprite.getV(q[k].v));
         for (int i = 0; i < 3; ++i)
             corners[k].color[i] *= tone[i];
     }
@@ -96,19 +100,16 @@ void TileRenderer::putSide(const Corner* q, const std::array<float, 3>& tone) {
 }
 
 void TileRenderer::tesselateGlassPane(ThinFenceTile& tt, int x, int y, int z, bool n, bool s, bool w, bool e) {
-    constexpr int Size = TerrainAtlas::TileSize, Middle = Size / 2;
+    constexpr int Middle = TileSize / 2;
     // The edges lie on the block above and below
-    constexpr float Gap = 0.001f, LastPixel = Size - 0.01f;
-    const int texture = tt.getTexture(0, 0);
-    const auto toPlace = [](int tile, float pixel) { return (tile * Size + pixel) / (TerrainAtlas::Columns * Size); };
-    const float u0 = toPlace(texture % TerrainAtlas::Columns, 0),
-                u1 = toPlace(texture % TerrainAtlas::Columns, LastPixel);
-    const float v0 = toPlace(texture / TerrainAtlas::Columns, 0),
-                v1 = toPlace(texture / TerrainAtlas::Columns, LastPixel);
+    constexpr float Gap = 0.001f;
+    const int tex = tt.getTexture(0, 0);
+    const TileSprite sprite(tex, texture);
 
     const bool isAlone = !n && !s && !w && !e;
     for (const bool isAlongX : {true, false}) {
-        const int from = isAlone || (isAlongX ? w : n) ? 0 : Middle, to = isAlone || (isAlongX ? e : s) ? Size : Middle;
+        const int from = isAlone || (isAlongX ? w : n) ? 0 : Middle,
+                  to = isAlone || (isAlongX ? e : s) ? TileSize : Middle;
         if (from == to) continue;
         for (const bool isBack : {false, true}) {
             const float first = isBack ? 1.0f : 0.0f, last = 1 - first;
@@ -116,16 +117,18 @@ void TileRenderer::tesselateGlassPane(ThinFenceTile& tt, int x, int y, int z, bo
                 return Corner{x + (isAlongX ? along : 0.5f), y + up, z + (isAlongX ? 0.5f : along), u, v};
             };
             const Corner whole[4] = {
-                getCorner(first, 1 - Gap, u0, v0), getCorner(first, Gap, u0, v1), getCorner(last, Gap, u1, v1),
-                getCorner(last, 1 - Gap, u1, v0)
+                getCorner(first, 1 - Gap, 0, 0), getCorner(first, Gap, 0, TileSize),
+                getCorner(last, Gap, TileSize, TileSize), getCorner(last, 1 - Gap, TileSize, 0)
             };
-            const SidePicture picture(whole);
-            const int left = isBack ? Size - to : from, right = isBack ? Size - from : to;
+            const SidePicture picture(tex, whole);
+            const int left = isBack ? TileSize - to : from, right = isBack ? TileSize - from : to;
             for (const SidePattern::Part& part : sidePattern->getPane(tt, x, y, z, picture, left, right)) {
                 Corner corners[4];
                 if (!picture.cut(part.pixels, corners)) continue;
                 for (const Corner& corner : corners)
-                    Tesselator::instance.vertexUV(corner.x, corner.y, corner.z, corner.u, corner.v);
+                    Tesselator::instance.vertexUV(
+                        corner.x, corner.y, corner.z, sprite.getU(corner.u), sprite.getV(corner.v)
+                    );
             }
         }
     }
@@ -141,7 +144,7 @@ void TileRenderer::addCovers(Tile* tt, int x, int y, int z, int face) {
     }
 }
 
-void TileRenderer::tesselateCover(const Corner* q) {
+void TileRenderer::tesselateCover(const TileSprite& sprite, const Corner* q) {
     // The pictures of fringes have nothing below this part of the side
     constexpr float FringeHeight = 5 / 16.0f;
 
@@ -176,7 +179,9 @@ void TileRenderer::tesselateCover(const Corner* q) {
             const float alongI = i / (float)GroundBlend::Parts, alongJ = j / (float)GroundBlend::Parts;
             const Corner corner =
                 mix(mix(corners[0][0], corners[1][0], alongI), mix(corners[0][1], corners[1][1], alongI), alongJ);
-            vertices[k] = sidePainter.getCorner(corner.x, corner.y, corner.z, corner.u, corner.v, cover->shares[i][j]);
+            vertices[k] = sidePainter.getCorner(
+                corner.x, corner.y, corner.z, sprite.getU(corner.u), sprite.getV(corner.v), cover->shares[i][j]
+            );
         }
         std::array<SideVertex, 8> halves;
         const auto quads = SideVertex::split(vertices, halves);
@@ -186,6 +191,7 @@ void TileRenderer::tesselateCover(const Corner* q) {
 
 TileRenderer::TileRenderer(LevelSource* level /* = nullptr */)
     : level(level),
+      texture(TileSprite::Texture::File),
       fixedTexture(-1),
       xFlipTexture(false),
       noCulling(false),
@@ -201,6 +207,7 @@ TileRenderer::TileRenderer(LevelSource* level /* = nullptr */)
 
 TileRenderer::TileRenderer(LevelSource* level, ColdMap* coldMap, bool isGroundBlending)
     : level(level),
+      texture(TileSprite::Texture::Chunks),
       fixedTexture(-1),
       xFlipTexture(false),
       noCulling(false),
@@ -226,13 +233,13 @@ bool TileRenderer::tesselateBlockInWorld(Tile* tt, int x, int y, int z) {
         // Only the top of the grass takes its colour
         const bool isPlain = tt == Tile::grass && face != Facing::UP;
         lightSide(tt, x, y, z, face, getDepth(tt, face), isPlain ? 0xffffff : color);
-        int texture = tt->getTexture(level, x, y, z, face);
+        int tex = tt->getTexture(level, x, y, z, face);
         // The green over the side is a cover
-        if (groundBlend && isPlain && texture == TerrainAtlas::GrassSide) texture = TerrainAtlas::BareGrassSide;
+        if (groundBlend && isPlain && tex == TerrainAtlas::GrassSide) tex = TerrainAtlas::BareGrassSide;
         // Only a few blocks of ice are scratched
-        if (groundBlend && tt == Tile::ice && getPlaceHash(x, y, z) > 0.2f) texture = TerrainAtlas::PlainIce;
-        isSideInParts = sidePattern && SidePattern::isInParts(tt, texture);
-        renderFace(tt, (float)x, (float)y, (float)z, face, texture);
+        if (groundBlend && tt == Tile::ice && getPlaceHash(x, y, z) > 0.2f) tex = TerrainAtlas::PlainIce;
+        isSideInParts = sidePattern && SidePattern::isInParts(tt, tex);
+        renderFace(tt, (float)x, (float)y, (float)z, face, tex);
         isSideInParts = false;
         if (groundBlend) addCovers(tt, x, y, z, face);
         changed = true;
@@ -315,10 +322,9 @@ bool TileRenderer::tesselateFireInWorld(Tile* tt, int x, int y, int z) {
     struct Uv {
         float u0, u1, v0, v1;
     };
-    const auto uvOf = [](int tex) {
-        const int xt = (tex & 0xf) << 4;
-        const int yt = tex & 0xf0;
-        return Uv{xt / 256.0f, (xt + 15.99f) / 256.0f, yt / 256.0f, (yt + 15.99f) / 256.0f};
+    const auto uvOf = [this](int tex) {
+        const TileSprite sprite(tex, texture);
+        return Uv{sprite.getU(0), sprite.getU(TileSize), sprite.getV(0), sprite.getV(TileSize)};
     };
 
     Tesselator& t = Tesselator::instance;
@@ -503,13 +509,11 @@ bool TileRenderer::tesselateLadderInWorld(Tile* tt, int x, int y, int z) {
     if (fixedTexture >= 0) tex = fixedTexture;
 
     lightTile(tt, x, y, z);
-    int xt = ((tex & 0xf) << 4);
-    int yt = tex & 0xf0;
-
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize);
 
     int face = level->getData(x, y, z);
 
@@ -582,17 +586,16 @@ void TileRenderer::tesselateTorch(Tile* tt, float x, float y, float z, float xxa
     int tex = tt->getTexture(0);
 
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize);
 
-    float uc0 = u0 + 7 / 256.0f;
-    float vc0 = v0 + 6 / 256.0f;
-    float uc1 = u0 + 9 / 256.0f;
-    float vc1 = v0 + 8 / 256.0f;
+    float uc0 = sprite.getU(7);
+    float vc0 = sprite.getV(6);
+    float uc1 = sprite.getU(9);
+    float vc1 = sprite.getV(8);
     x += 0.5f;
     z += 0.5f;
 
@@ -635,12 +638,11 @@ void TileRenderer::tesselateCrossTexture(Tile* tt, int data, float x, float y, f
     int tex = tt->getTexture(0, data);
 
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize);
 
     float x0 = x + 0.5f - 0.45f;
     float x1 = x + 0.5f + 0.45f;
@@ -671,12 +673,11 @@ void TileRenderer::tesselateStemTexture(Tile* tt, int data, float h, float x, fl
     Tesselator& t = Tesselator::instance;
     int tex = tt->getTexture(0, data);
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f * h) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize * h);
 
     float x0 = x + 0.5f - 0.45f;
     float x1 = x + 0.5f + 0.45f;
@@ -709,12 +710,11 @@ void TileRenderer::tesselateStemDirTexture(Tile* tt, int data, int dir, float h,
     int tex = tt->getTexture(0, data) + 16;
 
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f * h) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize * h);
 
     float x0 = x + 0.5f - 0.5f;
     float x1 = x + 0.5f + 0.5f;
@@ -815,29 +815,24 @@ bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
         if (angle > -999) {
             tex = tt->getTexture(2, data);
         }
-        int xt = (tex & 0xf) << 4;
-        int yt = tex & 0xf0;
-
-        float uc = (xt + 0.5f * 16) / 256.0f;
-        float vc = (yt + 0.5f * 16) / 256.0f;
-        if (angle < -999) {
+        // A turned square around the middle, and the picture of what flows is twice as large
+        float middle = TileSize / 2;
+        if (angle < -999)
             angle = 0;
-        } else {
-            uc = (xt + 1 * 16) / 256.0f;
-            vc = (yt + 1 * 16) / 256.0f;
-        }
-        float s = (Mth::sin(angle) * 8) / 256.5f; // @attn: to get rid of "jitter" (caused
-        float c = (Mth::cos(angle) * 8) / 256.5f; //  of fp rounding errors) in big oceans)
+        else
+            middle = TileSize;
+        const float s = Mth::sin(angle) * TileSize / 2;
+        const float c = Mth::cos(angle) * TileSize / 2;
 
         // The surface is at many heights, but next to each other they get the same shade
         lightSide(tt, x, y, z, Facing::UP, 8 / 9.0f, 0xffffff);
         const Corner corners[4] = {
-            {(float)x + 0, (float)y + h0, (float)z + 0, uc - c - s, vc - c + s},
-            {(float)x + 0, (float)y + h1, (float)z + 1, uc - c + s, vc + c + s},
-            {(float)x + 1, (float)y + h2, (float)z + 1, uc + c + s, vc + c - s},
-            {(float)x + 1, (float)y + h3, (float)z + 0, uc + c - s, vc - c - s}
+            {(float)x + 0, (float)y + h0, (float)z + 0, middle - c - s, middle - c + s},
+            {(float)x + 0, (float)y + h1, (float)z + 1, middle - c + s, middle + c + s},
+            {(float)x + 1, (float)y + h2, (float)z + 1, middle + c + s, middle + c - s},
+            {(float)x + 1, (float)y + h3, (float)z + 0, middle + c - s, middle - c - s}
         };
-        tesselateSide(corners);
+        tesselateSide(tex, corners);
     }
 
     if (noCulling || down) {
@@ -857,8 +852,6 @@ bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
         if (face == 3) xt++;
 
         int tex = tt->getTexture(face + 2, data);
-        int xTex = (tex & 0xf) << 4;
-        int yTex = tex & 0xf0;
 
         if (noCulling || dirs[face]) {
             float hh0;
@@ -911,22 +904,19 @@ bool TileRenderer::tesselateWaterInWorld(Tile* tt, int x, int y, int z) {
             }
 
             changed = true;
-            float u0 = (xTex + 0 * 16) / 256.0f;
-            float u1 = (xTex + 1 * 16 - 0.01f) / 256.0f;
-
-            float v01 = (yTex + (1 - hh0) * 16) / 256.0f;
-            float v02 = (yTex + (1 - hh1) * 16) / 256.0f;
-            float v1 = (yTex + (1 - bottom) * 16 - 0.01f) / 256.0f;
+            const float v01 = (1 - hh0) * TileSize;
+            const float v02 = (1 - hh1) * TileSize;
+            const float v1 = (1 - bottom) * TileSize;
 
             float yf = (float)y;
             lightSide(tt, x, y, z, face + 2, 1, 0xffffff);
             const Corner corners[4] = {
-                {x0, yf + hh0, z0, u0, v01},
-                {x1, yf + hh1, z1, u1, v02},
-                {x1, yf + bottom, z1, u1, v1},
-                {x0, yf + bottom, z0, u0, v1}
+                {x0, yf + hh0, z0, 0, v01},
+                {x1, yf + hh1, z1, TileSize, v02},
+                {x1, yf + bottom, z1, TileSize, v1},
+                {x0, yf + bottom, z0, 0, v1}
             };
-            tesselateSide(corners);
+            tesselateSide(tex, corners);
         }
     }
     isSideLit = false;
@@ -1263,14 +1253,6 @@ bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
         lightSide(tt, x, y, z, Facing::DOWN, 1 - height, 0xffffff);
         int tex = tt->getTexture(level, x, y, z, Facing::DOWN);
 
-        int xt = (tex & 0xf) << 4;
-        int yt = tex & 0xf0;
-
-        float u0 = (xt) / 256.0f;
-        float u1 = (xt + 16 - 0.01f) / 256.0f;
-        float v0 = (yt) / 256.0f;
-        float v1 = (yt + 16 - 0.01f) / 256.0f;
-
         float x0 = x + tt->xx0;
         float x1 = x + tt->xx1;
         float y0 = y + tt->yy0 + height;
@@ -1278,9 +1260,9 @@ bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
         float z1 = z + tt->zz1;
 
         const Corner corners[4] = {
-            {x0, y0, z1, u0, v1}, {x0, y0, z0, u0, v0}, {x1, y0, z0, u1, v0}, {x1, y0, z1, u1, v1}
+            {x0, y0, z1, 0, TileSize}, {x0, y0, z0, 0, 0}, {x1, y0, z0, TileSize, 0}, {x1, y0, z1, TileSize, TileSize}
         };
-        tesselateSide(corners);
+        tesselateSide(tex, corners);
     }
 
     // render bed top
@@ -1289,13 +1271,8 @@ bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
 
     int tex = tt->getTexture(level, x, y, z, Facing::UP);
 
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 16) / 256.0f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 16) / 256.0f;
+    constexpr float u0 = 0, u1 = TileSize;
+    constexpr float v0 = 0, v1 = TileSize;
 
     // Default is west
     float topLeftU = u0;
@@ -1343,7 +1320,7 @@ bool TileRenderer::tesselateBedInWorld(Tile* tt, int x, int y, int z) {
         {x0, y1, z0, topRightU, topRightV},
         {x0, y1, z1, bottomRightU, bottomRightV}
     };
-    tesselateSide(corners);
+    tesselateSide(tex, corners);
 
     // determine which edge to skip (the one between foot and head piece)
     int skipEdge = Direction::DIRECTION_FACING[direction];
@@ -1411,7 +1388,7 @@ bool TileRenderer::tesselateRowInWorld(Tile* tt, int x, int y, int z) {
 }
 
 // Gives the corners of a side new places on the texture, as 0.11 does
-void TileRenderer::turnTexture(Tile* tt, float x, float y, float z, int face, int tex, Corner* corners) {
+void TileRenderer::turnTexture(Tile* tt, float x, float y, float z, int face, Corner* corners) {
     const int turn = tt->getTextureTurn(face, Mth::floor(x), Mth::floor(y), Mth::floor(z));
     if (turn == 0) return;
 
@@ -1437,29 +1414,21 @@ void TileRenderer::turnTexture(Tile* tt, float x, float y, float z, int face, in
             u = 1 - (isLevel ? down : downSum - down);
             v = across;
         }
-        corners[i].u = ((tex & 0xf) * 16 + Mth::clamp(u * 16, 0.0f, 15.99f)) / 256;
-        corners[i].v = ((tex & 0xf0) + Mth::clamp(v * 16, 0.0f, 15.99f)) / 256;
+        corners[i].u = Mth::clamp(u, 0.0f, 1.0f) * TileSize;
+        corners[i].v = Mth::clamp(v, 0.0f, 1.0f) * TileSize;
     }
+}
+
+// The pixels of a picture that a side shows between two places along it. One that is larger than its block shows all.
+static std::pair<float, float> getSpan(float from, float to) {
+    if (from < 0 || to > 1) return {0.0f, static_cast<float>(TileSize)};
+    return {from * TileSize, to * TileSize};
 }
 
 void TileRenderer::renderFaceDown(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt + tt->xx0 * 16) / 256.0f;
-    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + tt->zz0 * 16) / 256.0f;
-    float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
-
-    if (tt->xx0 < 0 || tt->xx1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->zz0 < 0 || tt->zz1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    const auto [u0, u1] = getSpan(tt->xx0, tt->xx1);
+    const auto [v0, v1] = getSpan(tt->zz0, tt->zz1);
 
     float x0 = x + tt->xx0;
     float x1 = x + tt->xx1;
@@ -1468,28 +1437,14 @@ void TileRenderer::renderFaceDown(Tile* tt, float x, float y, float z, int tex) 
     float z1 = z + tt->zz1;
 
     Corner corners[4] = {{x0, y0, z1, u0, v1}, {x0, y0, z0, u0, v0}, {x1, y0, z0, u1, v0}, {x1, y0, z1, u1, v1}};
-    turnTexture(tt, x, y, z, Facing::DOWN, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::DOWN, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderFaceUp(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt + tt->xx0 * 16) / 256.0f;
-    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + tt->zz0 * 16) / 256.0f;
-    float v1 = (yt + tt->zz1 * 16 - 0.01f) / 256.0f;
-
-    if (tt->xx0 < 0 || tt->xx1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->zz0 < 0 || tt->zz1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    const auto [u0, u1] = getSpan(tt->xx0, tt->xx1);
+    const auto [v0, v1] = getSpan(tt->zz0, tt->zz1);
 
     float x0 = x + tt->xx0;
     float x1 = x + tt->xx1;
@@ -1498,32 +1453,15 @@ void TileRenderer::renderFaceUp(Tile* tt, float x, float y, float z, int tex) {
     float z1 = z + tt->zz1;
 
     Corner corners[4] = {{x1, y1, z1, u1, v1}, {x1, y1, z0, u1, v0}, {x0, y1, z0, u0, v0}, {x0, y1, z1, u0, v1}};
-    turnTexture(tt, x, y, z, Facing::UP, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::UP, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderNorth(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt + tt->xx0 * 16) / 256.0f;
-    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-    if (xFlipTexture) {
-        float tmp = u0;
-        u0 = u1;
-        u1 = tmp;
-    }
-
-    if (tt->xx0 < 0 || tt->xx1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->yy0 < 0 || tt->yy1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    auto [u0, u1] = getSpan(tt->xx0, tt->xx1);
+    if (xFlipTexture) std::swap(u0, u1);
+    const auto [v0, v1] = getSpan(1 - tt->yy1, 1 - tt->yy0);
 
     float x0 = x + tt->xx0;
     float x1 = x + tt->xx1;
@@ -1532,33 +1470,15 @@ void TileRenderer::renderNorth(Tile* tt, float x, float y, float z, int tex) {
     float z0 = z + tt->zz0;
 
     Corner corners[4] = {{x0, y1, z0, u1, v0}, {x1, y1, z0, u0, v0}, {x1, y0, z0, u0, v1}, {x0, y0, z0, u1, v1}};
-    turnTexture(tt, x, y, z, Facing::NORTH, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::NORTH, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderSouth(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt + tt->xx0 * 16) / 256.0f;
-    float u1 = (xt + tt->xx1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-    if (xFlipTexture) {
-        float tmp = u0;
-        u0 = u1;
-        u1 = tmp;
-    }
-
-    if (tt->xx0 < 0 || tt->xx1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->yy0 < 0 || tt->yy1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    auto [u0, u1] = getSpan(tt->xx0, tt->xx1);
+    if (xFlipTexture) std::swap(u0, u1);
+    const auto [v0, v1] = getSpan(1 - tt->yy1, 1 - tt->yy0);
 
     float x0 = x + tt->xx0;
     float x1 = x + tt->xx1;
@@ -1567,33 +1487,15 @@ void TileRenderer::renderSouth(Tile* tt, float x, float y, float z, int tex) {
     float z1 = z + tt->zz1;
 
     Corner corners[4] = {{x0, y1, z1, u0, v0}, {x0, y0, z1, u0, v1}, {x1, y0, z1, u1, v1}, {x1, y1, z1, u1, v0}};
-    turnTexture(tt, x, y, z, Facing::SOUTH, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::SOUTH, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderWest(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt + tt->zz0 * 16) / 256.0f;
-    float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-    if (xFlipTexture) {
-        float tmp = u0;
-        u0 = u1;
-        u1 = tmp;
-    }
-
-    if (tt->zz0 < 0 || tt->zz1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->yy0 < 0 || tt->yy1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    auto [u0, u1] = getSpan(tt->zz0, tt->zz1);
+    if (xFlipTexture) std::swap(u0, u1);
+    const auto [v0, v1] = getSpan(1 - tt->yy1, 1 - tt->yy0);
 
     float x0 = x + tt->xx0;
     float y0 = y + tt->yy0;
@@ -1602,33 +1504,15 @@ void TileRenderer::renderWest(Tile* tt, float x, float y, float z, int tex) {
     float z1 = z + tt->zz1;
 
     Corner corners[4] = {{x0, y1, z1, u1, v0}, {x0, y1, z0, u0, v0}, {x0, y0, z0, u0, v1}, {x0, y0, z1, u1, v1}};
-    turnTexture(tt, x, y, z, Facing::WEST, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::WEST, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderEast(Tile* tt, float x, float y, float z, int tex) {
     if (fixedTexture >= 0) tex = fixedTexture;
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-
-    float u0 = (xt + tt->zz0 * 16) / 256.0f;
-    float u1 = (xt + tt->zz1 * 16 - 0.01f) / 256.0f;
-    float v0 = (yt + 16 - tt->yy1 * 16) / 256.0f;
-    float v1 = (yt + 16 - tt->yy0 * 16 - 0.01f) / 256.0f;
-    if (xFlipTexture) {
-        float tmp = u0;
-        u0 = u1;
-        u1 = tmp;
-    }
-
-    if (tt->zz0 < 0 || tt->zz1 > 1) {
-        u0 = (xt + 0 * 15.99f) / 256.0f;
-        u1 = (xt + 1 * 15.99f) / 256.0f;
-    }
-    if (tt->yy0 < 0 || tt->yy1 > 1) {
-        v0 = (yt + 0 * 15.99f) / 256.0f;
-        v1 = (yt + 1 * 15.99f) / 256.0f;
-    }
+    auto [u0, u1] = getSpan(tt->zz0, tt->zz1);
+    if (xFlipTexture) std::swap(u0, u1);
+    const auto [v0, v1] = getSpan(1 - tt->yy1, 1 - tt->yy0);
 
     float x1 = x + tt->xx1;
     float y0 = y + tt->yy0;
@@ -1637,8 +1521,8 @@ void TileRenderer::renderEast(Tile* tt, float x, float y, float z, int tex) {
     float z1 = z + tt->zz1;
 
     Corner corners[4] = {{x1, y0, z1, u0, v1}, {x1, y0, z0, u1, v1}, {x1, y1, z0, u1, v0}, {x1, y1, z1, u0, v0}};
-    turnTexture(tt, x, y, z, Facing::EAST, tex, corners);
-    tesselateSide(corners);
+    turnTexture(tt, x, y, z, Facing::EAST, corners);
+    tesselateSide(tex, corners);
 }
 
 void TileRenderer::renderTile(Tile* tile, int data) {
@@ -1848,22 +1732,18 @@ bool TileRenderer::tesselateThinFenceInWorld(ThinFenceTile* tt, int x, int y, in
         edgeTex = tt->getEdgeTexture();
     }
 
-    const int xt = (tex & 0xf) << 4;
-    const int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    const float u1 = (xt + 7.99f) / 256.0f;
-    const float u2 = (xt + 15.99f) / 256.0f;
-    const float v0 = (yt) / 256.0f;
-    const float v2 = (yt + 15.99f) / 256.0f;
+    const TileSprite sprite(tex, texture), edge(edgeTex, texture);
+    const float u0 = sprite.getU(0);
+    const float u1 = sprite.getU(TileSize / 2);
+    const float u2 = sprite.getU(TileSize);
+    const float v0 = sprite.getV(0);
+    const float v2 = sprite.getV(TileSize);
 
-    const int xet = (edgeTex & 0xf) << 4;
-    const int yet = edgeTex & 0xf0;
-
-    const float iu0 = (xet + 7) / 256.0f;
-    const float iu1 = (xet + 8.99f) / 256.0f;
-    const float iv0 = (yet) / 256.0f;
-    const float iv1 = (yet + 8) / 256.0f;
-    const float iv2 = (yet + 15.99f) / 256.0f;
+    const float iu0 = edge.getU(7);
+    const float iu1 = edge.getU(9);
+    const float iv0 = edge.getV(0);
+    const float iv1 = edge.getV(TileSize / 2);
+    const float iv2 = edge.getV(TileSize);
 
     const float x0 = (float)x;
     const float x1 = x0 + .5f;
@@ -2291,12 +2171,11 @@ void TileRenderer::tesselateRowTexture(Tile* tt, int data, float x, float y, flo
     int tex = tt->getTexture(0, data);
     if (fixedTexture >= 0) tex = fixedTexture;
 
-    int xt = (tex & 0xf) << 4;
-    int yt = tex & 0xf0;
-    float u0 = (xt) / 256.0f;
-    float u1 = (xt + 15.99f) / 256.f;
-    float v0 = (yt) / 256.0f;
-    float v1 = (yt + 15.99f) / 256.0f;
+    const TileSprite sprite(tex, texture);
+    float u0 = sprite.getU(0);
+    float u1 = sprite.getU(TileSize);
+    float v0 = sprite.getV(0);
+    float v1 = sprite.getV(TileSize);
 
     float x0 = x + 0.5f - 0.25f;
     float x1 = x + 0.5f + 0.25f;

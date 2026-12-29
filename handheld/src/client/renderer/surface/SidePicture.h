@@ -2,7 +2,7 @@
 
 #include "../../../world/phys/Vec3.h"
 
-// A corner of a side with its place in the picture of the blocks
+// A corner of a side with its place in a picture, in the pixels of the picture, see TileSprite
 struct SideCorner {
     float x, y, z;
     float u, v;
@@ -16,7 +16,7 @@ public:
         int left, top, right, bottom;
     };
 
-    explicit SidePicture(const SideCorner* corners);
+    SidePicture(int tile, const SideCorner* corners);
 
     // The number of the picture
     int getTile() const { return tile; }

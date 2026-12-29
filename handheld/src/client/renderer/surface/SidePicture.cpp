@@ -5,29 +5,13 @@
 
 #include "TerrainAtlas.h"
 
-using TerrainAtlas::Columns;
 using TerrainAtlas::TileSize;
 
-// To where the next picture begins
-constexpr float LastPixel = TileSize - 0.01f;
-
-SidePicture::SidePicture(const SideCorner* corners) {
+SidePicture::SidePicture(int tile, const SideCorner* corners) : tile(tile) {
     std::copy_n(corners, 4, this->corners);
-    float left = 1, top = 1;
-    for (const SideCorner& corner : this->corners) {
-        left = (std::min)(left, corner.u);
-        top = (std::min)(top, corner.v);
-    }
-    constexpr float Tolerance = 0.001f;
-    const int column = static_cast<int>(left * Columns + Tolerance), row = static_cast<int>(top * Columns + Tolerance);
-    tile = row * Columns + column;
-
     shown = {TileSize, TileSize, 0, 0};
     for (int i = 0; i < 4; ++i) {
-        const auto toPixel = [](float place, int first) {
-            return static_cast<int>(std::lround((place * Columns - first) * TileSize));
-        };
-        pixels[i] = {toPixel(corners[i].u, column), toPixel(corners[i].v, row)};
+        pixels[i] = {static_cast<int>(std::lround(corners[i].u)), static_cast<int>(std::lround(corners[i].v))};
         shown.left = (std::min)(shown.left, pixels[i].u);
         shown.top = (std::min)(shown.top, pixels[i].v);
         shown.right = (std::max)(shown.right, pixels[i].u);
@@ -57,10 +41,7 @@ bool SidePicture::cut(const Pixels& part, SideCorner* result) const {
         const float u = static_cast<float>(pixels[i].u == shown.left ? left : right);
         const float v = static_cast<float>(pixels[i].v == shown.top ? top : bottom);
         const Vec3 place = getPlace(u, v);
-        result[i] = {
-            place.x, place.y, place.z, (tile % Columns + (std::min)(u, LastPixel) / TileSize) / Columns,
-            (tile / Columns + (std::min)(v, LastPixel) / TileSize) / Columns
-        };
+        result[i] = {place.x, place.y, place.z, u, v};
     }
     return true;
 }

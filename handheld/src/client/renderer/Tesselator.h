@@ -57,8 +57,6 @@ public:
     void voidBeginAndEndCalls(bool doVoid);
 
     void tex(float u, float v);
-    // Until the end the places in the picture of the blocks turn into those in TerrainTexture
-    void useTerrain() { isTerrain = true; }
 
     void vertex(float x, float y, float z);
     void vertexUV(float x, float y, float z, float u, float v);
@@ -122,7 +120,6 @@ private:
     bool hasColor = false;
     bool hasLight = false;
     bool hasTexture = false;
-    bool isTerrain = false;
     bool _noColor = false;
     bool _useNormals = false;
     bool _voidBeginEnd = false;

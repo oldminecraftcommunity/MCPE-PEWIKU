@@ -86,7 +86,6 @@ bool Chunk::buildLayer(
 
     bool isDrawn = false;
     t.begin();
-    t.useTerrain();
     for (const TilePos& pos : positions) {
         Tile* tile = Tile::tiles[region.getTile(pos.x, pos.y, pos.z)];
         isDrawn |= tileRenderer.tesselateInWorld(tile, pos.x, pos.y, pos.z);
@@ -98,7 +97,6 @@ bool Chunk::buildLayer(
 bool Chunk::buildCovers(const TileRenderer& tileRenderer) {
     if (tileRenderer.getCovers().empty()) return false;
     t.begin();
-    t.useTerrain();
     for (const SideVertex& vertex : tileRenderer.getCovers())
         vertex.put();
     renderChunk[CoverLayer] = t.end(true, vboBuffers[CoverLayer]);

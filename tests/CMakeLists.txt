@@ -109,6 +109,7 @@ add_executable(pewiku_tests
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TerrainAtlas.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TileCopies.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TileMargins.cpp"
+    "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/TileSprite.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/CloudPattern.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/CloudShadeMap.cpp"
     "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/sky/SkyColors.cpp"
@@ -128,6 +129,20 @@ if(PNG_FOUND)
     target_sources(pewiku_tests PRIVATE InterfacePicturesTest.cpp)
     target_link_libraries(pewiku_tests PRIVATE PNG::PNG)
     target_compile_definitions(pewiku_tests PRIVATE PEWIKU_IMAGES="${PROJECT_SOURCE_DIR}/handheld/data/images")
+endif()
+# The sides of the blocks. The headers of the renderer need OpenGL, nothing is drawn.
+find_package(GLEW QUIET)
+find_package(OpenGL QUIET)
+if(GLEW_FOUND AND OPENGL_FOUND)
+    target_sources(pewiku_tests PRIVATE
+        TileRendererTest.cpp
+        VertexRecorder.cpp
+        "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/TileRenderer.cpp"
+        "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/SidePainter.cpp"
+        "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/SideVertex.cpp"
+        "${PROJECT_SOURCE_DIR}/handheld/src/client/renderer/surface/SurfacePainter.cpp"
+    )
+    target_link_libraries(pewiku_tests PRIVATE GLEW::GLEW OpenGL::GL)
 endif()
 pewiku_set_warnings(pewiku_tests)
 if(WIN32)

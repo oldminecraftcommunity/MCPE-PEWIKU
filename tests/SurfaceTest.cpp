@@ -12,7 +12,7 @@
 #include "client/renderer/surface/ColdMap.h"
 #include "client/renderer/surface/TerrainAtlas.h"
 #include "client/renderer/surface/TileCopies.h"
-#include "client/renderer/surface/TileMargins.h"
+#include "client/renderer/surface/TileSprite.h"
 #include "server/ServerLevel.h"
 #include "world/Facing.h"
 #include "world/level/LevelSettings.h"
@@ -145,19 +145,23 @@ TEST_CASE("Small copies of a tile keep its colour and its holes") {
 }
 
 TEST_CASE("Every tile of the chunks' texture has a place of its own, with margins") {
-    const auto place = [](float u, float v) {
-        TileMargins::place(u, v);
-        return std::pair(u * 512, v * 512);
-    };
-    CHECK(place(0, 0) == std::pair(8.0f, 8.0f));
-    // The last pixel of the first tile, and the first one of the next
-    CHECK(place(15.99f / 256, 0).first == doctest::Approx(23.99f));
-    CHECK(place(16 / 256.0f, 0).first == doctest::Approx(40));
-    // The picture of flowing water goes on over four tiles
-    const float left = 14 * 16 / 256.0f, top = 12 * 16 / 256.0f;
-    CHECK(place(left, top).first == doctest::Approx(14 * 32 + 16));
-    CHECK(place(left + 24 / 256.0f, top).first == doctest::Approx(14 * 32 + 16 + 24));
-    CHECK(place(left, top + 24 / 256.0f).second == doctest::Approx(12 * 32 + 16 + 24));
+    using Texture = TileSprite::Texture;
+    const TileSprite first(0, Texture::Chunks), next(1, Texture::Chunks);
+    CHECK(first.getU(0) * 512 == 8);
+    CHECK(first.getU(16) * 512 == 24);
+    CHECK(next.getU(0) * 512 == 40);
+    CHECK(TileSprite(16, Texture::Chunks).getV(0) * 512 == 40);
+    // The picture of what flows goes on over four tiles
+    const TileSprite flowing(12 * 16 + 14, Texture::Chunks);
+    CHECK(flowing.getU(0) * 512 == 14 * 32 + 16);
+    CHECK(flowing.getV(32) * 512 == 14 * 32 - 16);
+    CHECK(TileSprite(13 * 16 + 15, Texture::Chunks).getU(0) == flowing.getU(16));
+
+    // In the file the pictures touch, and the last pixel ends just before the next one
+    const TileSprite inFile(0, Texture::File);
+    CHECK(inFile.getU(8) * 256 == 8);
+    CHECK(inFile.getU(16) < TileSprite(1, Texture::File).getU(0));
+    CHECK(inFile.getU(16) * 256 == doctest::Approx(16).epsilon(0.001));
 }
 
 TEST_CASE("Only some sides of some blocks turn their texture, all four ways as often") {

@@ -28,6 +28,8 @@ constexpr int PlainIce = 14;
 constexpr int Water = 12 * 16 + 13;
 constexpr std::array<int, 5> WaterTiles = {Water, Water + 1, Water + 2, Water + 17, Water + 18};
 bool isWater(int tile);
+// The sides of water and lava: one picture of four tiles, turned as it flows
+bool isFlowing(int tile);
 
 using Pixels = std::vector<unsigned char>;
 // Red, green, blue and alpha of a tile in a whole picture
