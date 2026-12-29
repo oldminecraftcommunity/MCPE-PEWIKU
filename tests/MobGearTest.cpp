@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <map>
 #include <set>
 #include <vector>
 
@@ -321,15 +322,23 @@ TEST_CASE("A skeleton swings its arm without a weapon too") {
     CHECK(skeleton->getAttackAnim(1) > 0);
 }
 
-TEST_CASE("A zombie shoots four times as straight as a skeleton") {
+TEST_CASE("Skeletons shoot straighter on harder difficulties, and never better than a zombie") {
     GearWorld world;
     Zombie* target = world.spawn<Zombie>(140.5f);
     Zombie* zombie = world.spawn<Zombie>();
     CHECK(world.offer(zombie, ItemInstance(Item::bow, 1)));
     const float zombieSpread = getArrowSpread(world, zombie, target);
     zombie->remove();
-    const float skeletonSpread = getArrowSpread(world, world.spawn<Skeleton>(), target);
-    CHECK(skeletonSpread / zombieSpread == doctest::Approx(4).epsilon(0.2));
+    const std::map<int, float> spreads = {
+        {Difficulty::EASY, 4.0f}, {Difficulty::NORMAL, 3.0f}, {Difficulty::HARD, 2.0f}, {Difficulty::NIGHTMARE, 1.0f}
+    };
+    for (const auto& [difficulty, spread] : spreads) {
+        CAPTURE(difficulty);
+        world.level.difficulty = difficulty;
+        Skeleton* skeleton = world.spawn<Skeleton>();
+        CHECK(getArrowSpread(world, skeleton, target) / zombieSpread == doctest::Approx(spread).epsilon(0.1));
+        skeleton->remove();
+    }
 }
 
 TEST_CASE("One skeleton in twenty spawns with a sword") {
