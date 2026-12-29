@@ -820,6 +820,20 @@ float Level::getSpecialMultiplier() {
 //    return clip(a, b, false);
 //}
 
+HitResult Level::clipTile(int x, int y, int z, const Vec3& from, const Vec3& to, bool liquid, bool solidOnly) {
+    if (x < 0 || z < 0 || x >= LEVEL_WIDTH || z >= LEVEL_WIDTH) return HitResult();
+    Tile* tile = Tile::tiles[getTile(x, y, z)];
+    if (tile == nullptr || !tile->mayPick(getData(x, y, z), liquid)) return HitResult();
+    if (solidOnly && tile->getAABB(this, x, y, z) == nullptr) return HitResult();
+    return tile->clip(this, x, y, z, from, to);
+}
+
+HitResult Level::pickTile(const Vec3& eye, const Vec3& to) {
+    if (eye.x != eye.x || eye.y != eye.y || eye.z != eye.z) return HitResult();
+    const HitResult own = clipTile(Mth::floor(eye.x), Mth::floor(eye.y), Mth::floor(eye.z), eye, to, false, false);
+    return own.isHit() ? own : clip(eye, to);
+}
+
 HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, bool solidOnly /*= false*/) {
     if (A.x != A.x || A.y != A.y || A.z != A.z) return HitResult(); //@kludge This is actually a way to do it
     if (b.x != b.x || b.y != b.y || b.z != b.z) return HitResult();
@@ -833,19 +847,6 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
     int xTile0 = Mth::floor(a.x);
     int yTile0 = Mth::floor(a.y);
     int zTile0 = Mth::floor(a.z);
-
-    auto clipTile = [&](int x, int y, int z, const Vec3& from) -> HitResult {
-        if (x < 0 || z < 0 || x >= LEVEL_WIDTH || z >= LEVEL_WIDTH) return HitResult();
-        int t = getTile(x, y, z);
-        int data = getData(x, y, z);
-        Tile* tile = Tile::tiles[t];
-        if (solidOnly && tile != nullptr && tile->getAABB(this, x, y, z) == nullptr) return HitResult();
-        if (t > 0 && tile != nullptr && tile->mayPick(data, liquid)) return tile->clip(this, x, y, z, from, b);
-        return HitResult();
-    };
-
-    // The eye can be in the cell of a thin tile, such as a door, without being inside the tile's shape
-    if (HitResult r = clipTile(xTile0, yTile0, zTile0, a); r.isHit()) return r;
 
     int maxIterations = 200;
     while (maxIterations-- >= 0) {
@@ -924,7 +925,7 @@ HitResult Level::clip(const Vec3& A, const Vec3& b, bool liquid /*= false*/, boo
             tPos.z++;
         }
 
-        if (HitResult r = clipTile(xTile0, yTile0, zTile0, a); r.isHit()) return r;
+        if (HitResult r = clipTile(xTile0, yTile0, zTile0, a, b, liquid, solidOnly); r.isHit()) return r;
     }
     return HitResult();
 }

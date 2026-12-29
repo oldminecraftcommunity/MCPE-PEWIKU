@@ -725,7 +725,7 @@ bool GameRenderer::updateFreeformPickDirection(float a, Vec3& outDir) {
     outDir = (p1 - p0).normalized();
     p1 = p0 + outDir * PickingDistance;
 
-    const HitResult& hit = mc->hitResult = mc->level->clip(p0, p1, false);
+    const HitResult& hit = mc->hitResult = mc->level->pickTile(p0, p1);
 
     // If in 3rd person view - verify that the hit target is within range
     if (!firstPerson && hit.isHit()) {

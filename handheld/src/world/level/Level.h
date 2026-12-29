@@ -153,7 +153,10 @@ public:
     bool hasListeners() const { return !_listeners.empty(); }
 
     //HitResult clip(const Vec3& a, const Vec3& b);
+    /// The first tile on the way, but not the one whose cell the way starts in
     HitResult clip(const Vec3& a, const Vec3& b, bool liquid = false, bool solidOnly = false);
+    /// What a player aims at: also the tile in the cell of the eye, such as a door it stands close to
+    HitResult pickTile(const Vec3& eye, const Vec3& to);
 
     bool addEntity(Entity* e);
     void removeEntity(Entity* e);
@@ -314,6 +317,8 @@ protected:
     virtual ChunkSource* createChunkSource();
 
 private:
+    HitResult clipTile(int x, int y, int z, const Vec3& from, const Vec3& to, bool liquid, bool solidOnly);
+
     // The last three are of the changed block
     void neighborChanged(int x, int y, int z, int type, int xSource, int ySource, int zSource);
     //void saveAllChunks();

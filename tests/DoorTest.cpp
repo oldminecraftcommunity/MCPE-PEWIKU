@@ -66,18 +66,28 @@ struct SiegeWorld : public DoorWorld {
 
 } // namespace
 
-TEST_CASE("The block behind a door is not picked through it when the eye is in the door block") {
+TEST_CASE("A player aims at the door whose block its eye is in, not at what is behind") {
     DoorWorld world;
     world.level.setTileNoUpdate(DoorWorld::X - 1, Floor + 1, DoorWorld::Z, Tile::rock->id);
 
     // Standing against the east face of the closed door, the eye is inside its block, past the thin shape
-    Vec3 eye(DoorWorld::X + 0.4875f, Floor + 1.62f, DoorWorld::Z + 0.5f);
-    HitResult hit = world.level.clip(eye, eye.add(-5, 0, 0));
+    const Vec3 eye(DoorWorld::X + 0.4875f, Floor + 1.62f, DoorWorld::Z + 0.5f);
+    const HitResult hit = world.level.pickTile(eye, Vec3(eye.x - 5, eye.y, eye.z));
 
     REQUIRE(hit.isHit());
     CHECK(hit.x == DoorWorld::X);
     CHECK(hit.y == Floor + 1);
     CHECK(hit.z == DoorWorld::Z);
+}
+
+TEST_CASE("A mob sees out of the plant that its eyes are in") {
+    MobArena arena;
+    Zombie* zombie = arena.add(new Zombie(&arena.level), 128.5f, 128.5f);
+    Player* player = arena.addPlayer(133.5f, 128.5f);
+    arena.level.setTileNoUpdate(128, Floor + 1, 128, Tile::reeds->id);
+    CHECK(zombie->canSee(player));
+    arena.level.setTileNoUpdate(130, Floor + 1, 128, Tile::rock->id);
+    CHECK_FALSE(zombie->canSee(player));
 }
 
 TEST_CASE("A door drops once whichever half breaks") {

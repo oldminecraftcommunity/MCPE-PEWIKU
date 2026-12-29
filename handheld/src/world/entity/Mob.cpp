@@ -934,7 +934,7 @@ Vec3 Mob::getViewVector(float a) {
 
 HitResult Mob::pick(float range, float a) {
     Vec3 from = getPos(a);
-    return level->clip(from, from + getViewVector(a) * range);
+    return level->pickTile(from, from + getViewVector(a) * range);
 }
 
 bool Mob::interpolateOnly() {
