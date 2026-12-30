@@ -126,6 +126,22 @@ TEST_CASE("One neighbour that is not opaque shows a block") {
     }
 }
 
+TEST_CASE("Ice shows the face of the shore but hides the face of adjacent ice") {
+    Cross cross(Tile::rock);
+    for (int face = 0; face < 6; ++face) {
+        CAPTURE(face);
+        cross.setNeighbour(face, Tile::ice->id);
+        for (Tile* tile : {Tile::sand, Tile::dirt, Tile::rock}) {
+            CAPTURE(tile->id);
+            cross.setMiddle(tile);
+            CHECK(cross.countDrawnSides(tile) == 1);
+        }
+        cross.setMiddle(Tile::ice);
+        CHECK(cross.countDrawnSides(Tile::ice) == 0);
+        cross.setNeighbour(face, Tile::rock->id);
+    }
+}
+
 TEST_CASE("Only leaves without holes hide a block") {
     Cross cross(Tile::rock);
     cross.surround(Tile::leaves);

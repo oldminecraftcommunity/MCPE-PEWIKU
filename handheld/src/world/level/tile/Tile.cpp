@@ -1014,8 +1014,7 @@ bool Tile::shouldRenderFace(LevelSource* level, int x, int y, int z, int face) {
     Tile* t = Tile::tiles[level->getTile(x, y, z)];
     if (!t) return true;
     if (face == 1 && t->id == topSnow->id) return false;
-    return !t->isSolidRender();
-    //return (!level->isSolidRenderTile(x, y, z));
+    return !t->isOpaque();
 }
 
 int Tile::getTexture(LevelSource* level, int x, int y, int z, int face) {
